@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ru
-sourceHash: "fac0d7d523070cd5"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Сертификаты TLS
@@ -55,7 +55,7 @@ volumes:
 
 1. У маршрутизируемого контейнера есть метка `rediacc.cert_export=true`.
 2. Домен указан в одном из его правил Traefik `Host` или `HostSNI`, и для него выпущен сертификат.
-3. Экспорт установлен: выполните на машине `sudo renet cert export-install`.
+3. Экспорт установлен. `rdc machine infra push <machine>` устанавливает его вместе с прокси; в случае сомнений выполните команду ещё раз.
 
 ## Клиентский кэш сертификатов
 

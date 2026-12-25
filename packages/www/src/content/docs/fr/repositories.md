@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: fr
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Dépôts
 
-Un dépôt est une unité chiffrée et isolée sur une machine distante, avec sa propre clé qui reste chez le client. Une fois monté, il fournit un système de fichiers isolé pour les données d'application, un daemon Docker dédié distinct de celui de l'hôte, et une plage réseau privée avec une adresse propre pour chaque service.
+Un dépôt est une unité chiffrée et isolée sur une machine distante, avec sa propre clé qui est conservée dans la configuration du client. Une fois monté, il fournit un système de fichiers isolé pour les données d'application, un daemon Docker dédié distinct de celui de l'hôte, et une plage réseau privée avec une adresse propre pour chaque service.
 
 ## Créer un dépôt
 
@@ -22,12 +22,12 @@ Un dépôt est une unité chiffrée et isolée sur une machine distante, avec sa
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine` et `--size` (par exemple `5G` ou `50G`) sont obligatoires. La commande affiche les valeurs générées, dont :
+`-m, --machine` et `--size` (par exemple `5G` ou `50G`) sont obligatoires. La commande génère les valeurs du dépôt, dont :
 
 - **GUID du dépôt** : identifie le dépôt sur la machine.
-- **Identifiant** : la phrase secrète qui déverrouille le dépôt. Elle est conservée dans la configuration locale de la CLI et n'est pas stockée sur la machine.
+- **Clé de disque** : la phrase secrète qui ouvre le disque du dépôt et ses sauvegardes. Elle est conservée dans la configuration du client, dans le champ `credential`, et n'est pas stockée sur la machine.
 
-> **Conservez l'identifiant en lieu sûr.** Un identifiant perdu signifie que les données ne peuvent pas être récupérées.
+> **Conservez la clé de disque en lieu sûr.** Une clé de disque perdue signifie que les données ne peuvent pas être récupérées.
 
 ## Monter et démonter
 
@@ -55,7 +55,7 @@ La liste affiche une colonne `Type` :
 | `fork` | Un fork d'un autre dépôt |
 | `unknown` | La CLI ne peut pas classer le dépôt, généralement un reste d'une opération interrompue |
 
-Nettoyez les entrées inconnues avec [`rdc machine prune --prune-unknown`](/fr/docs/pruning#phase-3---prune-unknown-surgical).
+Nettoyez les entrées inconnues avec [`rdc machine prune --prune-unknown`](/fr/docs/pruning#delete-unknown-images-with---prune-unknown).
 
 ## Fork
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- Un fork démarre avec l'identifiant et les données du parent, y compris les identifiants stockés dans des fichiers. Voir [Ce que Rediacc n'isole pas](/fr/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- Un fork démarre avec la clé de disque et les données du parent, y compris les identifiants stockés dans des fichiers. Voir [Ce que Rediacc n'isole pas](/fr/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Les secrets, les autorisations de GPU et les autorisations de privilèges ne sont pas copiés. Un fork démarre sans eux. Voir [Secrets](/fr/docs/repositories-secrets).
 - `--no-wait` rend la main une fois les conteneurs démarrés. Suivez la progression avec `rdc machine status <machine> --containers`.
 
@@ -98,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-La suppression détruit le dépôt et ses données et est irréversible. L'entrée de configuration d'un fork est archivée et peut être restaurée avec `rdc repo admin archive restore`. Pour un dépôt grand, `--archive-config` archive aussi l'entrée. Ajoutez `--dry-run` pour prévisualiser, ou `--purge-backups` pour supprimer ses sauvegardes cloud tout de suite au lieu de les laisser expirer.
+La suppression détruit le dépôt et ses données et est irréversible. L'entrée de configuration d'un fork est archivée et peut être restaurée avec `rdc repo admin archive restore`. Pour un dépôt grand, `--archive-config` archive aussi l'entrée. Ajoutez `--dry-run` pour prévisualiser, ou `--purge-backups` pour que ses sauvegardes cloud soient supprimées après le délai de [destruction différée](/fr/docs/backup-restore-retention#delayed-destruction), 7 jours par défaut, au lieu de les laisser expirer.
 
 ## Voir aussi
 

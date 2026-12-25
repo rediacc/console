@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 3
 language: ja
-sourceHash: "add772d68682c1c3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8a22892414c7dfef"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # サーバーリファレンス
 
-このページでは、普段の`rdc`コマンドだけでは足りない作業のために、Rediaccサーバーが提供するものを説明します。リポジトリのファイルの場所、リポジトリを動かし続けるもの、よくある作業の進め方です。ほとんどの作業は、ワークステーションから`rdc`で行います。全体の設計については[アーキテクチャ](/ja/docs/architecture)を、Rediaccを構成する2つの部分については[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)を参照してください。
+このページでは、普段の`rdc`コマンドだけでは足りない作業のために、Rediaccサーバーが提供するものを説明します。リポジトリのファイルの場所、リポジトリを動かし続けるもの、よくある作業の進め方です。ほとんどの作業は、ワークステーションから`rdc`で行います。全体の設計については[アーキテクチャ](/ja/docs/architecture)を、Rediaccを構成する2つの部分については[CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)を参照してください。
 
 ## ディレクトリ構成
 

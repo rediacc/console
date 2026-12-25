@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: de
-sourceHash: "e6cad2b3d7f56ed3"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "75974b2e79e5b2be"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-Der Remote-MCP-Server lässt einen Agenten eine Config erreichen, ohne dass `rdc` auf dem Rechner des Agenten installiert ist. Jeder Agent verbindet sich mit der URL eines Grants, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Der Grant legt eine Config, ein Ablaufdatum und einen Scope fest: ein Nur-Lesen-Flag, eine Tool-Allowlist sowie Namensmuster für Maschinen und Repositories. Tool-Aufrufe laufen auf dem Executor der Organisation.
+Der Remote-MCP-Server lässt einen Agenten eine Config erreichen, ohne dass `rdc` auf dem Rechner des Agenten installiert ist. Jeder Agent verbindet sich mit der URL eines Grants, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Der Grant legt eine Config, ein Ablaufdatum und einen Scope fest: ein Nur-Lesen-Flag, eine Tool-Allowlist sowie Namensmuster für Maschinen und Repositories. Tool-Aufrufe laufen auf dem Executor der Organisation. Der von Rediacc gehostete Executor öffnet in seinem Arbeitsspeicher die Maschinen und Repositories des Grants mit ihren Secrets sowie den SSH-Schlüssel und die Einstellungen der Config. Er kann sie zwischen Aufrufen geöffnet halten, bis der Grant endet ([Einzelheiten](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Agenten verbinden
 

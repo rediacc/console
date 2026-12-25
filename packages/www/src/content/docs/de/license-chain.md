@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Nur Operationen, die auf der vollen Stufe validieren, lesen oder verschieben den
 
 ## Wie eine Lizenz ausgestellt und erneuert wird
 
-Die Workstation fordert eine Lizenz im angemeldeten Zustand an, und der Server signiert sie mit der nächsten Sequenznummer. Die Erneuerung läuft von der Maschine aus, die keine Kontozugangsdaten hält: Die installierte Lizenz selbst ist der Nachweis der Berechtigung. Eine Erneuerung behält die Repository-Identität und erhält neue Gültigkeitsfenster. Eine Erneuerung wird nie wegen der Zahl der Maschinen abgelehnt. Siehe [Lizenzerneuerung auf Maschinen](/de/docs/subscription-licensing-renewal).
+Die Workstation fordert eine Lizenz im angemeldeten Zustand an, und der Server signiert sie mit der nächsten Sequenznummer. Die Erneuerung läuft von der Maschine aus, die keine Kontozugangsdaten hält: Die installierte Lizenz selbst ist der Nachweis der Berechtigung. Eine Erneuerung behält die Repository-Identität und erhält neue Gültigkeitsfenster. Eine Erneuerung wird nie wegen der Zahl der Maschinen abgelehnt, eine neue Lizenz dagegen kann es werden. Siehe [Lizenzerneuerung auf Maschinen](/de/docs/subscription-licensing-renewal).
 
 Eine Erneuerung kann mit einem dieser Codes abgelehnt werden. Eine Ablehnung lässt die installierte Lizenz unberührt.
 
@@ -47,15 +47,16 @@ Eine Erneuerung kann mit einem dieser Codes abgelehnt werden. Eine Ablehnung lä
 | `INVALID_LICENSE_PAYLOAD` | Die Lizenz ist fehlerhaft aufgebaut |
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Das angehängte Delegierungszertifikat ist fehlgeschlagen, abgelaufen oder widerrufen worden |
 | `LICENSE_IDENTITY_MISMATCH` | Die Maschine ist nicht die lizenzierte, und die 40-tägige Kulanz ist verstrichen |
-| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | Das Abonnement braucht Aufmerksamkeit |
+| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | Das Abonnement braucht Aufmerksamkeit |
+| `MACHINE_REMOVED` | Die Maschine wurde aus dem Konto entfernt. Siehe [Warum eine Erneuerung abgelehnt wird](/de/docs/subscription-licensing-renewal#warum-eine-erneuerung-abgelehnt-wird) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Das Repository gehört zu einem anderen Abonnement |
 | `LICENSE_RENEWAL_FAILED` | Jeder andere Fehler |
 
 ## Delegierung bei On-Premise
 
-Ein On-Premise-Server signiert Lizenzen mit einem eigenen Schlüssel, berechtigt durch ein Delegierungszertifikat des Upstream-Account-Servers. Der Rediacc-Agent verifiziert beide Ebenen: das Zertifikat gegen Rediacc, dann die Lizenz gegen das Zertifikat. Der On-Premise-Server kann nicht außerhalb seiner Plangrenzen signieren, die im Zertifikat festgelegte Gesamtzahl der Ausstellungen nicht überschreiten und nicht über seine Gültigkeit hinaus weiter signieren. Jedes Abonnement hat ein aktives Zertifikat, und Kunden verwalten es im Portal unter **/account/delegation-certs**.
+Ein On-Premise-Server signiert Lizenzen mit einem eigenen Schlüssel, berechtigt durch ein Delegierungszertifikat des Upstream-Account-Servers. Der Rediacc-Agent verifiziert beide Ebenen: das Zertifikat gegen Rediacc, dann die Lizenz gegen das Zertifikat. Eine Maschine lehnt eine Lizenz ab, die den Tarif, die Repository-Größe oder die Gesamtzahl der Ausstellungen im Zertifikat überschreitet oder nach Ablauf des Zertifikats benutzt wird. Maschinen und monatliche Ausstellungen zählt der On-Premise-Server selbst. Jedes Abonnement hat ein aktives Zertifikat, und Kunden verwalten es im Portal unter **/account/delegation-certs**.
 
-Gültigkeit, Plan-Standards, die Durchsetzung eines einzigen aktiven Zertifikats und der Portal-Workflow stehen unter [Delegierungszertifikate](/de/docs/license-chain-delegation). Offline-Erneuerung, Fork-Erkennung und Audits stehen unter [Air-Gapped-Erneuerung und Audit](/de/docs/license-chain-air-gapped).
+Gültigkeit, Tarif-Standards, die Durchsetzung eines einzigen aktiven Zertifikats und der Portal-Workflow stehen unter [Delegierungszertifikate](/de/docs/license-chain-delegation). Offline-Erneuerung, Fork-Erkennung und Audits stehen unter [Air-Gapped-Erneuerung und Audit](/de/docs/license-chain-air-gapped).
 
 ## Verwandte Themen
 

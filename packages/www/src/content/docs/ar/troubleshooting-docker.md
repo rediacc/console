@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: ar
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # استكشاف الأخطاء: Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 وللخدمات الإنتاجية، استخدم Rediaccfile ([الخدمات](/ar/docs/services)).
 
-## تفشل الخدمة بعد ترقية renet
+## تفشل الخدمة بعد ترقية وكيل Rediacc
 
 يُعاد بناء إعداد Docker للمستودع عند كل بدء، فلا حاجة إلى ترحيل. أعد تشغيل خدمات المستودعات على الإصدار المثبّت، مستودعاً تلو الآخر. يعيد هذا تشغيل حاويات كل مستودع:
 

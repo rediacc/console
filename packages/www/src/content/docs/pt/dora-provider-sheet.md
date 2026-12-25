@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: pt
-sourceHash: "b9b586bdb0b8506b"
-sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
+sourceHash: "2e99d5a345f79c07"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) costuma copiar para o seu registo de informação sobre um prestador terceiro de serviços de TIC (Regulamento de Execução (UE) 2024/2956, modelos B_02.02, B_05.01 e B_05.02). Descreve o que o Rediacc fornece hoje. O que está previsto mas ainda não foi lançado aparece indicado como previsto. A classificação do serviço, a avaliação de criticidade e o próprio registo continuam a cargo da entidade financeira. Para o mapeamento regulamentar, consulte [NIS2 e DORA](/pt/docs/legal-nis2-dora).
@@ -24,7 +24,7 @@ Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE)
 | EUID | A confirmar com o extrato do registo comercial estónio; fornecido a pedido |
 | Número de IVA | {{vatNumber}} |
 | Morada da sede | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estónia |
-| LEI | Não possui; disponível a pedido |
+| LEI | Não possui |
 
 ## Serviços e localização dos dados
 
@@ -32,14 +32,14 @@ Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE)
 
 | Serviço | O que é | Tipo de serviço no registo |
 |---|---|---|
-| Serviço de conta alojado | O portal de conta e a API em `<region>.rediacc.cloud`: início de sessão, organizações, subscrições, emissão de licenças, armazenamento de configuração encriptado, armazenamento de backups alojado e registos de incidentes. | S19, serviço alojado |
+| Serviço de conta alojado | O portal de conta e a API em `<region>.rediacc.cloud`: início de sessão, organizações, subscrições, emissão de licenças, armazenamento de configuração encriptado, armazenamento de backups alojado, registos de incidentes, o serviço de comandos alojado e o Assistente de IA. | S19, serviço alojado |
 | Software on-premise | A CLI `rdc` e o agente Rediacc no servidor, executados pela entidade financeira nas suas próprias máquinas. Os dados dos repositórios permanecem nessas máquinas. | S13 (licença de software) com S03 (gestão e apoio de projetos de TIC) quando se contrata apoio |
 
 As linhas aplicáveis dependem do que a entidade financeira utiliza. Os tipos de registo são um mapeamento sugerido. A escolha final cabe à entidade, segundo as suas próprias regras de registo.
 
 ### Opção on-premise
 
-Os repositórios, os respetivos daemons Docker e os dados correm em máquinas operadas pela entidade financeira, e o `rdc` chega a elas por SSH. O Rediacc não trata os dados dos repositórios em execução. Os backups alojados, quando usados, são guardados pela Rediacc encriptados com chaves detidas pelo cliente. A utilização do serviço de conta alojado continua a ser opcional, para as funcionalidades de licença, configuração e backup. Consulte [Arquitetura](/pt/docs/architecture) e [Soberania dos dados](/pt/docs/legal-data-sovereignty).
+Os repositórios, os respetivos daemons Docker e os dados correm em máquinas operadas pela entidade financeira, e o `rdc` chega a elas por SSH. O Rediacc só trata os dados dos repositórios em execução quando a entidade utiliza [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ou o Assistente de IA. Os backups alojados, quando usados, são guardados pela Rediacc encriptados com chaves detidas pelo cliente. A utilização do serviço de conta alojado continua a ser opcional, para as funcionalidades de licença, configuração e backup. Consulte [Arquitetura](/pt/docs/architecture) e [Soberania dos dados](/pt/docs/legal-data-sovereignty).
 
 ### Localização dos dados
 
@@ -61,22 +61,23 @@ A lista corresponde à secção 7 do [Acordo de Tratamento de Dados](/pt/data-pr
 
 | Subcontratante | País | Nível | Função |
 |---|---|---|---|
-| Cloudflare, Inc. | Estados Unidos; rede global | 1 | Alojamento do portal de conta e da API (Workers), da base de dados de contas (D1), do armazenamento de backups e de objetos (R2), distribuição de conteúdos, DNS e proteção contra bots nos formulários (Turnstile) |
+| Cloudflare, Inc. | Estados Unidos; rede global | 1 | Alojamento do portal de conta e da API (Workers), da base de dados de contas (D1), do armazenamento de cópias de segurança alojado pela Rediacc e do armazenamento de objetos (R2), distribuição de conteúdos, DNS, proteção contra bots nos formulários (Turnstile), os contentores do serviço de comandos alojado e do Assistente de IA, e o armazenamento dos relatórios de atividade (Analytics Engine). Apenas se o cliente tiver aceitado o texto sobre a Rediacc AI: transmissão do chat à Anthropic (AI Gateway) e o registo destes pedidos, sem perguntas nem respostas |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | A região AWS que serve a região da conta | 1 | Envio de correio eletrónico transacional, como ligações de início de sessão, avisos e faturas |
 | Hostinger | União Europeia (servidores virtuais) | 1 | Ponto de telemetria e observabilidade que recebe dados de telemetria e registos do serviço |
+| Anthropic Ireland, Limited | Irlanda; tratamento nos Estados Unidos, na Europa, na Ásia e na Austrália, armazenamento nos Estados Unidos; para verificações de segurança, apoio e incidentes de segurança, também noutros países onde a Anthropic ou o seu grupo trabalham | 1 | Apenas se o cliente tiver aceitado o texto sobre a Rediacc AI: resposta ao chat com um modelo de IA |
 
-Um fornecedor de modelos que o cliente liga a um agente de IA não é subcontratante, porque o Rediacc nem o escolhe nem lhe dá instruções.
+Um fornecedor de modelos que um cliente liga ao Assistente de IA ou ao seu próprio agente de IA não é um subcontratante, porque o cliente o escolhe e tem o contrato com ele. Os fornecedores da Rediacc AI são subcontratantes, porque a Rediacc os escolhe e tem o contrato com eles.
 
 ### Prazos de pré-aviso
 
 | Evento | Prazo |
 |---|---|
-| Adição ou substituição de um subcontratante | Pelo menos 30 dias antes da alteração, mediante atualização do Acordo de Tratamento de Dados e notificação para o e-mail da conta. Uma objeção razoável dentro desse prazo pode levar à cessação dos serviços afetados, com reembolso das taxas pagas antecipadamente. |
+| Adição ou substituição de um subcontratante | Pelo menos 30 dias antes da alteração, mediante atualização do Acordo de Tratamento de Dados e notificação para o e-mail da conta. Uma objeção razoável dentro desse prazo pode levar à cessação dos serviços afetados, com reembolso das taxas pagas antecipadamente. Para a Rediacc AI, um proprietário ou administrador autoriza as duas empresas indicadas no respetivo texto ao aceitá-lo, e elas podem trabalhar a partir desse momento. |
 | Alteração substancial dos Termos de Serviço | Pelo menos 30 dias antes de produzir efeitos |
-| Alteração de preços | 30 dias, com efeito no início do período de faturação seguinte |
-| Correção de uma violação substancial antes da cessação | 30 dias após notificação escrita |
+| Alteração de preços | Pelo menos 30 dias (mensal) ou 60 dias (anual) antes do período de faturação em que se aplica |
+| Sanação de um incumprimento substancial antes da cessação | 30 dias após um aviso em forma de texto |
 | Exportação dos dados da conta após a cessação | Em 30 dias, seguindo-se a eliminação dos sistemas ativos |
-| Incidente de segurança no Rediacc | Aviso prévio em 24 horas, notificação em 72 horas e relatório final no prazo de um mês após a notificação, contados a partir do conhecimento do incidente pelo Rediacc. Consulte [Resposta a incidentes de segurança](/pt/docs/security-incident-response). |
+| Incidente de segurança no Rediacc | Aviso prévio em 24 horas e notificação em 72 horas, ambos contados a partir do conhecimento do incidente pelo Rediacc, e relatório final no prazo de um mês após a notificação. Consulte [Resposta a incidentes de segurança](/pt/docs/security-incident-response). |
 
 Uma primeira notificação, em regime de melhor esforço, em 4 horas após o conhecimento da Rediacc, para organizações com perfil DORA, está prevista mas ainda não foi lançada. Continua a ser um melhor esforço e não uma garantia até existirem um suplente designado e uma segunda via de alerta. Até ao lançamento, o aviso prévio de 24 horas aplica-se a todas as organizações.
 

@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: es
-sourceHash: "5ad5a3d89fc61ca4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3326dac0ddf1fdf6"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 Muchos países exigen que los datos personales se almacenen y traten dentro de sus fronteras, o restringen su transferencia al extranjero. Los datos de los repositorios de Rediacc permanecen en las máquinas que elige el cliente, así que situar esas máquinas en la jurisdicción exigida mantiene allí esos datos. Los forks se hacen en la misma máquina, y las copias de seguridad van al almacén alojado de Rediacc o a los destinos que configura el cliente.
@@ -20,13 +20,13 @@ Esta página lista las leyes implicadas. Que un despliegue concreto cumpla una l
 | Propiedad | SaaS alojado | Rediacc autoalojado |
 |----------|-------------|---------------------|
 | Ubicación de los datos de los repositorios | Centros de datos del proveedor | Las máquinas del cliente |
-| Transferencia transfronteriza de los datos de los repositorios | Depende del proveedor | Ninguna para los datos en ejecución. Las copias de seguridad van a la región de la cuenta o al destino que elija el cliente |
-| Credenciales de cifrado | A menudo gestionadas por el proveedor | Guardadas en la configuración local del operador |
+| Transferencia transfronteriza de los datos de los repositorios | Depende del proveedor | Ninguna para los datos en ejecución, salvo lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA. Con Rediacc AI, los chats van a Anthropic, que puede tratarlos en Estados Unidos, Europa, Asia y Australia, y almacena datos en Estados Unidos. Las copias de seguridad van a la región de la cuenta o al destino que elija el cliente |
+| Credenciales de cifrado | A menudo gestionadas por el proveedor | Guardadas en la configuración del cliente |
 | Copias de staging | Pueden salir del control del cliente | Fork en la misma máquina |
 
 ## Qué no es local
 
-El servicio de cuentas de Rediacc (portal, licencias, registro de auditoría, almacén de configuración opcional) lo aloja Rediacc en la región elegida al registrarse. Contiene datos de cuenta, blobs de configuración cifrados y, si usas el almacenamiento de copias alojado por Rediacc, copias de seguridad cifradas. No puede leer los datos de repositorios que contienen. Consulta [Regiones de datos](/es/docs/data-regions) para saber dónde vive cada tipo de dato y qué ubicaciones están garantizadas o son de mejor esfuerzo.
+El servicio de cuentas de Rediacc (portal, licencias, registro de auditoría, almacén de configuración opcional) lo aloja Rediacc en la región elegida al registrarse. Contiene datos de cuenta, blobs de configuración cifrados y, si usas el almacenamiento de copias alojado por Rediacc, copias de seguridad cifradas. No puede leer los datos de repositorios que contienen. [El servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA son distintos: tratan en forma legible los comandos, su salida y lo que leen, mientras trabajan. Consulta [Regiones de datos](/es/docs/data-regions) para saber dónde vive cada tipo de dato y qué ubicaciones están garantizadas o son de mejor esfuerzo.
 
 El servicio se ejecuta en Cloudflare, una empresa estadounidense, salvo que el cliente lo ejecute en su propio servidor. En la región de la UE, las configuraciones, las copias alojadas y los archivos de auditoría se guardan en la UE. Las configuraciones y las copias están cifradas con claves que guarda el cliente; los datos de la cuenta son legibles en Cloudflare. Todos los planes con cuenta pueden ejecutar en su lugar el servicio de cuentas en su propio servidor: consulta [Instalación on-premise](/es/docs/on-premise). Un servidor así necesita un certificado firmado por Rediacc. Cuando el certificado ha caducado, las máquinas no aceptan licencias nuevas ni renovadas de este servidor. Copiar y mover repositorios también espera hasta que se renueve. Las aplicaciones en ejecución siguen funcionando.
 
@@ -39,7 +39,7 @@ Cada entrada nombra la ley y el tipo de norma que aborda el autoalojamiento. Com
 | Unión Europea | [RGPD](https://gdpr-info.eu/) | Las transferencias fuera de la UE/EEE necesitan un mecanismo de transferencia. Consulta [Cumplimiento del RGPD](/es/docs/legal-gdpr). |
 | China | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | Las transferencias transfronterizas pueden requerir una evaluación de seguridad. |
 | Brasil | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | Medidas de seguridad y transferencias internacionales restringidas. |
-| India | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | Las transferencias pueden restringirse a los países de una lista. |
+| India | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | El gobierno puede restringir las transferencias a los países que designe. |
 | Turquía | [KVKK](https://kvkk.gov.tr/en/) | Las transferencias internacionales están restringidas. |
 | Corea del Sur | [PIPA](https://www.pipc.go.kr/eng/index.do) | Cifrado de los datos personales almacenados y transmitidos. |
 | Japón | [APPI](https://www.ppc.go.jp/en/legal/) | Las transferencias requieren una protección adecuada en el destinatario. |

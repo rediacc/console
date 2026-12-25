@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: it
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ Un'esecuzione che supera l'intervallo della propria pianificazione non ne mette 
 | Indisponibilità | Nessuna | Arresto e avvio per repository |
 | Frequenza | Oraria o più frequente | Giornaliera o settimanale |
 
-Entrambi scrivono sullo stesso chunk store, e le celle condivise vengono memorizzate una sola volta. Un repository può avere una strategia a caldo oraria e una a freddo settimanale. Le strategie sono descritte in [Backup pianificati](/it/docs/backup-restore-schedules).
+Entrambi scrivono sullo stesso chunk store, e i dati presenti in entrambi vengono memorizzati una sola volta. Un repository può avere una strategia a caldo oraria e una a freddo settimanale. Le strategie sono descritte in [Backup pianificati](/it/docs/backup-restore-schedules).
 
 ## Correlati
 

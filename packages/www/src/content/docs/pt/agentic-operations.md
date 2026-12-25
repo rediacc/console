@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: pt
-sourceHash: "fef15bb49eb3ca86"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "65ce84b8bfcd76de"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-As operações agênticas transformam os problemas nas máquinas de uma equipa em trabalho que a equipa pode ver e tratar. Cada problema que as verificações encontram, como um contentor parado ou uma cópia de segurança em atraso, abre um chat partilhado. Um aviso de segurança abre antes um caso, e o seu chat começa quando um membro seleciona **Fix with AI**. As verificações que encontram os problemas são determinísticas e não chamam nenhum modelo. Um modelo só corre depois do clique de uma pessoa.
+As operações agênticas transformam os problemas nas máquinas de uma equipa em trabalho que a equipa pode ver e tratar. Cada problema que as verificações encontram, como um contentor parado ou uma cópia de segurança em atraso, abre um chat partilhado. Um aviso de segurança abre antes um caso, e o seu chat começa quando um membro seleciona **Corrigir com IA**. As verificações que encontram os problemas são determinísticas e não chamam nenhum modelo. Um modelo só corre depois do clique de uma pessoa.
 
 ## Deteções
 
@@ -36,9 +36,9 @@ O servidor guarda apenas códigos, gravidades, estados e assuntos com hash. Os n
 As verificações correm no navegador de um membro da equipa que tenha a consola aberta e desbloqueada, e nada corre sem esse membro. Com um intervalo de 1 hora, um contentor que parou às 09:10 abre um chat até às 10:10. Só uma sessão desbloqueada corre verificações de cada vez.
 ## Chats automatizados
 
-Cada deteção aberta, nova ou alterada, abre ou atualiza um chat, que começa com texto determinístico, como o contentor, o código de saída e as últimas linhas de registo. Os chats automatizados são partilhados com a equipa e listados na secção **Automated** do histórico de chats, acima dos Fixados.
+Cada deteção aberta, nova ou alterada, abre ou atualiza um chat, que começa com texto determinístico, como o contentor, o código de saída e as últimas linhas de registo. Os chats automatizados são partilhados com a equipa e listados na secção **Automáticos** do histórico de chats, acima dos Fixados.
 
-Uma resposta é o clique de consentimento que inicia o modelo no fornecedor de IA do próprio membro. Para uma correção automática segura, **Fix** marca a deteção como estando a ser corrigida para toda a equipa e abre o seu chat. O assistente pergunta antes de cada comando que altere ou elimine dados ([Chat do assistente](/pt/docs/ai-console#assistant-chat)).
+Uma resposta é o clique de consentimento que inicia o modelo do fornecedor de IA em uso. Para uma correção automática segura, **Corrigir** marca a deteção como estando a ser corrigida para toda a equipa e abre o seu chat. O assistente pergunta-lhe antes de alguns passos, e outros passos podem correr sem uma pergunta ([Chat do assistente](/pt/docs/ai-console#assistant-chat)).
 
 ## Etiquetas de Stack
 
@@ -50,7 +50,7 @@ As etiquetas de stack nomeiam os componentes que um repositório executa, como n
 
 ## Partilhar Feedback
 
-**Share feedback** está no menu de mais do compositor. Após uma falha do executor, um turno falhado ou um erro de página, o chat mostra também um cartão que o oferece, e nenhuma chamada ao modelo acontece até o cartão ser clicado. O agente faz algumas perguntas e depois redige um relatório com os detalhes sensíveis removidos. Nada é enviado até o rascunho ser aprovado.
+**Enviar feedback** está no menu de mais do compositor. Após uma falha do executor, um turno falhado ou um erro de página, o chat mostra também um cartão que o oferece, e nenhuma chamada ao modelo acontece até o cartão ser clicado. O agente faz algumas perguntas e depois redige um relatório com os detalhes sensíveis removidos. Nada é enviado até o rascunho ser aprovado.
 
 Uma linha por baixo da barra de chat diz "Rediacc uses AI and can make mistakes." e liga a esta página.
 

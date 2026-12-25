@@ -8,11 +8,11 @@ tags:
 subcategory: platform
 order: 2
 language: et
-sourceHash: "7ab1a52cd5b96acd"
+sourceHash: "ae269d80d87b7991"
 sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc tarnib CLI uuendusi kahe kanali kaudu, **Stable** ja **Edge**. Mõlemad ühenduvad sama tootega, seega on konto, selle plaan ja piirangud mõlemal identsed. Kanalid erinevad ainult selles, kui ruttu väljalase paigalduseni jõuab.
+Rediacc tarnib CLI uuendusi kahe kanali kaudu, **Stable** ja **Edge**. Mõlemad ühenduvad sama tootega, seega on konto, selle pakett ja piirangud mõlemal identsed. Kanalid erinevad ainult selles, kui ruttu väljalase paigalduseni jõuab.
 
 ## Kanalite võrdlus
 
@@ -21,7 +21,7 @@ Rediacc tarnib CLI uuendusi kahe kanali kaudu, **Stable** ja **Edge**. Mõlemad 
 | **Juurutuse takt** | Pärast 7-päevast läbimist Edge'is | Iga liitmine harusse main |
 | **Sobib** | Tootmisele ja tasulistele töökoormustele | Varajaseks ligipääsuks ja hindamiseks |
 | **Kompromiss** | Uusimad funktsioonid saabuvad kuni 7 päeva hiljem | Uuem, vähem testitud kood |
-| **Plaanid, piirangud, konto ja andmed** | Samad | Samad |
+| **Paketid, piirangud, konto ja andmed** | Samad | Samad |
 
 Edge on vaikimisi: paigaldusskriptid ja `rdc update` kasutavad seda, kui kanalit pole valitud ega konfiguratsiooni salvestatud. Tootmine ja tasulised töökoormused valivad Stable'i. Kriitilisi kiirparandusi saab Stable'ile välja anda ootamata läbimist.
 
@@ -50,9 +50,9 @@ rdc update --channel stable
 
 Juurutuse juuradministraator seab vanimad kliendiversioonid, mida teenus aktsepteerib, aadressil **/account/admin/version-policy**, nii et väljalaske saab kõrvaldada ootamata, kuni iga paigaldus uueneb. Igal kliendi tüübil (CLI, töölaud ja veeb) on oma rida.
 
-1. **Add policy** loob rea kliendi tüübile, millel seda pole.
+1. **Lisa** koos kliendi tüübi nimega, sildi **Lisa poliitika:** kõrval, avab uue rea kliendi tüübile, millel seda pole.
 2. **Edit** seab **Min Version**, millest madalama kliendi teenus tagasi lükkab, ja **Warn Version**, millest madalamal kliendile öeldakse uuendada.
-3. **Save** salvestab muudatuse koos ajaga ja administraatoriga, kes selle tegi.
+3. **Salvesta** või uues reas **Lisa** salvestab muudatuse koos ajaga ja administraatoriga, kes selle tegi.
 
 ## Seotud
 

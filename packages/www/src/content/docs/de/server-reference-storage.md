@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: de
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Server-Referenz: Speicher
@@ -49,11 +49,11 @@ Der Mirror muss das OBS-Repository unverändert bereitstellen, weil die Signatur
 
 ## Cluster-Nodes
 
-Auf einem Cluster-Node ist `renet kube` das Gegenstück zu `renet compose`. Es setzt `KUBECONFIG` und wendet Manifeste oder Helm-Charts aus dem `up()` eines Rediaccfiles an:
+Auf einem Cluster-Node muss nichts eingetippt werden. `rdc repo up` wendet die Dateien im Ordner `manifests/` des Repositorys auf dessen Namespace an. Um `kubectl` zu verwenden, führen Sie es auf der Workstation mit der Kubeconfig des Clusters aus:
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 Den Benutzer-Workflow beschreibt [Kubernetes](/de/docs/kubernetes), gesteuert über `rdc cluster` und die Repository-Befehle.

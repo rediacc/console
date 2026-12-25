@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Chaîne de licences et délégation
 
-Chaque licence qu'un serveur de comptes émet est enregistrée dans un registre en ajout seul, et chaque entrée est liée cryptographiquement à la précédente. Les altérations, les rejeux et le partage de licences deviennent détectables sur la machine elle-même. Les déploiements sur site étendent cela avec un certificat de délégation, qui permet à un serveur local de signer des licences dans les limites d'un abonnement.
+Chaque licence qu'un serveur de compte émet est enregistrée dans un registre en ajout seul, et chaque entrée est liée cryptographiquement à la précédente. Les altérations, les rejeux et le partage de licences deviennent détectables sur la machine elle-même. Les déploiements sur site étendent cela avec un certificat de délégation, qui permet à un serveur local de signer des licences dans les limites d'un abonnement.
 
 ## Ce contre quoi la chaîne protège
 
@@ -37,7 +37,7 @@ Seules les opérations qui valident au niveau complet lisent ou font avancer l'�
 
 ## Comment une licence est émise et renouvelée
 
-Le poste de travail demande une licence en étant authentifié, et le serveur la signe avec le numéro de séquence suivant. Le renouvellement s'exécute depuis la machine, qui ne détient aucun identifiant de compte : la licence installée est elle-même la preuve du droit. Un renouvellement conserve l'identité du dépôt et obtient de nouvelles fenêtres de validité. Un renouvellement n'est jamais refusé à cause du nombre de machines. Voir [Renouvellement des licences sur les machines](/fr/docs/subscription-licensing-renewal).
+Le poste de travail demande une licence en étant authentifié, et le serveur la signe avec le numéro de séquence suivant. Le renouvellement s'exécute depuis la machine, qui ne détient aucun identifiant de compte : la licence installée est elle-même la preuve du droit. Un renouvellement conserve l'identité du dépôt et obtient de nouvelles fenêtres de validité. Un renouvellement n'est jamais refusé à cause du nombre de machines, alors qu'une nouvelle licence peut l'être. Voir [Renouvellement des licences sur les machines](/fr/docs/subscription-licensing-renewal).
 
 Un renouvellement peut être refusé avec l'un de ces codes. Un refus laisse la licence installée intacte.
 
@@ -47,15 +47,16 @@ Un renouvellement peut être refusé avec l'un de ces codes. Un refus laisse la 
 | `INVALID_LICENSE_PAYLOAD` | La licence est mal formée |
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Le certificat de délégation joint est invalide, a expiré ou a été révoqué |
 | `LICENSE_IDENTITY_MISMATCH` | La machine n'est pas celle qui est sous licence et la grâce de 40 jours est écoulée |
-| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | L'abonnement demande une intervention |
+| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | L'abonnement demande une intervention |
+| `MACHINE_REMOVED` | La machine a été retirée du compte. Voir [Pourquoi un renouvellement est refusé](/fr/docs/subscription-licensing-renewal#pourquoi-un-renouvellement-est-refusé) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Le dépôt appartient à un autre abonnement |
 | `LICENSE_RENEWAL_FAILED` | Toute autre défaillance |
 
 ## Délégation pour le site
 
-Un serveur sur site signe les licences avec sa propre clé, autorisée par un certificat de délégation du serveur de comptes amont. L'agent Rediacc vérifie les deux niveaux : le certificat par rapport à Rediacc, puis la licence par rapport au certificat. Le serveur sur site ne peut pas signer hors des limites de son offre, ne peut pas dépasser le total d'émissions du certificat et ne peut pas continuer à signer au-delà de sa validité. Chaque abonnement a un certificat actif, que les clients gèrent dans le portail à **/account/delegation-certs**.
+Un serveur sur site signe les licences avec sa propre clé, autorisée par un certificat de délégation du serveur de compte amont. L'agent Rediacc vérifie les deux niveaux : le certificat par rapport à Rediacc, puis la licence par rapport au certificat. Une machine rejette une licence qui dépasse le forfait, la taille de dépôt ou le total d'émissions du certificat, ou qui est utilisée après l'expiration du certificat. Le serveur sur site compte lui-même les machines et les émissions mensuelles. Chaque abonnement a un certificat actif, que les clients gèrent dans le portail à **/account/delegation-certs**.
 
-La validité, les valeurs par défaut des offres, l'application du certificat unique actif et le workflow du portail sont décrits dans [Certificats de délégation](/fr/docs/license-chain-delegation). Le renouvellement hors ligne, la détection de divergence et les audits sont décrits dans [Renouvellement isolé du réseau et audit](/fr/docs/license-chain-air-gapped).
+La validité, les valeurs par défaut des forfaits, l'application du certificat unique actif et le workflow du portail sont décrits dans [Certificats de délégation](/fr/docs/license-chain-delegation). Le renouvellement hors ligne, la détection de divergence et les audits sont décrits dans [Renouvellement isolé du réseau et audit](/fr/docs/license-chain-air-gapped).
 
 ## Voir aussi
 

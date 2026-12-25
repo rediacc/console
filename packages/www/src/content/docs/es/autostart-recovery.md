@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: es
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Inicio automático y recuperación
@@ -18,9 +18,9 @@ Los repositorios con el inicio automático activado se levantan solos en el arra
 
 ## Cómo funciona el inicio automático
 
-Al activar el inicio automático se añade un archivo de clave aleatorio como segundo método de desbloqueo del volumen cifrado del repositorio, de modo que la máquina lo monta sin la frase de contraseña. La frase de contraseña sigue funcionando igual. En el arranque, la unidad `rediacc-autostart.service` monta cada repositorio con inicio automático, arranca su daemon de Docker y ejecuta el hook `up()` del Rediaccfile. Al apagar, ejecuta `down()`, detiene Docker y cierra los volúmenes.
+Al activar el inicio automático se añade un archivo de clave aleatorio como segundo método de desbloqueo del volumen cifrado del repositorio, de modo que la máquina lo monta sin la clave de disco. La clave de disco sigue funcionando igual. En el arranque, la unidad `rediacc-autostart.service` monta cada repositorio con inicio automático, arranca su daemon de Docker y ejecuta el hook `up()` del Rediaccfile. Al apagar, ejecuta `down()`, detiene Docker y cierra los volúmenes.
 
-> **Nota de seguridad:** el archivo de clave abre el repositorio sin la frase de contraseña. Cualquiera con root en la máquina puede montar los repositorios con inicio automático. Sopesa eso frente al modelo de amenazas antes de activar el inicio automático en repositorios sensibles.
+> **Nota de seguridad:** el archivo de clave abre el repositorio sin la clave de disco. Cualquiera con root en la máquina puede montar los repositorios con inicio automático. Sopesa eso frente al modelo de amenazas antes de activar el inicio automático en repositorios sensibles.
 
 Los repositorios creados antes de que existiera el desbloqueo rápido con archivo de clave pagan una derivación de clave de varios segundos en cada montaje. Convertirlos es una tarea del operador en la máquina, con el repositorio desmontado.
 
@@ -49,14 +49,15 @@ Un repositorio que no logra recuperarse se reintenta con retrasos crecientes.
 | 2 | 2 minutos |
 | 3 | 5 minutos |
 | 4 | 15 minutos |
-| 5 y posteriores | 30 minutos, luego 60 minutos |
+| 5 | 30 minutos |
+| 6 y posteriores | 60 minutos |
 
-Tras 5 fallos consecutivos, el reconciliador escribe un archivo marcador y registra un error. El marcador sobrevive a la rotación de registros y significa que el repositorio necesita la atención de un operador. La recuperación automática se detiene para ese repositorio hasta que se borre el marcador.
+Tras 5 fallos consecutivos, el reconciliador escribe un archivo marcador y registra un error. El marcador sobrevive a la rotación de registros y significa que el repositorio necesita la atención de un operador. La recuperación automática continúa, con un intento cada 60 minutos. Una recuperación correcta elimina el marcador.
 
 Causas habituales:
 
 - Una licencia del repositorio no fiable o caducada.
-- Un archivo de clave borrado, que no deja forma de montar sin la frase de contraseña.
+- Un archivo de clave borrado, que no deja forma de montar sin la clave de disco.
 - Un Rediaccfile defectuoso, como un error de sintaxis o un `up()` que siempre falla.
 
 ## Inspeccionar la recuperación
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Cada archivo marcador lleva el nombre del GUID de un repositorio. Asócialo con un nombre mediante `rdc repo list`. Tras corregir la causa, borra el marcador y en el siguiente ciclo del temporizador se vuelve a intentar:
+Cada archivo marcador lleva el nombre del GUID de un repositorio. Asócialo con un nombre mediante `rdc repo list`. Una vez corregida la causa, el siguiente intento llega en un plazo de 60 minutos. Para volver a intentarlo en el siguiente disparo del temporizador, borra el marcador y la espera guardada:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## Relacionado

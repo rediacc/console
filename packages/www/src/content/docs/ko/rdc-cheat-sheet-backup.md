@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ko
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # 백업 치트 시트
@@ -23,7 +23,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | 스냅샷 업로드: 먼저 전체 목록, 이후에는 바뀐 데이터 |
 | `rdc backup snapshot <repo> --dry-run` | 업로드될 내용을 보고 |
-| `rdc backup manifests <repo>` | 저장된 스냅샷을 리포지터리, 머신과 함께 나열 |
+| `rdc backup manifests <repo> -o json` | 저장된 스냅샷을 리포지터리, 머신과 함께 나열 |
 | `rdc backup browse <repo>` | 리포지터리에 들어 있는 파일 나열 |
 | `rdc backup verify <repo>` | 청크 저장소와 대조해 백업 검증 |
 | `rdc backup usage` | 할당량 대비 저장된 바이트 |

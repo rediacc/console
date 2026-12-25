@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ru
-sourceHash: "1421e5583a666d9d"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "34c86df1d8a0ed66"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Жизненный цикл Rediaccfile
@@ -45,7 +45,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 ## Тайм-ауты
 
-`up()` и `down()` получают по 10 минут. Изменить это можно флагами `--up-timeout` и `--down-timeout` или переменными `RENET_UP_TIMEOUT`, `RENET_DOWN_TIMEOUT`, `RENET_HEALTH_TIMEOUT` и `RENET_REPAIR_TIMEOUT` на машине. Rediaccfile может повысить предел строкой-комментарием:
+`up()` и `down()` получают по 10 минут. Rediaccfile может повысить предел строкой-комментарием:
 
 ```bash
 # rediacc:timeout up=20m down=15m backup=120s health=60s repair=10m

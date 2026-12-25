@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: de
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Migrationsleitfaden
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-Nutzen Sie `renet compose --`, nie `docker compose` oder `sudo docker`. Der Wrapper ergänzt das Host-Netzwerk, die Adressen pro Dienst und die Diensterkennung, auf die Repositories angewiesen sind, und ein bloßes `docker compose` wird bei der Validierung abgelehnt. `sudo` verwirft außerdem `DOCKER_HOST`, was Container an den System-Daemon schickt. Einzelheiten zum Lifecycle stehen unter [Dienste](/de/docs/services).
+Nutzen Sie `renet compose --`, den Befehl des Rediacc-Agenten auf der Maschine, nie `docker compose` oder `sudo docker`. Der Wrapper ergänzt das Host-Netzwerk, die Adressen pro Dienst und die Diensterkennung, auf die Repositories angewiesen sind, und ein bloßes `docker compose` wird bei der Validierung abgelehnt. `sudo` verwirft außerdem `DOCKER_HOST`, was Container an den System-Daemon schickt. Einzelheiten zum Lifecycle stehen unter [Dienste](/de/docs/services).
 
 ## 5. Die Compose-Datei anpassen
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` bindet das Repository ein, startet seinen Docker-Daemon und führt `up()` aus den Rediaccfiles aus. Damit Dienste nach einem Neustart des Servers automatisch starten, führen Sie `rdc repo admin autostart enable my-project` aus, was einen Schlüssel auf dem Server ablegt, sodass jeder mit Root-Rechten das Repository einbinden kann. Siehe [Dienste](/de/docs/services-autostart).
+`repo up` bindet das Repository ein, startet seinen Docker-Daemon und führt `up()` aus den Rediaccfiles aus. Damit Dienste nach einem Neustart des Servers automatisch starten, führen Sie `rdc repo admin autostart enable my-project` aus, was einen Schlüssel auf dem Server ablegt, sodass jeder mit Root-Rechten das Repository einbinden kann. Siehe [Autostart beim Booten](/de/docs/services-autostart).
 
 ## Datenbanken und Abhängigkeiten
 

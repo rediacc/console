@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ar
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # مرجع الخادم: الأوامر
@@ -31,7 +31,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Compose وDocker
 
-داخل Rediaccfile، تبدأ `up()` و`down()` الخدمات وتوقفها بالأمر `renet compose`، الذي يعمل على الخادم:
+داخل Rediaccfile، تبدأ `up()` و`down()` الخدمات وتوقفها بالأمر `renet compose`، وهو أمر من أوامر وكيل Rediacc على الخادم:
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-على الخادم، تبلّغ `renet proxy status` و`renet proxy routes` و`renet proxy health` عن الوكيل ومساراته وصحتها. تأتي المسارات من تسميات الحاويات. راجع [الشبكات](/ar/docs/networking).
+على الخادم، تبلّغ `sudo renet proxy status` و`sudo renet proxy routes` و`sudo renet proxy health` عن الوكيل ومساراته وصحتها. تأتي المسارات من تسميات الحاويات. راجع [الشبكات](/ar/docs/networking).
 
 ## نقاط التفتيش
 
@@ -111,4 +111,4 @@ rdc machine repair server-1            # run the safe fixes for health findings
 
 - [مرجع الخادم](/ar/docs/server-reference)
 - [مرجع الخادم: التخزين](/ar/docs/server-reference-storage)
-- [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet)
+- [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/cli-and-server-agent)

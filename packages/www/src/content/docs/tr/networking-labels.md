@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: tr
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `rediacc.repo_name` | Depo adı |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Servisin dinlediği bağlantı noktaları |
 
-Yalnızca bu etiketleri taşıyan bir konteyner otomatik bir rota alır. Veritabanları ve önbellekler gibi iç servisler bu durumda kalmalıdır.
+Yalnızca bu etiketleri taşıyan bir konteyner internetten erişilen bir rota almaz. Veritabanları ve önbellekler gibi iç servisler bu durumda kalmalıdır. Bir servise otomatik HTTPS rotası vermek için HTTP portuyla `rediacc.service_port` etiketini ekleyin.
 
 ## Tek etiketle özel alan adı
 

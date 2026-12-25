@@ -18,8 +18,8 @@ proofs:
   - id: import-check-script
     ref: packages/cli/src/services/import-check/collect-script.ts#COLLECT_SCRIPT
     hash: 'f40bfa07319e'
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 迁移指南
@@ -109,7 +109,7 @@ down() {
 }
 ```
 
-请使用 `renet compose --`，不要使用 `docker compose` 或 `sudo docker`。该封装会添加仓库所依赖的主机网络、每个服务的地址和服务发现，而单独的 `docker compose` 会在验证时被拒绝。`sudo` 还会丢掉 `DOCKER_HOST`，使容器被送到系统守护进程上。生命周期的详情见[服务](/zh/docs/services)。
+请使用机器上的 Rediacc 代理的命令 `renet compose --`，不要使用 `docker compose` 或 `sudo docker`。该封装会添加仓库所依赖的主机网络、每个服务的地址和服务发现，而单独的 `docker compose` 会在验证时被拒绝。`sudo` 还会丢掉 `DOCKER_HOST`，使容器被送到系统守护进程上。生命周期的详情见[服务](/zh/docs/services)。
 
 ## 5. 调整 compose 文件
 
@@ -122,7 +122,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` 会挂载仓库、启动其 Docker 守护进程，并运行 Rediaccfile 中的 `up()`。若要在服务器重启后自动启动服务，请运行 `rdc repo admin autostart enable my-project`，它会在服务器上存放一个密钥，所以任何拥有 root 权限的人都可以挂载该仓库。参见[服务](/zh/docs/services-autostart)。
+`repo up` 会挂载仓库、启动其 Docker 守护进程，并运行 Rediaccfile 中的 `up()`。若要在服务器重启后自动启动服务，请运行 `rdc repo admin autostart enable my-project`，它会在服务器上存放一个密钥，所以任何拥有 root 权限的人都可以挂载该仓库。参见[开机自动启动](/zh/docs/services-autostart)。
 
 ## 数据库和依赖
 

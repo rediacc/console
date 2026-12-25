@@ -1,6 +1,6 @@
 ---
 title: "Instalação On-Premise"
-description: "Instale o servidor de contas do Rediacc numa máquina sob o controlo do operador com um único comando e mantenha-o atualizado."
+description: "Instale o servidor de conta do Rediacc numa máquina sob o controlo do operador com um único comando e mantenha-o atualizado."
 category: "Guides"
 tags:
   - account
@@ -14,7 +14,7 @@ sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 
 # Instalação On-Premise
 
-O Rediacc pode executar o servidor de contas, o portal web e a distribuição da CLI numa infraestrutura controlada pelo cliente. O `rdc server install` trata de tudo numa máquina acessível por SSH: verificações da máquina, configuração do agente Rediacc, DNS, TLS, geração de chaves, licenciamento, arranque e a conta do proprietário. É necessária uma conta registada (`rdc auth login`). O servidor passa então a gerir as suas próprias licenças dentro dos limites do plano.
+O Rediacc pode executar o servidor de conta, o portal web e a distribuição da CLI numa infraestrutura controlada pelo cliente. O `rdc server install` trata de tudo numa máquina acessível por SSH: verificações da máquina, configuração do agente Rediacc, DNS, TLS, geração de chaves, licenciamento, arranque e a conta do proprietário. É necessária uma conta registada (`rdc auth login`). O servidor passa então a gerir as suas próprias licenças dentro dos limites do plano.
 
 Cada valor tem uma opção. Num terminal, um valor em falta é pedido. Com `--yes`, nada é pedido e um valor em falta é recusado. Cada passo fica registado, pelo que uma nova execução salta o que já está feito.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: it
-sourceHash: "f2f11e2edbd36f4c"
+sourceHash: "a3d1a527c6db0f6e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -33,7 +33,7 @@ Il valore predefinito si applica quando non viene richiesta alcuna durata, e il 
 
 La finestra di creazione mostra in anteprima la durata effettiva e indica perché è stata ridotta: il massimo del piano, una deroga dell'abbonamento o la fine dell'abbonamento.
 
-Le installazioni con rinnovo automatico rinnovano quando resta circa un terzo della validità, mai oltre la soglia configurata.
+Le installazioni con rinnovo automatico rinnovano quando resta circa un terzo della validità, ma mai prima del numero di giorni configurato rispetto alla scadenza (14 per impostazione predefinita).
 
 ## Un solo certificato attivo
 
@@ -55,10 +55,9 @@ La creazione è limitata a 10 tentativi per ogni 24 ore consecutive per abboname
 
 ## Attivare il rinnovo automatico
 
-1. Apri **/account/delegation-certs** e seleziona **Get auto-renew token**.
-2. Copia i valori `UPSTREAM_URL` e `UPSTREAM_API_KEY` nel `.env` on-premise.
+`rdc server install` lo attiva quando è l'account con cui si è effettuato l'accesso a emettere il certificato. Crea un token e scrive i valori `UPSTREAM_URL` e `UPSTREAM_API_KEY` nelle impostazioni del server. Il portale non ha un pulsante per questo token.
 
-Il token serve solo al rinnovo, non scade mai e non può leggere né modificare altro. Può essere generato solo in questa pagina. Le impostazioni dell'ambiente sono in [Installazione on-premise](/it/docs/on-premise).
+Il token non scade mai e non dà accesso all'account: può rinnovare il certificato e, se attivi l'inoltro dei messaggi push, inviarli. Le impostazioni dell'ambiente sono in [Installazione on-premise](/it/docs/on-premise).
 
 ## Correlati
 

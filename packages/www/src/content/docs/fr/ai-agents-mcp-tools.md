@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "ca091fde68276390"
-sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
+sourceHash: "c3e4116e466a71cb"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données. Pour un dépôt grand, le serveur local demande d'abord une confirmation à l'humain. Le serveur distant demande son approbation dans le portail lorsque cette fonction est activée, et indique sinon la commande que l'humain peut exécuter. Une autorisation en lecture seule masque entièrement les outils destructeurs.
@@ -32,10 +32,10 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `advisory_show` | non | Afficher un avis sélectionné : gravité, indicateur KEV, identifiants de source, composants, spécification de la sonde et sa publication. |
 | `backup_browse` | non | Lister les fichiers que contient un dépôt. |
 | `backup_cancel` | non | Annuler une sauvegarde en cours sur une machine distante. |
-| `backup_check` | non | Vérifier qu'un instantané stocké s'ouvre avec la phrase secrète, en restaurant un fichier. |
+| `backup_check` | non | Vérifier que l'instantané le plus récent de ce dépôt provenant de sa machine s'ouvre avec la phrase secrète, en restaurant un fichier. |
 | `backup_immutability_show` | non | Afficher la fenêtre de suppression différée en vigueur. |
 | `backup_list` | non | Lister les artefacts de sauvegarde d'une machine. |
-| `backup_manifests` | non | Lister les manifestes d'instantanés de sauvegarde enregistrés sur le serveur. |
+| `backup_manifests` | non | Lister les manifestes d'instantanés de sauvegarde enregistrés sur le serveur, chacun avec le dépôt et la machine dont il provient. |
 | `backup_reconcile` | oui | Remettre le registre des octets stockés d'un dépôt à ce que le stockage contient (ne supprime jamais de données de sauvegarde). |
 | `backup_repair` | oui | Renvoyer, depuis la copie de cette machine, les données de sauvegarde que le stockage a perdues ou qu'il détient corrompues. |
 | `backup_restore` | oui | Transformer un artefact de sauvegarde en dépôt actif. |
@@ -71,7 +71,7 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `job_status` | non | Afficher l'état d'une tâche détachée. |
 | `job_wait` | non | Attendre jusqu'à 50 s la fin d'une tâche. |
 | `legal_credits` | non | Afficher le solde de crédits restant de ce compte. |
-| `legal_terms` | non | Afficher les liens vers les documents juridiques dans la langue de la CLI avec les liens anglais faisant foi, la version en vigueur des Conditions d'utilisation avec sa somme de contrôle et l'URL d'archive, l'acceptation enregistrée (depuis le serveur de comptes une fois connecté, depuis cette configuration en mode anonyme) et l'entité contractante. |
+| `legal_terms` | non | Afficher les liens vers les documents juridiques dans la langue des textes de consentement avec les liens anglais faisant foi, la version en vigueur des Conditions d'utilisation avec sa somme de contrôle et l'URL d'archive, l'acceptation enregistrée (depuis le serveur de compte une fois connecté, depuis cette configuration en mode anonyme) et l'entité contractante. |
 | `machine_access_show` | non | Afficher les clés d'accès liées à une machine et les plages que chacune y résout. |
 | `machine_add` | non | Enregistrer une machine existante joignable en SSH. |
 | `machine_containers` | non | Lister les conteneurs Docker d'une machine. |
@@ -99,7 +99,7 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `repo_checkout` | oui | Cloner instantanément un commit immuable (ou la pointe d'une branche) dans un nouveau fork de travail inscriptible et y pointer HEAD. |
 | `repo_commit` | oui | Figer un fork de travail monté en un nouveau commit immuable (comme avec git). |
 | `repo_create` | oui | Créer un nouveau dépôt. |
-| `repo_delete` | oui | Supprimer un dépôt et ses données. |
+| `repo_delete` | oui | Supprimer un dépôt et ses données : ses conteneurs, ses volumes et son image sur la machine sont détruits. |
 | `repo_diff` | non | Diff au niveau des fichiers, façon git, entre deux dépôts forkés. |
 | `repo_down` | oui | Arrêter les conteneurs Docker d'un dépôt (exécute Rediaccfile down). |
 | `repo_exec` | oui | Exécuter une commande dans un conteneur d'un dépôt. |
@@ -122,7 +122,7 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `repo_secret_list` | non | Lister les clés et les modes des secrets (jamais les valeurs, jamais les empreintes). |
 | `repo_status` | non | Obtenir l'état d'un dépôt (état du montage, démon Docker actif, nombre de conteneurs, usage disque). |
 | `repo_trim` | non | Récupérer l'espace du pool de datastore à partir des dépôts montés (à chaud, sans interruption). |
-| `repo_up` | oui | Déployer ou mettre à jour un dépôt (exécute les étapes up() du Rediaccfile, démarre les conteneurs). |
+| `repo_up` | oui | Déployer ou mettre à jour un dépôt (exécute les étapes up() du Rediaccfile, démarre ce qui n'est pas en cours d'exécution). |
 
 <!-- <<< translated-table -->
 
@@ -141,8 +141,8 @@ Ces outils lisent le disque de l'appelant, seul `rdc mcp serve` les propose.
 | `config_list` | non | Lister tous les fichiers de configuration. |
 | `forensics_verify` | non | Recalculer la chaîne de hachage des fichiers journaliers d'audit et les chaînes de lots forensiques signés d'un répertoire de preuves (un répertoire d'export de rdc incident), puis lister chaque trou et chaque modification. |
 | `incident_export` | non | Écrire la fenêtre de l'incident dans un répertoire : l'enregistrement de l'incident avec ses horloges, la chronologie fusionnée, les agrégats d'octets sortants, le manifeste brut de la chaîne et les fichiers bruts qu'il liste, sous leurs clés de manifeste. |
-| `server_status` | non | Afficher l'état, l'offre, le certificat et l'image d'un serveur installé. |
-| `version` | non | Afficher la version de la CLI, la plateforme, le canal de mise à jour et la licence active : l'offre une fois connecté, « anonymous (FREE per repository) » sans connexion et « unknown (server unreachable) » quand le serveur de comptes est injoignable. |
+| `server_status` | non | Afficher l'état, le forfait, le certificat et l'image d'un serveur installé. |
+| `version` | non | Afficher la version de la CLI, la plateforme, le canal de mise à jour et la licence active : le forfait une fois connecté, « anonymous (FREE per repository) » sans connexion et « unknown (server unreachable) » quand le serveur de compte est injoignable. |
 
 <!-- <<< translated-table -->
 

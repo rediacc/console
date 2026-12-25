@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Ağ İletişimi
@@ -29,11 +29,11 @@ Yalıtım otomatiktir ve Linux çekirdeği 6.1 veya daha yenisini gerektirir.
 
 Her makinedeki bir Traefik ters vekil sunucusu, tüm depolardaki çalışan konteynerleri saniyeler içinde algılar, etiketlerini okur ve sonucu uygular: HTTP/HTTPS yönlendirmesi, TLS sonlandırma ve TCP/UDP yönlendirmesi.
 
-`renet compose` ile başlatılan bir konteyner, elle vekil sunucu yapılandırması olmadan yönlendirilebilir olur. Bir makinede Rediacc ajanını güncellemek trafiği kesmez: vekil sunucu bilinen son yapılandırmasıyla hizmet vermeyi sürdürür ve uygulama konteynerlerine dokunulmaz.
+`rediacc.service_port` etiketini taşıyan ve `renet compose` ile başlatılan bir konteyner, elle vekil sunucu yapılandırması olmadan yönlendirilebilir olur. Bir makinede Rediacc ajanını güncellemek trafiği kesmez: vekil sunucu bilinen son yapılandırmasıyla hizmet vermeyi sürdürür ve uygulama konteynerlerine dokunulmaz.
 
 İki etiket katmanı yönlendirmeyi denetler:
 
-- **`rediacc.*` etiketleri** otomatik enjekte edilir. Yalnızca bunları taşıyan bir konteyner `{service}.{repo}.{machine}.{baseDomain}` otomatik rotasını alır. Bir fork, üst deponun joker sertifikası altında `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` rotasını alır; bu yüzden bir fork yeni bir sertifika gerektirmez.
+- **`rediacc.*` etiketleri** otomatik enjekte edilir. `rediacc.service_port` de tanımlayan bir servis `{service}.{repo}.{machine}.{baseDomain}` otomatik rotasını alır. Bir fork, üst deponun joker sertifikası altında `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` rotasını alır; bu yüzden bir fork yeni bir sertifika gerektirmez.
 - **`traefik.*` etiketleri** özel alan adları, TLS ve giriş noktaları için compose dosyasında yazılır.
 
 Her iki katman için bkz. [Yönlendirme etiketleri](/en/docs/networking-labels).
@@ -77,7 +77,13 @@ Saniyeler içinde rota keşfedilir ve bir sertifika istenir; `https://app.exampl
 
 ## Sorun giderme
 
-Denetimleri makinede `renet proxy status`, `renet proxy routes` ve `renet proxy health` ile çalıştırın.
+Makinedeki Rediacc ajanı vekil sunucunun durumunu, rotalarını ve bunların sağlığını bildirir. İş istasyonundan:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | Sorun | Neden | Çözüm |
 |---|---|---|

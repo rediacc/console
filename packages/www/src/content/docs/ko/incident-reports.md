@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: ko
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # 인시던트 보고서
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | 위협 인텔리전스 도구용 지표 번들 |
 | PDF | 면책 문구, QR 코드, 모든 바닥글의 보고서 해시가 있는 읽기 쉬운 문서 |
 
-PDF 보고서는 라틴 문자, 키릴 문자, 터키어, 아랍어 텍스트를 지원합니다. 일본어, 한국어, 중국어 보고서는 거부됩니다.
+PDF 보고서는 웹사이트의 모든 언어로 제공됩니다.
 
 ## 보고서 검증
 
@@ -61,7 +61,7 @@ PDF 보고서는 라틴 문자, 키릴 문자, 터키어, 아랍어 텍스트를
   ```
 
   내용이나 서명이 일치하지 않으면 명령은 `1`로 종료됩니다.
-- **증거 스탬프.** 각 보고서 안에 있는 해당 기간의 **Verify evidence** 결과.
+- **증거 스탬프.** 각 보고서 안에 있는 해당 기간의 **증거 검증** 결과.
 
 ## 필드 매핑
 

@@ -1,6 +1,6 @@
 ---
 title: Storage e cifratura
-description: Come i repository vengono cifrati a riposo con una chiave che resta al cliente, i due backend del datastore e i repository Kubernetes
+description: Come i repository vengono cifrati a riposo con una chiave conservata nella configurazione del cliente, i due backend del datastore e i repository Kubernetes
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: it
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Storage e cifratura
 
-Su entrambi i backend di storage, ogni repository è cifrato a riposo con una propria chiave, e la chiave resta al cliente. I repository risiedono in un datastore per macchina. Questa pagina tratta cosa protegge la cifratura, i due backend del datastore e i repository Kubernetes. Per la progettazione complessiva, vedi [Architettura](/it/docs/architecture).
+Su entrambi i backend di storage, ogni repository è cifrato a riposo con una propria chiave, e la chiave è conservata nella configurazione del cliente. I repository risiedono in un datastore per macchina. Questa pagina tratta cosa protegge la cifratura, i due backend del datastore e i repository Kubernetes. Per la progettazione complessiva, vedi [Architettura](/it/docs/architecture).
 
 Nel datastore del server (predefinito `/mnt/rediacc`) ogni repository:
 
-1. Ha una passphrase di cifratura generata a caso, chiamata credenziale.
+1. Ha una passphrase generata a caso, chiamata chiave del disco.
 2. È cifrato per intero: dati dell'applicazione, immagini Docker e volumi allo stesso modo.
-3. Viene sbloccato solo mentre è montato, e solo con la sua credenziale.
+3. Viene sbloccato solo mentre è montato, e solo con la sua chiave del disco.
 
-La credenziale è memorizzata nella configurazione della CLI e **mai** sul server, quindi senza di essa i dati non possono essere letti, nemmeno da chi ha accesso root al server o una copia dei suoi dischi. Con l'avvio automatico attivo, sul server resta una chiave secondaria in modo che il repository venga montato all'avvio. Vedi [Avvio automatico](/it/docs/services-autostart).
+La chiave del disco è memorizzata nella configurazione della CLI e **mai** sul server, quindi senza di essa i dati non possono essere letti, nemmeno da chi ha accesso root al server o una copia dei suoi dischi. Con l'avvio automatico attivo, sul server resta una chiave secondaria in modo che il repository venga montato all'avvio. Vedi [Avvio automatico](/it/docs/services-autostart).
 
 ## Backend di storage
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: et
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # CLI ja serveriagent
@@ -79,6 +79,6 @@ Need käsud töötavad lokaalselt, mitte üle SSH. Täieliku dokumentatsiooni le
 
 ## Rediaccfile märkus
 
-`Rediaccfile` käivitab ja peatab oma teenused käsuga `renet compose -- ...`. Rediaccfile funktsioonid käivituvad serveris, kus käsk on juba paigaldatud, nii et sama fail töötab igas masinas.
+`Rediaccfile` käivitab ja peatab oma teenused käsuga `renet compose -- ...`, mis on Rediacci agendi käsk. Rediaccfile funktsioonid käivituvad serveris, kus agent on juba paigaldatud, nii et sama fail töötab igas masinas.
 
 Töökohast käivita ja peata töökoormuseid käskudega `rdc repo up` ja `rdc repo down`.

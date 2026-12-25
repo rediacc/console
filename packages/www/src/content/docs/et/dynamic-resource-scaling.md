@@ -1,5 +1,5 @@
 ---
-sourceHash: "916d6f43d17d1a37"
+sourceHash: "ba3896538af7b133"
 title: Dünaamiline ressursside skaleerimine
 description: Ehitage piiramatu paindlikkusega pilvearenhitektuur tehisintellekti treenimise ja dünaamiliste töökoormuste jaoks.
 category: Use Cases
@@ -13,7 +13,7 @@ language: et
 
 > **Kas teie pilvearenhitektuur on jäik? Ehitage piiramatu paindlikkusega.**
 
-**Märkus:** See on **kasutusjuhtumi näide**, mis demonstreerib, kuidas Rediacc suudab seda probleemi lahendada. Idufirmana esindavad need stsenaariumid potentsiaalseid rakendusi, mitte lõpetatud juhtumiuuringuid.
+**Märkus:** See on **kasutusjuhtumi näide**, mis demonstreerib, kuidas Rediacc suudab seda probleemi lahendada. Rediacc on idufirma ning need stsenaariumid on võimalikud rakendused, mitte lõpetatud juhtumiuuringud.
 
 **Kriisiolukord:** Tehisintellekti treenimisajad **pikenesid 2-3 korda**, põhjustades projekti viivitusi. Insenerid kogesid olulist tootlikkuse langust ressursside ootamise ajal, ähvardades organisatsiooni konkurentsieelist.
 
@@ -21,7 +21,7 @@ language: et
 
 Organisatsiooni tarkvarainsenerid kogevad jõudlusprobleeme **kohapealsete** serveritega, mida kasutatakse **tehisintellekti mudelite treenimiseks**:
 * **Tööajal** (08:00-17:00) jõuavad serveri päringud 99% läbilaskevõimeni
-* Suurt töötlusvõimsust nõudev treenimine põhjustab riistvara **ebapiisavuse**
+* Treenimine vajab palju töötlusvõimsust ja riistvarast **ei piisa**
 
 **Lahenduse otsimine:**
 * Serveri uuenduse kulu ei peeta sobivaks **6-7-tunnise igapäevase kasutuse** tõttu

@@ -8,18 +8,18 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "daf20c1e0a4bccaf"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "1ee5ff3f323743c4"
+sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
 ---
 
 # Yapılandırma Depolama
 
-Yapılandırma depolama, bir organizasyonun CLI yapılandırmalarını cihazlar ve ekip üyeleri arasında eşitler. Yapılandırmalar yüklenmeden önce cihazda şifrelenir; bu yüzden sunucu yalnızca şifreli veri saklar ve bir yapılandırmayı açan hiçbir anahtarı tutmaz. [Güvenlik](/en/docs/config-storage-security) sayfası bunun neye karşı koruduğunu ve neye karşı korumadığını belirtir.
+Yapılandırma depolama, bir kuruluşun CLI yapılandırmalarını cihazlar ve ekip üyeleri arasında eşitler. Yapılandırmalar yüklenmeden önce cihazda şifrelenir; bu yüzden sunucu yalnızca şifreli veri saklar ve bir yapılandırmayı açan hiçbir anahtarı tutmaz. [Güvenlik](/en/docs/config-storage-security) sayfası bunun neye karşı koruduğunu ve neye karşı korumadığını belirtir.
 
 ## Nasıl çalışır
 
-- **Organizasyon anahtarı.** Tek bir anahtar her ekibin yapılandırmalarını şifreler. Her üye mühürlü bir kopya tutar.
-- **Kilit açma anahtarları.** Bir PRF passkey'i veya kurtarma kodu. Herhangi biri yapılandırmayı açar.
+- **Kuruluş anahtarı.** Varsayılan olarak tek bir anahtar her ekibin yapılandırmalarını şifreler. Her üye mühürlü bir kopya tutar.
+- **Kilit açma yolları.** Kasayı açan bir passkey olan kilit açma anahtarı veya kurtarma kodu. Yapılandırmayı açmak için ikisinden biri yeterlidir.
 - **Onay anahtarları.** Herhangi bir passkey. Tehlikeli komutları imzalar ve yapılandırmayı asla açmaz.
 
 Kilit açma cihaz başınadır. Bir kilit açmadan sonra günlük CLI çalışması için passkey dokunuşu gerekmez.
@@ -28,8 +28,8 @@ Kilit açma cihaz başınadır. Bir kilit açmadan sonra günlük CLI çalışma
 
 Ön koşullar: hesapta iki aşamalı doğrulama, PRF destekli bir passkey sağlayıcısı (veya QR üzerinden bir telefon) ve Chrome 133+, Edge 133+, Firefox 130+ ya da Safari 17+.
 
-1. Portal kenar çubuğunda **Config Storage**'ı açın ve **Set Up Config Storage**'a tıklayın.
-2. Bir kilit açma anahtarı kaydedin ve **Create config store**'a tıklayın.
+1. Portal ayarlarında **Kasa** sayfasını açın ve **Kasayı kur** düğmesine tıklayın.
+2. Bir kilit açma anahtarı kaydedin ve **Yapılandırma deposu oluştur** öğesine tıklayın.
 3. **Kurtarma kitini** kaydedin. Kurulum onsuz tamamlanmaz.
 4. İkinci bir kilit açma anahtarı ekleyin; böylece bir cihazın kaybı kilitlenme olmaz.
 5. CLI'ı bağlayın:
@@ -42,28 +42,28 @@ Komut bir bağlantı ve bir eşleştirme kodu yazdırır. Bağlantıyı aynı he
 
 ## Kilit açma anahtarları ve onay anahtarları
 
-Varsayılan olarak bir passkey, kilit açabildiğinde iki işi de yapar. Bir üye veya tüm organizasyon ayrı bir onay anahtarı zorunlu kılabilir. Passkey uyumluluğu ve kurtarma kiti [Anahtarlar ve kurtarma](/en/docs/config-storage-keys) sayfasındadır.
+Varsayılan olarak bir passkey, kilit açabildiğinde iki işi de yapar. Bir üye veya tüm kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Passkey uyumluluğu ve kurtarma kiti [Anahtarlar ve kurtarma](/en/docs/config-storage-keys) sayfasındadır.
 
 ## Onaylar
 
 Tehlikeli bir komut, bir makinedeki veya depodaki veriyi değiştirir ya da siler.
 
 - **Güvenli mod (varsayılan).** Her tehlikeli komut, onay anahtarına bir dokunuş ister; bu yalnızca o komut için bir kez geçerlidir.
-- **Dangerously allow.** Varsayılan olarak kapalıdır. Bir sahip veya yönetici onu organizasyon için etkinleştirir, ardından bir üye 15 dakika ile 8 saat arasında açar. Bitene kadar bir başlık gösterilir.
-- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Dangerously allow açıkken de sorar; Dangerously allow, bir yapay zekanın önerdiği komutları kapsamaz.
+- **Riskli izin.** Varsayılan olarak kapalıdır. Bir sahip veya yönetici onu kuruluş için etkinleştirir, ardından bir üye 15 dakika ile 8 saat arasında açar. Bitene kadar bir başlık gösterilir.
+- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir.
 
 ## Ekip başına yapılandırmalar
 
-Bir organizasyon ayarı, bir ekibin kaç yapılandırma tutabileceğine karar verir. Bir sahip veya yönetici, kimliğini doğruladıktan sonra bunu Yapılandırma Depolama sayfasında değiştirir.
+Bir kuruluş ayarı, bir ekibin kaç yapılandırma tutabileceğine karar verir. Bir sahip veya yönetici, kimliğini doğruladıktan sonra bunu Kasa sayfasında değiştirir.
 
 | Ayar | Davranış |
 |---|---|
-| **One** (varsayılan) | Her ekip tek bir yapılandırma tutar. |
-| **Several** | Bir ekip birden fazla yapılandırma tutabilir. |
+| **Tek** (varsayılan) | Her ekip tek bir yapılandırma tutar. |
+| **Birden çok** | Bir ekip birden fazla yapılandırma tutabilir. |
 
-- Bir ekip için zaten birden fazla yapılandırma tutan organizasyonlar **Several** ile başlar. Herhangi bir ekip birden fazla yapılandırma tutarken **One**'a dönmek reddedilir.
+- Bir ekip için zaten birden fazla yapılandırma tutan kuruluşlar **Birden çok** ile başlar. Herhangi bir ekip birden fazla yapılandırma tutarken **Tek** öğesine dönmek reddedilir.
 - Bir ekibin ilk yapılandırması onun **varsayılanıdır** ve konsol onu açar. Varsayılanı silmek, ekibin kalan en eski yapılandırmasını yükseltir.
-- **One** altında, zaten bir yapılandırması olan bir ekipte `rdc vault enable` ona bağlanmayı önerir. Terminal yoksa yapılandırma kimliğini belirten bir hatayla çıkar. Bağlanmak için `--config-id <id>` ile yeniden çalıştırın.
+- **Tek** altında, zaten bir yapılandırması olan bir ekipte `rdc vault enable` ona bağlanmayı önerir. Terminal yoksa yapılandırma kimliğini belirten bir hatayla çıkar. Bağlanmak için `--config-id <id>` ile yeniden çalıştırın.
 
 ## Yapılandırmaları adlandırma
 
@@ -78,7 +78,7 @@ rdc vault enable --name prod-eu
 - **Alınmış ad.** Komut çıkar ve var olan yapılandırmanın kimliğini belirtir. Başka bir ad seçin ya da bağlanmak için `--config-id <id>` verin.
 - **Varsayılan.** `--name` verilmezse yerel yapılandırmanın adı kullanılır.
 
-Portalda **Name it**, adı olmayan bir yapılandırmaya ad verir ve yeniden adlandırma onu değiştirir. Anahtar değişikliği her adı yeniden şifreler.
+Portalda **Ad ver**, adı olmayan bir yapılandırmaya ad verir ve yeniden adlandırma onu değiştirir. Anahtar değişikliği her adı yeniden şifreler.
 
 ## Diğer üyelerin değişiklikleri
 
@@ -91,11 +91,13 @@ Başka bir üye push yaptığında portal yeni sürümü beş dakika içinde, od
 
 ## Ekip yalıtımı
 
-Bir organizasyon sahibi, her ekibe kendi yapılandırma deposunu ve anahtarını verebilir. Sahip bir passkey ile onaylar, ardından tarayıcı her ekibin yapılandırmalarının kaydedilmiş tüm sürümlerini o ekibin yeni anahtarına taşırken sayfayı açık tutar. Sonunda bir kez gösterilen kurtarma kiti, her yeni depoyu açar. Değişiklikten önce organizasyon anahtarına sahip olan kişi onu elinde tutar; bu yüzden zaten ele geçirdikleri okunabilir kalır. Yalıtım, sonradan yazılanları korur.
+Ekip başına ayrı kasaya geçiş bu sürümde kullanılamıyor.
+
+Bir kuruluş sahibi, her ekibe kendi yapılandırma deposunu ve anahtarını verebilir. Sahip bir passkey ile onaylar, ardından tarayıcı her ekibin yapılandırmalarının kaydedilmiş tüm sürümlerini o ekibin yeni anahtarına taşırken sayfayı açık tutar. Sonunda bir kez gösterilen kurtarma kiti, her yeni depoyu açar. Değişiklikten önce kuruluş anahtarına sahip olan kişi onu elinde tutar; bu yüzden zaten ele geçirdikleri okunabilir kalır. Yalıtım, sonradan yazılanları korur.
 
 ## Henüz mevcut değil
 
-Portaldan farklı bir varsayılan yapılandırma seçmek henüz mevcut değildir. Ekip yalıtımı açılana kadar tüm ekiplerin yapılandırmaları tek bir organizasyon anahtarını paylaşır ve ekip kapsamı kriptografik yalıtım değil, sunucu tarafı erişim denetimidir.
+Portaldan farklı bir varsayılan yapılandırma seçmek henüz mevcut değildir. Ekip yalıtımı açılana kadar tüm ekiplerin yapılandırmaları tek bir kuruluş anahtarını paylaşır ve ekip kapsamı kriptografik yalıtım değil, sunucu tarafı erişim denetimidir.
 
 ## İlgili sayfalar
 

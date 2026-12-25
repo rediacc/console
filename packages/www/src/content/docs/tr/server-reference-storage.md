@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: tr
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Sunucu Başvurusu: Depolama
@@ -49,11 +49,11 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ## Küme düğümleri
 
-Bir küme düğümünde `renet kube`, `renet compose` karşılığıdır. `KUBECONFIG` ayarlar ve bir Rediaccfile'ın `up()` işlevinden bildirimleri veya Helm şemalarını uygular:
+Bir küme düğümünde hiçbir şey yazmak gerekmez. `rdc repo up`, deponun `manifests/` klasöründeki dosyaları deponun ad alanına uygular. `kubectl` kullanmak için onu iş istasyonunda kümenin kubeconfig dosyasıyla çalıştırın:
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 Kullanıcı iş akışı [Kubernetes](/en/docs/kubernetes) sayfasındadır ve `rdc cluster` ile depo komutlarıyla yürütülür.

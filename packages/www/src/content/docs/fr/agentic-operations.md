@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: fr
-sourceHash: "fef15bb49eb3ca86"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "65ce84b8bfcd76de"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 Les opérations agentiques transforment les problèmes survenant sur les machines d'une équipe en travail que l'équipe peut voir et traiter. Chaque problème trouvé par les vérifications, comme un conteneur arrêté ou une sauvegarde en retard, ouvre une conversation partagée. Un avis de sécurité ouvre plutôt un dossier, et sa conversation démarre lorsqu'un membre sélectionne **Corriger avec l'IA**. Les vérifications qui détectent les problèmes sont déterministes et n'appellent aucun modèle. Un modèle ne s'exécute qu'après le clic d'une personne.
@@ -38,7 +38,7 @@ Les vérifications s'exécutent dans le navigateur d'un membre de l'équipe qui 
 
 Chaque constat ouvert, nouveau ou modifié, ouvre ou met à jour une conversation, qui commence par un texte déterministe indiquant par exemple le conteneur, le code de sortie et les dernières lignes de journal. Les conversations automatisées sont partagées avec l'équipe et listées dans la section **Automatisées** de l'historique des conversations, au-dessus des conversations épinglées.
 
-Une réponse est le clic de consentement qui lance le modèle chez le propre fournisseur d'IA de ce membre. Pour une correction sûre en automatique, **Corriger** marque le constat comme en cours de correction pour toute l'équipe et ouvre sa conversation. L'assistant demande avant chaque commande qui modifie ou supprime des données ([Assistant Chat](/fr/docs/ai-console#assistant-chat)).
+Une réponse est le clic de consentement qui lance le modèle chez le fournisseur d'IA utilisé. Pour une correction sûre en automatique, **Corriger** marque le constat comme en cours de correction pour toute l'équipe et ouvre sa conversation. L'assistant vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question ([Assistant Chat](/fr/docs/ai-console#assistant-chat)).
 
 ## Étiquettes de pile
 

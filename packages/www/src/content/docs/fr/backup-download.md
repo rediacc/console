@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "aa3dcbd956800867"
-sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
+sourceHash: "081d4435f059ca03"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Téléchargement de sauvegarde
 
-`rdc backup download` conserve une copie de l'image chiffrée d'un dépôt dans un répertoire local ou sur un disque externe. La copie est le même texte chiffré que celui qui se trouve sur la machine, et l'identifiant qui l'ouvre reste dans la configuration : l'[enrôlement au stockage de configuration](/fr/docs/config-storage) est donc le moyen de le conserver en sûreté. Sans l'identifiant, l'image ne peut pas être ouverte.
+`rdc backup download` conserve une copie de l'image chiffrée d'un dépôt dans un répertoire local ou sur un disque externe. La copie est le même texte chiffré que celui qui se trouve sur la machine, et la clé de disque qui l'ouvre reste dans la configuration : l'[enrôlement au stockage de configuration](/fr/docs/config-storage) est donc le moyen de la conserver en sûreté. Sans la clé de disque, l'image ne peut pas être ouverte.
 
 ## Télécharger depuis une machine
 
@@ -63,7 +63,7 @@ Pour économiser du transfert et de l'espace, `--update <file>` transforme une i
 rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme un nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et confirme que l'image est un dépôt chiffré valide avant de la placer. Le fichier d'état situé à côté de l'image fournit l'identifiant, ou `--from-repo <name>` désigne le dépôt qui le fournit lorsque le fichier est perdu. Autres options : `--as <name>` nomme le dépôt, `--datastore <name>` choisit le datastore, `--up` le démarre, `--bwlimit` et `--retries` correspondent au téléchargement, et `--skip-verify` saute la comparaison sha256.
+`rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme un nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et confirme que l'image est un dépôt chiffré valide avant de la placer. Le fichier d'état situé à côté de l'image fournit la clé de disque, ou `--from-repo <name>` désigne le dépôt qui la fournit lorsque le fichier est perdu. Autres options : `--as <name>` nomme le dépôt, `--datastore <name>` choisit le datastore, `--up` le démarre, `--bwlimit` et `--retries` correspondent au téléchargement, et `--skip-verify` saute la comparaison sha256.
 
 Une image envoyée ramène les données propres du client. Sa première licence n'attend jamais à cause du nombre de machines, même si le dépôt démarre des jours plus tard ou depuis un autre ordinateur avec la même configuration. Si le compte ne connaît pas le dépôt dont l'image a été copiée, la licence compte comme un nouveau travail, et `rdc` le signale avant le transfert. Un `rdc` plus ancien qui modifie la configuration avant cette première licence perd l'origine, et la licence compte alors comme un nouveau travail : mettre d'abord à jour chaque `rdc` qui utilise la configuration.
 

@@ -8,13 +8,13 @@ tags:
 subcategory: operations
 order: 15
 language: pt
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Integração SIEM
 
-Cada evento ao nível da conta (início de sessão, armazenamento de configuração, licenças) e cada operação de máquina da CLI (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) fica guardado no registo de auditoria do servidor de contas e é também emitido como um registo de log OpenTelemetry. Um OpenTelemetry Collector apontado ao servidor de contas reencaminha esses registos para o Splunk, o OpenSearch, o Microsoft Sentinel, o AWS CloudWatch ou qualquer outro SIEM.
+Cada evento ao nível da conta (início de sessão, armazenamento de configuração, licenças) e cada operação de máquina da CLI (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) fica guardado no registo de auditoria do servidor de conta e é também emitido como um registo de log OpenTelemetry. Um OpenTelemetry Collector apontado ao servidor de conta reencaminha esses registos para o Splunk, o OpenSearch, o Microsoft Sentinel, o AWS CloudWatch ou qualquer outro SIEM.
 
 A implementação de referência do collector está no repositório público em [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
 
@@ -43,7 +43,7 @@ Os tipos de evento formam uma lista fechada, e acrescentar um exige uma alteraç
 
    Escuta em `:4318` (OTLP sobre HTTP) e, por omissão, imprime os registos na sua própria saída, o que é útil para verificar primeiro o pipeline.
 
-2. Aponte o servidor de contas para ele com uma variável de ambiente e reinicie depois o servidor. Um servidor on-premise define-a no ambiente do seu processo.
+2. Aponte o servidor de conta para ele com uma variável de ambiente e reinicie depois o servidor. Um servidor on-premise define-a no ambiente do seu processo.
 
    ```bash
    OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
@@ -81,7 +81,7 @@ O pipeline de auditoria é uma entrada para os controlos de registo e monitoriza
 O **/account/console/audit** é a vista no portal das ações realizadas através da consola web, para proprietários e administradores. Responde a quem executou o quê, e é a verificação mais rápida antes de ligar um SIEM.
 
 1. Leia os registos: execuções de comandos, gravações de configuração e política, step-ups e revelações, dos mais recentes para os mais antigos, com hora, tipo, autor, alvo e detalhe. Os autores agente e suporte estão assinalados.
-2. Filtre por tipo de evento ou ID de utilizador autor e selecione **Load more** para ver registos mais antigos.
+2. Filtre por tipo de evento ou ID de utilizador autor e selecione **Carregar mais** para ver registos mais antigos.
 3. Verifique a cadeia de hashes. Cada dia mostra intacto, quebrado ou ainda não compactado, e os registos ilegíveis são contados.
 
 Uma organização num plano sem auditoria vê uma pré-visualização das contagens diárias de registos e uma ligação para a página de subscrição.

@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: ja
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # ツール
 
-マシンとリポジトリでの日常の作業は、4種類のコマンドでカバーできます。`repo sync`はファイルを移動し、`term`はシェルを開き、`repo logs`と`repo exec`はコンテナーに到達し、`vscode`はエディターを開きます。すべてSSHで実行され、サーバーにエージェントは不要です。CLIの自己更新は、[インストール](/ja/docs/installation)にあります。
+マシンとリポジトリでの日常の作業は、次のコマンドでカバーできます。`repo sync`はファイルを移動し、`term`はシェルを開き、`repo logs`と`repo exec`はコンテナーに到達し、`vscode`はエディターを開きます。すべてSSHで実行されます。CLIの自己更新は、[インストール](/ja/docs/installation)にあります。
 
 ## ファイルを同期する
 
@@ -104,6 +104,6 @@ rdc vscode connect my-app --browser
 ## 関連ページ
 
 - [リポジトリ](/ja/docs/repositories)
-- [CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)
+- [CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)
 - [チートシート](/ja/docs/rdc-cheat-sheet)
 - [トラブルシューティング](/ja/docs/troubleshooting)

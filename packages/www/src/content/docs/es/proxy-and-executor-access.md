@@ -8,11 +8,11 @@ tags:
 subcategory: architecture
 order: 4.1
 language: es
-sourceHash: "c0f48107a17d5856"
+sourceHash: "2db6e84fc71217bb"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
-# Acceso y pases de máquina
+# Acceso al ejecutor y pases de máquina
 
 Las personas y el servicio de comandos acceden a las máquinas con pases de corta duración, y una organización puede restringir las direcciones de red desde las que se puede conectar cada clave SSH. Para el modelo de ejecución, consulta [Proxy y ejecutor](/es/docs/proxy-and-executor).
 

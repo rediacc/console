@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Varunduse sihtkohad
@@ -27,9 +27,9 @@ Masin ei hoia kunagi kliendi ämbri võtmeid, ainult ühe varukoopiahoidla lühi
 
 Registreerimine on konto API kutse, mitte `rdc` käsk: `POST /backups/stores` registreerib, `GET /backups/stores` loetleb ja `DELETE /backups/stores/<id>` kõrvaldab. Muudatused vajavad API tokenit ulatusega `backup:manage`, mille on loonud praegune organisatsiooni omanik või administraator, ja loetlemine vajab `backup:read`. Iga muudatus auditeeritakse ja ükski loend ei näita saladust.
 
-Server kontrollib varukoopiahoidlat enne vastuvõtmist. Varukoopiahoidlad, mis kontrollsummasid ei jõusta, lükatakse tagasi, lõpp-punktid peavad olema HTTPS pordil 443 väljaspool sisevõrke ja varukoopiahoidla, mis kustutamisest keeldub, registreeritakse puhastus keelatuna. Olemasoleva ID registreerimine roteerib selle mandaadid. Varukoopiahoidlat ei saa kõrvaldada, kuni lubatud sihtkoht seda nimetab, ja `home` ei saa kõrvaldada.
+Server kontrollib hoidlat enne vastuvõtmist. Hoidlad, mis kontrollsummasid ei jõusta, lükatakse tagasi, lõpp-punkt peab kasutama HTTPS-i pordil 443 ega tohi asuda sisevõrgus, ja hoidla, mis kustutamisest keeldub, registreeritakse puhastus keelatuna. Olemasoleva ID registreerimine roteerib selle mandaadid. Hoidlat ei saa kõrvaldada, kuni lubatud sihtkoht seda nimetab, ja `home` ei saa kõrvaldada.
 
-Pakett piirab varukoopiahoidlate arvu, `home` kaasa arvatud: Tasuta litsents 1, Tasuta 2, Professional 3, Business 5, Enterprise 10.
+Pakett piirab hoidlate arvu, `home` kaasa arvatud: 1 tasuta litsentsiga, 2 Tasuta paketil, 3 Professionalil, 5 Businessil ja 10 Enterprise'il.
 
 ## Sihtkoha varukoopiahoidla nimetamine
 

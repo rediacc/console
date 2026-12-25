@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: tr
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Yapılandırma yapısı
@@ -38,7 +38,7 @@ Her yapılandırma, `~/.config/rediacc/` içinde tek bir JSON dosyasıdır. Vars
 | `defaults` | `machine`, `language` ve `universalUser` gibi hassas olmayan varsayılanlar |
 | `credentials` | SSH anahtar çifti ve bilinen ana makineler, ayrıca DNS API token'ı |
 | `resources.machines` | Makine başına SSH bağlantı ayrıntıları |
-| `resources.repositories` | Her deponun GUID'i ve şifreleme kimlik bilgisi |
+| `resources.repositories` | Her deponun GUID'i ve disk anahtarı |
 | `resources.backupStrategies` | Zamanlama, mod, saklama ve hedefler |
 | `infra` | Sertifika ve DNS ayarları |
 | `encryption.mode` | `plaintext` (varsayılan) veya `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - `config edit`, insanlar için maskelenmiş bir düzenleyici açar. `--dump`, betikler ve ajanlar için güvenli, salt okunur bir kopya yazdırır.
 - `config audit` her değişikliği, reddi ve açığa çıkarmayı listeler.
 
-Dosya SSH anahtarlarını, depo kimlik bilgilerini ve token'ları barındırır; bu yüzden `0600` izinleriyle yazılır. Asla paylaşmayın ve bir sürüm denetimi deposuna eklemeyin. Hassas alanlar [varsayılan olarak maskelenir](/en/docs/ai-agents-safety) ve yalnızca etkileşimli bir terminalde `--reveal` ile düz metin olarak görünür.
+Dosya SSH anahtarlarını, disk anahtarlarını ve token'ları barındırır; bu yüzden `0600` izinleriyle yazılır. Asla paylaşmayın ve bir sürüm denetimi deposuna eklemeyin. Hassas alanlar [varsayılan olarak maskelenir](/tr/docs/ai-agents-safety) ve yalnızca etkileşimli bir terminalde `--reveal` ile düz metin olarak görünür.
 
 ## Eşitlenen yapılandırmalar
 

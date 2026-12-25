@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "aa3dcbd956800867"
-sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
+sourceHash: "081d4435f059ca03"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 备份下载
 
-`rdc backup download` 会把仓库的加密镜像保存一份到本地目录或外接硬盘。该副本与机器上的密文完全相同，能打开它的凭证则留在配置中，所以通过[配置存储](/zh/docs/config-storage)注册来保管好配置是妥善保存它的方法。没有凭证，镜像就无法打开。
+`rdc backup download` 会把仓库的加密镜像保存一份到本地目录或外接硬盘。该副本与机器上的密文完全相同，能打开它的磁盘密钥则留在配置中，所以注册[配置存储](/zh/docs/config-storage)就是妥善保管磁盘密钥的方法。没有磁盘密钥，镜像就无法打开。
 
 ## 从机器下载
 
@@ -63,7 +63,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` 会把下载的镜像发送到机器上，并将其注册为新仓库。传输中断后可以续传，机器在放置镜像之前会检查 sha256，并确认镜像是有效的加密仓库。镜像旁的状态文件提供凭证，如果文件丢失，可以用 `--from-repo <name>` 指定持有凭证的仓库。其他参数：`--as <name>` 为仓库命名，`--datastore <name>` 选择数据存储，`--up` 启动它，`--bwlimit` 和 `--retries` 与下载相同，`--skip-verify` 跳过 sha256 比较。
+`rdc backup upload` 会把下载的镜像发送到机器上，并将其注册为新仓库。传输中断后可以续传，机器在放置镜像之前会检查 sha256，并确认镜像是有效的加密仓库。镜像旁的状态文件提供磁盘密钥，如果文件丢失，可以用 `--from-repo <name>` 指定持有磁盘密钥的仓库。其他参数：`--as <name>` 为仓库命名，`--datastore <name>` 选择数据存储，`--up` 启动它，`--bwlimit` 和 `--retries` 与下载相同，`--skip-verify` 跳过 sha256 比较。
 
 上传的镜像带回的是客户自己的数据。它的首个许可证从不因机器数量而等待，即使仓库在几天后启动，或从使用同一配置的另一台计算机启动。如果账户不认识镜像所复制自的仓库，许可证按新工作计算，`rdc` 会在传输前说明。如果较旧的 `rdc` 在首个许可证之前更改了配置，来源信息会丢失，许可证随后按新工作计算：应先更新使用该配置的每个 `rdc`。
 

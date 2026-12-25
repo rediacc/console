@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "daf20c1e0a4bccaf"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "1ee5ff3f323743c4"
+sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
 ---
 
 # Stockage de configuration
@@ -18,8 +18,8 @@ Le stockage de configuration garde les configurations de la CLI d'une organisati
 
 ## Comment cela fonctionne
 
-- **Clé d'organisation.** Une seule clé chiffre les configurations de toutes les équipes. Chaque membre détient une copie scellée.
-- **Clés de déverrouillage.** Une passkey PRF ou le code de récupération. N'importe laquelle ouvre la configuration.
+- **Clé d'organisation.** Par défaut, une seule clé chiffre les configurations de toutes les équipes. Chaque membre détient une copie scellée.
+- **Moyens de déverrouillage.** Une clé de déverrouillage, c'est-à-dire une passkey qui ouvre le coffre-fort, ou le code de récupération. L'un comme l'autre ouvre la configuration.
 - **Clés d'approbation.** N'importe quelle passkey. Elle signe les commandes dangereuses et n'ouvre jamais la configuration.
 
 Le déverrouillage est propre à chaque appareil. Après un déverrouillage, le travail quotidien avec la CLI ne demande aucun toucher de passkey.
@@ -28,7 +28,7 @@ Le déverrouillage est propre à chaque appareil. Après un déverrouillage, le 
 
 Prérequis : authentification à deux facteurs sur le compte, un fournisseur de passkeys avec prise en charge PRF (ou un téléphone via QR), et Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+.
 
-1. Ouvrez **Stockage de configuration** dans la barre latérale du portail et cliquez sur **Configurer le stockage de configuration**.
+1. Ouvrez **Coffre-fort** dans les paramètres du portail et cliquez sur **Configurer le coffre-fort**.
 2. Enregistrez une clé de déverrouillage et cliquez sur **Créer le magasin de configuration**.
 3. Enregistrez le **kit de récupération**. La mise en place ne se termine pas sans lui.
 4. Ajoutez une seconde clé de déverrouillage, pour que la perte d'un appareil ne bloque pas l'accès.
@@ -49,12 +49,12 @@ Par défaut, une même passkey remplit les deux rôles quand elle peut déverrou
 Une commande dangereuse modifie ou supprime des données sur une machine ou un dépôt.
 
 - **Mode sûr (par défaut).** Chaque commande dangereuse demande un toucher de la clé d'approbation, valable une seule fois pour cette commande.
-- **Dangerously allow.** Désactivé par défaut. Un propriétaire ou un administrateur l'active pour l'organisation, puis un membre l'active pour une durée de 15 minutes à 8 heures. Une bannière s'affiche jusqu'à la fin.
-- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que Dangerously allow est activé, et Dangerously allow ne couvre pas les commandes qu'une IA propose.
+- **Autorisation à risque.** Désactivée par défaut. Un propriétaire ou un administrateur l'active pour l'organisation, puis un membre l'active pour une durée de 15 minutes à 8 heures. Une bannière s'affiche jusqu'à la fin.
+- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que l'Autorisation à risque est activée, et l'Autorisation à risque ne couvre pas les commandes qu'une IA propose. L'IA vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question.
 
 ## Configurations par équipe
 
-Un paramètre de l'organisation détermine combien de configurations une équipe peut détenir. Un propriétaire ou un administrateur le modifie sur la page Stockage de configuration après avoir confirmé son identité.
+Un paramètre de l'organisation détermine combien de configurations une équipe peut détenir. Un propriétaire ou un administrateur le modifie sur la page Coffre-fort après avoir confirmé son identité.
 
 | Paramètre | Comportement |
 |---|---|
@@ -78,7 +78,7 @@ rdc vault enable --name prod-eu
 - **Nom déjà pris.** La commande se termine et nomme l'ID de la configuration existante. Choisissez un autre nom, ou passez `--config-id <id>` pour vous rattacher.
 - **Par défaut.** Sans `--name`, le nom de la configuration locale est utilisé.
 
-Dans le portail, **Name it** donne un nom à une configuration qui n'en a pas, et un renommage le modifie. Un changement de clé rechiffre chaque nom.
+Dans le portail, **Nommer** donne un nom à une configuration qui n'en a pas, et un renommage le modifie. Un changement de clé rechiffre chaque nom.
 
 ## Modifications des autres membres
 
@@ -90,6 +90,8 @@ Quand un autre membre fait un push, le portail apprend l'existence de la nouvell
 - **CLI.** `rdc vault status` affiche la version en cache et celle du serveur, avec l'auteur et l'heure. Hors ligne, il affiche `serverVersion: unknown`. Un push qui entre encore en conflit après trois tentatives indique la version du serveur et son auteur, et renvoie à `rdc vault refresh`.
 
 ## Isolation par équipe
+
+Le passage à un coffre par équipe n'est pas disponible dans cette version.
 
 Un propriétaire de l'organisation peut donner à chaque équipe son propre magasin de configurations et sa propre clé. Le propriétaire confirme avec une passkey, puis garde la page ouverte pendant que le navigateur déplace chaque version enregistrée des configurations de chaque équipe sous la nouvelle clé de cette équipe. Un kit de récupération s'affiche une seule fois à la fin et ouvre chaque nouveau magasin. Quiconque détenait la clé de l'organisation avant le changement la conserve, de sorte que ce qu'il a déjà capturé reste lisible ; l'isolation protège ce qui est écrit ensuite.
 

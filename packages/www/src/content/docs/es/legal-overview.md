@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 0
 language: es
-sourceHash: "20643cfc17a35b36"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8eba9cb43fcd79c9"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Rediacc se ejecuta en las máquinas del propio cliente. Los datos de los repositorios permanecen en esas máquinas durante los forks, las copias de seguridad y los despliegues, y el cliente es a la vez responsable y encargado del tratamiento de esos datos. Las páginas de esta sección relacionan las capacidades técnicas de Rediacc con normativas concretas, con enlaces al texto oficial.
+Rediacc se ejecuta en las máquinas del propio cliente. Los datos de los repositorios permanecen en esas máquinas durante los forks y los despliegues, y el cliente es a la vez responsable y encargado del tratamiento de esos datos. Rediacc es el encargado del tratamiento de lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA, cuando el cliente los usa. Las copias de seguridad alojadas se guardan cifradas, y las claves las tiene el cliente. Las páginas de esta sección relacionan las capacidades técnicas de Rediacc con normativas concretas, con enlaces al texto oficial.
 
 Estas páginas describen cómo la arquitectura apoya un requisito. Ninguna es asesoramiento jurídico ni una certificación. Las políticas, los procedimientos, la formación y las auditorías de terceros siguen siendo trabajo del cliente.
 
@@ -32,7 +32,7 @@ Estas páginas describen cómo la arquitectura apoya un requisito. Ninguna es as
 
 Todas las páginas de marcos remiten a las mismas capacidades.
 
-- **Cifrado en reposo.** Cada repositorio está cifrado en reposo con su propia clave. Las credenciales de los repositorios se guardan en la configuración local del operador.
+- **Cifrado en reposo.** Cada repositorio está cifrado en reposo con su propia clave. Las credenciales de los repositorios se guardan en la configuración del cliente.
 - **Aislamiento.** Cada repositorio se ejecuta en su propio daemon de Docker con su propia red, de modo que los contenedores de repositorios distintos no se comunican.
 - **Forks locales.** `rdc repo fork` hace una copia en la misma máquina en segundos, sin transferencia por red.
 - **Copia de seguridad cifrada.** `rdc repo push` y `rdc repo pull` mueven volúmenes cifrados por SSH. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations).
@@ -46,10 +46,10 @@ El servicio de cuentas (portal, licencias, registro de auditoría, almacén de c
 
 ## Aceptación de los términos
 
-La página Terms, en **/account/terms**, registra que un miembro aceptó las Condiciones del servicio vigentes. Aparece cuando entra en vigor una versión nueva. Una cuenta que ya ha aceptado ve la versión aceptada con un control **Continue**.
+La página Condiciones del servicio, en **/account/terms**, registra que un miembro aceptó las Condiciones del servicio vigentes. Aparece cuando entra en vigor una versión nueva. Una cuenta que ya ha aceptado ve la versión aceptada con un control **Continuar**.
 
-- **Accept and continue** guarda la aceptación de la versión vigente y vuelve a la página solicitada.
-- **Review** abre las Condiciones del servicio y la Política de privacidad publicadas, desde el aviso de actualización y desde la tarjeta Legal de los ajustes de la cuenta. La tarjeta también lista todas las versiones publicadas y la fecha de aceptación del miembro.
+- **Aceptar y continuar** guarda la aceptación de la versión vigente y vuelve a la página solicitada.
+- **Revisar** abre las Condiciones del servicio y la Política de privacidad publicadas, desde el aviso de actualización y desde la tarjeta Legal de los ajustes de la cuenta. La tarjeta también lista todas las versiones publicadas y la fecha de aceptación del miembro.
 
 ## Relacionado
 

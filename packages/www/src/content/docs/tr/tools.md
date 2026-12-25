@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: tr
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Araçlar
 
-Dört komut, makineler ve depolar üzerindeki günlük işi kapsar: `repo sync` dosyaları taşır, `term` kabuklar açar, `repo logs` ve `repo exec` konteynerlere ulaşır ve `vscode` bir düzenleyici açar. Hepsi SSH üzerinden çalışır ve sunucuda ajan gerektirmez. CLI kendini güncelleme [Kurulum](/en/docs/installation) sayfasındadır.
+Şu komutlar, makineler ve depolar üzerindeki günlük işi kapsar: `repo sync` dosyaları taşır, `term` kabuklar açar, `repo logs` ve `repo exec` konteynerlere ulaşır ve `vscode` bir düzenleyici açar. Hepsi SSH üzerinden çalışır. CLI kendini güncelleme [Kurulum](/tr/docs/installation) sayfasındadır.
 
 ## Dosyaları eşitleme
 
@@ -104,6 +104,6 @@ Düzenleyici sunucusu makineye bir kez kurulur ve sandbox içinde çalışır; b
 ## İlgili sayfalar
 
 - [Depolar](/en/docs/repositories)
-- [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)
+- [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)
 - [Kopya Kağıdı](/en/docs/rdc-cheat-sheet)
 - [Sorun Giderme](/en/docs/troubleshooting)

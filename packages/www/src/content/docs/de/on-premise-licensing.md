@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5.1
 language: de
-sourceHash: "96f35a9e6d25421a"
+sourceHash: "1b2e28f4417b433d"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -22,7 +22,7 @@ Ein Abonnement hält höchstens ein aktives Delegierungszertifikat. Jede Install
 
 ## Wie das Zertifikat ankommt
 
-Die Installation erzeugt die Signaturschlüssel auf der Maschine, und das angemeldete Konto stellt ein Zertifikat für genau diesen Schlüssel aus. Die Installation braucht eine Anmeldung, die Delegierungszertifikate ausstellen darf. Bei einer älteren Anmeldung oder einem Mitglied ohne diesen Scope wird dazu aufgefordert, `rdc auth login` erneut als Owner oder Admin mit 2FA auszuführen. Zertifikate lassen sich auch im Portal unter **Delegation certs** erstellen. Für Maschinen ohne Weg zum Account-Server siehe [On-Premise offline und CLI](/de/docs/on-premise-offline).
+Die Installation erzeugt die Signaturschlüssel auf der Maschine, und das angemeldete Konto stellt ein Zertifikat für genau diesen Schlüssel aus. Die Installation braucht eine Anmeldung, die Delegierungszertifikate ausstellen darf. Bei einer älteren Anmeldung oder einem Mitglied ohne diesen Scope wird dazu aufgefordert, `rdc auth login` erneut als Owner oder Admin mit 2FA auszuführen. Zertifikate lassen sich auch im Portal unter **Zertifikate** erstellen. Für Maschinen ohne Weg zum Account-Server siehe [On-Premise offline und CLI](/de/docs/on-premise-offline).
 
 ## Ein Zertifikat ersetzen oder erneuern
 
@@ -36,7 +36,9 @@ Der Befehl übergibt das Zertifikat an den laufenden Server, der es verifiziert 
 
 ## Wenn ein Zertifikat abgelehnt wird
 
-Ein Zertifikat, das der Server beim Start ablehnt, hält ihn nicht an. Der Server startet im kostenlosen Tarif, das Signieren von Lizenzen ist nicht verfügbar, und `rdc server status` zeigt `cert REFUSED (reason)`. Führen Sie `rdc server cert apply` mit einem gültigen Zertifikat aus, um es zu reparieren. Ein abgelaufenes Zertifikat stuft den Server auf dieselbe Weise auf den kostenlosen Tarif herab, und laufende Dienste funktionieren weiter.
+Der Server lehnt beim Start ein Zertifikat ab, das fehlerhaft ist, für einen anderen Schlüssel ausgestellt wurde oder nicht von Rediacc signiert ist. Er legt es dann beiseite, läuft weiter und signiert keine Lizenzen: Eine Anfrage danach wird mit 503 `DELEGATION_CERT_REFUSED` beantwortet, und `rdc server status` zeigt `cert REFUSED (reason)`. Der Status zeigt auch den kostenlosen Tarif, doch in diesem Zustand kann der Server nur Anfragen nach kostenlosen Lizenzen an Rediacc weitergeben, und dafür braucht er eine Internetverbindung. Führen Sie `rdc server cert apply` mit einem gültigen Zertifikat aus, um es zu reparieren.
+
+Ein abgelaufenes Zertifikat bleibt geladen, aber der Server signiert damit keine Lizenzen. Eine Lizenzanfrage wird mit 503 `DELEGATION_CERT_EXPIRED` beantwortet. Die Maschinen lehnen auch die früher unter demselben Zertifikat ausgestellten Lizenzen ab. `repo create`, `repo fork`, `repo commit`, `repo merge`, `repo promote`, `repo resize`, `repo expand`, `repo push`, `repo pull`, `repo migrate` und geplante Backups stehen still, bis ein gültiges Zertifikat angewendet ist und die Lizenzen erneuert sind. `repo up`, `repo exec`, `repo down` und der Autostart nach einem Neustart funktionieren weiter, und laufende Dienste laufen weiter.
 
 | Grund | Ursache |
 |---|---|
@@ -51,7 +53,7 @@ Ein Zertifikat, das der Server beim Start ablehnt, hält ihn nicht an. Der Serve
 
 ## Sicherheitseigenschaften
 
-Das Delegierungsmodell schützt vor gefälschten Lizenzen (der Server signiert nur innerhalb der Plangrenzen), dem Teilen von Zertifikaten über Bereitstellungen hinweg (Ketten-Divergenz wird bei der Erneuerung erkannt), der Umgehung des Kontingents mit mehreren Installationen (ein Zertifikat pro Abonnement) und dem Zurücksetzen der Kette. Das Erneuerungs-Token gewährt nur die Erneuerung.
+Das Delegierungsmodell schützt vor gefälschten Lizenzen (der Server signiert nur innerhalb der Plangrenzen), dem Teilen von Zertifikaten über Bereitstellungen hinweg (ein erneuertes Zertifikat passt nur zur Kette des Servers, der es angefordert hat), der Umgehung des Kontingents mit mehreren Installationen (ein Zertifikat pro Abonnement) und dem Zurücksetzen der Kette. Das Erneuerungs-Token gewährt nur die Erneuerung.
 
 Es schützt nicht vor einem geleakten privaten On-Premise-Schlüssel, der bis zum Ablauf des Zertifikats Lizenzen signieren kann. Widerrufen Sie das Zertifikat, stellen Sie ein neues für einen neuen Schlüssel aus und behandeln Sie vom alten Schlüssel signierte Lizenzen als verdächtig. Der Upstream-Master-Schlüssel ist der Vertrauensanker.
 

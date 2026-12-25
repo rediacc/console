@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ja
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # バックアップのチートシート
@@ -23,7 +23,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | スナップショットをアップロードします。最初に完全なインベントリ、その後は変更されたデータ |
 | `rdc backup snapshot <repo> --dry-run` | アップロードされる内容を報告します |
-| `rdc backup manifests <repo>` | 保存されたスナップショットを、リポジトリとマシンとともに一覧表示します |
+| `rdc backup manifests <repo> -o json` | 保存されたスナップショットを、リポジトリとマシンとともに一覧表示します |
 | `rdc backup browse <repo>` | リポジトリに含まれるファイルを一覧表示します |
 | `rdc backup verify <repo>` | バックアップを、チャンクストアに照らして検証します |
 | `rdc backup usage` | クォータに対する保存バイト数 |

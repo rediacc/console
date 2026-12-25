@@ -8,15 +8,15 @@ tags:
 subcategory: account
 order: 7.4
 language: et
-sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
+sourceHash: "631e4f2935303e6f"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediaccist lahkumine
 
 Need sammud viivad rakenduse Linuxi serverisse, kus Rediaccit ei ole. Rakendused töötavad seni oma masinates edasi. Tee sammud 1 ja 2 enne tasulise paketi lõppu. Need kehtivad vaikimisi kohalikus salvestuses olevatele Dockeri hoidlatele, mitte Kubernetese hoidlatele ega Cephile. Sinu enda bucket'is olevaid hetktõmmiseid saab lugeda ainult avatud Rediacci kontoga, seega laadi need enne alla.
 
-- Uus server vajab Dockerit koos Compose'iga ja tööriista `cryptsetup`. Ühenda ketas seal või kopeeri tõmmis käsuga `rsync --sparse`.
+- Uus server vajab Dockerit koos Compose'iga ja tööriista `cryptsetup`. Vii tõmmis sinna välisel kettal või kopeeri see käsuga `rsync --sparse`.
 - Kettal peab olema ruumi tõmmisele, mis võib ulatuda hoidla täissuuruseni. Uues serveris peab ruumi olema ka lahtipakitud failidele.
 - Käsud kasutavad silti `latest` ja konfiguratsiooni `rediacc`. Muu silt asendab viitades ja failinimedes sõna `latest`. Muu konfiguratsiooni jaoks lisa `--config <name>`; selle fail on `<name>.json`.
 
@@ -29,8 +29,8 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 ```
 
 1. `rdc vault disable` toob uusima konfiguratsiooni ja jätab selle sellesse seadmesse. Jäta käsk vahele, kui konfiguratsioon pole kunagi [konfiguratsioonisalves](/et/docs/config-storage) olnud.
-2. Kopeeri `~/.config/rediacc/rediacc.json` turvalisse kohta. Failis on lihttekstina SSH-võtmed, iga hoidla mandaat ja salvestatud saladused.
-3. Ülejäänud kaks käsku näitavad ühe hoidla mandaati, mis avab selle ketta, ja selle saladusi. Hoia mõlemat paroolihalduris. Käsud vajavad interaktiivset terminali.
+2. Kopeeri `~/.config/rediacc/rediacc.json` turvalisse kohta. Failis on lihttekstina SSH-võtmed, iga hoidla kettavõti ja salvestatud saladused.
+3. Ülejäänud kaks käsku näitavad ühe hoidla kettavõtit, mis on väli `credential`, ja selle saladusi. Hoia mõlemat paroolihalduris. Käsud vajavad interaktiivset terminali.
 4. Ülemparooli korral jäävad saladused failis krüptituks ja ülalolevad käsud küsivad parooli. `rdc config master-password remove` muudab faili lihttekstiks.
 
 ## 2. Kopeeri rakendus ja selle andmed
@@ -57,7 +57,7 @@ Iga hetktõmmis saab oma faili, `my-app.latest.<snapshot>.img`, nii et kõik mah
 
 ## 3. Ava koopia ilma Rediaccita
 
-Tõmmis on tavaline krüpteeritud Linuxi ketas. Ava uusim fail mis tahes Linuxi serveris, kus on `cryptsetup`, ja sisesta sammu 1 mandaat:
+Tõmmis on tavaline krüpteeritud Linuxi ketas. Ava uusim fail mis tahes Linuxi serveris, kus on `cryptsetup`, ja sisesta sammu 1 kettavõti:
 
 ```bash
 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app

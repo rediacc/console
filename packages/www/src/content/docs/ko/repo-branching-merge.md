@@ -1,6 +1,6 @@
 ---
 title: "커밋 병합과 정리"
-description: "실행 중인 리포지토리를 변경하지 않고 포크 또는 커밋을 다른 곳에 병합한 뒤, 도달할 수 없는 커밋을 수거하고 ref를 점검합니다."
+description: "실행 중인 리포지터리를 변경하지 않고 포크 또는 커밋을 다른 곳에 병합한 뒤, 도달할 수 없는 커밋을 수거하고 ref를 점검합니다."
 category: Reference
 tags:
   - forking
@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: ko
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # 커밋 병합과 정리
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-브랜치 끝이나 `HEAD`에서 부모 체인을 따라 닿을 수 있는 커밋이 도달 가능한 커밋입니다. `gc`는 머신에서 어떤 ref로도 닿지 않는 커밋을 나열하고, `--apply`를 줄 때만 삭제합니다. 마운트된 커밋이나 작업 포크는 수거되지 않습니다.
+브랜치 끝이나 `HEAD`에서 부모 체인을 따라 닿을 수 있는 커밋이 도달 가능한 커밋입니다. `gc`는 머신에서 어떤 ref로도 닿지 않는 커밋을 나열하고, `--apply`를 줄 때만 삭제합니다. 마운트된 커밋이나 작업 포크는 수거되지 않습니다. 승격으로 교체된 데이터도 수거되지 않습니다. `gc`는 이러한 `pre-promote-` 항목을 별도로 나열하며, 더 이상 필요 없는 항목은 `rdc repo delete <name>:pre-promote-<date>`로 삭제합니다. 콜론 뒷부분은 항상 적으세요. 이 부분이 없으면 이름은 앱 자체를 뜻합니다. 이때 구성에 그 앱의 포크가 있으면 명령이 거부되고, 없으면 앱을 삭제합니다.
 
 ## ref 점검
 
@@ -54,7 +54,7 @@ rdc repo gc --apply -m server-1   # delete
 rdc repo admin fsck -m server-1
 ```
 
-`fsck`는 읽기 전용입니다. 끊어진 ref(머신에 없는 커밋을 가리키는 브랜치나 `HEAD`)와 고아 커밋(어떤 ref도 닿지 않는 커밋)을 보고합니다. 고아 커밋은 `rdc repo gc --apply`로 회수하세요.
+`fsck`는 읽기 전용입니다. 끊어진 ref(머신에 없는 커밋을 가리키는 브랜치나 `HEAD`)와 고아 커밋(어떤 ref도 닿지 않는 커밋)을 보고합니다. 고아 커밋을 삭제하려면 먼저 `rdc repo gc -m server-1`의 미리보기를 확인한 다음 `--apply`를 추가하세요.
 
 ## 관련 문서
 

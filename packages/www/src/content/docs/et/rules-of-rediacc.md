@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediacci reeglid
@@ -45,10 +45,11 @@ down() {
 
 ## Compose
 
-- **Kasuta `renet compose`, mitte kunagi `docker compose`.** See rakendab võrgu eraldatuse, hostivõrgu, teenusepõhised aadressid ja teenusesildid.
+- **Kasuta `renet compose`, mitte kunagi `docker compose`.** See on masinas töötava Rediacci agendi käsk ning rakendab võrgu eraldatuse, hostivõrgu, teenusepõhised aadressid ja teenusesildid.
 - **Ära sea `network_mode`.** Hostivõrk sunnitakse igale teenusele.
 - **Ära sea `rediacc.*` silte** peale allolevate portsiltide. Ülejäänud süstitakse.
 - **`ports:` vastendusi ignoreeritakse.** Lisa `rediacc.service_port` HTTP-marsruudi jaoks (teenus ilma selleta ei saa ühtki) ja `rediacc.tcp_ports` või `rediacc.udp_ports` muude portide edastamiseks.
+- **Ära käivita teenuseid tavalise käsuga `docker run`.** Masina taaskäivitamisel või hoidla peatamisel eemaldatakse selline konteiner koos kõigega, mida see väljapoole Dockeri köidet kirjutas. Compose'i teenused, mille `up()` käivitab, luuakse järgmisel käivitamisel uuesti.
 - **Taaskäivituspoliitikad on ohutud.** Neid hallatakse automaatselt ja peatatud konteinerid taastatakse.
 - **Ohtlikud seaded lükatakse tagasi.** `privileged: true`, `pid: host`, `ipc: host` ja hosti bind-haakimised süsteemiteedele ebaõnnestuvad nii compose'is kui Docker API-s.
 

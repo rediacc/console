@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: ru
-sourceHash: "4e34638f566a1e0a"
+sourceHash: "825299a63cd083ed"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -73,12 +73,12 @@ Rediacc это один из компонентов технических ср�
 | Домены для приглашений | `membership.inviteDomains` | A.5.16 |
 | Максимум блокировки хранилища при бездействии (минуты) | `config.maxIdleLockMinutes` | A.8.5 |
 | Максимум окна подтверждения (минуты) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
-| Опасное разрешение | `config.dangerousAllow` | A.8.2 |
+| Разрешить на свой риск | `config.dangerousAllow` | A.8.2 |
 | Приглашать повторно после смены ключа | `config.reinviteAfterKeyChange` | A.5.18 |
 | Минимум для повторного подтверждения | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Режимы ИИ отключены | `console.aiModesDisabled` | A.8.2 |
 | Срок действия SSH-пропуска (дни) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
-| Требовать passkey для разблокировки | `config.requirePasskey` | A.8.5 |
+| Требовать ключ доступа для разблокировки | `config.requirePasskey` | A.8.5 |
 | Отдельный ключ подтверждения | `config.requireSeparateApprovalKey` | A.8.2 |
 | Контакт по безопасности | `notice.securityContact` | A.5.24 |
 

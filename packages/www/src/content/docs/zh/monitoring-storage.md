@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.2
 language: zh
-sourceHash: "759590de9675d4dd"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "11b9b44331887555"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 监控：存储健康与擦洗
@@ -63,8 +63,10 @@ Frag 列在数据库和容器工作负载下数值偏高，并不能预测 SSD �
 在断电或磁盘迁移之后：
 
 ```bash
-rdc term connect server-1 -c "sudo renet maintenance scrub --datastore /mnt/rediacc"
+rdc term connect server-1 -c "sudo systemctl start rediacc-scrub.service"
 ```
+
+该命令在擦洗完成后结束，不打印任何结果。请在 `scrub_status` 中查看结果。
 
 ## 相关内容
 

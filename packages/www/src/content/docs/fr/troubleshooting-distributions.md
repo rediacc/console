@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: fr
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Dépannage : distributions
@@ -44,13 +44,9 @@ Le point de contrôle et la restauration est le cas connu : les conteneurs étiq
 | Fedora, Oracle Linux | `nothing provides rediacc-cli` | Métadonnées de dépôt périmées. Exécutez `sudo dnf clean all && sudo dnf makecache` |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | Exécutez une fois `sudo zypper refresh rediacc` |
 
-## Module btrfs introuvable
+## Un module du noyau est manquant
 
-Sur RHEL 10, Rocky Linux 10 et AlmaLinux 10, `rdc machine setup` échoue avec :
-
-```
-Module btrfs not found
-```
+Sur RHEL 10, Rocky Linux 10 et AlmaLinux 10, `rdc machine setup` s'arrête avec un message qui contient `failed to load` et `module`. Un module du noyau dont Rediacc a besoin pour son stockage est manquant.
 
 Le noyau RHEL 10 d'origine est livré sans ce module, ce qui est une décision de la distribution et non une faute de Rediacc. Utilisez plutôt Oracle Linux 10 : son Unbreakable Enterprise Kernel par défaut l'inclut. Voir [Prérequis](/fr/docs/requirements).
 

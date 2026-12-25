@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: ja
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # トラブルシューティング
@@ -67,7 +67,7 @@ rdc machine status server-1 --containers
 
 ## VS Codeの権限エラー
 
-`rdc vscode connect`での`scp: ... Permission denied`のようなエラーは、古いバージョンのRediaccエージェントのセッションが残したファイルが原因です。現在のバージョンは、接続時に所有者を修復します。エラーが続く場合は、上記のようにリポジトリのデーモンを再起動して、もう一度接続してください。
+`rdc vscode connect`での`scp: ... Permission denied`のようなエラーは、古いバージョンのRediaccエージェントのセッションが残したファイルが原因です。現在のバージョンは、接続時に所有者を修復します。エラーが続く場合は、[リポジトリのデーモンを再起動](/ja/docs/troubleshooting-docker)して、もう一度接続してください。
 
 ## ターミナルが開かない
 

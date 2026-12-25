@@ -1,6 +1,6 @@
 ---
 title: Proxy ed executor
-description: Come i comandi del browser e dei thin client vengono eseguiti tramite un servizio di comando che dimostra la propria identità e vede solo ciò che serve a ogni comando
+description: Come i comandi del browser e dei thin client vengono eseguiti tramite un servizio di comando che dimostra la propria identità prima che gli venga inviato qualcosa
 category: Concepts
 tags:
   - security
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4
 language: it
-sourceHash: "4fcfedce94f27ac6"
-sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
+sourceHash: "72d84669efb947f6"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Proxy ed executor
@@ -23,7 +23,7 @@ Un thin client invia l'identificatore del comando (il suo percorso nel contratto
 Il servizio di comando è la CLI avviata come server con `rdc serve`, in una di due collocazioni:
 
 - **`--mode daemon`** gira su un host controllato dall'organizzazione e si registra come qualsiasi CLI (vedi [Registrazione e sincronizzazione](/it/docs/config-storage-sync)). SSH non esce mai dalla rete dell'organizzazione, e nessun sistema Rediacc vede un segreto. Richiede `REDIACC_TOKEN` impostato su un token di account con ambiti `proxy:exec` e `audit:write`, creato da un proprietario o amministratore, e ascolta su `127.0.0.1` salvo diversa indicazione di `--host`. Un indirizzo diverso dal loopback viene rifiutato a meno che non siano indicati `--tls-cert` e `--tls-key`: in quel caso il daemon serve HTTPS, così i bearer token non attraversano mai una rete in chiaro.
-- **`--mode container`** gira in un container con chiave dell'organizzazione ospitato per regione. Non possiede alcuna chiave di configurazione e riceve solo ciò che serve a ogni comando.
+- **`--mode container`** gira in un container che Rediacc ospita in ogni regione, con uno separato per ogni organizzazione. Non conserva alcuna chiave di configurazione. Apre parti della configurazione nella sua memoria di lavoro mentre lavora: [che cosa apre, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Sessioni ospitate
 
@@ -31,17 +31,17 @@ Il servizio di comando ospitato non riceve mai la chiave dell'organizzazione.
 
 1. **Identità dimostrata.** Il servizio firma la propria offerta di sessione, e il browser o la CLI verificano la firma rispetto a chiavi incorporate nel client. Un'offerta riscritta non supera il controllo e non le viene inviato nulla.
 2. **Sessione vincolata.** Il materiale inviato per una sessione, un'organizzazione e una destinazione non si apre in un'altra.
-3. **Materiale per comando.** Per ogni comando il client invia il comando, la sua approvazione e solo i segreti che servono, come l'indirizzo e la chiave SSH della macchina di destinazione. Il servizio li scarta quando il comando termina.
+3. **Chiavi per parti della configurazione.** Per ogni comando il client invia il comando, la sua approvazione e le chiavi delle parti della configurazione che il servizio apre per esso. Il servizio trattiene queste parti finché il comando non è terminato. La chat IA, le esecuzioni pianificate e l'MCP remoto hanno [regole proprie](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. **Output sigillato.** L'output torna cifrato, quindi il server account e l'edge trasportano solo testo cifrato.
 5. **Limiti.** Una sessione termina dopo 30 minuti di inattività, dopo 8 ore al massimo, e quando la configurazione si blocca nel browser.
 
 Una sessione appartiene a un grant e a un team. Un utente in due team ottiene due sessioni con due configurazioni, e la configurazione di un team non viene mai servita all'altro. Un grant dura 30 minuti dall'ultimo utilizzo. Quando l'executor non riconosce più una sessione (`EXECUTOR_SESSION_UNKNOWN`, per esempio dopo un riavvio), la CLI ne apre una nuova e ripete il comando una volta.
 
-Ogni comando pericoloso porta un'approvazione firmata dalla chiave di approvazione del membro per esattamente quel comando, e il servizio esegue ogni approvazione una sola volta. Il lavoro senza presidio, come le routine pianificate e le concessioni agli agenti, riceve solo le macchine e i repository approvati per esso. Un dato di runtime locale all'host in una configurazione non raggiunge mai il servizio.
+Ogni comando pericoloso porta un'approvazione firmata dalla chiave di approvazione del membro per esattamente quel comando, e il servizio esegue ogni approvazione una sola volta. Il lavoro senza presidio, come le routine pianificate e i grant di agente, riceve le macchine e i repository approvati per esso, con la chiave SSH, le impostazioni e la parte di stato della configurazione.
 
 ## Modifiche alla configurazione
 
-Un comando che modifica la configurazione, come `repo create`, `repo fork` o `repo delete`, salva la modifica nell'archivio di configurazione prima di toccare una macchina. Il servizio ospitato la invia con l'accesso in scrittura del grant stesso, entro ciò che il team del membro può modificare, e una modifica concorrente da un altro dispositivo viene unita e ritentata. Quando la modifica non può essere salvata, il comando si ferma prima di qualsiasi operazione sulle macchine e segnala `CONFIG_WRITE_UNAVAILABLE` o `CONFIG_WRITE_FAILED`, così non esiste alcun volume o fork privo di una voce di configurazione. Un timeout o un flusso interrotto non rimuove mai la voce di un repository il cui job potrebbe essere ancora in esecuzione. Un comando che modifica dati fallisce anche con `AUDIT_UNAVAILABLE` quando il suo evento di audit non può essere consegnato.
+Un comando che aggiunge un repository alla configurazione, come `repo create` o `repo fork`, salva la modifica nell'archivio di configurazione prima di toccare una macchina. `repo delete` agisce prima sulla macchina e modifica la configurazione dopo. Se quella modifica non può essere salvata, la voce resta, e un secondo `rdc repo delete` senza `--proxy` la sistema. Il servizio ospitato non possiede alcuna chiave con cui si possa salvare una configurazione. Restituisce la modifica, e il browser o `rdc` la controlla e la salva, entro ciò che il team del membro può modificare. Una modifica concorrente da un altro dispositivo viene unita e ritentata. Una modifica fatta tramite MCP remoto attende, sigillata, finché una persona non la approva nel browser. Quando un nuovo repository non può essere salvato, il comando si ferma prima di qualsiasi operazione sulle macchine e segnala `CONFIG_WRITE_UNAVAILABLE` o `CONFIG_WRITE_FAILED`, così non esiste alcun volume o fork privo di una voce di configurazione. Un timeout o un flusso interrotto non rimuove mai la voce di un repository il cui job potrebbe essere ancora in esecuzione. Un comando che modifica dati fallisce anche con `AUDIT_UNAVAILABLE` quando il suo evento di audit non può essere consegnato.
 
 ## Cosa può passare da un proxy
 
@@ -50,7 +50,8 @@ Ogni comando del contratto porta un flag `proxyCapable`, e il servizio di comand
 | Tipo di comando | Compatibile con il proxy |
 |---|:---:|
 | Piano macchina, non interattivo (deploy, backup, stato, log) | Sì |
-| Piano configurazione (la console web li instrada al proprio editor di configurazione) | No |
+| Piano configurazione, contrassegnati nel contratto per l'uso remoto (come `config show`, `config set`, `machine add`) | Sì |
+| Piano configurazione, non contrassegnati (come `config edit`; la console web li instrada al proprio editor di configurazione) | No |
 | Interattivo (terminali, sessioni VS Code) | No, non c'è un TTY |
 | Trasferimenti lato client come `rdc repo sync` | No, l'executor non ha accesso ai file del client |
 

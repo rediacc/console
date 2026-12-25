@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: zh
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 服务器参考：命令
@@ -31,7 +31,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Compose 与 Docker
 
-在 Rediaccfile 中，`up()` 和 `down()` 使用在服务器上运行的 `renet compose` 启动和停止服务：
+在 Rediaccfile 中，`up()` 和 `down()` 使用服务器上的 Rediacc 代理的命令 `renet compose` 启动和停止服务：
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-在服务器上，`renet proxy status`、`renet proxy routes` 和 `renet proxy health` 会报告代理、其路由以及路由的健康状况。路由来自容器标签。参见[网络](/zh/docs/networking)。
+在服务器上，`sudo renet proxy status`、`sudo renet proxy routes` 和 `sudo renet proxy health` 会报告代理、其路由以及路由的健康状况。路由来自容器标签。参见[网络](/zh/docs/networking)。
 
 ## 检查点
 
@@ -111,4 +111,4 @@ rdc machine repair server-1            # run the safe fixes for health findings
 
 - [服务器参考](/zh/docs/server-reference)
 - [服务器参考：存储](/zh/docs/server-reference-storage)
-- [CLI 与服务器代理](/zh/docs/rdc-vs-renet)
+- [CLI 与服务器代理](/zh/docs/cli-and-server-agent)

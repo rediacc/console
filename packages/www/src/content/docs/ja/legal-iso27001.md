@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: ja
-sourceHash: "4e34638f566a1e0a"
+sourceHash: "825299a63cd083ed"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -57,7 +57,7 @@ Rediaccは、ISMSにおける技術的な管理策の1つの構成要素です�
 
 ## 組織のセキュリティ設定
 
-オーナーと管理者は、ポータルの「組織のセキュリティ」ページで、組織全体に対してこれらの管理策を設定します。同じページのコンプライアンスエクスポートには、各設定の現在の値、セキュリティレベルごとの値、下表の附属書Aの管理策が載るため、監査人はエクスポートからサンプルを取ってこの表と照合できます。[組織のセキュリティ](/ja/docs/organization-security)を参照してください。
+所有者と管理者は、ポータルの「組織のセキュリティ」ページで、組織全体に対してこれらの管理策を設定します。同じページのコンプライアンスエクスポートには、各設定の現在の値、セキュリティレベルごとの値、下表の附属書Aの管理策が載るため、監査人はエクスポートからサンプルを取ってこの表と照合できます。[組織のセキュリティ](/ja/docs/organization-security)を参照してください。
 
 | 設定 | エクスポートのキー | 附属書Aの管理策 |
 |---|---|---|
@@ -73,7 +73,7 @@ Rediaccは、ISMSにおける技術的な管理策の1つの構成要素です�
 | 招待ドメイン | `membership.inviteDomains` | A.5.16 |
 | ストレージのアイドルロック上限 (分) | `config.maxIdleLockMinutes` | A.8.5 |
 | 承認ウィンドウの上限 (分) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
-| 危険な許可 | `config.dangerousAllow` | A.8.2 |
+| 危険を承知で許可 | `config.dangerousAllow` | A.8.2 |
 | キー変更後に再招待 | `config.reinviteAfterKeyChange` | A.5.18 |
 | 追加認証の最低レベル | `config.stepupMinimum` | A.5.17, A.8.5 |
 | AIモードを無効化 | `console.aiModesDisabled` | A.8.2 |

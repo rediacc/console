@@ -1,6 +1,6 @@
 ---
 title: "Varukoopiate kontrollimine ja parandamine"
-description: "Kontrolli, et hetktõmmised taastuvad, tõesta salafraas, paranda kahjustatud tükid, päästa alles jäänu ja loe tõrketeateid."
+description: "Kontrolli, et hetktõmmised taastuvad, tõesta kettavõti, paranda kahjustatud tükid, päästa alles jäänu ja loe tõrketeateid."
 category: "Guides"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: et
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Varukoopiate kontrollimine ja parandamine
@@ -20,7 +20,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |-------|--------|--------|
 | `unverified` | Iga uus hetktõmmis | Veel midagi |
 | `verified` | Valikuline kontroll pärast käivitust, `--deep` või puhas `--store` läbimine | Ankur või salvestatud tükid vastavad oma räsidele |
-| `proven` | `rdc backup check` või `--restore-test` | Salafraas avab päris sisu |
+| `proven` | `rdc backup check` või `--restore-test` | Kettavõti avab päris sisu |
 | `failed` | Iga kontroll, mis leidis probleemi | Sellele ei tohi toetuda |
 
 `failed` hetktõmmis jääb ebaõnnestunuks, kuni sama andmeid lugenud kontroll läbib. Säilitus hoiab ka iga voo uusimat `verified` ja uusimat `proven` hetktõmmist ning kummagi kustutamisest keeldutakse.
@@ -37,9 +37,9 @@ rdc backup check my-app
 - `--deep` räsib uuesti iga lahtri masinas.
 - `--store` laseb serveril uuesti räsida iga salvestatud tükk ja nimetada iga puuduva või rikutud. See hõlmab hoidlat koos selle hargnemiste ja teistes masinates olevate koopiatega, sest neil on ühised tükid.
 - `--restore-test` taastab ankru hetktõmmise ajutise nime all varukoopiahoidlast, võrdleb seda ja kustutab koopia. `--restore-to <machine>` käivitab selle mujal, kui allikal pole vaba ruumi.
-- `rdc backup check` võtab selle hoidla uusima hetktõmmise, mis pärineb selle masinast, avab selle loendi salafraasiga ja taastab ühe faili ajutisse kataloogi. Kontrolli hargnemist kujul `name:tag`. `--path <file>` valib faili. Hetktõmmis ilma salvestatud loendita pole `proven`.
+- `rdc backup check` võtab selle hoidla uusima hetktõmmise, mis pärineb selle masinast, avab selle loendi kettavõtmega ja taastab ühe faili ajutisse kataloogi. Kontrolli hargnemist kujul `name:tag`. `--path <file>` valib faili. Hetktõmmis ilma salvestatud loendita pole `proven`.
 
-Esimest kolme ei saa kombineerida. Ajastatud üksused ei hoia salafraasi, seega `check` ja `--restore-test` käivituvad CLI-st. Kuine ja kvartaalne on mõistlik taktik.
+Esimest kolme ei saa kombineerida. Ajastatud üksused ei hoia kettavõtit, seega `check` ja `--restore-test` käivituvad CLI-st. `check` iga kuu ja `--restore-test` iga kvartal on mõistlik sagedus.
 
 ## Ajastatud kontroll
 
@@ -50,7 +50,7 @@ Esimest kolme ei saa kombineerida. Ajastatud üksused ei hoia salafraasi, seega 
 Masin, mis pole kunagi edasi-tagasi käinud, pole varundatud.
 
 1. Käivita `rdc backup snapshot my-app`.
-2. Kinnita see käsuga `rdc backup manifests my-app`.
+2. Kinnita see käsuga `rdc backup manifests my-app -o json`.
 3. Käivita `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Võrdle koopiat ja käivita seejärel `rdc repo delete my-app-drill --yes`.
 

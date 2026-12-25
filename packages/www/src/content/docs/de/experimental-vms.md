@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: de
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Experimentelle VMs
@@ -79,7 +79,7 @@ Die Bridge hat 1 CPU, 1024 MB RAM und eine 8-GB-Platte. Worker haben standardmä
 | `VM_RAM` | 4096 | RAM in MB pro Worker |
 | `VM_DSK` | 16 | Platte in GB pro Worker |
 | `VM_NET_BASE` | `192.168.111` | Netzwerkpräfix (nur KVM) |
-| `RENET_DATA_DIR` | `~/.renet` | Ort der VM-Platten und der Konfiguration |
+| `RENET_DATA_DIR` | Ein versteckter Ordner im Home-Verzeichnis | Ort der VM-Platten und der Konfiguration |
 
 ## Fehlerbehebung
 
@@ -88,10 +88,10 @@ Fügen Sie jedem Befehl `--debug` für eine ausführliche Ausgabe hinzu.
 - **KVM nicht verfügbar:** Prüfen Sie, ob `/dev/kvm` existiert, aktivieren Sie die Virtualisierung in der Firmware und laden Sie `kvm_intel` oder `kvm_amd` mit `modprobe`.
 - **libvirtd läuft nicht:** `sudo systemctl enable --now libvirtd`.
 - **QEMU fehlt unter macOS:** `brew install qemu cdrtools`.
-- **VMs starten nicht:** Prüfen Sie den freien Platz in `~/.renet/disks/`, führen Sie `rdc ops check` aus, dann `rdc ops down` und `rdc ops up --force`.
+- **VMs starten nicht:** Prüfen Sie den freien Platz auf der Festplatte, auf der die VM-Platten liegen (standardmäßig die Festplatte des Home-Verzeichnisses), führen Sie `rdc ops check` aus, dann `rdc ops down` und `rdc ops up --force`.
 
 ## Verwandte Themen
 
 - [Anforderungen](/de/docs/requirements)
-- [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet)
+- [Die CLI und der Server-Agent](/de/docs/cli-and-server-agent)
 - [Kubernetes-Cluster](/de/docs/kubernetes-clusters)

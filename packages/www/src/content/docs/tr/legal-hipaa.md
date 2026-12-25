@@ -8,11 +8,11 @@ tags:
 subcategory: regulations
 order: 3
 language: tr
-sourceHash: "a1ff1efe4a4013c1"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7629cdf19d597bc2"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Health Insurance Portability and Accountability Act (HIPAA), kapsanan kuruluşların ve iş ortaklarının elindeki hasta sağlık bilgilerinin (PHI) korunması için ABD standartlarını belirler. Tam metin: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
+Health Insurance Portability and Accountability Act (HIPAA), kapsanan kuruluşların ve iş ortaklarının elindeki korunan sağlık bilgilerinin (PHI) güvence altına alınması için ABD standartlarını belirler. Tam metin: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
 Rediacc teknik güvenceler sağlar. HIPAA uyumluluğu ayrıca hiçbir yazılımın sağlayamayacağı politikalar, risk analizi, eğitim ve sözleşmeler gerektirir.
 
@@ -37,13 +37,13 @@ Rediacc teknik güvenceler sağlar. HIPAA uyumluluğu ayrıca hiçbir yazılım�
 
 ## İş Ortağı Sözleşmeleri
 
-Rediacc yazılımı müşterinin altyapısında çalışır ve depo verileri Rediacc'ın sistemlerinden geçmez. BAA genellikle bir bulut veya colocation barındırıcısı gibi altyapı sağlayıcısıyla gerekir.
+Rediacc yazılımı müşterinin altyapısında çalışır. Depo verileri, müşterinin anahtarlarını elinde tuttuğu şifreli barındırılan yedekler ile müşteri bunları kullandığında [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları dışında Rediacc'ın sistemlerinden geçmez. Rediacc'ın kendisi BAA sunmaz. Rediacc AI sağlık verileriyle kullanılamaz. BAA genellikle bir bulut veya colocation barındırıcısı gibi altyapı sağlayıcısıyla gerekir.
 
-İsteğe bağlı yapılandırma deposu, istemcide şifrelenmiş yapılandırmaları, bunları çözemeyen Rediacc sunucuları üzerinden eşitler. Rediacc'ın hesap servisinin BAA gerektirip gerektirmediği, organizasyonun orada ne sakladığına bağlıdır. PHI'yi yapılandırma girdilerinden, depo adlarından ve etiketlerden uzak tutun ve durumu bir hukuk danışmanıyla doğrulayın.
+İsteğe bağlı yapılandırma deposu, istemcide şifrelenmiş yapılandırmaları, bunları çözemeyen Rediacc hesap sunucusu üzerinden eşitler. Rediacc'ın hesap servisinin BAA gerektirip gerektirmediği, kuruluşun orada ne sakladığına bağlıdır. PHI'yi yapılandırma girdilerinden, depo adlarından ve etiketlerden uzak tutun ve durumu bir hukuk danışmanıyla doğrulayın.
 
 ## Geliştirme Kopyaları
 
-Bir PHI deposunun fork'u PHI içerir. Rediaccfile `up()` kancaları, bir fork'tan sonra PHI'yi ve token'ları kaldırmak için organizasyonun kendi betiklerini çalıştırabilir. Rediacc veriyi kendisi kimliksizleştirmez; bu yüzden geliştiriciler kopyayı kullanmadan önce sonucu doğrulayın.
+Bir PHI deposunun fork'u PHI içerir. Rediaccfile `up()` kancaları, bir fork'tan sonra PHI'yi ve token'ları kaldırmak için kuruluşun kendi betiklerini çalıştırabilir. Rediacc veriyi kendisi kimliksizleştirmez; bu yüzden geliştiriciler kopyayı kullanmadan önce sonucu doğrulayın.
 
 ## İlgili sayfalar
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: tr
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -20,10 +20,10 @@ Kişisel güvenliği iki portal sayfası kapsar: Activity, kimin neyi nereden ya
 
 **/account/activity** adresindeki Activity sayfası, açık olan her oturumu IP adresi ve cihazıyla birlikte listeler.
 
-- **Revoke** tek bir oturumu sonlandırır.
+- **İptal Et** tek bir oturumu sonlandırır.
 - **Revoke other sessions** mevcut oturum dışındakilerin tümünü sonlandırır.
 
-Oturumların altında olay geçmişi yer alır: tür filtresi, her olayın kaynağı ve gerçekleştireni ile tam kayıt için **View details** bağlantısı bulunur.
+Oturumların altında olay geçmişi yer alır: tür filtresi, her olayın kaynağı ve gerçekleştireni ile tam kayıt için **Ayrıntıları görüntüle** bağlantısı bulunur.
 
 Geçmişin iki kapsamı vardır. Personal yalnızca üyenin kendi olaylarını gösterir. Organization ise sahip ve yöneticilere tüm üyelerin olaylarını gösterir; kapsam seçici bunu mevcut ekibe ya da tüm ekiplere daraltır.
 
@@ -33,11 +33,11 @@ Geçmişin iki kapsamı vardır. Personal yalnızca üyenin kendi olaylarını g
 
 **/account/settings** adresindeki ayarlar iletişim kutusunun Account sekmesi oturum açma bilgilerini barındırır. Güvenlik özeti, etkin oturum sayısını ve son güvenlik olayını gösterir ve Activity'ye bağlantı verir.
 
-- **Profile.** Şirket adı ve hesap e-postası. E-posta değişikliği posta ile doğrulanır.
-- **Display name.** Değişiklik bir gerekçeyle gönderilir ve bir yönetici onayladığında geçerli olur. Bekleyen veya reddedilen bir talep notunu gösterir.
-- **Password.** Mevcut parolayı değiştirin ya da yalnızca magic link ile oturum açan bir hesapta parola belirleyin.
-- **Two-factor authentication.** Bir kimlik doğrulayıcı uygulamayı etkinleştirin ya da doğrulama kodunu onaylayarak devre dışı bırakın.
-- **Feedback reports.** CLI'dan gelen hata raporlarının organizasyon yöneticileriyle paylaşılıp paylaşılmayacağını ve bir Rediacc sorunu hataya yol açtığında konsolun hata raporu göndermeyi önerip önermeyeceğini seçin.
+- **Profil.** Şirket adı ve hesap e-postası. E-posta değişikliği posta ile doğrulanır.
+- **Görünen ad.** Değişiklik bir gerekçeyle gönderilir ve bir yönetici onayladığında geçerli olur. Bekleyen veya reddedilen bir talep notunu gösterir.
+- **Şifre.** Mevcut parolayı değiştirin ya da yalnızca magic link ile oturum açan bir hesapta parola belirleyin.
+- **İki faktörlü kimlik doğrulama.** Bir kimlik doğrulayıcı uygulamayı etkinleştirin ya da doğrulama kodunu onaylayarak devre dışı bırakın.
+- **Geri bildirim raporları.** CLI'dan gelen hata raporlarının kuruluş yöneticileriyle paylaşılıp paylaşılmayacağını ve bir Rediacc sorunu hataya yol açtığında konsolun hata raporu göndermeyi önerip önermeyeceğini seçin.
 
 ## İlgili sayfalar
 

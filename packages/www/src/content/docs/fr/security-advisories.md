@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "d400c8474eb4189f"
+sourceHash: "07c071a3bfbb96a4"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -36,7 +36,7 @@ La carte **Avis de sécurité** des paramètres définit une gravité minimale, 
 | **Vérifier maintenant** | Exécute le contrôle d'exposition |
 | **Corriger avec l'IA** | Le clic de consentement qui lance le modèle chez le propre fournisseur du membre |
 | **Prendre en charge** | Indique que le membre s'en occupe ; les autres voient qui la détient et rejoignent la conversation |
-| **Ignorer avec un motif**, **Reporter** | Ferme le dossier avec un motif, ou le masque pendant 1, 7 ou 30 jours |
+| **Ignorer**, **Reporter** | Ferme le dossier avec un motif, ou le masque pendant 1, 7 ou 30 jours |
 
 ## Contrôle d'exposition
 

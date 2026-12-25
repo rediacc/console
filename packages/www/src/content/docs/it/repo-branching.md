@@ -20,7 +20,7 @@ La macchina conserva i commit. La configurazione locale della CLI conserva i nom
 
 ## Quando usarlo
 
-- Congelare un fork che vale la pena conservare, come il risultato di un'esecuzione di un agente AI in un fork della produzione, e dargli un nome.
+- Congelare un fork che vale la pena conservare, come il risultato di un'esecuzione di un agente IA in un fork della produzione, e dargli un nome.
 - Eseguire un commit prima di una migrazione rischiosa per ottenere un punto di rollback che non può cambiare.
 - Confrontare due commit qualsiasi con [`rdc repo diff`](/it/docs/repo-diff).
 - Riportare indietro con un merge una linea di lavoro rivista con [`rdc repo merge`](/it/docs/repo-branching-merge).

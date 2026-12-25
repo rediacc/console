@@ -10,22 +10,22 @@ tags:
 subcategory: resilience
 order: 6
 language: de
-sourceHash: "f82c6ac1acdcbd91"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
 > **Wenn das Licht ausgeht, läuft Ihr Geschäft weiter.**
 
-**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Als Startup stellen diese Szenarien potenzielle Anwendungen und keine abgeschlossenen Fallstudien dar.
+**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Rediacc ist ein Startup, und diese Szenarien sind mögliche Anwendungen, keine abgeschlossenen Fallstudien.
 
-**Krisenszenario:** Am 28. April 2025 kam es in Spanien und Portugal zu einem massiven Stromausfall, der durch eine beschädigte Übertragungsleitung in Frankreich ausgelöst wurde. Durch den Stromausfall kam es zu einem Ausfall kritischer IT-Infrastrukturen, wodurch große Banken und Technologieunternehmen den Zugriff auf ihre Systeme verloren.
+**Krisenszenario:** Am 28. April 2025 kam es in Spanien und Portugal zu einem massiven Stromausfall, nach einem schnellen Anstieg der Spannung im spanischen Netz. Durch den Stromausfall kam es zu einem Ausfall kritischer IT-Infrastrukturen, wodurch große Banken und Technologieunternehmen den Zugriff auf ihre Systeme verloren.
 
 ## Das Problem
 
 Das iberische Stromnetz war mit einer katastrophalen Ausfallkaskade konfrontiert:
 
-* Ein **Brand im Südwesten Frankreichs** beschädigte eine wichtige Übertragungsleitung 
-* Der Schaden verursachte eine **plötzliche Unterbrechung** der grenzüberschreitenden Verbindungsleitungen 
+* Die **Spannung im Netz stieg** schnell und unkontrolliert
+* Kraftwerke, die meisten davon in Spanien, **trennten sich nacheinander vom Netz**
 * Spanien und Portugal wurden vom europäischen Stromnetz **elektrisch isoliert**
 
 **Auswirkungen auf Unternehmen:** 

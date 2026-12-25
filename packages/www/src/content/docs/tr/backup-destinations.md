@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Yedekleme Hedefleri
@@ -27,9 +27,9 @@ Bir makine müşteri kovasının anahtarlarını hiçbir zaman tutmaz; yalnızca
 
 Kayıt bir `rdc` komutu değil, hesap API çağrısıdır: `POST /backups/stores` kaydeder, `GET /backups/stores` listeler ve `DELETE /backups/stores/<id>` kullanımdan kaldırır. Değişiklikler, mevcut bir kuruluş sahibi veya yöneticisi tarafından oluşturulmuş `backup:manage` kapsamlı bir API token'ı ister; listeleme için `backup:read` gerekir. Her değişiklik denetlenir ve hiçbir liste gizli değer göstermez.
 
-Sunucu bir yedek deposunu kabul etmeden önce denetler. Sağlama toplamı uygulamayan yedek depoları reddedilir, uç noktalar iç ağların dışında 443 numaralı bağlantı noktasında HTTPS olmalıdır ve silmeyi reddeden bir yedek deposu temizlik devre dışı olarak kaydedilir. Var olan bir kimliği yeniden kaydetmek kimlik bilgilerini döndürür. Etkin bir hedef bir yedek deposunu adlandırırken o yedek deposu kullanımdan kaldırılamaz; `home` da kaldırılamaz.
+Sunucu bir depoyu kabul etmeden önce denetler. Sağlama toplamı uygulamayan depolar reddedilir, bir uç nokta 443 numaralı bağlantı noktasında HTTPS kullanmalı ve bir iç ağda bulunmamalıdır ve silmeyi reddeden bir depo temizlik devre dışı olarak kaydedilir. Var olan bir kimliği yeniden kaydetmek kimlik bilgilerini döndürür. Etkin bir hedef bir depoyu adlandırırken o depo kullanımdan kaldırılamaz; `home` da kaldırılamaz.
 
-Plan, `home` dahil yedek deposu sayısını sınırlar: Ücretsiz lisans 1, Ücretsiz 2, Professional 3, Business 5, Enterprise 10.
+Plan, `home` dahil depo sayısını sınırlar: ücretsiz lisansta 1, Ücretsiz planda 2, Professional'da 3, Business'ta 5 ve Enterprise'da 10.
 
 ## Bir hedefin yedek deposunu adlandırma
 

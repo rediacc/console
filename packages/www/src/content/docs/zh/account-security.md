@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: zh
-sourceHash: "070b305892d68abd"
+sourceHash: "a28aac8898e51ee2"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc 在门户中对用户进行认证，脚本和代理使用 API 令牌，C
 
 个人资料、密码和 2FA 在[活动、会话与设置](/zh/docs/account-security-activity)中管理。
 
-2FA 设置显示备份码后，“已保存备份码”按钮会记录备份码已保存。重新生成备份码会清除该确认，安全检查清单中的“备份码已保存”一行也随之变化。组织所有者和管理员可在[组织安全](/zh/docs/organization-security)查看成员的双因素状态。
+2FA 设置显示备份码后，`我已保存备用码` 按钮会记录备份码已保存。之后也可以用账户设置中的**确认备用码**按钮完成同样的操作。重新生成备份码会清除该确认，安全检查清单中的“备份码已保存”一行也随之变化。组织所有者和管理员可在[组织安全](/zh/docs/organization-security)查看成员的双因素状态。
 
 ## API 令牌
 
@@ -35,7 +35,7 @@ API 令牌用于机器之间的操作认证，例如许可激活和状态检查�
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-1. 在门户中打开 **API Tokens** 并选择 **Create**。
+1. 在门户中打开**令牌**并选择 **+ 创建令牌**。
 2. 选择权限范围，也可以选择指定一个团队。
 3. 复制令牌。令牌值只显示一次。
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: zh
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -18,7 +18,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 访问
 
-调查需要付费套餐以及所有者或管理员角色。开启调查时会要求最近一次重新认证，并在 60 分钟内有效。每次查看都会被审计。Rediacc 支持团队只有在客户签发的授权下才能看到数据，授权最长 7 天，并且可以随时撤销。
+调查需要付费方案以及所有者或管理员角色。开启调查时会要求最近一次重新认证，并在 60 分钟内有效。每次查看都会被审计。Rediacc 支持团队只有在客户签发的授权下才能看到数据，授权最长 7 天，并且可以随时撤销。
 
 CLI 读取需要 `forensics:read` 范围，宣布和关闭需要 `incident:manage`。所有者和管理员在门户中完成提升的浏览器批准后，会同时获得这两项。
 
@@ -35,7 +35,7 @@ rdc repo opens mail --since 2026-11-20T00:00:00Z --until 2026-11-21T00:00:00Z
 
 ## 验证证据
 
-**Verify evidence** 会在浏览器中重新计算该窗口的哈希链，并列出每一处空缺和编辑。超过 2 GiB 的证据对浏览器来说太大，所以请从目录中验证：
+**验证证据** 会在浏览器中重新计算该窗口的哈希链，并列出每一处空缺和编辑。超过 2 GiB 的证据对浏览器来说太大，所以请从目录中验证：
 
 ```bash
 rdc forensics verify --dir ./incident-evidence

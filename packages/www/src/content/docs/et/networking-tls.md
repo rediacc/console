@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: et
-sourceHash: "fac0d7d523070cd5"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # TLS-sertifikaadid
@@ -55,7 +55,7 @@ Kui `data/tls/<domain>/` jääb tühjaks, kontrolli kolme asja:
 
 1. Marsruudistatud konteineril on silt `rediacc.cert_export=true`.
 2. Domeen esineb ühes selle Traefiki reeglis `Host` või `HostSNI` ja sellel on väljastatud sertifikaat.
-3. Eksport on paigaldatud: käivita masinas `sudo renet cert export-install`.
+3. Eksport on paigaldatud. `rdc machine infra push <machine>` paigaldab selle koos proksiga; kahtluse korral käivita see uuesti.
 
 ## Kliendipoolne sertifikaadivahemälu
 

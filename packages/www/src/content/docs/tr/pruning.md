@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Temizleme
@@ -45,7 +45,7 @@ Her silmeden hemen önce makine ve tüm yapılandırmalar yeniden okunur. Bu ara
 
 Web konsolunda ve `rdc serve` üzerinden bir çalıştırma yalnızca tek bir yapılandırmayı okur. O yapılandırmanın kendisinin arşivlediği imajları listeler ve hiçbirini silmez. Onları silmek için komutu bir bilgisayarda `rdc` ile çalıştırın.
 
-### Aşama 3: `--prune-unknown` (cerrahi)
+### Bilinmeyen imajları `--prune-unknown` ile silme
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 Durum aynası var olmadan önce oluşturulan ve o zamandan beri yeniden bağlanmayan depolar, ne olurlarsa olsunlar `rdc repo list -m` çıktısında `unknown` olarak görünür. Silmeden önce deneme çalıştırmasını gözden geçirin.
+
+Bir fork'u `rdc repo up` ile başlatmak onun fork olduğunu kaydeder ve `--prune-unknown`, kayıtlı bir fork'u asla silmez. Yalnızca bir yapılandırmanın adlandırdığı bir depo bu şekilde başlatılabilir. Asıl bir depo ancak bu bilgisayarın okuyabildiği bir yapılandırmayla korunur. Listedeki bir imaj başka bir bilgisayardaki bir yapılandırmaya aitse komutu burada `--dry-run` olmadan çalıştırmayın: çalıştırma o imajı silebilir.
 
 Çalıştırma, her imajın GUID'ini, boyutunu ve yaşını, ayrıca okuduğu yapılandırmaları listeler. Başka bilgisayarlardaki yapılandırmalar bunların arasında değildir; bu yüzden onlardan birinin kullandığı bir imaj listede olabilir.
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | Bayrak | Etki |
 |------|--------|
 | `--purge-archived` | Ek süreye bakmadan arşivlenmiş her depoyu disk anahtarıyla birlikte siler. Bu depoların yedekleri artık açılamaz. Önce sorar, ajanlar reddedilir |
-| `--orphan-repos` | Hiçbir makineye yerleştirilmemiş depo girdilerini kaldırır. Kimlik bilgileri kalıcı olarak kaybolur; bu yüzden önce `rdc config reconcile` çalıştırın |
+| `--orphan-repos` | Hiçbir makineye yerleştirilmemiş depo girdilerini kaldırır. Disk anahtarları kalıcı olarak kaybolur; bu yüzden önce `rdc config reconcile` çalıştırın |
 | `--gone-machine-repos` | Artık yapılandırmada olmayan bir makineye yerleştirilmiş girdileri arşivler. Yalnızca bu kovayı seçer |
 
 Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere asla dokunulmaz.
-
-## Taşıma: durum aynası geri doldurma
-
-`--prune-unknown` arkasındaki ayna, fork sırasında ve her depo durumu kaydında yazılır; bu yüzden hiç yeniden bağlanmamış eski bir deponun aynası yoktur. Geri doldurma makinede bir operatör işidir: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Güvenlik
 

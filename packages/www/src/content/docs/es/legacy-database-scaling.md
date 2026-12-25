@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 3
 language: es
-sourceHash: "f172e9770cdb71aa"
+sourceHash: "7665e7b18145d8a4"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
 > **Su base de datos heredada lo está frenando. Libérate sin romperlo.**
 
-**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Como startup, estos escenarios representan aplicaciones potenciales en lugar de estudios de casos completos.
+**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Rediacc es una startup, y estos escenarios son aplicaciones potenciales, no estudios de casos completos.
 
 **Escenario de crisis:** A pesar de escalar los servidores 10 veces con Kubernetes, el rendimiento solo mejoró 2 veces. Los clientes se quejaron de tiempos de consulta lentos, los costos aumentaron sin resultados satisfactorios y la reputación estaba en riesgo.
 
@@ -40,7 +40,7 @@ Los servicios de la empresa en el entorno de la nube estaban **luchando por resp
 
 ## Solución Rediacc
 
-El ingeniero de sistemas Yüksel, utilizando la función de respaldo cruzado de Rediacc:
+El ingeniero de sistemas Yüksel utiliza la función de respaldo cruzado de Rediacc:
 
 ![Escalado de base de datos heredado](/img/legacy-scaling.svg)
 
@@ -52,7 +52,7 @@ El ingeniero de sistemas Yüksel, utilizando la función de respaldo cruzado de 
 * Las consultas de lectura se **distribuyeron a varias máquinas** 
 * Las operaciones de escritura se mantuvieron **en la base de datos principal** para garantizar la coherencia.
 
-### 3. **Escalamiento sin costo** 
+### 3. **Escalamiento de bajo costo** 
 * El sistema heredado fue soportado con servidores adicionales **sin ser modificado** 
 * No es necesario adquirir nuevo hardware → **Los servidores en la nube se alquilaron por horas** para optimizar costos
 
@@ -63,7 +63,7 @@ El ingeniero de sistemas Yüksel, utilizando la función de respaldo cruzado de 
 * Se pueden añadir más servidores para consultas de lectura cuando haga falta
 
 **Control de Costos:** 
-* Ahorros al reescribir el sistema heredado → **Se preservaron los recursos financieros**
+* No hubo que reescribir el sistema heredado → **Se preservaron los recursos financieros**
 
 **Ganancia de tiempo:** 
 * No hace falta reescribir nada ni pasar a otra base de datos

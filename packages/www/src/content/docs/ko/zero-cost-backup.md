@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 7
 language: ko
-sourceHash: "4a3b4ac019298e45"
+sourceHash: "ad928d3d26d04dfc"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
@@ -39,7 +39,7 @@ sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ![Backup Diagram](/img/backup-optimization.svg)
 
 ### 스마트 백업 기술
-* **전체 백업이 수행되는 것처럼 보이지만**, 실제로는 **변경된 데이터**만 물리적으로 저장됩니다
+* 모든 백업은 **전체 백업**처럼 복원할 수 있지만, 실제로는 **변경된 데이터**만 물리적으로 저장됩니다
 * 예를 들어 10 TB 데이터베이스에서 **평균 일일 변경량이 100 GB**라면, 시스템은 **그 100 GB만 기록**합니다
 * 모든 스냅샷은 증분 체인 없이 **바로 복원됩니다**. Rediacc에 저장된 시크릿은 함께 돌아오지 않으므로 `rdc repo secret set`으로 다시 설정합니다
 
@@ -49,7 +49,7 @@ sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 * 매일 **100 GB**가 바뀌면 한 달간의 일일 백업은 처음 10 TB에 **약 3 TB**를 더합니다. 매일 전체 복사를 하면 **300 TB**가 됩니다
 
 **2. 모든 스택 지원**
-* Rediacc는 SQL Server에만 국한되지 않습니다. **MySQL, PostgreSQL, MongoDB** 및 모든 다른 데이터베이스와 호환됩니다
+* Rediacc는 리포지터리의 디스크 전체를 백업하므로 그곳에서 실행되는 어떤 데이터베이스와도 함께 작동합니다. 예를 들면 **MySQL, PostgreSQL, MongoDB** 또는 SQL Server입니다
 * 서로 다른 시스템에 대한 **별도의 전문 지식**이 필요 없습니다
 
 **3. 더 빠른 주기, 더 적은 하드웨어**

@@ -32,7 +32,7 @@ Quando lo store è vuoto, l'attivazione lo popola dalla configurazione locale e 
 
 Un server o un runner CI senza browser si registra con un segreto di macchina.
 
-1. Genera il segreto nella pagina **Machine secrets** mentre lo store è sbloccato. Il segreto `RM1-` viene mostrato una sola volta con il suo id ed è limitato al team selezionato nel portale.
+1. Genera il segreto nella pagina **Segreti macchina** mentre lo store è sbloccato. Il segreto `RM1-` viene mostrato una sola volta con il suo id ed è limitato al team selezionato nel portale.
 2. Crea un token API con l'ambito `config:enroll` per lo stesso team. Il token di un altro team non può registrare il segreto.
 3. Registra:
 

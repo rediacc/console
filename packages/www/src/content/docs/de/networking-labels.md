@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: de
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ Docker-Labels in der `docker-compose.yml` sagen dem Proxy, wie er zu einem Conta
 | `rediacc.repo_name` | Name des Repositorys |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Ports, auf denen der Dienst lauscht |
 
-Ein Container mit nur diesen Labels erhält eine automatische Route. Interne Dienste wie Datenbanken und Caches sollten in diesem Zustand bleiben.
+Ein Container mit nur diesen Labels erhält keine Route aus dem Internet. Interne Dienste wie Datenbanken und Caches sollten in diesem Zustand bleiben. Um einem Dienst eine automatische HTTPS-Route zu geben, fügen Sie das Label `rediacc.service_port` mit seinem HTTP-Port hinzu.
 
 ## Eigene Domain mit einem Label
 

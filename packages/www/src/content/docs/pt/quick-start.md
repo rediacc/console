@@ -97,7 +97,7 @@ rdc backup snapshot my-app
 rdc repo push my-app --to backup-server
 ```
 
-Os snapshots vão para o armazenamento de chunks e precisam de um servidor de contas e de um repositório licenciado. O `repo push` copia um repositório para outra máquina. Consulte [Cópia de Segurança e Restauro](/pt/docs/backup-restore) para agendas, retenção e restauros.
+Os snapshots vão para o armazenamento de chunks e precisam de um servidor de conta e de um repositório licenciado. O `repo push` copia um repositório para outra máquina. Consulte [Cópia de Segurança e Restauro](/pt/docs/backup-restore) para agendas, retenção e restauros.
 
 ## Relacionado
 

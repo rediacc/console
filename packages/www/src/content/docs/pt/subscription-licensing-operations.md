@@ -30,14 +30,14 @@ Uma máquina acima do limite do plano não aceita trabalho novo; o que está em 
 
 Os repositórios em execução continuam a funcionar. Duas regras aplicam-se a tudo o resto:
 
-- **As operações que precisam do servidor de contas** param de imediato, porque o servidor recusa assinar: `create`, `fork` e qualquer atualização ou renovação.
+- **As operações que precisam do servidor de conta** param de imediato, porque o servidor recusa assinar: `create`, `fork` e qualquer atualização ou renovação.
 - **As operações que só precisam de uma licença válida instalada** continuam até esta expirar em definitivo: `resize`, `expand` e a transferência de backups. A licença de um repositório expira em definitivo 60 dias depois da data de fim da subscrição. A licença de um fork dura no máximo 7 dias, pelo que as máquinas com muitos forks dependem da [autorrenovação](/pt/docs/subscription-licensing-renewal).
 
 Uma subscrição caducada pára, por isso, o crescimento da frota de imediato, e o crescimento dos repositórios existentes ao fim de 60 dias.
 
 ## Máquinas offline
 
-A validação acontece na máquina, pelo que os comandos em execução não precisam de ligação ao servidor de contas. A verificação de assinaturas não pode ser desativada. Uma licença expirada tem de ser substituída antes de um `resize` ou `expand`, a partir da estação de trabalho ou pela própria máquina ao renovar-se.
+A validação acontece na máquina, pelo que os comandos em execução não precisam de ligação ao servidor de conta. A verificação de assinaturas não pode ser desativada. Uma licença expirada tem de ser substituída antes de um `resize` ou `expand`, a partir da estação de trabalho ou pela própria máquina ao renovar-se.
 
 ## Mover uma VM
 

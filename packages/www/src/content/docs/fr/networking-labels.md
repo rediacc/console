@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: fr
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ Les labels Docker dans `docker-compose.yml` indiquent au proxy comment router ve
 | `rediacc.repo_name` | Nom du dépôt |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Ports sur lesquels le service écoute |
 
-Un conteneur qui n'a que ces labels obtient une route automatique. Les services internes comme les bases de données et les caches doivent rester dans cet état.
+Un conteneur qui n'a que ces labels n'obtient aucune route depuis Internet. Les services internes comme les bases de données et les caches doivent rester dans cet état. Pour donner à un service une route HTTPS automatique, ajoutez le label `rediacc.service_port` avec son port HTTP.
 
 ## Domaine personnalisé avec un seul label
 

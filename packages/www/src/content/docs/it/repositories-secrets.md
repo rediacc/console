@@ -69,7 +69,7 @@ Il nome in minuscolo (`stripe_live_key`) è il nome del file dentro il container
 
 ## Agenti
 
-`repo secret list` e `repo secret get` sono disponibili agli agenti AI come strumenti MCP e restituiscono solo nomi e digest. `set` e `unset` restano nella CLI, dove gli agenti trovano lo stesso controllo `--current` delle persone. Quando il controllo rifiuta, l'errore JSON porta i comandi in `errors[].next.options[].run`, che un agente riporta alla lettera all'utente. Vedi [Sicurezza degli AI Agent](/it/docs/ai-agents-safety).
+`repo secret list` e `repo secret get` sono disponibili agli agenti IA come strumenti MCP e restituiscono solo nomi e digest. `set` e `unset` restano nella CLI, dove gli agenti trovano lo stesso controllo `--current` delle persone. Quando il controllo rifiuta, l'errore JSON porta i comandi in `errors[].next.options[].run`, che un agente riporta alla lettera all'utente. Vedi [Sicurezza degli agenti IA](/it/docs/ai-agents-safety).
 
 ## Correlati
 

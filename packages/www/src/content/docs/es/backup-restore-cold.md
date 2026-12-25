@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: es
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ Una ejecución que supera su intervalo de programación no pone en cola otra. La
 | Tiempo de inactividad | Ninguno | Parada y arranque por repositorio |
 | Frecuencia | Cada hora o más a menudo | Diaria o semanal |
 
-Ambos escriben en el mismo almacén de fragmentos, y las celdas compartidas se guardan una sola vez. Un repositorio puede tener una estrategia en caliente cada hora y otra en frío cada semana. Las estrategias se describen en [Copias de seguridad programadas](/es/docs/backup-restore-schedules).
+Ambos escriben en el mismo almacén de fragmentos, y los datos que ambos contienen se guardan una sola vez. Un repositorio puede tener una estrategia en caliente cada hora y otra en frío cada semana. Las estrategias se describen en [Copias de seguridad programadas](/es/docs/backup-restore-schedules).
 
 ## Relacionado
 

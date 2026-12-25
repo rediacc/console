@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: es
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Fusionar y limpiar commits
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Un commit es alcanzable cuando la punta de una rama o `HEAD` llega a él por la cadena de padres. `gc` lista los commits de la máquina a los que no llega ninguna referencia y los elimina solo con `--apply`. Un commit montado o un fork de trabajo nunca se recoge.
+Un commit es alcanzable cuando la punta de una rama o `HEAD` llega a él por la cadena de padres. `gc` lista los commits de la máquina a los que no llega ninguna referencia y los elimina solo con `--apply`. Un commit montado o un fork de trabajo nunca se recoge. Tampoco se recogen los datos que un promote ha sustituido: `gc` muestra estas entradas `pre-promote-` en una lista aparte, y `rdc repo delete <name>:pre-promote-<date>` elimina una que ya no haga falta. Escribe siempre la parte que sigue a los dos puntos: sin ella, el nombre designa la propia aplicación. En ese caso, el comando se rechaza mientras la configuración contenga un fork de la aplicación y, en caso contrario, elimina la aplicación.
 
 ## Comprobar las referencias
 
@@ -54,7 +54,7 @@ Un commit es alcanzable cuando la punta de una rama o `HEAD` llega a él por la 
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` es de solo lectura. Notifica referencias colgantes (una rama o `HEAD` que apunta a un commit que no está en la máquina) y commits huérfanos (commits a los que no llega ninguna referencia). Recupera los huérfanos con `rdc repo gc --apply`.
+`fsck` es de solo lectura. Notifica referencias colgantes (una rama o `HEAD` que apunta a un commit que no está en la máquina) y commits huérfanos (commits a los que no llega ninguna referencia). Para eliminar los commits huérfanos, revisa primero la vista previa de `rdc repo gc -m server-1` y después añade `--apply`.
 
 ## Relacionado
 

@@ -1,6 +1,6 @@
 ---
 title: "GPU"
-description: "CDI 디바이스 권한 부여로 리포지토리에 GPU 접근을 줍니다. 머신의 GPU 나열, 디바이스 부여와 회수, 카드 독점 예약, WSL에서 실행."
+description: "CDI 디바이스 권한 부여로 리포지터리에 GPU 접근을 줍니다. 머신의 GPU 나열, 디바이스 부여와 회수, 카드 독점 예약, WSL에서 실행."
 category: "Guides"
 tags:
   - containers
@@ -14,13 +14,13 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 # GPU
 
-리포지토리는 **디바이스 권한 부여**를 통해서만 GPU에 닿습니다. 머신은 자신의 GPU를 이름 있는 디바이스로 게시하고, 운영자는 리포지토리가 쓸 수 있는 이름을 부여합니다. 권한 부여가 없는 리포지토리는 GPU를 받지 못하며, [포크](/en/docs/repositories)는 부모에게 권한이 있어도 권한 부여 없이 시작합니다.
+리포지터리는 **디바이스 권한 부여**를 통해서만 GPU에 닿습니다. 머신은 자신의 GPU를 이름 있는 디바이스로 게시하고, 운영자는 리포지터리가 쓸 수 있는 이름을 부여합니다. 권한 부여가 없는 리포지터리는 GPU를 받지 못하며, [포크](/en/docs/repositories)는 부모에게 권한이 있어도 권한 부여 없이 시작합니다.
 
 디바이스 이름은 Docker 25 이상이 사용하는 Container Device Interface(CDI)를 따르며 `<vendor>/<class>=<device>` 형태입니다. 예: `nvidia.com/gpu=all`.
 
 ## 권한 부여가 동작하는 방식
 
-각 리포지토리는 자체 Docker 데몬을 실행하며, 이 데몬은 컨테이너에 하드웨어를 연결하는 모든 방법을 거부하므로 `docker run`에 플래그를 줘도 GPU에 닿을 수 없습니다. 권한 부여가 유일한 문입니다.
+각 리포지터리는 자체 Docker 데몬을 실행하며, 이 데몬은 컨테이너에 하드웨어를 연결하는 모든 방법을 거부하므로 `docker run`에 플래그를 줘도 GPU에 닿을 수 없습니다. 권한 부여가 유일한 문입니다.
 
 - 권한 부여는 정확히 디바이스 하나를 지정합니다. `nvidia.com/gpu=all`은 그 이름을 허용하며 `nvidia.com/gpu=0`은 허용하지 않습니다.
 - 다음 Docker 요청부터 데몬 재시작 없이 적용됩니다.
@@ -45,9 +45,9 @@ rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=all
 rdc repo gpu revoke my-app@server-1 --device nvidia.com/gpu=all
 ```
 
-`gpu list`는 각 GPU를 이름, 드라이버 버전, 메모리, 플랫폼(네이티브 또는 WSL), 부여할 수 있는 모든 디바이스 이름, 각각을 쥐고 있는 리포지토리와 함께 보여 줍니다. 전체 목록은 `-o json`을 추가하세요. `grant`와 `revoke`는 `--device` 값을 달리해 반복할 수 있습니다.
+`gpu list`는 각 GPU를 이름, 드라이버 버전, 메모리, 플랫폼(네이티브 또는 WSL), 부여할 수 있는 모든 디바이스 이름, 각각을 쥐고 있는 리포지터리와 함께 보여 줍니다. 전체 목록은 `-o json`을 추가하세요. `grant`와 `revoke`는 `--device` 값을 달리해 반복할 수 있습니다.
 
-부여한 뒤에는 그 리포지토리에서 `docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L`이 동작합니다. 권한 부여가 없으면 거부되며 메시지가 없는 권한 부여를 알려 줍니다. 회수된 디바이스는 이미 그것을 쥔 컨테이너가 재시작할 때까지 그대로 남습니다.
+부여한 뒤에는 그 리포지터리에서 `docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L`이 동작합니다. 권한 부여가 없으면 거부되며 메시지가 없는 권한 부여를 알려 줍니다. 회수된 디바이스는 이미 그것을 쥔 컨테이너가 재시작할 때까지 그대로 남습니다.
 
 ## 독점 권한 부여
 
@@ -55,7 +55,7 @@ rdc repo gpu revoke my-app@server-1 --device nvidia.com/gpu=all
 rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=0 --exclusive
 ```
 
-독점 권한 부여는 디바이스를 리포지토리 하나를 위해 예약합니다. 다른 리포지토리가 그 이름을 쥐고 있으면 거부되고, 유지되는 동안 그 이름에 대한 이후의 권한 부여가 거부됩니다. 스케줄러가 아니라 예약이므로, 권한이 부여된 리포지토리 안의 컨테이너끼리는 여전히 카드를 공유합니다.
+독점 권한 부여는 디바이스를 리포지터리 하나를 위해 예약합니다. 다른 리포지터리가 그 이름을 쥐고 있으면 거부되고, 유지되는 동안 그 이름에 대한 이후의 권한 부여가 거부됩니다. 스케줄러가 아니라 예약이므로, 권한이 부여된 리포지터리 안의 컨테이너끼리는 여전히 카드를 공유합니다.
 
 ## Rediaccfile의 호스트 도구
 
@@ -82,4 +82,4 @@ WSL2에서는 Windows 드라이버가 GPU를 제공합니다. 머신은 플랫�
 
 - [권한과 capability](/en/docs/services-privileges)
 - [서비스](/en/docs/services)
-- [리포지토리](/en/docs/repositories)
+- [리포지터리](/en/docs/repositories)

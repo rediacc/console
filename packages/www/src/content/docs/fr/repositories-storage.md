@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: fr
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ Garde-fous :
 
 - La croissance automatique refuse lorsque l'espace libre du pool est sous une réserve.
 - La croissance automatique attend entre deux croissances du même dépôt et ne dépasse jamais `--max-quota`.
-- Rien ne se réduit automatiquement. Réduire le maximum reste un `repo resize` manuel, hors ligne.
+- Rien ne se réduit automatiquement. Réduire le maximum reste un `repo resize` manuel, avec le dépôt démonté.
 - Un réglage par dépôt remplace la valeur par défaut de la machine, et un `policy set` répété ne modifie que les options passées.
 
 La même commande définit les [limites de ressources](/fr/docs/repositories-limits).

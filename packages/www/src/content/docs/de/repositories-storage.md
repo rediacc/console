@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: de
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ Schutzvorkehrungen:
 
 - Das automatische Wachstum lehnt ab, wenn der freie Platz des Pools unter einer Reserve liegt.
 - Das automatische Wachstum wartet zwischen zwei Vergrößerungen desselben Repositorys und überschreitet nie `--max-quota`.
-- Nichts verkleinert sich automatisch. Das Verringern des Maximums bleibt ein manuelles, Offline-`repo resize`.
+- Nichts verkleinert sich automatisch. Das Verringern des Maximums bleibt ein manuelles `repo resize` bei ausgehängtem Repository.
 - Eine Einstellung pro Repository überschreibt den Standard der Maschine, und ein wiederholtes `policy set` ändert nur die übergebenen Flags.
 
 Derselbe Befehl setzt die [Ressourcenlimits](/de/docs/repositories-limits).

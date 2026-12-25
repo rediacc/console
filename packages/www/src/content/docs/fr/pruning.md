@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: fr
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Nettoyage
@@ -45,7 +45,7 @@ Juste avant chaque suppression, la machine et toutes les configurations sont rel
 
 Dans la console web, et via `rdc serve`, une exécution ne lit qu'une seule configuration. Elle liste les images que cette configuration a elle-même archivées et n'en supprime aucune. Lancez la commande avec `rdc` sur un ordinateur pour les supprimer.
 
-### Phase 3 : `--prune-unknown` (chirurgical)
+### Supprimer les images inconnues avec `--prune-unknown`
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 Les dépôts créés avant l'existence du miroir d'état et non remontés depuis apparaissent comme `unknown` dans `rdc repo list -m`, quoi qu'ils soient. Examinez l'exécution à blanc avant de supprimer.
+
+Démarrer un fork avec `rdc repo up` enregistre qu'il s'agit d'un fork, et `--prune-unknown` ne supprime jamais un fork enregistré. Seul un dépôt qu'une configuration nomme peut être démarré ainsi. Un dépôt d'origine n'est protégé que par une configuration que cet ordinateur peut lire. Lorsqu'une image de la liste appartient à une configuration d'un autre ordinateur, n'exécutez pas ici la commande sans `--dry-run` : l'exécution peut supprimer cette image.
 
 L'exécution liste le GUID, la taille et l'âge de chaque image, ainsi que les configurations qu'elle a lues. Les configurations d'autres ordinateurs n'en font pas partie : une image que l'une d'elles utilise peut donc figurer dans la liste.
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | Option | Effet |
 |------|--------|
 | `--purge-archived` | Supprimer tous les dépôts archivés avec leur clé de disque, quel que soit le délai de grâce. Les sauvegardes de ces dépôts ne pourront plus être ouvertes. Demande confirmation, et les agents sont refusés |
-| `--orphan-repos` | Supprimer les entrées de dépôts placées sur aucune machine. Leurs identifiants sont perdus pour de bon : exécutez donc d'abord `rdc config reconcile` |
+| `--orphan-repos` | Supprimer les entrées de dépôts qui ne sont placées sur aucune machine. Leurs clés de disque sont perdues pour de bon : exécutez donc d'abord `rdc config reconcile` |
 | `--gone-machine-repos` | Archiver les entrées placées sur une machine qui n'est plus dans la configuration. Sélectionne uniquement cette catégorie |
 
 Les ressources actives, les identifiants, le bloc de compte et les hôtes connus ne sont jamais touchés.
-
-## Migration : rattrapage du miroir d'état
-
-Le miroir derrière `--prune-unknown` est écrit au moment du fork et à chaque enregistrement de l'état d'un dépôt : un dépôt ancien jamais remonté n'en a donc pas. Le rattrapage est une tâche d'opérateur sur la machine : `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Sécurité
 

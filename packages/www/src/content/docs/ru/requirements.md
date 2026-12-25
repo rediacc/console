@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ru
-sourceHash: "006f9a7beb79fe0d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Требования
@@ -27,7 +27,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Сервер
 
-Сервер запускает агент Rediacc от имени root. Он хранит каждый репозиторий в зашифрованном виде и даёт каждому собственный изолированный Docker daemon. О том, что где работает, читайте в разделе [CLI и серверный агент](/ru/docs/rdc-vs-renet).
+Сервер запускает агент Rediacc от имени root. Он хранит каждый репозиторий в зашифрованном виде и даёт каждому собственный изолированный Docker daemon. О том, что где работает, читайте в разделе [CLI и серверный агент](/ru/docs/cli-and-server-agent).
 
 ### Поддерживаемые операционные системы
 
@@ -71,11 +71,11 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 **Больше одной машины.** Для начала достаточно одного сервера. Рост за его пределы занимает до четырёх шагов, каждый необязателен:
 
 1. **Один сервер.** `rdc machine setup` создаёт локальное хранилище данных на собственном диске сервера. См. [Хранилища данных](/ru/docs/setup-datastore).
-2. **Несколько серверов.** `rdc repo push <repo> --to <machine>` копирует репозиторий на другой сервер, а `rdc repo migrate <repo> --to <machine>` переносит его туда, пока он продолжает работать. См. [Копии между машинами](/ru/docs/backup-restore-machine-copy) и [Перенос репозитория](/ru/docs/repositories-migrate).
+2. **Несколько серверов.** `rdc repo push <repo> --to <machine>` копирует репозиторий на другой сервер, а `rdc repo migrate <repo> --to <machine>` переносит его туда с лишь краткой остановкой. См. [Копии между машинами](/ru/docs/backup-restore-machine-copy) и [Перенос репозитория](/ru/docs/repositories-migrate).
 3. **Общее хранилище.** Хранилище данных на внешнем кластере Ceph распределяет данные по многим дискам и машинам. В каждый момент его держит одна машина, а `rdc datastore attach <datastore> --to <machine>` передаёт его другой, поэтому хранилище вышедшей из строя машины можно перехватить (`--force` отсекает держателя, который не отдал его чисто). См. [Общее хранилище на Ceph](/ru/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Кластеры.** `rdc cluster create` создаёт кластер Kubernetes (k3s). Если его тома лежат на Ceph, `rdc cluster fork` и `rdc cluster migrate` копируют или переносят весь работающий кластер на другие машины на том же хранилище Ceph. См. [Kubernetes](/ru/docs/kubernetes) и [Кластеры Kubernetes](/ru/docs/kubernetes-clusters).
 
-Каждый узел кластера считается одной машиной. См. [Машины и кластеры](/ru/docs/subscription-licensing-slots#clusters).
+Каждый узел кластера считается одной машиной. См. [Машины и кластеры](/ru/docs/subscription-licensing-slots#кластеры).
 
 ## Локальные виртуальные машины
 

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: ja
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # バックアップとリストア
 
-Rediaccは、暗号化されたリポジトリをバックアップし、同じマシンでも別のマシンでもリストアできます。マシンから出るのは暗号文だけで、リストアにはconfigにあるリポジトリの認証情報が必要です。
+Rediaccは、暗号化されたリポジトリをバックアップし、同じマシンでも別のマシンでもリストアできます。マシンから出るのは暗号文だけで、リストアにはconfigにあるリポジトリのディスク鍵が必要です。
 
 独立した2つの方法があります。一方の方法でバックアップされたリポジトリが、もう一方の方法でもバックアップされているとは限りません。
 
@@ -37,6 +37,8 @@ rdc backup usage
 
 `rdc backup restore`は、バックアップを稼働中のリポジトリに変換します。チャンクストレージでも、プッシュによってマシンに残されたコピーでも、同じコマンドです。
 
+**復旧の第一のルール:** お客様の唯一のコピーには決して直接手を加えないでください。まずコピーを作成し、新しい場所にリストアします。
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. `--as`で結果に名前を付けます。新しい名前でのリストアは何も上書きせず、すでに存在する名前は拒否されます。
 4. 転送後にリポジトリをデプロイするには、`--up`を追加します。
 
-何かを配置する前に、リストアは、組み立てたイメージをconfigのパスフレーズで試しに開きます。失敗した場合は何も配置されず、ダウンロードしたものは再試行のために保持されます。`--allow-unopenable`を使うと、パスフレーズを変更する前のイメージを配置できます。
+何かを配置する前に、リストアは、組み立てたイメージをconfigのディスク鍵で試しに開きます。失敗した場合は何も配置されず、ダウンロードしたものは再試行のために保持されます。`--allow-unopenable`を使うと、ディスク鍵を変更する前のイメージを配置できます。
 
 Rediaccに保存されたシークレットは、リストアしても戻りません。`--up`を付けずにリストアし、`rdc repo secret set <repo> --key <KEY> --value - --current ""`で再設定してから、`rdc repo up <repo>`でリポジトリを起動してください。[リポジトリのシークレット](/ja/docs/repositories-secrets)を参照してください。
 
@@ -60,9 +62,9 @@ Rediaccに保存されたシークレットは、リストアしても戻りま�
 | `--no-seed` | すべてのチャンクをストアから取得します。ストアが読み取れることの確認になります |
 | `--salvage` | `--as`と併用して、失われたチャンクを飛ばして続行します。[検証と修復](/ja/docs/backup-restore-verify)を参照してください |
 
-[Config Storage](/ja/docs/config-storage)を使うと、新しいマシンで認証情報を復元できます。
+[Config Storage](/ja/docs/config-storage)を使うと、新しいマシンでディスク鍵を復元できます。
 
-バックアップは、そのリポジトリのディスクのパスフレーズがなければ開けません。アカウントが読める形でそれを持つことはありません。パスフレーズは、リポジトリを作成したワークステーションのconfigにあります。
+バックアップは、そのリポジトリのディスク鍵がなければ開けません。アカウント側が、ディスク鍵を読める形で持つことはありません。ディスク鍵は、リポジトリを作成したワークステーションのconfigにあります。
 
 - **Config Storageがある場合。** `rdc auth login`、次に`rdc vault enable`を実行し、新しいマシンを追加してから、リストアします。ストレージは、ロック解除キーまたはリカバリーコードで開きます。
 - **ない場合。** 古いワークステーションの設定ファイル、またはそのファイルのバックアップを、設定ディレクトリにコピーし、`--config <name>`で指定します。コピーがひとつも残っていなければ、誰もバックアップを開けません。コピーを失う前に`rdc vault enable`を実行してあれば、この事態は避けられます。
@@ -81,7 +83,7 @@ Rediaccに保存されたシークレットは、リストアしても戻りま�
 - [コールドスナップショット](/ja/docs/backup-restore-cold)：アプリケーション整合の実行。
 - [マシン間のコピー](/ja/docs/backup-restore-machine-copy)：プッシュ、プル、移行。
 - [保持期間とストレージ](/ja/docs/backup-restore-retention)：ポリシー、削除の遅延、使用量。
-- [検証と修復](/ja/docs/backup-restore-verify)：段階、パスフレーズの確認、救出。
+- [検証と修復](/ja/docs/backup-restore-verify)：段階、ディスク鍵の確認、救出。
 - [クリティカルティアのバックアップ](/ja/docs/backup-restore-critical)：目標、フック、セルサイズ。
 - [スケジュールされたバックアップ](/ja/docs/backup-restore-schedules)：戦略とタイマー。
 

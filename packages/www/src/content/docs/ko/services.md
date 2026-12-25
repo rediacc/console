@@ -8,22 +8,22 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 서비스
 
-서비스는 리포지토리가 실행하는 컨테이너입니다. 리포지토리 안의 Bash 스크립트인 **Rediaccfile**이 컨테이너가 시작되고 멈추는 방식을 정의하며, `renet compose`가 리포지토리 자체의 Docker 데몬에서 이를 실행합니다.
+서비스는 리포지터리가 실행하는 컨테이너입니다. 리포지터리 안의 Bash 스크립트인 **Rediaccfile**이 컨테이너가 시작되고 멈추는 방식을 정의하며, 머신의 Rediacc 에이전트 명령인 `renet compose`가 리포지터리 자체의 Docker 데몬에서 이를 실행합니다.
 
 ## Rediaccfile
 
-Rediaccfile의 이름은 `Rediaccfile` 또는 `rediaccfile`이며 리포지토리 루트나 첫 번째 수준의 하위 디렉터리에 둡니다. 숨김 디렉터리는 건너뜁니다. 파일은 source되므로 그 안의 함수들은 셸 하나를 공유하며 내보낸 환경을 볼 수 있습니다.
+Rediaccfile의 이름은 `Rediaccfile` 또는 `rediaccfile`이며 리포지터리 루트나 첫 번째 수준의 하위 디렉터리에 둡니다. 숨김 디렉터리는 건너뜁니다. 파일은 source되므로 그 안의 함수들은 셸 하나를 공유하며 내보낸 환경을 볼 수 있습니다.
 
 | 함수 | 실행 시점 | 실패 시 |
 |---|---|---|
-| `up()` | 리포지토리가 시작될 때 | 루트에서의 실패는 모든 것을 멈춥니다. 하위 디렉터리의 실패는 기록되고 나머지는 계속됩니다 |
-| `down()` | 리포지토리가 멈출 때 | 최선 노력: 모든 Rediaccfile을 시도합니다 |
+| `up()` | 리포지터리가 시작될 때 | 루트에서의 실패는 모든 것을 멈춥니다. 하위 디렉터리의 실패는 기록되고 나머지는 계속됩니다 |
+| `down()` | 리포지터리가 멈출 때 | 최선 노력: 모든 Rediaccfile을 시도합니다 |
 | `health()` | 상태 점검이 실행될 때 | 종료 `0` 정상, `1` 경고, `2` 오류, `75` 아직 워밍업 중 |
 | `repair()` | `rdc repo repair` | 자신의 `health()`가 보고한 것을 고칩니다 |
 
@@ -51,10 +51,10 @@ down() {
 
 | 변수 | 설명 |
 |---|---|
-| `REDIACC_WORKING_DIR` | 리포지토리의 마운트 경로 |
-| `REDIACC_REPOSITORY` | 리포지토리 GUID |
-| `REDIACC_NETWORK_ID` | 리포지토리의 격리된 환경 식별자 |
-| `DOCKER_HOST` | 리포지토리 자체의 Docker 데몬 |
+| `REDIACC_WORKING_DIR` | 리포지터리의 마운트 경로 |
+| `REDIACC_REPOSITORY` | 리포지터리 GUID |
+| `REDIACC_NETWORK_ID` | 리포지터리의 격리된 환경 식별자 |
+| `DOCKER_HOST` | 리포지터리 자체의 Docker 데몬 |
 | `{SERVICE}_IP` | `POSTGRES_IP`처럼 각 서비스의 주소 |
 
 상태, 복구, 제한 시간, 종료 동작은 [Rediaccfile 수명 주기](/en/docs/services-lifecycle)에 있습니다.
@@ -66,13 +66,13 @@ rdc repo up my-app
 rdc repo down my-app
 ```
 
-`repo up`은 필요하면 리포지토리를 마운트하고, Docker 데몬을 시작하고, compose 파일에서 서비스 맵을 생성하고, 모든 Rediaccfile의 `up()`을 실행합니다. 이후 출력은 각 서비스의 프록시 라우트를 나열하며, 사용자 정의 도메인은 기본 URL로 나타납니다.
+`repo up`은 필요하면 리포지터리를 마운트하고, Docker 데몬을 시작하고, compose 파일에서 서비스 맵을 생성하고, 모든 Rediaccfile의 `up()`을 실행합니다. 이후 출력은 각 서비스의 프록시 라우트를 나열하며, 사용자 정의 도메인은 기본 URL로 나타납니다.
 
 | 플래그 | 적용 대상 | 설명 |
 |---|---|---|
 | `--no-start` | `up` | `up()`을 실행하지 않고 마운트와 준비만 |
 | `--no-wait` | `up` | 컨테이너가 시작되면 반환. 상태 점검은 백그라운드에서 끝남 |
-| `--unmount` | `down` | Docker 데몬도 멈추고 리포지토리를 언마운트 |
+| `--unmount` | `down` | Docker 데몬도 멈추고 리포지터리를 언마운트 |
 | `--skip-router-restart` | 둘 다 | 프록시 라우트를 새로 고치지 않음 |
 
 `up()` 뒤에 각 HTTP 서비스는 연결을 받을 때까지 탐색되므로, 첫 요청이 프록시 502를 만나지 않습니다. 탐색은 15초 뒤에 포기하며 `--no-wait`는 이를 건너뜁니다.
@@ -86,14 +86,14 @@ rdc repo down --all -m server-1
 
 | 플래그 | 설명 |
 |---|---|
-| `--include-forks` | 포크된 리포지토리 포함 |
+| `--include-forks` | 포크된 리포지터리 포함 |
 | `--dry-run` | 일어날 일을 표시 |
 | `--parallel` | 작업을 병렬로 실행 |
 | `--concurrency <n>` | 최대 동시 작업 수(기본값 3) |
 
 ## compose의 시크릿
 
-포크가 물려받으므로 실제 자격 증명은 리포지토리의 compose 파일과 `.env` 파일에 두지 마세요. [리포지토리 시크릿](/en/docs/repositories-secrets)은 배포할 때 주입되며 포크로 복사되지 않습니다.
+포크가 물려받으므로 실제 자격 증명은 리포지터리의 compose 파일과 `.env` 파일에 두지 마세요. [리포지터리 시크릿](/en/docs/repositories-secrets)은 배포할 때 주입되며 포크로 복사되지 않습니다.
 
 ## 관련 문서
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [권한과 capability](/en/docs/services-privileges)
 - [서비스 네트워킹](/en/docs/services-networking)
 - [부팅 시 자동 시작](/en/docs/services-autostart)
-- [네트워킹](/en/docs/networking)과 [CLI와 서버 에이전트](/en/docs/rdc-vs-renet)
+- [네트워킹](/en/docs/networking)과 [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)

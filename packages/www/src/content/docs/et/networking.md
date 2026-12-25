@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Võrgundus
@@ -29,11 +29,11 @@ Eraldatus on automaatne ja vajab Linuxi tuuma 6.1 või uuemat.
 
 Iga masina Traefiku pöördproksi tuvastab sekunditega töötavad konteinerid kõigist hoidlatest, loeb nende silte ja rakendab tulemuse: HTTP/HTTPS-marsruutimine, TLS-i lõpetamine ja TCP/UDP edastus.
 
-Konteiner, mis on käivitatud käsuga `renet compose`, muutub marsruudistatavaks ilma käsitsi proksi seadistuseta. Rediacci agendi uuendamine masinas ei katkesta liiklust: proksi teenindab edasi oma viimast teadaolevat konfiguratsiooni ja rakenduse konteinereid ei puututa.
+Sildiga `rediacc.service_port` konteiner, mis on käivitatud käsuga `renet compose`, muutub marsruudistatavaks ilma käsitsi proksi seadistuseta. Rediacci agendi uuendamine masinas ei katkesta liiklust: proksi teenindab edasi oma viimast teadaolevat konfiguratsiooni ja rakenduse konteinereid ei puututa.
 
 Marsruutimist juhivad kaks sildikihti:
 
-- **`rediacc.*` sildid** süstitakse automaatselt. Konteiner ainult nendega saab automaatse marsruudi `{service}.{repo}.{machine}.{baseDomain}`. Hargnemine saab marsruudi `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` lähtehoidla metamärgisertifikaadi all, seega ei vaja hargnemine uut sertifikaati.
+- **`rediacc.*` sildid** süstitakse automaatselt. Teenus, mis määrab ka `rediacc.service_port`, saab automaatse marsruudi `{service}.{repo}.{machine}.{baseDomain}`. Hargnemine saab marsruudi `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` lähtehoidla metamärgisertifikaadi all, seega ei vaja hargnemine uut sertifikaati.
 - **`traefik.*` sildid** kirjutatakse compose-faili kohandatud domeenide, TLS-i ja sisendpunktide jaoks.
 
 Mõlema kihi kohta vaata [Marsruutimissildid](/et/docs/networking-labels).
@@ -77,7 +77,13 @@ Mõne sekundi jooksul avastatakse marsruut ja küsitakse sertifikaati ning `http
 
 ## Probleemide lahendamine
 
-Käivita kontrollid masinas käskudega `renet proxy status`, `renet proxy routes` ja `renet proxy health`.
+Masinas töötav Rediacci agent annab teada proksi olekust, selle marsruutidest ja nende tervisest. Töökohast:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | Probleem | Põhjus | Parandus |
 |---|---|---|

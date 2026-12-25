@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "e083e3a4a0dfe364"
+sourceHash: "c16983456817e76d"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -18,13 +18,13 @@ Portaldaki Kuruluş güvenliği sayfası, bir kuruluşun tüm üyeleri için ge�
 
 ## Üyelerin iki faktör durumu
 
-Sahipler ve yöneticiler Ekip sayfasında 2FA sütununu görür. Her üye için TOTP, Passkey veya Yok yazar, 2FA olmayanlar filtresi ise yalnızca ikisine de sahip olmayan üyeleri listeler. Sahip veya yönetici olmayan bir üye sütunu görmez ve üyeler isteği bu alanı içermez.
+Sahipler ve yöneticiler Üyeler sayfasında 2FA sütununu görür. Her üye için TOTP, Passkey veya Yok yazar, 2FA olmayanlar filtresi ise yalnızca ikisine de sahip olmayan üyeleri listeler. Sahip veya yönetici olmayan bir üye sütunu görmez ve üyeler isteği bu alanı içermez.
 
 Üyenin herhangi bir config kimliğine bağlı bir passkey, kimlik doğrulayıcı uygulama gibi iki faktör sayılır.
 
 ## Yedek kodlar
 
-2FA kurulumu yedek kodları gösterdikten sonra Kodlar kaydedildi düğmesi, üyenin bunları sakladığını işaretler. Kodlar yeniden üretildiğinde onay silinir. Güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı bu onayı izler. Bkz. [Hesap Güvenliği ve API](/tr/docs/account-security).
+2FA kurulumu yedek kodları gösterdikten sonra `Kodlarımı kaydettim` düğmesi, üyenin bunları sakladığını işaretler. Kodlar yeniden üretildiğinde onay silinir. Güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı bu onayı izler. Bkz. [Hesap Güvenliği ve API](/tr/docs/account-security).
 
 ## İki faktörü zorunlu kılma
 
@@ -40,7 +40,7 @@ Her değişiklik, eski ve yeni değeri içeren bir `org.security.setting_changed
 
 ## Ek süre ve askıya alma
 
-2FA'sı olmayan her üye üç durumdan birindedir:
+Zorunluluk açıkken her üye üç durumdan birindedir:
 
 | Durum | Anlamı |
 |---|---|
@@ -123,10 +123,10 @@ Güvenlik düzeyi kartı üç hazır ayar sunar. Standart, bir kuruluşun hiçbi
 | Zorunlu güvenlik e-postaları | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | Depo boşta kilitleme azami süresi (dakika) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | Onay penceresi azami süresi (dakika) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| Tehlikeli izin | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Riskli izin | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | Anahtar değişiminden sonra yeniden davet et | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | Ek doğrulama alt sınırı | `config.stepupMinimum` | `password` | `totp` | `passkey` |
-| Yapay zeka modları kapalı | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| Yapay zekâ modları kapalı | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
 
 Güçlendirilmiş ve Sıkı ayrıca bazı güvenlik e-postalarını zorunlu yapar. Yapılandırma deposunun ayarları yalnızca deposu olan bir kuruluşa uygulanır. Bir hazır ayar, passkey zorunluluğu ya da güvenlik iletişim kişisi gibi kontrol listesindeki korumalara hiçbir zaman dokunmaz.
@@ -162,11 +162,11 @@ Güvenlik kontrol listesi kartı, hiçbir hazır ayarın koymadığı korumalar�
 - her sahip ve yönetici için iki faktör;
 - tanımlanmış davet alan adları.
 
-Bir satır tamamlandı, yapılacak, kullanılamıyor (çoklu oturum açma, SCIM, doğrulanmış alan adları, IP izin listesi ya da denetim dışa aktarımı gibi henüz sunulmayan bir koruma) veya uygulanamaz (yapılandırma deposu olmayan bir kuruluştaki depo satırı) olabilir. Puan, satırlar ve her düzey ayarı üzerinden karşılanan ağırlığın uygulanabilir ağırlığa oranıdır, 100 üzerinden; bir düzey ayarı Güçlendirilmiş alt sınırında ya da daha sıkıysa karşılanmış sayılır.
+Bir satır tamamlandı, yapılacak, henüz kullanılamıyor (çoklu oturum açma, SCIM, doğrulanmış alan adları, IP izin listesi ya da denetim dışa aktarımı gibi Rediacc'ın şimdiye kadar sunmadığı bir koruma) veya uygulanamaz (yapılandırma deposu olmayan bir kuruluştaki depo satırı) olabilir. Puan, satırlar ve her düzey ayarı üzerinden karşılanan ağırlığın uygulanabilir ağırlığa oranıdır, 100 üzerinden; bir düzey ayarı Güçlendirilmiş alt sınırında ya da daha sıkıysa karşılanmış sayılır.
 
 ## Bekletilen değişiklikler
 
-Bir düzey ayarını gevşeten değişiklik, hangi sayfadan gelirse gelsin hemen uygulanmaz: kuruluş ayarları, yapılandırma deposunun oturum, onay ve SSH geçişi ayarları, Dangerously allow, yeniden davet anahtarı, politika kaydı ya da bir düzey uygulaması. Yanıt, değerler değişmeden HTTP 202 olur ve Bekleyen güvenlik değişiklikleri kartı değişikliği listeler.
+Bir düzey ayarını gevşeten değişiklik, hangi sayfadan gelirse gelsin hemen uygulanmaz: kuruluş ayarları, yapılandırma deposunun oturum, onay ve SSH geçişi ayarları, Riskli izin, yeniden davet anahtarı, politika kaydı ya da bir düzey uygulaması. Yanıt, değerler değişmeden HTTP 202 olur ve Bekleyen güvenlik değişiklikleri kartı değişikliği listeler.
 
 - Öneren kişi dışında ikinci bir sahip ya da yönetici, iki faktör ve yükseltilmiş oturumla onaylar; değişiklik hemen uygulanır.
 - İkinci bir sahibi ya da yöneticisi olmayan kuruluş, bir sahip ya da yönetici daha önce iptal etmezse değişikliği 24 saat sonra uygular.

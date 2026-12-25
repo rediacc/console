@@ -1,6 +1,6 @@
 ---
 title: Salvestus ja krüptimine
-description: Kuidas hoidlad krüptitakse puhkeolekus võtmega, mis jääb kliendi kätte, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad
+description: Kuidas hoidlad krüptitakse puhkeolekus võtmega, mida hoitakse kliendi konfiguratsioonis, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: et
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Salvestus ja krüptimine
 
-Mõlemal salvestuse taustaprogrammil on iga hoidla puhkeolekus krüptitud oma võtmega ja võti jääb kliendi kätte. Hoidlad asuvad masinapõhises andmehoidlas. See leht katab selle, mida krüptimine kaitseb, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad. Üldise disaini kohta vaata [Arhitektuur](/et/docs/architecture).
+Mõlemal salvestuse taustaprogrammil on iga hoidla puhkeolekus krüptitud oma võtmega ja võtit hoitakse kliendi konfiguratsioonis. Hoidlad asuvad masinapõhises andmehoidlas. See leht katab selle, mida krüptimine kaitseb, kaks andmehoidla taustaprogrammi ja Kubernetese hoidlad. Üldise disaini kohta vaata [Arhitektuur](/et/docs/architecture).
 
 Hoidlaid hoitakse serveri andmehoidlas (vaikimisi `/mnt/rediacc`). Iga hoidla:
 
-1. Omab juhuslikult genereeritud krüptimise salafraasi, mida nimetatakse mandaadiks.
+1. Omab juhuslikult genereeritud salafraasi, mida nimetatakse kettavõtmeks.
 2. On krüptitud tervikuna: nii rakenduse andmed kui ka Dockeri kujutised ja köited.
-3. On avatud ainult haagituna ja ainult oma mandaadiga.
+3. On avatud ainult haagituna ja ainult oma kettavõtmega.
 
-Mandaat salvestatakse CLI seadistusse ja **mitte kunagi** serverisse, nii et ilma selleta ei saa andmeid lugeda, isegi mitte keegi, kellel on serveris juurõigused või koopia selle ketastest. Kui automaatkäivitus on lubatud, jääb serverisse teisene võti, et hoidla haakuks alglaadimisel. Vaata [Automaatkäivitus](/et/docs/services-autostart).
+Kettavõti salvestatakse CLI seadistusse ja **mitte kunagi** serverisse, nii et ilma selleta ei saa andmeid lugeda, isegi mitte keegi, kellel on serveris juurõigused või koopia selle ketastest. Kui automaatkäivitus on lubatud, jääb serverisse teisene võti, et hoidla haakuks alglaadimisel. Vaata [Automaatkäivitus](/et/docs/services-autostart).
 
 ## Salvestuse taustaprogrammid
 

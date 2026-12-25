@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: zh
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 rdc forensics level mail standard
 ```
 
-级别的上限是套餐所包含的级别，没有取证配额的套餐不记录任何内容。取证仅限付费套餐，升级后没有历史记录。套餐配额遵循套餐的备份配额（[定价](/zh/pricing)）。
+级别的上限是方案所包含的级别，没有取证配额的方案不记录任何内容。取证仅限付费方案，升级后没有历史记录。方案的取证配额是其备份存储配额的四分之一（[定价](/zh/pricing)）。
 
 出站流量远高于自身常态的仓库会自动切换到 `full` 24 小时（[取证：检测](/zh/docs/forensics-detection)）。
 
@@ -58,13 +58,13 @@ rdc forensics level mail standard
 
 记录每 30 秒按批次传送一次。每个批次都由机器签名，并链接到前一个批次，所以被移除或编辑的批次会使链断裂。机器可以添加记录，但无法覆盖或删除它们。连接中断期间，批次会在本地等待。每日审计文件以同样的方式链接。
 
-`rdc forensics verify` 和调查页面上的 **Verify evidence** 按钮会重新计算这些链，并列出每一处空缺或编辑。
+`rdc forensics verify` 和调查页面上的 **验证证据** 按钮会重新计算这些链，并列出每一处空缺或编辑。
 
 ## Rediacc 能读取什么
 
 账户服务器会读取目的地、端口、进程名称、DNS 名称、字节数和敏感文件路径，因为时间线和检测需要它们。入站客户端地址会被截断存储，并在 30 天后完整删除，链仍然可以验证。出站目的地保持完整，因为它们就是证据。
 
-客户通过调查来读取记录，这需要付费套餐、所有者或管理员角色，以及最近一次重新认证。每次查看都会被审计。Rediacc 支持团队只有在客户签发的限时授权下才能看到取证数据。处理条款见[数据处理协议](/zh/data-processing-agreement)。
+客户通过调查来读取记录，这需要付费方案、所有者或管理员角色，以及最近一次重新认证。每次查看都会被审计。Rediacc 支持团队只有在客户签发的限时授权下才能看到取证数据。处理条款见[数据处理协议](/zh/data-processing-agreement)。
 
 ## 相关内容
 

@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: it
-sourceHash: "e6b810a3d351c5ba"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2daf3b35477632b8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub
 
 L'Hub offre ambienti containerizzati per utente dietro un accesso OAuth2. Gli utenti aprono un unico URL, si autenticano con un qualsiasi provider OAuth2 e arrivano in un container personale. Ogni container si avvia su richiesta, ogni utente ottiene un daemon Docker isolato, e le sessioni inattive vengono sottoposte a checkpoint con CRIU in modo da riprendere in pochi secondi.
 
-L'Hub si configura interamente con le etichette su un servizio del `docker-compose.yml` di un repository. Gira come servizio sull'host, installato sulla macchina con `sudo renet hub install`.
+L'Hub si configura interamente con le etichette su un servizio del `docker-compose.yml` di un repository. Gira come servizio sull'host, installato sulla macchina con `sudo renet hub install`, un comando dell'agente Rediacc sulla macchina.
 
 ## Come funziona
 
@@ -58,13 +58,15 @@ L'Hub si configura interamente con le etichette su un servizio del `docker-compo
 
    Ogni route richiede un proprio router Traefik che punti alla porta dell'Hub, 7112.
 
-2. Inserisci le impostazioni OAuth2 in `hub/.env` (vedi [OAuth dell'Hub](/it/docs/hub-oauth)).
-3. Installa l'unità dell'host, una sola volta, come root:
+2. Inserisci le impostazioni OAuth2 e `HUB_DOMAIN` in `hub/.env` (vedi [OAuth dell'Hub](/it/docs/hub-oauth)). Imposta lì anche `HUB_ALLOWED_GROUPS` con i gruppi i cui membri possono accedere, separati da virgole: senza questa variabile l'Hub rifiuta ogni accesso.
+3. Avvia il repository una volta con `rdc repo up`. Poi installa il servizio dell'host sulla macchina, come root. Esegui il comando nella cartella del file compose, perché legge da lì le impostazioni del repository:
 
    ```bash
-   sudo renet hub install /path/to/docker-compose.yml
-   systemctl daemon-reload && systemctl enable --now rediacc-hub
+   cd <folder of docker-compose.yml>
+   sudo env DOCKER_SOCKET="$DOCKER_SOCKET" REDIACC_NETWORK_ID="$REDIACC_NETWORK_ID" REDIACC_WORKING_DIR="$REDIACC_WORKING_DIR" renet hub install docker-compose.yml
    ```
+
+   `sudo env` porta con sé le impostazioni che la shell ha già, perché `sudo` da solo le scarta. Quando manca un'impostazione senza la quale l'Hub non può avviarsi, il comando la nomina e non scrive nulla. Altrimenti avvia anche l'Hub.
 
 ## Comandi
 
@@ -73,8 +75,9 @@ L'Hub si configura interamente con le etichette su un servizio del `docker-compo
 | `sudo renet hub install <compose-file>` | Crea il servizio dell'host per i servizi con `install_as=systemd` |
 | `sudo renet hub uninstall <compose-file>` | Rimuove il servizio. Le data-root degli utenti vengono conservate. |
 | `sudo renet hub gc <workspace-dir>` | Rimuove le data-root per utente abbandonate (`--max-age`, `--dry-run`) |
-| `renet hub status` | Stato JSON di tutti i container |
-| `renet hub stop <username>` | Ferma il container di un utente |
+| `sudo renet hub status` | Stato JSON di tutti i container |
+| `sudo renet hub stop <username>` | Ferma il container di un utente |
+| `sudo renet hub signout <username>` | Termina subito l'accesso di un utente. `--all` al posto del nome utente termina tutti gli accessi. |
 
 ## Flag di avvio
 

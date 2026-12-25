@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: tr
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Deneysel VM'ler
@@ -79,7 +79,7 @@ Köprüde 1 CPU, 1024 MB RAM ve 8 GB disk bulunur. İşçilerin varsayılanı 2 
 | `VM_RAM` | 4096 | İşçi başına MB cinsinden RAM |
 | `VM_DSK` | 16 | İşçi başına GB cinsinden disk |
 | `VM_NET_BASE` | `192.168.111` | Ağ öneki (yalnızca KVM) |
-| `RENET_DATA_DIR` | `~/.renet` | VM disklerinin ve yapılandırmanın konumu |
+| `RENET_DATA_DIR` | Ana dizindeki gizli bir klasör | VM disklerinin ve yapılandırmanın konumu |
 
 ## Sorun giderme
 
@@ -88,10 +88,10 @@ Ayrıntılı çıktı için herhangi bir komuta `--debug` ekleyin.
 - **KVM kullanılamıyor:** `/dev/kvm` dosyasının var olduğunu denetleyin, bellenimde sanallaştırmayı etkinleştirin ve `modprobe` ile `kvm_intel` veya `kvm_amd` yükleyin.
 - **libvirtd çalışmıyor:** `sudo systemctl enable --now libvirtd`.
 - **macOS'ta QEMU eksik:** `brew install qemu cdrtools`.
-- **VM'ler başlamıyor:** `~/.renet/disks/` içindeki boş alanı denetleyin, `rdc ops check` çalıştırın, ardından `rdc ops down` ve `rdc ops up --force` çalıştırın.
+- **VM'ler başlamıyor:** VM disklerini barındıran diskteki (varsayılan olarak ana dizinin bulunduğu disk) boş alanı denetleyin, `rdc ops check` çalıştırın, ardından `rdc ops down` ve `rdc ops up --force` çalıştırın.
 
 ## İlgili sayfalar
 
 - [Gereksinimler](/en/docs/requirements)
-- [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)
+- [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)
 - [Kubernetes kümeleri](/en/docs/kubernetes-clusters)

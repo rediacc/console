@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: es
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ Las etiquetas de Docker del `docker-compose.yml` indican al proxy cómo enrutar 
 | `rediacc.repo_name` | Nombre del repositorio |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Puertos en los que escucha el servicio |
 
-Un contenedor con solo estas etiquetas obtiene una ruta automática. Los servicios internos como las bases de datos y las cachés deben quedarse en este estado.
+Un contenedor con solo estas etiquetas no obtiene ninguna ruta desde internet. Los servicios internos como las bases de datos y las cachés deben quedarse en este estado. Para dar a un servicio una ruta HTTPS automática, añade la etiqueta `rediacc.service_port` con su puerto HTTP.
 
 ## Dominio personalizado con una etiqueta
 

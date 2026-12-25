@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: tr
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ Korumalar:
 
 - Otomatik büyütme, havuzun boş alanı bir rezervin altındayken reddeder.
 - Otomatik büyütme, aynı deponun iki büyütmesi arasında bekler ve `--max-quota` değerini asla aşmaz.
-- Hiçbir şey otomatik küçülmez. Üst sınırı düşürmek elle, çevrimdışı bir `repo resize` olarak kalır.
+- Hiçbir şey otomatik küçülmez. Üst sınırı düşürmek depo bağlı değilken elle yapılan bir `repo resize` olarak kalır.
 - Depo başına bir ayar makine genelindeki varsayılanı geçersiz kılar ve tekrarlanan bir `policy set` yalnızca verilen bayrakları değiştirir.
 
 Aynı komut [kaynak limitlerini](/en/docs/repositories-limits) de ayarlar.

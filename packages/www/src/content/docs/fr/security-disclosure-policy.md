@@ -8,7 +8,7 @@ tags:
 subcategory: foundations
 order: 9
 language: fr
-sourceHash: "4f917e9649036bb9"
+sourceHash: "4ffe6edec047bdfd"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -19,7 +19,7 @@ Rediacc accueille les signalements de vulnérabilités de sécurité dans ses pr
 Dans le périmètre :
 
 - La CLI `rdc` et l'agent Rediacc sur le serveur.
-- Le serveur de comptes, son portail web et son API.
+- Le serveur de compte, son portail web et son API.
 - Les sites web de Rediacc sous `rediacc.com` et `rediacc.cloud`.
 - Les artefacts de publication : binaires, images de conteneurs et installateurs.
 

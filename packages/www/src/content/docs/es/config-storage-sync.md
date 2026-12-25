@@ -32,7 +32,7 @@ Cuando el almacén está vacío, al activarlo se siembra desde la configuración
 
 Un servidor o un runner de CI sin navegador se registra con un secreto de máquina.
 
-1. Genera el secreto en la página **Machine secrets** con el almacén desbloqueado. El secreto `RM1-` se muestra una sola vez con su id y su ámbito es el equipo seleccionado en el portal.
+1. Genera el secreto en la página **Secretos de máquina** con el almacén desbloqueado. El secreto `RM1-` se muestra una sola vez con su id y su ámbito es el equipo seleccionado en el portal.
 2. Crea un token de API con el ámbito `config:enroll` para el mismo equipo. El token de otro equipo no puede registrar el secreto.
 3. Regístrate:
 

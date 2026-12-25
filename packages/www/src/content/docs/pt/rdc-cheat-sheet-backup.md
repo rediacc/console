@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: pt
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Guia Rápido de Backups
@@ -23,7 +23,7 @@ Comandos para snapshots, restauros, retenção, agendas e para mover repositóri
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Envia um snapshot: primeiro o inventário completo, depois os dados alterados |
 | `rdc backup snapshot <repo> --dry-run` | Indica o que seria enviado |
-| `rdc backup manifests <repo>` | Lista os snapshots guardados com o respetivo repositório e máquina |
+| `rdc backup manifests <repo> -o json` | Lista os snapshots guardados com o respetivo repositório e máquina |
 | `rdc backup browse <repo>` | Lista os ficheiros que um repositório contém |
 | `rdc backup verify <repo>` | Verifica o backup face ao armazenamento de chunks |
 | `rdc backup usage` | Bytes guardados face à quota |

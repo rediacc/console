@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: pt
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Repositórios
 
-Um repositório é uma unidade encriptada e isolada numa máquina remota, com a sua própria chave, que fica com o cliente. Depois de montado, oferece um sistema de ficheiros isolado para os dados da aplicação, um daemon Docker dedicado separado do do anfitrião e uma gama de rede privada com um endereço próprio para cada serviço.
+Um repositório é uma unidade encriptada e isolada numa máquina remota, com a sua própria chave, que é guardada na configuração do cliente. Depois de montado, oferece um sistema de ficheiros isolado para os dados da aplicação, um daemon Docker dedicado separado do do anfitrião e uma gama de rede privada com um endereço próprio para cada serviço.
 
 ## Criar um repositório
 
@@ -22,12 +22,12 @@ Um repositório é uma unidade encriptada e isolada numa máquina remota, com a 
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-O `-m, --machine` e o `--size` (por exemplo `5G` ou `50G`) são obrigatórios. O comando imprime os valores gerados, incluindo:
+O `-m, --machine` e o `--size` (por exemplo `5G` ou `50G`) são obrigatórios. O comando gera os valores do repositório, incluindo:
 
 - **GUID do repositório**: identifica o repositório na máquina.
-- **Credencial**: a frase-passe que desbloqueia o repositório. É guardada na configuração local da CLI e não é guardada na máquina.
+- **Chave de disco**: a frase-passe que abre o disco do repositório e os seus backups. É guardada na configuração do cliente, no campo `credential`, e não é guardada na máquina.
 
-> **Guarde a credencial em segurança.** Uma credencial perdida significa que os dados não podem ser recuperados.
+> **Guarde a chave de disco em segurança.** Uma chave de disco perdida significa que os dados não podem ser recuperados.
 
 ## Montar e desmontar
 
@@ -55,7 +55,7 @@ A lista mostra uma coluna `Type`:
 | `fork` | Um fork de outro repositório |
 | `unknown` | A CLI não consegue classificar o repositório, normalmente um resto de uma operação interrompida |
 
-Limpe as entradas desconhecidas com [`rdc machine prune --prune-unknown`](/pt/docs/pruning#phase-3---prune-unknown-surgical).
+Limpe as entradas desconhecidas com [`rdc machine prune --prune-unknown`](/pt/docs/pruning#delete-unknown-images-with---prune-unknown).
 
 ## Fork
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- Um fork começa com a credencial e os dados do original, incluindo as credenciais guardadas em ficheiros. Consulte [O que o Rediacc não isola](/pt/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- Um fork começa com a chave de disco e os dados do original, incluindo as credenciais guardadas em ficheiros. Consulte [O que o Rediacc não isola](/pt/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Os segredos, as concessões de GPU e as concessões de privilégios não são copiados. Um fork começa sem eles. Consulte [Segredos](/pt/docs/repositories-secrets).
 - O `--no-wait` regressa quando os contentores arrancaram. Acompanhe o progresso com `rdc machine status <machine> --containers`.
 
@@ -98,7 +98,7 @@ O `validate` verifica a integridade do sistema de ficheiros. O `template list` m
 rdc repo delete my-app
 ```
 
-Eliminar destrói o repositório e os seus dados e não pode ser desfeito. A entrada de configuração de um fork é arquivada e pode ser restaurada com `rdc repo admin archive restore`. Para um repositório grand, o `--archive-config` arquiva também a entrada. Acrescente `--dry-run` para pré-visualizar, ou `--purge-backups` para eliminar já os seus backups na nuvem em vez de os deixar expirar.
+Eliminar destrói o repositório e os seus dados e não pode ser desfeito. A entrada de configuração de um fork é arquivada e pode ser restaurada com `rdc repo admin archive restore`. Para um repositório grand, o `--archive-config` arquiva também a entrada. Acrescente `--dry-run` para pré-visualizar, ou `--purge-backups` para que os seus backups na nuvem sejam eliminados após o [atraso das eliminações](/pt/docs/backup-restore-retention#delayed-destruction), 7 dias por omissão, em vez de os deixar expirar.
 
 ## Relacionado
 

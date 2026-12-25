@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: ja
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # バックアップの制限とクォータ
@@ -28,7 +28,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 保持期間
 
-保持期間は、`rdc backup retention set`と、フラグ`--keep-last`、`--keep-hourly`、`--keep-daily`、`--keep-weekly`、`--keep-monthly`、`--keep-yearly`、`--keep-within`で宣言します。保持期間は、サーバー側で適用されます。ポリシーは、`rdc backup retention preview`でプレビューできます。`rdc backup retention clear`はポリシーを削除し、その後はすべてのスナップショットが保持されます。これらの値には、プランごとに上限があります。
+保持期間は、`rdc backup retention set`と、フラグ`--keep-last`、`--keep-hourly`、`--keep-daily`、`--keep-weekly`、`--keep-monthly`、`--keep-yearly`、`--keep-within`で宣言します。保持期間は、サーバー側で適用されます。ポリシーは、`rdc backup retention preview`でプレビューできます。`rdc backup retention clear`はポリシーを削除し、その後はプランまたはサーバーの既定値が再び適用されます。これらの値には、プランごとに上限があります。
 
 ## ストレージクォータ
 
@@ -44,7 +44,7 @@ rdc backup usage
 
 ## サブスクリプションが失効したとき
 
-バックアップストレージは、読み取り専用になります。既存のスナップショットは読み取れますが、新しいものはアップロードできません。データは、失効から**60日間**保持され、その後、一括で削除されます。組織に未処理の返金がある間は、削除が一時停止されます。
+バックアップストレージは、読み取り専用になります。既存のスナップショットは読み取れますが、新しいものはアップロードできません。有料プランが終了してアカウントが無料プランに移る場合、データは少なくとも**30日間**保持された後に削除されます。この移行を伴わずにサブスクリプションが期限切れになった場合、データは**60日間**保持されます。停止だけでは何も削除されません。サブスクリプションの返金がある間は、削除が一時停止されます。
 
 `rdc repo push`によるマシン間のコピーは、このクォータを使いません。宛先のデータストアに配置され、その空き容量が上限になります。
 

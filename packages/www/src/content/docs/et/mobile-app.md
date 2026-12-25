@@ -29,7 +29,7 @@ Esimene vaade küsib, millisel Rediacci serveril konto asub. Rediacci pilv pakub
 
 ## Avamine telefoniga
 
-Konfiguratsiooni avamiseks kasutatakse telefoni passkey'd. Võti avatakse telefonis ja server ei näe seda kunagi. Oma serveri korral logib iOS sisse süsteemi veebiautentimise lehe kaudu serveri enda lehtedel.
+Konfiguratsiooni avamiseks kasutatakse telefoni pääsuvõtit. Võti avatakse telefonis ja server ei näe seda kunagi. Oma serveri korral logib iOS sisse süsteemi veebiautentimise lehe kaudu serveri enda lehtedel.
 
 ## Allkirjastamata versioonid
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: es
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Reglas de Rediacc
@@ -45,10 +45,11 @@ down() {
 
 ## Compose
 
-- **Usa `renet compose`, nunca `docker compose`.** Aplica el aislamiento de red, la red del host, las direcciones por servicio y las etiquetas de servicio.
+- **Usa `renet compose`, nunca `docker compose`.** Es el comando del agente de Rediacc en la máquina y aplica el aislamiento de red, la red del host, las direcciones por servicio y las etiquetas de servicio.
 - **No definas `network_mode`.** La red del host se impone en todos los servicios.
 - **No definas etiquetas `rediacc.*`** distintas de las etiquetas de puertos de abajo. El resto se inyectan.
 - **Las asignaciones `ports:` se ignoran.** Añade `rediacc.service_port` para una ruta HTTP (un servicio sin ella no obtiene ninguna), y `rediacc.tcp_ports` o `rediacc.udp_ports` para reenviar otros puertos.
+- **No inicies servicios con un simple `docker run`.** Un contenedor así se elimina cuando la máquina se reinicia o el repositorio se detiene, junto con todo lo que escribió fuera de un volumen. Los servicios de Compose que inicia `up()` se vuelven a crear en el siguiente arranque.
 - **Las políticas de reinicio son seguras.** Se gestionan automáticamente, y los contenedores detenidos se recuperan.
 - **Los ajustes peligrosos se rechazan.** `privileged: true`, `pid: host`, `ipc: host` y los montajes bind del host sobre rutas del sistema fallan, en compose y en la API de Docker.
 

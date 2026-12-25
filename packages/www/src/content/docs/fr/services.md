@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5
 language: fr
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Services
 
-Les services sont les conteneurs qu'un dépôt exécute. Un **Rediaccfile**, un script Bash à l'intérieur du dépôt, définit comment ils démarrent et s'arrêtent, et `renet compose` les exécute sur le daemon Docker propre au dépôt.
+Les services sont les conteneurs qu'un dépôt exécute. Un **Rediaccfile**, un script Bash à l'intérieur du dépôt, définit comment ils démarrent et s'arrêtent, et `renet compose`, la commande de l'agent Rediacc sur la machine, les exécute sur le daemon Docker propre au dépôt.
 
 ## Le Rediaccfile
 
@@ -101,4 +101,4 @@ Gardez les vrais identifiants hors des fichiers compose et des fichiers `.env` d
 - [Privilèges et capacités](/fr/docs/services-privileges)
 - [Réseau des services](/fr/docs/services-networking)
 - [Démarrage automatique au boot](/fr/docs/services-autostart)
-- [Réseau](/fr/docs/networking) et [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet)
+- [Réseau](/fr/docs/networking) et [La CLI et l'agent serveur](/fr/docs/cli-and-server-agent)

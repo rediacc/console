@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ko
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 구성 구조
@@ -38,7 +38,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `defaults` | `machine`, `language`, `universalUser` 같은 민감하지 않은 기본값 |
 | `credentials` | SSH 키 쌍, known hosts, DNS API 토큰 |
 | `resources.machines` | 머신별 SSH 연결 정보 |
-| `resources.repositories` | 각 리포지토리의 GUID와 암호화 자격 증명 |
+| `resources.repositories` | 각 리포지터리의 GUID와 디스크 키 |
 | `resources.backupStrategies` | 일정, 모드, 보존, 대상 |
 | `infra` | 인증서와 DNS 설정 |
 | `encryption.mode` | `plaintext`(기본값) 또는 `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - `config edit`은 사람을 위한 마스킹된 편집기를 엽니다. `--dump`는 스크립트와 에이전트가 쓰기에 안전한 읽기 전용 사본을 출력합니다.
 - `config audit`은 모든 변경, 거부, reveal을 나열합니다.
 
-이 파일에는 SSH 키, 리포지토리 자격 증명, 토큰이 들어 있으므로 `0600` 권한으로 기록됩니다. 공유하거나 커밋하지 마세요. 민감한 필드는 [기본적으로 마스킹](/en/docs/ai-agents-safety)되며, 대화형 터미널에서 `--reveal`을 줄 때만 평문으로 나타납니다.
+이 파일에는 SSH 키, 디스크 키, 토큰이 들어 있으므로 `0600` 권한으로 기록됩니다. 공유하거나 커밋하지 마세요. 민감한 필드는 [기본적으로 마스킹](/ko/docs/ai-agents-safety)되며, 대화형 터미널에서 `--reveal`을 줄 때만 평문으로 나타납니다.
 
 ## 동기화된 구성
 

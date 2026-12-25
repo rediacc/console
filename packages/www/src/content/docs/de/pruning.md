@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: de
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Bereinigung
@@ -45,7 +45,7 @@ Unmittelbar vor jedem Löschen werden die Maschine und jede Config erneut gelese
 
 In der Web-Konsole und über `rdc serve` liest ein Lauf nur eine Config. Er listet die Images auf, die diese Config selbst archiviert hat, und löscht keines. Führen Sie den Befehl mit `rdc` auf einem Computer aus, um sie zu löschen.
 
-### Phase 3: `--prune-unknown` (chirurgisch)
+### Unbekannte Images mit `--prune-unknown` löschen
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 Repositories, die angelegt wurden, bevor es den State-Mirror gab, und seither nicht erneut eingebunden wurden, erscheinen in `rdc repo list -m` als `unknown`, was auch immer sie sind. Prüfen Sie den Dry-Run, bevor Sie löschen.
+
+Wird ein Fork mit `rdc repo up` gestartet, wird festgehalten, dass er ein Fork ist, und `--prune-unknown` löscht einen so festgehaltenen Fork nie. Nur ein Repository, das eine Config nennt, lässt sich auf diese Weise starten. Ein ursprüngliches Repository wird nur durch eine Config geschützt, die dieser Computer lesen kann. Gehört ein Image auf der Liste zu einer Config auf einem anderen Computer, führen Sie den Befehl hier nicht ohne `--dry-run` aus: Der Lauf kann dieses Image löschen.
 
 Der Lauf listet GUID, Größe und Alter jedes Images sowie die gelesenen Configs auf. Configs auf anderen Computern gehören nicht dazu, sodass ein Image, das eine davon nutzt, auf der Liste stehen kann.
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | Flag | Wirkung |
 |------|--------|
 | `--purge-archived` | Jedes archivierte Repository samt Datenträgerschlüssel löschen, unabhängig von der Kulanzfrist. Backups dieser Repositorys lassen sich danach nicht mehr öffnen. Fragt vorher nach, Agenten werden abgewiesen |
-| `--orphan-repos` | Repository-Einträge entfernen, die auf keiner Maschine liegen. Ihre Credentials gehen dauerhaft verloren, führen Sie daher zuerst `rdc config reconcile` aus |
+| `--orphan-repos` | Repository-Einträge entfernen, die auf keiner Maschine liegen. Ihre Datenträgerschlüssel gehen dauerhaft verloren, führen Sie daher zuerst `rdc config reconcile` aus |
 | `--gone-machine-repos` | Einträge archivieren, die auf einer Maschine liegen, die nicht mehr in der Config steht. Wählt nur diesen Bereich |
 
 Aktive Ressourcen, Credentials, der Account-Block und Known Hosts werden nie berührt.
-
-## Migration: Backfill des State-Mirrors
-
-Der Mirror hinter `--prune-unknown` wird beim Forken und bei jedem Speichern des Repository-Zustands geschrieben, daher hat ein nie wieder eingebundenes Legacy-Repository keinen. Das Nachfüllen ist eine Aufgabe des Operators auf der Maschine: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Sicherheit
 

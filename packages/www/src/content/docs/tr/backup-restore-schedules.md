@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: tr
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Zamanlanmış Yedekler
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Yükleme, disk okuma ve CPU sınırları. `none` son ikisini temizler |
 | `--include <repos>`, `--exclude <repos>` | Virgülle ayrılmış filtreler. Birini ayarlamak diğerini temizler ve `none` bir filtreyi temizler |
 | `--include-forks`, `--no-include-forks` | Stratejinin kapsadığı her deponun fork'larını da yedekler. Varsayılan olarak kapalıdır |
-| `--retention <spec>` | Örneğin `last=7,daily=7,weekly=4,monthly=6`. `none` onu kaldırır |
+| `--retention <spec>` | Örneğin `last=7,daily=7,weekly=4,monthly=6`. `none` onu kaldırır. Hangi uygulamalara ulaştığı için bkz. [Politika tanımlama](/tr/docs/backup-restore-retention#declare-a-policy) |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Bkz. [Kritik seviye yedekler](/tr/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Stratejiyi açar veya kapatır |
 
@@ -71,6 +71,9 @@ Hiçbir makineye bağlı olmayan bir strateji asla dağıtılmaz. Bağlama yaln�
 3. Dağıtın: `rdc backup schedule -m server-1`. Her strateji veya bağlama değişikliğinden sonra yeniden çalıştırın. Son strateji devre dışı bırakıldıktan veya bağlaması kaldırıldıktan sonra bu komut zamanlayıcıları makineden kaldırır. O zamana kadar çalışmaya devam ederler. Komut önce sorar, çünkü bu işlem o makinedeki tüm zamanlanmış yedekleri durdurur ve başka bir yapılandırmanın zamanlayıcıları da aynı görünebilir. Bir betik bunu `--adopt-origin` ile onaylar.
 
 Dağıtım yalnızca içeriği değişen zamanlamalara dokunur; bu yüzden tekrarı hiçbir şey yapmaz. Değişmek üzere olan bir strateji için bir yedek çalışıyorsa dağıtım, onu iptal etmeyi ya da çalışmayı öldürmeden değişikliği bir sonraki tetiklenmede uygulayan `--force` vermeyi öneren bir ipucuyla durur. `--reset-failed`, başarılı bir dağıtımdan sonra makinenin önceki başarısız çalıştırmalara ilişkin kaydını temizler ve varsayılan olarak kapalıdır; böylece önceki hatalar uyarı sistemi için görünür kalır.
+
+Dağıtım, yeni zamanlayıcıları makinedekilerle karşılaştırır. Daha seyrek yedeklenecek her asıl depoyu, en uzun aralık ya da haftadaki yedek sayısıyla, öncesi ve sonrası olarak bildirir. Bir saat içindeki birkaç yedek tek sayılır. Bir kişiye bilgi verilir ve dağıtım sürer, bir yapay zeka ajanı ise reddedilir. Makinenin kendisinde `systemctl edit` ile ayarlanmış bir zaman yürürlükte kalır ve karşılaştırılmaz.
+
 
 ## Çalıştırma, inceleme ve iptal
 

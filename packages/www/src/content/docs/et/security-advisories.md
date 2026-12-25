@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "d400c8474eb4189f"
+sourceHash: "07c071a3bfbb96a4"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -33,10 +33,10 @@ Seadete kaart **Security advisories** seab minimaalse raskusastme, vahelejäetav
 
 | Toiming | Mõju |
 |---|---|
-| **Check now** | Käivitab ohustatuse kontrolli |
-| **Fix with AI** | Nõusolekuklõps, mis käivitab mudeli liikme enda pakkujal |
-| **Claim** | Märgib liikme tegelevaks; teised näevad hoidjat ja liituvad vestlusega |
-| **Skip with reason**, **Snooze** | Sulgeb juhtumi põhjendusega või peidab selle 1, 7 või 30 päevaks |
+| **Kontrolli kohe** | Käivitab ohustatuse kontrolli |
+| **Paranda tehisintellektiga** | Nõusolekuklõps, mis käivitab mudeli liikme enda pakkujal |
+| **Võta töösse** | Märgib liikme tegelevaks; teised näevad hoidjat ja liituvad vestlusega |
+| **Jäta vahele**, **Lükka edasi** | Sulgeb juhtumi põhjendusega või peidab selle 1, 7 või 30 päevaks |
 
 ## Ohustatuse kontroll
 
@@ -56,13 +56,13 @@ Kui see on ühendatud, katab üks kinnitus ühe sammu, valitud strateegia iga an
 
 1. Ava hoiatus, mis viib aadressile `/account/approve/` koos päringuga.
 2. Loe plaani, mis näidatakse enne, kui midagi küsitakse.
-3. Kinnita sellele päringule seotud passkey'ga. Ilma passkey'ta kasutatakse sisselogitud seanssi ja astmelist kontrolli.
+3. Kinnita sellele päringule seotud pääsuvõtmega. Ilma pääsuvõtmeta kasutatakse sisselogitud seanssi ja astmelist kontrolli.
 
 Sama leht kinnitab käsud, mille on tõstatanud CLI, koos sobivuskoodiga. Kinnita ainult siis, kui see ühtib koodiga, mis on näidatud kohas, kus käsk töötas. Aegunud päringut ei saa kinnitada.
 
 ## Kureerimine (juur)
 
-`/account/admin/advisories` on juurpaigalduse koostamisleht. See loetleb allikakirjed, muudab kureeritud nõuandeid, teeb neist eelvaate sondiproovide vastu ning avaldab või võtab tagasi. **Draft with AI** kasutab Rediacci krediite. Ringteate lipp avab juhtumi igale meeskonnale.
+`/account/admin/advisories` on juurpaigalduse koostamisleht. See loetleb allikakirjed, muudab kureeritud nõuandeid, teeb neist eelvaate sondiproovide vastu ning avaldab või võtab tagasi. **Koosta mustand tehisintellektiga** kasutab Rediacci krediite. Ringteate lipp avab juhtumi igale meeskonnale.
 
 ## Seotud
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: ja
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # インシデントレポート
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | 脅威インテリジェンスツール向けの、指標のバンドル |
 | PDF | 免責事項、QRコード、すべてのフッターにレポートのハッシュを含む、読みやすい文書 |
 
-PDFのレポートは、ラテン文字、キリル文字、トルコ語、アラビア語のテキストに対応しています。日本語、韓国語、中国語のレポートは拒否されます。
+PDFのレポートは、ウェブサイトのすべての言語で利用できます。
 
 ## レポートを検証する
 
@@ -61,7 +61,7 @@ PDFのレポートは、ラテン文字、キリル文字、トルコ語、ア�
   ```
 
   内容または署名が一致しない場合、コマンドは`1`で終了します。
-- **証拠スタンプ。** 各レポートの中にある、その期間の**Verify evidence**の結果です。
+- **証拠スタンプ。** 各レポートの中にある、その期間の**証拠を検証**の結果です。
 
 ## 項目の対応表
 

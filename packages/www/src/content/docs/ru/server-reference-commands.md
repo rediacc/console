@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ru
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Справочник по серверу: команды
@@ -31,7 +31,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Compose и Docker
 
-Внутри Rediaccfile функции `up()` и `down()` запускают и останавливают сервисы через `renet compose`, который выполняется на сервере:
+Внутри Rediaccfile функции `up()` и `down()` запускают и останавливают сервисы через `renet compose`, команду агента Rediacc на сервере:
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-На сервере `renet proxy status`, `renet proxy routes` и `renet proxy health` показывают состояние прокси, его маршруты и их работоспособность. Маршруты берутся из меток контейнеров. См. [Сеть](/ru/docs/networking).
+На сервере `sudo renet proxy status`, `sudo renet proxy routes` и `sudo renet proxy health` показывают состояние прокси, его маршруты и их работоспособность. Маршруты берутся из меток контейнеров. См. [Сеть](/ru/docs/networking).
 
 ## Контрольные точки
 
@@ -111,4 +111,4 @@ rdc machine repair server-1            # run the safe fixes for health findings
 
 - [Справочник по серверу](/ru/docs/server-reference)
 - [Справочник по серверу: хранилище](/ru/docs/server-reference-storage)
-- [CLI и серверный агент](/ru/docs/rdc-vs-renet)
+- [CLI и серверный агент](/ru/docs/cli-and-server-agent)

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: pt
-sourceHash: "638ac64c9e89f4d0"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5053819b3db92c32"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Modelo de segurança
@@ -18,7 +18,7 @@ Esta página indica o que o armazenamento de configuração protege, que chave a
 
 ## A regra
 
-Uma chave da organização encripta as configurações de todas as equipas. O servidor guarda apenas texto cifrado. Nunca tem a chave da organização, o segredo de desbloqueio de um membro nem a chave privada de um membro, pelo que não consegue desencriptar uma configuração.
+Uma chave da organização encripta as configurações de todas as equipas. O servidor guarda apenas texto cifrado. Nunca tem a chave da organização, o segredo de desbloqueio de um membro nem a chave privada de um membro, pelo que não consegue desencriptar uma configuração. O serviço de comandos alojado abre partes de uma configuração na própria memória de trabalho enquanto trabalha. Para o chat com IA, é a configuração inteira, mas das chaves dos fornecedores de IA apenas a que está em uso. [O que abre e durante quanto tempo](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Quem pode ver o quê
 
@@ -30,18 +30,18 @@ Uma chave da organização encripta as configurações de todas as equipas. O se
 |---|---|---|
 | Apenas uma cópia da base de dados | Não | Os dados da configuração não ficam na base de dados |
 | A base de dados e o armazenamento de objetos | Não | As camadas do próprio servidor não bastam sem a chave de desbloqueio de um membro |
-| Um comprometimento total do servidor | Não | Nenhuma chave da organização, segredo de desbloqueio ou chave privada está no servidor |
+| Um comprometimento total do servidor | Não a partir dos dados armazenados | Nenhuma chave da organização, segredo de desbloqueio ou chave privada está no servidor. Um servidor que sirva uma aplicação web alterada pode usar a chave enquanto uma configuração está desbloqueada ([O que nenhuma conceção consegue impedir](/pt/docs/security-model-console#what-no-design-can-stop)) |
 | O dispositivo de um membro removido | O que já foi obtido | A mudança de chave seguinte não lhe dá nada |
-| Um URL de agente divulgado | Uma configuração, como esse utilizador | Consulte [Modelo de segurança: agentes e política](/pt/docs/security-model-agents) |
+| Uma credencial de agente divulgada | No máximo uma configuração, como esse utilizador | Consulte [Modelo de segurança: agentes e política](/pt/docs/security-model-agents) |
 
-O servidor continua a ver metadados (ids de configurações, equipas, versões, datas, tamanhos) e pode recusar, atrasar ou eliminar pedidos. Cada blob guardado fica associado ao seu armazenamento, configuração, equipa e versão, pelo que o servidor não o pode trocar nem editar sem ser detetado, e a CLI recusa uma versão mais antiga do que uma que já viu.
+O servidor continua a ver metadados (ids de configurações, equipas, versões, datas, tamanhos) e pode recusar ou atrasar pedidos e eliminar configurações. Cada blob guardado fica associado ao seu armazenamento, configuração, equipa e versão, pelo que o servidor não o pode trocar nem editar sem ser detetado, e a CLI recusa uma versão mais antiga do que uma que já viu.
 
 ## Âmbito das chaves
 
 ![Âmbito das chaves](/img/security-key-scope.svg)
 
-- Um armazenamento de configuração e uma chave da organização por organização. As equipas são um controlo de acesso do lado do servidor, não chaves separadas.
-- Cada membro tem uma chave pessoal que dá acesso à chave da organização, e cada uma das chaves de desbloqueio do membro (passkeys e o código de recuperação) abre-a.
+- Um armazenamento de configuração e uma chave da organização por organização por predefinição. As equipas são então um controlo de acesso do lado do servidor, não chaves separadas. Com o [isolamento de equipas](/pt/docs/config-storage#team-isolation), cada equipa tem o seu próprio armazenamento e chave.
+- Cada membro tem uma chave pessoal que dá acesso à chave da organização, e cada uma das formas de desbloqueio do membro, uma chave de desbloqueio ou o código de recuperação, abre essa chave pessoal.
 - Cada configuração tem a sua própria chave de conteúdo, pelo que uma concessão para uma configuração não abre nenhuma outra.
 - Um segredo de máquina inscreve uma máquina sem interface e atua como o membro que o emitiu.
 
@@ -55,7 +55,7 @@ Uma política da organização, restringida por uma política da equipa, é o te
 
 ## Agentes e MCP remoto
 
-Um URL MCP remoto leva a chave de uma configuração e expira ao fim de 7 dias por omissão. Um URL divulgado atua como esse utilizador nessa única configuração até expirar ou ser revogado. Os detalhes estão em [Modelo de segurança: agentes e política](/pt/docs/security-model-agents#agents-and-remote-mcp).
+Um URL MCP remoto indica uma concessão e não contém nenhuma chave. A credencial viaja num cabeçalho, e uma credencial no URL é recusada. Uma concessão expira ao fim de 7 dias por omissão. Uma credencial divulgada atua como esse utilizador nessa única configuração até a concessão expirar ou ser revogada. Os detalhes estão em [Modelo de segurança: agentes e política](/pt/docs/security-model-agents#agents-and-remote-mcp).
 
 ## Mudança de chave
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: et
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Serveri viide: salvestus
@@ -49,11 +49,11 @@ Peegel peab serveerima OBS-hoidlat muutmata kujul, sest allkirjakontrollid jää
 
 ## Klastri sõlmed
 
-Klastri sõlmes on `renet kube` käsu `renet compose` vaste. See seab `KUBECONFIG` ja rakendab manifeste või Helmi diagramme Rediaccfile'i funktsioonist `up()`:
+Klastri sõlmes pole vaja midagi sisestada. `rdc repo up` rakendab hoidla kaustas `manifests/` olevad failid hoidla nimeruumi. `kubectl` kasutamiseks käivita see töökohas klastri kubeconfig-failiga:
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 Kasutaja töövoog on lehel [Kubernetes](/et/docs/kubernetes), mida juhivad `rdc cluster` ja hoidlakäsud.

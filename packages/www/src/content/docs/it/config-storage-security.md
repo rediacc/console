@@ -8,19 +8,19 @@ tags:
 subcategory: account
 order: 8.3
 language: it
-sourceHash: "5831d529a4d2e4d1"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "d8dc7947390ae38a"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-# Sicurezza
+# Sicurezza dell'archivio di configurazione
 
-L'archivio di configurazione è costruito in modo che la compromissione dello storage o del codice del server non esponga una configurazione. Questa pagina dichiara cosa è protetto, cosa nessun progetto può impedire e come risolvere gli errori più comuni.
+L'archivio di configurazione è costruito in modo che la compromissione dei dati conservati sul server non esponga una configurazione. Un server che serve un'app web modificata è un caso diverso. Questa pagina dichiara cosa è protetto, cosa nessun progetto può impedire e come risolvere gli errori più comuni.
 
 ## Cosa è protetto
 
 Le configurazioni memorizzate restano riservate anche in caso di compromissione del server: non conserva alcuna chiave dell'organizzazione, alcun segreto di sblocco e alcuna chiave privata. Ogni configurazione è legata al proprio store, team e versione, quindi il server non può scambiarne o alterarne una senza essere scoperto.
 
-Ogni team è separato dagli altri da un **controllo di accesso lato server, non da un isolamento crittografico**: un'unica chiave dell'organizzazione cifra le configurazioni di ogni team, e il server stabilisce quali team un membro può leggere.
+Per impostazione predefinita, ogni team è separato dagli altri da un **controllo di accesso lato server, non da un isolamento crittografico**: un'unica chiave dell'organizzazione cifra le configurazioni di ogni team, e il server stabilisce quali team un membro può leggere. L'[isolamento dei team](/it/docs/config-storage#team-isolation) dà a ogni team la propria chiave.
 
 ## Cosa nessun progetto può impedire
 
@@ -31,6 +31,7 @@ Gli strumenti per sviluppatori sul browser sbloccato di una persona, uno script 
 | Il server può | Il server non può |
 |---|---|
 | Vedere id delle configurazioni, team, numeri di versione, timestamp, dimensioni dei blob, numero e tipo dei campi e indirizzi IP dei client | Vedere nomi di macchine, repository o storage (sono oscurati) né alcun valore della configurazione |
+| Vedere il numero di parti sigillate di una configurazione (ogni macchina, repository e fornitore di IA è una parte a sé, come anche le impostazioni e le chiavi), e vedere così che una parte è stata aggiunta o rimossa | Vedere il nome di una parte |
 | Rifiutare, ritardare o eliminare le configurazioni e la loro cronologia | Servire il contenuto di una configurazione come se fosse di un'altra, o modificarlo, senza che il dispositivo se ne accorga |
 | Servire una versione vecchia a un dispositivo che non ne ha mai vista una più recente | Servire alla CLI una versione più vecchia di una che ha già visto |
 
@@ -38,12 +39,12 @@ Gli strumenti per sviluppatori sul browser sbloccato di una persona, uno script 
 
 - La chiave dell'organizzazione resta all'interno di un worker in background del browser e non può essere esportata. Uno sblocco serve ogni scheda aperta.
 - Un segreto compare mascherato, e un solo valore alla volta viene mostrato per 2 minuti.
-- La configurazione si blocca su richiesta, all'uscita dall'account o dopo il tempo di inattività scelto dal membro (da 5 minuti a 4 ore, predefinito 30), entro il limite dell'organizzazione. Un blocco termina anche le sessioni dei comandi e Dangerously allow.
+- La configurazione si blocca su richiesta, all'uscita dall'account o dopo il tempo di inattività scelto dal membro (da 5 minuti a 4 ore, 30 minuti per impostazione predefinita), entro il limite dell'organizzazione. Un blocco termina anche le sessioni dei comandi e Consenti a proprio rischio.
 
 ## Altre protezioni
 
 - **L'eliminazione richiede conoscenza.** Rimuovere un valore già confermato richiede di dimostrare che il valore era noto, quindi un agente con accesso parziale non può eliminare campi in silenzio.
-- **Token a rotazione.** Ogni token di configurazione ruota a ogni richiesta, è legato all'indirizzo IP del primo utilizzo e scade dopo 7 giorni.
+- **Token a rotazione.** Ogni token di configurazione ruota a ogni richiesta, è legato all'indirizzo IP del primo utilizzo e scade dopo 7 giorni senza utilizzo.
 - **Sigillato a riposo.** la cache locale e i file dei token contengono i segreti solo come testo cifrato con una chiave del portachiavi del sistema operativo, così un file di configurazione o un backup copiati non li espongono finché il sigillo è attivo (`rdc config seal off` e `REDIACC_SECRET_STORE=file` lo disattivano; vedi [Sincronizzazione dell'archivio di configurazione](/it/docs/config-storage-sync)).
 - **Revoca.** Rimuovere un membro elimina subito le sue chiavi e i suoi token. Ciò che ha già scaricato resta sul suo dispositivo, e il successivo cambio di chiave impedisce alla sua vecchia chiave di aprire le versioni future.
 

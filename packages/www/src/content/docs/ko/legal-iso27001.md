@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: ko
-sourceHash: "4e34638f566a1e0a"
+sourceHash: "825299a63cd083ed"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -22,27 +22,27 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 
 | 통제 주제 | Rediacc 기능 |
 |---------------|--------------------|
-| 자산 목록 | 각 리포지토리에는 고유한 GUID가 있습니다. `rdc machine status <machine> --repositories`는 머신의 리포지토리를 나열합니다. |
-| 암호화 | 모든 리포지토리는 자체 키로 저장 시 암호화됩니다. 원격 작업은 SSH로 실행됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
+| 자산 목록 | 각 리포지터리에는 고유한 GUID가 있습니다. `rdc machine status <machine> --repositories`는 머신의 리포지터리를 나열합니다. |
+| 암호화 | 모든 리포지터리는 자체 키로 저장 시 암호화됩니다. 원격 작업은 SSH로 실행됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
 | 접근 통제 | SSH 키, IP 바인딩과 팀 범위가 있는 API 토큰, 선택적 2단계 인증. |
 | 백업 | 암호화된 대상으로의 `rdc repo push`와 `rdc repo pull`. `rdc repo admin validate`가 무결성을 검사합니다. [백업 대상](/ko/docs/backup-destinations)을 참고하세요. |
 | 로깅과 모니터링 | 감사 로그는 인증, API 토큰, 구성 저장소, 라이선스, 머신 작업을 기록합니다. `rdc machine status`는 머신 상태를 보여 줍니다. |
-| 네트워크 보안 | 리포지토리마다 Docker 데몬과 네트워크가 하나씩 있어서 리포지토리끼리 통신하지 않습니다. |
+| 네트워크 보안 | 리포지터리마다 Docker 데몬과 네트워크가 하나씩 있어서 리포지터리끼리 통신하지 않습니다. |
 | 보안 개발 | 포크는 프로덕션과 동일한 테스트 환경을 제공합니다. 정제하지 않으면 포크에도 프로덕션 데이터가 그대로 있습니다. |
 
 ## 자산 관리
 
-모든 리포지토리는 독립된 자산입니다.
+모든 리포지터리는 독립된 자산입니다.
 
 - 생성할 때 GUID가 부여됩니다.
-- `rdc machine status <machine> --repositories`는 머신별 리포지토리를 보여 줍니다.
+- `rdc machine status <machine> --repositories`는 머신별 리포지터리를 보여 줍니다.
 - 포크 관계는 복제된 환경이 어디에서 왔는지 기록합니다.
 
 ## 변경 관리
 
 포크 워크플로는 변경 프로세스에 잘 맞습니다.
 
-1. **포크.** `rdc repo fork`가 프로덕션 리포지토리를 복사합니다.
+1. **포크.** `rdc repo fork`가 프로덕션 리포지터리를 복사합니다.
 2. **테스트.** 포크에 변경을 적용하고 검증합니다.
 3. **승격.** `rdc repo promote`가 포크를 프로덕션으로 교체합니다.
 4. **감사.** 감사 로그는 각 작업을 타임스탬프와 수행한 주체와 함께 기록합니다.
@@ -53,7 +53,7 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 
 - 감사 로그 내보내기는 정기적인 보안 검토를 뒷받침합니다.
 - `rdc machine status <machine> --system`은 머신 상태를 보여 줍니다.
-- `rdc repo admin validate`는 예기치 않은 종료나 백업 후에 리포지토리 무결성을 검증합니다.
+- `rdc repo admin validate`는 예기치 않은 종료나 백업 후에 리포지터리 무결성을 검증합니다.
 
 ## 조직 보안 설정
 
@@ -73,7 +73,7 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 | 초대 도메인 | `membership.inviteDomains` | A.5.16 |
 | 저장소 유휴 잠금 최대 시간(분) | `config.maxIdleLockMinutes` | A.8.5 |
 | 승인 창 최대 시간(분) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
-| 위험한 허용 | `config.dangerousAllow` | A.8.2 |
+| 위험 허용 | `config.dangerousAllow` | A.8.2 |
 | 키 변경 후 다시 초대 | `config.reinviteAfterKeyChange` | A.5.18 |
 | 추가 인증 최소 수준 | `config.stepupMinimum` | A.5.17, A.8.5 |
 | AI 모드 비활성화 | `console.aiModesDisabled` | A.8.2 |
@@ -86,4 +86,4 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 
 - [규정 준수 개요](/ko/docs/legal-overview)
 - [아키텍처](/ko/docs/architecture)
-- [리포지토리](/ko/docs/repositories)
+- [리포지터리](/ko/docs/repositories)

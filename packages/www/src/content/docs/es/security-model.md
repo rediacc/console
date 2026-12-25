@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: es
-sourceHash: "638ac64c9e89f4d0"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5053819b3db92c32"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Modelo de seguridad
@@ -18,7 +18,7 @@ Esta página indica qué protege el almacenamiento de configuración, qué clave
 
 ## La regla
 
-Una clave de la organización cifra las configuraciones de todos los equipos. El servidor guarda solo texto cifrado. Nunca tiene la clave de la organización, el secreto de desbloqueo de un miembro ni la clave privada de un miembro, así que no puede descifrar una configuración.
+Una clave de la organización cifra las configuraciones de todos los equipos. El servidor guarda solo texto cifrado. Nunca tiene la clave de la organización, el secreto de desbloqueo de un miembro ni la clave privada de un miembro, así que no puede descifrar una configuración. El servicio de comandos alojado abre partes de una configuración en su memoria de trabajo mientras trabaja. Para el chat de IA es toda la configuración, pero de las claves de los proveedores de IA solo la que está en uso. [Qué abre, y durante cuánto tiempo](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Quién puede ver qué
 
@@ -30,18 +30,18 @@ Una clave de la organización cifra las configuraciones de todos los equipos. El
 |---|---|---|
 | Solo una copia de la base de datos | No | Los datos de configuración no se guardan en la base de datos |
 | La base de datos y el almacenamiento de objetos | No | Las capas propias del servidor no bastan sin la clave de desbloqueo de un miembro |
-| Un compromiso completo del servidor | No | En el servidor no hay clave de la organización, ni secreto de desbloqueo ni clave privada |
+| Un compromiso completo del servidor | No a partir de los datos almacenados | En el servidor no hay clave de la organización, ni secreto de desbloqueo ni clave privada. Un servidor que sirve una aplicación web modificada puede usar la clave mientras una configuración está desbloqueada ([Lo que ningún diseño puede impedir](/es/docs/security-model-console#what-no-design-can-stop)) |
 | El dispositivo de un miembro eliminado | Lo que ya descargó | El siguiente cambio de clave no le da nada |
-| Una URL de agente filtrada | Una configuración, como ese usuario | Consulta [Modelo de seguridad: agentes y política](/es/docs/security-model-agents) |
+| Una credencial de agente filtrada | Como máximo una configuración, como ese usuario | Consulta [Modelo de seguridad: agentes y política](/es/docs/security-model-agents) |
 
-El servidor sigue viendo los metadatos (ids de configuración, equipos, versiones, marcas de tiempo, tamaños) y puede rechazar, retrasar o eliminar peticiones. Cada blob almacenado está vinculado a su almacén, configuración, equipo y versión, así que el servidor no puede intercambiar ni editar uno sin que se detecte, y la CLI rechaza una versión anterior a una que ya ha visto.
+El servidor sigue viendo los metadatos (ids de configuración, equipos, versiones, marcas de tiempo, tamaños) y puede rechazar o retrasar peticiones y eliminar configuraciones. Cada blob almacenado está vinculado a su almacén, configuración, equipo y versión, así que el servidor no puede intercambiar ni editar uno sin que se detecte, y la CLI rechaza una versión anterior a una que ya ha visto.
 
 ## Ámbito de las claves
 
 ![Ámbito de las claves](/img/security-key-scope.svg)
 
-- Un almacén de configuración y una clave de la organización por organización. Los equipos son un control de acceso en el servidor, no claves separadas.
-- Cada miembro tiene una clave personal que da acceso a la clave de la organización, y cada una de sus claves de desbloqueo (las passkeys y el código de recuperación) la abre.
+- Un almacén de configuración y una clave de la organización por organización de forma predeterminada. Los equipos son entonces un control de acceso en el servidor, no claves separadas. Con el [aislamiento por equipo](/es/docs/config-storage#team-isolation), cada equipo tiene su propio almacén y su propia clave.
+- Cada miembro tiene una clave personal que da acceso a la clave de la organización, y cada una de las formas de desbloquear del miembro, una clave de desbloqueo o el código de recuperación, la abre.
 - Cada configuración tiene su propia clave de contenido, así que una concesión para una configuración no abre ninguna otra.
 - Un secreto de máquina registra una máquina sin interfaz y actúa como el miembro que lo generó.
 
@@ -55,7 +55,7 @@ Una política de la organización, acotada por una política del equipo, es el t
 
 ## Agentes y MCP remoto
 
-Una URL MCP remota lleva la clave de una configuración y caduca a los 7 días por defecto. Una URL filtrada actúa como ese usuario en esa única configuración hasta que caduca o se revoca. Los detalles están en [Modelo de seguridad: agentes y política](/es/docs/security-model-agents#agents-and-remote-mcp).
+Una URL MCP remota nombra una concesión y no contiene ninguna clave. La credencial viaja en una cabecera, y una credencial en la URL se rechaza. Una concesión caduca a los 7 días por defecto. Una credencial filtrada actúa como ese usuario en esa única configuración hasta que la concesión caduca o se revoca. Los detalles están en [Modelo de seguridad: agentes y política](/es/docs/security-model-agents#agents-and-remote-mcp).
 
 ## Cambio de clave
 

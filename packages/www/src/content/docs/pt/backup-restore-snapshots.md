@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: pt
-sourceHash: "93eb3b20ceede45c"
+sourceHash: "0d7c86a79b40bf93"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -36,7 +36,7 @@ rdc backup snapshot my-app --reseed
 
 | Opção | Efeito |
 |--------|--------|
-| `--dry-run` | Apenas planeia. Continua a precisar da licença e de um servidor de contas |
+| `--dry-run` | Apenas planeia. Continua a precisar da licença e de um servidor de conta |
 | `--cold` | Pára os contentores durante o congelamento. Consulte [Snapshots a frio](/pt/docs/backup-restore-cold). Não é combinável com `--dry-run` |
 | `--reseed` | Desconfia da âncora local e envia o inventário completo. Volta a cobrar quota |
 | `--accept-identity-change` | Aceita a imagem como nova base depois de a identidade de encriptação do repositório mudar ou de o repositório encolher. Uma execução agendada nunca o leva |

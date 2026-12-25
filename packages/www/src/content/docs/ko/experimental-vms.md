@@ -8,13 +8,13 @@ tags:
 subcategory: platform
 order: 2
 language: ko
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 실험적 VM
 
-`rdc ops`는 워크스테이션에 작은 가상 머신 클러스터를 만듭니다. 클라우드 공급자가 필요 없으며 CI의 통합 테스트와 같은 인프라를 사용합니다. 격리된 환경에서 플랫폼을 시험하거나, 리포지토리 구성을 디버깅하거나, 테스트를 로컬에서 실행하는 데 주로 씁니다.
+`rdc ops`는 워크스테이션에 작은 가상 머신 클러스터를 만듭니다. 클라우드 공급자가 필요 없으며 CI의 통합 테스트와 같은 인프라를 사용합니다. 격리된 환경에서 플랫폼을 시험하거나, 리포지터리 구성을 디버깅하거나, 테스트를 로컬에서 실행하는 데 주로 씁니다.
 
 ## 플랫폼 지원
 
@@ -79,7 +79,7 @@ rdc ops down                       # destroy all VMs
 | `VM_RAM` | 4096 | 워커당 RAM(MB) |
 | `VM_DSK` | 16 | 워커당 디스크(GB) |
 | `VM_NET_BASE` | `192.168.111` | 네트워크 접두사(KVM만) |
-| `RENET_DATA_DIR` | `~/.renet` | VM 디스크와 구성 위치 |
+| `RENET_DATA_DIR` | 홈 디렉터리 안의 숨김 폴더 | VM 디스크와 구성 위치 |
 
 ## 문제 해결
 
@@ -88,10 +88,10 @@ rdc ops down                       # destroy all VMs
 - **KVM을 쓸 수 없음:** `/dev/kvm`이 있는지 확인하고, 펌웨어에서 가상화를 켜고, `modprobe`로 `kvm_intel` 또는 `kvm_amd`를 로드합니다.
 - **libvirtd가 실행되지 않음:** `sudo systemctl enable --now libvirtd`.
 - **macOS에 QEMU가 없음:** `brew install qemu cdrtools`.
-- **VM이 시작되지 않음:** `~/.renet/disks/`의 여유 공간을 확인하고, `rdc ops check`를 실행한 뒤 `rdc ops down`과 `rdc ops up --force`를 실행합니다.
+- **VM이 시작되지 않음:** VM 디스크가 있는 디스크(기본값은 홈 디렉터리가 있는 디스크)의 여유 공간을 확인하고, `rdc ops check`를 실행한 뒤 `rdc ops down`과 `rdc ops up --force`를 실행합니다.
 
 ## 관련 문서
 
 - [요구 사항](/en/docs/requirements)
-- [CLI와 서버 에이전트](/en/docs/rdc-vs-renet)
+- [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)
 - [Kubernetes 클러스터](/en/docs/kubernetes-clusters)

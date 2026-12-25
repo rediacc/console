@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 3
 language: de
-sourceHash: "f172e9770cdb71aa"
+sourceHash: "7665e7b18145d8a4"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
 > **Ihre alte Datenbank hält Sie zurück. Befreien Sie sich, ohne es zu zerstören.**
 
-**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Als Startup stellen diese Szenarien potenzielle Anwendungen und keine abgeschlossenen Fallstudien dar.
+**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Rediacc ist ein Startup, und diese Szenarien sind mögliche Anwendungen, keine abgeschlossenen Fallstudien.
 
 **Krisenszenario:** Trotz der zehnfachen Skalierung der Server mit Kubernetes verbesserte sich die Leistung nur um das Zweifache. Kunden beklagten sich über langsame Abfragezeiten, steigende Kosten ohne zufriedenstellende Ergebnisse und eine gefährdete Reputation.
 
@@ -52,7 +52,7 @@ Systemingenieur Yüksel nutzt die Cross-Backup-Funktion von Rediacc:
 * Leseabfragen wurden **auf mehrere Maschinen verteilt** 
 * Schreibvorgänge wurden **in der Hauptdatenbank** gespeichert, um die Konsistenz sicherzustellen
 
-### 3. **Kostenlose Skalierung** 
+### 3. **Kostengünstige Skalierung** 
 * Das Altsystem wurde **ohne Änderungen** mit zusätzlichen Servern unterstützt 
 * Keine Notwendigkeit für die Anschaffung neuer Hardware → **Cloud-Server wurden stundenweise angemietet** zur Kostenoptimierung
 
@@ -63,7 +63,7 @@ Systemingenieur Yüksel nutzt die Cross-Backup-Funktion von Rediacc:
 * Weitere Server für Leseabfragen lassen sich bei Bedarf hinzufügen
 
 **Kostenkontrolle:** 
-* Einsparungen durch die Umschreibung des Altsystems → **Finanzielle Ressourcen blieben erhalten**
+* Das Altsystem musste nicht neu geschrieben werden → **Finanzielle Ressourcen blieben erhalten**
 
 **Zeitgewinn:** 
 * Weder eine Neuentwicklung noch der Umzug auf eine andere Datenbank ist nötig

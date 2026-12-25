@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.3
 language: fr
-sourceHash: "6ac3ff514d0cba57"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "b631255504a41703"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Détails d'exécution du portail
@@ -17,7 +17,7 @@ Chaque exécution enregistrée a sa page à l'adresse **/account/console/runs/:r
 
 ## Configuration verrouillée
 
-La sortie d'une exécution est scellée sous la clé de configuration de l'organisation. Tant que la configuration est verrouillée, la page n'affiche qu'un cadenas et **Déverrouillez pour voir cette exécution**, avec l'invite de déverrouillage. Rien de l'exécution n'est lu ni dessiné avant le déverrouillage, car même la commande et l'état révéleraient ce qui a tourné.
+La sortie d'une exécution est chiffrée avec la clé de configuration de l'organisation. Tant que la configuration est verrouillée, la page n'affiche qu'un cadenas et **Déverrouillez pour voir cette exécution**, avec l'invite de déverrouillage. Rien de l'exécution n'est lu ni dessiné avant le déverrouillage, car même la commande et l'état révéleraient ce qui a tourné.
 
 ## Faits et étapes
 

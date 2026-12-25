@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 3
 language: tr
-sourceHash: "f172e9770cdb71aa"
+sourceHash: "7665e7b18145d8a4"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
 > **Eski Veritabanınız Sizi Geride Tutuyor. Kırmadan Özgürleşin.**
 
-**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Bir startup olarak bu senaryolar, tamamlanmış vaka çalışmalarından ziyade potansiyel uygulamaları temsil ediyor.
+**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Rediacc bir startup'tır ve bu senaryolar tamamlanmış vaka çalışmaları değil, potansiyel uygulamalardır.
 
 **Kriz Senaryosu:** Kubernetes ile sunucuların 10 kez ölçeklendirilmesine rağmen performans yalnızca 2 kat arttı. Müşteriler yavaş sorgulama sürelerinden, tatmin edici sonuçlar alınamadan maliyetlerin artmasından ve itibarın risk altında olmasından şikayetçiydi.
 
@@ -22,7 +22,7 @@ sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 
 Şirketin bulut ortamındaki hizmetleri **yanıt vermekte zorlanıyordu**. Çözüm olarak yazılım ekibi: 
 * **Kubernetes ile yatay ölçeklendirme** yapıldı ve **sunucu sayısı 10 kat artırıldı** 
-* Ancak performans **yalnızca 2 kat** arttı
+* Performans **yalnızca 2 kat** arttı
 
 **Darboğaz Tespiti:** 
 * Sorunun kaynağının **ölçeklendirilemeyen eski bir veritabanı** olduğu anlaşıldı 
@@ -40,7 +40,7 @@ sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 
 ## Rediacc Çözümü
 
-Rediacc'ın çapraz yedekleme özelliğini kullanan sistem mühendisi Yüksel:
+Sistem mühendisi Yüksel, Rediacc'ın çapraz yedekleme özelliğini kullanır:
 
 ![Eski Veritabanı Ölçeklendirmesi](/img/legacy-scaling.svg)
 
@@ -52,7 +52,7 @@ Rediacc'ın çapraz yedekleme özelliğini kullanan sistem mühendisi Yüksel:
 * Okuma sorguları **birden fazla makineye dağıtıldı** 
 * Tutarlılığı sağlamak için yazma işlemleri **ana veritabanında** tutuldu
 
-### 3. **Ücretsiz Ölçeklendirme** 
+### 3. **Düşük Maliyetli Ölçeklendirme** 
 * Eski sistem **değiştirilmeden** ek sunucularla desteklendi 
 * Yeni donanım alımına gerek yok → Maliyet optimizasyonu için **Bulut sunucular saatlik olarak kiralandı**
 
@@ -63,7 +63,7 @@ Rediacc'ın çapraz yedekleme özelliğini kullanan sistem mühendisi Yüksel:
 * Gerektiğinde okuma sorguları için yeni sunucular eklenebilir
 
 **Maliyet Kontrolü:** 
-* Eski sistemin yeniden yazılmasıyla elde edilen tasarruf → **Finansal kaynaklar korundu**
+* Eski sistemin yeniden yazılması gerekmedi → **Finansal kaynaklar korundu**
 
 **Zaman Kazanımı:** 
 * Ne yeniden yazmaya ne de başka bir veritabanına geçmeye gerek vardır

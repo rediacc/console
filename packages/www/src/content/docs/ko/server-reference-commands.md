@@ -1,6 +1,6 @@
 ---
 title: "서버 레퍼런스: 명령"
-description: "서버의 리포지토리, compose, 데몬, 프록시, 상태, 체크포인트, 유지 관리를 위한 rdc 명령과, 서버 자체에서 실행하는 몇 가지 명령."
+description: "서버의 리포지터리, compose, 데몬, 프록시, 상태, 체크포인트, 유지 관리를 위한 rdc 명령과, 서버 자체에서 실행하는 몇 가지 명령."
 category: "Concepts"
 tags:
   - operations
@@ -8,15 +8,15 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ko
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 서버 레퍼런스: 명령
 
 모든 서버 작업에는 워크스테이션에서 실행되고, 자격 증명을 처리하고, 머신을 해석하는 `rdc` 명령이 있습니다. 몇 가지 명령은 Rediaccfile 안이나 `rdc term connect`로 연 root 셸에서, 서버 자체에서 실행됩니다. 모든 플래그는 각 명령에 `--help`를 붙여 확인하세요. 워크플로는 [서버 레퍼런스](/en/docs/server-reference)를 참고하세요.
 
-## 리포지토리
+## 리포지터리
 
 | 작업 | 명령 |
 |---|---|
@@ -31,7 +31,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Compose와 Docker
 
-Rediaccfile 안에서 `up()`과 `down()`은 서버에서 실행되는 `renet compose`로 서비스를 시작하고 중지합니다.
+Rediaccfile 안에서 `up()`과 `down()`은 서버의 Rediacc 에이전트 명령인 `renet compose`로 서비스를 시작하고 중지합니다.
 
 ```bash
 renet compose -- up -d
@@ -57,7 +57,7 @@ rdc repo status my-app             # one repository: mount, daemon, containers, 
 
 ## 데몬
 
-각 리포지토리에는 리포지토리와 함께 시작되고 중지되는 자체 Docker 데몬이 있습니다.
+각 리포지터리에는 리포지터리와 함께 시작되고 중지되는 자체 Docker 데몬이 있습니다.
 
 ```bash
 rdc repo status my-app             # is the daemon running
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-서버에서는 `renet proxy status`, `renet proxy routes`, `renet proxy health`가 프록시, 라우트, 라우트 상태를 보고합니다. 라우트는 컨테이너 레이블에서 옵니다. [네트워킹](/en/docs/networking)을 참고하세요.
+서버에서는 `sudo renet proxy status`, `sudo renet proxy routes`, `sudo renet proxy health`가 프록시, 라우트, 라우트 상태를 보고합니다. 라우트는 컨테이너 레이블에서 옵니다. [네트워킹](/en/docs/networking)을 참고하세요.
 
 ## 체크포인트
 
@@ -101,7 +101,7 @@ rdc machine repair server-1            # run the safe fixes for health findings
 
 ## 파일 시스템 샌드박스
 
-`rdc term connect my-app`이나 `rdc vscode connect my-app`으로 리포지토리에 연 셸 세션은 해당 리포지토리의 파일로만 제한됩니다. 이 제한은 서버가 적용하며, 따로 설정할 것은 없습니다.
+`rdc term connect my-app`이나 `rdc vscode connect my-app`으로 리포지터리에 연 셸 세션은 해당 리포지터리의 파일로만 제한됩니다. 이 제한은 서버가 적용하며, 따로 설정할 것은 없습니다.
 
 ## Hub
 
@@ -111,4 +111,4 @@ rdc machine repair server-1            # run the safe fixes for health findings
 
 - [서버 레퍼런스](/en/docs/server-reference)
 - [서버 레퍼런스: 스토리지](/en/docs/server-reference-storage)
-- [CLI와 서버 에이전트](/en/docs/rdc-vs-renet)
+- [CLI와 서버 에이전트](/en/docs/cli-and-server-agent)

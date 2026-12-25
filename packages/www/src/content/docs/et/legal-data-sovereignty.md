@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: et
-sourceHash: "5ad5a3d89fc61ca4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3326dac0ddf1fdf6"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 Paljud riigid nõuavad isikuandmete salvestamist ja töötlemist riigipiiride sees või piiravad nende edastamist välismaale. Rediacci hoidla andmed jäävad masinatesse, mille klient valib, seega hoiab nende masinate paigutamine nõutavasse jurisdiktsiooni need andmed seal. Hargnemised tehakse samas masinas ja varukoopiad lähevad Rediacci majutatud hoidlasse või sihtkohtadesse, mille klient seadistab.
@@ -20,13 +20,13 @@ See leht loetleb asjassepuutuvad seadused. See, kas konkreetne juurutus seadusel
 | Omadus | Hostitud SaaS | Isehostitud Rediacc |
 |----------|-------------|---------------------|
 | Hoidla andmete asukoht | Pakkuja andmekeskused | Kliendi masinad |
-| Piiriülene edastus hoidla andmete jaoks | Sõltub pakkujast | Töötavate andmete puhul puudub. Varukoopiad lähevad konto regiooni või kliendi valitud sihtkohta |
-| Krüptimismandaadid | Sageli pakkuja hallatud | Hoitakse operaatori kohalikus konfiguratsioonis |
+| Piiriülene edastus hoidla andmete jaoks | Sõltub pakkujast | Töötavate andmete puhul puudub, välja arvatud see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad. Rediacc AI puhul lähevad vestlused Anthropicule, kes võib neid töödelda Ameerika Ühendriikides, Euroopas, Aasias ja Austraalias ning säilitab andmeid Ameerika Ühendriikides. Varukoopiad lähevad konto regiooni või kliendi valitud sihtkohta |
+| Krüptimismandaadid | Sageli pakkuja hallatud | Hoitakse kliendi konfiguratsioonis |
 | Vaheetapi koopiad | Võivad kliendi kontrolli alt väljuda | Sama masina hargnemine |
 
 ## Mis ei ole kohalik
 
-Rediacci kontoteenust (portaal, litsentsimine, auditilogi, valikuline konfiguratsioonisalv) hostib Rediacc registreerimisel valitud regioonis. See hoiab konto andmeid, krüptitud konfiguratsiooniplokke ja, kui kasutad Rediacci majutatud varukoopiaruumi, krüptitud varukoopiaid. Nendes olevaid hoidla andmeid see lugeda ei saa. Vaata [Andmeregioonid](/et/docs/data-regions), kus iga andmetüüp asub ja millised paigutused on garanteeritud või parima pingutuse alusel.
+Rediacci kontoteenust (portaal, litsentsimine, auditilogi, valikuline konfiguratsioonisalv) hostib Rediacc registreerimisel valitud regioonis. See hoiab konto andmeid, krüptitud konfiguratsiooniplokke ja, kui kasutad Rediacci majutatud varukoopiaruumi, krüptitud varukoopiaid. Nendes olevaid hoidla andmeid see lugeda ei saa. [Majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus on teistsugused: nad töötlevad töötamise ajal käske, nende väljundit ja seda, mida nad loevad, loetaval kujul. Vaata [Andmeregioonid](/et/docs/data-regions), kus iga andmetüüp asub ja millised paigutused on garanteeritud või parima pingutuse alusel.
 
 Teenus töötab Cloudflare'is, mis on USA ettevõte, välja arvatud juhul, kui klient käitab seda oma serveris. ELi regioonis hoitakse konfiguratsioone, majutatud varukoopiaid ja auditifaile ELis. Konfiguratsioonid ja varukoopiad on krüptitud kliendi käes olevate võtmetega; konto andmed on Cloudflare'is loetavad. Iga kontoga pakett saab selle asemel käitada kontoteenust oma serveris: vaata [On-Premise paigaldus](/et/docs/on-premise). Selline server vajab sertifikaati, mille allkirjastab Rediacc. Kui sertifikaat on aegunud, ei võta masinad sellelt serverilt vastu uusi ega uuendatud litsentse. Ka hoidlate kopeerimine ja teisaldamine ootab, kuni see on uuendatud. Töötavad rakendused jätkavad tööd.
 
@@ -39,7 +39,7 @@ Iga kirje nimetab seaduse ja reegli liigi, mida isehostimine käsitleb. Kontroll
 | Euroopa Liit | [GDPR](https://gdpr-info.eu/) | Edastused väljapoole EL-i/EMP-d vajavad edastusmehhanismi. Vaata [GDPR-i vastavus](/et/docs/legal-gdpr). |
 | Hiina | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | Piiriülesed edastused võivad vajada turvahinnangut. |
 | Brasiilia | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | Turvameetmed ja piiratud rahvusvahelised edastused. |
-| India | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | Edastusi võib piirata loetletud riikidega. |
+| India | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | Valitsus võib piirata edastusi riikidesse, mille ta nimetab. |
 | Türgi | [KVKK](https://kvkk.gov.tr/en/) | Rahvusvahelisi edastusi piiratakse. |
 | Lõuna-Korea | [PIPA](https://www.pipc.go.kr/eng/index.do) | Isikuandmete krüptimine salvestuses ja edastuses. |
 | Jaapan | [APPI](https://www.ppc.go.jp/en/legal/) | Edastused vajavad vastuvõtja juures piisavat kaitset. |

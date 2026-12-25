@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: ja
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc repo policy get my-app                                             # stored 
 
 - プールの空き容量が予備を下回っている場合、自動拡張は拒否されます。
 - 自動拡張は、同じリポジトリの2回の拡張の間に待機し、`--max-quota`を超えることはありません。
-- 自動で縮小されるものはありません。最大値を減らす作業は、手動のオフラインの`repo resize`のままです。
+- 自動で縮小されるものはありません。最大値を減らす作業は、リポジトリをアンマウントして行う手動の`repo resize`のままです。
 - リポジトリごとの設定は、マシン全体の既定値を上書きし、`policy set`を繰り返しても、渡したフラグだけが変更されます。
 
 同じコマンドで、[リソース制限](/ja/docs/repositories-limits)も設定します。

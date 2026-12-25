@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5.1
 language: fr
-sourceHash: "96f35a9e6d25421a"
+sourceHash: "1b2e28f4417b433d"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
 # Licences sur site
 
-Un serveur sur site émet des licences localement sous un certificat de délégation signé en amont. Le certificat autorise la propre clé de signature du serveur et la maintient dans les limites de l'offre de l'abonnement. La conception cryptographique est décrite dans [Chaîne de licences et délégation](/fr/docs/license-chain). Cette page couvre l'exploitation.
+Un serveur sur site émet des licences localement sous un certificat de délégation signé en amont. Le certificat autorise la propre clé de signature du serveur et la maintient dans les limites du forfait de l'abonnement. La conception cryptographique est décrite dans [Chaîne de licences et délégation](/fr/docs/license-chain). Cette page couvre l'exploitation.
 
 ## Un abonnement, une installation
 
@@ -22,7 +22,7 @@ Un abonnement détient au plus un certificat de délégation actif. Chaque insta
 
 ## Comment le certificat arrive
 
-L'installation génère les clés de signature sur la machine, et le compte connecté émet un certificat pour cette clé précise. L'installation a besoin d'une connexion qui peut émettre des certificats de délégation. Une connexion plus ancienne ou un membre sans cette portée est invité à relancer `rdc auth login` en tant que propriétaire ou administrateur avec la 2FA. Les certificats peuvent aussi être créés dans le portail sous **Certificats de délégation**. Pour les machines sans route vers le serveur de comptes, voir [Sur site hors ligne et CLI](/fr/docs/on-premise-offline).
+L'installation génère les clés de signature sur la machine, et le compte connecté émet un certificat pour cette clé précise. L'installation a besoin d'une connexion qui peut émettre des certificats de délégation. Une connexion plus ancienne ou un membre sans cette portée est invité à relancer `rdc auth login` en tant que propriétaire ou administrateur avec la 2FA. Les certificats peuvent aussi être créés dans le portail sous **Certificats**. Pour les machines sans route vers le serveur de compte, voir [Sur site hors ligne et CLI](/fr/docs/on-premise-offline).
 
 ## Remplacer ou renouveler un certificat
 
@@ -32,11 +32,13 @@ rdc server cert apply accounts.example.com --cert cert.json      # from a file
 rdc server status accounts.example.com                           # confirm the new certificate id
 ```
 
-La commande remet le certificat au serveur en marche, qui le vérifie et répond. Un serveur ayant un accès HTTPS sortant vers le serveur de comptes renouvelle automatiquement à l'approche de l'expiration, avec un token réservé au renouvellement créé pendant l'installation. Un renouvellement en échec conserve le certificat actuel jusqu'à son expiration et réessaie plus tard.
+La commande remet le certificat au serveur en marche, qui le vérifie et répond. Un serveur ayant un accès HTTPS sortant vers le serveur de compte renouvelle automatiquement à l'approche de l'expiration, avec un token réservé au renouvellement créé pendant l'installation. Un renouvellement en échec conserve le certificat actuel jusqu'à son expiration et réessaie plus tard.
 
 ## Quand un certificat est refusé
 
-Un certificat que le serveur refuse au démarrage ne l'arrête pas. Le serveur démarre sur l'offre gratuite, la signature de licences est indisponible, et `rdc server status` affiche `cert REFUSED (reason)`. Exécutez `rdc server cert apply` avec un certificat valide pour réparer. Un certificat expiré dégrade de la même façon le serveur vers l'offre gratuite, et les services en marche continuent de fonctionner.
+Le serveur refuse au démarrage un certificat mal formé, émis pour une autre clé ou non signé par Rediacc. Il le met alors de côté, continue de fonctionner et ne signe aucune licence : une demande de licence reçoit la réponse 503 `DELEGATION_CERT_REFUSED`, et `rdc server status` affiche `cert REFUSED (reason)`. L'état affiche aussi le forfait gratuit, mais dans cette situation le serveur peut seulement transmettre à Rediacc des demandes de licences gratuites, ce qui exige une connexion internet. Exécutez `rdc server cert apply` avec un certificat valide pour réparer.
+
+Un certificat expiré reste chargé, mais le serveur ne signe aucune licence avec lui. Une demande de licence reçoit la réponse 503 `DELEGATION_CERT_EXPIRED`. Les machines rejettent aussi les licences émises auparavant sous le même certificat. `repo create`, `repo fork`, `repo commit`, `repo merge`, `repo promote`, `repo resize`, `repo expand`, `repo push`, `repo pull`, `repo migrate` et les sauvegardes planifiées s'arrêtent jusqu'à ce qu'un certificat valide soit appliqué et que les licences soient renouvelées. `repo up`, `repo exec`, `repo down` et le démarrage automatique après un redémarrage fonctionnent toujours, et les services en marche continuent.
 
 | Motif | Cause |
 |---|---|
@@ -51,7 +53,7 @@ Un certificat que le serveur refuse au démarrage ne l'arrête pas. Le serveur d
 
 ## Propriétés de sécurité
 
-Le modèle de délégation protège contre les licences falsifiées (le serveur ne signe que dans les limites de l'offre), le partage de certificats entre déploiements (la divergence de chaîne est détectée au renouvellement), le contournement du quota par plusieurs installations (un certificat par abonnement) et le retour en arrière de la chaîne. Le token de renouvellement n'accorde que le renouvellement.
+Le modèle de délégation protège contre les licences falsifiées (le serveur ne signe que dans les limites du forfait), le partage de certificats entre déploiements (un certificat renouvelé ne convient qu'à la chaîne du serveur qui l'a demandé), le contournement du quota par plusieurs installations (un certificat par abonnement) et le retour en arrière de la chaîne. Le token de renouvellement n'accorde que le renouvellement.
 
 Il ne protège pas contre la fuite de la clé privée sur site, qui peut signer des licences jusqu'à l'expiration du certificat. Révoquez le certificat, émettez-en un nouveau pour une nouvelle clé et considérez comme suspectes les licences signées par l'ancienne clé. La clé maîtresse amont est la racine de confiance.
 

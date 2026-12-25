@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "638ac64c9e89f4d0"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5053819b3db92c32"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Güvenlik modeli
@@ -18,7 +18,7 @@ Bu sayfa yapılandırma depolamanın neyi koruduğunu, hangi anahtarın neyi aç
 
 ## Kural
 
-Tek bir organizasyon anahtarı her ekibin yapılandırmalarını şifreler. Sunucu yalnızca şifreli veri saklar. Organizasyon anahtarını, bir üyenin kilit açma gizli değerini veya bir üyenin özel anahtarını asla tutmaz; bu yüzden bir yapılandırmanın şifresini çözemez.
+Tek bir kuruluş anahtarı her ekibin yapılandırmalarını şifreler. Sunucu yalnızca şifreli veri saklar. Kuruluş anahtarını, bir üyenin kilit açma gizli değerini veya bir üyenin özel anahtarını asla tutmaz; bu yüzden bir yapılandırmanın şifresini çözemez. Barındırılan komut hizmeti, çalışırken bir yapılandırmanın bölümlerini çalışma belleğinde açar. Yapay zekâ sohbeti için bu, yapılandırmanın tamamıdır; ancak yapay zekâ sağlayıcılarının anahtarlarından yalnızca kullanılan açılır. [Neyi açtığı ve ne kadar süreyle](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kimin neyi görebildiği
 
@@ -30,36 +30,36 @@ Tek bir organizasyon anahtarı her ekibin yapılandırmalarını şifreler. Sunu
 |---|---|---|
 | Yalnızca bir veritabanı kopyası | Hayır | Yapılandırma verisi veritabanında saklanmaz |
 | Veritabanı ve nesne depolaması | Hayır | Sunucunun kendi katmanları, bir üyenin kilit açma anahtarı olmadan yeterli değildir |
-| Tam bir sunucu ele geçirilmesi | Hayır | Sunucuda organizasyon anahtarı, kilit açma gizli değeri veya özel anahtar yoktur |
+| Tam bir sunucu ele geçirilmesi | Saklanan verilerden hayır | Sunucuda kuruluş anahtarı, kilit açma gizli değeri veya özel anahtar yoktur. Değiştirilmiş bir web uygulaması sunan bir sunucu, bir yapılandırmanın kilidi açıkken anahtarı kullanabilir ([Hiçbir tasarımın durduramadıkları](/tr/docs/security-model-console#what-no-design-can-stop)) |
 | Kaldırılan bir üyenin cihazı | Zaten çekilmiş olanı | Bir sonraki anahtar değişikliği onlara hiçbir şey vermez |
-| Sızdırılmış bir ajan URL'si | Bir yapılandırmayı, o kullanıcı olarak | Bkz. [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents) |
+| Sızdırılmış bir ajan kimlik bilgisi | En fazla bir yapılandırmayı, o kullanıcı olarak | Bkz. [Güvenlik modeli: ajanlar ve politika](/tr/docs/security-model-agents) |
 
-Sunucu yine de üst veriyi (yapılandırma kimlikleri, ekipler, sürümler, zaman damgaları, boyutlar) görür ve istekleri reddedebilir, geciktirebilir veya silebilir. Saklanan her blob deposuna, yapılandırmasına, ekibine ve sürümüne bağlıdır; bu yüzden sunucu birini fark edilmeden değiştiremez veya değiştirilemez ve CLI, gördüğünden daha eski bir sürümü reddeder.
+Sunucu yine de üst veriyi (yapılandırma kimlikleri, ekipler, sürümler, zaman damgaları, boyutlar) görür ve istekleri reddedebilir veya geciktirebilir ve yapılandırmaları silebilir. Saklanan her blob deposuna, yapılandırmasına, ekibine ve sürümüne bağlıdır; bu yüzden sunucu birini fark edilmeden değiştiremez veya değiştirilemez ve CLI, gördüğünden daha eski bir sürümü reddeder.
 
 ## Anahtar kapsamı
 
 ![Anahtar kapsamı](/img/security-key-scope.svg)
 
-- Organizasyon başına bir yapılandırma deposu ve bir organizasyon anahtarı. Ekipler ayrı anahtarlar değil, sunucu tarafı erişim denetimidir.
-- Her üyenin, organizasyon anahtarına erişim sağlayan kişisel bir anahtarı vardır ve üyenin her kilit açma anahtarı (passkey'ler ve kurtarma kodu) onu açar.
+- Varsayılan olarak kuruluş başına bir yapılandırma deposu ve bir kuruluş anahtarı. Bu durumda ekipler ayrı anahtarlar değil, sunucu tarafı erişim denetimidir. [Ekip yalıtımı](/tr/docs/config-storage#team-isolation) ile her ekibin kendi deposu ve anahtarı olur.
+- Her üyenin, kuruluş anahtarına erişim sağlayan kişisel bir anahtarı vardır ve üyenin her kilit açma yolu, yani bir kilit açma anahtarı veya kurtarma kodu, bu kişisel anahtarı açar.
 - Her yapılandırmanın kendi içerik anahtarı vardır; bu yüzden bir yapılandırma için verilen grant başka hiçbirini açmaz.
 - Bir makine gizli değeri başsız bir makineyi kaydeder ve onu üreten üye olarak hareket eder.
 
 ## Onaylar ve passkey'ler
 
-Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve organizasyon süreli istisnalara izin verebilir. Roller ve modlar [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/en/docs/security-model-approvals) sayfasındadır. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
+Her tehlikeli komut onay anahtarına bir dokunuş gerektirir ve kuruluş süreli istisnalara izin verebilir. Roller ve modlar [Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma](/en/docs/security-model-approvals) sayfasındadır. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
 
 ## Politika
 
-Ekip politikasıyla daraltılmış bir organizasyon politikası, bir ajanın neler yapabileceğinin tavanıdır. Şifreli olarak saklanır; bu yüzden sunucu onu okuyamaz. Onu yalnızca sahipler ve yöneticiler (ve ekipleri için ekip yöneticileri) 2FA, yükseltilmiş bir oturum ve bir onayla yazar. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents#policy) sayfasındadır.
+Ekip politikasıyla daraltılmış bir kuruluş politikası, bir ajanın neler yapabileceğinin tavanıdır. Şifreli olarak saklanır; bu yüzden sunucu onu okuyamaz. Onu yalnızca sahipler ve yöneticiler (ve ekipleri için ekip yöneticileri) 2FA, yükseltilmiş bir oturum ve bir onayla yazar. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents#policy) sayfasındadır.
 
 ## Ajanlar ve uzak MCP
 
-Bir uzak MCP URL'si bir yapılandırmanın anahtarını taşır ve varsayılan olarak 7 gün sonra sona erer. Sızdırılan bir URL, sona erene veya iptal edilene kadar o tek yapılandırmada o kullanıcı olarak eylemde bulunur. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/en/docs/security-model-agents#agents-and-remote-mcp) sayfasındadır.
+Bir uzak MCP URL'si bir grant'i belirtir ve hiçbir anahtar içermez. Kimlik bilgisi bir başlıkta taşınır; URL içindeki bir kimlik bilgisi reddedilir. Bir grant varsayılan olarak 7 gün sonra sona erer. Sızdırılan bir kimlik bilgisi, grant sona erene veya iptal edilene kadar o tek yapılandırmada o kullanıcı olarak eylemde bulunur. Ayrıntılar [Güvenlik modeli: ajanlar ve politika](/tr/docs/security-model-agents#agents-and-remote-mcp) sayfasındadır.
 
 ## Anahtar değişikliği
 
-Organizasyon anahtarını değiştirmek her yapılandırmayı yeniden anahtarlar ve kaldırılan üyeler hiçbir şey almaz ([ayrıntılar](/en/docs/security-model-approvals#key-change)).
+Kuruluş anahtarını değiştirmek her yapılandırmayı yeniden anahtarlar ve kaldırılan üyeler hiçbir şey almaz ([ayrıntılar](/en/docs/security-model-approvals#key-change)).
 
 ## Nelerin kurtarılabilir olduğu
 

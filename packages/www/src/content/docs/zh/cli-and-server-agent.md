@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: zh
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # CLI 与服务器代理
@@ -79,6 +79,6 @@ rdc ops down               # 销毁集群
 
 ## Rediaccfile 说明
 
-`Rediaccfile` 使用 `renet compose -- ...` 启动和停止其服务。Rediaccfile 函数在服务器上运行，该命令已经安装在那里，因此同一个文件可以在每台机器上使用。
+`Rediaccfile` 使用 Rediacc 代理的命令 `renet compose -- ...` 启动和停止其服务。Rediaccfile 函数在服务器上运行，代理已经安装在那里，因此同一个文件可以在每台机器上使用。
 
 从工作站启动和停止工作负载请使用 `rdc repo up` 和 `rdc repo down`。

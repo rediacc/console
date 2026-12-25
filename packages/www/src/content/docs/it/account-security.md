@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: it
-sourceHash: "070b305892d68abd"
+sourceHash: "a28aac8898e51ee2"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc autentica le persone nel portale, gli script e gli agenti tramite token 
 
 Gestisci profilo, password e 2FA in [Attività, sessioni e impostazioni](/it/docs/account-security-activity).
 
-Dopo che la configurazione della 2FA ha mostrato i codici di backup, il pulsante Codici salvati registra che sono conservati. Rigenerare i codici cancella la conferma, e la riga I codici di backup sono salvati della checklist di sicurezza la segue. Proprietari e admin di un'organizzazione vedono lo stato a due fattori dei membri in [Sicurezza dell'organizzazione](/it/docs/organization-security).
+Dopo che la configurazione della 2FA ha mostrato i codici di backup, il pulsante `Ho salvato i miei codici` registra che sono conservati. Il pulsante **Conferma codici di backup** nelle impostazioni dell'account fa lo stesso in un secondo momento. Rigenerare i codici cancella la conferma, e la riga I codici di backup sono salvati della checklist di sicurezza la segue. Proprietari e admin di un'organizzazione vedono lo stato a due fattori dei membri in [Sicurezza dell'organizzazione](/it/docs/organization-security).
 
 ## Token API
 
@@ -35,7 +35,7 @@ I token API autenticano le operazioni tra macchine, come l'attivazione della lic
 
 ![Ciclo di vita del token API](/img/account-api-token-lifecycle.svg)
 
-1. Apri **API Tokens** nel portale e seleziona **Create**.
+1. Apri **Token** nel portale e seleziona **+ Crea token**.
 2. Scegli gli ambiti (scope) e, se vuoi, un team.
 3. Copia il token. Il valore viene mostrato una sola volta.
 
@@ -82,9 +82,9 @@ Le sessioni elevate proteggono le azioni sensibili: cambio di password ed email,
 
 Una richiesta a una risorsa del team deve superare ogni livello applicabile.
 
-## Agenti AI
+## Agenti IA
 
-`rdc` classifica ogni invocazione come umana o da agente in base ai segnali dell'ambiente e alla genealogia dei processi. Gli agenti ricevono un insieme ridotto di permessi, e ogni decisione viene scritta nel registro di audit locale della CLI, un file sulla macchina in cui gira `rdc`. Verifica il registro con `rdc config audit verify`. La matrice completa è in [Sicurezza degli AI Agent e Guardrail](/it/docs/ai-agents-safety).
+`rdc` classifica ogni invocazione come umana o da agente in base ai segnali dell'ambiente e alla genealogia dei processi. Gli agenti ricevono un insieme ridotto di permessi, e ogni decisione viene scritta nel registro di audit locale della CLI, un file sulla macchina in cui gira `rdc`. Verifica il registro con `rdc config audit verify`. La matrice completa è in [Sicurezza degli agenti IA e Guardrail](/it/docs/ai-agents-safety).
 
 ## Correlati
 

@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: fr
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Dépannage : Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 Pour les services de production, utilisez un Rediaccfile ([Services](/fr/docs/services)).
 
-## Le daemon échoue après une mise à niveau de renet
+## Le daemon échoue après une mise à niveau de l'agent Rediacc
 
 La configuration Docker du dépôt est reconstruite à chaque démarrage : aucune migration n'est donc nécessaire. Redémarrez les daemons des dépôts sur la version installée, un dépôt à la fois. Cela redémarre les conteneurs de chaque dépôt :
 

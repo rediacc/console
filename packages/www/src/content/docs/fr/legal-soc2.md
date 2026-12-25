@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: fr
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 SOC 2 est un cadre d'attestation de l'AICPA. Un auditeur vérifie si les contrôles d'une organisation fonctionnent selon cinq critères des services de confiance : sécurité, disponibilité, intégrité du traitement, confidentialité et vie privée. Référence : [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,11 +19,11 @@ Rediacc ne détient pas de rapport SOC 2 pour l'outillage auto-hébergé et ne p
 
 | Critères | Capacité de Rediacc |
 |----------|--------------------|
-| Sécurité (CC6) | Chiffrement au repos par dépôt, accès aux machines par clé SSH, un daemon Docker et un réseau par dépôt. Les identifiants restent dans la configuration locale de l'opérateur. |
+| Sécurité (CC6) | Chiffrement au repos par dépôt, accès aux machines par clé SSH, un daemon Docker et un réseau par dépôt. Les identifiants sont conservés dans la configuration du client. |
 | Disponibilité (A1) | Sauvegardes chiffrées avec `rdc repo push` et `rdc repo pull`, et forks pour le retour arrière. Voir [Destinations de sauvegarde](/fr/docs/backup-destinations). |
 | Intégrité du traitement (PI1) | Les hooks `up` et `down` du Rediaccfile rendent les déploiements reproductibles. `rdc repo admin validate` vérifie l'intégrité des dépôts. |
 | Confidentialité (C1) | Chiffrement et isolation par dépôt. Le stockage de configuration est chiffré côté client, et le serveur ne détient que du texte chiffré. |
-| Vie privée (P1-P8) | Les données des dépôts restent sur les machines du client. Les identifiants de chiffrement restent chez le client. |
+| Vie privée (P1-P8) | Les données des dépôts restent sur les machines du client, à l'exception des sauvegardes hébergées, qui sont chiffrées, et de ce que lisent [le service de commandes hébergé](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et le chat IA. Les identifiants de chiffrement sont conservés dans la configuration du client. |
 
 ## Piste d'audit
 
@@ -72,7 +72,7 @@ Les propriétaires et les admins règlent ces contrôles pour toute l'organisati
 | Domaines d'invitation | `membership.inviteDomains` | CC6.2 |
 | Verrouillage par inactivité du stockage, maximum (minutes) | `config.maxIdleLockMinutes` | CC6.1 |
 | Fenêtre d'approbation, maximum (minutes) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
-| Autorisation dangereuse | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Autorisation à risque | `config.dangerousAllow` | CC6.3, CC8.1 |
 | Réinviter après un changement de clé | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
 | Minimum de réauthentification | `config.stepupMinimum` | CC6.1 |
 | Modes IA désactivés | `console.aiModesDisabled` | CC6.3, CC8.1 |

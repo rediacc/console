@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: tr
-sourceHash: "e6cad2b3d7f56ed3"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "75974b2e79e5b2be"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-Uzak MCP sunucusu, bir ajanın makinesine `rdc` kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Grant bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi ile makine ve depo adı desenleri. Araç çağrıları organizasyonun yürütücüsünde çalışır.
+Uzak MCP sunucusu, bir ajanın makinesine `rdc` kurmadan bir yapılandırmaya ulaşmasını sağlar. Her ajan bir grant'in URL'sine bağlanır: `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Grant bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı belirtir: salt okunur bayrağı, araç izin listesi ile makine ve depo adı desenleri. Araç çağrıları kuruluşun yürütücüsünde çalışır. Rediacc'ın barındırdığı yürütücü, grant'in makinelerini ve depolarını gizli değerleriyle birlikte, ayrıca yapılandırmanın SSH anahtarını ve ayarlarını çalışma belleğinde açar. Grant sona erene kadar bunları çağrılar arasında açık tutabilir ([ayrıntılar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Bir ajanı bağlama
 
@@ -69,4 +69,4 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 uçuştaki çağrıya izin veri
 
 - [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
 - [Araç başvurusu](/en/docs/ai-agents-mcp-tools)
-- [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)

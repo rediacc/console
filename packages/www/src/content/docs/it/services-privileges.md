@@ -81,4 +81,4 @@ Ogni servizio usa la rete host, quindi confina un tunnel WireGuard in un namespa
 
 - [Servizi](/it/docs/services)
 - [GPU](/it/docs/gpu)
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)

@@ -1,6 +1,6 @@
 ---
 title: Yapılandırma Depolama Anahtarları ve Kurtarma
-description: Kilit açma anahtarları, onay anahtarları, kurtarma kiti, üyeler ve organizasyon anahtarının değiştirilmesi
+description: Kilit açma anahtarları, onay anahtarları, kurtarma kiti, üyeler ve kuruluş anahtarının değiştirilmesi
 category: Guides
 tags:
   - account
@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.1
 language: tr
-sourceHash: "aa2478f77b49d40d"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "13f1b90e4666afc9"
+sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
 ---
 
 # Anahtarlar ve kurtarma
 
-Her üye yapılandırmayı kendi kilit açma anahtarlarıyla açar ve tehlikeli komutları bir onay anahtarıyla onaylar. Bu sayfa anahtar türlerini, kurtarma kitini, üye yönetimini ve organizasyon anahtarı değişikliğini kapsar. Kurulum için bkz. [Yapılandırma Depolama](/en/docs/config-storage).
+Her üye yapılandırmayı kendi kilit açma anahtarlarıyla açar ve tehlikeli komutları bir onay anahtarıyla onaylar. Bu sayfa anahtar türlerini, kurtarma kitini, üye yönetimini ve kuruluş anahtarı değişikliğini kapsar. Kurulum için bkz. [Yapılandırma Depolama](/en/docs/config-storage).
 
 ## Anahtar türleri
 
@@ -24,7 +24,7 @@ Her üye yapılandırmayı kendi kilit açma anahtarlarıyla açar ve tehlikeli 
 | **Onay anahtarı** | Herhangi bir passkey | Tehlikeli komutlar için onayları imzalar |
 | **Kurtarma kodu** | Kurtarma kitindeki `RC1-` kodu | Elde passkey olmadığında yapılandırmayı açar |
 
-Yalnızca donanımla kilit açmak isteyen bir organizasyon, yalnızca passkey'lere ve kurtarma kodlarına izin veren **require passkey** politikasını etkinleştirir. Kilit açma anahtarları, hiçbir şeyi yeniden şifrelemeden Yapılandırma Depolama sayfasında eklenir ve kaldırılır.
+Bir kuruluş, Kasa sayfasında **Geçiş anahtarını zorunlu kıl** ayarını açabilir. Üyeler bu durumda kilidi bir passkey ile açar; diğer tek yol kurtarma kodudur. Kilit açma anahtarları, hiçbir şeyi yeniden şifrelemeden Kasa sayfasında eklenir ve kaldırılır.
 
 ## Passkey uyumluluğu
 
@@ -49,15 +49,15 @@ Sunucu, bir kilit açma anahtarını silmeyi, bir üyeyi kaldırmayı veya bir �
 
 ## Üyeler
 
-Üyeleri **Config Storage → Members** sayfasında yönetin.
+Üyeleri portalın **Kasa üyeleri** sayfasında yönetin.
 
-1. **Ekleme.** Yeni üye tarayıcıda bir anahtar çifti oluşturur ve bir yöneticinin kilidi açık tarayıcısı organizasyon anahtarını ona mühürler.
-2. **Doğrulama.** Anahtar paylaşılmadan önce üye, kendi ekranındaki kodu telefonda ya da yüz yüze okur ve yönetici onu yazar. Ardından yönetici kasa kodunu okur ve üye, anahtarı açmadan önce bu kodu yazar. Her iki kod da Anahtar yuvaları sayfasındadır.
+1. **Ekleme.** Yeni üye tarayıcıda bir anahtar çifti oluşturur ve bir yöneticinin kilidi açık tarayıcısı kuruluş anahtarını ona mühürler.
+2. **Doğrulama.** Anahtar paylaşılmadan önce üye, kendi ekranındaki kodu telefonda ya da yüz yüze okur ve yönetici onu yazar. Ardından yönetici kasa kodunu okur ve üye, anahtarı açmadan önce bu kodu yazar. Portal, iki kodu da kilit açma yöntemleri sayfasında gösterir.
 3. **Kaldırma.** Üyenin anahtarları ve token'ları hemen silinir. İki aşamalı doğrulama ve yeniden kimlik doğrulama gerekir.
 
-## Organizasyon anahtarını değiştirme
+## Kuruluş anahtarını değiştirme
 
-Yapılandırma Depolama sayfasını kullanın veya şunu çalıştırın:
+Kasa sayfasını kullanın veya şunu çalıştırın:
 
 ```bash
 rdc vault rotate-key
@@ -69,7 +69,7 @@ rdc vault rotate-key
 - Kaldırılan üyeler hiçbir şey almaz.
 - Makine gizli değerleri ve ajan grant'leri sona erer ve yeniden verilmelidir.
 
-Bir organizasyon bunun yerine **anahtar değişikliğinden sonra yeniden davet** seçeneğini seçebilir: yeni anahtar yalnızca yöneticiye gider ve diğer her üye bir davetle yeniden katılır.
+Bir kuruluş bunun yerine **Anahtar değişikliğinden sonra yeniden davet et** seçeneğini seçebilir: yeni anahtar yalnızca yöneticiye gider ve diğer her üye bir davetle yeniden katılır.
 
 ## İlgili sayfalar
 

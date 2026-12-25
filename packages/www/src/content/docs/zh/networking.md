@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 网络
@@ -29,11 +29,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 每台机器上的 Traefik 反向代理会在几秒内发现所有仓库中运行的容器，读取它们的标签并应用结果：HTTP/HTTPS 路由、TLS 终止以及 TCP/UDP 转发。
 
-用 `renet compose` 启动的容器无需手动配置代理即可被路由。更新机器上的 Rediacc 代理不会中断流量：代理会继续使用其最后已知的配置提供服务，应用容器也不会被触动。
+带有 `rediacc.service_port` 标签并用 `renet compose` 启动的容器无需手动配置代理即可被路由。更新机器上的 Rediacc 代理不会中断流量：代理会继续使用其最后已知的配置提供服务，应用容器也不会被触动。
 
 两层标签控制路由：
 
-- **`rediacc.*` 标签**是自动注入的。只带有这些标签的容器会得到自动路由 `{service}.{repo}.{machine}.{baseDomain}`。分叉会在父级的通配符证书下得到 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`，所以分叉不需要新的证书。
+- **`rediacc.*` 标签**是自动注入的。同时设置了 `rediacc.service_port` 的服务会得到自动路由 `{service}.{repo}.{machine}.{baseDomain}`。分叉会在父级的通配符证书下得到 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`，所以分叉不需要新的证书。
 - **`traefik.*` 标签**写在 compose 文件中，用于自定义域名、TLS 和入口点。
 
 两层标签的说明见[路由标签](/zh/docs/networking-labels)。
@@ -77,7 +77,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 故障排除
 
-在机器上用 `renet proxy status`、`renet proxy routes` 和 `renet proxy health` 运行检查。
+机器上的 Rediacc 代理会报告代理服务器的状态、它的路由以及路由的健康状况。在工作站上运行：
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | 问题 | 原因 | 解决办法 |
 |---|---|---|

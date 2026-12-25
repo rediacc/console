@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 32
 language: tr
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
-Kısaca: `.cursorrules` dosyası Rediacc bağlamını Cursor'ın yapay zekasına yükler; terminal ise gerçek makinelerinize karşı `rdc` komutları çalıştırmasını sağlar.
+Kısaca: `.cursorrules` dosyası Rediacc bağlamını Cursor'ın yapay zekâsına yükler; terminal ise gerçek makinelerinize karşı `rdc` komutları çalıştırmasını sağlar.
 
 ## Hızlı Kurulum
 
@@ -31,7 +31,6 @@ Dahil edilmesi gereken temel bölümler:
 - CLI aracı adı (`rdc`) ve kurulumu
 - `--output json` bayrağıyla yaygın komutlar
 - Mimari genel bakış (depo izolasyonu, Docker daemon'ları)
-- Terminoloji kuralları (adaptörler, modlar değil)
 
 ## Terminal Entegrasyonu
 

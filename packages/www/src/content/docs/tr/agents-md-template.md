@@ -1,6 +1,6 @@
 ---
-title: Yapay Zeka Asistanları için AGENTS.md Şablonu
-description: Claude Code, Cursor ve diğer yapay zeka kodlama asistanlarını Rediacc altyapısıyla çalışacak şekilde yapılandırmak için kopyala-yapıştır şablon.
+title: Yapay Zekâ Asistanları için AGENTS.md Şablonu
+description: Claude Code, Cursor ve diğer yapay zekâ kodlama asistanlarını Rediacc altyapısıyla çalışacak şekilde yapılandırmak için kopyala-yapıştır şablon.
 category: Reference
 tags:
   - ai-agents
@@ -12,7 +12,7 @@ sourceHash: "de1d804c19fe0d7d"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Yapay zeka kodlama asistanları var olmayan `rdc` bayrakları uydurur ve sormadan bir depo adını makineyle eşleştiremez. Kısa bir yönerge dosyası ikisini de çözer. Aşağıdaki bloğu projenin `CLAUDE.md`, `.cursorrules` veya aracın okuduğu dosyaya yapıştırın.
+Yapay zekâ kodlama asistanları var olmayan `rdc` bayrakları uydurur ve sormadan bir depo adını makineyle eşleştiremez. Kısa bir yönerge dosyası ikisini de çözer. Aşağıdaki bloğu projenin `CLAUDE.md`, `.cursorrules` veya aracın okuduğu dosyaya yapıştırın.
 
 ## Şablon
 
@@ -77,4 +77,4 @@ rdc --help-all
 
 - [Claude Code kurulumu](/en/docs/ai-agents-claude-code)
 - [JSON çıktı başvurusu](/en/docs/ai-agents-json-output)
-- [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)

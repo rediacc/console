@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.3
 language: de
-sourceHash: "6ac3ff514d0cba57"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "b631255504a41703"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Portal-Ausführungsdetails
@@ -17,7 +17,7 @@ Jede gespeicherte Ausführung hat unter **/account/console/runs/:runId** eine ei
 
 ## Gesperrte Konfiguration
 
-Die Ausgabe einer Ausführung ist mit dem Konfigurationsschlüssel der Organisation versiegelt. Solange die Konfiguration gesperrt ist, zeigt die Seite nur ein Schloss und **Entsperren, um diese Ausführung anzuzeigen** samt Entsperr-Abfrage. Bis zum Entsperren wird nichts über die Ausführung gelesen oder angezeigt, denn schon Befehl und Status würden verraten, was lief.
+Die Ausgabe einer Ausführung ist mit dem Konfigurationsschlüssel der Organisation verschlüsselt. Solange die Konfiguration gesperrt ist, zeigt die Seite nur ein Schloss und **Entsperren, um diese Ausführung anzuzeigen** samt Entsperr-Abfrage. Bis zum Entsperren wird nichts über die Ausführung gelesen oder angezeigt, denn schon Befehl und Status würden verraten, was lief.
 
 ## Fakten und Schritte
 

@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.2
 language: de
-sourceHash: "a7904568d5665bf8"
+sourceHash: "e0bfa479a963d287"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Air-Gapped-Erneuerung und Audit
 
-Eine On-Premise-Installation ohne ausgehenden HTTPS-Zugriff erneuert ihr Delegierungszertifikat über eine signierte Datei, die von Hand transportiert wird. Dieselben Kettenprüfungen lassen Rediacc bemerken, wenn ein Zertifikat geteilt wurde.
+Eine On-Premise-Installation ohne ausgehenden HTTPS-Zugriff erneuert ihr Delegierungszertifikat über eine signierte Datei, die von Hand transportiert wird.
 
 ## Ein Zertifikat offline erneuern
 
@@ -30,11 +30,11 @@ Die Installation stellt weiter Lizenzen aus, während die Datei unterwegs ist. W
 
 ## Fork-Erkennung
 
-Das Teilen eines Zertifikats oder der Betrieb zweier Server mit einem Zertifikat lässt ihre Ketten auseinanderlaufen. Bei der Erneuerung vergleicht der Upstream die gemeldete Kettenposition mit seinem eigenen Datensatz. Eine Abweichung wird mit `CHAIN_FORK_DETECTED` und der Sequenz abgelehnt, an der die Ketten auseinanderliefen. Das erneuerte Zertifikat setzt die legitime Kette fort, sodass Maschinen auf einer abgewichenen Kopie neue Lizenzen ablehnen.
+Zwei Server mit demselben Zertifikat bauen zwei verschiedene Ketten auf. Ein erneuertes Zertifikat nennt die Kettenposition des Servers, der es angefordert hat, und ein Server, dessen eigene Kette nicht zu dieser Position passt, lehnt es mit `chain-ahead` oder `chain-fork` ab. Der Upstream lehnt eine Erneuerung mit `CHAIN_FORK_DETECTED` ab, wenn die gemeldete Position einer Lizenz widerspricht, die er selbst für das Abonnement ausgestellt hat. Die Lizenzen, die ein On-Premise-Server ausstellt, sieht er nicht und bemerkt daher nicht jedes geteilte Zertifikat.
 
-## Regelmäßiges Audit
+## Audit auf Anfrage
 
-On-Premise-Server können die Kettenintegrität prüfen, ohne zu erneuern. Der Upstream antwortet mit gültig oder nennt die erste Sequenz, in der die Ketten abweichen. Standard ist ein wöchentliches Audit, konfiguriert mit der Audit-Adresse des Upstreams in der On-Premise-Umgebung.
+Zwischen den Erneuerungen gibt es kein automatisches Audit. Ist eine Kette zweifelhaft, kann der Rediacc-Support die von Ihnen gesendeten Kettenpositionen mit seinem eigenen Datensatz vergleichen. Die Antwort lautet gültig oder nennt die erste Sequenz, in der beide abweichen.
 
 ## E-Mail-Transport
 

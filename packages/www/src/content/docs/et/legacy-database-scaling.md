@@ -1,5 +1,5 @@
 ---
-sourceHash: "f172e9770cdb71aa"
+sourceHash: "7665e7b18145d8a4"
 title: Päranddandmebaasi skaleerimine
 description: "Skaleeri pärandandmebaase ilma migratsioonita: kopeeri andmed regulaarselt teistesse serveritesse ja jaota lugemispäringud."
 category: Use Cases
@@ -13,7 +13,7 @@ language: et
 
 > **Teie päranddandmebaas pidurdab teid. Vabanege sellest, ilma seda lõhkumata.**
 
-**Märkus:** See on **kasutusnäide**, mis demonstreerib, kuidas Rediacc seda probleemi lahendada saab. Idufirmana esindavad need stsenaariumid potentsiaalseid rakendusi, mitte lõpetatud juhtumiuuringuid.
+**Märkus:** See on **kasutusnäide**, mis demonstreerib, kuidas Rediacc seda probleemi lahendada saab. Rediacc on idufirma ning need stsenaariumid on võimalikud rakendused, mitte lõpetatud juhtumiuuringud.
 
 **Kriisistsenaarium:** Vaatamata serverite kümnekordisele skaleerimisele Kubernetesiga paranes jõudlus vaid kaks korda. Kliendid kaeblesid aeglaste päringute üle, kulud kasvasid rahuldamatute tulemustega ning maine oli ohus.
 
@@ -21,7 +21,7 @@ language: et
 
 Organisatsiooni teenused pilvekeskkonnas **ei suutnud päringutele vastata**. Lahendusena tegi tarkvarameeskond järgmist:
 * Viis läbi **horisontaalse skaleerimise Kubernetesiga** ja **suurendas serverite arvu kümme korda**
-* Jõudlus paranes siiski **vaid kaks korda**
+* Nägi, et jõudlus paranes **vaid kaks korda**
 
 **Kitsaskoha tuvastamine:**
 * Selgus, et probleemi allikas on **päranddandmebaas, mida ei saa skaleerida**
@@ -39,7 +39,7 @@ Organisatsiooni teenused pilvekeskkonnas **ei suutnud päringutele vastata**. La
 
 ## Rediacc'i lahendus
 
-Süsteemiinsener Yüksel kasutas Rediacc'i ristvarukoopia funktsiooni:
+Süsteemiinsener Yüksel kasutab Rediacci ristvarukoopia funktsiooni:
 
 ![Legacy DB Scaling](/img/legacy-scaling.svg)
 
@@ -51,7 +51,7 @@ Süsteemiinsener Yüksel kasutas Rediacc'i ristvarukoopia funktsiooni:
 * Lugemispäringud **jagati mitme masina vahel**
 * Kirjutamisoperatsioonid jäid **põhiandmebaasi**, et tagada järjepidevus
 
-### 3. **Tasuta skaleerimine**
+### 3. **Odav skaleerimine**
 * Pärandsüsteemi toetati lisaserveritega **ilma seda muutmata**
 * Uut riistvara pole vaja osta -- **pilvservereid renditi tunni kaupa** kulude optimeerimiseks
 
@@ -62,7 +62,7 @@ Süsteemiinsener Yüksel kasutas Rediacc'i ristvarukoopia funktsiooni:
 * Lugemispäringute jaoks saab vajadusel servereid lisada
 
 **Kulude kontroll:**
-* Säästud pärandsüsteemi ümberkirjutamata jätmisest -- **rahalised vahendid säilisid**
+* Pärandsüsteemi ei tulnud ümber kirjutada -- **rahalised vahendid säilisid**
 
 **Ajasääst:**
 * Vaja pole ei ümberkirjutamist ega üleminekut teisele andmebaasile

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: pt
-sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Destinos de Backup
@@ -27,9 +27,9 @@ Uma máquina nunca guarda as chaves de um bucket do cliente, apenas URLs de curt
 
 O registo é uma chamada à API da conta, não um comando `rdc`: `POST /backups/stores` regista, `GET /backups/stores` lista e `DELETE /backups/stores/<id>` retira. As alterações exigem um token de API com o âmbito `backup:manage`, criado por um proprietário ou administrador atual da organização, e a listagem exige `backup:read`. Cada alteração é auditada, e nenhuma listagem mostra um segredo.
 
-O servidor verifica um armazenamento antes de o aceitar. Os armazenamentos que não impõem somas de verificação são recusados, os endpoints têm de ser HTTPS na porta 443 fora de redes internas, e um armazenamento que recusa uma eliminação é registado com a limpeza desativada. Registar um id existente roda as suas credenciais. Um armazenamento não pode ser retirado enquanto um destino ativo o nomear, e o `home` não pode ser retirado.
+O servidor verifica um armazenamento antes de o aceitar. Os armazenamentos que não impõem somas de verificação são recusados, um endpoint tem de usar HTTPS na porta 443 e não pode estar numa rede interna, e um armazenamento que recusa uma eliminação é registado com a limpeza desativada. Registar um id existente roda as suas credenciais. Um armazenamento não pode ser retirado enquanto um destino ativo o nomear, e o `home` não pode ser retirado.
 
-O plano limita o número de armazenamentos, `home` incluído: Licença gratuita 1, Gratuito 2, Professional 3, Business 5, Enterprise 10.
+O plano limita o número de armazenamentos, `home` incluído: 1 com a licença gratuita, 2 no plano Gratuito, 3 no Professional, 5 no Business e 10 no Enterprise.
 
 ## Indicar o armazenamento de um destino
 

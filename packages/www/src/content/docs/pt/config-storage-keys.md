@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: pt
-sourceHash: "aa2478f77b49d40d"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "13f1b90e4666afc9"
+sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
 ---
 
 # Chaves e recuperação
@@ -24,7 +24,7 @@ Cada membro abre a configuração com as suas próprias chaves de desbloqueio e 
 | **Chave de aprovação** | Qualquer passkey | Assina as aprovações de comandos perigosos |
 | **Código de recuperação** | Código `RC1-` do kit de recuperação | Abre a configuração quando não há nenhuma passkey à mão |
 
-Uma organização que queira um desbloqueio apenas por hardware ativa a política **require passkey**, que permite apenas passkeys e códigos de recuperação. As chaves de desbloqueio são adicionadas e removidas na página Config Storage sem reencriptar nada.
+Uma organização pode ativar **Exigir chaves de acesso** na página Cofre. Os membros passam então a desbloquear com uma passkey, e o código de recuperação é a única outra forma. As chaves de desbloqueio são adicionadas e removidas na página Cofre sem reencriptar nada.
 
 ## Compatibilidade das passkeys
 
@@ -49,15 +49,15 @@ O servidor recusa eliminar uma chave de desbloqueio, remover um membro ou aceita
 
 ## Membros
 
-Gira os membros em **Config Storage → Members**.
+Gira os membros na página **Membros do cofre** do portal.
 
 1. **Add.** O novo membro cria um par de chaves no navegador, e o navegador desbloqueado de um administrador sela a chave da organização para ele.
-2. **Verify.** Antes de a chave ser partilhada, o membro lê o código do próprio ecrã, por telefone ou pessoalmente, e o administrador escreve-o. Depois o administrador lê o código do cofre, e o membro escreve-o antes de abrir a chave. Ambos os códigos estão na página Slots de chave.
+2. **Verify.** Antes de a chave ser partilhada, o membro lê o código do próprio ecrã, por telefone ou pessoalmente, e o administrador escreve-o. Depois o administrador lê o código do cofre, e o membro escreve-o antes de abrir a chave. O portal mostra ambos os códigos na página dos métodos de desbloqueio.
 3. **Remove.** As chaves e os tokens do membro são eliminados de imediato. São exigidas autenticação de dois fatores e nova autenticação.
 
 ## Mudar a chave da organização
 
-Use a página Config Storage ou execute:
+Use a página Cofre ou execute:
 
 ```bash
 rdc vault rotate-key
@@ -69,7 +69,7 @@ rdc vault rotate-key
 - Os membros removidos não recebem nada.
 - Os segredos de máquina e as concessões de agentes terminam e têm de ser emitidos de novo.
 
-Uma organização pode escolher antes **re-invite after a key change**: a nova chave vai apenas para o administrador, e todos os outros membros voltam a entrar através de um convite.
+Uma organização pode escolher antes **Convidar de novo após a mudança de chave**: a nova chave vai apenas para o administrador, e todos os outros membros voltam a entrar através de um convite.
 
 ## Relacionado
 

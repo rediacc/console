@@ -1,6 +1,6 @@
 ---
-title: "리포지토리"
-description: "원격 머신에서 암호화된 리포지토리를 만들고, 마운트하고, 나열하고, 포크하고, 삭제합니다."
+title: "리포지터리"
+description: "원격 머신에서 암호화된 리포지터리를 만들고, 마운트하고, 나열하고, 포크하고, 삭제합니다."
 category: "Guides"
 tags:
   - repositories
@@ -8,30 +8,30 @@ tags:
 subcategory: workloads
 order: 4
 language: ko
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
-# 리포지토리
+# 리포지터리
 
-리포지토리는 원격 머신에 있는 암호화되고 격리된 단위이며, 고객이 보관하는 자체 키를 가집니다. 마운트하면 애플리케이션 데이터를 위한 격리된 파일 시스템, 호스트와 분리된 전용 Docker 데몬, 서비스마다 자체 주소를 갖는 비공개 네트워크 범위를 제공합니다.
+리포지터리는 원격 머신에 있는 암호화되고 격리된 단위로, 자체 키를 가지며 이 키는 고객의 구성에 보관됩니다. 마운트하면 애플리케이션 데이터를 위한 격리된 파일 시스템, 호스트와 분리된 전용 Docker 데몬, 서비스마다 자체 주소를 갖는 비공개 네트워크 범위를 제공합니다.
 
-## 리포지토리 만들기
+## 리포지터리 만들기
 
 ```bash
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine`과 `--size`(예: `5G`, `50G`)는 필수입니다. 명령은 다음을 포함한 생성된 값을 출력합니다.
+`-m, --machine`과 `--size`(예: `5G`, `50G`)는 필수입니다. 명령은 다음을 포함한 리포지터리의 값을 생성합니다.
 
-- **리포지토리 GUID**: 머신에서 리포지토리를 식별합니다.
-- **자격 증명**: 리포지토리를 여는 암호입니다. 로컬 CLI 구성에 보관되며 머신에는 저장되지 않습니다.
+- **리포지터리 GUID**: 머신에서 리포지터리를 식별합니다.
+- **디스크 키**: 리포지터리의 디스크와 백업을 여는 암호입니다. 고객의 구성에 있는 `credential` 필드에 보관되며 머신에는 저장되지 않습니다.
 
-> **자격 증명을 안전하게 보관하세요.** 자격 증명을 잃으면 데이터를 복구할 수 없습니다.
+> **디스크 키를 안전하게 보관하세요.** 디스크 키를 잃으면 데이터를 복구할 수 없습니다.
 
 ## 마운트와 언마운트
 
-마운트는 배포의 일부입니다. `rdc repo up`이 리포지토리를 복호화하고 마운트한 뒤 Rediaccfile을 실행합니다. 별도의 마운트 명령은 없습니다.
+마운트는 배포의 일부입니다. `rdc repo up`이 리포지터리를 복호화하고 마운트한 뒤 Rediaccfile을 실행합니다. 별도의 마운트 명령은 없습니다.
 
 ```bash
 rdc repo up my-app --no-start     # mount only, run no up() steps
@@ -51,15 +51,15 @@ rdc repo list -m server-1
 
 | 유형 | 의미 |
 |---|---|
-| `grand` | 최상위 리포지토리 |
-| `fork` | 다른 리포지토리의 포크 |
-| `unknown` | CLI가 리포지토리를 분류할 수 없음. 대개 중단된 작업의 잔여물 |
+| `grand` | 최상위 리포지터리 |
+| `fork` | 다른 리포지터리의 포크 |
+| `unknown` | CLI가 리포지터리를 분류할 수 없음. 대개 중단된 작업의 잔여물 |
 
-알 수 없는 항목은 [`rdc machine prune --prune-unknown`](/en/docs/pruning#phase-3---prune-unknown-surgical)으로 정리하세요.
+알 수 없는 항목은 [`rdc machine prune --prune-unknown`](/ko/docs/pruning#delete-unknown-images-with---prune-unknown)으로 정리하세요.
 
 ## 포크
 
-포크는 자체 GUID와 자체 네트워크 범위를 가진 새롭고 독립적인 리포지토리입니다. 바뀌지 않은 데이터는 부모와 공유하므로 크기와 관계없이 몇 초 만에 준비되며, 변경이 생길 때만 추가 디스크를 사용합니다.
+포크는 자체 GUID와 자체 네트워크 범위를 가진 새롭고 독립적인 리포지터리입니다. 바뀌지 않은 데이터는 부모와 공유하므로 크기와 관계없이 몇 초 만에 준비되며, 변경이 생길 때만 추가 디스크를 사용합니다.
 
 ```bash
 rdc repo fork my-app --tag staging         # creates my-app:staging
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- 포크는 파일에 저장된 자격 증명을 포함해 부모의 자격 증명과 데이터를 그대로 가지고 시작합니다. [Rediacc가 격리하지 않는 것](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate)을 참고하세요.
+- 포크는 파일에 저장된 자격 증명을 포함해 부모의 디스크 키와 데이터를 그대로 가지고 시작합니다. [Rediacc가 격리하지 않는 것](/ko/docs/ai-agents-safety#what-rediacc-does-not-isolate)을 참고하세요.
 - 시크릿, GPU 권한 부여, 권한 부여는 복사되지 않습니다. 포크는 이것들 없이 시작합니다. [시크릿](/en/docs/repositories-secrets)을 참고하세요.
 - `--no-wait`는 컨테이너가 시작되면 반환됩니다. 진행 상황은 `rdc machine status <machine> --containers`로 따라가세요.
 
@@ -98,12 +98,12 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-삭제하면 리포지토리와 그 데이터가 파괴되며 되돌릴 수 없습니다. 포크의 구성 항목은 보관되며 `rdc repo admin archive restore`로 복원할 수 있습니다. 그랜드 리포지토리는 `--archive-config`가 항목도 보관합니다. 미리 보려면 `--dry-run`을, 클라우드 백업이 만료되기를 기다리지 않고 지금 삭제하려면 `--purge-backups`를 추가하세요.
+삭제하면 리포지터리와 그 데이터가 파괴되며 되돌릴 수 없습니다. 포크의 구성 항목은 보관되며 `rdc repo admin archive restore`로 복원할 수 있습니다. 그랜드 리포지터리는 `--archive-config`가 항목도 보관합니다. 미리 보려면 `--dry-run`을, 클라우드 백업이 만료되도록 두지 않고 [삭제 지연](/ko/docs/backup-restore-retention#delayed-destruction)(기본값 7일) 후에 삭제하려면 `--purge-backups`를 추가하세요.
 
 ## 관련 문서
 
 - [스토리지와 크기 조정](/en/docs/repositories-storage): 크기 조정, trim, 자동 확장
 - [리소스 한도](/en/docs/repositories-limits): 메모리, CPU, I/O, RAM 볼륨
 - [시크릿](/en/docs/repositories-secrets): 배포 시점의 자격 증명
-- [리포지토리 이동](/en/docs/repositories-migrate): 라이브 마이그레이션과 정리
+- [리포지터리 이동](/en/docs/repositories-migrate): 라이브 마이그레이션과 정리
 - [서비스](/en/docs/services)

@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ru
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Шпаргалка по резервному копированию
@@ -23,7 +23,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Загрузить снимок: сначала полный список, затем изменённые данные |
 | `rdc backup snapshot <repo> --dry-run` | Сообщить, что было бы загружено |
-| `rdc backup manifests <repo>` | Показать сохранённые снимки с их репозиторием и машиной |
+| `rdc backup manifests <repo> -o json` | Показать сохранённые снимки с их репозиторием и машиной |
 | `rdc backup browse <repo>` | Показать файлы, которые содержит репозиторий |
 | `rdc backup verify <repo>` | Проверить резервную копию по хранилищу чанков |
 | `rdc backup usage` | Сохранённые байты относительно квоты |

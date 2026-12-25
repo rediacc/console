@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: it
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ Le etichette Docker nel `docker-compose.yml` dicono al proxy come instradare ver
 | `rediacc.repo_name` | Nome del repository |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Porte su cui il servizio è in ascolto |
 
-Un container con solo queste etichette ottiene una route automatica. Servizi interni come database e cache dovrebbero restare in questo stato.
+Un container con solo queste etichette non riceve alcuna route da internet. Servizi interni come database e cache dovrebbero restare in questo stato. Per dare a un servizio una route HTTPS automatica, aggiungi l'etichetta `rediacc.service_port` con la sua porta HTTP.
 
 ## Dominio personalizzato con un'etichetta
 

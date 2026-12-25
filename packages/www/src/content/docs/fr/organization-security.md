@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "e083e3a4a0dfe364"
+sourceHash: "c16983456817e76d"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -18,13 +18,13 @@ La page Sécurité de l'org du portail définit des protections qui s'appliquent
 
 ## État à deux facteurs des membres
 
-Les propriétaires et les admins voient une colonne 2FA sur la page Équipe. Chaque membre affiche TOTP, Passkey ou Aucun, et le filtre Sans 2FA ne liste que les membres qui n'ont ni l'un ni l'autre. Un membre qui n'est ni propriétaire ni admin ne voit pas la colonne, et la requête des membres omet le champ.
+Les propriétaires et les admins voient une colonne 2FA sur la page Membres. Chaque membre affiche TOTP, Passkey ou Aucun, et le filtre Sans 2FA ne liste que les membres qui n'ont ni l'un ni l'autre. Un membre qui n'est ni propriétaire ni admin ne voit pas la colonne, et la requête des membres omet le champ.
 
 Une passkey liée à n'importe quelle identité de config du membre compte comme second facteur, au même titre qu'une application d'authentification.
 
 ## Codes de secours
 
-Une fois que la configuration de la 2FA a affiché les codes de secours, le bouton Codes enregistrés note que le membre les a conservés. La confirmation est effacée quand les codes sont régénérés. La ligne Les codes de secours sont enregistrés de la liste de contrôle de sécurité suit cette confirmation. Voir [Sécurité du compte et API](/fr/docs/account-security).
+Une fois que la configuration de la 2FA a affiché les codes de secours, le bouton `J'ai enregistré mes codes` note que le membre les a conservés. La confirmation est effacée quand les codes sont régénérés. La ligne Les codes de secours sont enregistrés de la liste de contrôle de sécurité suit cette confirmation. Voir [Sécurité du compte et API](/fr/docs/account-security).
 
 ## Imposer la double authentification
 
@@ -40,7 +40,7 @@ Chaque changement écrit un événement `org.security.setting_changed` avec l'an
 
 ## Délai de grâce et suspension
 
-Chaque membre sans 2FA se trouve dans l'un de ces trois états :
+Tant que l'obligation est activée, chaque membre se trouve dans l'un de ces trois états :
 
 | État | Signification |
 |---|---|
@@ -123,7 +123,7 @@ La carte Niveau de sécurité propose trois préréglages. Standard correspond �
 | E-mails de sécurité obligatoires | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | Verrouillage par inactivité du stockage, maximum (minutes) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | Fenêtre d'approbation, maximum (minutes) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| Autorisation dangereuse | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Autorisation à risque | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | Réinviter après un changement de clé | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | Minimum de réauthentification | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modes IA désactivés | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
@@ -162,11 +162,11 @@ La carte Liste de contrôle de sécurité énumère les protections qu'aucun pr�
 - l'authentification à deux facteurs pour chaque propriétaire et admin ;
 - des domaines d'invitation définis.
 
-Une ligne est faite, à faire, non disponible (une protection pas encore proposée, comme l'authentification unique, SCIM, les domaines vérifiés, une liste d'adresses IP autorisées ou un export d'audit) ou non applicable (une ligne du stockage de configuration dans une organisation qui n'en a pas). Le score est le poids atteint rapporté au poids applicable, sur 100, sur les lignes et chaque paramètre de niveau ; un paramètre de niveau compte comme atteint au seuil de Renforcé ou plus strict.
+Une ligne est faite, à faire, pas encore disponible (une protection que Rediacc ne propose pas pour l'instant, comme l'authentification unique, SCIM, les domaines vérifiés, une liste d'adresses IP autorisées ou un export d'audit) ou non applicable (une ligne du stockage de configuration dans une organisation qui n'en a pas). Le score est le poids atteint rapporté au poids applicable, sur 100, sur les lignes et chaque paramètre de niveau ; un paramètre de niveau compte comme atteint au seuil de Renforcé ou plus strict.
 
 ## Modifications retenues
 
-Une modification qui assouplit un paramètre de niveau ne s'applique pas immédiatement, quelle que soit la page d'où elle vient : les paramètres de l'organisation, les réglages de session, d'approbation et de pass SSH du stockage de configuration, Dangerously allow, l'interrupteur de réinvitation, l'enregistrement de politique ou l'application d'un niveau. La réponse est HTTP 202 avec les valeurs inchangées, et la carte Modifications de sécurité en attente affiche la modification.
+Une modification qui assouplit un paramètre de niveau ne s'applique pas immédiatement, quelle que soit la page d'où elle vient : les paramètres de l'organisation, les réglages de session, d'approbation et de pass SSH du stockage de configuration, l'Autorisation à risque, l'interrupteur de réinvitation, l'enregistrement de politique ou l'application d'un niveau. La réponse est HTTP 202 avec les valeurs inchangées, et la carte Modifications de sécurité en attente affiche la modification.
 
 - Un deuxième propriétaire ou admin, autre que l'auteur de la proposition, l'approuve avec l'authentification à deux facteurs et une session élevée, et elle s'applique immédiatement.
 - Une organisation sans deuxième propriétaire ni admin l'applique après 24 heures, sauf si un propriétaire ou un admin l'annule avant.

@@ -1,6 +1,6 @@
 ---
 title: "첫 번째 앱 배포하기"
-description: "rdc repo up을 사용하여 내장 템플릿에서 컨테이너화된 앱을 배포합니다."
+description: "`rdc repo up`을 사용하여 내장 템플릿에서 컨테이너화된 앱을 배포합니다."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,7 +8,7 @@ tags:
 subcategory: essentials
 order: 5
 language: ko
-sourceHash: "33faafaee0ac0f16"
+sourceHash: "2742ef87fc64bef1"
 sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
 ---
 
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 첫 번째 앱 배포하기
 
-빈 저장소가 있습니다. `rdc`에는 `docker-compose`를 처음부터 작성하지 않고도 실제 앱을 실행할 수 있는 내장 템플릿이 있습니다. 세 가지 단계: 템플릿 선택, 적용, 실행.
+빈 리포지터리가 있습니다. `rdc`에는 `docker-compose`를 처음부터 작성하지 않고도 실제 앱을 실행할 수 있는 내장 템플릿이 있습니다. 세 가지 단계: 템플릿 선택, 적용, 실행.
 
 ## 선택 - 적용 - 실행
 
@@ -34,7 +34,7 @@ Postgres, Redis, 웹 서버 등 일반적인 앱을 위한 기성 설정이 표�
 
 <TutorialStep number={2} />
 
-완료. 이것은 템플릿의 파일을 저장소에 복사합니다.
+완료. 이것은 템플릿의 파일을 리포지터리에 복사합니다.
 
 ## 3단계: 추가된 항목 확인
 
@@ -46,14 +46,14 @@ Postgres, Redis, 웹 서버 등 일반적인 앱을 위한 기성 설정이 표�
 
 <TutorialStep number={4} />
 
-CLI가 컨테이너를 시작하고, 암호화된 볼륨을 마운트하고, 이 저장소를 위한 격리된 Docker 데몬을 연결합니다. (VS Code를 통해 이미 저장소의 샌드박스 내부에 있다면, `renet dev up`이 샌드박스 내에서 동등한 대안입니다.)
+CLI가 컨테이너를 시작하고, 암호화된 볼륨을 마운트하고, 이 리포지터리를 위한 격리된 Docker 데몬을 연결합니다. (VS Code를 통해 이미 리포지터리의 샌드박스 내부에 있다면, `renet dev up`이 샌드박스 내에서 동등한 대안입니다.)
 
 ## 5단계: 확인
 
 <TutorialStep number={5} />
 
-여기서 `docker ps`는 이 저장소의 컨테이너만 나열합니다. 동일한 서버의 다른 저장소는 자체 Docker 데몬을 가지고 있으며 이 저장소에서는 완전히 보이지 않습니다. 이것이 격리의 핵심입니다. 인접한 서비스를 건드리지 않으면서 자유롭게 테스트할 수 있습니다.
+여기서 `docker ps`는 이 리포지터리의 컨테이너만 나열합니다. 동일한 서버의 다른 리포지터리는 자체 Docker 데몬을 가지고 있으며 이 리포지터리에서는 완전히 보이지 않습니다. 이것이 격리의 핵심입니다. 인접한 서비스를 건드리지 않으면서 자유롭게 테스트할 수 있습니다.
 
 ---
 
-다음: [저장소 작업하기](/ko/docs/tutorial-work-with-repo).
+다음: [리포지터리 작업하기](/ko/docs/tutorial-work-with-repo).

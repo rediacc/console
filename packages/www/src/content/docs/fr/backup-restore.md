@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Sauvegarde et restauration
 
-Rediacc sauvegarde les dépôts chiffrés et les restaure sur la même machine ou sur une autre. Ce qui quitte la machine est du texte chiffré, et l'identifiant du dépôt, tiré de la configuration, est nécessaire pour restaurer.
+Rediacc sauvegarde les dépôts chiffrés et les restaure sur la même machine ou sur une autre. Ce qui quitte la machine est du texte chiffré, et la clé de disque du dépôt, tirée de la configuration, est nécessaire pour restaurer.
 
 Il existe deux chemins indépendants. Un dépôt sauvegardé d'une façon n'est pas sauvegardé de l'autre.
 
@@ -37,6 +37,8 @@ La première exécution envoie chaque cellule écrite. Les suivantes n'envoient 
 
 `rdc backup restore` transforme une sauvegarde en dépôt actif. C'est la même commande pour le stockage de chunks et pour une copie qu'un push a laissée sur une machine.
 
+**La première règle de la récupération :** Ne travaillez jamais sur l'unique copie d'un client. Faites d'abord une copie, et restaurez dans un nouvel emplacement.
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. Nommez le résultat avec `--as`. Une restauration sous un nouveau nom n'écrase rien, et un nom déjà existant est refusé.
 4. Ajoutez `--up` pour déployer le dépôt après le transfert.
 
-Avant de placer quoi que ce soit, la restauration teste l'ouverture de l'image assemblée avec la phrase secrète de la configuration. Un échec ne place rien et garde le téléchargement en attente pour une nouvelle tentative. `--allow-unopenable` place une image antérieure à un changement de phrase secrète.
+Avant de placer quoi que ce soit, la restauration teste l'ouverture de l'image assemblée avec la clé de disque de la configuration. Un échec ne place rien et garde le téléchargement en attente pour une nouvelle tentative. `--allow-unopenable` place une image antérieure à un changement de la clé de disque.
 
 Les secrets stockés dans Rediacc ne reviennent pas avec une restauration : omettez `--up`, redéfinissez-les avec `rdc repo secret set <repo> --key <KEY> --value - --current ""`, puis démarrez le dépôt avec `rdc repo up <repo>`. Voir [Secrets de dépôt](/fr/docs/repositories-secrets).
 
@@ -60,9 +62,9 @@ Les secrets stockés dans Rediacc ne reviennent pas avec une restauration : omet
 | `--no-seed` | Récupérer chaque chunk depuis le magasin, ce qui prouve que le magasin est lisible |
 | `--salvage` | Continuer au-delà des chunks perdus, avec `--as`. Voir [Vérification et réparation](/fr/docs/backup-restore-verify) |
 
-Le [stockage de configuration](/fr/docs/config-storage) restitue l'identifiant sur une machine neuve.
+Le [stockage de configuration](/fr/docs/config-storage) restitue la clé de disque sur une machine neuve.
 
-Une sauvegarde ne s'ouvre qu'avec la phrase secrète du disque de son dépôt, et le compte ne la détient jamais sous une forme lisible. La phrase secrète se trouve dans la configuration du poste de travail qui a créé le dépôt.
+Une sauvegarde ne s'ouvre qu'avec la clé de disque de son dépôt, et le compte ne la détient jamais sous une forme lisible. La clé de disque se trouve dans la configuration du poste de travail qui a créé le dépôt.
 
 - **Avec le stockage de configuration.** Exécutez `rdc auth login`, puis `rdc vault enable`, ajoutez la nouvelle machine et restaurez. Une clé de déverrouillage ou le code de récupération ouvre le stockage.
 - **Sans lui.** Copiez le fichier de configuration de l'ancien poste de travail, ou une sauvegarde de ce fichier, dans le répertoire de configuration et désignez-le avec `--config <name>`. S'il ne reste aucune copie, personne ne peut ouvrir les sauvegardes. `rdc vault enable` évite cette situation, à condition d'avoir été exécuté avant la perte.
@@ -81,7 +83,7 @@ La page Stockage du portail, à `/account/backup-storage`, affiche l'utilisation
 - [Instantanés à froid](/fr/docs/backup-restore-cold) : exécutions cohérentes au niveau applicatif.
 - [Copies de machine à machine](/fr/docs/backup-restore-machine-copy) : push, pull et migration.
 - [Rétention et stockage](/fr/docs/backup-restore-retention) : politique, suppression différée, utilisation.
-- [Vérification et réparation](/fr/docs/backup-restore-verify) : échelle de vérification, contrôle de la phrase secrète, récupération.
+- [Vérification et réparation](/fr/docs/backup-restore-verify) : échelle de vérification, contrôle de la clé de disque, récupération.
 - [Sauvegardes de niveau critique](/fr/docs/backup-restore-critical) : objectifs, hooks, taille des cellules.
 - [Sauvegardes planifiées](/fr/docs/backup-restore-schedules) : stratégies et minuteurs.
 

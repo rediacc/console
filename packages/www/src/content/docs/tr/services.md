@@ -10,13 +10,13 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Servisler
 
-Servisler, bir deponun çalıştırdığı konteynerlerdir. Deponun içindeki bir Bash betiği olan **Rediaccfile**, onların nasıl başlayıp durduğunu tanımlar ve `renet compose` onları deponun kendi Docker daemon'unda çalıştırır.
+Servisler, bir deponun çalıştırdığı konteynerlerdir. Deponun içindeki bir Bash betiği olan **Rediaccfile**, onların nasıl başlayıp durduğunu tanımlar; makinedeki Rediacc ajanının komutu olan `renet compose` da onları deponun kendi Docker daemon'unda çalıştırır.
 
 ## Rediaccfile
 
@@ -103,4 +103,4 @@ Fork'lar devraldığı için gerçek kimlik bilgilerini compose dosyalarından v
 - [Ayrıcalıklar ve yetenekler](/en/docs/services-privileges)
 - [Servis ağ iletişimi](/en/docs/services-networking)
 - [Açılışta otomatik başlatma](/en/docs/services-autostart)
-- [Ağ İletişimi](/en/docs/networking) ve [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)
+- [Ağ İletişimi](/en/docs/networking) ve [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)

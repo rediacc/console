@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: ja
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ rdc backup snapshot my-app --cold
 | ダウンタイム | なし | リポジトリごとの停止と起動 |
 | 頻度 | 1時間ごと、またはそれ以上 | 毎日または毎週 |
 
-どちらも同じチャンクストアに書き込み、共有されるセルは1回だけ保存されます。1つのリポジトリに、1時間ごとのホット戦略と、毎週のコールド戦略を設定できます。戦略は[スケジュールされたバックアップ](/ja/docs/backup-restore-schedules)にあります。
+どちらも同じチャンクストアに書き込み、両方に含まれるデータは1回だけ保存されます。1つのリポジトリに、1時間ごとのホット戦略と、毎週のコールド戦略を設定できます。戦略は[スケジュールされたバックアップ](/ja/docs/backup-restore-schedules)にあります。
 
 ## 関連ページ
 

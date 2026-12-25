@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0
 language: et
-sourceHash: "0b228020d30a317e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "0044f3aacab2aaa9"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Arhitektuur
@@ -22,7 +22,7 @@ Liiklus liigub internetist läbi pöördproksi serveris olevatesse hoidlatesse. 
 
 - **Oma Dockeri deemon.** Konteinerid, kujutised, võrgud ja köited kuuluvad ühele hoidlale.
 - **Oma privaatne võrguvahemik.** Iga teenus saab oma aadressi ja erinevate hoidlate konteinerid ei jõua üksteiseni.
-- **Oma krüptimisvõti.** Hoidla on puhkeolekus krüptitud ja võti jääb kliendi kätte.
+- **Oma krüptimisvõti.** Hoidla on puhkeolekus krüptitud ja võtit hoitakse kliendi konfiguratsioonis.
 
 Pöördproksi (Traefik) avastab töötavad konteinerid kõigis hoidlates ja suunab avaliku liikluse nendeni ilma käsitsi proksi seadistuseta. Vaata [Võrgundus](/et/docs/networking).
 
@@ -31,7 +31,7 @@ Pöördproksi (Traefik) avastab töötavad konteinerid kõigis hoidlates ja suun
 - **rdc** töötab macOS-is, Linuxis või Windowsis. See loeb kohalikku konfiguratsiooni, ühendub serveritega SSH kaudu ja juhib Rediacci agenti.
 - **Rediacci agent** töötab serveris juurõigustega. See haldab krüptitud hoidlaid, nende Dockeri deemoneid, teenuste orkestreerimist ja pöördproksit. `rdc` paigaldab selle ja hoiab seda ajakohasena.
 
-Iga `rdc` käsk teeb oma töö SSH kaudu, seega pole vaja käsitsi SSH-ga sisse logida. Kahe osa rusikareegli kohta vaata [CLI ja serveriagent](/et/docs/rdc-vs-renet). Kohaliku testklastri kohta vaata [Eksperimentaalsed VM-id](/et/docs/experimental-vms).
+Iga `rdc` käsk teeb oma töö SSH kaudu, seega pole vaja käsitsi SSH-ga sisse logida. Kahe osa rusikareegli kohta vaata [CLI ja serveriagent](/et/docs/cli-and-server-agent). Kohaliku testklastri kohta vaata [Eksperimentaalsed VM-id](/et/docs/experimental-vms).
 
 ## Kasutaja rediacc
 
@@ -55,7 +55,7 @@ AI agent, mis siseneb hoidlasse käsuga `rdc term connect <repo>`, saab sama era
 
 ## Konfiguratsiooni struktuur
 
-Kogu CLI olek on üks JSON-fail kaustas `~/.config/rediacc/`, näiteks `rediacc.json`. Vaikekonfiguratsioon luuakse esmakasutusel ja `rdc config init <name>` loob nimega. Otsene SSH ei vaja välist teenust. Valikuline [krüptitud konfiguratsioonisünkroonimine](/et/docs/config-storage) salvestab sama faili meeskonna kohta. Väljad, ämbrid ja ohutu muutmine on lehel [Seadistuse struktuur](/et/docs/architecture-config).
+Kogu CLI olek on üks JSON-fail kaustas `~/.config/rediacc/`, näiteks `rediacc.json`. Vaikekonfiguratsioon luuakse esmakasutusel ja `rdc config init <name>` loob nimega. Otsene SSH ei vaja välist teenust. Valikuline [krüptitud konfiguratsioonisünkroonimine](/et/docs/config-storage) salvestab sama faili meeskonna kohta. Selle jaotised ja ohutu muutmine on lehel [Seadistuse struktuur](/et/docs/architecture-config).
 
 ## Lisateave
 
@@ -64,6 +64,6 @@ Kogu CLI olek on üks JSON-fail kaustas `~/.config/rediacc/`, näiteks `rediacc.
 
 ## Seotud
 
-- [CLI ja serveriagent](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/cli-and-server-agent)
 - [Serveri viide](/et/docs/server-reference)
 - [Turvamudel](/et/docs/security-model)

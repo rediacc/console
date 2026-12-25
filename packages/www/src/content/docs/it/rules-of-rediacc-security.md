@@ -25,7 +25,7 @@ Ogni repository è cifrato a riposo e isolato dagli altri. Alcune conseguenze in
 
 ## Sandbox
 
-Gli agenti AI lavorano per impostazione predefinita in modalità solo fork. Ogni repository ha una propria chiave SSH, e ogni connessione è in sandbox: gli altri repository sono illeggibili, le scritture nella home sono per repository e il confine è imposto dal kernel.
+Gli agenti IA lavorano per impostazione predefinita in modalità solo fork. Ogni repository ha una propria chiave SSH, e ogni connessione è in sandbox: gli altri repository sono illeggibili, le scritture nella home sono per repository e il confine è imposto dal kernel.
 
 `sudo` fallisce dentro una sandbox con `no new privileges flag is set`. È voluto: la sandbox vieta l'elevazione dei privilegi, e il proprietario del repository ha già ogni permesso necessario al suo interno. Esegui il lavoro privilegiato sull'host fuori dalla sandbox, oppure da `up()` in un Rediaccfile distribuito con `rdc repo up`.
 

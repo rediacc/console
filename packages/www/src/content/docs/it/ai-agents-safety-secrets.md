@@ -1,6 +1,6 @@
 ---
-title: Segreti, redazione e fork per gli agenti AI
-description: Come la precondizione --current, i segnaposto di redazione e i segreti per repository impediscono a un agente AI di leggere o sostituire le credenziali, e cosa eredita comunque un fork.
+title: Segreti, redazione e fork per gli agenti IA
+description: Come la precondizione --current, i segnaposto di redazione e i segreti per repository impediscono a un agente IA di leggere o sostituire le credenziali, e cosa eredita comunque un fork.
 category: Concepts
 tags:
   - ai-agents
@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: it
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 Le modifiche sensibili seguono la regola di `passwd(1)`: per cambiare un segreto bisogna dimostrare di conoscere il valore attuale. Persone e agenti passano dallo stesso controllo, senza scorciatoie da tastiera. Inoltre i segreti vengono oscurati in lettura, così un agente può seguire un valore senza vederlo.
@@ -53,7 +53,7 @@ Un secondo controllo analizza l'intero prompt in uscita alla ricerca di valori n
 
 Chi legge la chat vede comunque l'output reale. Ogni valore oscurato è mostrato come un chip con la scritta "Nascosto all'IA: " seguita dall'etichetta del segreto. Facendo clic sul chip, il valore compare in quel punto. Il valore proviene dalla copia dell'output che la pagina possiede già, e non viene effettuata alcuna richiesta per recuperarlo.
 
-La chat dichiara essa stessa il limite: i segreti noti sono nascosti all'IA, e questo non garantisce che lo siano tutti. Un segreto per cui il redattore non ha né un valore né un pattern arriva al modello come testo in chiaro, quindi, dove possibile, le credenziali vanno tenute fuori dai file e dall'output dei comandi ([segreti per repository](/it/docs/repositories-secrets)).
+La chat dichiara essa stessa il limite: i segreti noti sono nascosti all'IA, e questo non garantisce che lo siano tutti. Un segreto per cui il redattore non ha né un valore né un pattern arriva al modello come testo in chiaro, quindi, dove possibile, le credenziali vanno tenute fuori dai file e dall'output dei comandi ([segreti per repository](/it/docs/repositories-secrets)). I segreti con meno di sei caratteri non sempre vengono oscurati.
 
 ## Cosa Rediacc non isola
 
@@ -73,6 +73,6 @@ Due pratiche chiudono le lacune rimaste:
 
 ## Correlati
 
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)
 - [Registro di audit](/it/docs/ai-agents-safety-audit)
 - [Archivio di configurazione cifrato](/it/docs/config-storage)

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: zh
-sourceHash: "9d36d2259deb5662"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ecf6d46229043e2b"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 模型上下文协议（MCP）让 AI 代理把 `rdc` 操作当作工具来调用，而不必输入 shell 命令。Rediacc 提供两个 MCP 服务器，它们取自同一个工具注册表：一个是在用户机器上运行的本地服务器，另一个是为每个代理提供一个授权的远程服务器。

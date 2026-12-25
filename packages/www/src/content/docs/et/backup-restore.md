@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: et
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Varundamine ja taastamine
 
-Rediacc varundab krüptitud hoidlaid ja taastab need samas või teises masinas. Masinast väljub šifriteskt ning taastamiseks on vaja konfiguratsioonist hoidla mandaati.
+Rediacc varundab krüptitud hoidlaid ja taastab need samas või teises masinas. Masinast väljub šifriteskt ning taastamiseks on vaja konfiguratsioonist hoidla kettavõtit.
 
 Olemas on kaks sõltumatut teed. Ühel viisil varundatud hoidlat pole teisel viisil varundatud.
 
@@ -37,6 +37,8 @@ Esimene käivitus laeb üles iga kirjutatud lahtri. Hilisemad käivitused laevad
 
 `rdc backup restore` muudab varukoopia töötavaks hoidlaks. See on sama käsk tükksalvestuse ja koopia jaoks, mille push masinasse jättis.
 
+**Taastamise esimene reegel:** Ära kunagi tööta kliendi ainsa koopia kallal. Tee kõigepealt koopia ja taasta uude kohta.
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. Nimeta tulemus lipuga `--as`. Taastamine uue nime all ei kirjuta midagi üle ja juba olemasolevast nimest keeldutakse.
 4. Lisa `--up`, et hoidla pärast ülekannet juurutada.
 
-Enne midagi paigutamist avab taastamine kokkupandud tõmmise testimiseks konfiguratsioonist pärit salafraasiga. Tõrke korral ei paigutata midagi ja allalaadimine jääb korduskatseks ettevalmistatuks. `--allow-unopenable` paigutab tõmmise enne salafraasi muutust.
+Enne midagi paigutamist avab taastamine kokkupandud tõmmise testimiseks konfiguratsioonist pärit kettavõtmega. Tõrke korral ei paigutata midagi ja allalaadimine jääb korduskatse jaoks ettevalmistatuna alles. `--allow-unopenable` paigutab tõmmise, mis on tehtud enne kettavõtme muutmist.
 
 Rediaccis hoitud saladused taastamisega tagasi ei tule: jäta `--up` ära, sea need uuesti käsuga `rdc repo secret set <repo> --key <KEY> --value - --current ""` ja käivita siis hoidla käsuga `rdc repo up <repo>`. Vaata [Hoidla saladused](/et/docs/repositories-secrets).
 
@@ -60,9 +62,9 @@ Rediaccis hoitud saladused taastamisega tagasi ei tule: jäta `--up` ära, sea n
 | `--no-seed` | Too iga tükk varukoopiahoidlast, mis tõestab, et varukoopiahoidla on loetav |
 | `--salvage` | Jätka üle kaotatud tükkide, koos `--as`. Vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify) |
 
-[Konfiguratsioonisalv](/et/docs/config-storage) toob mandaadi värskes masinas tagasi.
+[Konfiguratsioonisalv](/et/docs/config-storage) toob kettavõtme värskes masinas tagasi.
 
-Varukoopia avaneb ainult oma hoidla ketta salafraasiga ja kontol ei ole seda kunagi loetaval kujul. Salafraas on selle tööjaama konfiguratsioonis, millel hoidla loodi.
+Varukoopia avaneb ainult oma hoidla kettavõtmega ja kontol ei ole kettavõtit kunagi loetaval kujul. Kettavõti on selle tööjaama konfiguratsioonis, millel hoidla loodi.
 
 - **Konfiguratsioonisalvega.** Käivita `rdc auth login`, seejärel `rdc vault enable`, lisa uus masin ja taasta. Avamisvõti või taastekood avab salve.
 - **Ilma selleta.** Kopeeri vana tööjaama konfiguratsioonifail või selle faili varukoopia konfiguratsioonikataloogi ja nimeta see lipuga `--config <name>`. Kui ühtki koopiat pole alles, ei saa keegi varukoopiaid avada. `rdc vault enable` hoiab selle ära, kui see käivitati enne kadu.
@@ -81,7 +83,7 @@ Portaali leht Storage aadressil `/account/backup-storage` näitab hostitud varuk
 - [Külmad hetktõmmised](/et/docs/backup-restore-cold): rakendusega ühtlased käivitused.
 - [Masinatevahelised koopiad](/et/docs/backup-restore-machine-copy): push, pull ja migreerimine.
 - [Säilitus ja salvestus](/et/docs/backup-restore-retention): poliitika, viivitatud kustutamine, kasutus.
-- [Kontrollimine ja parandamine](/et/docs/backup-restore-verify): redel, salafraasi kontroll, päästmine.
+- [Kontrollimine ja parandamine](/et/docs/backup-restore-verify): redel, kettavõtme kontroll, päästmine.
 - [Kriitilise taseme varukoopiad](/et/docs/backup-restore-critical): sihtmärgid, konksud, lahtri suurus.
 - [Ajastatud varukoopiad](/et/docs/backup-restore-schedules): strateegiad ja taimerid.
 

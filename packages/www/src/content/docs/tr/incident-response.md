@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: tr
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -18,7 +18,7 @@ Bu iş akışı, bir müşterinin kendi depolarındaki bir olayı kapsar. [Adli 
 
 ## Erişim
 
-Soruşturma için ücretli bir plan ve sahip veya yönetici rolü gerekir. Bir soruşturma açmak yakın tarihli bir yeniden kimlik doğrulama ister ve 60 dakika geçerli kalır. Her görüntüleme denetlenir. Rediacc destek ekibi veriyi yalnızca müşterinin verdiği, en fazla 7 gün süren ve istenildiği zaman iptal edilebilen bir grant altında görür.
+Soruşturma için ücretli bir plan ve sahip veya yönetici rolü gerekir. Bir soruşturma açmak yakın tarihli bir yeniden kimlik doğrulama ister. Soruşturma bundan sonra 60 dakika açık kalır. Her görüntüleme denetlenir. Rediacc destek ekibi veriyi yalnızca müşterinin verdiği, en fazla 7 gün süren ve istenildiği zaman iptal edilebilen bir grant altında görür.
 
 CLI okumaları için `forensics:read` kapsamı, bildirme ve kapatma için `incident:manage` gerekir. Sahipler ve yöneticiler, portalda yükseltilmiş bir tarayıcı onayından sonra ikisini de alır.
 
@@ -35,7 +35,7 @@ rdc repo opens mail --since 2026-11-20T00:00:00Z --until 2026-11-21T00:00:00Z
 
 ## Kanıtı doğrulama
 
-**Verify evidence**, pencere için karma zincirlerini tarayıcıda yeniden hesaplar ve her boşluğu ve düzenlemeyi listeler. 2 GiB üzerindeki kanıt tarayıcı için çok büyüktür; bu yüzden bir dizinden doğrulayın:
+**Kanıtları doğrula**, pencere için karma zincirlerini tarayıcıda yeniden hesaplar ve her boşluğu ve düzenlemeyi listeler. 2 GiB üzerindeki kanıt tarayıcı için çok büyüktür; bu yüzden bir dizinden doğrulayın:
 
 ```bash
 rdc forensics verify --dir ./incident-evidence

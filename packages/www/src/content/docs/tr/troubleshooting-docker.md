@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: tr
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Sorun Giderme: Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 Üretim servisleri için bir Rediaccfile kullanın ([Servisler](/en/docs/services)).
 
-## Daemon bir renet yükseltmesinden sonra başarısız oluyor
+## Daemon bir Rediacc ajanı yükseltmesinden sonra başarısız oluyor
 
 Deponun Docker yapılandırması her başlatmada yeniden oluşturulur; bu yüzden taşıma gerekmez. Depo daemon'larını, her seferinde bir depo olmak üzere, kurulu sürümle yeniden başlatın. Bu işlem her deponun konteynerlerini yeniden başlatır:
 

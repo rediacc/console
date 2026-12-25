@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: ja
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -31,7 +31,6 @@ Cursor は起動時に `.cursorrules` を読み込みます。ポイントは、
 - CLIツール名（`rdc`）とインストール方法
 - `--output json` フラグ付きの一般的なコマンド
 - アーキテクチャ概要（リポジトリの分離、Docker デーモン）
-- 用語ルール（モードではなくアダプター）
 
 ## ターミナル統合
 

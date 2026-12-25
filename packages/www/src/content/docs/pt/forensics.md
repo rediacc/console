@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: pt
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ Cada repositório tem um nível. Um nível mais alto regista tudo o que um mais 
 rdc forensics level mail standard
 ```
 
-O nível é limitado ao que o plano inclui, e um plano sem quota de forense não regista nada. A forense é só para planos pagos, e um upgrade começa sem histórico. As quotas dos planos acompanham a quota de backup do plano ([Preços](/pt/pricing)).
+O nível é limitado ao que o plano inclui, e um plano sem quota de forense não regista nada. A forense é só para planos pagos, e um upgrade começa sem histórico. A quota de forense de um plano é um quarto da sua quota de armazenamento de backups ([Preços](/pt/pricing)).
 
 Um repositório cujo tráfego de saída salta muito acima da sua própria norma passa automaticamente para `full` durante 24 horas ([Forense: deteção](/pt/docs/forensics-detection)).
 
@@ -58,7 +58,7 @@ Os registos dentro de um incidente declarado são mantidos até 30 dias depois d
 
 Os registos são enviados em lotes a cada 30 segundos. Cada lote é assinado pela máquina e encadeado ao anterior, pelo que um lote removido ou editado quebra a cadeia. A máquina pode acrescentar registos, mas não os pode substituir nem eliminar. Os lotes aguardam localmente durante uma perda de ligação. Os ficheiros diários de auditoria encadeiam-se da mesma forma.
 
-O `rdc forensics verify` e o botão **Verify evidence** na página da investigação voltam a calcular as cadeias e listam todas as lacunas ou edições.
+O `rdc forensics verify` e o botão **Verificar as evidências** na página da investigação voltam a calcular as cadeias e listam todas as lacunas ou edições.
 
 ## O que o Rediacc pode ler
 

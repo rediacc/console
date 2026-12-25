@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.2
 language: fr
-sourceHash: "b93a538922a4ffca"
+sourceHash: "41c233d3f61b1471"
 sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
 ---
 
@@ -19,7 +19,7 @@ Exécutions est l'historique des commandes, à l'adresse **/account/console/runs
 
 Quatre puces restreignent la liste. Une seule est active à la fois, et en changer repart de l'exécution la plus récente :
 
-- La première puce liste les exécutions lancées par l'utilisateur connecté. Elle est sélectionnée à l'arrivée.
+- `Les miennes` liste les exécutions lancées par l'utilisateur connecté. Elle est sélectionnée à l'arrivée.
 - **Équipe** liste les exécutions de l'équipe de l'utilisateur.
 - **En cours** liste les exécutions encore en vol.
 - **Échouées** liste les exécutions qui se sont terminées en échec.

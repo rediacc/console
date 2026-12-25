@@ -8,15 +8,15 @@ tags:
 subcategory: account
 order: 7.4
 language: de
-sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
+sourceHash: "631e4f2935303e6f"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediacc verlassen
 
 Diese Schritte bringen eine Anwendung auf einen Linux-Server, auf dem Rediacc nicht läuft. Die Anwendungen laufen währenddessen auf ihren Maschinen weiter. Erledigen Sie die Schritte 1 und 2, bevor der bezahlte Tarif endet. Sie gelten für Docker-Repositorys auf dem lokalen Standardspeicher, nicht für Kubernetes-Repositorys oder Ceph. Snapshots in einem eigenen Bucket lassen sich nur mit einem offenen Rediacc-Konto lesen, laden Sie sie also vorher herunter.
 
-- Der neue Server braucht Docker mit Compose und `cryptsetup`. Schließen Sie das Laufwerk dort an oder kopieren Sie das Image mit `rsync --sparse`.
+- Der neue Server braucht Docker mit Compose und `cryptsetup`. Bringen Sie das Image auf einem externen Laufwerk dorthin oder kopieren Sie es mit `rsync --sparse`.
 - Das Laufwerk braucht Platz für das Image, das die volle Größe des Repositorys erreichen kann. Der neue Server braucht zusätzlich Platz für die entpackten Dateien.
 - Die Befehle verwenden den Tag `latest` und die Config `rediacc`. Ein anderer Tag ersetzt `latest` in den Pointern und Dateinamen. Für eine andere Config ergänzen Sie `--config <name>`; ihre Datei heißt `<name>.json`.
 
@@ -29,8 +29,8 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 ```
 
 1. `rdc vault disable` holt die neueste Config und behält sie auf diesem Gerät. Überspringen Sie den Befehl, wenn die Config nie im [Config Storage](/de/docs/config-storage) lag.
-2. Kopieren Sie `~/.config/rediacc/rediacc.json` an einen sicheren Ort. Die Datei enthält die SSH-Schlüssel, das Credential jedes Repositorys und die gespeicherten Secrets im Klartext.
-3. Die beiden anderen Befehle zeigen das Credential eines Repositorys, das seine Festplatte öffnet, und seine Secrets. Legen Sie beides in einem Passwortmanager ab. Die Befehle brauchen ein interaktives Terminal.
+2. Kopieren Sie `~/.config/rediacc/rediacc.json` an einen sicheren Ort. Die Datei enthält die SSH-Schlüssel, den Datenträgerschlüssel jedes Repositorys und die gespeicherten Secrets im Klartext.
+3. Die beiden anderen Befehle zeigen den Datenträgerschlüssel eines Repositorys, also das Feld `credential`, und seine Secrets. Legen Sie beides in einem Passwortmanager ab. Die Befehle brauchen ein interaktives Terminal.
 4. Mit einem Master-Passwort bleiben die Secrets in der Datei verschlüsselt, und die Befehle oben fragen danach. `rdc config master-password remove` wandelt die Datei in Klartext um.
 
 ## 2. Anwendung und Daten kopieren
@@ -57,7 +57,7 @@ Jeder Snapshot bekommt eine eigene Datei, `my-app.latest.<snapshot>.img`, sodass
 
 ## 3. Die Kopie ohne Rediacc öffnen
 
-Das Image ist eine gewöhnliche verschlüsselte Linux-Festplatte. Öffnen Sie die neueste Datei auf einem beliebigen Linux-Server mit `cryptsetup` und geben Sie das Credential aus Schritt 1 ein:
+Das Image ist eine gewöhnliche verschlüsselte Linux-Festplatte. Öffnen Sie die neueste Datei auf einem beliebigen Linux-Server mit `cryptsetup` und geben Sie den Datenträgerschlüssel aus Schritt 1 ein:
 
 ```bash
 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app

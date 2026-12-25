@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 7
 language: zh
-sourceHash: "4a3b4ac019298e45"
+sourceHash: "ad928d3d26d04dfc"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
@@ -39,7 +39,7 @@ Mehmet 找到了 Rediacc。借助它：
 ![备份图](/img/backup-optimization.svg)
 
 ### 智能备份技术
-* **表现如同完整备份**，但物理上只存储**发生变化的数据**
+* 每个备份都可以像**完整备份**一样恢复，但物理上只存储**发生变化的数据**
 * 例如，10 TB 数据库中**每日平均变化为 100 GB**，系统**仅记录这 100 GB**
 * 每个快照都可以**直接恢复**，无需增量链。存储在 Rediacc 中的密钥不会随之恢复，需使用 `rdc repo secret set` 重新设置
 
@@ -49,7 +49,7 @@ Mehmet 找到了 Rediacc。借助它：
 * 每天变化 **100 GB** 时，一个月的每日备份只在最初的 10 TB 上增加**约 3 TB**，而每日完整副本则需要 **300 TB**
 
 **2. 兼容任意技术栈**
-* Rediacc 不限于 SQL Server，与 **MySQL、PostgreSQL、MongoDB** 及所有其他数据库兼容
+* Rediacc 备份仓库的整个磁盘，因此适用于在其中运行的任何数据库，例如 **MySQL、PostgreSQL、MongoDB** 或 SQL Server
 * 无需针对不同系统掌握**各自的专业知识**
 
 **3. 更快的周期，更少的硬件**

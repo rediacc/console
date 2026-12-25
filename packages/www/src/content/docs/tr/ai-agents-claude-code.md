@@ -74,6 +74,6 @@ Dosya eşitleme: `rdc repo sync upload mail@prod-1 --local ./config --dry-run` �
 
 ## İlgili sayfalar
 
-- [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
 - [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
 - [JSON çıktı başvurusu](/en/docs/ai-agents-json-output)

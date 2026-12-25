@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: fr
-sourceHash: "c2581a9faa92b437"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "eae778938efb6be3"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Renouvellement des licences sur les machines
@@ -17,13 +17,15 @@ Les sauvegardes planifiées s'exécutent sans surveillance et ont besoin d'une l
 
 ## Comment fonctionne le renouvellement
 
-Chaque licence enregistre l'adresse du serveur de comptes qui l'a signée. La machine présente sa licence installée à ce serveur, qui vérifie sa propre signature et renvoie une licence neuve avec une nouvelle validité. La machine l'installe et la revalide. Une machine qui dépend de deux serveurs de comptes renouvelle auprès de chacun. Le renouvellement relie aussi de nouveau la licence à la machine après une migration de VM.
+Chaque licence enregistre l'adresse du serveur de compte qui l'a signée. La machine présente sa licence installée à ce serveur, qui vérifie sa propre signature et renvoie une licence neuve avec une nouvelle validité. La machine l'installe et la revalide. Une machine qui dépend de deux serveurs de compte renouvelle auprès de chacun. Le renouvellement relie aussi de nouveau la licence à la machine après une migration de VM.
 
-Chaque sauvegarde planifiée tente d'abord un renouvellement. La tentative est faite au mieux : un refus, un problème réseau ou un agent Rediacc plus ancien n'empêche donc jamais la sauvegarde elle-même. Le renouvellement peut aussi être lancé à la main sur la machine :
+Chaque sauvegarde planifiée tente d'abord un renouvellement. La tentative est faite au mieux : un refus, un problème réseau ou un agent Rediacc plus ancien n'empêche donc jamais la sauvegarde elle-même. Les licences peuvent aussi être actualisées à la main depuis le poste de travail :
 
 ```bash
-sudo renet license renew
+rdc plan refresh -m <machine>
 ```
+
+Si vous êtes connecté, la commande récupère à nouveau les licences de la machine depuis le compte. Sans connexion, la machine renouvelle elle-même celles de ses licences qui doivent l'être, comme avant une sauvegarde.
 
 Un dépôt expiré ne bloque pas les autres sur la même machine.
 

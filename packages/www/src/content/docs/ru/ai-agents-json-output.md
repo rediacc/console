@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ru
-sourceHash: "07a0ff5817d4e65a"
+sourceHash: "f2ea6e33683c8bb7"
 sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
@@ -67,7 +67,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `REDIACC_KEY_ROTATED` | Ключ конфигурации сменили после создания разрешения, поэтому его нужно авторизовать заново. |
 | `POLICY_DENIED` | Явное согласие или потолок политики организации не позволяет использовать этот инструмент. |
 | `NEEDS_CONFIRMATION` | Перед выполнением вызова нужно подтверждение пользователя. |
-| `REDIACC_RATE_LIMITED` | Больше 60 вызовов в минуту или 5 одновременных для одного разрешения. В сообщении указано, сколько секунд подождать. |
+| `REDIACC_RATE_LIMITED` | Больше 60 вызовов в минуту или больше 5 одновременных для одного разрешения. В сообщении указано, сколько секунд подождать. |
 
 Исполнитель, выполняющий команду с изменением конфигурации, может также ответить `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` или `AUDIT_UNAVAILABLE`, а на сессию, которую исполнитель потерял, он отвечает `EXECUTOR_SESSION_UNKNOWN`. См. [Прокси и исполнитель](/ru/docs/proxy-and-executor).
 

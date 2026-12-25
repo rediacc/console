@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "daf20c1e0a4bccaf"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "1ee5ff3f323743c4"
+sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
 ---
 
 # Config Storage
@@ -18,8 +18,8 @@ Config Storage hält die CLI-Configs einer Organisation über Geräte und Teammi
 
 ## Wie es funktioniert
 
-- **Organisationsschlüssel.** Ein Schlüssel verschlüsselt die Configs aller Teams. Jedes Mitglied hält eine versiegelte Kopie.
-- **Entsperrschlüssel.** Ein PRF-Passkey oder der Recovery-Code. Jeder einzelne öffnet die Config.
+- **Organisationsschlüssel.** Standardmäßig verschlüsselt ein Schlüssel die Configs aller Teams. Jedes Mitglied hält eine versiegelte Kopie.
+- **Möglichkeiten zum Entsperren.** Ein Entsperrschlüssel, also ein Passkey, der den Tresor öffnet, oder der Recovery-Code. Eines von beiden genügt, um die Config zu öffnen.
 - **Freigabeschlüssel.** Jeder Passkey. Er signiert gefährliche Befehle und öffnet nie die Config.
 
 Das Entsperren gilt pro Gerät. Nach einmaligem Entsperren braucht die tägliche CLI-Arbeit keinen Passkey-Tipp mehr.
@@ -28,8 +28,8 @@ Das Entsperren gilt pro Gerät. Nach einmaligem Entsperren braucht die tägliche
 
 Voraussetzungen: Zwei-Faktor-Authentifizierung für das Konto, ein Passkey-Anbieter mit PRF-Unterstützung (oder ein Telefon per QR-Code) sowie Chrome 133+, Edge 133+, Firefox 130+ oder Safari 17+.
 
-1. Öffnen Sie **Config Storage** in der Seitenleiste des Portals und klicken Sie auf **Set Up Config Storage**.
-2. Registrieren Sie einen Entsperrschlüssel und klicken Sie auf **Create config store**.
+1. Öffnen Sie **Tresor** in den Portaleinstellungen und klicken Sie auf **Tresor einrichten**.
+2. Registrieren Sie einen Entsperrschlüssel und klicken Sie auf **Konfigurationsspeicher erstellen**.
 3. Speichern Sie das **Recovery-Kit**. Ohne es wird die Einrichtung nicht abgeschlossen.
 4. Fügen Sie einen zweiten Entsperrschlüssel hinzu, damit der Verlust eines Geräts keine Aussperrung bedeutet.
 5. Verbinden Sie die CLI:
@@ -49,21 +49,21 @@ Standardmäßig erledigt ein Passkey beide Aufgaben, wenn er entsperren kann. Ei
 Ein gefährlicher Befehl ändert oder löscht Daten auf einer Maschine oder in einem Repository.
 
 - **Safe mode (Standard).** Jeder gefährliche Befehl verlangt einen Tipp mit dem Freigabeschlüssel, der für diesen Befehl einmal gilt.
-- **Dangerously allow.** Standardmäßig aus. Ein Owner oder Admin aktiviert es für die Organisation, danach schaltet es ein Mitglied für 15 Minuten bis 8 Stunden ein. Ein Banner bleibt sichtbar, bis es endet.
-- **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während Dangerously allow eingeschaltet ist, und Dangerously allow gilt nicht für Befehle, die eine KI vorschlägt.
+- **Auf eigenes Risiko erlauben.** Standardmäßig aus. Ein Owner oder Admin aktiviert es für die Organisation, danach schaltet es ein Mitglied für 15 Minuten bis 8 Stunden ein. Ein Banner bleibt sichtbar, bis es endet.
+- **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während „Auf eigenes Risiko erlauben“ eingeschaltet ist, und „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die eine KI vorschlägt. Die KI fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen.
 
 ## Configs pro Team
 
-Eine Organisationseinstellung legt fest, wie viele Configs ein Team halten darf. Ein Owner oder Admin ändert sie auf der Seite Config Storage, nachdem er seine Identität bestätigt hat.
+Eine Organisationseinstellung legt fest, wie viele Configs ein Team halten darf. Ein Owner oder Admin ändert sie auf der Seite Tresor, nachdem er seine Identität bestätigt hat.
 
 | Einstellung | Verhalten |
 |---|---|
-| **One** (Standard) | Jedes Team hält eine einzige Config. |
-| **Several** | Ein Team darf mehr als eine halten. |
+| **Eine** (Standard) | Jedes Team hält eine einzige Config. |
+| **Mehrere** | Ein Team darf mehr als eine halten. |
 
-- Organisationen, die bereits mehrere Configs für ein Team hielten, starten bei **Several**. Das Zurückschalten auf **One** wird abgelehnt, solange ein Team mehr als eine hält.
+- Organisationen, die bereits mehrere Configs für ein Team hielten, starten bei **Mehrere**. Das Zurückschalten auf **Eine** wird abgelehnt, solange ein Team mehr als eine hält.
 - Die erste Config eines Teams ist sein **Standard**, und die Konsole öffnet sie. Das Löschen des Standards befördert die älteste verbleibende Config des Teams.
-- Bei **One** bietet `rdc vault enable` bei einem Team, das schon eine Config hat, an, sich daran anzuhängen. Ohne Terminal endet es mit einem Fehler, der die Config-ID nennt. Führen Sie es mit `--config-id <id>` erneut aus, um anzuhängen.
+- Bei **Eine** bietet `rdc vault enable` bei einem Team, das schon eine Config hat, an, sich daran anzuhängen. Ohne Terminal endet es mit einem Fehler, der die Config-ID nennt. Führen Sie es mit `--config-id <id>` erneut aus, um anzuhängen.
 
 ## Configs benennen
 
@@ -78,7 +78,7 @@ rdc vault enable --name prod-eu
 - **Vergebener Name.** Der Befehl endet und nennt die ID der vorhandenen Config. Wählen Sie einen anderen Namen oder hängen Sie sich mit `--config-id <id>` an.
 - **Standard.** Ohne `--name` gilt der Name der lokalen Config.
 
-Im Portal versieht **Name it** eine unbenannte Config mit einem Namen, und eine Umbenennung ändert ihn. Ein Schlüsselwechsel verschlüsselt jeden Namen neu.
+Im Portal versieht **Benennen** eine unbenannte Config mit einem Namen, und eine Umbenennung ändert ihn. Ein Schlüsselwechsel verschlüsselt jeden Namen neu.
 
 ## Änderungen anderer Mitglieder
 
@@ -90,6 +90,8 @@ Wenn ein anderes Mitglied pusht, erfährt das Portal innerhalb von fünf Minuten
 - **CLI.** `rdc vault status` zeigt die gecachte Version und die Version des Servers, mit Autor und Zeitpunkt. Offline gibt es `serverVersion: unknown` aus. Ein Push, der nach drei Versuchen weiterhin kollidiert, nennt Serverversion und Autor und verweist auf `rdc vault refresh`.
 
 ## Teamisolierung
+
+Der Wechsel zu einem Tresor pro Team ist in dieser Version nicht verfügbar.
 
 Ein Owner der Organisation kann jedem Team einen eigenen Config-Store mit eigenem Schlüssel geben. Der Owner bestätigt mit einem Passkey und lässt die Seite danach geöffnet, während der Browser jede gespeicherte Version der Team-Configs unter den neuen Schlüssel des Teams verschiebt. Am Ende wird einmalig ein Recovery-Kit angezeigt, das jeden neuen Store öffnet. Wer den Organisationsschlüssel vor der Umstellung besaß, behält ihn, sodass bereits Erfasstes lesbar bleibt; die Isolation schützt, was danach geschrieben wird.
 

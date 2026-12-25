@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.1
 language: ru
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Мониторинг: восстановление
@@ -43,7 +43,7 @@ rdc machine repair server-1 --code cert.expiry.near
 |---|---|
 | `datastore.usage.high`, `repo.disk.high` | Trim, затем очистка остановленных контейнеров, висячих томов и неиспользуемых образов |
 | `container.unhealthy`, `container.restart-loop` | Перезапуск контейнера |
-| `renet.binary.replaced` | Перезапуск затронутых сервисов репозитория (только в окне обслуживания) |
+| Сервис Rediacc всё ещё работает на заменённой версии (код заканчивается на `.binary.replaced`) | Перезапуск затронутых сервисов репозитория (только в окне обслуживания) |
 | `cert.expiry.near` | Перезапуск прокси, чтобы он повторил продление |
 | `acme.challenge.cname-shared` | Добавление записи-якоря ACME (см. ниже) |
 | `repo.health.warning`, `repo.health.error` | Выполнение `repair()` репозитория |

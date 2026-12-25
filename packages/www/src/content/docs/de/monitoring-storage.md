@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.2
 language: de
-sourceHash: "759590de9675d4dd"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "11b9b44331887555"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Überwachung: Speicherzustand und Scrub
@@ -63,8 +63,10 @@ Nicht korrigierbare Blöcke lassen sich nicht reparieren, da ein Datastore auf e
 Nach einem Stromausfall oder einer Plattenmigration:
 
 ```bash
-rdc term connect server-1 -c "sudo renet maintenance scrub --datastore /mnt/rediacc"
+rdc term connect server-1 -c "sudo systemctl start rediacc-scrub.service"
 ```
+
+Der Befehl endet, wenn der Scrub fertig ist, und gibt kein Ergebnis aus. Lesen Sie das Ergebnis in `scrub_status`.
 
 ## Verwandte Themen
 

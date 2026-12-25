@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 2
 language: tr
-sourceHash: "7ab1a52cd5b96acd"
+sourceHash: "ae269d80d87b7991"
 sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
@@ -50,9 +50,9 @@ rdc update --channel stable
 
 Bir dağıtımın kök yöneticisi, servisin kabul ettiği en eski istemci sürümlerini **/account/admin/version-policy** sayfasında belirler; böylece bir sürüm, her kurulumun güncellenmesini beklemeden kullanımdan kaldırılabilir. Her istemci türünün (CLI, masaüstü ve web) kendi satırı vardır.
 
-1. **Add policy**, satırı olmayan bir istemci türü için satırı oluşturur.
+1. **Politika ekle:** yanında, istemci türünün adını taşıyan **Ekle**, satırı olmayan bir istemci türü için yeni bir satır açar.
 2. **Edit**, servisin istemciyi reddettiği altındaki **Min Version** değerini ve istemciye güncelleme söylenen altındaki **Warn Version** değerini ayarlar.
-3. **Save**, değişikliği zamanı ve değişikliği yapan yöneticiyle kaydeder.
+3. **Kaydet** veya yeni bir satırda **Ekle**, değişikliği zamanı ve değişikliği yapan yöneticiyle kaydeder.
 
 ## İlgili sayfalar
 

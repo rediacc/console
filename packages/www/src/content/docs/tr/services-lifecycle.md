@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: tr
-sourceHash: "1421e5583a666d9d"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "34c86df1d8a0ed66"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Rediaccfile yaşam döngüsü
@@ -45,7 +45,7 @@ Bildirimi olmayan bir `repair()`, `operator-only`'dir. `window=only`, `--window-
 
 ## Zaman aşımları
 
-`up()` ve `down()` işlevlerinin her biri 10 dakika alır. Bunu `--up-timeout` ve `--down-timeout` ile ya da makinedeki `RENET_UP_TIMEOUT`, `RENET_DOWN_TIMEOUT`, `RENET_HEALTH_TIMEOUT` ve `RENET_REPAIR_TIMEOUT` ile değiştirin. Bir Rediaccfile, bir yorum satırıyla limiti yükseltebilir:
+`up()` ve `down()` işlevlerinin her biri 10 dakika alır. Bir Rediaccfile, bir yorum satırıyla bir limiti yükseltebilir:
 
 ```bash
 # rediacc:timeout up=20m down=15m backup=120s health=60s repair=10m

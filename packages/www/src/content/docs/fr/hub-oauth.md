@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.2
 language: fr
-sourceHash: "730579437467ecf3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "442892003ed3dd89"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # OAuth du Hub
@@ -29,6 +29,9 @@ Le Hub fonctionne avec tout fournisseur OAuth2 standard. Les paramètres sont de
 | `HUB_OAUTH_REDIRECT_URI` | URL de rappel de remplacement, calculée lorsqu'elle est vide | Non |
 | `HUB_OAUTH_SCOPES` | Portées supplémentaires, séparées par des espaces | Non |
 | `HUB_SESSION_SECRET` | Chaîne hexadécimale pour signer les cookies de session, 32 octets ou plus | Recommandé |
+| `HUB_ALLOWED_GROUPS` | Groupes dont les membres peuvent se connecter, séparés par des virgules ; `*` seul pour tout le monde | Oui |
+| `HUB_OAUTH_GROUPS_PATH` | Chemin en notation pointée vers les groupes dans le JSON userinfo, par défaut `groups` à côté du nom d'utilisateur | Non |
+| `HUB_ADMIN_USERS` | Noms d'utilisateur des administrateurs, séparés par des virgules | Non |
 
 Le chemin userinfo est un chemin en notation pointée dans la réponse JSON. Pour `{"ocs":{"data":{"id":"alice"}}}`, utilisez `ocs.data.id`.
 
@@ -62,7 +65,15 @@ HUB_OAUTH_USERINFO_PATH=login
 HUB_OAUTH_SCOPES=read:user
 ```
 
-Tout utilisateur qui peut s'authentifier auprès du fournisseur configuré peut ouvrir un environnement. Restreignez l'accès au niveau du fournisseur, par exemple avec une application OAuth dédiée ou une politique de groupe.
+Se connecter auprès du fournisseur ne suffit pas. Le Hub ne laisse entrer un utilisateur que si l'un de ses groupes figure dans `HUB_ALLOWED_GROUPS`. Il lit les groupes dans la réponse userinfo, par défaut dans le champ `groups` à côté du nom d'utilisateur. Sans `HUB_ALLOWED_GROUPS`, toute connexion est refusée. La valeur `*` seule laisse entrer tous ceux qui peuvent se connecter auprès du fournisseur.
+
+GitHub n'envoie aucun groupe dans cette réponse : les noms de groupe ne fonctionnent donc pas avec lui, et `*` laisse entrer n'importe quel compte GitHub. Utilisez un fournisseur qui envoie les groupes lorsque l'accès doit être limité.
+
+Une connexion dure 24 heures au maximum. Elle se termine plus tôt à la déconnexion, avec `sudo renet hub signout <username>` ou `--all`, ou lorsque le Hub redémarre avec des paramètres de connexion modifiés. Aucun autre redémarrage ne déconnecte qui que ce soit.
+
+La suppression d'un utilisateur chez le fournisseur prend effet à la connexion suivante. [Exploitation du Hub](/fr/docs/hub-operations) montre comment mettre fin à l'accès immédiatement.
+
+Définissez d'abord `HUB_ALLOWED_GROUPS` dans `hub/.env`, puis mettez l'agent à jour avec `rdc machine setup <machine>`.
 
 ## Voir aussi
 

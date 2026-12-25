@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ar
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 |---|---|---|
 | بيئة التشغيل | خدمة Docker معزولة | فضاء أسماء في عنقود |
 | متغير البيئة | `DOCKER_HOST` | `KUBECONFIG` |
-| غلاف النشر | `renet compose` | `renet kube` |
+| يُنشر بواسطة | `renet compose` في Rediaccfile | الملفات في `manifests/`، ويطبّقها `rdc repo up` |
 | التفرّع | نسخة من المستودع | نسخة من فضاء الأسماء ووحداته |
 | نسخ المكان بأكمله | لا ينطبق | `rdc cluster fork` و`rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: names
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## دعم بيئتي التشغيل في Rediaccfile
+## النشر على عنقود
 
-يعتمد نقل مستودع بين Docker وKubernetes على اصطلاح لا على تحويل الملفات التعريفية. المستودع الذي يوفّر المسارين ضمن `up()` و`down()` ينتقل بحرية في الاتجاهين. يُضبط `KUBECONFIG` عند هدف عنقود، و`DOCKER_HOST` عند هدف جهاز.
+يطبّق `rdc repo up` كل ملف في مجلد `manifests/` الخاص بالمستودع على فضاء أسمائه، ثم يشغّل `up()` من Rediaccfile. ولا تُقرأ المجلدات الفرعية. ولا يحتاج Rediaccfile إلى أي أمر للملفات التعريفية:
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-المستودع الذي تفتقد بيئة تشغيل الوجهة يُرفض بعد نقل البيانات، مع رسالة تسمّي المسار المفقود. ولا يتلف شيء.
+يُضبط `KUBECONFIG` في الدالتين، ولا يُضبط `DOCKER_HOST`. ويُرفض على العنقود أي Rediaccfile يحتوي على `renet compose`، فلا يمكن لملف Rediaccfile واحد أن يخدم جهازاً وعنقوداً معاً. ولا يحوّل Rediacc ملف compose إلى ملفات تعريفية.
 
 ## تفرّع مستودع
 

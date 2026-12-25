@@ -32,7 +32,7 @@ Quando o armazenamento está vazio, ativar semeia-o a partir da configuração l
 
 Um servidor ou runner de CI sem navegador inscreve-se com um segredo de máquina.
 
-1. Emita o segredo na página **Machine secrets** com o armazenamento desbloqueado. O segredo `RM1-` é mostrado uma vez com o seu id e tem o âmbito da equipa selecionada no portal.
+1. Emita o segredo na página **Segredos de máquina** com o armazenamento desbloqueado. O segredo `RM1-` é mostrado uma vez com o seu id e tem o âmbito da equipa selecionada no portal.
 2. Crie um token de API com o âmbito `config:enroll` para a mesma equipa. O token de outra equipa não pode registar o segredo.
 3. Inscreva:
 

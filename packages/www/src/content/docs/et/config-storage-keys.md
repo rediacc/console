@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: et
-sourceHash: "aa2478f77b49d40d"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "13f1b90e4666afc9"
+sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
 ---
 
 # Võtmed ja taaste
@@ -18,15 +18,15 @@ Iga liige avab konfiguratsiooni oma avamisvõtmetega ja kinnitab ohtlikke käske
 
 ## Võtmetüübid
 
-| Roll | Millised passkey'd | Mida see teeb |
+| Roll | Millised pääsuvõtmed | Mida see teeb |
 |---|---|---|
-| **Avamisvõti** | Passkey, mis annab PRF-saladuse | Avab konfiguratsiooni |
-| **Kinnitusvõti** | Mis tahes passkey | Allkirjastab ohtlike käskude kinnitused |
-| **Taastekood** | `RC1-` kood taastekomplektist | Avab konfiguratsiooni, kui passkey'd käepärast pole |
+| **Avamisvõti** | Pääsuvõti, mis annab PRF-saladuse | Avab konfiguratsiooni |
+| **Kinnitusvõti** | Mis tahes pääsuvõti | Allkirjastab ohtlike käskude kinnitused |
+| **Taastekood** | `RC1-` kood taastekomplektist | Avab konfiguratsiooni, kui pääsuvõtit käepärast pole |
 
-Organisatsioon, kes soovib ainult riistvaralist avamist, lülitab sisse poliitika **nõua passkey'd**, mis lubab ainult passkey'd ja taastekoode. Avamisvõtmeid lisatakse ja eemaldatakse konfiguratsioonisalve lehel midagi uuesti krüptimata.
+Organisatsioon saab lehel Seif sisse lülitada valiku **Nõua pääsuvõtmeid**. Siis avavad liikmed pääsuvõtmega ja ainus muu võimalus on taastekood. Avamisvõtmeid lisatakse ja eemaldatakse lehel Seif midagi uuesti krüptimata.
 
-## Passkey ühilduvus
+## Pääsuvõtmete ühilduvus
 
 | Pakkuja | Avamisvõti | Kinnitusvõti |
 |---|:---:|:---:|
@@ -49,15 +49,15 @@ Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahk
 
 ## Liikmed
 
-Halda liikmeid lehel **Konfiguratsioonisalv → Liikmed**.
+Halda liikmeid portaali lehel **Seifi liikmed**.
 
 1. **Lisa.** Uus liige loob brauseris võtmepaari ja administraatori avatud brauser pitseerib organisatsiooni võtme selle jaoks.
-2. **Kontrolli.** Enne võtme jagamist loeb liige koodi oma ekraanilt ette telefonis või silmast silma ja administraator sisestab selle. Seejärel loeb administraator ette seifi koodi ja liige sisestab selle enne võtme avamist. Mõlemad koodid on lehel „Võtmepesad“.
+2. **Kontrolli.** Enne võtme jagamist loeb liige koodi oma ekraanilt ette telefonis või silmast silma ja administraator sisestab selle. Seejärel loeb administraator ette seifi koodi ja liige sisestab selle enne võtme avamist. Portaal näitab mõlemat koodi avamisviiside lehel.
 3. **Eemalda.** Liikme võtmed ja tokenid kustutatakse kohe. Vaja on kaheastmelist autentimist ja uuesti autentimist.
 
 ## Organisatsiooni võtme vahetamine
 
-Kasuta konfiguratsioonisalve lehte või käivita:
+Kasuta lehte Seif või käivita:
 
 ```bash
 rdc vault rotate-key
@@ -69,7 +69,7 @@ rdc vault rotate-key
 - Eemaldatud liikmed ei saa midagi.
 - Masinasaladused ja agendiload lõpevad ning need tuleb uuesti välja anda.
 
-Organisatsioon saab valida selle asemel **kutsu uuesti pärast võtme vahetust**: uus võti läheb ainult administraatorile ja kõik teised liikmed liituvad uuesti kutsega.
+Organisatsioon saab valida selle asemel **Kutsu pärast võtmevahetust uuesti**: uus võti läheb ainult administraatorile ja kõik teised liikmed liituvad uuesti kutsega.
 
 ## Seotud
 

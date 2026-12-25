@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ Kubernetesクラスターは、Dockerリポジトリと同じモデルに従い�
 |---|---|---|
 | 実行環境 | 分離されたDockerデーモン | クラスター内のネームスペース |
 | 環境変数 | `DOCKER_HOST` | `KUBECONFIG` |
-| デプロイのラッパー | `renet compose` | `renet kube` |
+| デプロイの手段 | Rediaccfile内の`renet compose` | `manifests/`内のファイル。`rdc repo up`が適用 |
 | フォーク | リポジトリのコピー | ネームスペースとそのボリュームのコピー |
 | 全体のコピー | 該当なし | `rdc cluster fork`、`rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: names
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Rediaccfileで両方のランタイムに対応する
+## クラスターにデプロイする
 
-リポジトリをDockerとKubernetesの間で移すのは、マニフェストの変換ではなく、規約に頼っています。`up()`と`down()`の中で両方の経路を用意しているリポジトリは、どちらの方向にも自由に移動できます。`KUBECONFIG`はクラスターが対象のときに、`DOCKER_HOST`はマシンが対象のときに設定されます。
+`rdc repo up`は、リポジトリの`manifests/`フォルダー内のすべてのファイルをそのリポジトリのネームスペースに適用し、その後Rediaccfileの`up()`を実行します。サブフォルダーは読み取りません。マニフェストのためのコマンドは、Rediaccfileに必要ありません。
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-移行先のランタイムに対応していないリポジトリは、データ転送の後に拒否され、不足している経路を示すメッセージが表示されます。データが壊れることはありません。
+`KUBECONFIG`は両方の関数で設定され、`DOCKER_HOST`は設定されません。`renet compose`を含むRediaccfileはクラスターでは拒否されるため、1つのRediaccfileをマシンとクラスターの両方には使えません。Rediaccは、composeファイルをマニフェストに変換しません。
 
 ## リポジトリをフォークする
 

@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 14
 language: zh
-sourceHash: "6acab7c3eeac883f"
+sourceHash: "836439802a3ccefd"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -46,7 +46,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-系统信息、仓库、容器，一条命令全部获取。不带过滤器的 `query` 命令返回完整信息；带 `--system`、`--containers`、`--repositories`、`--services`、`--network` 或 `--block-devices` 时只返回对应部分。
+系统信息、仓库、容器，一条命令全部获取。不带任何标志的 `rdc machine status` 返回完整信息；带 `--system`、`--containers`、`--repositories`、`--services`、`--network` 或 `--block-devices` 时只返回对应部分。
 
 ## 本地健康检查
 

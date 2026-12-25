@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "d400c8474eb4189f"
+sourceHash: "07c071a3bfbb96a4"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -33,10 +33,10 @@ Die Karte **Security advisories** in den Einstellungen legt einen Mindestschwere
 
 | Aktion | Wirkung |
 |---|---|
-| **Check now** | Führt die Exposure-Prüfung aus |
-| **Fix with AI** | Der Zustimmungsklick, der das Modell beim eigenen Anbieter des Mitglieds startet |
-| **Claim** | Markiert das Mitglied als Bearbeiter, andere sehen den Inhaber und treten dem Chat bei |
-| **Skip with reason**, **Snooze** | Schließt den Fall mit einer Begründung oder blendet ihn für 1, 7 oder 30 Tage aus |
+| **Jetzt prüfen** | Führt die Exposure-Prüfung aus |
+| **Mit KI beheben** | Der Zustimmungsklick, der das Modell beim eigenen Anbieter des Mitglieds startet |
+| **Übernehmen** | Markiert das Mitglied als Bearbeiter, andere sehen den Inhaber und treten dem Chat bei |
+| **Überspringen**, **Zurückstellen** | Schließt den Fall mit einer Begründung oder blendet ihn für 1, 7 oder 30 Tage aus |
 
 ## Exposure-Prüfung
 
@@ -62,7 +62,7 @@ Dieselbe Seite genehmigt Befehle, die von der CLI ausgelöst wurden, mit einem A
 
 ## Kuratierung (Root)
 
-`/account/admin/advisories` ist die Redaktionsseite der Root-Installation. Sie listet Quelldatensätze auf, bearbeitet kuratierte Hinweise, zeigt sie gegen Sonden-Fixtures vorab an und veröffentlicht oder zieht sie zurück. **Draft with AI** nutzt Rediacc-Guthaben. Ein Broadcast-Flag öffnet für jedes Team einen Fall.
+`/account/admin/advisories` ist die Redaktionsseite der Root-Installation. Sie listet Quelldatensätze auf, bearbeitet kuratierte Hinweise, zeigt sie gegen Sonden-Fixtures vorab an und veröffentlicht oder zieht sie zurück. **Mit KI entwerfen** nutzt Rediacc-Guthaben. Ein Broadcast-Flag öffnet für jedes Team einen Fall.
 
 ## Verwandte Themen
 

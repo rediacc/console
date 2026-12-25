@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: ar
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `rediacc.repo_name` | اسم المستودع |
 | `rediacc.tcp_ports` و`rediacc.udp_ports` | المنافذ التي تستمع عليها الخدمة |
 
-الحاوية التي تحمل هذه التسميات فقط تحصل على مسار تلقائي. وينبغي أن تبقى الخدمات الداخلية مثل قواعد البيانات والذاكرات المؤقتة على هذه الحالة.
+الحاوية التي تحمل هذه التسميات فقط لا تحصل على أي مسار من الإنترنت. وينبغي أن تبقى الخدمات الداخلية مثل قواعد البيانات والذاكرات المؤقتة على هذه الحالة. ولمنح خدمة مساراً تلقائياً عبر HTTPS، أضف تسمية `rediacc.service_port` مع منفذ HTTP الخاص بها.
 
 ## نطاق مخصص بتسمية واحدة
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: tr
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # CLI ve sunucu ajanı
@@ -79,6 +79,6 @@ Bu komutlar SSH üzerinden değil, yerel olarak çalışır. Tam belgeler için 
 
 ## Rediaccfile Notu
 
-Bir `Rediaccfile`, servislerini `renet compose -- ...` ile başlatır ve durdurur. Rediaccfile fonksiyonları, komutun zaten kurulu olduğu sunucuda çalışır; böylece aynı dosya her makinede çalışır.
+Bir `Rediaccfile`, servislerini bir Rediacc ajanı komutu olan `renet compose -- ...` ile başlatır ve durdurur. Rediaccfile fonksiyonları, ajanın zaten kurulu olduğu sunucuda çalışır; böylece aynı dosya her makinede çalışır.
 
 İş istasyonundan iş yüklerini `rdc repo up` ve `rdc repo down` ile başlatın ve durdurun.

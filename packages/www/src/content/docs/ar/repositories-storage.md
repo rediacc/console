@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: ar
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc repo policy get my-app                                             # stored 
 
 - يرفض التكبير التلقائي عندما تهبط المساحة الحرة للمجمّع دون احتياطي.
 - ينتظر التكبير التلقائي بين تكبيرين للمستودع نفسه ولا يتجاوز `--max-quota` أبداً.
-- لا شيء يصغّر تلقائياً. يبقى خفض الحد الأقصى `repo resize` يدوياً وغير متصل.
+- لا شيء يصغّر تلقائياً. يبقى خفض الحد الأقصى `repo resize` يدوياً والمستودع غير مُركَّب.
 - يتقدم إعداد لكل مستودع على الافتراضي على مستوى الجهاز، ولا يغيّر تكرار `policy set` إلا الخيارات الممرَّرة.
 
 يضبط الأمر نفسه [حدود الموارد](/ar/docs/repositories-limits).

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: ja
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # CLIとサーバーエージェント
@@ -79,6 +79,6 @@ rdc ops down               # Destroy cluster
 
 ## Rediaccfileに関する注意
 
-`Rediaccfile`は、`renet compose -- ...`でサービスを起動・停止します。Rediaccfileの関数はサーバー上で実行され、そこにはこのコマンドが既にインストールされているため、同じファイルがどのマシンでも動作します。
+`Rediaccfile`は、Rediaccエージェントのコマンドである`renet compose -- ...`でサービスを起動・停止します。Rediaccfileの関数はサーバー上で実行され、そこにはエージェントが既にインストールされているため、同じファイルがどのマシンでも動作します。
 
 ワークステーションからは、`rdc repo up`と`rdc repo down`を使用してワークロードを起動・停止してください。

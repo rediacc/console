@@ -14,7 +14,7 @@ sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 
 # Kohapealne paigaldus
 
-Rediacc saab käitada kontoserverit, veebiportaali ja CLI jaotust infrastruktuuril, mida klient kontrollib. `rdc server install` teeb kogu töö SSH kaudu kättesaadavas masinas: masinakontrollid, Rediacci agendi seadistus, DNS, TLS, võtmete genereerimine, litsentsimine, käivitamine ja omanikukonto. Vaja on registreeritud kontot (`rdc auth login`). Server haldab seejärel oma litsentse plaani piirides.
+Rediacc saab käitada kontoserverit, veebiportaali ja CLI jaotust infrastruktuuril, mida klient kontrollib. `rdc server install` teeb kogu töö SSH kaudu kättesaadavas masinas: masinakontrollid, Rediacci agendi seadistus, DNS, TLS, võtmete genereerimine, litsentsimine, käivitamine ja omanikukonto. Vaja on registreeritud kontot (`rdc auth login`). Server haldab seejärel oma litsentse paketi piirides.
 
 Igal väärtusel on lipp. Terminalis küsitakse puuduvat väärtust. Lipuga `--yes` ei küsita midagi ja puuduvast väärtusest keeldutakse. Iga samm salvestatakse, seega kordus jätab tehtu vahele.
 
@@ -59,18 +59,18 @@ rdc server status accounts.example.com
 
 Olek näitab tervist, taset, sertifikaati ja tõmmist. `--machine` ja `--repo` nimetavad sihtmärgi, kui seadmel pole domeeni jaoks paigalduskirjet.
 
-## Passkey'd ja konfiguratsioonisalv
+## Pääsuvõtmed ja konfiguratsioonisalv
 
-[Konfiguratsioonisalv](/et/docs/config-storage) vajab passkey'sid ja brauser seob iga passkey portaali domeeniga. Server võtab mõlemad väärtused oma avalikust aadressist, nii et `--domain` valikuga paigaldus lisaseadistust ei vaja. Kaks muutujat serveri failis `secrets.env` asendavad need väärtused:
+[Konfiguratsioonisalv](/et/docs/config-storage) vajab pääsuvõtmeid ja brauser seob iga pääsuvõtme portaali domeeniga. Server võtab mõlemad väärtused oma avalikust aadressist, nii et `--domain` valikuga paigaldus lisaseadistust ei vaja. Kaks muutujat serveri failis `secrets.env` asendavad need väärtused:
 
 | Muutuja | Väärtus |
 |---|---|
 | `WEBAUTHN_ORIGIN` | Aadress, millel portaal avatakse, näiteks `https://accounts.example.com` |
-| `WEBAUTHN_RP_ID` | Domeen, millega passkey'd on seotud: selle aadressi host või selle ülemdomeen |
+| `WEBAUTHN_RP_ID` | Domeen, millega pääsuvõtmed on seotud: selle aadressi host või selle ülemdomeen |
 
-Kui antud väärtus ei saa töötada, siis server ei käivitu ja logi ütleb, mida parandada. IP-aadressil või krüptimata HTTP kaudu brauserid passkey'sid ei paku. Server töötab siis ilma konfiguratsioonisalveta ja kirjutab põhjuse logisse.
+Kui antud väärtus ei saa töötada, siis server ei käivitu ja logi ütleb, mida parandada. IP-aadressil või krüptimata HTTP kaudu brauserid pääsuvõtmeid ei paku. Server töötab siis ilma konfiguratsioonisalveta ja kirjutab põhjuse logisse.
 
-Kui domeen hiljem muutub, ei saa olemasolevaid passkey'sid enam kasutada. Liikmed avavad konfiguratsioonisalve taastekomplektiga ja lisavad uue passkey.
+Kui domeen hiljem muutub, ei saa olemasolevaid pääsuvõtmeid enam kasutada. Liikmed avavad konfiguratsioonisalve taastekomplektiga ja lisavad uue pääsuvõtme.
 
 ## Uuendamine
 

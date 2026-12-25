@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: zh
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # 故障排除
@@ -67,7 +67,7 @@ rdc machine status server-1 --containers
 
 ## VS Code 权限错误
 
-`rdc vscode connect` 上出现 `scp: ... Permission denied` 之类的错误，源于较旧的 Rediacc 代理版本上的会话留下的文件。当前版本会在连接时修复所有权。如果错误仍然存在，请按上面的方法重启仓库守护进程，然后再次连接。
+`rdc vscode connect` 上出现 `scp: ... Permission denied` 之类的错误，源于较旧的 Rediacc 代理版本上的会话留下的文件。当前版本会在连接时修复所有权。如果错误仍然存在，请[重启仓库守护进程](/zh/docs/troubleshooting-docker)，然后再次连接。
 
 ## 终端无法打开
 

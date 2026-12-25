@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 7
 language: et
-sourceHash: "4a3b4ac019298e45"
+sourceHash: "ad928d3d26d04dfc"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
@@ -39,7 +39,7 @@ Mehmet leidis Rediacc-i. Sellega:
 ![Varukoopia diagramm](/img/backup-optimization.svg)
 
 ### Nutikas varukoopia tehnoloogia
-* **Täielikud varukoopiad näivad tehtavat**, kuid füüsiliselt salvestatakse ainult **muutunud andmed**
+* Iga varukoopiat saab taastada nagu **täisvarukoopiat**, kuid füüsiliselt salvestatakse ainult **muutunud andmed**
 * Näiteks kui 10 TB andmebaasis on **keskmiselt 100 GB päevaseid muutusi**, salvestab süsteem **ainult need 100 GB**
 * Iga hetktõmmis **taastatakse otse**, ilma inkrementide ahelata. Rediaccis hoitud saladused sellega tagasi ei tule ja need seatakse uuesti käsuga `rdc repo secret set`
 
@@ -49,7 +49,7 @@ Mehmet leidis Rediacc-i. Sellega:
 * Kui iga päev muutub **100 GB**, lisab kuu igapäevaseid varukoopiaid esimesele 10 TB-le **umbes 3 TB**, mitte **300 TB** igapäevaseid täiskoopiaid
 
 **2. Toimib iga tehnoloogiapinuga**
-* Rediacc ei piirdu SQL Serveriga. See töötab ühilduvalt **MySQL, PostgreSQL, MongoDB** ja kõigi teiste andmebaasidega
+* Rediacc varundab hoidla kogu ketta, seega töötab see iga seal jooksva andmebaasiga, näiteks **MySQL, PostgreSQL, MongoDB** või SQL Server
 * Erinevate süsteemide jaoks pole vaja **eraldi oskusteavet**
 
 **3. Kiiremad arendustsüklid, vähem riistvara**

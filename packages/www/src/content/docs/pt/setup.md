@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: pt
-sourceHash: "cf6f7b06bc6e5393"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "af09c2e52c2868a8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Configuração da Máquina
@@ -24,7 +24,7 @@ Uma configuração é um ficheiro com nome que contém as definições SSH, as m
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-O `--renet-path <path>` substitui o local onde o agente Rediacc fica nas máquinas remotas. Para mudar a chave mais tarde, execute `rdc config ssh set --key <path>`.
+Para mudar a chave mais tarde, execute `rdc config ssh set --key <path>`.
 
 ## Adicionar uma máquina
 

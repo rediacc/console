@@ -8,11 +8,11 @@ tags:
 subcategory: regulations
 order: 3
 language: pt
-sourceHash: "a1ff1efe4a4013c1"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7629cdf19d597bc2"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-A Health Insurance Portability and Accountability Act (HIPAA) define as normas dos EUA para a proteção das informações de saúde dos pacientes (PHI) detidas por entidades abrangidas e pelos seus associados comerciais. Texto integral: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
+A Health Insurance Portability and Accountability Act (HIPAA) define as normas dos EUA para a salvaguarda das informações de saúde protegidas (PHI) detidas por entidades abrangidas e pelos seus associados comerciais. Texto integral: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
 O Rediacc fornece salvaguardas técnicas. A conformidade com a HIPAA exige também políticas, análise de risco, formação e acordos que nenhum software fornece.
 
@@ -37,9 +37,9 @@ O Rediacc fornece salvaguardas técnicas. A conformidade com a HIPAA exige tamb�
 
 ## Business Associate Agreements
 
-O software do Rediacc corre na infraestrutura do cliente, e os dados dos repositórios não passam pelos sistemas do Rediacc. Normalmente é necessário um BAA com o fornecedor de infraestrutura, como um anfitrião de nuvem ou de colocation.
+O software do Rediacc corre na infraestrutura do cliente, e os dados dos repositórios não passam pelos sistemas do Rediacc, exceto os backups alojados, encriptados com chaves na posse do cliente, e o que [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA leem quando o cliente os utiliza. O próprio Rediacc não oferece nenhum BAA. A Rediacc AI não pode ser utilizada com dados de saúde. Normalmente é necessário um BAA com o fornecedor de infraestrutura, como um anfitrião de nuvem ou de colocation.
 
-O armazenamento de configuração opcional sincroniza configurações encriptadas no cliente através dos servidores do Rediacc, que não as conseguem desencriptar. Saber se o serviço de contas do Rediacc precisa de um BAA depende do que a organização lá guarda. Mantenha as PHI fora das entradas de configuração e dos nomes e etiquetas dos repositórios, e confirme a posição com um advogado.
+O armazenamento de configuração opcional sincroniza configurações encriptadas no cliente através do servidor de conta do Rediacc, que não as consegue desencriptar. Saber se o serviço de conta do Rediacc precisa de um BAA depende do que a organização lá guarda. Mantenha as PHI fora das entradas de configuração e dos nomes e etiquetas dos repositórios, e confirme a posição com um advogado.
 
 ## Cópias de desenvolvimento
 

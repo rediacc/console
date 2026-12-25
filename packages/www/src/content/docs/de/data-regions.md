@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: de
-sourceHash: "3c3607151debb636"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 # Datenregionen
@@ -31,7 +31,7 @@ Das Produkt läuft auf den `rediacc.cloud`-Domains. Dokumentation und Marketing-
 ## Was in der Region bleibt
 
 - **Kontodaten:** E-Mail, Name, Organisation, Teammitgliedschaften, Maschinennamen und das Audit-Log. Sie sind bei Cloudflare lesbar.
-- **Abrechnungs- und Abonnementdaten:** Plan, Aktivierungen und Lizenzausstellungen.
+- **Abrechnungs- und Abonnementdaten:** Tarif, Aktivierungen und Lizenzausstellungen.
 - **Verschlüsselte Konfigurations-Blobs:** auf dem Client verschlüsselt, für den Server nicht lesbar.
 - **Gehostete Backups:** vor dem Hochladen mit Schlüsseln verschlüsselt, die der Kunde hält.
 - **Transaktions-E-Mails:** Passwort-Zurücksetzungen, Magic Links und Benachrichtigungen, gesendet von einem regionalen Endpunkt. Asien-Pazifik nutzt den EU-Endpunkt.
@@ -53,7 +53,7 @@ In der EU-Region unterliegt der Speicher für Configs, Backups und das Audit-Pro
 
 Cloudflare bleibt ein US-Unternehmen unter US-Recht. Jeder Tarif mit Konto kann den Account-Dienst auch auf einem eigenen Server betreiben: siehe [On-Premise-Installation](/de/docs/on-premise).
 
-Jede Region hat ihre eigene Datenbank und ihren eigenen Speicher, und es gibt keine regionsübergreifenden Abfragen. Zwei Datenflüsse gehen darüber hinaus: E-Mails für Asien-Pazifik gehen vom EU-Endpunkt aus, und die Telemetrie aller Regionen geht an einen Endpunkt in der EU.
+Jede Region hat ihre eigene Datenbank und ihren eigenen Speicher, und es gibt keine regionsübergreifenden Abfragen. Drei Datenflüsse gehen darüber hinaus. E-Mails für Asien-Pazifik gehen vom EU-Endpunkt aus. Die Telemetrie aller Regionen geht an einen Endpunkt in der EU. Hat eine Organisation den Text zu Rediacc AI angenommen, gehen ihre Chats durch das weltweite Netzwerk von Cloudflare an Anthropic. Anthropic kann sie in den Vereinigten Staaten, Europa, Asien und Australien verarbeiten und speichert Daten in den Vereinigten Staaten. Der [Auftragsverarbeitungsvertrag](/de/data-processing-agreement) enthält die Einzelheiten.
 
 ## Verschlüsselung der Konfiguration
 
@@ -63,7 +63,7 @@ Konfigurations-Blobs werden vor dem Upload auf dem Client verschlüsselt, sodass
 
 - Ein Benutzerkonto existiert in genau einer Region.
 - Jede Region hat eine eigene Datenbank und einen eigenen Storage-Bucket.
-- Verschlüsselungsschlüssel für die Konfiguration verlassen nie das Client-Gerät.
+- Rediacc speichert den Organisationsschlüssel nur in versiegelter Form und kann ihn nicht öffnen. Der gehostete Befehlsdienst erhält die Schlüssel der Config-Teile, die er öffnet ([welche Teile, und für wie lange](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Verwandte Themen
 

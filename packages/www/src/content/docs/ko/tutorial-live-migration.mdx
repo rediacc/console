@@ -1,6 +1,6 @@
 ---
 title: "라이브 마이그레이션"
-description: "명령 하나로 실행 중인 저장소(컨테이너, 데이터베이스, 프로세스 메모리 포함)를 다른 머신으로 최소한의 다운타임으로 이전합니다."
+description: "명령 하나로 실행 중인 리포지터리(컨테이너, 데이터베이스, 프로세스 메모리 포함)를 다른 머신으로 최소한의 다운타임으로 이전합니다."
 category: "Tutorials"
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: ko
-sourceHash: "b5880d0a3b9ea59a"
+sourceHash: "b42edd3ee26b13f0"
 sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
 ---
 
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 라이브 마이그레이션
 
-서버는 교체됩니다. 하드웨어가 노후화되고, 공급자가 바뀌고, 리전이 이동합니다. `rdc repo migrate`는 명령 하나로 실행 중인 저장소를 다른 머신으로 이전합니다. `--checkpoint`를 추가하면 프로세스 메모리까지 함께 이동합니다. 데모 앱 `pulse`는 카운터를 RAM에 유지하는데, 이전 후에도 처음부터 다시 시작하지 않고 계속 카운트합니다.
+서버는 교체됩니다. 하드웨어가 노후화되고, 공급자가 바뀌고, 리전이 이동합니다. `rdc repo migrate`는 명령 하나로 실행 중인 리포지터리를 다른 머신으로 이전합니다. `--checkpoint`를 추가하면 프로세스 메모리까지 함께 이동합니다. 데모 앱 `pulse`는 카운터를 RAM에 유지하는데, 이전 후에도 처음부터 다시 시작하지 않고 계속 카운트합니다.
 
 ## 이전 방식
 
@@ -36,7 +36,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={2} />
 
-출력이 이전 과정을 설명합니다. 1단계는 소스가 온라인 상태를 유지하면서 2 GB 대용량 데이터를 전송합니다. 이후 실제 `DOWNTIME`이 출력됩니다. 2기가바이트 저장소 기준으로 수십 메가바이트, 약 20초 정도입니다.
+출력이 이전 과정을 설명합니다. 1단계는 소스가 온라인 상태를 유지하면서 2 GB 대용량 데이터를 전송합니다. 이후 실제 `DOWNTIME`이 출력됩니다. 여기서는 2기가바이트 리포지터리 기준 약 4초였고, 그동안 약 23 MB가 복사되었습니다.
 
 ## 3단계: 새 집 확인
 
@@ -48,7 +48,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-소스에는 여전히 저장소가 목록에 표시되지만 실질적으로는: 마운트 해제 상태, Docker 없음, 컨테이너 0개. 더 이상 아무것도 실행되지 않습니다. 이미지는 다음 [델타 전송](/ko/docs/tutorial-delta-transfer)의 베이스로 사용하기 위해 의도적으로 유지됩니다. 이후 다시 푸시하는 비용이 저렴해집니다.
+소스에는 여전히 리포지터리가 목록에 표시되지만 실질적으로는: 마운트 해제 상태, Docker 없음, 컨테이너 0개. 더 이상 아무것도 실행되지 않습니다. 이미지는 다음 [델타 전송](/ko/docs/tutorial-delta-transfer)의 베이스로 사용하기 위해 의도적으로 유지됩니다. 이후 다시 푸시하는 비용이 저렴해집니다.
 
 ## 5단계: 카운터가 계속 올라감
 

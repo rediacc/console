@@ -25,7 +25,7 @@ Depolar durağan halde şifrelenir ve birbirinden yalıtılır. Birkaç sonuç, 
 
 ## Sandbox
 
-Yapay zeka ajanları varsayılan olarak yalnızca fork modunda çalışır. Her deponun kendi SSH anahtarı vardır ve her bağlantı sandbox içindedir: diğer depolar okunamaz, ev dizini yazmaları depo başınadır ve sınırı çekirdek uygular.
+Yapay zekâ ajanları varsayılan olarak yalnızca fork modunda çalışır. Her deponun kendi SSH anahtarı vardır ve her bağlantı sandbox içindedir: diğer depolar okunamaz, ev dizini yazmaları depo başınadır ve sınırı çekirdek uygular.
 
 `sudo`, bir sandbox içinde `no new privileges flag is set` ile başarısız olur. Bu kasıtlıdır: sandbox ayrıcalık yükseltmeyi yasaklar ve depo sahibi depo içinde ihtiyaç duyduğu her izne zaten sahiptir. Ayrıcalıklı ana makine işlerini sandbox'ın dışında ya da `rdc repo up` ile dağıtılan bir Rediaccfile'daki `up()` içinden çalıştırın.
 

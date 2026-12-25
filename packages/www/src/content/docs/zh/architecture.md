@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0
 language: zh
-sourceHash: "0b228020d30a317e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "0044f3aacab2aaa9"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 架构
@@ -22,7 +22,7 @@ Rediacc 由两个通过 SSH 通信的部分组成：运行在操作员工作站�
 
 - **自己的 Docker 守护进程。** 容器、镜像、网络和卷都只属于一个仓库。
 - **自己的私有网络范围。** 每个服务都有自己的地址，不同仓库的容器无法互相访问。
-- **自己的加密密钥。** 仓库以加密形式静态存储，密钥由客户自己掌握。
+- **自己的加密密钥。** 仓库以加密形式静态存储，密钥保存在客户的配置中。
 
 反向代理（Traefik）会发现所有仓库中正在运行的容器，并把公网流量路由给它们，无需手动配置代理。参见[网络](/zh/docs/networking)。
 
@@ -31,7 +31,7 @@ Rediacc 由两个通过 SSH 通信的部分组成：运行在操作员工作站�
 - **rdc** 运行在 macOS、Linux 或 Windows 上。它读取本地配置，通过 SSH 连接服务器并驱动 Rediacc 代理。
 - **Rediacc 代理**以 root 权限运行在服务器上。它管理加密仓库及其 Docker 守护进程、服务编排和反向代理。`rdc` 负责安装它并使其保持最新。
 
-每个 `rdc` 命令都通过 SSH 完成工作，所以无需手动 SSH 登录。关于这两个部分的经验法则，请参见 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)。要搭建本地测试集群，请参见[实验性虚拟机](/zh/docs/experimental-vms)。
+每个 `rdc` 命令都通过 SSH 完成工作，所以无需手动 SSH 登录。关于这两个部分的经验法则，请参见 [CLI 与服务器代理](/zh/docs/cli-and-server-agent)。要搭建本地测试集群，请参见[实验性虚拟机](/zh/docs/experimental-vms)。
 
 ## rediacc 用户
 
@@ -55,7 +55,7 @@ Rediaccfile 函数和仓库 shell 会自动连到正确的守护进程，`DOCKER
 
 ## 配置结构
 
-所有 CLI 状态都是 `~/.config/rediacc/` 下的一个 JSON 文件，例如 `rediacc.json`。默认配置在首次使用时创建，`rdc config init <name>` 则创建命名配置。直接 SSH 不需要任何外部服务。可选的[加密配置同步](/zh/docs/config-storage)会按团队存储同一个文件。字段、分区和安全编辑方法见[配置结构](/zh/docs/architecture-config)。
+所有 CLI 状态都是 `~/.config/rediacc/` 下的一个 JSON 文件，例如 `rediacc.json`。默认配置在首次使用时创建，`rdc config init <name>` 则创建命名配置。直接 SSH 不需要任何外部服务。可选的[加密配置同步](/zh/docs/config-storage)会按团队存储同一个文件。各部分及安全编辑方法见[配置结构](/zh/docs/architecture-config)。
 
 ## 更多详情
 
@@ -64,6 +64,6 @@ Rediaccfile 函数和仓库 shell 会自动连到正确的守护进程，`DOCKER
 
 ## 相关内容
 
-- [CLI 与服务器代理](/zh/docs/rdc-vs-renet)
+- [CLI 与服务器代理](/zh/docs/cli-and-server-agent)
 - [服务器参考](/zh/docs/server-reference)
 - [安全模型](/zh/docs/security-model)

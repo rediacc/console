@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: it
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Avvio automatico e ripristino
@@ -18,9 +18,9 @@ Un repository con l'avvio automatico attivo si avvia da solo al boot. Se si ferm
 
 ## Come funziona l'avvio automatico
 
-Attivando l'avvio automatico si aggiunge un keyfile casuale come secondo metodo di sblocco sul volume cifrato del repository, così la macchina lo monta senza la passphrase. La passphrase continua a funzionare invariata. Al boot, l'unità `rediacc-autostart.service` monta ogni repository con avvio automatico, avvia il suo daemon Docker ed esegue l'hook `up()` del Rediaccfile. Allo spegnimento esegue `down()`, ferma Docker e chiude i volumi.
+Attivando l'avvio automatico si aggiunge un keyfile casuale come secondo metodo di sblocco sul volume cifrato del repository, così la macchina lo monta senza la chiave del disco. La chiave del disco continua a funzionare invariata. Al boot, l'unità `rediacc-autostart.service` monta ogni repository con avvio automatico, avvia il suo daemon Docker ed esegue l'hook `up()` del Rediaccfile. Allo spegnimento esegue `down()`, ferma Docker e chiude i volumi.
 
-> **Nota di sicurezza:** il keyfile apre il repository senza la passphrase. Chiunque abbia i privilegi di root sulla macchina può montare i repository con avvio automatico. Valuta questo aspetto rispetto al modello di minaccia prima di attivare l'avvio automatico su repository sensibili.
+> **Nota di sicurezza:** il keyfile apre il repository senza la chiave del disco. Chiunque abbia i privilegi di root sulla macchina può montare i repository con avvio automatico. Valuta questo aspetto rispetto al modello di minaccia prima di attivare l'avvio automatico su repository sensibili.
 
 Un repository creato prima dell'introduzione dello sblocco rapido con keyfile paga una derivazione della chiave di diversi secondi a ogni mount. Convertirlo è un'attività dell'operatore sulla macchina, con il repository smontato.
 
@@ -49,14 +49,15 @@ Un repository che non riesce a ripristinarsi viene ritentato con ritardi crescen
 | 2 | 2 minuti |
 | 3 | 5 minuti |
 | 4 | 15 minuti |
-| 5 e oltre | 30 minuti, poi 60 minuti |
+| 5 | 30 minuti |
+| 6 e oltre | 60 minuti |
 
-Dopo 5 errori consecutivi, il reconciler scrive un file marcatore e registra un errore nel log. Il marcatore sopravvive alla rotazione dei log e indica che il repository richiede l'attenzione dell'operatore. Il ripristino automatico si ferma per quel repository finché il marcatore non viene rimosso.
+Dopo 5 errori consecutivi, il reconciler scrive un file marcatore e registra un errore nel log. Il marcatore sopravvive alla rotazione dei log e indica che il repository richiede l'attenzione dell'operatore. Il ripristino automatico continua, con un tentativo ogni 60 minuti. Un ripristino riuscito rimuove il marcatore.
 
 Cause comuni:
 
 - Una licenza del repository non attendibile o scaduta.
-- Un keyfile eliminato, che non lascia alcun modo di montare senza la passphrase.
+- Un keyfile eliminato, che non lascia alcun modo di montare senza la chiave del disco.
 - Un Rediaccfile difettoso, per esempio con un errore di sintassi o un `up()` che fallisce sempre.
 
 ## Ispezionare il ripristino
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Ogni file marcatore prende il nome dal GUID di un repository. Associalo a un nome con `rdc repo list`. Dopo aver risolto la causa, elimina il marcatore, e al tick successivo del timer il tentativo viene ripetuto:
+Ogni file marcatore prende il nome dal GUID di un repository. Associalo a un nome con `rdc repo list`. Dopo che la causa è stata risolta, il tentativo successivo avviene entro 60 minuti. Per riprovare al tick successivo del timer, elimina il marcatore e l'attesa salvata:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## Correlati

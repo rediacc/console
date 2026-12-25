@@ -8,19 +8,19 @@ tags:
 subcategory: account
 order: 8.3
 language: et
-sourceHash: "5831d529a4d2e4d1"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "d8dc7947390ae38a"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-# Turvalisus
+# Konfiguratsioonisalve turvalisus
 
-Konfiguratsioonisalv on ehitatud nii, et serveri salvestuse või koodi kompromiteerimine ei paljasta konfiguratsiooni. See leht kirjeldab, mis on kaitstud, mida ükski lahendus peatada ei suuda ja kuidas levinud vigu lahendada.
+Konfiguratsioonisalv on ehitatud nii, et serverisse salvestatud andmete kompromiteerimine ei paljasta konfiguratsiooni. Muudetud veebirakendust serveeriv server on teine juhtum. See leht kirjeldab, mis on kaitstud, mida ükski lahendus peatada ei suuda ja kuidas levinud vigu lahendada.
 
 ## Mis on kaitstud
 
 Salvestatud konfiguratsioonid jäävad serveri kompromiteerimise vastu konfidentsiaalseks: sel pole organisatsiooni võtit, avamissaladust ega privaatvõtit. Iga konfiguratsioon on seotud oma salve, meeskonna ja versiooniga, nii et server ei saa ühtegi märkamatult vahetada ega muuta.
 
-Meeskonnad on eraldatud **serveripoolse ligipääsukontrolliga, mitte krüptograafilise eraldatusega**: üks organisatsiooni võti krüptib kõigi meeskondade konfiguratsioonid ja server jõustab, milliseid meeskondi liige tohib lugeda.
+Vaikimisi on meeskonnad eraldatud **serveripoolse ligipääsukontrolliga, mitte krüptograafilise eraldatusega**: üks organisatsiooni võti krüptib kõigi meeskondade konfiguratsioonid ja server jõustab, milliseid meeskondi liige tohib lugeda. [Meeskondade isoleerimine](/et/docs/config-storage#team-isolation) annab igale meeskonnale oma võtme.
 
 ## Mida ükski lahendus peatada ei suuda
 
@@ -31,6 +31,7 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 | Server saab | Server ei saa |
 |---|---|
 | Näha konfiguratsiooni ID-sid, meeskondi, versiooninumbreid, ajatempleid, bloki suurusi, väljade arvu ja tüüpe ning kliendi IP-aadresse | Näha masina, hoidla või salvestuse nimesid (need on pimendatud) ega ühtki konfiguratsiooni väärtust |
+| Näha konfiguratsiooni pitseeritud osade arvu (iga masin, hoidla ja AI-pakkuja on omaette osa, samuti seaded ja võtmed) ning seega näha, et mõni osa lisati või eemaldati | Näha osa nime |
 | Keelduda konfiguratsioonidest ja nende ajaloost, neid viivitada või kustutada | Serveerida ühe konfiguratsiooni sisu teise omana ega seda muuta, ilma et seade seda märkaks |
 | Serveerida vana versiooni seadmele, mis pole uuemat kunagi näinud | Serveerida CLI-le versiooni, mis on vanem kui see, mille see juba nägi |
 
@@ -38,12 +39,12 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 
 - Organisatsiooni võti jääb brauseri ühte taustatöölisse ja seda ei saa eksportida. Üks avamine teenindab kõiki avatud vahelehti.
 - Saladused ilmuvad maskeeritult ja üks väärtus korraga paljastatakse 2 minutiks.
-- Konfiguratsioon lukustub nõudmisel, väljalogimisel või pärast liikme valitud jõudeaega (5 minutit kuni 4 tundi, vaikimisi 30), mida organisatsioon piirab. Lukustus lõpetab ka käsuseansid ja Dangerously allow.
+- Konfiguratsioon lukustub nõudmisel, väljalogimisel või pärast liikme valitud jõudeaega (5 minutit kuni 4 tundi, vaikimisi 30 minutit), mida organisatsioon piirab. Lukustus lõpetab ka käsuseansid ja režiimi Ohtlik lubamine.
 
 ## Muud kaitsemeetmed
 
 - **Kustutamine nõuab teadmist.** Salvestatud väärtuse eemaldamine nõuab väärtuse teadmise tõestamist, seega ei saa osalise ligipääsuga agent väljasid vaikselt maha jätta.
-- **Roteeruvad tokenid.** Konfiguratsiooni tokenid roteeruvad igal päringul, on seotud esmakasutuse IP-aadressiga ja aeguvad 7 päeva pärast.
+- **Roteeruvad tokenid.** Konfiguratsiooni tokenid roteeruvad igal päringul, on seotud esmakasutuse IP-aadressiga ja aeguvad pärast 7 päeva kasutamata olekut.
 - **Suletud puhkeolekus.** kohalik vahemälu ja tokenifailid hoiavad saladusi ainult šifreeritud kujul operatsioonisüsteemi võtmehoidla võtmega, nii et kopeeritud konfiguratsioonifail või varukoopia neid ei paljasta seni, kuni sulgemine on sees (`rdc config seal off` ja `REDIACC_SECRET_STORE=file` lülitavad selle välja; vt [Konfiguratsioonisalvestuse sünkroonimine](/et/docs/config-storage-sync)).
 - **Tühistamine.** Liikme eemaldamine kustutab tema võtmed ja tokenid kohe. See, mille ta juba tõmbas, jääb tema seadmesse ning järgmine võtme vahetus hoiab ta vana võtme hilisemaid versioone avamast.
 
@@ -51,7 +52,7 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 
 | Viga | Põhjus | Parandus |
 |---|---|---|
-| PRF not supported | Passkey ei suuda PRF-saladust anda | Kasuta seda kinnitusvõtmena ja ava PRF-pakkuja või telefoniga QR-i kaudu |
+| PRF not supported | Pääsuvõti ei suuda PRF-saladust anda | Kasuta seda kinnitusvõtmena ja ava PRF-pakkuja või telefoniga QR-i kaudu |
 | X25519 not supported | Brauser liiga vana | Uuenda versioonile Chrome 133+, Edge 133+, Firefox 130+ või Safari 17+ |
 | Already configured | Organisatsioonil on salv olemas | Halda seda aadressil `/account/config-storage` |
 | Token expired | 7 päeva tegevust pole olnud või võrk muutus | Käivita `rdc auth login` või `rdc vault enable` |

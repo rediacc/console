@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: pt
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Rede
@@ -29,11 +29,11 @@ O isolamento é automático e exige o kernel Linux 6.1 ou posterior.
 
 Um proxy inverso Traefik em cada máquina deteta em segundos os contentores em execução de todos os repositórios, lê as suas etiquetas e aplica o resultado: encaminhamento HTTP/HTTPS, terminação TLS e reencaminhamento TCP/UDP.
 
-Um contentor iniciado com `renet compose` torna-se encaminhável sem configuração manual do proxy. Atualizar o agente Rediacc numa máquina não interrompe o tráfego: o proxy continua a servir a última configuração conhecida e os contentores das aplicações não são tocados.
+Um contentor com a etiqueta `rediacc.service_port` iniciado com `renet compose` torna-se encaminhável sem configuração manual do proxy. Atualizar o agente Rediacc numa máquina não interrompe o tráfego: o proxy continua a servir a última configuração conhecida e os contentores das aplicações não são tocados.
 
 Dois níveis de etiquetas controlam o encaminhamento:
 
-- **As etiquetas `rediacc.*`** são injetadas automaticamente. Um contentor só com elas recebe uma rota automática, `{service}.{repo}.{machine}.{baseDomain}`. Um fork recebe `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` sob o certificado wildcard do original, pelo que um fork não precisa de um novo certificado.
+- **As etiquetas `rediacc.*`** são injetadas automaticamente. Um serviço que também define `rediacc.service_port` recebe uma rota automática, `{service}.{repo}.{machine}.{baseDomain}`. Um fork recebe `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` sob o certificado wildcard do original, pelo que um fork não precisa de um novo certificado.
 - **As etiquetas `traefik.*`** são escritas no ficheiro compose para domínios personalizados, TLS e entrypoints.
 
 Consulte [Etiquetas de encaminhamento](/pt/docs/networking-labels) para os dois níveis.
@@ -77,7 +77,13 @@ Em segundos, a rota é descoberta e um certificado é pedido, e o `https://app.e
 
 ## Resolução de problemas
 
-Execute as verificações na máquina com `renet proxy status`, `renet proxy routes` e `renet proxy health`.
+O agente Rediacc na máquina informa sobre o estado do proxy, as suas rotas e o estado de saúde delas. A partir da estação de trabalho:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | Problema | Causa | Solução |
 |---|---|---|

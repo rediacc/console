@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: it
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -18,7 +18,7 @@ Questo flusso di lavoro riguarda un incidente all'interno dei repository del cli
 
 ## Accesso
 
-L'indagine richiede un piano a pagamento e il ruolo di proprietario o admin. Aprirne una chiede una recente nuova autenticazione e resta valida per 60 minuti. Ogni visualizzazione viene registrata nell'audit. Il supporto Rediacc vede i dati solo con una concessione emessa dal cliente, che dura al massimo 7 giorni e può essere revocata in qualsiasi momento.
+L'indagine richiede un piano a pagamento e il ruolo di proprietario o admin. Aprire un'indagine richiede una nuova autenticazione recente. L'indagine resta poi aperta per 60 minuti. Ogni visualizzazione viene registrata nell'audit. Il supporto Rediacc vede i dati solo con una concessione emessa dal cliente, che dura al massimo 7 giorni e può essere revocata in qualsiasi momento.
 
 Le letture dalla CLI richiedono l'ambito `forensics:read`, mentre dichiarare e chiudere richiedono `incident:manage`. Proprietari e admin ottengono entrambi dopo un'approvazione elevata nel browser, nel portale.
 
@@ -35,7 +35,7 @@ rdc repo opens mail --since 2026-11-20T00:00:00Z --until 2026-11-21T00:00:00Z
 
 ## Verificare le prove
 
-**Verify evidence** ricalcola nel browser le catene di hash della finestra ed elenca ogni vuoto e modifica. Le prove oltre 2 GiB sono troppo grandi per il browser, quindi vanno verificate da una directory:
+**Verifica le prove** ricalcola nel browser le catene di hash della finestra ed elenca ogni vuoto e modifica. Le prove oltre 2 GiB sono troppo grandi per il browser, quindi vanno verificate da una directory:
 
 ```bash
 rdc forensics verify --dir ./incident-evidence

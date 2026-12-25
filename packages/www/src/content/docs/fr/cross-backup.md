@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 5
 language: fr
-sourceHash: "0ae4e8eea8cdeccd"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
@@ -20,11 +20,11 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Le problème
 
-L'entreprise prend conscience des risques liés à la sauvegarde des données **uniquement sur la même machine** : 
+Conserver la seule sauvegarde sur la même machine que les données qu'elle protège n'est pas une stratégie. Un seul événement peut détruire les deux :
 * Pannes matérielles 
 * Cyberattaques 
 * Catastrophes physiques comme la guerre, les tremblements de terre, les incendies, les inondations 
-* Protection insuffisante contre la perte de données
+* Une erreur qui efface toute la machine
 
 **Rechercher une solution :** 
 * Il est décidé de sauvegarder 20 To de données sur **un serveur distant** 
@@ -50,7 +50,7 @@ Après un appel client :
 * La première fois que 20 To de données sont transférés vers un serveur distant, cela prend 2 semaines
 
 ### 2. **Sauvegardes croisées horaires** 
-* Toutes les heures, une perception de sauvegarde complète est créée, mais **seules les données modifiées** sont transférées
+* Toutes les heures, la copie sur l'autre machine est **mise à jour**, mais **seules les données modifiées** sont transférées
 
 ### 3. **Préparation aux scénarios de catastrophe** 
 * Les données peuvent être sauvegardées même sur des serveurs **intercontinentaux** 

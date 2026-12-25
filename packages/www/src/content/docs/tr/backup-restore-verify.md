@@ -1,6 +1,6 @@
 ---
 title: "Yedekleri Doğrulama ve Onarma"
-description: "Anlık görüntülerin geri yüklendiğini denetleyin, parolayı kanıtlayın, hasarlı parçaları onarın, kalanı kurtarın ve hata uyarılarını okuyun."
+description: "Anlık görüntülerin geri yüklendiğini denetleyin, disk anahtarının çalıştığını kanıtlayın, hasarlı parçaları onarın, kalanı kurtarın ve hata uyarılarını okuyun."
 category: "Guides"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: tr
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Yedekleri Doğrulama ve Onarma
@@ -20,7 +20,7 @@ Yüklenmiş bir anlık görüntü henüz geri yüklenen bir anlık görüntü de
 |-------|--------|--------|
 | `unverified` | Her yeni anlık görüntü | Henüz hiçbir şeyi |
 | `verified` | Çalıştırma sonrası örnek denetim, `--deep` veya temiz bir `--store` geçişi | Çapa veya saklanan parçalar özetleriyle eşleşir |
-| `proven` | `rdc backup check` veya `--restore-test` | Parola gerçek içeriği açar |
+| `proven` | `rdc backup check` veya `--restore-test` | Disk anahtarı gerçek içeriği açar |
 | `failed` | Sorun bulan herhangi bir denetim | Güvenilmemelidir |
 
 `failed` bir anlık görüntü, aynı veriyi okuyan bir denetim geçene kadar başarısız kalır. Saklama ayrıca her akışın en yeni `verified` ve en yeni `proven` anlık görüntüsünü korur ve ikisinden birinin silinmesi reddedilir.
@@ -37,9 +37,9 @@ rdc backup check my-app
 - `--deep`, makinedeki her hücreyi yeniden özetler.
 - `--store`, sunucunun saklanan her parçayı yeniden özetlemesini sağlar ve eksik ya da bozuk olanları adlandırır. Parçaları paylaştıkları için depoyu fork'ları ve diğer makinelerdeki kopyalarıyla birlikte kapsar.
 - `--restore-test`, çapanın anlık görüntüsünü yedek deposundan geçici bir adla geri yükler, karşılaştırır ve kopyayı siler. Kaynakta boş alan yoksa `--restore-to <machine>` bunu başka yerde çalıştırır.
-- `rdc backup check`, bu deponun kendi makinesinden alınmış en yeni anlık görüntüsünü alır, listesini parolayla açar ve bir dosyayı geçici bir dizine geri yükler. Bir fork'u `name:tag` olarak denetleyin. `--path <file>` dosyayı seçer. Saklanan listesi olmayan bir anlık görüntü `proven` olmaz.
+- `rdc backup check`, bu deponun kendi makinesinden alınmış en yeni anlık görüntüsünü alır, listesini disk anahtarıyla açar ve bir dosyayı geçici bir dizine geri yükler. Bir fork'u `name:tag` olarak denetleyin. `--path <file>` dosyayı seçer. Saklanan listesi olmayan bir anlık görüntü `proven` olmaz.
 
-İlk üçü birleştirilemez. Zamanlanmış birimler parola tutmaz; bu yüzden `check` ve `--restore-test` CLI'dan çalışır. Aylık ve üç aylık makul bir sıklıktır.
+İlk üçü birleştirilemez. Zamanlanmış birimler disk anahtarı tutmaz; bu yüzden `check` ve `--restore-test` CLI'dan çalışır. Her ay bir `check` ve her üç ayda bir `--restore-test` makul bir sıklıktır.
 
 ## Zamanlanmış doğrulama
 
@@ -50,7 +50,7 @@ rdc backup check my-app
 Hiç gidip gelmemiş bir makine yedeklenmiş sayılmaz.
 
 1. `rdc backup snapshot my-app` çalıştırın.
-2. `rdc backup manifests my-app` ile doğrulayın.
+2. `rdc backup manifests my-app -o json` ile doğrulayın.
 3. `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>` çalıştırın.
 4. Kopyayı karşılaştırın, ardından `rdc repo delete my-app-drill --yes` çalıştırın.
 

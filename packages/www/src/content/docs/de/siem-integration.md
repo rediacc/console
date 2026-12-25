@@ -8,7 +8,7 @@ tags:
 subcategory: operations
 order: 15
 language: de
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -81,10 +81,10 @@ Die Audit-Pipeline ist eine Eingabe für Kontrollen zu Zugriffsprotokollierung u
 **/account/console/audit** ist die Ansicht im Portal für Aktionen, die über die Web-Konsole erfolgten, für Owner und Admins. Sie beantwortet, wer was ausgeführt hat, und ist die schnellste Prüfung, bevor ein SIEM angebunden wird.
 
 1. Lesen Sie die Records: Befehlsläufe, Speichern von Config und Richtlinie, Step-ups und Reveals, die neuesten zuerst, mit Zeit, Typ, Akteur, Ziel und Detail. Agenten- und Support-Akteure sind markiert.
-2. Filtern Sie nach Ereignistyp oder Benutzer-ID des Akteurs und wählen Sie **Load more** für ältere Records.
+2. Filtern Sie nach Ereignistyp oder Benutzer-ID des Akteurs und wählen Sie **Mehr laden** für ältere Records.
 3. Prüfen Sie die Hash-Kette. Jeder Tag zeigt intakt, gebrochen oder noch nicht verdichtet, und nicht lesbare Records werden gezählt.
 
-Eine Organisation mit einem Plan ohne Audit sieht eine Vorschau der täglichen Record-Zahlen und einen Link zur Abonnementseite.
+Eine Organisation mit einem Tarif ohne Audit sieht eine Vorschau der täglichen Record-Zahlen und einen Link zur Abonnementseite.
 
 ## Verwandte Themen
 

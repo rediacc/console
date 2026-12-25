@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ja
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # サーバーリファレンス：コマンド
@@ -31,7 +31,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## ComposeとDocker
 
-Rediaccfileの中では、`up()`と`down()`が`renet compose`でサービスを起動、停止します。これはサーバー上で実行されます。
+Rediaccfileの中では、`up()`と`down()`が、サーバー上のRediaccエージェントのコマンドである`renet compose`でサービスを起動、停止します。
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-サーバー上では、`renet proxy status`、`renet proxy routes`、`renet proxy health`が、プロキシ、そのルート、ルートの正常性を報告します。ルートは、コンテナーのラベルから取得されます。[ネットワーク](/ja/docs/networking)を参照してください。
+サーバー上では、`sudo renet proxy status`、`sudo renet proxy routes`、`sudo renet proxy health`が、プロキシ、そのルート、ルートの正常性を報告します。ルートは、コンテナーのラベルから取得されます。[ネットワーク](/ja/docs/networking)を参照してください。
 
 ## チェックポイント
 
@@ -111,4 +111,4 @@ rdc machine repair server-1            # run the safe fixes for health findings
 
 - [サーバーリファレンス](/ja/docs/server-reference)
 - [サーバーリファレンス：ストレージ](/ja/docs/server-reference-storage)
-- [CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)
+- [CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)

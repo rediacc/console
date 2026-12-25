@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 5
 language: pt
-sourceHash: "0ae4e8eea8cdeccd"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
@@ -20,11 +20,11 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## O Problema
 
-A organização tomou consciência dos riscos de fazer backup de dados **apenas na mesma máquina**:
+Manter o único backup na mesma máquina que os dados que protege não é uma estratégia. Um só acontecimento pode destruir ambos:
 * Falhas de hardware
 * Ataques cibernéticos
 * Desastres físicos como guerra, terramoto, incêndio, inundação
-* Proteção insuficiente contra perda de dados
+* Um erro que apaga a máquina inteira
 
 **Procura de Solução:**
 * Decide-se fazer backup de 20 TB de dados para **um servidor remoto**
@@ -50,7 +50,7 @@ Após uma chamada de cliente:
 * Na primeira vez, 20 TB de dados são transferidos para um servidor remoto, o que demora 2 semanas
 
 ### 2. **Backups Cruzados Horários**
-* A cada hora, é criada uma perceção de backup completo, mas **apenas os dados alterados** são transferidos
+* A cada hora, a cópia na outra máquina é **atualizada**, mas **apenas os dados alterados** são transferidos
 
 ### 3. **Preparação para Cenários de Desastre**
 * Os dados podem ser salvaguardados mesmo em servidores **intercontinentais**

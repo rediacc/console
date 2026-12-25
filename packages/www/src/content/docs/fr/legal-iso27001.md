@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: fr
-sourceHash: "4e34638f566a1e0a"
+sourceHash: "825299a63cd083ed"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -73,7 +73,7 @@ Les propriétaires et les admins règlent ces contrôles pour toute l'organisati
 | Domaines d'invitation | `membership.inviteDomains` | A.5.16 |
 | Verrouillage par inactivité du stockage, maximum (minutes) | `config.maxIdleLockMinutes` | A.8.5 |
 | Fenêtre d'approbation, maximum (minutes) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
-| Autorisation dangereuse | `config.dangerousAllow` | A.8.2 |
+| Autorisation à risque | `config.dangerousAllow` | A.8.2 |
 | Réinviter après un changement de clé | `config.reinviteAfterKeyChange` | A.5.18 |
 | Minimum de réauthentification | `config.stepupMinimum` | A.5.17, A.8.5 |
 | Modes IA désactivés | `console.aiModesDisabled` | A.8.2 |

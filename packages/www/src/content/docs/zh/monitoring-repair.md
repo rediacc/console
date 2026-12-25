@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.1
 language: zh
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 监控：修复
@@ -43,7 +43,7 @@ rdc machine repair server-1 --code cert.expiry.near
 |---|---|
 | `datastore.usage.high`、`repo.disk.high` | 先修剪，再清理已停止的容器、悬空的卷和未使用的镜像 |
 | `container.unhealthy`、`container.restart-loop` | 重启容器 |
-| `renet.binary.replaced` | 重启受影响的仓库服务（仅限维护窗口） |
+| 某个 Rediacc 服务仍在运行已被替换的版本（问题代码以 `.binary.replaced` 结尾） | 重启受影响的仓库服务（仅限维护窗口） |
 | `cert.expiry.near` | 重启代理，使其重试续期 |
 | `acme.challenge.cname-shared` | 添加 ACME 锚点记录（见下文） |
 | `repo.health.warning`、`repo.health.error` | 运行仓库的 `repair()` |

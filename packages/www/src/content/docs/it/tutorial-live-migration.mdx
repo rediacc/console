@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: it
-sourceHash: "b5880d0a3b9ea59a"
+sourceHash: "b42edd3ee26b13f0"
 sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
 ---
 
@@ -36,7 +36,7 @@ La fase uno copia la massa mentre l'app continua a girare. La fase due fa il che
 
 <TutorialStep number={2} />
 
-L'output racconta lo spostamento: la fase uno trasferisce i 2 GB di massa mentre la sorgente rimane online, poi la riga di cutover stampa il `DOWNTIME` effettivo: qualche decina di megabyte e circa venti secondi, per un repository da due gigabyte.
+L'output racconta lo spostamento: la fase uno trasferisce i 2 GB di massa mentre la sorgente rimane online, poi la riga di cutover stampa il `DOWNTIME` effettivo. Qui è stato di circa 4 secondi, durante i quali sono stati copiati circa 23 MB, per un repository da due gigabyte.
 
 ## Passo 3: Verifica la nuova casa
 

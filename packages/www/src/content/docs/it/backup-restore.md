@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: it
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Backup e ripristino
 
-Rediacc esegue il backup dei repository cifrati e li ripristina sulla stessa macchina o su una diversa. Ciò che lascia la macchina è testo cifrato, e per ripristinare serve la credenziale del repository presente nella configurazione.
+Rediacc esegue il backup dei repository cifrati e li ripristina sulla stessa macchina o su una diversa. Ciò che lascia la macchina è testo cifrato, e per ripristinare serve la chiave del disco del repository presente nella configurazione.
 
 Esistono due percorsi indipendenti. Un repository sottoposto a backup in un modo non lo è nell'altro.
 
@@ -37,6 +37,8 @@ La prima esecuzione carica ogni cella scritta. Le esecuzioni successive caricano
 
 `rdc backup restore` trasforma un backup in un repository attivo. È lo stesso comando per il chunk storage e per una copia lasciata da un push su una macchina.
 
+**La prima regola del recupero:** Non lavorare mai sull'unica copia di un cliente. Fai prima una copia e ripristina in un posto nuovo.
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. Assegna il nome al risultato con `--as`. Un ripristino con un nuovo nome non sovrascrive nulla, e un nome già esistente viene rifiutato.
 4. Aggiungi `--up` per distribuire il repository dopo il trasferimento.
 
-Prima di collocare qualsiasi cosa, il ripristino prova ad aprire l'immagine assemblata con la passphrase della configurazione. Un errore non colloca nulla e mantiene il download in staging per un nuovo tentativo. `--allow-unopenable` colloca un'immagine precedente a un cambio di passphrase.
+Prima di collocare qualsiasi cosa, il ripristino prova ad aprire l'immagine assemblata con la chiave del disco presente nella configurazione. Un errore non colloca nulla e mantiene il download in staging per un nuovo tentativo. `--allow-unopenable` colloca un'immagine precedente a un cambio della chiave del disco.
 
 I segreti salvati in Rediacc non tornano con un ripristino: ometti `--up`, reimpostali con `rdc repo secret set <repo> --key <KEY> --value - --current ""`, poi avvia il repository con `rdc repo up <repo>`. Vedi [Segreti del repository](/it/docs/repositories-secrets).
 
@@ -60,9 +62,9 @@ I segreti salvati in Rediacc non tornano con un ripristino: ometti `--up`, reimp
 | `--no-seed` | Recupera ogni chunk dallo store, il che dimostra che lo store è leggibile |
 | `--salvage` | Prosegue oltre i chunk persi, con `--as`. Vedi [Verifica e riparazione](/it/docs/backup-restore-verify) |
 
-L'[archivio di configurazione](/it/docs/config-storage) recupera la credenziale su una macchina nuova.
+L'[archivio di configurazione](/it/docs/config-storage) recupera la chiave del disco su una macchina nuova.
 
-Un backup si apre solo con la passphrase del disco del suo repository, e l'account non la possiede mai in forma leggibile. La passphrase si trova nella configurazione della workstation che ha creato il repository.
+Un backup si apre solo con la chiave del disco del suo repository, e l'account non la possiede mai in forma leggibile. La chiave del disco si trova nella configurazione della workstation che ha creato il repository.
 
 - **Con l'archivio di configurazione.** Esegui `rdc auth login`, poi `rdc vault enable`, aggiungi la nuova macchina e ripristina. Una chiave di sblocco o il codice di ripristino apre l'archivio.
 - **Senza archivio di configurazione.** Copia il file di configurazione della vecchia workstation, o un backup di quel file, nella directory di configurazione e indicalo con `--config <name>`. Se non ne resta nessuna copia, nessuno può aprire i backup. `rdc vault enable` evita questa situazione, a condizione che sia stato eseguito prima della perdita.
@@ -81,7 +83,7 @@ La pagina Storage del portale, su `/account/backup-storage`, mostra l'uso del ba
 - [Snapshot a freddo](/it/docs/backup-restore-cold): esecuzioni coerenti a livello applicativo.
 - [Copie da macchina a macchina](/it/docs/backup-restore-machine-copy): push, pull e migrazione.
 - [Retention e storage](/it/docs/backup-restore-retention): policy, eliminazione ritardata, utilizzo.
-- [Verifica e riparazione](/it/docs/backup-restore-verify): scala di verifica, controllo della passphrase, recupero.
+- [Verifica e riparazione](/it/docs/backup-restore-verify): scala di verifica, controllo della chiave del disco, recupero.
 - [Backup di livello critico](/it/docs/backup-restore-critical): obiettivi, hook, dimensione delle celle.
 - [Backup pianificati](/it/docs/backup-restore-schedules): strategie e timer.
 

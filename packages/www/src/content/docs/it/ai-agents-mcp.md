@@ -1,6 +1,6 @@
 ---
 title: Configurazione del server MCP
-description: Collega gli agenti AI all'infrastruttura Rediacc tramite il server Model Context Protocol (MCP).
+description: Collega gli agenti IA all'infrastruttura Rediacc tramite il server Model Context Protocol (MCP).
 category: Guides
 tags:
   - ai-agents
@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 33
 language: it
-sourceHash: "9d36d2259deb5662"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ecf6d46229043e2b"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
-Il Model Context Protocol (MCP) permette a un agente AI di chiamare le operazioni di `rdc` come strumenti invece di digitare comandi di shell. Rediacc offre due server MCP che attingono a un unico registro di strumenti: un server locale che gira sulla macchina dell'utente e un server remoto che serve un grant per ogni agente.
+Il Model Context Protocol (MCP) permette a un agente IA di chiamare le operazioni di `rdc` come strumenti invece di digitare comandi di shell. Rediacc offre due server MCP che attingono a un unico registro di strumenti: un server locale che gira sulla macchina dell'utente e un server remoto che serve un grant per ogni agente.
 
 | Server | Trasporto | Si avvia con | Strumenti |
 |---|---|---|---|
@@ -83,12 +83,12 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 2. Avvia l'agente da quello stesso terminale.
 
-Una variabile impostata dall'agente a sessione in corso non vale. I segreti dei singoli repository possono essere letti come digest ma mai scritti tramite MCP: l'agente riporta alla persona il comando indicato nel campo `next.options[].run` dell'errore. Vedi [Sicurezza degli AI Agent](/it/docs/ai-agents-safety) e [Repository](/it/docs/repositories-secrets).
+Una variabile impostata dall'agente a sessione in corso non vale. I segreti dei singoli repository possono essere letti come digest ma mai scritti tramite MCP: l'agente riporta alla persona il comando indicato nel campo `next.options[].run` dell'errore. Vedi [Sicurezza degli agenti IA](/it/docs/ai-agents-safety) e [Repository](/it/docs/repositories-secrets).
 
 Un testo letto da un agente, come un file o un log, può contenere un ordine scritto da qualcun altro. In un fork l'agente può seguirlo senza che venga chiesto a una persona, e un fork contiene una copia dei dati dell'originale. Per un agente che legge file di provenienza non affidabile, usare il server remoto con un grant di sola lettura. Il server rifiuta ogni modifica e l'agente non può eseguire comandi propri in un repository. Può avviare il controllo di integrità del repository stesso.
 
 ## Correlati
 
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)
 - [Configurazione di Claude Code](/it/docs/ai-agents-claude-code)
 - [Riferimento dell'output JSON](/it/docs/ai-agents-json-output)

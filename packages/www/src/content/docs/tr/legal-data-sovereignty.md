@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: tr
-sourceHash: "5ad5a3d89fc61ca4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3326dac0ddf1fdf6"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 Birçok ülke kişisel verilerin ulusal sınırlar içinde saklanmasını ve işlenmesini ya da yurt dışına aktarımın kısıtlanmasını şart koşar. Rediacc'teki depo verileri müşterinin seçtiği makinelerde kalır; bu yüzden o makineleri gereken yargı bölgesine yerleştirmek veriyi orada tutar. Fork'lar aynı makinede yapılır ve yedekler Rediacc'in barındırılan deposuna veya müşterinin yapılandırdığı hedeflere gider.
@@ -20,13 +20,13 @@ Bu sayfa ilgili yasaları listeler. Belirli bir dağıtımın bir yasayı karş�
 | Özellik | Barındırılan SaaS | Kendi sunucunuzda barındırılan Rediacc |
 |----------|-------------|---------------------|
 | Depo verisi konumu | Sağlayıcının veri merkezleri | Müşterinin makineleri |
-| Depo verisi için sınır ötesi aktarım | Sağlayıcıya bağlıdır | Çalışan veri için yok. Yedekler hesap bölgesine veya müşterinin seçtiği hedefe gider |
-| Şifreleme kimlik bilgileri | Çoğunlukla sağlayıcı tarafından yönetilir | Operatörün yerel yapılandırmasında tutulur |
+| Depo verisi için sınır ötesi aktarım | Sağlayıcıya bağlıdır | Çalışan veri için, [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları dışında yok. Rediacc AI ile sohbetler Anthropic'e gider; Anthropic bunları Amerika Birleşik Devletleri, Avrupa, Asya ve Avustralya'da işleyebilir ve verileri Amerika Birleşik Devletleri'nde saklar. Yedekler hesap bölgesine veya müşterinin seçtiği hedefe gider |
+| Şifreleme kimlik bilgileri | Çoğunlukla sağlayıcı tarafından yönetilir | Müşterinin yapılandırmasında tutulur |
 | Hazırlık kopyaları | Müşterinin denetiminden çıkabilir | Aynı makinede fork |
 
 ## Yerel Olmayanlar
 
-Rediacc hesap servisi (portal, lisanslama, denetim günlüğü, isteğe bağlı yapılandırma deposu), kayıt sırasında seçilen bölgede Rediacc tarafından barındırılır. Hesap verilerini, şifreli yapılandırma bloblarını ve Rediacc'ın barındırdığı yedek depolamayı kullanıyorsanız şifreli yedekleri tutar. İçlerindeki depo verilerini okuyamaz. Her veri türünün nerede durduğu ve hangi yerleşimlerin garantili ya da elinden gelenin en iyisi olduğu için bkz. [Veri Bölgeleri](/tr/docs/data-regions).
+Rediacc hesap servisi (portal, lisanslama, denetim günlüğü, isteğe bağlı yapılandırma deposu), kayıt sırasında seçilen bölgede Rediacc tarafından barındırılır. Hesap verilerini, şifreli yapılandırma bloblarını ve Rediacc'ın barındırdığı yedek depolamayı kullanıyorsanız şifreli yedekleri tutar. İçlerindeki depo verilerini okuyamaz. [Barındırılan komut hizmeti](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbeti farklıdır: çalışırken komutları, çıktılarını ve okuduklarını okunabilir biçimde işlerler. Her veri türünün nerede durduğu ve hangi yerleşimlerin garantili ya da elinden gelenin en iyisi olduğu için bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 Müşteri kendi sunucusunda çalıştırmadığı sürece servis, bir ABD şirketi olan Cloudflare'de çalışır. EU bölgesinde yapılandırmalar, barındırılan yedekler ve denetim dosyaları AB'de saklanır. Yapılandırmalar ve yedekler müşterinin tuttuğu anahtarlarla şifrelenir; hesap verileri Cloudflare'de okunabilir. Hesabı olan her plan, bunun yerine hesap servisini kendi sunucusunda çalıştırabilir: bkz. [Şirket İçi Kurulum](/tr/docs/on-premise). Böyle bir sunucu, Rediacc'in imzaladığı bir sertifikaya ihtiyaç duyar. Sertifikanın süresi dolduktan sonra makineler bu sunucudan yeni veya yenilenmiş lisans kabul etmez. Depoların kopyalanması ve taşınması da yenilenene kadar bekler. Çalışan uygulamalar çalışmaya devam eder.
 
@@ -39,7 +39,7 @@ Her satır, yasayı ve kendi sunucunuzda barındırmanın ele aldığı kural t�
 | Avrupa Birliği | [GDPR](https://gdpr-info.eu/) | AB/AEA dışına aktarımlar bir aktarım mekanizması gerektirir. Bkz. [GDPR Uyumluluğu](/tr/docs/legal-gdpr). |
 | Çin | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | Sınır ötesi aktarımlar bir güvenlik değerlendirmesi gerektirebilir. |
 | Brezilya | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | Güvenlik önlemleri ve kısıtlı uluslararası aktarımlar. |
-| Hindistan | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | Aktarımlar listelenen ülkelerle sınırlandırılabilir. |
+| Hindistan | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | Hükümet, adını belirttiği ülkelere aktarımı kısıtlayabilir. |
 | Türkiye | [KVKK](https://kvkk.gov.tr/en/) | Uluslararası aktarımlar kısıtlıdır. |
 | Güney Kore | [PIPA](https://www.pipc.go.kr/eng/index.do) | Kişisel verilerin depolamada ve iletimde şifrelenmesi. |
 | Japonya | [APPI](https://www.ppc.go.jp/en/legal/) | Aktarımlar, alıcıda yeterli korumayı gerektirir. |

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ko
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 정리
@@ -45,7 +45,7 @@ rdc machine prune server-1
 
 웹 콘솔에서, 그리고 `rdc serve`를 통해 실행하면 구성 하나만 읽습니다. 그 구성이 직접 보관한 이미지를 나열하며 아무것도 삭제하지 않습니다. 삭제하려면 컴퓨터에서 `rdc`로 명령을 실행하세요.
 
-### 3단계: `--prune-unknown`(정밀)
+### `--prune-unknown`으로 알 수 없는 이미지 삭제
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 상태 미러가 생기기 전에 만들어져 이후 다시 마운트되지 않은 리포지터리는 무엇이든 `rdc repo list -m`에서 `unknown`으로 표시됩니다. 삭제하기 전에 드라이 런을 검토하세요.
+
+`rdc repo up`으로 포크를 시작하면 포크라는 사실이 기록되며, `--prune-unknown`은 기록된 포크를 절대 삭제하지 않습니다. 구성에 이름이 있는 리포지터리만 이 방식으로 시작할 수 있습니다. 원본 리포지터리는 이 컴퓨터가 읽을 수 있는 구성이 있어야만 보호됩니다. 목록의 이미지가 다른 컴퓨터의 구성에 속한다면, 여기에서는 `--dry-run` 없이 명령을 실행하지 마세요. 실행하면 그 이미지가 삭제될 수 있습니다.
 
 실행하면 각 이미지의 GUID, 크기, 경과 기간과 읽은 구성이 나열됩니다. 다른 컴퓨터의 구성은 여기에 포함되지 않으므로, 그중 하나가 사용하는 이미지가 목록에 있을 수 있습니다.
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | 플래그 | 효과 |
 |------|--------|
 | `--purge-archived` | 유예와 관계없이 보관된 모든 리포지터리를 디스크 키와 함께 삭제. 이 리포지터리들의 백업을 더 이상 열 수 없게 됩니다. 먼저 확인하며 에이전트는 거부됩니다 |
-| `--orphan-repos` | 어떤 머신에도 배치되지 않은 리포지터리 항목을 제거. 자격 증명이 영구히 사라지므로 먼저 `rdc config reconcile`을 실행하세요 |
+| `--orphan-repos` | 어떤 머신에도 배치되지 않은 리포지터리 항목을 제거. 디스크 키가 영구히 사라지므로 먼저 `rdc config reconcile`을 실행하세요 |
 | `--gone-machine-repos` | 더 이상 구성에 없는 머신에 배치된 항목을 보관. 이 영역만 선택 |
 
 활성 리소스, 자격 증명, 계정 블록, 알려진 호스트는 절대 건드리지 않습니다.
-
-## 마이그레이션: 상태 미러 보충
-
-`--prune-unknown` 뒤의 미러는 포크할 때와 리포지터리 상태를 저장할 때마다 기록되므로, 다시 마운트된 적 없는 레거시 리포지터리에는 없습니다. 보충은 머신에서 하는 운영자 작업입니다. `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`
 
 ## 안전
 

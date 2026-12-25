@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: tr
-sourceHash: "93eb3b20ceede45c"
+sourceHash: "0d7c86a79b40bf93"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## Maliyet
 
-Kota, tekilleştirmeden sonraki fiziksel benzersiz saklanan baytları sayar; bu yüzden yavaş değişen bir deponun otuz anlık görüntüsü bire yakın maliyetlidir. `rdc backup usage` saklanan baytları kotaya karşı gösterir. Plan hakları [fiyatlandırma sayfasındadır](/en/pricing). Ücretsiz lisanslı bir makinenin barındırılan yedeği yoktur ve yedekleme komutları onu bir yükseltme mesajıyla reddeder.
+Kota, tekilleştirmeden sonraki fiziksel benzersiz saklanan baytları sayar; bu yüzden yavaş değişen bir deponun otuz anlık görüntüsü bire yakın maliyetlidir. `rdc backup usage` saklanan baytları kotaya karşı gösterir. Plan hakları [fiyatlandırma sayfasındadır](/tr/pricing). Ücretsiz lisanslı bir makinenin barındırılan yedeği yoktur ve yedekleme komutları onu bir yükseltme mesajıyla reddeder.
 
 ## Bir anlık görüntünün vaat etmedikleri
 

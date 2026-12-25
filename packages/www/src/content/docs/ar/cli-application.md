@@ -7,7 +7,7 @@ order: 2
 language: ar
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "590c8a48e731da89"
+sourceHash: "335b3f9d4a9561e5"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -6846,6 +6846,45 @@ rdc serve [options]
 ```bash
 rdc completion <shell>
 ```
+
+---
+
+<a id="cli-local-group-telemetry"></a>
+## 32. {{t:cliReference.sectionTitles.telemetry}}
+
+{{t:cli.commands.telemetry.description}}
+
+<a id="cli-local-telemetry-off"></a>
+### 32.1 off
+
+{{t:cli.commands.telemetry.off.description}}
+
+```bash
+rdc telemetry off
+```
+
+<a id="cli-local-telemetry-on"></a>
+### 32.2 on
+
+{{t:cli.commands.telemetry.on.description}}
+
+```bash
+rdc telemetry on
+```
+
+<a id="cli-local-telemetry-status"></a>
+### 32.3 status
+
+{{t:cli.commands.telemetry.status.description}}
+
+```bash
+rdc telemetry status [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--json` | {{t:cli.options.json}} | {{t:cliReference.optionLabels.no}} | - |
+
 
 ---
 

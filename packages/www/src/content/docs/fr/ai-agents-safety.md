@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "e5add4fdb5e633df"
-sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
+sourceHash: "dbfb19471b54e633"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 Lorsque Claude Code, Cursor, Gemini CLI, Copilot CLI ou un assistant similaire pilote `rdc`, la CLI le détecte et applique des règles plus strictes que pour un humain devant son clavier. Les garde-fous tiennent même lorsque l'agent tente de les contourner par la persuasion.
@@ -21,7 +21,7 @@ Lorsque Claude Code, Cursor, Gemini CLI, Copilot CLI ou un assistant similaire p
 - **Refusé, sans dérogation :** `config edit` sous toutes ses formes, `config field rotate`, la restauration de la sauvegarde d'une configuration et `vault disable`. Il en va de même pour la modification de la politique, du serveur de compte, du rattachement au stockage de configuration, de l'adresse d'un fournisseur d'IA, de la source d'un module de fournisseur cloud ou du chemin du programme que rdc installe sur les machines. C'est un humain qui le fait dans un terminal.
 - **Refusé sans accord explicite :** modifier un dépôt grand (de production), modifier qui peut se connecter à une machine (`config access`, `machine access`), et les opérations de cycle de vie des clusters ou des datastores.
 
-Chaque refus est écrit dans le [journal d'audit](/fr/docs/ai-agents-safety-audit). Les modifications de la configuration entière n'ont aucun chemin pour les agents, car la configuration contient l'identifiant de chiffrement de chaque dépôt.
+Chaque refus est écrit dans le [journal d'audit](/fr/docs/ai-agents-safety-audit). Les modifications de la configuration entière n'ont aucun chemin pour les agents, car la configuration contient la clé de disque de chaque dépôt.
 
 ## Comment les agents sont détectés
 
@@ -31,7 +31,7 @@ La CLI traite un processus comme un agent lorsque `REDIACC_AGENT`, `CLAUDECODE`,
 
 La CLI, les deux serveurs MCP, `rdc --proxy` et la console web partagent une même décision, de sorte qu'ils refusent et autorisent les mêmes choses. Un agent n'agit que lorsque les deux conditions sont réunies.
 
-1. **Le plafond de politique.** La politique de l'organisation, restreinte par celle de l'équipe, décide quelles commandes, machines et quels dépôts un appelant peut utiliser, et si les modifications de dépôts grand et les opérations de cluster sont autorisées. Sans enregistrement de politique, les propriétaires et les administrateurs peuvent agir, pas les membres. Seuls les propriétaires et les administrateurs écrivent la politique d'une configuration stockée, et un fichier de configuration local peut porter la sienne, que `rdc` ne laisse modifier que par un humain ([Modèle de sécurité](/fr/docs/security-model#policy)).
+1. **Le plafond de politique.** La politique de l'organisation, restreinte par celle de l'équipe, décide quelles commandes, machines et quels dépôts un appelant peut utiliser, et si les modifications de dépôts grand et les opérations de cluster sont autorisées. Sans enregistrement de politique, les propriétaires et les administrateurs peuvent agir, pas les membres. Seuls les propriétaires et les administrateurs écrivent la politique de l'organisation d'une configuration stockée, un administrateur d'équipe peut aussi écrire la politique de cette équipe, et un fichier de configuration local peut porter sa propre politique, que `rdc` ne laisse modifier que par un humain ([Modèle de sécurité](/fr/docs/security-model#policy)).
 2. **L'accord explicite de l'humain.** À l'intérieur du plafond, un humain désigne le dépôt grand ou le cluster que l'agent peut modifier.
    - **Agents locaux :** exportez `REDIACC_ALLOW_GRAND_REPO` (noms de dépôts, ou `*`) ou `REDIACC_ALLOW_CLUSTER_OPS` (noms de clusters, ou `*`) dans le terminal, puis lancez l'agent. Une variable que l'agent définit en cours de session ne compte pas.
    - **Agents distants :** les accords font partie de l'autorisation ([Serveur MCP distant](/fr/docs/ai-agents-mcp-remote)).

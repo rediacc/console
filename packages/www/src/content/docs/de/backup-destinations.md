@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Backup-Ziele
@@ -27,9 +27,9 @@ Eine Maschine hält nie die Schlüssel eines Kunden-Buckets, nur kurzlebige URLs
 
 Die Registrierung ist ein Aufruf der Account-API und kein `rdc`-Befehl: `POST /backups/stores` registriert, `GET /backups/stores` listet auf und `DELETE /backups/stores/<id>` nimmt einen Store außer Betrieb. Änderungen brauchen ein API-Token mit dem Scope `backup:manage`, das ein aktueller Owner oder Admin der Organisation erstellt hat, und das Auflisten braucht `backup:read`. Jede Änderung wird protokolliert, und keine Liste zeigt ein Secret.
 
-Der Server prüft einen Store, bevor er ihn annimmt. Stores, die Prüfsummen nicht durchsetzen, werden abgelehnt, Endpunkte müssen HTTPS auf Port 443 außerhalb interner Netze sein, und ein Store, der ein Löschen verweigert, wird mit deaktivierter Bereinigung registriert. Wer eine vorhandene ID erneut registriert, rotiert deren Zugangsdaten. Ein Store lässt sich nicht außer Betrieb nehmen, solange ein aktiviertes Ziel ihn nennt, und `home` lässt sich nie außer Betrieb nehmen.
+Der Server prüft einen Store, bevor er ihn annimmt. Stores, die Prüfsummen nicht durchsetzen, werden abgelehnt, ein Endpunkt muss HTTPS auf Port 443 verwenden und darf nicht in einem internen Netz liegen, und ein Store, der ein Löschen verweigert, wird mit deaktivierter Bereinigung registriert. Wer eine vorhandene ID erneut registriert, rotiert deren Zugangsdaten. Ein Store lässt sich nicht außer Betrieb nehmen, solange ein aktiviertes Ziel ihn nennt, und `home` lässt sich nie außer Betrieb nehmen.
 
-Der Plan begrenzt die Zahl der Stores, `home` eingeschlossen: Kostenlose Lizenz 1, Kostenlos 2, Professional 3, Business 5, Enterprise 10.
+Der Tarif begrenzt die Zahl der Stores, `home` eingeschlossen: 1 mit der kostenlosen Lizenz, 2 im Gratis-Tarif, 3 bei Professional, 5 bei Business und 10 bei Enterprise.
 
 ## Den Store eines Ziels festlegen
 

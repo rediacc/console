@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: ar
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # استكشاف الأخطاء
@@ -67,7 +67,7 @@ rdc machine status server-1 --containers
 
 ## أخطاء إذن VS Code
 
-خطأ مثل `scp: ... Permission denied` في `rdc vscode connect` يأتي من ملفات تركتها جلسة على إصدار أقدم من وكيل Rediacc. تصلح الإصدارات الحالية الملكية عند الاتصال. وإذا استمر الخطأ، أعد تشغيل خدمة المستودع كما سبق واتصل مجدداً.
+خطأ مثل `scp: ... Permission denied` في `rdc vscode connect` يأتي من ملفات تركتها جلسة على إصدار أقدم من وكيل Rediacc. تصلح الإصدارات الحالية الملكية عند الاتصال. وإذا استمر الخطأ، [أعد تشغيل خدمة المستودع](/ar/docs/troubleshooting-docker) واتصل مجدداً.
 
 ## الطرفية لا تُفتح
 

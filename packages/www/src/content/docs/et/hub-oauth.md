@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.2
 language: et
-sourceHash: "730579437467ecf3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "442892003ed3dd89"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hubi OAuth
@@ -29,6 +29,9 @@ Hub töötab iga standardse OAuth2 pakkujaga. Seaded on keskkonnamuutujad failis
 | `HUB_OAUTH_REDIRECT_URI` | Tagasikutse URL-i ülekirjutus, tühjana arvutatakse | Ei |
 | `HUB_OAUTH_SCOPES` | Lisaulatused, tühikuga eraldatud | Ei |
 | `HUB_SESSION_SECRET` | Seansiküpsiste allkirjastamise kuueteistkümnendsõne, vähemalt 32 baiti | Soovitatav |
+| `HUB_ALLOWED_GROUPS` | Rühmad, mille liikmed võivad sisse logida, komadega eraldatud; ainult `*` tähendab kõiki | Jah |
+| `HUB_OAUTH_GROUPS_PATH` | Punktidega tee rühmadeni kasutajateabe JSON-is, vaikimisi `groups` kasutajanime kõrval | Ei |
+| `HUB_ADMIN_USERS` | Administraatorite kasutajanimed, komadega eraldatud | Ei |
 
 Kasutajateabe tee on punktidega eraldatud tee JSON-vastuses. Kujul `{"ocs":{"data":{"id":"alice"}}}` kasuta `ocs.data.id`.
 
@@ -62,7 +65,15 @@ HUB_OAUTH_USERINFO_PATH=login
 HUB_OAUTH_SCOPES=read:user
 ```
 
-Iga kasutaja, kes saab seadistatud pakkujaga autentida, võib avada keskkonna. Piira ligipääsu pakkuja juures, näiteks pühendatud OAuth-rakenduse või rühmapoliitikaga.
+Pakkuja juures sisselogimisest ei piisa. Hub laseb kasutaja sisse ainult siis, kui üks kasutaja rühmadest on muutujas `HUB_ALLOWED_GROUPS`. Ta loeb rühmad kasutajateabe vastusest, vaikimisi väljalt `groups` kasutajanime kõrval. Ilma muutujata `HUB_ALLOWED_GROUPS` keeldutakse igast sisselogimisest. Väärtus `*` üksinda laseb sisse kõik, kes saavad pakkuja juures sisse logida.
+
+GitHub ei saada selles vastuses rühmi, seega rühmanimed sellega ei tööta ja `*` laseb sisse iga GitHubi konto. Kui ligipääsu tuleb piirata, kasuta pakkujat, mis saadab rühmad.
+
+Sisselogimine kehtib kõige rohkem 24 tundi. Kehtivus lõpeb varem väljalogimisel, käsuga `sudo renet hub signout <username>` või `--all`, või siis, kui Hub taaskäivitub muudetud sisselogimisseadetega. Ükski muu taaskäivitus kedagi välja ei logi.
+
+Kasutaja eemaldamine pakkuja juures hakkab kehtima järgmisel sisselogimisel. [Hubi tegevus](/et/docs/hub-operations) näitab, kuidas ligipääs kohe lõpetada.
+
+Määra esmalt `HUB_ALLOWED_GROUPS` failis `hub/.env`, seejärel uuenda agenti käsuga `rdc machine setup <machine>`.
 
 ## Seotud
 

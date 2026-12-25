@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ja
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # サーバーリファレンス：ストレージ
@@ -49,11 +49,11 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ## クラスターノード
 
-クラスターノードでは、`renet kube`が、`renet compose`に相当します。`KUBECONFIG`を設定し、Rediaccfileの`up()`から、マニフェストやHelmチャートを適用します。
+クラスターノードでは、何も入力する必要はありません。`rdc repo up`が、リポジトリの`manifests/`フォルダー内のファイルをそのリポジトリのネームスペースに適用します。`kubectl`を使うには、ワークステーションでクラスターのkubeconfigを指定して実行します。
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 ユーザーのワークフローは、[Kubernetes](/ja/docs/kubernetes)にあり、`rdc cluster`とリポジトリのコマンドで行います。

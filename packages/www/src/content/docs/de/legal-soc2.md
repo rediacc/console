@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: de
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 SOC 2 ist ein Attestierungs-Rahmenwerk des AICPA. Ein Prüfer testet, ob die Kontrollen einer Organisation gegenüber fünf Trust-Services-Kriterien wirken: Sicherheit, Verfügbarkeit, Verarbeitungsintegrität, Vertraulichkeit und Datenschutz. Referenz: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,11 +19,11 @@ Rediacc besitzt keinen SOC-2-Bericht für das selbst gehostete Tooling und kann 
 
 | Kriterien | Rediacc-Fähigkeit |
 |----------|--------------------|
-| Sicherheit (CC6) | Verschlüsselung im Ruhezustand pro Repository, SSH-Schlüsselzugriff auf Maschinen, ein Docker-Daemon und ein Netzwerk pro Repository. Credentials bleiben in der lokalen Config des Operators. |
+| Sicherheit (CC6) | Verschlüsselung im Ruhezustand pro Repository, SSH-Schlüsselzugriff auf Maschinen, ein Docker-Daemon und ein Netzwerk pro Repository. Credentials werden in der Config des Kunden aufbewahrt. |
 | Verfügbarkeit (A1) | Verschlüsselte Backups mit `rdc repo push` und `rdc repo pull` sowie Forks für das Zurückrollen. Siehe [Backup-Ziele](/de/docs/backup-destinations). |
 | Verarbeitungsintegrität (PI1) | Die Rediaccfile-Hooks `up` und `down` machen Deployments wiederholbar. `rdc repo admin validate` prüft die Repository-Integrität. |
 | Vertraulichkeit (C1) | Verschlüsselung und Isolation pro Repository. Der Config-Store wird auf dem Client verschlüsselt, und der Server hält nur Chiffretext. |
-| Datenschutz (P1-P8) | Repository-Daten bleiben auf den Maschinen des Kunden. Verschlüsselungs-Credentials bleiben beim Kunden. |
+| Datenschutz (P1-P8) | Repository-Daten bleiben auf den Maschinen des Kunden, ausgenommen gehostete Backups, die verschlüsselt sind, und das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen. Verschlüsselungs-Credentials werden in der Config des Kunden aufbewahrt. |
 
 ## Audit-Trail
 
@@ -72,7 +72,7 @@ Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal
 | Einladungsdomains | `membership.inviteDomains` | CC6.2 |
 | Maximale Leerlaufsperre des Speichers (Minuten) | `config.maxIdleLockMinutes` | CC6.1 |
 | Maximales Genehmigungsfenster (Minuten) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
-| Gefährliche Freigabe | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Auf eigenes Risiko erlauben | `config.dangerousAllow` | CC6.3, CC8.1 |
 | Nach Schlüsselwechsel neu einladen | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
 | Mindeststufe für Step-up | `config.stepupMinimum` | CC6.1 |
 | KI-Modi deaktiviert | `console.aiModesDisabled` | CC6.3, CC8.1 |

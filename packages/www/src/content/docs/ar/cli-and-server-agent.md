@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: ar
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # واجهة سطر الأوامر ووكيل الخادم
@@ -79,6 +79,6 @@ rdc ops down               # Destroy cluster
 
 ## ملاحظة حول Rediaccfile
 
-يبدأ ملف `Rediaccfile` خدماته ويوقفها بالأمر `renet compose -- ...`. تعمل دوال Rediaccfile على الخادم، حيث يكون الأمر مثبّتاً بالفعل، لذا يعمل الملف نفسه على كل جهاز.
+يبدأ ملف `Rediaccfile` خدماته ويوقفها بالأمر `renet compose -- ...`، وهو أمر من أوامر وكيل Rediacc. تعمل دوال Rediaccfile على الخادم، حيث يكون الوكيل مثبّتاً بالفعل، لذا يعمل الملف نفسه على كل جهاز.
 
 من محطة العمل، شغّل أحمال العمل وأوقفها باستخدام `rdc repo up` و`rdc repo down`.

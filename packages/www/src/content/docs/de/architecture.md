@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0
 language: de
-sourceHash: "0b228020d30a317e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "0044f3aacab2aaa9"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Architektur
@@ -22,7 +22,7 @@ Der Datenverkehr läuft aus dem Internet über einen Reverse-Proxy zu den Reposi
 
 - **Ein eigener Docker-Daemon.** Container, Images, Netzwerke und Volumes gehören zu genau einem Repository.
 - **Ein eigener privater Adressbereich.** Jeder Dienst erhält eine eigene Adresse, und Container verschiedener Repositories können einander nicht erreichen.
-- **Ein eigener Verschlüsselungsschlüssel.** Das Repository ist im Ruhezustand verschlüsselt, und der Schlüssel bleibt beim Kunden.
+- **Ein eigener Verschlüsselungsschlüssel.** Das Repository ist im Ruhezustand verschlüsselt, und der Schlüssel wird in der Config des Kunden aufbewahrt.
 
 Der Reverse-Proxy (Traefik) erkennt laufende Container über alle Repositories hinweg und leitet öffentlichen Datenverkehr an sie weiter, ganz ohne manuelle Proxy-Konfiguration. Siehe [Netzwerk](/de/docs/networking).
 
@@ -31,7 +31,7 @@ Der Reverse-Proxy (Traefik) erkennt laufende Container über alle Repositories h
 - **rdc** läuft unter macOS, Linux oder Windows. Es liest die lokale Config, verbindet sich per SSH mit Servern und steuert den Rediacc-Agenten.
 - **Der Rediacc-Agent** läuft mit Root-Rechten auf dem Server. Er verwaltet verschlüsselte Repositories, ihre Docker-Daemons, die Dienst-Orchestrierung und den Reverse-Proxy. `rdc` installiert ihn und hält ihn aktuell.
 
-Jeder `rdc`-Befehl erledigt seine Arbeit über SSH, sodass man sich nicht von Hand per SSH anmelden muss. Eine Faustregel zu den beiden Teilen steht unter [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet). Für einen lokalen Testcluster siehe [Experimentelle VMs](/de/docs/experimental-vms).
+Jeder `rdc`-Befehl erledigt seine Arbeit über SSH, sodass man sich nicht von Hand per SSH anmelden muss. Eine Faustregel zu den beiden Teilen steht unter [Die CLI und der Server-Agent](/de/docs/cli-and-server-agent). Für einen lokalen Testcluster siehe [Experimentelle VMs](/de/docs/experimental-vms).
 
 ## Der Benutzer rediacc
 
@@ -55,7 +55,7 @@ Ein KI-Agent, der mit `rdc term connect <repo>` in ein Repository wechselt, erh�
 
 ## Konfigurationsstruktur
 
-Der gesamte Zustand der CLI ist eine JSON-Datei unter `~/.config/rediacc/`, etwa `rediacc.json`. Die Standard-Config wird bei der ersten Nutzung angelegt, und `rdc config init <name>` erstellt eine benannte. Direktes SSH braucht keinen externen Dienst. Die optionale [verschlüsselte Config-Synchronisierung](/de/docs/config-storage) speichert dieselbe Datei pro Team. Felder, Bereiche und sicheres Bearbeiten stehen unter [Konfigurationsstruktur](/de/docs/architecture-config).
+Der gesamte Zustand der CLI ist eine JSON-Datei unter `~/.config/rediacc/`, etwa `rediacc.json`. Die Standard-Config wird bei der ersten Nutzung angelegt, und `rdc config init <name>` erstellt eine benannte. Direktes SSH braucht keinen externen Dienst. Die optionale [verschlüsselte Config-Synchronisierung](/de/docs/config-storage) speichert dieselbe Datei pro Team. Ihre Abschnitte und das sichere Bearbeiten stehen unter [Konfigurationsstruktur](/de/docs/architecture-config).
 
 ## Weitere Details
 
@@ -64,6 +64,6 @@ Der gesamte Zustand der CLI ist eine JSON-Datei unter `~/.config/rediacc/`, etwa
 
 ## Verwandte Themen
 
-- [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet)
+- [Die CLI und der Server-Agent](/de/docs/cli-and-server-agent)
 - [Server-Referenz](/de/docs/server-reference)
 - [Sicherheitsmodell](/de/docs/security-model)

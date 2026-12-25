@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: ko
-sourceHash: "e6cad2b3d7f56ed3"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "75974b2e79e5b2be"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-원격 MCP 서버를 쓰면 에이전트의 머신에 `rdc`를 설치하지 않고도 에이전트가 구성 하나에 접근할 수 있습니다. 각 에이전트는 권한 부여의 URL `https://mcp.<region>.rediacc.cloud/g/<grantId>`에 연결합니다. 권한 부여는 구성 하나, 만료, 범위를 정합니다. 범위에는 읽기 전용 플래그, 도구 허용 목록, 머신과 리포지토리 이름 패턴이 있습니다. 도구 호출은 조직의 실행기에서 실행됩니다.
+원격 MCP 서버를 쓰면 에이전트의 머신에 `rdc`를 설치하지 않고도 에이전트가 구성 하나에 접근할 수 있습니다. 각 에이전트는 권한 부여의 URL `https://mcp.<region>.rediacc.cloud/g/<grantId>`에 연결합니다. 권한 부여는 구성 하나, 만료, 범위를 정합니다. 범위에는 읽기 전용 플래그, 도구 허용 목록, 머신과 리포지터리 이름 패턴이 있습니다. 도구 호출은 조직의 실행기에서 실행됩니다. Rediacc가 호스팅하는 실행기는 권한 부여의 머신과 리포지터리를 그 시크릿과 함께, 그리고 구성의 SSH 키와 설정을 작업 메모리에서 엽니다. 권한 부여가 끝날 때까지 호출 사이에도 이를 열어 둘 수 있습니다([자세히](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## 에이전트 연결
 

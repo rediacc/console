@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Solo le operazioni che convalidano al livello completo leggono o fanno avanzare 
 
 ## Come una licenza viene emessa e rinnovata
 
-La workstation richiede una licenza mentre è autenticata, e il server la firma con il numero di sequenza successivo. Il rinnovo parte dalla macchina, che non possiede credenziali dell'account: la licenza già installata è essa stessa la prova del diritto. Un rinnovo mantiene l'identità del repository e ottiene nuove finestre di validità. Un rinnovo non viene mai rifiutato per il numero di macchine. Vedi [Rinnovo della licenza sulle macchine](/it/docs/subscription-licensing-renewal).
+La workstation richiede una licenza mentre è autenticata, e il server la firma con il numero di sequenza successivo. Il rinnovo parte dalla macchina, che non possiede credenziali dell'account: la licenza già installata è essa stessa la prova del diritto. Un rinnovo mantiene l'identità del repository e ottiene nuove finestre di validità. Un rinnovo non viene mai rifiutato per il numero di macchine, mentre una nuova licenza può esserlo. Vedi [Rinnovo della licenza sulle macchine](/it/docs/subscription-licensing-renewal).
 
 Un rinnovo può essere rifiutato con uno di questi codici. Un rifiuto lascia intatta la licenza installata.
 
@@ -47,13 +47,14 @@ Un rinnovo può essere rifiutato con uno di questi codici. Un rifiuto lascia int
 | `INVALID_LICENSE_PAYLOAD` | La licenza è malformata |
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Il certificato di delega allegato non ha superato i controlli, è scaduto o è stato revocato |
 | `LICENSE_IDENTITY_MISMATCH` | La macchina non è quella con licenza e i 40 giorni di tolleranza sono trascorsi |
-| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | L'abbonamento richiede attenzione |
+| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | L'abbonamento richiede attenzione |
+| `MACHINE_REMOVED` | La macchina è stata rimossa dall'account. Vedi [Perché un rinnovo viene rifiutato](/it/docs/subscription-licensing-renewal#perché-un-rinnovo-viene-rifiutato) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Il repository appartiene a un altro abbonamento |
 | `LICENSE_RENEWAL_FAILED` | Qualsiasi altro errore |
 
 ## Delega per l'on-premise
 
-Un server on-premise firma le licenze con la propria chiave, autorizzata da un certificato di delega del server account upstream. L'agente Rediacc verifica entrambi i livelli: il certificato rispetto a Rediacc, poi la licenza rispetto al certificato. Il server on-premise non può firmare oltre i limiti del proprio piano, non può superare le emissioni totali indicate nel certificato e non può continuare a firmare oltre la validità. Ogni abbonamento ha un certificato attivo, e i clienti lo gestiscono nel portale su **/account/delegation-certs**.
+Un server on-premise firma le licenze con la propria chiave, autorizzata da un certificato di delega del server account upstream. L'agente Rediacc verifica entrambi i livelli: il certificato rispetto a Rediacc, poi la licenza rispetto al certificato. Una macchina rifiuta una licenza che supera il piano, la dimensione del repository o le emissioni totali del certificato, o che viene usata dopo la scadenza del certificato. È il server on-premise stesso a contare le macchine e le emissioni mensili. Ogni abbonamento ha un certificato attivo, e i clienti lo gestiscono nel portale su **/account/delegation-certs**.
 
 Validità, valori predefiniti dei piani, applicazione del certificato unico attivo e flusso di lavoro nel portale sono in [Certificati di delega](/it/docs/license-chain-delegation). Rinnovo offline, rilevamento dei fork e audit sono in [Rinnovo air-gapped e audit](/it/docs/license-chain-air-gapped).
 

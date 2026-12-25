@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: et
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Kärpimine
@@ -45,7 +45,7 @@ Vahetult enne iga kustutamist loetakse masin ja kõik konfiguratsioonid uuesti �
 
 Veebikonsoolis ja `rdc serve` kaudu loeb käivitus ainult ühte konfiguratsiooni. See loetleb tõmmised, mille see konfiguratsioon ise arhiveeris, ega kustuta ühtegi. Nende kustutamiseks käivita käsk `rdc`-ga arvutis.
 
-### Faas 3: `--prune-unknown` (kirurgiline)
+### Tundmatute tõmmiste kustutamine valikuga `--prune-unknown`
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 Hoidlad, mis loodi enne olekupeegli olemasolu ja mida pole sestsaadik uuesti haagitud, näivad käsus `rdc repo list -m` kui `unknown`, olenemata sellest, mis need on. Vaata kuivkäivitus enne kustutamist üle.
+
+Hargnemise käivitamine käsuga `rdc repo up` talletab, et tegemist on hargnemisega, ja `--prune-unknown` ei kustuta kunagi talletatud hargnemist. Sel viisil saab käivitada ainult hoidla, mida mõni konfiguratsioon nimetab. Algset hoidlat kaitseb ainult konfiguratsioon, mida see arvuti saab lugeda. Kui loendis olev tõmmis kuulub teises arvutis olevale konfiguratsioonile, ära käivita siin käsku ilma valikuta `--dry-run`: käivitus võib selle tõmmise kustutada.
 
 Käivitus loetleb iga tõmmise GUID-i, suuruse ja vanuse ning loetud konfiguratsioonid. Teiste arvutite konfiguratsioone nende hulgas ei ole, seega võib loendis olla tõmmis, mida mõni neist kasutab.
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | Lipp | Mõju |
 |------|--------|
 | `--purge-archived` | Kustuta kõik arhiveeritud hoidlad koos kettavõtmega, armuajast olenemata. Nende hoidlate varukoopiaid ei saa pärast enam avada. Küsib enne kinnitust, agentidele keeldutakse |
-| `--orphan-repos` | Eemalda hoidlakirjed, mis pole paigutatud ühelegi masinale. Nende mandaadid lähevad jäädavalt kaotsi, seega käivita esmalt `rdc config reconcile` |
+| `--orphan-repos` | Eemalda hoidlakirjed, mis pole paigutatud ühelegi masinale. Nende kettavõtmed lähevad jäädavalt kaotsi, seega käivita esmalt `rdc config reconcile` |
 | `--gone-machine-repos` | Arhiveeri kirjed, mis on paigutatud masinale, mida konfiguratsioonis enam pole. Valib ainult selle ämbri |
 
 Aktiivseid ressursse, mandaate, kontoplokki ja teadaolevaid hoste ei puututa kunagi.
-
-## Migratsioon: olekupeegli täitmine
-
-Peegel, mille taga on `--prune-unknown`, kirjutatakse hargnemise ajal ja iga hoidla oleku salvestamisel, seega pärand hoidlal, mida pole kunagi uuesti haagitud, seda pole. Täitmine on operaatori ülesanne masinas: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Ohutus
 

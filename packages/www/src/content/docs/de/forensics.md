@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: de
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ Jedes Repository hat eine Stufe. Eine höhere Stufe zeichnet alles auf, was eine
 rdc forensics level mail standard
 ```
 
-Die Stufe ist auf das begrenzt, was der Plan enthält, und ein Plan ohne Forensik-Kontingent zeichnet nichts auf. Die Forensik gibt es nur für kostenpflichtige Pläne, und ein Upgrade beginnt ohne Verlauf. Die Plankontingente folgen dem Backup-Kontingent des Plans ([Preise](/de/pricing)).
+Die Stufe ist auf das begrenzt, was der Tarif enthält, und ein Tarif ohne Forensik-Kontingent zeichnet nichts auf. Die Forensik gibt es nur für kostenpflichtige Tarife, und ein Upgrade beginnt ohne Verlauf. Das Forensik-Kontingent eines Tarifs beträgt ein Viertel seines Kontingents für Backup-Speicher ([Preise](/de/pricing)).
 
 Ein Repository, dessen ausgehender Verkehr weit über seine eigene Norm springt, schaltet automatisch für 24 Stunden auf `full` um ([Forensik: Erkennung](/de/docs/forensics-detection)).
 
@@ -58,13 +58,13 @@ Datensätze innerhalb eines erklärten Vorfalls werden bis 30 Tage nach dem Absc
 
 Datensätze werden alle 30 Sekunden in Batches übertragen. Jeder Batch wird von der Maschine signiert und mit dem vorigen verkettet, sodass ein entfernter oder bearbeiteter Batch die Kette bricht. Die Maschine kann Datensätze hinzufügen, aber nicht überschreiben oder löschen. Batches warten bei einem Verbindungsverlust lokal. Tägliche Audit-Dateien werden auf dieselbe Weise verkettet.
 
-`rdc forensics verify` und die Schaltfläche **Verify evidence** auf der Untersuchungsseite berechnen die Ketten neu und listen jede Lücke oder Bearbeitung auf.
+`rdc forensics verify` und die Schaltfläche **Nachweise prüfen** auf der Untersuchungsseite berechnen die Ketten neu und listen jede Lücke oder Bearbeitung auf.
 
 ## Was Rediacc lesen kann
 
 Der Account-Server liest Ziele, Ports, Prozessnamen, DNS-Namen, Byte-Zahlen und sensible Dateipfade, weil die Zeitleiste und die Erkennung sie brauchen. Eingehende Client-Adressen werden gekürzt gespeichert und nach 30 Tagen vollständig gelöscht, und die Kette lässt sich weiterhin verifizieren. Ausgehende Ziele bleiben vollständig, denn sie sind der Beweis.
 
-Kunden lesen Datensätze über eine Untersuchung, die einen kostenpflichtigen Plan, die Rolle Owner oder Admin und eine kürzliche erneute Authentifizierung voraussetzt. Jeder Aufruf wird protokolliert. Der Rediacc-Support sieht Forensikdaten nur im Rahmen einer zeitlich begrenzten Freigabe, die der Kunde erteilt. Die Verarbeitungsbedingungen stehen in der [Auftragsverarbeitungsvereinbarung](/de/data-processing-agreement).
+Kunden lesen Datensätze über eine Untersuchung, die einen kostenpflichtigen Tarif, die Rolle Owner oder Admin und eine kürzliche erneute Authentifizierung voraussetzt. Jeder Aufruf wird protokolliert. Der Rediacc-Support sieht Forensikdaten nur im Rahmen einer zeitlich begrenzten Freigabe, die der Kunde erteilt. Die Verarbeitungsbedingungen stehen in der [Auftragsverarbeitungsvereinbarung](/de/data-processing-agreement).
 
 ## Verwandte Themen
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: es
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ Salvaguardas:
 
 - El crecimiento automático se rechaza cuando el espacio libre del pool está por debajo de una reserva.
 - El crecimiento automático espera entre dos crecimientos del mismo repositorio y nunca supera `--max-quota`.
-- Nada se reduce automáticamente. Reducir el máximo sigue siendo un `repo resize` manual y sin conexión.
+- Nada se reduce automáticamente. Reducir el máximo sigue siendo un `repo resize` manual con el repositorio desmontado.
 - Un ajuste por repositorio sustituye al valor predeterminado de la máquina, y un `policy set` repetido cambia solo las opciones que se pasan.
 
 El mismo comando define los [límites de recursos](/es/docs/repositories-limits).

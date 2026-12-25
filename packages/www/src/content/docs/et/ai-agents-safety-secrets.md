@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: et
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 Tundlikud muudatused järgivad käsu `passwd(1)` reeglit: saladuse muutmiseks tõesta, et praegune väärtus on teada. Inimesed ja agendid läbivad sama värava, klaviatuurist möödapääsu pole. Saladused varjatakse ka lugemisel, nii et agent saab väärtust jälgida seda nägemata.
@@ -53,7 +53,7 @@ Teine kontroll skaneerib kogu väljuvat viipa tuntud väärtuste suhtes. Väärt
 
 Vestlust lugev inimene näeb endiselt tegelikku väljundit. Iga varjatud väärtus kuvatakse märgisena „Tehisintellektilt peidetud: ", millele järgneb saladuse silt. Märgisele klõpsamine näitab väärtust selles kohas. Väärtus pärineb väljundi koopiast, mis lehel juba olemas on, ning selle toomiseks ei tehta ühtegi päringut.
 
-Vestlus ise nimetab piiri: tuntud saladused on tehisintellektilt peidetud, kuid see ei tähenda, et iga saladus oleks. Saladus, mille jaoks varjajal pole väärtust ega mustrit, jõuab mudelini lihttekstina, seepärast hoia mandaadid võimaluse korral failidest ja käsuväljundist väljas ([hoidlapõhised saladused](/et/docs/repositories-secrets)).
+Vestlus ise nimetab piiri: tuntud saladused on tehisintellektilt peidetud, kuid see ei tähenda, et iga saladus oleks. Saladus, mille jaoks varjajal pole väärtust ega mustrit, jõuab mudelini lihttekstina, seepärast hoia mandaadid võimaluse korral failidest ja käsuväljundist väljas ([hoidlapõhised saladused](/et/docs/repositories-secrets)). Vähem kui kuue märgiga saladusi ei varjata alati.
 
 ## Mida Rediacc ei eralda
 

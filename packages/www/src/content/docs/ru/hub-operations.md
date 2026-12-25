@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ru
-sourceHash: "f3e9734bfa9047cf"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ae9c34690d36135"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Эксплуатация Hub
@@ -50,14 +50,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Чтобы запускать очистку ежедневно, запланируйте вторую команду через планировщик хоста, например cron.
+Чтобы запускать очистку ежедневно, запланируйте вторую команду через планировщик хоста, например cron. `--max-age` принимает часы, дни или недели, например `12h`, `30d` или `2w`, но не `0`.
 
 ## Остановка среды пользователя
 
+На [панели](#dashboard) у каждой среды есть кнопка **Stop**. Пользователи останавливают свои среды. Администратор видит все среды и может остановить любую. Остановка завершает выполняющиеся процессы. Рабочая область и домашний каталог остаются, кроме как в [эфемерном режиме](/ru/docs/hub-configuration#ephemeral-mode).
+
+Чтобы назначить администраторов, укажите в `HUB_ADMIN_USERS` в `hub/.env` их имена пользователей через запятую и перезапустите Hub на машине:
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+Перезапуск не останавливает среды, и пользователи остаются в системе.
+
+Пользователь root может работать и прямо на машине Hub, без входа. Если Hub слушает другой порт, а не 7112, добавьте `--port <port>`:
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+Удаление пользователя у провайдера вступает в силу при следующем входе. `signout` прекращает доступ сразу и закрывает открытые терминалы, но среда продолжает работать до `stop` или до истечения тайм-аута простоя. Сначала выведите пользователя из системы, а потом останавливайте среду, потому что следующий запрос вошедшего пользователя снова запускает среду.
+
+Для `HUB_ADMIN_USERS`, этих трёх команд и `--max-age` в днях или неделях нужен агент Rediacc новее 4.0.1. Команда `rdc machine setup <machine>` обновляет его.
 
 ## Связанные материалы
 

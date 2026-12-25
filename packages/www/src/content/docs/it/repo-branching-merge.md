@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: it
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Merge e pulizia dei commit
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Un commit è raggiungibile quando la punta di un branch o `HEAD` conduce a esso attraverso la catena dei genitori. `gc` elenca i commit presenti sulla macchina che nessun riferimento raggiunge e li elimina solo con `--apply`. Un commit montato o un fork di lavoro non viene mai raccolto.
+Un commit è raggiungibile quando la punta di un branch o `HEAD` conduce a esso attraverso la catena dei genitori. `gc` elenca i commit presenti sulla macchina che nessun riferimento raggiunge e li elimina solo con `--apply`. Un commit montato o un fork di lavoro non viene mai raccolto. Non vengono raccolti nemmeno i dati che un promote ha sostituito: `gc` elenca a parte queste voci `pre-promote-`, e `rdc repo delete <name>:pre-promote-<date>` ne elimina una che non serve più. Scrivi sempre la parte dopo i due punti: senza di essa, il nome indica l'app stessa. Il comando viene allora rifiutato finché la configurazione contiene un fork dell'app, altrimenti elimina l'app.
 
 ## Controllare i riferimenti
 
@@ -54,7 +54,7 @@ Un commit è raggiungibile quando la punta di un branch o `HEAD` conduce a esso 
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` è di sola lettura. Riporta i riferimenti pendenti (un branch o `HEAD` che punta a un commit non presente sulla macchina) e i commit orfani (commit che nessun riferimento raggiunge). Recupera lo spazio dei commit orfani con `rdc repo gc --apply`.
+`fsck` è di sola lettura. Riporta i riferimenti pendenti (un branch o `HEAD` che punta a un commit non presente sulla macchina) e i commit orfani (commit che nessun riferimento raggiunge). Per eliminare i commit orfani, guarda prima l'anteprima di `rdc repo gc -m server-1`, poi aggiungi `--apply`.
 
 ## Correlati
 

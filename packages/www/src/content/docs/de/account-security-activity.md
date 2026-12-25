@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: de
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -20,10 +20,10 @@ Zwei Portalseiten decken die persönliche Sicherheit ab: Die Seite Activity zeig
 
 Die Seite Activity unter **/account/activity** listet jede angemeldete Sitzung mit IP-Adresse und Gerät auf.
 
-- **Revoke** beendet eine Sitzung.
+- **Widerrufen** beendet eine Sitzung.
 - **Revoke other sessions** beendet alle außer der aktuellen.
 
-Unter den Sitzungen steht der Ereignisverlauf mit Typfilter, Quelle und Akteur jedes Ereignisses sowie **View details** für den vollständigen Eintrag.
+Unter den Sitzungen steht der Ereignisverlauf mit Typfilter, Quelle und Akteur jedes Ereignisses sowie **Details anzeigen** für den vollständigen Eintrag.
 
 Der Verlauf kennt zwei Bereiche. „Personal“ zeigt nur die eigenen Ereignisse des Mitglieds. „Organization“ zeigt Ownern und Admins die Ereignisse aller Mitglieder, und eine Bereichsauswahl schränkt sie auf das aktuelle Team oder auf alle Teams ein.
 
@@ -33,11 +33,11 @@ Der Verlauf kennt zwei Bereiche. „Personal“ zeigt nur die eigenen Ereignisse
 
 Der Reiter Account im Einstellungsdialog unter **/account/settings** enthält die Anmeldedaten. Eine Sicherheitsübersicht zeigt die Zahl der aktiven Sitzungen und das letzte Sicherheitsereignis mit einem Link zu Activity.
 
-- **Profile.** Firmenname und Konto-E-Mail. Eine Änderung der E-Mail-Adresse wird per Mail bestätigt.
-- **Display name.** Eine Änderung wird mit einer Begründung eingereicht und wirkt, sobald ein Administrator sie genehmigt. Bei einer ausstehenden oder abgelehnten Anfrage erscheint die zugehörige Notiz.
-- **Password.** Das aktuelle Passwort ändern oder eines festlegen, wenn sich das Konto bisher nur per Magic Link anmeldet.
-- **Two-factor authentication.** Eine Authenticator-App aktivieren oder durch Bestätigung eines Verifizierungscodes wieder deaktivieren.
-- **Feedback reports.** Festlegen, ob Fehlerberichte aus der CLI mit den Admins der Organisation geteilt werden und ob die Konsole anbietet, einen Fehlerbericht zu senden, wenn ein Rediacc-Problem einen Fehler verursacht.
+- **Profil.** Firmenname und Konto-E-Mail. Eine Änderung der E-Mail-Adresse wird per Mail bestätigt.
+- **Anzeigename.** Eine Änderung wird mit einer Begründung eingereicht und wirkt, sobald ein Administrator sie genehmigt. Bei einer ausstehenden oder abgelehnten Anfrage erscheint die zugehörige Notiz.
+- **Passwort.** Das aktuelle Passwort ändern oder eines festlegen, wenn sich das Konto bisher nur per Magic Link anmeldet.
+- **Zwei-Faktor-Authentifizierung.** Eine Authenticator-App aktivieren oder durch Bestätigung eines Verifizierungscodes wieder deaktivieren.
+- **Feedback-Berichte.** Festlegen, ob Fehlerberichte aus der CLI mit den Admins der Organisation geteilt werden und ob die Konsole anbietet, einen Fehlerbericht zu senden, wenn ein Rediacc-Problem einen Fehler verursacht.
 
 ## Verwandte Themen
 

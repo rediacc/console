@@ -14,24 +14,24 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # RDC CLI 치트 시트
 
-모든 배포에서 나오는 명령을 작업별로 묶었습니다. 리포지토리는 ref로 지정합니다. `name`, 포크는 `name:tag`, 선택적으로 `name@machine`입니다. 백업과 마이그레이션 명령은 [백업 치트 시트](/en/docs/rdc-cheat-sheet-backup)에 있습니다. 모든 옵션은 명령에 `--help`를 붙여 확인하세요.
+모든 배포에서 나오는 명령을 작업별로 묶었습니다. 리포지터리는 ref로 지정합니다. `name`, 포크는 `name:tag`, 선택적으로 `name@machine`입니다. 백업과 마이그레이션 명령은 [백업 치트 시트](/en/docs/rdc-cheat-sheet-backup)에 있습니다. 모든 옵션은 명령에 `--help`를 붙여 확인하세요.
 
-## 리포지토리 수명 주기
+## 리포지터리 수명 주기
 
 | 명령 | 설명 |
 |---------|-------------|
-| `rdc repo create <repo> -m <machine> --size <size>` | 리포지토리 생성 |
-| `rdc repo up <repo>` | 리포지토리 마운트와 배포 |
-| `rdc repo down <repo>` | 리포지토리 중지. `--unmount`는 잠금까지 수행 |
-| `rdc repo list [-m <machine>]` | 리포지토리 나열 |
+| `rdc repo create <repo> -m <machine> --size <size>` | 리포지터리 생성 |
+| `rdc repo up <repo>` | 리포지터리 마운트와 배포 |
+| `rdc repo down <repo>` | 리포지터리 중지. `--unmount`는 잠금까지 수행 |
+| `rdc repo list [-m <machine>]` | 리포지터리 나열 |
 | `rdc repo fork <repo> --tag <tag>` | 바뀌지 않은 데이터를 공유하며 거의 즉시 만들어지는 포크. `--up`은 시작까지 수행 |
 | `rdc repo promote <repo>:<tag>` | 검증된 포크를 프로덕션으로 승격 |
-| `rdc repo resize <repo> --size <size>` | 중지된 리포지토리의 크기 조정. 실행 중인 리포지토리는 `repo expand`로 확장 |
-| `rdc repo delete <repo>` | 리포지토리 삭제 |
+| `rdc repo resize <repo> --size <size>` | 중지된 리포지터리의 크기 조정. 실행 중인 리포지터리는 `repo expand`로 확장 |
+| `rdc repo delete <repo>` | 리포지터리 삭제 |
 
-## 리포지토리별 시크릿
+## 리포지터리별 시크릿
 
-쓰기 전용의 배포 시점 자격 증명입니다. `get`은 값이 아니라 다이제스트를 돌려줍니다. 포크는 시크릿을 물려받지 않으므로 포크에 명시적으로 설정하세요. [리포지토리](/en/docs/repositories-secrets)를 참고하세요.
+쓰기 전용의 배포 시점 자격 증명입니다. `get`은 값이 아니라 다이제스트를 돌려줍니다. 포크는 시크릿을 물려받지 않으므로 포크에 명시적으로 설정하세요. [리포지터리](/en/docs/repositories-secrets)를 참고하세요.
 
 | 명령 | 설명 |
 |---------|-------------|
@@ -55,7 +55,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 | 명령 | 설명 |
 |---------|-------------|
-| `rdc term connect <machine\|repo>` | 머신 또는 리포지토리 안의 셸 |
+| `rdc term connect <machine\|repo>` | 머신 또는 리포지터리 안의 셸 |
 | `rdc term connect <repo> -c "<command>"` | 명령 하나를 실행하고 종료 |
 | `rdc repo sync upload <repo> --local <paths...>` | 파일이나 디렉터리 업로드 |
 | `rdc repo sync download <repo> --local <dir>` | 디렉터리 다운로드 |

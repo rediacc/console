@@ -8,11 +8,11 @@ tags:
 subcategory: architecture
 order: 4.1
 language: et
-sourceHash: "c0f48107a17d5856"
+sourceHash: "2db6e84fc71217bb"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
-# Ligipääs ja masinapääsmed
+# Käitaja ligipääs ja masinapääsmed
 
 Inimesed ja käsuteenus pääsevad masinatele ligi lühiajaliste pääsmetega ning organisatsioon saab piirata võrguaadresse, kust iga SSH-võti tohib ühenduda. Täitmismudeli kohta vaata [Proxy ja käitaja](/et/docs/proxy-and-executor).
 

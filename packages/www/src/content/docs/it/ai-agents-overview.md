@@ -1,5 +1,5 @@
 ---
-title: Panoramica sull'integrazione degli agenti AI
+title: Panoramica sull'integrazione degli agenti IA
 description: "Come Claude Code, Cursor e Cline gestiscono l'infrastruttura Rediacc tramite rdc: output JSON, introspezione degli agenti e guardrail di sicurezza."
 category: Guides
 tags:
@@ -8,13 +8,13 @@ tags:
 subcategory: ai-agents
 order: 30
 language: it
-sourceHash: "8537ee66f8f40126"
+sourceHash: "4c3c7484defc7ea3"
 sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
 ---
 
-A dirla tutta, `rdc` è progettato con piena consapevolezza degli agenti. Claude Code, Cursor, Cline: qualsiasi assistente AI che invoca `rdc` in una subshell ottiene output JSON strutturato, errori leggibili dalla macchina e i guardrail che ti aspetteresti per la gestione autonoma dell'infrastruttura Rediacc. Ecco come funziona l'integrazione.
+A dirla tutta, `rdc` è progettato con piena consapevolezza degli agenti. Claude Code, Cursor, Cline: qualsiasi assistente IA che invoca `rdc` in una subshell ottiene output JSON strutturato, errori leggibili dalla macchina e i guardrail che ti aspetteresti per la gestione autonoma dell'infrastruttura Rediacc. Ecco come funziona l'integrazione.
 
-## Perché self-hosted e agenti AI
+## Perché self-hosted e agenti IA
 
 L'architettura di Rediacc è naturalmente compatibile con gli agenti:
 
@@ -77,11 +77,11 @@ Le risposte di errore includono i campi `retryable` e `guidance`:
 
 ## Sicurezza e guardrail
 
-Va detto che la CLI non tratta gli agenti allo stesso modo di un essere umano alla tastiera. Le operazioni sensibili richiedono la prova dello stato corrente (il flag `--current`), le modifiche all'intera configurazione vengono rifiutate senza override e ogni rifiuto viene registrato nel log di audit. Il riferimento [Sicurezza e guardrail degli agenti AI](/en/docs/ai-agents-safety) descrive la tabella completa del firewall, il modello knowledge-gate, la regola di adesione esplicita E limite della policy e il log di audit con hash a catena.
+Va detto che la CLI non tratta gli agenti allo stesso modo di un essere umano alla tastiera. Le operazioni sensibili richiedono la prova dello stato corrente (il flag `--current`), le modifiche all'intera configurazione vengono rifiutate senza override e ogni rifiuto viene registrato nel log di audit. Il riferimento [Sicurezza e guardrail degli agenti IA](/en/docs/ai-agents-safety) descrive la tabella completa del firewall, il modello knowledge-gate, la regola di adesione esplicita E limite della policy e il log di audit con hash a catena.
 
 ## Passi successivi
 
-- [Sicurezza e guardrail degli agenti AI](/en/docs/ai-agents-safety), cosa possono e non possono fare gli agenti, knowledge-gate, log di audit
+- [Sicurezza e guardrail degli agenti IA](/en/docs/ai-agents-safety), cosa possono e non possono fare gli agenti, knowledge-gate, log di audit
 - [Guida alla configurazione di Claude Code](/en/docs/ai-agents-claude-code), configurazione passo-passo di Claude Code
 - [Guida alla configurazione di Cursor](/en/docs/ai-agents-cursor), integrazione con Cursor IDE
 - [Riferimento output JSON](/en/docs/ai-agents-json-output), documentazione completa dell'output JSON

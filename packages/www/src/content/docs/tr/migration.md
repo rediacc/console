@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: tr
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "32c22c8c3aa38817b0c06f7b5eba4297dd2eb890"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Taşıma Rehberi
@@ -39,7 +39,7 @@ Rapor, her uygulama ve kararı için bir satırla başlar:
 | cannot be moved as it is | Depo, uygulamanın kullandığı bir ayarı reddediyor veya uygulama yalnızca Windows'ta çalışıyor |
 | unknown | Bir şey okunamadı; rapor neyin okunamadığını söyler |
 
-Hazır olan veya değişiklik gerektiren bir uygulama için ayrıca bir depo boyutu, taslak bir Rediaccfile ve taşıma komutları sırasıyla verilir. Rapor gizli bilgilerin adlarını yazar, değerlerini asla göstermez. Sonunda neyin denetlenmediği belirtilir. `-o json` ile bir yapay zeka ajanı aynı raporu okur.
+Hazır olan veya değişiklik gerektiren bir uygulama için ayrıca bir depo boyutu, taslak bir Rediaccfile ve taşıma komutları sırasıyla verilir. Rapor gizli bilgilerin adlarını yazar, değerlerini asla göstermez. Sonunda neyin denetlenmediği belirtilir. `-o json` ile bir yapay zekâ ajanı aynı raporu okur.
 
 Bir veritabanı, yazma sürerken dosya dosya kopyalanmamalıdır. Adımlar kopyalama için uygulamayı durdurur ve ardından yeniden başlatır.
 
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-`renet compose --` kullanın, asla `docker compose` veya `sudo docker` kullanmayın. Sarmalayıcı, depoların dayandığı ana makine ağını, servis başına adresleri ve servis keşfini ekler ve çıplak bir `docker compose` doğrulama sırasında reddedilir. `sudo` ayrıca `DOCKER_HOST` değişkenini düşürür; bu da konteynerleri sistem daemon'una gönderir. Yaşam döngüsü ayrıntıları [Servisler](/en/docs/services) sayfasındadır.
+Makinedeki Rediacc ajanının komutu olan `renet compose --` kullanın, asla `docker compose` veya `sudo docker` kullanmayın. Sarmalayıcı, depoların dayandığı ana makine ağını, servis başına adresleri ve servis keşfini ekler ve çıplak bir `docker compose` doğrulama sırasında reddedilir. `sudo` ayrıca `DOCKER_HOST` değişkenini düşürür; bu da konteynerleri sistem daemon'una gönderir. Yaşam döngüsü ayrıntıları [Servisler](/en/docs/services) sayfasındadır.
 
 ## 5. Compose dosyasını uyarlama
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up`, depoyu bağlar, Docker daemon'unu başlatır ve Rediaccfile'lardaki `up()` işlevini çalıştırır. Servisleri bir sunucu yeniden başlatmasından sonra otomatik başlatmak için sunucuda bir anahtar saklayan ve root yetkisi olan herkesin depoyu bağlayabilmesini sağlayan `rdc repo admin autostart enable my-project` komutunu çalıştırın. Bkz. [Servisler](/en/docs/services-autostart).
+`repo up`, depoyu bağlar, Docker daemon'unu başlatır ve Rediaccfile'lardaki `up()` işlevini çalıştırır. Servisleri bir sunucu yeniden başlatmasından sonra otomatik başlatmak için sunucuda bir anahtar saklayan ve root yetkisi olan herkesin depoyu bağlayabilmesini sağlayan `rdc repo admin autostart enable my-project` komutunu çalıştırın. Bkz. [Açılışta otomatik başlatma](/tr/docs/services-autostart).
 
 ## Veritabanları ve bağımlılıklar
 

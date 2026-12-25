@@ -1,14 +1,14 @@
 ---
 title: "모니터링: 복구"
-description: "머신과 리포지토리 상태 발견 사항에 대한 안전한 수정을 적용하고, 유지 관리 시간대를 설정하고, ACME 챌린지 충돌을 해결합니다."
+description: "머신과 리포지터리 상태 발견 사항에 대한 안전한 수정을 적용하고, 유지 관리 시간대를 설정하고, ACME 챌린지 충돌을 해결합니다."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 9.1
 language: ko
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 모니터링: 복구
@@ -43,10 +43,10 @@ rdc machine repair server-1 --code cert.expiry.near
 |---|---|
 | `datastore.usage.high`, `repo.disk.high` | trim 후 중지된 컨테이너, 매달린 볼륨, 사용하지 않는 이미지를 정리 |
 | `container.unhealthy`, `container.restart-loop` | 컨테이너 재시작 |
-| `renet.binary.replaced` | 영향을 받는 리포지토리 서비스를 재시작(유지 관리 시간대에서만) |
+| Rediacc 서비스가 교체된 이전 버전을 아직 실행 중(코드가 `.binary.replaced`로 끝남) | 영향을 받는 리포지터리 서비스를 재시작(유지 관리 시간대에서만) |
 | `cert.expiry.near` | 갱신을 다시 시도하도록 프록시를 재시작 |
 | `acme.challenge.cname-shared` | ACME 앵커 레코드 추가(아래) |
-| `repo.health.warning`, `repo.health.error` | 리포지토리의 `repair()` 실행 |
+| `repo.health.warning`, `repo.health.error` | 리포지터리의 `repair()` 실행 |
 | `repo.unmounted`, `service.failed`, `service.restart-loop`, `backup.*`, `license.*` | 실행할 명령으로 출력 |
 
 SMART 실패, 온도, 메모리, 실패한 백업 검증처럼 수정이 없는 발견 사항은 보고만 합니다. 정리는 Hub 사용자 홈을 건드리지 않습니다.
@@ -62,7 +62,7 @@ rdc machine repair server-1 --set-window off
 
 `--window-override`는 시간대 전용 수정을 직접 실행합니다.
 
-## 리포지토리 복구
+## 리포지터리 복구
 
 ```bash
 rdc repo repair my-app@server-1 --dry-run
@@ -81,4 +81,4 @@ CNAME인 와일드카드 DNS 레코드는 모든 `_acme-challenge.<host>` 이름
 
 - [모니터링](/en/docs/monitoring)
 - [서비스](/en/docs/services)
-- [리포지토리](/en/docs/repositories)
+- [리포지터리](/en/docs/repositories)

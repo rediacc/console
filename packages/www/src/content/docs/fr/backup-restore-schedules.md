@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: fr
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Sauvegardes planifiées
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Plafonds d'envoi, de lecture disque et de CPU. `none` efface les deux derniers |
 | `--include <repos>`, `--exclude <repos>` | Filtres séparés par des virgules. En définir un efface l'autre, et `none` efface un filtre |
 | `--include-forks`, `--no-include-forks` | Sauvegarder aussi les forks de chaque dépôt couvert par la stratégie. Désactivé par défaut |
-| `--retention <spec>` | Par exemple `last=7,daily=7,weekly=4,monthly=6`. `none` la retire |
+| `--retention <spec>` | Par exemple `last=7,daily=7,weekly=4,monthly=6`. `none` la retire. Voir [Déclarer une politique](/fr/docs/backup-restore-retention#declare-a-policy) pour les applications qu'elle atteint |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Voir [Sauvegardes de niveau critique](/fr/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Activer ou désactiver la stratégie |
 
@@ -71,6 +71,9 @@ Une stratégie liée à aucune machine n'est jamais déployée. La liaison ne mo
 3. Déployez : `rdc backup schedule -m server-1`. Relancez après chaque modification de stratégie ou de liaison. Après la désactivation ou la dissociation de la dernière stratégie, cette commande retire les minuteurs de la machine. D'ici là, ils continuent de s'exécuter. La commande demande d'abord confirmation, car cela arrête toutes les sauvegardes planifiées sur cette machine, et les minuteurs d'une autre configuration peuvent avoir la même apparence. Un script le confirme avec `--adopt-origin`.
 
 Le déploiement ne touche que les planifications dont le contenu a changé : une répétition ne fait donc rien. Si une sauvegarde est en cours pour une stratégie sur le point de changer, le déploiement s'arrête avec une indication pour l'annuler ou passer `--force`, qui applique la modification au prochain déclenchement sans tuer l'exécution. `--reset-failed` efface la trace des exécutions échouées antérieures sur la machine après un déploiement réussi, et est désactivé par défaut afin que les échecs antérieurs restent visibles pour les alertes.
+
+Le déploiement compare les nouveaux minuteurs avec ceux de la machine. Il nomme chaque original qui serait sauvegardé moins souvent, avec l'intervalle le plus long ou le nombre de sauvegardes par semaine, avant et après. Plusieurs sauvegardes dans la même heure comptent pour une seule. Une personne est avertie et le déploiement continue, et un agent IA est refusé. Une heure définie sur la machine elle-même, avec `systemctl edit`, reste en vigueur et n'est pas comparée.
+
 
 ## Lancer, inspecter et annuler
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "070b305892d68abd"
+sourceHash: "a28aac8898e51ee2"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc autentib portaalis inimesi, skripte ja agente API tokenite kaudu ning CL
 
 Halda profiili, parooli ja kaheastmelist autentimist lehel [Tegevus, seansid ja seaded](/et/docs/account-security-activity).
 
-Kui 2FA seadistus on varukoodid kuvanud, märgib nupp Koodid salvestatud, et need on talletatud. Koodide uuesti loomine tühistab kinnituse ning turvakontrollnimekirja rida Varukoodid on salvestatud järgib seda. Organisatsiooni omanikud ja adminid näevad liikmete kaheastmelise autentimise olekut lehel [Organisatsiooni turvalisus](/et/docs/organization-security).
+Kui 2FA seadistus on varukoodid kuvanud, märgib nupp `Olen oma koodid salvestanud`, et need on talletatud. Konto seadetes olev nupp **Kinnita varukoodid** teeb sama ka hiljem. Koodide uuesti loomine tühistab kinnituse ning turvakontrollnimekirja rida Varukoodid on salvestatud järgib seda. Organisatsiooni omanikud ja adminid näevad liikmete kaheastmelise autentimise olekut lehel [Organisatsiooni turvalisus](/et/docs/organization-security).
 
 ## API tokenid
 
@@ -35,7 +35,7 @@ API tokenid autentivad masinatevahelisi toiminguid, näiteks litsentsi aktiveeri
 
 ![API tokeni elutsükkel](/img/account-api-token-lifecycle.svg)
 
-1. Ava portaalis **API Tokens** ja vali **Create**.
+1. Ava portaalis **Märgid** ja vali **+ Loo token**.
 2. Vali ulatused ja soovi korral meeskond.
 3. Kopeeri token. Väärtus näidatakse üks kord.
 

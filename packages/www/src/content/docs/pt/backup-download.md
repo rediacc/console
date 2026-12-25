@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 8
 language: pt
-sourceHash: "aa3dcbd956800867"
-sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
+sourceHash: "081d4435f059ca03"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Transferência de Backups
 
-O `rdc backup download` mantém uma cópia da imagem encriptada de um repositório num diretório local ou numa unidade externa. A cópia é o mesmo texto cifrado que está na máquina, e a credencial que a abre fica na configuração, pelo que a inscrição no [armazenamento de configuração](/pt/docs/config-storage) é a forma de a manter segura. Sem a credencial, a imagem não pode ser aberta.
+O `rdc backup download` mantém uma cópia da imagem encriptada de um repositório num diretório local ou numa unidade externa. A cópia é o mesmo texto cifrado que está na máquina, e a chave de disco que a abre fica na configuração, pelo que a inscrição no [armazenamento de configuração](/pt/docs/config-storage) é a forma de a manter segura. Sem a chave de disco, a imagem não pode ser aberta.
 
 ## Transferir a partir de uma máquina
 
@@ -63,7 +63,7 @@ Para poupar transferência e espaço, `--update <file>` transforma uma imagem ma
 rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-O `rdc backup upload` envia uma imagem transferida para uma máquina e regista-a como um novo repositório. A transferência retoma após uma interrupção, e a máquina verifica o sha256 e confirma que a imagem é um repositório encriptado válido antes de a colocar. O ficheiro de estado ao lado da imagem fornece a credencial, ou o `--from-repo <name>` indica o repositório que a fornece quando o ficheiro se perdeu. Outras opções: `--as <name>` dá nome ao repositório, `--datastore <name>` escolhe o datastore, `--up` inicia-o, `--bwlimit` e `--retries` equivalem às da transferência, e `--skip-verify` dispensa a comparação sha256.
+O `rdc backup upload` envia uma imagem transferida para uma máquina e regista-a como um novo repositório. A transferência retoma após uma interrupção, e a máquina verifica o sha256 e confirma que a imagem é um repositório encriptado válido antes de a colocar. O ficheiro de estado ao lado da imagem fornece a chave de disco, ou o `--from-repo <name>` indica o repositório que a fornece quando o ficheiro se perdeu. Outras opções: `--as <name>` dá nome ao repositório, `--datastore <name>` escolhe o datastore, `--up` inicia-o, `--bwlimit` e `--retries` equivalem às da transferência, e `--skip-verify` dispensa a comparação sha256.
 
 Uma imagem enviada traz de volta os dados próprios do cliente. A sua primeira licença nunca espera por causa do número de máquinas, mesmo que o repositório arranque dias depois ou a partir de outro computador com a mesma configuração. Se a conta não conhecer o repositório de onde a imagem foi copiada, a licença conta como trabalho novo, e o `rdc` avisa antes da transferência. Um `rdc` mais antigo que altere a configuração antes dessa primeira licença perde a origem, e a licença conta então como trabalho novo: atualizar primeiro cada `rdc` que use a configuração.
 

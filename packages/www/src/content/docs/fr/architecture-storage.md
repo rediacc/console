@@ -1,6 +1,6 @@
 ---
 title: Stockage et chiffrement
-description: "Comment les dépôts sont chiffrés au repos avec une clé qui reste chez le client, les deux backends de datastore et les dépôts Kubernetes"
+description: "Comment les dépôts sont chiffrés au repos avec une clé conservée dans la configuration du client, les deux backends de datastore et les dépôts Kubernetes"
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: fr
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Stockage et chiffrement
 
-Sur les deux backends de stockage, chaque dépôt est chiffré au repos avec sa propre clé, et cette clé reste chez le client. Les dépôts sont conservés dans un datastore propre à chaque machine. Cette page couvre ce que le chiffrement protège, les deux backends de datastore et les dépôts Kubernetes. Pour la conception d'ensemble, voir [Architecture](/fr/docs/architecture).
+Sur les deux backends de stockage, chaque dépôt est chiffré au repos avec sa propre clé, et cette clé est conservée dans la configuration du client. Les dépôts sont conservés dans un datastore propre à chaque machine. Cette page couvre ce que le chiffrement protège, les deux backends de datastore et les dépôts Kubernetes. Pour la conception d'ensemble, voir [Architecture](/fr/docs/architecture).
 
 Les dépôts sont stockés dans le datastore du serveur (par défaut `/mnt/rediacc`). Chaque dépôt :
 
-1. A une phrase secrète de chiffrement générée aléatoirement, appelée l'identifiant.
+1. A une phrase secrète générée aléatoirement, appelée la clé de disque.
 2. Est chiffré dans son intégralité : données applicatives, images Docker et volumes compris.
-3. N'est déverrouillé que lorsqu'il est monté, et uniquement avec son identifiant.
+3. N'est déverrouillé que lorsqu'il est monté, et uniquement avec sa clé de disque.
 
-L'identifiant est stocké dans la configuration de la CLI et **jamais** sur le serveur : sans lui, les données ne peuvent pas être lues, pas même par quelqu'un qui dispose de l'accès root au serveur ou d'une copie de ses disques. Lorsque le démarrage automatique est activé, une clé secondaire reste sur le serveur afin que le dépôt soit monté au démarrage. Voir [Démarrage automatique](/fr/docs/services-autostart).
+La clé de disque est stockée dans la configuration de la CLI et **jamais** sur le serveur : sans elle, les données ne peuvent pas être lues, pas même par quelqu'un qui dispose de l'accès root au serveur ou d'une copie de ses disques. Lorsque le démarrage automatique est activé, une clé secondaire reste sur le serveur afin que le dépôt soit monté au démarrage. Voir [Démarrage automatique](/fr/docs/services-autostart).
 
 ## Backends de stockage
 

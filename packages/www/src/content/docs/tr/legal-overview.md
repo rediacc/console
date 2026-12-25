@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "20643cfc17a35b36"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8eba9cb43fcd79c9"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Rediacc müşterinin kendi makinelerinde çalışır. Depo verileri fork'lar, yedekler ve dağıtımlar sırasında bu makinelerde kalır ve müşteri hem veri sorumlusu hem veri işleyendir. Bu bölümdeki sayfalar Rediacc'ın teknik yeteneklerini, resmi metne bağlantılarla birlikte belirli düzenlemelerle eşleştirir.
+Rediacc müşterinin kendi makinelerinde çalışır. Depo verileri fork'lar ve dağıtımlar sırasında bu makinelerde kalır ve müşteri hem veri sorumlusu hem veri işleyendir. Müşteri bunları kullandığında, [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları için veri işleyen Rediacc'tır. Barındırılan yedekler şifreli saklanır ve anahtarlar müşteridedir. Bu bölümdeki sayfalar Rediacc'ın teknik yeteneklerini, resmi metne bağlantılarla birlikte belirli düzenlemelerle eşleştirir.
 
 Bu sayfalar mimarinin bir gereksinimi nasıl desteklediğini anlatır. Hiçbiri hukuki tavsiye veya sertifika değildir. Politikalar, prosedürler, eğitim ve üçüncü taraf denetimler müşterinin işi olarak kalır.
 
@@ -32,11 +32,11 @@ Bu sayfalar mimarinin bir gereksinimi nasıl desteklediğini anlatır. Hiçbiri 
 
 Her çerçeve sayfası aynı yeteneklere geri eşlenir.
 
-- **Durağan şifreleme.** Her depo, kendi anahtarıyla bekleme sırasında şifrelenir. Depo kimlik bilgileri operatörün yerel yapılandırmasında tutulur.
+- **Durağan şifreleme.** Her depo, kendi anahtarıyla bekleme sırasında şifrelenir. Depo kimlik bilgileri müşterinin yapılandırmasında tutulur.
 - **Yalıtım.** Her depo kendi ağına sahip kendi Docker daemon'unda çalışır; bu yüzden farklı depoların konteynerleri iletişim kurmaz.
 - **Yerel fork'lar.** `rdc repo fork`, ağ aktarımı olmadan aynı makinede saniyeler içinde bir kopya yapar.
 - **Şifreli yedek.** `rdc repo push` ve `rdc repo pull`, şifreli birimleri SSH üzerinden taşır. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations).
-- **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Organizasyon yöneticileri bunları portal etkinlik sayfasından okur; dışa aktarma, istek üzerine destek aracılığıyla sağlanır.
+- **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Kuruluş yöneticileri bunları portal etkinlik sayfasından okur; dışa aktarma, istek üzerine destek aracılığıyla sağlanır.
 - **İsteğe bağlı yapılandırma deposu.** Yapılandırmalar yüklenmeden önce istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
 - **Olay kanıtı.** Ücretli planlar depo başına ağ akışı kayıtları, bir soruşturma zaman çizelgesi ve olay sayaçları ekler. Bkz. [Olay Müdahalesi](/tr/docs/incident-response).
 
@@ -46,10 +46,10 @@ Hesap servisi (portal, lisanslama, denetim günlüğü, yapılandırma deposu), 
 
 ## Şartların Kabulü
 
-**/account/terms** adresindeki Şartlar sayfası, bir üyenin güncel Hizmet Şartlarını kabul ettiğini kaydeder. Yeni bir sürüm yürürlüğe girdiğinde görünür. Zaten kabul etmiş bir hesap, kabul edilen sürümü bir **Continue** kontrolüyle görür.
+**/account/terms** adresindeki Hizmet Koşulları sayfası, bir üyenin güncel Hizmet Koşullarını kabul ettiğini kaydeder. Yeni bir sürüm yürürlüğe girdiğinde görünür. Zaten kabul etmiş bir hesap, kabul edilen sürümü bir **Devam et** kontrolüyle görür.
 
-- **Accept and continue**, güncel sürümün kabulünü kaydeder ve istenen sayfaya döner.
-- **Review**, yayımlanmış Hizmet Şartlarını ve Gizlilik Politikasını, güncelleme bildiriminden ve hesap ayarlarındaki Legal kartından açar. Kart ayrıca yayımlanmış her sürümü ve üyenin kabul tarihini listeler.
+- **Kabul et ve devam et**, güncel sürümün kabulünü kaydeder ve istenen sayfaya döner.
+- **İncele**, yayımlanmış Hizmet Koşullarını ve Gizlilik Politikasını, güncelleme bildiriminden ve hesap ayarlarındaki Legal kartından açar. Kart ayrıca yayımlanmış her sürümü ve üyenin kabul tarihini listeler.
 
 ## İlgili sayfalar
 

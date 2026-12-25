@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 3
 language: zh
-sourceHash: "add772d68682c1c3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8a22892414c7dfef"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 服务器参考
 
-当某项任务需要的不止日常的 `rdc` 命令时，本页介绍 Rediacc 服务器能提供什么：仓库文件在哪里、什么让仓库保持运行，以及如何完成常见任务。大部分工作都用 `rdc` 在工作站上完成。整体设计请参见[架构](/zh/docs/architecture)，Rediacc 的两个组成部分请参见 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)。
+当某项任务需要的不止日常的 `rdc` 命令时，本页介绍 Rediacc 服务器能提供什么：仓库文件在哪里、什么让仓库保持运行，以及如何完成常见任务。大部分工作都用 `rdc` 在工作站上完成。整体设计请参见[架构](/zh/docs/architecture)，Rediacc 的两个组成部分请参见 [CLI 与服务器代理](/zh/docs/cli-and-server-agent)。
 
 ## 目录布局
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "e083e3a4a0dfe364"
+sourceHash: "c16983456817e76d"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -18,13 +18,13 @@ Die Seite Org-Sicherheit im Portal legt Schutzmaßnahmen fest, die für alle Mit
 
 ## Zwei-Faktor-Status der Mitglieder
 
-Inhaber und Admins sehen auf der Seite Team eine Spalte 2FA. Jedes Mitglied zeigt TOTP, Passkey oder Keine, und der Filter Ohne 2FA listet nur die Mitglieder, die keines von beiden haben. Wer weder Inhaber noch Admin ist, sieht die Spalte nicht, und die Mitgliederabfrage lässt das Feld weg.
+Inhaber und Admins sehen auf der Seite Mitglieder eine Spalte 2FA. Jedes Mitglied zeigt TOTP, Passkey oder Keine, und der Filter Ohne 2FA listet nur die Mitglieder, die keines von beiden haben. Wer weder Inhaber noch Admin ist, sieht die Spalte nicht, und die Mitgliederabfrage lässt das Feld weg.
 
 Ein Passkey, der an eine beliebige Config-Identität des Mitglieds gebunden ist, zählt wie eine Authenticator-App als zweiter Faktor.
 
 ## Backup-Codes
 
-Nachdem die 2FA-Einrichtung die Backup-Codes angezeigt hat, hält die Schaltfläche Codes gespeichert fest, dass das Mitglied sie aufbewahrt hat. Werden die Codes neu erzeugt, entfällt die Bestätigung. Die Zeile Backup-Codes sind gespeichert in der Sicherheits-Checkliste folgt dieser Bestätigung. Siehe [Kontosicherheit & API](/de/docs/account-security).
+Nachdem die 2FA-Einrichtung die Backup-Codes angezeigt hat, hält die Schaltfläche `Ich habe meine Codes gespeichert` fest, dass das Mitglied sie aufbewahrt hat. Werden die Codes neu erzeugt, entfällt die Bestätigung. Die Zeile Backup-Codes sind gespeichert in der Sicherheits-Checkliste folgt dieser Bestätigung. Siehe [Kontosicherheit & API](/de/docs/account-security).
 
 ## Zwei-Faktor-Pflicht
 
@@ -40,7 +40,7 @@ Jede Änderung schreibt ein Ereignis `org.security.setting_changed` mit altem un
 
 ## Übergangsfrist und Sperre
 
-Jedes Mitglied ohne 2FA befindet sich in einem von drei Zuständen:
+Solange die Pflicht eingeschaltet ist, befindet sich jedes Mitglied in einem von drei Zuständen:
 
 | Zustand | Bedeutung |
 |---|---|
@@ -123,7 +123,7 @@ Die Karte Sicherheitsstufe bietet drei Voreinstellungen. Standard ist das, was e
 | Verpflichtende Sicherheitsmails | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | Maximale Leerlaufsperre des Speichers (Minuten) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | Maximales Genehmigungsfenster (Minuten) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| Gefährliche Freigabe | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Auf eigenes Risiko erlauben | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | Nach Schlüsselwechsel neu einladen | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | Mindeststufe für Step-up | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | KI-Modi deaktiviert | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
@@ -162,11 +162,11 @@ Die Karte Sicherheits-Checkliste führt die Schutzmaßnahmen auf, die keine Vore
 - 2FA für jeden Inhaber und Admin;
 - gesetzte Einladungs-Domains.
 
-Eine Zeile ist erledigt, offen, nicht verfügbar (ein noch nicht angebotener Schutz wie Single Sign-on, SCIM, verifizierte Domains, eine IP-Allowlist oder ein Audit-Export) oder nicht anwendbar (eine Config-Store-Zeile in einer Organisation ohne Config-Store). Die Punktzahl ist das erfüllte Gewicht im Verhältnis zum anwendbaren Gewicht, von 100, über die Zeilen und jede Stufeneinstellung; eine Stufeneinstellung zählt als erfüllt ab der Untergrenze von Gehärtet oder strenger.
+Eine Zeile ist erledigt, offen, noch nicht verfügbar (ein Schutz, den Rediacc bisher nicht anbietet, wie Single Sign-on, SCIM, verifizierte Domains, eine IP-Allowlist oder ein Audit-Export) oder nicht anwendbar (eine Config-Store-Zeile in einer Organisation ohne Config-Store). Die Punktzahl ist das erfüllte Gewicht im Verhältnis zum anwendbaren Gewicht, von 100, über die Zeilen und jede Stufeneinstellung; eine Stufeneinstellung zählt als erfüllt ab der Untergrenze von Gehärtet oder strenger.
 
 ## Zurückgehaltene Änderungen
 
-Eine Änderung, die eine Stufeneinstellung lockert, gilt nicht sofort, gleich über welche Seite sie kommt: die Org-Einstellungen, die Sitzungs-, Genehmigungs- und SSH-Pass-Einstellungen des Config-Stores, Dangerously allow, der Schalter für erneute Einladungen, der Policy-Datensatz oder das Anwenden einer Stufe. Die Antwort ist HTTP 202 mit unveränderten Werten, und die Karte Ausstehende Sicherheitsänderungen führt die Änderung auf.
+Eine Änderung, die eine Stufeneinstellung lockert, gilt nicht sofort, gleich über welche Seite sie kommt: die Org-Einstellungen, die Sitzungs-, Genehmigungs- und SSH-Pass-Einstellungen des Config-Stores, „Auf eigenes Risiko erlauben“, der Schalter für erneute Einladungen, der Policy-Datensatz oder das Anwenden einer Stufe. Die Antwort ist HTTP 202 mit unveränderten Werten, und die Karte Ausstehende Sicherheitsänderungen führt die Änderung auf.
 
 - Ein zweiter Inhaber oder Admin, nicht die Person, die sie vorgeschlagen hat, gibt sie mit 2FA und erhöhter Sitzung frei, und sie gilt sofort.
 - Eine Organisation ohne zweiten Inhaber oder Admin wendet sie nach 24 Stunden an, sofern ein Inhaber oder Admin sie nicht vorher abbricht.

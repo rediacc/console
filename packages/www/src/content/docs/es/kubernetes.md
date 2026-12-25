@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: es
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ El clúster ejecuta [k3s](https://k3s.io/), instalado y gestionado por Rediacc.
 |---|---|---|
 | Hogar de ejecución | Daemon de Docker aislado | Namespace en un clúster |
 | Variable de entorno | `DOCKER_HOST` | `KUBECONFIG` |
-| Envoltorio de despliegue | `renet compose` | `renet kube` |
+| Desplegado con | `renet compose` en el Rediaccfile | Los archivos de `manifests/`, aplicados por `rdc repo up` |
 | Fork | Copia del repositorio | Copia del namespace y sus volúmenes |
 | Copia de todo el lugar | No aplicable | `rdc cluster fork`, `rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ La mayoría de los comandos de repositorio aceptan un repositorio de Kubernetes 
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Admitir ambos entornos en un Rediaccfile
+## Desplegar en un clúster
 
-Mover un repositorio entre Docker y Kubernetes se basa en una convención, no en la conversión de manifiestos. Un repositorio que ofrece ambas rutas en `up()` y `down()` se mueve libremente en ambas direcciones. `KUBECONFIG` se define en un destino de clúster y `DOCKER_HOST` en un destino de máquina.
+`rdc repo up` aplica cada archivo de la carpeta `manifests/` del repositorio a su namespace y después ejecuta `up()` del Rediaccfile. Las subcarpetas no se leen. El Rediaccfile no necesita ningún comando para los manifiestos:
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-Un repositorio sin el entorno de ejecución del destino se rechaza tras la transferencia de datos, con un mensaje que nombra la ruta que falta. No se corrompe nada.
+`KUBECONFIG` está definida en ambas funciones y `DOCKER_HOST` no. Un Rediaccfile que contiene `renet compose` se rechaza en un clúster, así que un mismo Rediaccfile no puede servir para una máquina y para un clúster. Rediacc no convierte un archivo compose en manifiestos.
 
 ## Hacer un fork de un repositorio
 

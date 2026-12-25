@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "fef15bb49eb3ca86"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "65ce84b8bfcd76de"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Ajan operasyonları, bir ekibin makinelerindeki sorunları ekibin görebileceği ve harekete geçebileceği işe dönüştürür. Durmuş bir konteyner veya gecikmiş bir yedek gibi, kontrollerin bulduğu her sorun ortak bir sohbet açar. Bir güvenlik duyurusu ise bunun yerine bir vaka açar ve sohbeti, bir üye **Fix with AI** seçtiğinde başlar. Sorunları bulan kontroller deterministiktir ve hiçbir model çağırmaz. Model yalnızca bir kişinin tıklamasından sonra çalışır.
+Ajan operasyonları, bir ekibin makinelerindeki sorunları ekibin görebileceği ve harekete geçebileceği işe dönüştürür. Durmuş bir konteyner veya gecikmiş bir yedek gibi, kontrollerin bulduğu her sorun ortak bir sohbet açar. Bir güvenlik duyurusu ise bunun yerine bir vaka açar ve sohbeti, bir üye **Yapay zekâyla düzelt** seçtiğinde başlar. Sorunları bulan kontroller deterministiktir ve hiçbir model çağırmaz. Model yalnızca bir kişinin tıklamasından sonra çalışır.
 
 ## Bulgular
 
@@ -37,9 +37,9 @@ Kontroller, konsolu açık ve kilidi açılmış tutan tek bir ekip üyesinin ta
 
 ## Otomatik sohbetler
 
-Yeni veya değişmiş her açık bulgu, konteyner, çıkış kodu ve son günlük satırları gibi deterministik bir metinle başlayan bir sohbet açar veya günceller. Otomatik sohbetler ekiple paylaşılır ve sohbet geçmişinde Pinned'in üstündeki **Automated** bölümünde listelenir.
+Yeni veya değişmiş her açık bulgu, konteyner, çıkış kodu ve son günlük satırları gibi deterministik bir metinle başlayan bir sohbet açar veya günceller. Otomatik sohbetler ekiple paylaşılır ve sohbet geçmişinde Pinned'in üstündeki **Otomatik** bölümünde listelenir.
 
-Bir yanıt, modeli o üyenin kendi yapay zeka sağlayıcısında başlatan onay tıklamasıdır. Auto-safe bir düzeltmede **Fix**, bulguyu tüm ekip için düzeltiliyor olarak işaretler ve sohbetini açar. Asistan, veriyi değiştiren veya silen her komuttan önce sorar ([Asistan Sohbeti](/tr/docs/ai-console#assistant-chat)).
+Bir yanıt, kullanılmakta olan yapay zekâ sağlayıcısının modelini başlatan onay tıklamasıdır. Auto-safe bir düzeltmede **Düzelt**, bulguyu tüm ekip için düzeltiliyor olarak işaretler ve sohbetini açar. Asistan bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir ([Asistan Sohbeti](/tr/docs/ai-console#assistant-chat)).
 
 ## Yığın Etiketleri
 
@@ -51,7 +51,7 @@ Yığın etiketleri, bir deponun çalıştırdığı bileşenleri adlandırır; 
 
 ## Geri Bildirim Paylaş
 
-**Share feedback**, yazma alanının artı menüsünde bulunur. Bir yürütücü çökmesinden, başarısız bir turdan veya bir sayfa hatasından sonra sohbet, bunu öneren bir kart da gösterir ve karta tıklanana kadar hiçbir model çağrısı yapılmaz. Ajan birkaç soru sorar, ardından hassas ayrıntıları temizlenmiş bir rapor taslağı hazırlar. Taslak onaylanana kadar hiçbir şey gönderilmez.
+**Geri bildirim paylaş**, yazma alanının artı menüsünde bulunur. Bir yürütücü çökmesinden, başarısız bir turdan veya bir sayfa hatasından sonra sohbet, bunu öneren bir kart da gösterir ve karta tıklanana kadar hiçbir model çağrısı yapılmaz. Ajan birkaç soru sorar, ardından hassas ayrıntıları temizlenmiş bir rapor taslağı hazırlar. Taslak onaylanana kadar hiçbir şey gönderilmez.
 
 Sohbet çubuğunun altındaki bir satırda "Rediacc uses AI and can make mistakes." yazar ve bu sayfaya bağlantı verir.
 
@@ -59,4 +59,4 @@ Sohbet çubuğunun altındaki bir satırda "Rediacc uses AI and can make mistake
 
 - [Gözetimsiz pencere ve makine anahtarı](/en/docs/agentic-operations-unattended)
 - [Güvenlik Duyuruları](/en/docs/security-advisories)
-- [Web Portalında Yapay Zeka](/en/docs/ai-console)
+- [Web Portalında Yapay Zekâ](/en/docs/ai-console)

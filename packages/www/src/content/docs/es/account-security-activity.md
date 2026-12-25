@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: es
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -20,10 +20,10 @@ Dos páginas del portal cubren la seguridad personal: Activity muestra quién hi
 
 La página Activity, en **/account/activity**, lista todas las sesiones iniciadas con su dirección IP y su dispositivo.
 
-- **Revoke** cierra una sesión.
+- **Revocar** cierra una sesión.
 - **Revoke other sessions** cierra todas menos la actual.
 
-Debajo de las sesiones está el historial de eventos, con un filtro por tipo, el origen y el autor de cada evento y **View details** para ver el registro completo.
+Debajo de las sesiones está el historial de eventos, con un filtro por tipo, el origen y el autor de cada evento y **Ver detalles** para ver el registro completo.
 
 El historial tiene dos ámbitos. Personal muestra solo los eventos del propio miembro. Organization muestra los eventos de todos los miembros a propietarios y administradores, y un selector de ámbito lo limita al equipo actual o lo amplía a todos los equipos.
 

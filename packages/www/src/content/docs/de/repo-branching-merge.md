@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: de
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Commits zusammenführen und aufräumen
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Ein Commit ist erreichbar, wenn ein Branch-Tip oder `HEAD` über die Parent-Kette zu ihm führt. `gc` listet die Commits auf der Maschine auf, die keine Ref erreicht, und löscht sie nur mit `--apply`. Ein eingebundener Commit oder ein Arbeits-Fork wird nie eingesammelt.
+Ein Commit ist erreichbar, wenn ein Branch-Tip oder `HEAD` über die Parent-Kette zu ihm führt. `gc` listet die Commits auf der Maschine auf, die keine Ref erreicht, und löscht sie nur mit `--apply`. Ein eingebundener Commit oder ein Arbeits-Fork wird nie eingesammelt. Ebenso wenig die Daten, die ein Promote ersetzt hat: `gc` führt diese `pre-promote-`-Einträge getrennt auf, und `rdc repo delete <name>:pre-promote-<date>` löscht einen, der nicht mehr gebraucht wird. Schreiben Sie immer den Teil nach dem Doppelpunkt: Ohne ihn bezeichnet der Name die App selbst. Der Befehl wird dann abgelehnt, solange die Konfiguration einen Fork der App enthält, andernfalls löscht er die App.
 
 ## Refs prüfen
 
@@ -54,7 +54,7 @@ Ein Commit ist erreichbar, wenn ein Branch-Tip oder `HEAD` über die Parent-Kett
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` ist schreibgeschützt. Es meldet hängende Refs (ein Branch oder `HEAD`, der auf einen Commit zeigt, der nicht auf der Maschine liegt) und verwaiste Commits (Commits, die keine Ref erreicht). Verwaiste holen Sie mit `rdc repo gc --apply` zurück.
+`fsck` ist schreibgeschützt. Es meldet hängende Refs (ein Branch oder `HEAD`, der auf einen Commit zeigt, der nicht auf der Maschine liegt) und verwaiste Commits (Commits, die keine Ref erreicht). Um verwaiste Commits zu löschen, sehen Sie sich zuerst die Vorschau von `rdc repo gc -m server-1` an und ergänzen dann `--apply`.
 
 ## Verwandte Themen
 

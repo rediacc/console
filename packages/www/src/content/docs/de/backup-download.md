@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "aa3dcbd956800867"
-sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
+sourceHash: "081d4435f059ca03"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Backup-Download
 
-`rdc backup download` hält eine Kopie des verschlüsselten Images eines Repositorys in einem lokalen Verzeichnis oder auf einem externen Laufwerk. Die Kopie ist derselbe Chiffretext, der auf der Maschine liegt, und das Credential, das ihn öffnet, bleibt in der Config. Die Registrierung bei [Config Storage](/de/docs/config-storage) ist daher der Weg, es sicher aufzubewahren. Ohne das Credential lässt sich das Image nicht öffnen.
+`rdc backup download` hält eine Kopie des verschlüsselten Images eines Repositorys in einem lokalen Verzeichnis oder auf einem externen Laufwerk. Die Kopie ist derselbe Chiffretext, der auf der Maschine liegt, und der Datenträgerschlüssel, der ihn öffnet, bleibt in der Config. Die Registrierung bei [Config Storage](/de/docs/config-storage) ist daher der Weg, ihn sicher aufzubewahren. Ohne den Datenträgerschlüssel lässt sich das Image nicht öffnen.
 
 ## Von einer Maschine herunterladen
 
@@ -63,7 +63,7 @@ Um Übertragung und Platz zu sparen, wandelt `--update <file>` ein älteres Imag
 rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` sendet ein heruntergeladenes Image an eine Maschine und registriert es als neues Repository. Die Übertragung setzt nach einer Unterbrechung fort, und die Maschine prüft den sha256 und bestätigt, dass das Image ein gültiges verschlüsseltes Repository ist, bevor sie es ablegt. Die Zustandsdatei neben dem Image liefert das Credential, oder `--from-repo <name>` nennt das Repository, das es liefert, falls die Datei verloren ist. Weitere Flags: `--as <name>` benennt das Repository, `--datastore <name>` wählt den Datastore, `--up` startet es, `--bwlimit` und `--retries` entsprechen dem Download, und `--skip-verify` überspringt den sha256-Vergleich.
+`rdc backup upload` sendet ein heruntergeladenes Image an eine Maschine und registriert es als neues Repository. Die Übertragung setzt nach einer Unterbrechung fort, und die Maschine prüft den sha256 und bestätigt, dass das Image ein gültiges verschlüsseltes Repository ist, bevor sie es ablegt. Die Zustandsdatei neben dem Image liefert den Datenträgerschlüssel, oder `--from-repo <name>` nennt das Repository, das ihn liefert, falls die Datei verloren ist. Weitere Flags: `--as <name>` benennt das Repository, `--datastore <name>` wählt den Datastore, `--up` startet es, `--bwlimit` und `--retries` entsprechen dem Download, und `--skip-verify` überspringt den sha256-Vergleich.
 
 Ein hochgeladenes Image bringt eigene Daten des Kunden zurück. Seine erste Lizenz wartet nie wegen der Zahl der Maschinen, auch wenn das Repository erst Tage später oder von einem anderen Computer mit derselben Konfiguration startet. Kennt das Konto das Repository nicht, aus dem das Image kopiert wurde, zählt die Lizenz als neue Arbeit, und `rdc` sagt das vor der Übertragung. Ein älteres `rdc`, das die Konfiguration vor dieser ersten Lizenz ändert, verwirft den Ursprung, und die Lizenz zählt dann als neue Arbeit: zuerst jedes `rdc` aktualisieren, das diese Konfiguration nutzt.
 

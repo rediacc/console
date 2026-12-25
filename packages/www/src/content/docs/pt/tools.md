@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: pt
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Ferramentas
 
-Quatro comandos cobrem o trabalho diário em máquinas e repositórios: o `repo sync` move ficheiros, o `term` abre shells, o `repo logs` e o `repo exec` chegam aos contentores e o `vscode` abre um editor. Todos correm por SSH e não precisam de nenhum agente no servidor. As autoatualizações da CLI estão em [Instalação](/pt/docs/installation).
+Estes comandos cobrem o trabalho diário em máquinas e repositórios: o `repo sync` move ficheiros, o `term` abre shells, o `repo logs` e o `repo exec` chegam aos contentores e o `vscode` abre um editor. Todos correm por SSH. As autoatualizações da CLI estão em [Instalação](/pt/docs/installation).
 
 ## Sincronizar ficheiros
 
@@ -104,6 +104,6 @@ O servidor do editor é instalado na máquina uma vez e corre dentro da sandbox,
 ## Relacionado
 
 - [Repositórios](/pt/docs/repositories)
-- [A CLI e o agente do servidor](/pt/docs/rdc-vs-renet)
+- [A CLI e o agente do servidor](/pt/docs/cli-and-server-agent)
 - [Guia Rápido](/pt/docs/rdc-cheat-sheet)
 - [Resolução de Problemas](/pt/docs/troubleshooting)

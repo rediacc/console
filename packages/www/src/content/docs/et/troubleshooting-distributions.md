@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: et
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Probleemide lahendamine: distributsioonid
@@ -44,13 +44,9 @@ Teadaolev juhtum on kontrollpunkt ja taastamine: sildiga `rediacc.checkpoint=tru
 | Fedora, Oracle Linux | `nothing provides rediacc-cli` | Aegunud hoidla metaandmed. Käivita `sudo dnf clean all && sudo dnf makecache` |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | Käivita üks kord `sudo zypper refresh rediacc` |
 
-## Moodulit btrfs ei leitud
+## Kerneli moodul puudub
 
-Süsteemides RHEL 10, Rocky Linux 10 ja AlmaLinux 10 ebaõnnestub `rdc machine setup` veaga:
-
-```
-Module btrfs not found
-```
+Süsteemides RHEL 10, Rocky Linux 10 ja AlmaLinux 10 peatub `rdc machine setup` teatega, mis sisaldab `failed to load` ja `module`. Puudub kerneli moodul, mida Rediacc vajab oma salvestusruumi jaoks.
 
 RHEL 10 tavaline tuum tarnitakse ilma selle moodulita, mis on distributsiooni otsus, mitte Rediacci viga. Kasuta selle asemel Oracle Linux 10: selle vaiketuum Unbreakable Enterprise Kernel sisaldab seda. Vaata [Nõuded](/et/docs/requirements).
 

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: tr
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Yedekleme ve Geri Yükleme
 
-Rediacc, şifreli depoları yedekler ve aynı makinede ya da farklı bir makinede geri yükler. Makineden çıkan şey şifreli veridir ve geri yüklemek için yapılandırmadaki deponun kimlik bilgisi gerekir.
+Rediacc, şifreli depoları yedekler ve aynı makinede ya da farklı bir makinede geri yükler. Makineden çıkan şey şifreli veridir ve geri yüklemek için deponun yapılandırmadaki disk anahtarı gerekir.
 
 İki bağımsız yol vardır. Bir yoldan yedeklenen depo, diğer yoldan yedeklenmiş sayılmaz.
 
@@ -37,6 +37,8 @@ rdc backup usage
 
 `rdc backup restore`, bir yedeği canlı bir depoya dönüştürür. Parça depolama ve bir push'un makinede bıraktığı kopya için aynı komuttur.
 
+**Kurtarmanın ilk kuralı:** Bir müşterinin tek kopyası üzerinde asla çalışmayın. Önce bir kopya alın ve yeni bir yere geri yükleyin.
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. Sonucu `--as` ile adlandırın. Yeni bir adla geri yükleme hiçbir şeyin üzerine yazmaz ve zaten var olan bir ad reddedilir.
 4. Aktarımdan sonra depoyu dağıtmak için `--up` ekleyin.
 
-Hiçbir şeyi yerleştirmeden önce geri yükleme, birleştirilmiş imajı yapılandırmadaki parolayla deneme amaçlı açar. Başarısızlık hiçbir şey yerleştirmez ve indirmeyi yeniden deneme için hazırda tutar. `--allow-unopenable`, bir parola değişikliğinden önceki imajı yerleştirir.
+Hiçbir şeyi yerleştirmeden önce geri yükleme, birleştirilmiş imajı yapılandırmadaki disk anahtarıyla deneme amaçlı açar. Başarısızlık hiçbir şey yerleştirmez ve indirmeyi yeniden deneme için hazırda tutar. `--allow-unopenable`, bir disk anahtarı değişikliğinden önceki imajı yerleştirir.
 
 Rediacc'te saklanan gizli değerler geri yüklemeyle geri gelmez: `--up` seçeneğini kullanmayın, bunları `rdc repo secret set <repo> --key <KEY> --value - --current ""` ile yeniden ayarlayın, ardından depoyu `rdc repo up <repo>` ile başlatın. Bkz. [Depo gizli değerleri](/tr/docs/repositories-secrets).
 
@@ -60,9 +62,9 @@ Rediacc'te saklanan gizli değerler geri yüklemeyle geri gelmez: `--up` seçene
 | `--no-seed` | Her parçayı yedek deposundan getirir; bu, yedek deposunun okunabilir olduğunu kanıtlar |
 | `--salvage` | `--as` ile kayıp parçaların ötesine devam eder. Bkz. [Doğrulama ve onarım](/tr/docs/backup-restore-verify) |
 
-[Yapılandırma depolama](/tr/docs/config-storage), kimlik bilgisini yeni bir makinede geri getirir.
+[Yapılandırma depolama](/tr/docs/config-storage), disk anahtarını yeni bir makinede geri getirir.
 
-Bir yedek yalnızca kendi deposunun disk parolasıyla açılır ve hesap bu parolaya hiçbir zaman okunabilir biçimde sahip olmaz. Parola, depoyu oluşturan iş istasyonunun yapılandırmasındadır.
+Bir yedek yalnızca kendi deposunun disk anahtarıyla açılır ve hesap bu anahtara hiçbir zaman okunabilir biçimde sahip olmaz. Disk anahtarı, depoyu oluşturan iş istasyonunun yapılandırmasındadır.
 
 - **Yapılandırma depolama ile.** `rdc auth login`, ardından `rdc vault enable` komutunu çalıştırın, yeni makineyi ekleyin ve geri yükleyin. Depolamayı bir kilit açma anahtarı veya kurtarma kodu açar.
 - **Yapılandırma depolama olmadan.** Eski iş istasyonunun yapılandırma dosyasını veya o dosyanın bir yedeğini yapılandırma dizinine kopyalayın ve `--config <name>` ile belirtin. Hiçbir kopya kalmadıysa yedekleri kimse açamaz. `rdc vault enable`, kayıptan önce çalıştırılmış olması koşuluyla bu durumu önler.
@@ -81,7 +83,7 @@ Portaldaki `/account/backup-storage` Depolama sayfası, barındırılan yedek ku
 - [Soğuk anlık görüntüler](/tr/docs/backup-restore-cold): uygulama tutarlı çalıştırmalar.
 - [Makineden makineye kopyalar](/tr/docs/backup-restore-machine-copy): push, pull ve taşıma.
 - [Saklama ve depolama](/tr/docs/backup-restore-retention): politika, geciktirilmiş silme, kullanım.
-- [Doğrulama ve onarım](/tr/docs/backup-restore-verify): basamaklar, parola denetimi, kurtarma.
+- [Doğrulama ve onarım](/tr/docs/backup-restore-verify): basamaklar, disk anahtarı denetimi, kurtarma.
 - [Kritik seviye yedekler](/tr/docs/backup-restore-critical): hedefler, kancalar, hücre boyutu.
 - [Zamanlanmış yedekler](/tr/docs/backup-restore-schedules): stratejiler ve zamanlayıcılar.
 

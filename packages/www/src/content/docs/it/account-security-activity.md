@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: it
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -20,14 +20,14 @@ Due pagine del portale riguardano la sicurezza personale: Activity mostra chi ha
 
 La pagina Activity, su **/account/activity**, elenca ogni sessione attiva con il relativo indirizzo IP e dispositivo.
 
-- **Revoke** termina una sessione.
+- **Revoca** termina una sessione.
 - **Revoke other sessions** termina tutte tranne quella corrente.
 
-Sotto le sessioni c'è la cronologia degli eventi, con un filtro per tipo, l'origine e l'autore di ogni evento e **View details** per il record completo.
+Sotto le sessioni c'è la cronologia degli eventi, con un filtro per tipo, l'origine e l'autore di ogni evento e **Visualizza dettagli** per il record completo.
 
 La cronologia ha due ambiti. Personal mostra solo gli eventi del membro. Organization mostra gli eventi di tutti i membri a proprietari e admin, e un selettore di ambito la limita al team corrente o la estende a tutti i team.
 
-`rdc` aggiunge a questa cronologia i suoi comandi sulle macchine. Un evento di questo tipo contiene i nomi della macchina e dell'app, il comando, il suo risultato e, dopo un errore, un testo di errore. Viene conservato per tre mesi. Su [un proprio server degli account](/it/docs/on-premise) vengono conservati quanto gli altri suoi eventi.
+`rdc` aggiunge a questa cronologia i suoi comandi sulle macchine. Un evento di questo tipo contiene i nomi della macchina e dell'app, il comando, il suo risultato e, dopo un errore, un testo di errore. Viene conservato per tre mesi. Su un [server degli account self-hosted](/it/docs/on-premise) viene conservato quanto gli altri eventi presenti.
 
 ## Impostazioni dell'account
 

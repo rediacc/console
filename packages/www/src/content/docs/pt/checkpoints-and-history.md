@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: pt
-sourceHash: "12b0797642388fb0"
-sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
+sourceHash: "895d77c23b59d58b"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Checkpoints e histórico
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nada é removido automaticamente: não existe política de retenção. Um checkpoint só ocupa disco para os dados que mudaram depois dele, mas isso acumula-se, pelo que o armazenamento cresce com cada checkpoint até o `gc` ser executado. O `gc` elimina os checkpoints que nenhum nome de ramo nem nenhum `HEAD` alcança, e só com `--apply`.
+Nada é removido automaticamente: não existe política de retenção. Um checkpoint só ocupa disco para os dados que mudaram depois dele, mas isso acumula-se, pelo que o armazenamento cresce com cada checkpoint até o `gc` ser executado. O `gc` elimina os checkpoints que nenhum nome de ramo nem nenhum `HEAD` alcança, e só com `--apply`. Não toca no que uma promoção substituiu, ou seja, nas entradas com a etiqueta `pre-promote-`.
 
 ## Nomes de ramos
 

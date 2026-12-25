@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "b9b586bdb0b8506b"
-sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
+sourceHash: "2e99d5a345f79c07"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Kavandatud, kuid veel kasutusele võtmata funktsioonid on märgitud kavandatuks. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt [NIS2 ja DORA](/et/docs/legal-nis2-dora).
@@ -24,7 +24,7 @@ Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eu
 | EUID | Kinnitatakse Eesti äriregistri väljavõtte alusel; esitatakse soovi korral |
 | KMKR number | {{vatNumber}} |
 | Registrijärgne aadress | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Eesti |
-| LEI | Puudub; esitatakse soovi korral |
+| LEI | Puudub |
 
 ## Teenused ja andmete asukohad
 
@@ -32,14 +32,14 @@ Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eu
 
 | Teenus | Mis see on | Registri teenuseliik |
 |---|---|---|
-| Hostitud kontoteenus | Kontoportaal ja API aadressil `<region>.rediacc.cloud`: sisselogimine, organisatsioonid, tellimused, litsentside väljastamine, krüptitud konfiguratsioonisalv, hostitud varukoopiate salvestus ja intsidendikirjed. | S19, hostitud teenus |
+| Hostitud kontoteenus | Kontoportaal ja API aadressil `<region>.rediacc.cloud`: sisselogimine, organisatsioonid, tellimused, litsentside väljastamine, krüptitud konfiguratsioonisalv, hostitud varukoopiate salvestus, intsidendikirjed, majutatud käsuteenus ja AI-assistent. | S19, hostitud teenus |
 | Kohapealne tarkvara | CLI `rdc` ja serveris töötav Rediacci agent, mida finantsüksus käitab oma masinatel. Hoidlaandmed jäävad nendele masinatele. | S13 (tarkvaralitsents) koos S03-ga (IKT projektijuhtimine ja tugi), kui tuge ostetakse |
 
 Millised read kehtivad, sõltub sellest, mida finantsüksus kasutab. Registri liigid on soovituslik vastendus. Lõpliku valiku teeb üksus oma registrireeglite järgi.
 
 ### Kohapealne lahendus
 
-Hoidlad, nende Dockeri deemonid ja andmed töötavad masinatel, mida finantsüksus ise haldab, ning `rdc` ühendub nendega SSH kaudu. Töötavate hoidlate andmeid Rediacc ei töötle. Majutatud varukoopiaid, kui neid kasutatakse, hoiab Rediacc krüptitult kliendi käes olevate võtmetega. Hostitud kontoteenuse kasutamine on litsentsi-, konfiguratsiooni- ja varukoopiafunktsioonide jaoks endiselt vabatahtlik. Vaata [Arhitektuur](/et/docs/architecture) ja [Andmesuveräänsus](/et/docs/legal-data-sovereignty).
+Hoidlad, nende Dockeri deemonid ja andmed töötavad masinatel, mida finantsüksus ise haldab, ning `rdc` ühendub nendega SSH kaudu. Töötavate hoidlate andmeid töötleb Rediacc ainult siis, kui üksus kasutab [majutatud käsuteenust](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) või AI-assistenti. Majutatud varukoopiaid, kui neid kasutatakse, hoiab Rediacc krüptitult kliendi käes olevate võtmetega. Hostitud kontoteenuse kasutamine on litsentsi-, konfiguratsiooni- ja varukoopiafunktsioonide jaoks endiselt vabatahtlik. Vaata [Arhitektuur](/et/docs/architecture) ja [Andmesuveräänsus](/et/docs/legal-data-sovereignty).
 
 ### Andmete asukohad
 
@@ -61,22 +61,23 @@ Loend vastab [andmetöötluslepingu](/et/data-processing-agreement) punktile 7. 
 
 | Alltöövõtja | Riik | Aste | Ülesanne |
 |---|---|---|---|
-| Cloudflare, Inc. | Ameerika Ühendriigid; ülemaailmne võrk | 1 | Kontoportaali ja API majutus (Workers), kontoandmebaas (D1), hostitud varukoopiate ja objektide salvestus (R2), sisu edastus, DNS ja robotikaitse vormidel (Turnstile) |
+| Cloudflare, Inc. | Ameerika Ühendriigid; ülemaailmne võrk | 1 | Kontoportaali ja API majutus (Workers), kontoandmebaas (D1), Rediacci majutatud varukoopiate salvestusruum ja objektisalvestus (R2), sisu edastus, DNS, robotikaitse vormidel (Turnstile), majutatud käsuteenuse ja AI-assistendi konteinerid ning tegevusaruannete salvestamine (Analytics Engine). Ainult siis, kui klient on nõustunud Rediacc AI kohta käiva tekstiga: vestluse edastamine Anthropicule (AI Gateway) ning nende päringute logi ilma küsimuste ja vastusteta |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | AWS-i regioon, mis teenindab konto regiooni | 1 | Tehingupõhiste e-kirjade, nagu sisselogimislingid, teated ja arved, saatmine |
 | Hostinger | Euroopa Liit (virtuaalserverid) | 1 | Telemeetria- ja jälgitavuse lõpp-punkt, mis võtab vastu telemeetriaandmeid ja teenuse logisid |
+| Anthropic Ireland, Limited | Iirimaa; töötlemine Ameerika Ühendriikides, Euroopas, Aasias ja Austraalias, säilitamine Ameerika Ühendriikides; turvakontrolliks, kasutajatoe jaoks ja turvaintsidentide korral ka muudes riikides, kus Anthropic või tema kontsern tegutseb | 1 | Ainult siis, kui klient on nõustunud Rediacc AI kohta käiva tekstiga: vestlusele vastamine tehisintellekti mudeli abil |
 
-Mudelipakkuja, mille klient oma tehisintellekti agendiga ühendab, ei ole alltöövõtja, sest Rediacc ei vali ega juhenda seda.
+Mudelipakkuja, mille klient AI-assistendiga või oma tehisintellekti agendiga ühendab, ei ole alltöövõtja, sest klient valib ta ise ja kliendil on temaga leping. Rediacc AI pakkujad on alltöövõtjad, sest Rediacc valib nad ise ja Rediaccil on nendega leping.
 
 ### Etteteatamistähtajad
 
 | Sündmus | Tähtaeg |
 |---|---|
-| Alltöövõtja lisamine või asendamine | Vähemalt 30 päeva enne muudatust, uuendades andmetöötlusleping ja teavitades konto e-posti aadressi. Põhjendatud vastuväide selle aja jooksul võib viia mõjutatud teenuste lõpetamiseni ette makstud tasude tagastamisega. |
+| Alltöövõtja lisamine või asendamine | Vähemalt 30 päeva enne muudatust, uuendades andmetöötlusleping ja teavitades konto e-posti aadressi. Põhjendatud vastuväide selle aja jooksul võib viia mõjutatud teenuste lõpetamiseni ette makstud tasude tagastamisega. Rediacc AI puhul annab omanik või administraator selle tekstiga nõustudes loa kahele selles nimetatud ettevõttele ja nad võivad töötada sellest hetkest. |
 | Kasutustingimuste oluline muutmine | Vähemalt 30 päeva enne jõustumist |
-| Hinnamuutus | 30 päeva, jõustub järgmise arveldusperioodi algusest |
-| Olulise rikkumise heastamine enne lõpetamist | 30 päeva pärast kirjalikku teatist |
+| Hinnamuutus | Vähemalt 30 päeva (kuutellimus) või 60 päeva (aastatellimus) enne arveldusperioodi, mil see kehtima hakkab |
+| Olulise rikkumise heastamine enne lõpetamist | 30 päeva pärast kirjalikku taasesitamist võimaldavas vormis teadet |
 | Kontoandmete eksport pärast lõpetamist | 30 päeva jooksul, seejärel kustutamine aktiivsetest süsteemidest |
-| Turvaintsident Rediaccis | Varajane hoiatus 24 tunni jooksul, teavitus 72 tunni jooksul ja lõpparuanne ühe kuu jooksul pärast teavitust, arvestatuna Rediacci teadlikuks saamisest. Vaata [Turvaintsidentidele reageerimine](/et/docs/security-incident-response). |
+| Turvaintsident Rediaccis | Varajane hoiatus 24 tunni jooksul ja teavitus 72 tunni jooksul, mõlemad arvestatuna Rediacci teadlikuks saamisest, ning lõpparuanne ühe kuu jooksul pärast teavitust. Vaata [Turvaintsidentidele reageerimine](/et/docs/security-incident-response). |
 
 DORA profiiliga organisatsioonidele Rediacci teadlikuks saamisest 4 tunni jooksul parima suutlikkuse piires saadetav esimene teavitus on kavandatud, kuid veel kasutusele võtmata. See jääb parimaks pingutuseks, mitte garantiiks, kuni nimetatud asendaja ja teine kutsekanal puuduvad. Kuni see ei ole valmis, kehtib kõigi organisatsioonide jaoks 24-tunnine varajane hoiatus.
 

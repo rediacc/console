@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "d400c8474eb4189f"
+sourceHash: "07c071a3bfbb96a4"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -33,10 +33,10 @@ La scheda **Security advisories** nelle impostazioni imposta una gravità minima
 
 | Azione | Effetto |
 |---|---|
-| **Check now** | Esegue il controllo di esposizione |
-| **Fix with AI** | Il clic di consenso che avvia il modello sul provider del membro stesso |
-| **Claim** | Indica che il membro ci sta lavorando; gli altri vedono chi lo detiene e si uniscono alla chat |
-| **Skip with reason**, **Snooze** | Chiude il caso con un motivo, oppure lo nasconde per 1, 7 o 30 giorni |
+| **Controlla ora** | Esegue il controllo di esposizione |
+| **Risolvi con l'IA** | Il clic di consenso che avvia il modello sul provider del membro stesso |
+| **Prendi in carico** | Indica che il membro ci sta lavorando; gli altri vedono chi lo detiene e si uniscono alla chat |
+| **Ignora**, **Rimanda** | Chiude il caso con un motivo, oppure lo nasconde per 1, 7 o 30 giorni |
 
 ## Controllo di esposizione
 
@@ -62,10 +62,10 @@ La stessa pagina approva i comandi sollevati dalla CLI, con un codice di corrisp
 
 ## Curatela (root)
 
-`/account/admin/advisories` è la pagina di redazione dell'installazione root. Elenca i record sorgente, modifica gli avvisi curati, ne mostra l'anteprima rispetto alle fixture delle sonde e li pubblica o li ritira. **Draft with AI** usa crediti Rediacc. Un flag di broadcast apre un caso per ogni team.
+`/account/admin/advisories` è la pagina di redazione dell'installazione root. Elenca i record sorgente, modifica gli avvisi curati, ne mostra l'anteprima rispetto alle fixture delle sonde e li pubblica o li ritira. **Prepara bozza con l'IA** usa crediti Rediacc. Un flag di broadcast apre un caso per ogni team.
 
 ## Correlati
 
 - [Avvisi di sicurezza: controlli e correzioni](/it/docs/security-advisories-fixes)
 - [Operazioni agentiche](/it/docs/agentic-operations)
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)

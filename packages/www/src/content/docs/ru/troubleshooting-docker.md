@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: ru
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Устранение неполадок: Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 Для рабочих сервисов используйте Rediaccfile ([Сервисы](/ru/docs/services)).
 
-## Daemon не стартует после обновления renet
+## Daemon не стартует после обновления агента Rediacc
 
 Конфигурация Docker репозитория собирается заново при каждом запуске, поэтому миграция не нужна. Перезапустите daemon репозиториев на установленной версии, по одному репозиторию за раз. При этом перезапускаются контейнеры каждого репозитория:
 

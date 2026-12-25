@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: es
-sourceHash: "c2581a9faa92b437"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "eae778938efb6be3"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Renovación de licencias en las máquinas
@@ -19,11 +19,13 @@ Las copias de seguridad programadas se ejecutan sin supervisión y necesitan una
 
 Cada licencia registra la dirección del servidor de cuentas que la firmó. La máquina presenta su licencia instalada a ese servidor, que verifica su propia firma y devuelve una licencia nueva con una validez renovada. La máquina la instala y la vuelve a validar. Una máquina que atiende a dos servidores de cuentas renueva con cada uno. La renovación también vuelve a vincular la licencia a la máquina tras una migración de VM.
 
-Cada copia de seguridad programada intenta antes una renovación. El intento es de mejor esfuerzo, así que un rechazo, un problema de red o un agente de Rediacc más antiguo nunca impiden la propia copia. La renovación también se puede ejecutar a mano en la máquina:
+Cada copia de seguridad programada intenta antes una renovación. El intento es de mejor esfuerzo, así que un rechazo, un problema de red o un agente de Rediacc más antiguo nunca impiden la propia copia. Las licencias también se pueden actualizar a mano desde la estación de trabajo:
 
 ```bash
-sudo renet license renew
+rdc plan refresh -m <machine>
 ```
+
+Con la sesión iniciada, el comando vuelve a obtener de la cuenta las licencias de la máquina. Sin iniciar sesión, la máquina renueva sus propias licencias pendientes de renovación, como antes de una copia de seguridad.
 
 Un repositorio con la licencia caducada no bloquea a los demás de la misma máquina.
 

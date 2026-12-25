@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: zh
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 工具
 
-四类命令涵盖了机器和仓库上的日常工作：`repo sync` 移动文件，`term` 打开 shell，`repo logs` 和 `repo exec` 访问容器，`vscode` 打开编辑器。它们都通过 SSH 运行，服务器上不需要任何代理。CLI 的自我更新见[安装](/zh/docs/installation)。
+以下命令涵盖了机器和仓库上的日常工作：`repo sync` 移动文件，`term` 打开 shell，`repo logs` 和 `repo exec` 访问容器，`vscode` 打开编辑器。它们都通过 SSH 运行。CLI 的自我更新见[安装](/zh/docs/installation)。
 
 ## 同步文件
 
@@ -104,6 +104,6 @@ rdc vscode connect my-app --browser
 ## 相关内容
 
 - [仓库](/zh/docs/repositories)
-- [CLI 与服务器代理](/zh/docs/rdc-vs-renet)
+- [CLI 与服务器代理](/zh/docs/cli-and-server-agent)
 - [速查表](/zh/docs/rdc-cheat-sheet)
 - [故障排除](/zh/docs/troubleshooting)

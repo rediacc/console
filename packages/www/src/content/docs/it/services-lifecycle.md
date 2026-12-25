@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: it
-sourceHash: "1421e5583a666d9d"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "34c86df1d8a0ed66"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Ciclo di vita del Rediaccfile
@@ -45,7 +45,7 @@ Una `repair()` senza dichiarazione è `operator-only`. `window=only` limita l'es
 
 ## Timeout
 
-`up()` e `down()` hanno 10 minuti ciascuna. Cambia il valore con `--up-timeout` e `--down-timeout`, oppure con `RENET_UP_TIMEOUT`, `RENET_DOWN_TIMEOUT`, `RENET_HEALTH_TIMEOUT` e `RENET_REPAIR_TIMEOUT` sulla macchina. Un Rediaccfile può alzare un limite con una riga di commento:
+`up()` e `down()` hanno 10 minuti ciascuna. Un Rediaccfile può alzare un limite con una riga di commento:
 
 ```bash
 # rediacc:timeout up=20m down=15m backup=120s health=60s repair=10m

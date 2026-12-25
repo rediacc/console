@@ -10,22 +10,22 @@ tags:
 subcategory: resilience
 order: 6
 language: es
-sourceHash: "f82c6ac1acdcbd91"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
 > **Cuando se apagan las luces, su negocio permanece encendido.**
 
-**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Como startup, estos escenarios representan aplicaciones potenciales en lugar de estudios de casos completos.
+**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Rediacc es una startup, y estos escenarios son aplicaciones potenciales, no estudios de casos completos.
 
-**Escenario de crisis:** Un apagón masivo afectó a España y Portugal el 28 de abril de 2025, provocado por una línea de transmisión dañada en Francia. El corte de energía derribó la infraestructura de TI crítica, lo que provocó que los principales bancos y empresas de tecnología perdieran el acceso a sus sistemas.
+**Escenario de crisis:** Un apagón masivo afectó a España y Portugal el 28 de abril de 2025, tras una subida rápida de la tensión en la red española. El corte de energía derribó la infraestructura de TI crítica, lo que provocó que los principales bancos y empresas de tecnología perdieran el acceso a sus sistemas.
 
 ## El problema
 
 La red eléctrica ibérica se enfrentó a una cascada de fallos catastróficos:
 
-* Un **incendio en el suroeste de Francia** dañó una línea de transmisión crítica 
-* Los daños provocados por la **desconexión repentina** de las interconexiones transfronterizas 
+* La **tensión de la red subió** rápidamente y sin control
+* Las centrales eléctricas, la mayoría en España, **se desconectaron una tras otra**
 * España y Portugal quedaron **aislados eléctricamente** de la red europea
 
 **Impacto en las empresas:** 

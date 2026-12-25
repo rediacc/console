@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: de
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Autostart & Wiederherstellung
@@ -18,9 +18,9 @@ Repositories mit aktiviertem Autostart kommen beim Booten von selbst hoch. Fäll
 
 ## Wie Autostart funktioniert
 
-Beim Aktivieren von Autostart wird dem verschlüsselten Volume des Repositorys eine zufällige Schlüsseldatei als zweite Entsperrmethode hinzugefügt, sodass die Maschine es ohne die Passphrase einbindet. Die Passphrase funktioniert unverändert weiter. Beim Booten bindet die Unit `rediacc-autostart.service` jedes Autostart-Repository ein, startet seinen Docker-Daemon und führt den Rediaccfile-Hook `up()` aus. Beim Herunterfahren führt sie `down()` aus, stoppt Docker und schließt die Volumes.
+Beim Aktivieren von Autostart wird dem verschlüsselten Volume des Repositorys eine zufällige Schlüsseldatei als zweite Entsperrmethode hinzugefügt, sodass die Maschine es ohne den Datenträgerschlüssel einbindet. Der Datenträgerschlüssel funktioniert unverändert weiter. Beim Booten bindet die Unit `rediacc-autostart.service` jedes Autostart-Repository ein, startet seinen Docker-Daemon und führt den Rediaccfile-Hook `up()` aus. Beim Herunterfahren führt sie `down()` aus, stoppt Docker und schließt die Volumes.
 
-> **Sicherheitshinweis:** Die Schlüsseldatei öffnet das Repository ohne die Passphrase. Jeder mit Root-Rechten auf der Maschine kann Autostart-Repositories einbinden. Wägen Sie das gegen das Bedrohungsmodell ab, bevor Sie Autostart für sensible Repositories aktivieren.
+> **Sicherheitshinweis:** Die Schlüsseldatei öffnet das Repository ohne den Datenträgerschlüssel. Jeder mit Root-Rechten auf der Maschine kann Autostart-Repositories einbinden. Wägen Sie das gegen das Bedrohungsmodell ab, bevor Sie Autostart für sensible Repositories aktivieren.
 
 Repositories, die vor dem schnellen Schlüsseldatei-Entsperren angelegt wurden, zahlen bei jedem Einbinden eine Schlüsselableitung von mehreren Sekunden. Sie umzustellen ist eine Aufgabe des Operators auf der Maschine, bei ausgehängtem Repository.
 
@@ -49,14 +49,15 @@ Ein Repository, das sich nicht wiederherstellen lässt, wird mit wachsenden Abst
 | 2 | 2 Minuten |
 | 3 | 5 Minuten |
 | 4 | 15 Minuten |
-| 5 und mehr | 30 Minuten, danach 60 Minuten |
+| 5 | 30 Minuten |
+| 6 und mehr | 60 Minuten |
 
-Nach 5 aufeinanderfolgenden Fehlschlägen schreibt der Reconciler eine Markierungsdatei und protokolliert einen Fehler. Die Markierung übersteht die Log-Rotation und bedeutet, dass das Repository die Aufmerksamkeit des Operators braucht. Die automatische Wiederherstellung hält für dieses Repository an, bis die Markierung entfernt wird.
+Nach 5 aufeinanderfolgenden Fehlschlägen schreibt der Reconciler eine Markierungsdatei und protokolliert einen Fehler. Die Markierung übersteht die Log-Rotation und bedeutet, dass das Repository die Aufmerksamkeit des Operators braucht. Die automatische Wiederherstellung läuft weiter, mit einem Versuch alle 60 Minuten. Eine erfolgreiche Wiederherstellung entfernt die Markierung.
 
 Häufige Ursachen:
 
 - Eine nicht vertrauenswürdige oder abgelaufene Repository-Lizenz.
-- Eine gelöschte Schlüsseldatei, wodurch es ohne die Passphrase keinen Weg zum Einbinden gibt.
+- Eine gelöschte Schlüsseldatei, wodurch es ohne den Datenträgerschlüssel keinen Weg zum Einbinden gibt.
 - Ein defektes Rediaccfile, etwa mit Syntaxfehler oder einem `up()`, das immer fehlschlägt.
 
 ## Wiederherstellung prüfen
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Jede Markierungsdatei ist nach einer Repository-GUID benannt. Ordnen Sie sie mit `rdc repo list` einem Namen zu. Löschen Sie nach der Behebung der Ursache die Markierung, und der nächste Timer-Tick versucht es erneut:
+Jede Markierungsdatei ist nach einer Repository-GUID benannt. Ordnen Sie sie mit `rdc repo list` einem Namen zu. Nach dem Beheben der Ursache folgt der nächste Versuch innerhalb von 60 Minuten. Um es schon beim nächsten Timer-Lauf erneut zu versuchen, löschen Sie die Markierung und die gespeicherte Wartezeit:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## Verwandte Themen

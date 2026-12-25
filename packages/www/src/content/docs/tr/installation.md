@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 1
 language: tr
-sourceHash: "0ec3bc74ac89589d"
+sourceHash: "9f70969f6bd1600f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -121,6 +121,47 @@ Bir çekme isteği önizleme sitesinden kurulan CLI, o önizleme için otomatik 
 Dağıtımlar, yedekler ve `rdc machine setup` gibi bir makineyi değiştiren komutlar, önce ona eşleşen Rediacc ajanını kurar. Güncelleme trafiği kesmez: rotalar son yapılandırmalarıyla hizmet vermeye devam eder, mevcut bağlantılar etkilenmez ve uygulama konteynerlerine dokunulmaz. Salt okunur komutlar ajanı asla değiştirmez ve sürümler farklıysa uyarı yazdırır.
 
 Bir güncellemeden sonra proxy rotalarının yenilenmesini `--skip-router-restart` veya `REDIACC_SKIP_ROUTER_RESTART=1` ile atlayın.
+
+## Kullanım verileri
+
+`rdc`, örneğin hangi komutun çalıştığı, ne kadar sürdüğü ve başarısız olup olmadığı gibi kullanım verilerini yalnızca bir kişi evet dedikten sonra gönderir. Soruyu bir terminalde, `rdc auth login` veya `rdc config init` sırasında bir kez sorar. [Telemetri Politikası](/tr/telemetry-policy) hepsini listeler. Yanıt istendiği zaman değiştirilebilir:
+
+| Görev | Komut |
+|------|---------|
+| Hayır de | `rdc telemetry off` |
+| Soruyu yeniden gör ve yanıtla | `rdc telemetry on` |
+| Açık mı kapalı mı ve neden, göster | `rdc telemetry status` |
+
+Yanıt, aynı kullanıcı hesabının her yapılandırması ve her `rdc` komutu için geçerlidir. Yalnızca cihazda saklanır ve hiçbir zaman eşitlenmez. Yanıt yoksa veya okunamıyorsa hayır sayılır: `rdc` o zaman kullanım verisi için hiçbir bağlantı açmaz. Bir betiğe, CI işine veya yapay zekâ ajanına hiçbir zaman sorulmaz ve `rdc telemetry on` onları reddeder. `REDIACC_TELEMETRY_DISABLED=1` ve `CI` ortam değişkenleri, evet yanıtından sonra bile kullanım verilerini kapalı tutar.
+
+Bir sunucudaki Rediacc ajanı, yalnızca kuruluşun sahibi portaldaki kuruluş ayarlarında izin verdiğinde kullanım verisi gönderir. Ajanı `rdc` başlattığında cihazdaki yanıtın da evet olması gerekir. Aynı sayfa, kuruluşun tüm bilgisayarlarının kullanım verilerini ve barındırılan konsolun istatistiklerini kapatır.
+
+Bir cihazdaki anahtarın etkilemedikleri:
+
+- Diğer kişiler, diğer kullanıcı hesapları ve diğer cihazlar. Her birinin kendi yanıtı vardır.
+- Barındırılan konsolda veya bir proxy üzerinden çalışan komutlar. Orada neyin kaydedildiğini Telemetri Politikası açıklar.
+- Zaten çalışan işler. Bir makinedeki iş, başladığı andaki ayarı korur; çalışan bir komut da son performans profilini yine gönderebilir.
+
+Bir makinedeki zamanlanmış yedekler ve diğer zamanlayıcılar `rdc` olmadan çalışır ve kullanım verisi göndermez.
+
+## Kapalı ülkeler
+
+Avrupa Birliği hukuku Rusya, Belarus ve Kuzey Kore'yi bu yazılıma kapatır. Kontrol, ağ adresinin o andaki ülkesine bakar. Kimseye uyruğu sorulmaz; VPN veya Tor aranmaz.
+
+| Yer | İndirme ve güncellemeler | Yeni hesap | Ücretsiz lisans | Ücretli sipariş |
+|------|------|------|------|------|
+| Rusya, Belarus, Kuzey Kore | Hayır | Hayır | Hayır | Hayır |
+| İran, Suriye, Küba, Ukrayna'nın işgal altındaki bölgeleri | Evet | Evet | Evet | Hayır |
+
+Kapalı bir erişim noktası HTTP 451 durumu ve kısa bir metinle yanıt verir. Belgeler ve herkese açık kaynak kodu her yerde açık kalır.
+
+Rusya, Belarus veya Kuzey Kore'ye seyahat eden bir müşteri için:
+
+- Çalışan uygulamalar çalışmaya devam eder. Yüklü lisanslar kendi bitiş tarihlerine kadar geçerli kalır ve diğer ülkelerdeki sunucular lisanslarını her zamanki gibi yeniler.
+- Var olan bir hesapta oturum açmak mümkündür.
+- `rdc update` ile yeni veya yenilenen bir lisans, nedenini belirten bir mesajla reddedilir.
+
+Yanlışlıkla verilen bir ret durumunda, örneğin hatalı bir ağ adresi nedeniyle, contact@rediacc.com adresine yazın.
 
 ## İlgili sayfalar
 

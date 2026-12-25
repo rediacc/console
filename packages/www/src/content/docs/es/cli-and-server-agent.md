@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: es
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # La CLI y el agente de servidor
@@ -79,6 +79,6 @@ Estos comandos se ejecutan localmente, no mediante SSH. Consulta [VMs Experiment
 
 ## Nota sobre el Rediaccfile
 
-Un `Rediaccfile` inicia y detiene sus servicios con `renet compose -- ...`. Las funciones del Rediaccfile se ejecutan en el servidor, donde el comando ya está instalado, así que el mismo archivo funciona en todas las máquinas.
+Un `Rediaccfile` inicia y detiene sus servicios con `renet compose -- ...`, un comando del agente de Rediacc. Las funciones del Rediaccfile se ejecutan en el servidor, donde el agente ya está instalado, así que el mismo archivo funciona en todas las máquinas.
 
 Desde la estación de trabajo, inicia y detén cargas de trabajo con `rdc repo up` y `rdc repo down`.

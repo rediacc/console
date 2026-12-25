@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: es
-sourceHash: "006f9a7beb79fe0d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Requisitos
@@ -27,7 +27,7 @@ La estación de trabajo necesita también un par de claves SSH y acceso de red a
 
 ## Servidor
 
-El servidor ejecuta el agente de Rediacc como root. Mantiene cifrado cada repositorio y le da a cada uno su propio daemon de Docker aislado. Para saber qué herramienta se ejecuta dónde, consulta [La CLI y el agente de servidor](/es/docs/rdc-vs-renet).
+El servidor ejecuta el agente de Rediacc como root. Mantiene cifrado cada repositorio y le da a cada uno su propio daemon de Docker aislado. Para saber qué herramienta se ejecuta dónde, consulta [La CLI y el agente de servidor](/es/docs/cli-and-server-agent).
 
 ### Sistemas operativos compatibles
 
@@ -71,7 +71,7 @@ La configuración no instala ninguna política de SELinux ni perfil de AppArmor 
 **Más de una máquina.** Un servidor basta para empezar. Crecer más allá requiere hasta cuatro pasos, todos opcionales:
 
 1. **Un servidor.** `rdc machine setup` crea un datastore local en el propio disco del servidor. Consulta [Datastores](/es/docs/setup-datastore).
-2. **Varios servidores.** `rdc repo push <repo> --to <machine>` copia un repositorio a otro servidor, y `rdc repo migrate <repo> --to <machine>` lo traslada allí mientras sigue en ejecución. Consulta [Copias de máquina a máquina](/es/docs/backup-restore-machine-copy) y [Migrar un repositorio](/es/docs/repositories-migrate).
+2. **Varios servidores.** `rdc repo push <repo> --to <machine>` copia un repositorio a otro servidor, y `rdc repo migrate <repo> --to <machine>` lo traslada allí con solo una breve parada. Consulta [Copias de máquina a máquina](/es/docs/backup-restore-machine-copy) y [Migrar un repositorio](/es/docs/repositories-migrate).
 3. **Almacenamiento compartido.** Un datastore en un clúster Ceph externo reparte sus datos entre muchos discos y máquinas. Una máquina lo tiene en cada momento, y `rdc datastore attach <datastore> --to <machine>` lo pasa a otra, de modo que el almacenamiento de una máquina averiada puede asumirse (`--force` aísla a un titular que no lo soltó limpiamente). Consulta [Usar Ceph para almacenamiento compartido](/es/docs/setup-datastore#usar-ceph-para-almacenamiento-compartido).
 4. **Clústeres.** `rdc cluster create` crea un clúster Kubernetes (k3s). Con sus volúmenes en Ceph, `rdc cluster fork` y `rdc cluster migrate` copian o trasladan un clúster en ejecución completo a otras máquinas sobre el mismo almacenamiento Ceph. Consulta [Kubernetes](/es/docs/kubernetes) y [Clústeres de Kubernetes](/es/docs/kubernetes-clusters).
 

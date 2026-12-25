@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: zh
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 服务器参考：存储
@@ -49,11 +49,11 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ## 集群节点
 
-在集群节点上，`renet kube` 与 `renet compose` 相对应。它会设置 `KUBECONFIG`，并在 Rediaccfile 的 `up()` 中应用清单或 Helm chart：
+在集群节点上无需输入任何内容。`rdc repo up` 会把仓库 `manifests/` 文件夹中的文件应用到该仓库的命名空间。要使用 `kubectl`，请在工作站上用该集群的 kubeconfig 运行它：
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 用户工作流程见 [Kubernetes](/zh/docs/kubernetes)，由 `rdc cluster` 和仓库命令驱动。

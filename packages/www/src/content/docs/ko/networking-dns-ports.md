@@ -18,12 +18,12 @@ HTTP와 HTTPS 트래픽은 호스트 이름으로 라우팅되므로 DNS가 머�
 
 ## DNS 레코드
 
-`--cf-dns-token`이 구성되어 있으면 `rdc machine infra push`가 Cloudflare에 머신 레코드를 만들고, `rdc repo up`이 리포지토리별 와일드카드를 만듭니다. IP가 바뀌면 기존 레코드가 갱신됩니다.
+`--cf-dns-token`이 구성되어 있으면 `rdc machine infra push`가 Cloudflare에 머신 레코드를 만들고, `rdc repo up`이 리포지터리별 와일드카드를 만듭니다. IP가 바뀌면 기존 레코드가 갱신됩니다.
 
 | 레코드 | 생성 주체 | 담당 |
 |---|---|---|
 | `server-1.example.com`과 `*.server-1.example.com` | `rdc machine infra push` | 사용자 정의 도메인 라우트 |
-| `*.marketing.server-1.example.com` | `rdc repo up` | 리포지토리 하나의 자동 라우트 |
+| `*.marketing.server-1.example.com` | `rdc repo up` | 리포지터리 하나의 자동 라우트 |
 
 `rediacc.domain=erp` 같은 레이블에 필요한 기본 도메인 와일드카드 `*.example.com`은 항상 직접 만듭니다.
 

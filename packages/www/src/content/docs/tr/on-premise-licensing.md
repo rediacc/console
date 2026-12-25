@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5.1
 language: tr
-sourceHash: "96f35a9e6d25421a"
+sourceHash: "1b2e28f4417b433d"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -22,7 +22,7 @@ Bir abonelik en fazla bir etkin yetki devri sertifikası tutar. Her kurulum limi
 
 ## Sertifika nasıl gelir
 
-Kurulum imzalama anahtarlarını makinede üretir ve oturum açılmış hesap, tam o anahtar için bir sertifika düzenler. Kurulum, yetki devri sertifikaları düzenleyebilen bir oturum gerektirir. Eski bir oturuma veya o kapsamı olmayan bir üyeye, 2FA'lı bir sahip veya yönetici olarak `rdc auth login` komutunu yeniden çalıştırması söylenir. Sertifikalar ayrıca portalda **Delegation certs** altında oluşturulabilir. Hesap sunucusuna yolu olmayan makineler için bkz. [Şirket içi çevrimdışı ve CLI](/en/docs/on-premise-offline).
+Kurulum imzalama anahtarlarını makinede üretir ve oturum açılmış hesap, tam o anahtar için bir sertifika düzenler. Kurulum, yetki devri sertifikaları düzenleyebilen bir oturum gerektirir. Eski bir oturuma veya o kapsamı olmayan bir üyeye, 2FA'lı bir sahip veya yönetici olarak `rdc auth login` komutunu yeniden çalıştırması söylenir. Sertifikalar ayrıca portalda **Sertifikalar** altında oluşturulabilir. Hesap sunucusuna yolu olmayan makineler için bkz. [Şirket içi çevrimdışı ve CLI](/tr/docs/on-premise-offline).
 
 ## Sertifikayı değiştirme veya yenileme
 
@@ -36,7 +36,9 @@ Komut sertifikayı çalışan sunucuya verir; sunucu onu doğrular ve yanıt ver
 
 ## Bir sertifika reddedildiğinde
 
-Sunucunun açılışta reddettiği bir sertifika onu durdurmaz. Sunucu ücretsiz katmanda başlar, lisans imzalama kullanılamaz ve `rdc server status` `cert REFUSED (reason)` gösterir. Onarmak için geçerli bir sertifikayla `rdc server cert apply` çalıştırın. Süresi dolmuş bir sertifika da sunucuyu aynı şekilde ücretsiz katmana düşürür ve çalışan servisler çalışmaya devam eder.
+Sunucu açılışta bozuk olan, başka bir anahtar için verilmiş ya da Rediacc tarafından imzalanmamış bir sertifikayı reddeder. Onu kenara koyar, çalışmaya devam eder ve lisans imzalamaz: bir lisans isteği 503 `DELEGATION_CERT_REFUSED` ile yanıtlanır ve `rdc server status` `cert REFUSED (reason)` gösterir. Durum ücretsiz katmanı da gösterir, ancak bu durumda sunucu yalnızca ücretsiz lisans isteklerini Rediacc'a iletebilir ve bunun için internet bağlantısı gerekir. Onarmak için geçerli bir sertifikayla `rdc server cert apply` çalıştırın.
+
+Süresi dolmuş bir sertifika yüklü kalır, ancak sunucu onunla lisans imzalamaz. Bir lisans isteği 503 `DELEGATION_CERT_EXPIRED` ile yanıtlanır. Makineler aynı sertifikayla daha önce verilen lisansları da reddeder. `repo create`, `repo fork`, `repo commit`, `repo merge`, `repo promote`, `repo resize`, `repo expand`, `repo push`, `repo pull`, `repo migrate` ve zamanlanmış yedekler, geçerli bir sertifika uygulanıp lisanslar yenilenene kadar durur. `repo up`, `repo exec`, `repo down` ve yeniden başlatma sonrası otomatik başlatma çalışmaya devam eder ve çalışan servisler sürer.
 
 | Neden | Sebep |
 |---|---|
@@ -51,7 +53,7 @@ Sunucunun açılışta reddettiği bir sertifika onu durdurmaz. Sunucu ücretsiz
 
 ## Güvenlik özellikleri
 
-Yetki devri modeli sahte lisanslara (sunucu yalnızca plan limitleri içinde imzalar), dağıtımlar arası sertifika paylaşımına (zincir ayrışması yenilemede algılanır), çok kurulumlu kota atlatmaya (abonelik başına bir sertifika) ve zincirin geri alınmasına karşı savunur. Yenileme token'ı yalnızca yenileme yetkisi verir.
+Yetki devri modeli sahte lisanslara (sunucu yalnızca plan limitleri içinde imzalar), dağıtımlar arası sertifika paylaşımına (yenilenen sertifika yalnızca onu isteyen sunucunun zincirine uyar), çok kurulumlu kota atlatmaya (abonelik başına bir sertifika) ve zincirin geri alınmasına karşı savunur. Yenileme token'ı yalnızca yenileme yetkisi verir.
 
 Sızdırılmış bir şirket içi özel anahtara karşı savunmaz; böyle bir anahtar, sertifikanın süresi dolana kadar lisans imzalayabilir. Sertifikayı iptal edin, yeni bir anahtar için yenisini düzenleyin ve eski anahtarla imzalanan lisanslara şüpheyle bakın. Üst akış ana anahtarı güvenin köküdür.
 

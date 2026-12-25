@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 17
 language: fr
-sourceHash: "07363a9a4d1aebb3"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "99be1229ad320713"
+sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
 ---
 
-Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de l'IA Rediacc. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée ([Stockage de configuration](/fr/docs/config-storage)).
+Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de Rediacc AI. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée ([Stockage de configuration](/fr/docs/config-storage)).
 
 ## Chat de l'assistant
 
@@ -21,15 +21,15 @@ Le chat à l'adresse **/account/console/ai** est une conversation avec un modèl
 1. Ouvrez le chat et saisissez une question ou une instruction. Stop interrompt une réponse encore en cours de diffusion.
 2. Pour éviter de nommer une ressource, ouvrez le chat depuis la page d'une machine ou d'un dépôt, qui l'attache comme contexte.
 3. Choisissez si vous le souhaitez le modèle et l'effort. Les deux prennent par défaut le profil du fournisseur et s'appliquent au message suivant.
-4. Vérifiez chaque commande que le chat retient en attente d'approbation. Le chat affiche la commande complète, et une approbation exécute cette commande une seule fois. Certaines approbations demandent un toucher de la passkey. Dangerously allow ne couvre pas les commandes que l'IA propose ([Approbations](/fr/docs/config-storage#approvals)).
+4. Vérifiez chaque commande que le chat retient en attente d'approbation. Le chat affiche la commande complète, et une approbation exécute cette commande une seule fois. Certaines approbations demandent une validation par clé d'accès (passkey). L'Autorisation à risque ne couvre pas les commandes que l'IA propose ([Approbations](/fr/docs/config-storage#approvals)).
 
 L'IA peut se tromper. Elle demande avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question : elle lit des journaux et des fichiers, prend des instantanés de sauvegarde, crée des forks et effectue dans un fork des modifications qui peuvent être annulées. Une commande shell autorisée dans un fork peut y supprimer des fichiers. Ayez une sauvegarde testée avant de commencer.
 
-Un message modifié conserve la version précédente, et les flèches de version permettent de passer d'une branche à l'autre. Les conversations sont listées par utilisation récente et peuvent être épinglées, rouvertes et supprimées. L'ouverture d'une conversation enregistrée exige que la configuration soit déverrouillée. Des compteurs de tokens à côté d'une réponse indiquent les tokens d'entrée et de sortie, et une pastille de crédits affiche le solde lorsque l'IA Rediacc est le fournisseur.
+Un message modifié conserve la version précédente, et les flèches de version permettent de passer d'une branche à l'autre. Les conversations sont listées par utilisation récente et peuvent être épinglées, rouvertes et supprimées. L'ouverture d'une conversation enregistrée exige que la configuration soit déverrouillée. Des compteurs de tokens à côté d'une réponse indiquent les tokens d'entrée et de sortie, et une pastille de crédits affiche le solde lorsque Rediacc AI est le fournisseur.
 
 ## Fournisseurs d'IA
 
-La liste à l'adresse **/account/console/ai-providers** détermine quels modèles l'assistant peut utiliser. Un fournisseur est un profil : un préréglage (comme Anthropic ou un point de terminaison personnalisé), une URL de base, un modèle, une taille de sortie maximale et un effort par défaut facultatif. Les clés sont écrites dans la configuration chiffrée. Si vous utilisez notre service de commandes hébergé, il les ouvre dans sa mémoire vive pour appeler votre fournisseur ; notre serveur de comptes ne les stocke que sous forme chiffrée. Si vous exploitez votre propre service, elles restent sur vos serveurs.
+La liste à l'adresse **/account/console/ai-providers** détermine quels modèles l'assistant peut utiliser. Un fournisseur est un profil : un préréglage (comme Anthropic ou un point de terminaison personnalisé), une URL de base, un modèle, une taille de sortie maximale et un effort par défaut facultatif. Les clés sont écrites dans la configuration chiffrée, et le serveur de comptes ne les stocke que sous forme chiffrée. Pour le chat IA, le service de commandes hébergé n'ouvre que la clé du fournisseur en cours d'utilisation, dans sa mémoire vive ([ce qu'il ouvre, et pendant combien de temps](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). Avec un service de commandes auto-hébergé, Rediacc ne peut pas les ouvrir.
 
 1. Sélectionnez **Ajouter un fournisseur**, renseignez le profil et enregistrez. Modifier change un profil existant, et une clé laissée vide conserve la clé stockée.
 2. Sélectionnez **Tester**. Un véritable appel doit utiliser un outil de test et répondre. Le résultat indique la réussite ou l'échec avec un motif, le statut HTTP, la latence et les capacités observées (diffusion en continu, outils).
@@ -37,15 +37,24 @@ La liste à l'adresse **/account/console/ai-providers** détermine quels modèle
 
 Les fournisseurs sont rattachés à une configuration. Les fournisseurs de l'organisation s'appliquent à chaque équipe qui n'a pas le sien, et les fournisseurs d'équipe sont prioritaires pour cette équipe. Les propriétaires et les administrateurs gèrent les fournisseurs de l'organisation, et les administrateurs d'équipe ceux de leur équipe. Le bloc de politique des modèles, sur la même page, restreint les modèles que les membres peuvent utiliser.
 
+## Rediacc AI
+
+Avec Rediacc AI, une organisation n'a pas besoin de sa propre clé de fournisseur. Rediacc choisit le modèle, et les requêtes sont payées avec des crédits. Ce service est proposé avec l'offre Enterprise, dans les pays que le fournisseur du modèle autorise.
+
+1. Un propriétaire ou un administrateur ouvre **/account/ai-credits** et accepte le texte sur Rediacc AI pour l'organisation. Les membres peuvent lire le texte.
+2. Le consentement peut être retiré sur la même page ou par e-mail à [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI s'arrête alors pour l'organisation.
+
+Anthropic Ireland, Limited répond à la conversation, et Cloudflare, Inc. la transmet. Ce sont des sous-traitants ultérieurs de Rediacc, et l'[Accord de traitement des données](/fr/data-processing-agreement) les nomme. Les secrets connus sont masqués auparavant ; les secrets inconnus et les données personnelles ne le sont pas. Les secrets de moins de six caractères ne sont pas toujours masqués. N'utilisez pas Rediacc AI avec des catégories particulières de données personnelles (par exemple des données de santé) ou des informations couvertes par le secret professionnel. La [Politique de confidentialité](/fr/privacy-policy) indique combien de temps le texte et les enregistrements sont conservés.
+
 ## Utilisation de l'IA et crédits
 
-La page **/account/ai-credits**, affichée comme onglet IA des paramètres du compte, indique l'utilisation des modèles et le solde de crédits de l'IA Rediacc.
+La page **/account/ai-credits**, affichée comme onglet IA des paramètres du compte, indique l'utilisation des modèles et le solde de crédits de Rediacc AI.
 
 1. Choisissez une période. Elle définit la fenêtre de chaque tableau.
 2. Consultez l'utilisation par jour, par modèle et par membre : appels, appels en échec, et tokens d'entrée, de sortie et en cache. Les propriétaires et les administrateurs voient tous les membres, et les membres ne voient que leur propre utilisation.
 3. Sélectionnez **Exporter en CSV** pour télécharger la période.
 
-Pour les offres qui incluent l'IA Rediacc, les lots de crédits indiquent ce qui a été accordé, l'expiration de chacun et son état (actif, expiré ou remboursé). Un solde bas est signalé, et les crédits sont ajoutés par le support. La page l'indique lorsque l'IA Rediacc est désactivée pour l'organisation ou suspendue pour tout le monde. L'utilisation avec les clés de fournisseur propres à l'organisation apparaît aussi ici.
+Pour les forfaits qui incluent Rediacc AI, les lots de crédits indiquent ce qui a été accordé, l'expiration de chacun et son état (actif, expiré ou remboursé). Un solde bas est signalé, et les crédits sont ajoutés par le support. La page l'indique lorsque Rediacc AI est désactivée pour l'organisation ou suspendue pour tout le monde. L'utilisation avec les clés de fournisseur propres à l'organisation apparaît aussi ici.
 
 ## Voir aussi
 

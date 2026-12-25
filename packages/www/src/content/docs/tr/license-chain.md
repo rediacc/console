@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Yalnızca tam düzeyde doğrulayan işlemler kayıtlı zincir durumunu okur veya
 
 ## Bir lisans nasıl düzenlenir ve yenilenir
 
-İş istasyonu kimliği doğrulanmışken bir lisans ister ve sunucu onu bir sonraki sıra numarasıyla imzalar. Yenileme, hesap kimlik bilgisi tutmayan makineden çalışır: kurulu lisansın kendisi hak sahipliğinin kanıtıdır. Yenileme depo kimliğini korur ve yeni geçerlilik pencereleri alır. Bir yenileme hiçbir zaman makine sayısı yüzünden reddedilmez. Bkz. [Makinelerde lisans yenileme](/en/docs/subscription-licensing-renewal).
+İş istasyonu kimliği doğrulanmışken bir lisans ister ve sunucu onu bir sonraki sıra numarasıyla imzalar. Yenileme, hesap kimlik bilgisi tutmayan makineden çalışır: kurulu lisansın kendisi hak sahipliğinin kanıtıdır. Yenileme depo kimliğini korur ve yeni geçerlilik pencereleri alır. Bir yenileme hiçbir zaman makine sayısı yüzünden reddedilmez, yeni bir lisans ise reddedilebilir. Bkz. [Makinelerde lisans yenileme](/en/docs/subscription-licensing-renewal).
 
 Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokunmaz.
 
@@ -47,13 +47,14 @@ Bir yenileme şu kodlardan biriyle reddedilebilir. Reddetme kurulu lisansa dokun
 | `INVALID_LICENSE_PAYLOAD` | Lisans hatalı biçimlendirilmiş |
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Ekli yetki devri sertifikası başarısız oldu, süresi doldu veya iptal edildi |
 | `LICENSE_IDENTITY_MISMATCH` | Makine lisanslı olan değil ve 40 günlük ek süre geçti |
-| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | Abonelik ilgi gerektiriyor |
+| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | Abonelik ilgi gerektiriyor |
+| `MACHINE_REMOVED` | Makine hesaptan kaldırılmış. Bkz. [Bir yenilemenin reddedilme nedenleri](/tr/docs/subscription-licensing-renewal#bir-yenilemenin-reddedilme-nedenleri) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Depo farklı bir aboneliğe ait |
 | `LICENSE_RENEWAL_FAILED` | Diğer her başarısızlık |
 
 ## Şirket içi için yetki devri
 
-Şirket içi bir sunucu, üst akıştaki hesap sunucusundan alınan bir yetki devri sertifikasıyla yetkilendirilmiş kendi anahtarıyla lisans imzalar. Rediacc ajanı her iki düzeyi doğrular: sertifikayı Rediacc'a karşı, ardından lisansı sertifikaya karşı. Şirket içi sunucu plan limitlerinin dışında imzalayamaz, sertifikadaki toplam düzenlemeyi aşamaz ve geçerliliğinin ötesinde imzalamaya devam edemez. Her aboneliğin bir etkin sertifikası vardır ve müşteriler onu portalda **/account/delegation-certs** adresinde yönetir.
+Şirket içi bir sunucu, üst akıştaki hesap sunucusundan alınan bir yetki devri sertifikasıyla yetkilendirilmiş kendi anahtarıyla lisans imzalar. Rediacc ajanı her iki düzeyi doğrular: sertifikayı Rediacc'a karşı, ardından lisansı sertifikaya karşı. Bir makine, sertifikadaki planı, depo boyutunu veya toplam düzenlemeyi aşan ya da sertifikanın süresi dolduktan sonra kullanılan bir lisansı reddeder. Makineleri ve aylık düzenlemeleri şirket içi sunucunun kendisi sayar. Her aboneliğin bir etkin sertifikası vardır ve müşteriler onu portalda **/account/delegation-certs** adresinde yönetir.
 
 Geçerlilik, plan varsayılanları, tek etkinlik zorunluluğu ve portal iş akışı [Yetki devri sertifikaları](/en/docs/license-chain-delegation) sayfasındadır. Çevrimdışı yenileme, çatallanma algılama ve denetimler [İnternete kapalı yenileme ve denetim](/en/docs/license-chain-air-gapped) sayfasındadır.
 

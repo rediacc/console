@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: zh
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # 事件报告
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | 供威胁情报工具使用的指标包 |
 | PDF | 可阅读的文档，每页页脚都带有免责声明、二维码和报告哈希 |
 
-PDF 报告支持拉丁文、西里尔文、土耳其文和阿拉伯文。日文、韩文和中文的报告会被拒绝。
+PDF 报告支持网站的所有语言。
 
 ## 验证报告
 
@@ -61,7 +61,7 @@ PDF 报告支持拉丁文、西里尔文、土耳其文和阿拉伯文。日文�
   ```
 
   当内容或签名不匹配时，该命令以 `1` 退出。
-- **证据戳。** 每份报告内部都有该时间窗口的 **Verify evidence** 结果。
+- **证据戳。** 每份报告内部都有该时间窗口的 **验证证据** 结果。
 
 ## 字段映射
 

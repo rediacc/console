@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "070b305892d68abd"
+sourceHash: "a28aac8898e51ee2"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc, portaldaki kişileri, betikleri ve ajanları API token'ları ile, CLI'�
 
 Profili, parolayı ve 2FA'yı [Etkinlik, oturumlar ve ayarlar](/tr/docs/account-security-activity) sayfasından yönetin.
 
-2FA kurulumu yedek kodları gösterdikten sonra Kodlar kaydedildi düğmesi, bunların saklandığını işaretler. Kodları yeniden üretmek onayı siler ve güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı onayı izler. Kuruluş sahipleri ve yöneticileri üyelerin iki faktör durumunu [Kuruluş Güvenliği](/tr/docs/organization-security) sayfasında görür.
+2FA kurulumu yedek kodları gösterdikten sonra `Kodlarımı kaydettim` düğmesi, bunların saklandığını işaretler. Hesap ayarlarındaki **Yedek kodları onayla** düğmesi aynı işi daha sonra yapar. Kodları yeniden üretmek onayı siler ve güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı onayı izler. Kuruluş sahipleri ve yöneticileri üyelerin iki faktör durumunu [Kuruluş Güvenliği](/tr/docs/organization-security) sayfasında görür.
 
 ## API token'ları
 
@@ -35,11 +35,11 @@ API token'ları, lisans etkinleştirme ve durum kontrolü gibi makineden makiney
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-1. Portalda **API Tokens** sayfasını açın ve **Create**'i seçin.
+1. Portalda **Belirteçler** sayfasını açın ve **+ Token Oluştur** seçeneğini seçin.
 2. Kapsamları ve isteğe bağlı olarak bir ekip seçin.
 3. Token'ı kopyalayın. Değer yalnızca bir kez gösterilir.
 
-Token, ilk isteğinin IP adresine bağlanır, tek bir ekiple sınırlanabilir ve oluşturan kişi organizasyondan ayrıldığında iptal edilir.
+Token, ilk isteğinin IP adresine bağlanır, tek bir ekiple sınırlanabilir ve oluşturan kişi kuruluştan ayrıldığında iptal edilir.
 
 ### IP adresi değiştiğinde
 
@@ -77,14 +77,14 @@ Yükseltilmiş oturumlar hassas işlemleri korur: parola ve e-posta değişiklik
 ![Permission Flow](/img/account-permission-flow.svg)
 
 1. **Sistem rolü.** Sistem yönetimine erişim.
-2. **Organizasyon rolü.** Sahip, yönetici veya üye.
-3. **Ekip rolü.** Ekip yöneticisi veya üye. Organizasyon sahipleri ve yöneticileri ekip denetimlerini atlar.
+2. **Kuruluş rolü.** Sahip, yönetici veya üye.
+3. **Ekip rolü.** Ekip yöneticisi veya üye. Kuruluş sahipleri ve yöneticileri ekip denetimlerini atlar.
 
 Bir ekip kaynağına yönelik istek, uygulanan her katmandan geçmelidir.
 
-## Yapay zeka ajanları
+## Yapay zekâ ajanları
 
-`rdc`, her çağrıyı ortam sinyallerinden ve süreç soyağacından yola çıkarak insan veya ajan olarak sınıflandırır. Ajanlar daha dar bir izin kümesi alır ve her karar, CLI'nin yerel denetim günlüğüne, yani `rdc`'nin çalıştığı makinedeki bir dosyaya yazılır. Günlüğü `rdc config audit verify` ile doğrulayın. Tam matris [Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri](/tr/docs/ai-agents-safety) sayfasındadır.
+`rdc`, her çağrıyı ortam sinyallerinden ve süreç soyağacından yola çıkarak insan veya ajan olarak sınıflandırır. Ajanlar daha dar bir izin kümesi alır ve her karar, CLI'nin yerel denetim günlüğüne, yani `rdc`'nin çalıştığı makinedeki bir dosyaya yazılır. Günlüğü `rdc config audit verify` ile doğrulayın. Tam matris [Yapay Zekâ Ajanı Güvenliği ve Koruma Önlemleri](/tr/docs/ai-agents-safety) sayfasındadır.
 
 ## İlgili sayfalar
 

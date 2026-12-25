@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: fr
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Référence du serveur : commandes
@@ -31,7 +31,7 @@ Chaque tâche serveur a une commande `rdc` qui s'exécute depuis le poste de tra
 
 ## Compose et Docker
 
-Dans un Rediaccfile, `up()` et `down()` démarrent et arrêtent les services avec `renet compose`, qui s'exécute sur le serveur :
+Dans un Rediaccfile, `up()` et `down()` démarrent et arrêtent les services avec `renet compose`, une commande de l'agent Rediacc sur le serveur :
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-Sur le serveur, `renet proxy status`, `renet proxy routes` et `renet proxy health` rendent compte du proxy, de ses routes et de leur santé. Les routes proviennent des labels des conteneurs. Voir [Réseau](/fr/docs/networking).
+Sur le serveur, `sudo renet proxy status`, `sudo renet proxy routes` et `sudo renet proxy health` rendent compte du proxy, de ses routes et de leur santé. Les routes proviennent des labels des conteneurs. Voir [Réseau](/fr/docs/networking).
 
 ## Points de contrôle
 
@@ -111,4 +111,4 @@ Les sessions shell ouvertes dans un dépôt, avec `rdc term connect my-app` ou `
 
 - [Référence du serveur](/fr/docs/server-reference)
 - [Référence du serveur : stockage](/fr/docs/server-reference-storage)
-- [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet)
+- [La CLI et l'agent serveur](/fr/docs/cli-and-server-agent)

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ja
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # スケジュールされたバックアップ
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | アップロード、ディスク読み取り、CPUの上限。`none`で後ろの2つを解除します |
 | `--include <repos>`, `--exclude <repos>` | カンマ区切りのフィルター。一方を設定するともう一方は解除され、`none`でフィルターを解除します |
 | `--include-forks`, `--no-include-forks` | 戦略が対象とするすべてのリポジトリのフォークもバックアップします。既定ではオフです |
-| `--retention <spec>` | たとえば`last=7,daily=7,weekly=4,monthly=6`。`none`で削除します |
+| `--retention <spec>` | たとえば`last=7,daily=7,weekly=4,monthly=6`。`none`で削除します。適用されるアプリについては[ポリシーを宣言する](/ja/docs/backup-restore-retention#declare-a-policy)を参照してください |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | [クリティカルティアのバックアップ](/ja/docs/backup-restore-critical)を参照してください |
 | `--enable`, `--disable` | 戦略をオンまたはオフにします |
 
@@ -71,6 +71,9 @@ rdc 4.0.1でデプロイしたスケジュールは、フォークもバック�
 3. デプロイ：`rdc backup schedule -m server-1`。戦略や紐づけを変更するたびに、再実行します。最後の戦略を無効化または紐づけ解除した後は、このコマンドがマシンからタイマーを削除します。それまでタイマーは動き続けます。このコマンドは事前に確認を求めます。この操作でそのマシンのスケジュールされたバックアップがすべて停止し、別のconfigのタイマーも同じように見えることがあるためです。スクリプトでは`--adopt-origin`を指定して確認します。
 
 デプロイが触れるのは内容が変わったスケジュールだけなので、繰り返しても何も起こりません。変更しようとしている戦略のバックアップが実行中の場合、デプロイは、キャンセルするか`--force`を渡すよう案内して停止します。`--force`は、実行中のものを強制終了せず、次のタイミングで変更を適用します。`--reset-failed`は、デプロイが成功した後にマシンに残る過去の失敗した実行の記録を消去します。以前の失敗がアラートから見えるよう、既定ではオフです。
+
+デプロイは、新しいタイマーをマシン上のタイマーと比較します。バックアップの頻度が下がるオリジナルをすべて挙げ、最長の間隔または週あたりのバックアップ回数を、変更前と変更後で示します。1時間以内の複数のバックアップは1回と数えます。人には知らせたうえでデプロイを続行し、AIエージェントは拒否されます。マシン自体で`systemctl edit`を使って設定した時刻はそのまま有効で、比較の対象になりません。
+
 
 ## 実行、確認、キャンセル
 

@@ -1,6 +1,6 @@
 ---
 title: "데이터스토어"
-description: "암호화된 리포지토리를 담는 스토리지 풀의 크기를 정하고, 늘리고, 백엔드를 고릅니다."
+description: "암호화된 리포지터리를 담는 스토리지 풀의 크기를 정하고, 늘리고, 백엔드를 고릅니다."
 category: "Guides"
 tags:
   - getting-started
@@ -14,11 +14,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # 데이터스토어
 
-데이터스토어는 암호화된 리포지토리를 담는, 머신의 스토리지 풀입니다. `rdc machine setup`은 기본적으로 서버 자체 디스크에 로컬 데이터스토어를 만듭니다. 이 백엔드는 단일 머신 배포 거의 전부에 적합하며 서버 외에는 아무것도 필요하지 않습니다.
+데이터스토어는 암호화된 리포지터리를 담는, 머신의 스토리지 풀입니다. `rdc machine setup`은 기본적으로 서버 자체 디스크에 로컬 데이터스토어를 만듭니다. 이 백엔드는 단일 머신 배포 거의 전부에 적합하며 서버 외에는 아무것도 필요하지 않습니다.
 
 ## 데이터스토어 크기 정하기
 
-`rdc machine setup`의 `--datastore-size`는 사용 가능한 디스크의 비율(`95%`, 기본값) 또는 `50G`, `1T` 같은 절대 크기를 받습니다. 리포지토리의 크기는 `repo create` 때 따로 정하며 실행 중에도 늘릴 수 있으므로 과도하게 할당할 필요가 없습니다.
+`rdc machine setup`의 `--datastore-size`는 사용 가능한 디스크의 비율(`95%`, 기본값) 또는 `50G`, `1T` 같은 절대 크기를 받습니다. 리포지터리의 크기는 `repo create` 때 따로 정하며 실행 중에도 늘릴 수 있으므로 과도하게 할당할 필요가 없습니다.
 
 머신의 여유 공간을 확인합니다.
 
@@ -34,7 +34,7 @@ rdc machine status server-1 --system
 rdc datastore resize ds-server-1 --size 200G
 ```
 
-데이터스토어 안의 리포지토리 볼륨은 `rdc repo expand`(실행 중) 또는 `rdc repo resize`(중지됨)로 따로 늘립니다.
+데이터스토어 안의 리포지터리 볼륨은 `rdc repo expand`(실행 중) 또는 `rdc repo resize`(중지됨)로 따로 늘립니다.
 
 ## 공유 스토리지에 Ceph 사용
 
@@ -49,11 +49,11 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 | `--backend <type>` | `local`(머신 자체 디스크에 있으며 머신에 머무름) 또는 `rbd`(Ceph, 머신 간 이동 가능) |
 | `--pool <name>` | Ceph 풀, 기본값 `rbd` |
 | `--image <name>` | RBD 이미지 이름, 기본값은 데이터스토어 이름 |
-| `--cluster <name>` | 데이터스토어를 Kubernetes 클러스터에 묶습니다. 이후 Kubernetes 리포지토리만 담습니다 |
+| `--cluster <name>` | 데이터스토어를 Kubernetes 클러스터에 묶습니다. 이후 Kubernetes 리포지터리만 담습니다 |
 
 구성에는 풀과 이미지 이름만 저장됩니다. Ceph 키링은 머신에 남습니다.
 
-## 이름 있는 데이터스토어에 리포지토리 만들기
+## 이름 있는 데이터스토어에 리포지터리 만들기
 
 ```bash
 rdc repo create my-app --datastore ds-server-1 --size 10G
@@ -74,4 +74,4 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 - 세 명령으로 시작하려면 [머신 설정](/en/docs/setup)
 - 두 백엔드의 비교는 [아키텍처](/en/docs/architecture)
 - 클러스터와 영구 볼륨은 [Kubernetes](/en/docs/kubernetes)
-- 리포지토리 생성과 크기 조정은 [리포지토리](/en/docs/repositories)
+- 리포지터리 생성과 크기 조정은 [리포지터리](/en/docs/repositories)

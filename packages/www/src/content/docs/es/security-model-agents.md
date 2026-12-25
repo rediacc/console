@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: es
-sourceHash: "e75f616249e22a30"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "93fc3e0f40f4d97b"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 # Modelo de seguridad: agentes y política
@@ -20,13 +20,13 @@ Un agente de IA se conecta a Rediacc mediante una URL MCP remota. Esta página i
 
 ![Flujo de MCP remoto](/img/security-remote-mcp-flow.svg)
 
-Una concesión de agente es el titular de la clave detrás de una URL MCP remota. Lleva la clave de una configuración y las claves de la política, nunca la clave de la organización, así que un agente lee exactamente lo que lee su persona.
+Una concesión de agente es el titular de la clave detrás de una URL MCP remota. Abre una configuración, o solo las máquinas y los repositorios que nombra la concesión, y nunca lleva la clave de la organización. Un agente lee como máximo lo que lee su persona. El servicio de comandos alojado puede conservar en su memoria de trabajo las partes abiertas entre llamadas hasta que termine la concesión ([detalles](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Duración.** Una URL vive 7 días por defecto y 30 como máximo, y después caduca o se revoca. A un cliente que tiene una concesión caducada se le envía a autorizar de nuevo.
 - **Ámbito.** Una concesión alcanza una configuración en una región (eu, us o asia). Una URL presentada a otra región se rechaza, con la región correcta indicada, y nunca se reenvía. Las instalaciones on-premise son de una sola región.
-- **Aprobación.** Un agente actúa solo donde lo permiten una autorización humana y el techo de la política. Cada comando peligroso que propone espera la aprobación de una persona.
+- **Aprobación.** Un agente actúa solo donde lo permiten una autorización humana y el techo de la política. Algunos pasos esperan la aprobación de una persona, y otros pasos pueden ejecutarse sin preguntar.
 - **Límites.** Un agente no puede editar la política, leer valores secretos ni ampliar su propia concesión.
-- **Radio de impacto.** Una URL filtrada actúa como ese usuario en su única configuración hasta que caduca o se revoca. Revócala desde el portal de la cuenta.
+- **Radio de impacto.** La URL por sí sola no abre nada. Una credencial filtrada actúa como ese usuario en su única configuración hasta que la concesión caduca o se revoca. Revoca la concesión desde el portal de la cuenta.
 
 La salida de las herramientas llega al proveedor de modelos que conecta el usuario, que Rediacc no elige. Consulta [Seguridad de los agentes de IA](/es/docs/ai-agents-safety).
 

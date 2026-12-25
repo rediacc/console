@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ Kubernetes 集群遵循与 Docker 仓库相同的模型。集群是一组命名�
 |---|---|---|
 | 运行环境 | 隔离的 Docker 守护进程 | 集群中的命名空间 |
 | 环境变量 | `DOCKER_HOST` | `KUBECONFIG` |
-| 部署封装 | `renet compose` | `renet kube` |
+| 部署方式 | Rediaccfile 中的 `renet compose` | `manifests/` 中的文件，由 `rdc repo up` 应用 |
 | 分叉 | 仓库的副本 | 命名空间及其卷的副本 |
 | 整体复制 | 不适用 | `rdc cluster fork`、`rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: names
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## 在 Rediaccfile 中同时支持两种运行环境
+## 在集群上部署
 
-在 Docker 和 Kubernetes 之间迁移仓库依赖的是约定，而不是清单转换。在 `up()` 和 `down()` 中同时提供两条路径的仓库，可以在两个方向上自由迁移。在集群目标上会设置 `KUBECONFIG`，在机器目标上会设置 `DOCKER_HOST`。
+`rdc repo up` 会把仓库 `manifests/` 文件夹中的每个文件应用到该仓库的命名空间，然后运行 Rediaccfile 的 `up()`。子文件夹不会被读取。清单不需要在 Rediaccfile 中写任何命令：
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-缺少目标运行环境对应路径的仓库，会在数据传输之后被拒绝，并给出指明缺失路径的消息。不会损坏任何内容。
+两个函数中都会设置 `KUBECONFIG`，而不会设置 `DOCKER_HOST`。包含 `renet compose` 的 Rediaccfile 在集群上会被拒绝，因此一个 Rediaccfile 无法同时用于机器和集群。Rediacc 不会把 compose 文件转换成清单。
 
 ## 分叉仓库
 

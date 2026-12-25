@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Guida alla migrazione
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-Usa `renet compose --`, mai `docker compose` o `sudo docker`. Il wrapper aggiunge la rete host, gli indirizzi per servizio e il rilevamento dei servizi su cui si basano i repository, e un semplice `docker compose` viene rifiutato in fase di convalida. Anche `sudo` elimina `DOCKER_HOST`, il che manda i container al daemon di sistema. Per i dettagli del ciclo di vita vedi [Servizi](/it/docs/services).
+Usa `renet compose --`, il comando dell'agente Rediacc sulla macchina, mai `docker compose` o `sudo docker`. Il wrapper aggiunge la rete host, gli indirizzi per servizio e il rilevamento dei servizi su cui si basano i repository, e un semplice `docker compose` viene rifiutato in fase di convalida. Anche `sudo` elimina `DOCKER_HOST`, il che manda i container al daemon di sistema. Per i dettagli del ciclo di vita vedi [Servizi](/it/docs/services).
 
 ## 5. Adattare il file compose
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` monta il repository, avvia il suo daemon Docker ed esegue `up()` dai Rediaccfile. Per avviare i servizi automaticamente dopo un riavvio del server, esegui `rdc repo admin autostart enable my-project`, che memorizza una chiave sul server così chiunque abbia i privilegi di root può montare il repository. Vedi [Servizi](/it/docs/services-autostart).
+`repo up` monta il repository, avvia il suo daemon Docker ed esegue `up()` dai Rediaccfile. Per avviare i servizi automaticamente dopo un riavvio del server, esegui `rdc repo admin autostart enable my-project`, che memorizza una chiave sul server così chiunque abbia i privilegi di root può montare il repository. Vedi [Avvio automatico al boot](/it/docs/services-autostart).
 
 ## Database e dipendenze
 

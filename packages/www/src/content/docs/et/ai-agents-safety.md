@@ -11,8 +11,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "e5add4fdb5e633df"
-sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
+sourceHash: "dbfb19471b54e633"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 Kui Claude Code, Cursor, Gemini CLI, Copilot CLI või sarnane assistent juhib `rdc`, tuvastab CLI selle ja rakendab rangemat reeglistikku kui klaviatuuri taga oleva inimese puhul. Kaitsemeetmed peavad ka siis, kui agent üritab neist välja rääkida.
@@ -24,7 +24,7 @@ Kui Claude Code, Cursor, Gemini CLI, Copilot CLI või sarnane assistent juhib `r
 - **Keelatud, ilma möödapääsuta:** `config edit` mis tahes kujul, `config field rotate`, konfiguratsiooni varukoopia taastamine ja `vault disable`. Samuti poliitika, kontoserveri, konfiguratsioonisalve ühenduse, AI teenusepakkuja aadressi, pilveteenuse pakkuja mooduli allika või selle programmi tee muutmine, mille rdc masinatesse paigaldab. Neid teeb inimene terminalis.
 - **Keelatud ilma nõusolekuta:** grand (tootmis)hoidla muutmine, selle muutmine, kes tohib masinasse sisse logida (`config access`, `machine access`), ning klastri või andmehoidla elutsükli toimingud.
 
-Iga keeldumine kirjutatakse [auditilogisse](/et/docs/ai-agents-safety-audit). Kogu dokumendi konfiguratsiooni muutmisel pole agendi teed, sest konfiguratsioon kannab iga hoidla krüptimismandaati.
+Iga keeldumine kirjutatakse [auditilogisse](/et/docs/ai-agents-safety-audit). Kogu dokumendi konfiguratsiooni muutmisel pole agendi teed, sest konfiguratsioon kannab iga hoidla kettavõtit.
 
 ## Kuidas agente tuvastatakse
 
@@ -34,7 +34,7 @@ CLI käsitleb protsessi agendina, kui `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI
 
 CLI, mõlemad MCP serverid, `rdc --proxy` ja veebikonsool jagavad ühte otsust, seega keelavad ja lubavad nad samu asju. Agent tegutseb ainult seal, kus mõlemad tingimused kehtivad.
 
-1. **Poliitika lagi.** Organisatsiooni poliitika, kitsendatud meeskonna poliitikaga, otsustab, milliseid käske, masinaid ja hoidlaid kutsuja kasutada tohib ning kas grand-hoidla muudatused ja klastritoimingud on üldse lubatud. Ilma poliitikakirjeta võivad omanikud ja administraatorid tegutseda ja liikmed mitte. Salvestatud konfiguratsiooni poliitikat kirjutavad ainult omanikud ja administraatorid ning kohalikul konfiguratsioonifailil võib olla oma poliitika, mida `rdc` lubab muuta ainult inimesel ([Turvamudel](/et/docs/security-model#policy)).
+1. **Poliitika lagi.** Organisatsiooni poliitika, kitsendatud meeskonna poliitikaga, otsustab, milliseid käske, masinaid ja hoidlaid kutsuja kasutada tohib ning kas grand-hoidla muudatused ja klastritoimingud on üldse lubatud. Ilma poliitikakirjeta võivad omanikud ja administraatorid tegutseda ja liikmed mitte. Salvestatud konfiguratsiooni organisatsiooni poliitikat kirjutavad ainult omanikud ja administraatorid, meeskonna administraator saab kirjutada ka selle meeskonna poliitikat ning kohalikul konfiguratsioonifailil võib olla oma poliitika, mida `rdc` lubab muuta ainult inimesel ([Turvamudel](/et/docs/security-model#policy)).
 2. **Inimese nõusolek.** Lae piires nimetab inimene grand-hoidla või klastri, mida agent tohib muuta.
    - **Kohalikud agendid:** ekspordi terminalis `REDIACC_ALLOW_GRAND_REPO` (hoidlanimed või `*`) või `REDIACC_ALLOW_CLUSTER_OPS` (klastrinimed või `*`) ja käivita seejärel agent. Muutuja, mille agent seansi keskel seab, ei lähe arvesse.
    - **Kaugagendid:** nõusolekud on osa loast ([Kaug-MCP server](/et/docs/ai-agents-mcp-remote)).

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ Klaster käitab [k3s](https://k3s.io/), mille paigaldab ja haldab Rediacc.
 |---|---|---|
 | Käitusaja kodu | Eraldatud Dockeri deemon | Nimeruum klastris |
 | Keskkonnamuutuja | `DOCKER_HOST` | `KUBECONFIG` |
-| Juurutuse ümbris | `renet compose` | `renet kube` |
+| Juurutaja | `renet compose` Rediaccfile'is | Kaustas `manifests/` olevad failid, mille rakendab `rdc repo up` |
 | Hargnemine | Hoidla koopia | Nimeruumi ja selle köidete koopia |
 | Terve koha koopia | Ei kehti | `rdc cluster fork`, `rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ Enamik hoidlakäske aktsepteerib Kubernetese hoidlat ja lahendab selle paigutuse
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Mõlema käitusaja toetamine Rediaccfile'is
+## Juurutamine klastrisse
 
-Hoidla liigutamine Dockeri ja Kubernetese vahel toetub konventsioonile, mitte manifestide teisendamisele. Hoidla, mis pakub mõlemat teed funktsioonides `up()` ja `down()`, liigub vabalt mõlemas suunas. `KUBECONFIG` seatakse klastri sihtmärgil ja `DOCKER_HOST` masina sihtmärgil.
+`rdc repo up` rakendab hoidla kaustas `manifests/` oleva iga faili hoidla nimeruumi ja seejärel käivitab Rediaccfile'i funktsiooni `up()`. Alamkaustu ei loeta. Rediaccfile ei vaja manifestide jaoks ühtegi käsku:
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-Hoidlast, millel puudub sihtkoha käitusaeg, keeldutakse pärast andmeülekannet teatega, mis nimetab puuduva tee. Midagi ei rikuta.
+`KUBECONFIG` on seatud mõlemas funktsioonis, `DOCKER_HOST` aga mitte. Rediaccfile, mis sisaldab käsku `renet compose`, lükatakse klastris tagasi, seega ei saa üks Rediaccfile teenindada nii masinat kui ka klastrit. Rediacc ei teisenda compose-faili manifestideks.
 
 ## Hoidla hargnemine
 

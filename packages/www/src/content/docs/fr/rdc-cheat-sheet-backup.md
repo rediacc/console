@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: fr
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Aide-mémoire des sauvegardes
@@ -23,7 +23,7 @@ Commandes pour les instantanés, les restaurations, la rétention, les planifica
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Envoyer un instantané : d'abord l'inventaire complet, puis les données modifiées |
 | `rdc backup snapshot <repo> --dry-run` | Indiquer ce qui serait envoyé |
-| `rdc backup manifests <repo>` | Lister les instantanés stockés avec leur dépôt et leur machine |
+| `rdc backup manifests <repo> -o json` | Lister les instantanés stockés avec leur dépôt et leur machine |
 | `rdc backup browse <repo>` | Lister les fichiers que contient un dépôt |
 | `rdc backup verify <repo>` | Vérifier la sauvegarde par rapport au magasin de chunks |
 | `rdc backup usage` | Octets stockés par rapport au quota |

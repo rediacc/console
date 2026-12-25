@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: et
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -18,7 +18,7 @@ See töövoog katab intsidendi kliendi enda hoidlates. See loeb lehel [Kriminali
 
 ## Ligipääs
 
-Uurimine vajab tasulist plaani ja omaniku või administraatori rolli. Selle avamine küsib hiljutist uuesti autentimist ja kehtib 60 minutit. Iga vaade auditeeritakse. Rediacci tugi näeb andmeid ainult loa all, mille klient annab, mis kestab kõige rohkem 7 päeva ja mille saab igal ajal tühistada.
+Uurimine vajab tasulist paketti ja omaniku või administraatori rolli. Uurimise avamine küsib hiljutist uuesti autentimist. Uurimine jääb seejärel avatuks 60 minutiks. Iga vaade auditeeritakse. Rediacci tugi näeb andmeid ainult loa all, mille klient annab, mis kestab kõige rohkem 7 päeva ja mille saab igal ajal tühistada.
 
 CLI lugemised vajavad ulatust `forensics:read` ning deklareerimine ja sulgemine `incident:manage`. Omanikud ja administraatorid saavad mõlemad pärast kõrgendatud brauseri kinnitust portaalis.
 
@@ -35,7 +35,7 @@ rdc repo opens mail --since 2026-11-20T00:00:00Z --until 2026-11-21T00:00:00Z
 
 ## Tõendite kontrollimine
 
-**Verify evidence** arvutab akna räsiahelad brauseris uuesti ja loetleb iga lünga ja muudatuse. Tõendid üle 2 GiB on brauseri jaoks liiga suured, seega kontrolli neid kataloogist:
+**Kontrolli tõendeid** arvutab akna räsiahelad brauseris uuesti ja loetleb iga lünga ja muudatuse. Tõendid üle 2 GiB on brauseri jaoks liiga suured, seega kontrolli neid kataloogist:
 
 ```bash
 rdc forensics verify --dir ./incident-evidence

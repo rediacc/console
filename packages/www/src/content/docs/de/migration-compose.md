@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: de
-sourceHash: "b5c39205902f909a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b0b74e40330a4376"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Compose-Dateien migrieren
 
-Jedes Repository betreibt einen eigenen Docker-Daemon, und jeder seiner Dienste erhält eine eigene Adresse. Eine Compose-Datei, die für gewöhnliches Docker geschrieben wurde, braucht ein paar Streichungen, bevor sie unter `renet compose` läuft. Hinzugefügt werden muss nichts.
+Jedes Repository betreibt einen eigenen Docker-Daemon, und jeder seiner Dienste erhält eine eigene Adresse. Eine Compose-Datei, die für gewöhnliches Docker geschrieben wurde, braucht ein paar Streichungen, bevor sie unter `renet compose` läuft, dem Befehl des Rediacc-Agenten, der die Dienste startet. Hinzugefügt werden muss nichts.
 `rdc repo import-check` listet die Änderungen auf, die eine Compose-Datei braucht, geprüft anhand der Regeln, die ein Repository anwendet. Siehe [Zuerst die App prüfen](/de/docs/migration#check-the-app-first).
 
 ## Vorher und nachher

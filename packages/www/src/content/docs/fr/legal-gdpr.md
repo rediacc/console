@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: fr
-sourceHash: "549b31c0d446ca2d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "a3a5a5b88f3b079d"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 Le Règlement général sur la protection des données (RGPD) encadre la collecte, le traitement et le stockage des données personnelles des personnes dans l'UE. Texte complet : [Règlement (UE) 2016/679](https://gdpr-info.eu/).
@@ -22,7 +22,7 @@ Rediacc est auto-hébergé : les données des dépôts restent sur les machines 
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principes | Minimisation, intégrité, confidentialité | Les forks sont faits sur la même machine sans transfert réseau. Chaque dépôt est chiffré au repos avec sa propre clé. |
 | [Art. 17](https://gdpr-info.eu/art-17-gdpr/), effacement | Supprimer les données personnelles sur demande | `rdc repo delete` supprime un dépôt et ses données de la machine. Voir Effacement ci-dessous pour les sauvegardes. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), dès la conception | Protection de la vie privée par défaut | Le chiffrement est toujours actif. Les dépôts sont isolés les uns des autres. Le stockage de configuration est chiffré côté client. |
-| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), sous-traitant | Traitement par un tiers | Les forks et les clones restent sur les machines du client. Les sauvegardes vont vers les destinations choisies par le client ; le stockage hébergé de Rediacc tourne chez Cloudflare, une entreprise américaine, et les reçoit chiffrées. |
+| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), sous-traitant | Traitement par un tiers | Les forks et les clones restent sur les machines du client. Les sauvegardes vont vers les destinations choisies par le client ; le stockage hébergé de Rediacc tourne chez Cloudflare, une entreprise américaine, et les reçoit chiffrées. Rediacc est le sous-traitant de ce que lisent le service de commandes hébergé et le chat IA. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), registres | Registres de traitement | Le journal d'audit couvre l'authentification, les tokens d'API, les opérations du stockage de configuration, les licences et les opérations sur les machines, avec un export JSON depuis la page d'activité du portail. |
 | [Art. 32](https://gdpr-info.eu/art-32-gdpr/), sécurité | Mesures techniques appropriées | Chiffrement au repos, isolation par dépôt, accès aux machines uniquement par SSH, tokens d'API limités et authentification à deux facteurs facultative. |
 | [Art. 33](https://gdpr-info.eu/art-33-gdpr/), notification de violation | Notification sous 72 heures | Les horloges d'incident comptent 72 heures à partir de la prise de connaissance, et les rapports par étapes font correspondre leurs champs à l'art. 33(3). |
@@ -31,14 +31,14 @@ Rediacc est auto-hébergé : les données des dépôts restent sur les machines 
 
 `rdc repo delete` supprime le volume du dépôt sur la machine. Deux choses lui survivent si on ne s'en occupe pas :
 
-- **Les sauvegardes cloud** expirent selon leur propre calendrier. Ajoutez `--purge-backups` pour les supprimer immédiatement.
+- **Les sauvegardes cloud** expirent selon leur propre calendrier. Ajoutez `--purge-backups` pour les faire supprimer plus tôt : la suppression commence à la fin du délai de [destruction différée](/fr/docs/backup-restore-retention#delayed-destruction) réglé dans le compte, 7 jours par défaut. Avec un délai de 0, elle commence immédiatement.
 - **Les entrées de configuration archivées.** L'entrée de configuration d'un fork supprimé reste restaurable jusqu'à sa purge avec `rdc repo admin archive purge <name>`, qui supprime aussi sa clé de disque.
 
 Les copies sur d'autres machines, les sauvegardes vers d'autres destinations et les exports restent à supprimer par le client.
 
 ## Notification de violation
 
-Sur les offres payantes, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation et lance les horloges de 24 heures, 72 heures et un mois lorsqu'un incident est déclaré. Les enregistrements de flux montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir [Rapports d'incident](/fr/docs/incident-reports).
+Sur les forfaits payants, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation et lance les horloges de 24 heures, 72 heures et un mois lorsqu'un incident est déclaré. Les enregistrements de flux montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir [Rapports d'incident](/fr/docs/incident-reports).
 
 ## Copies hors production
 
@@ -46,7 +46,7 @@ Un fork de la production contient des données de production. Le hook `up()` du 
 
 ## Responsable du traitement et sous-traitant
 
-Pour les données des dépôts, le client est à la fois responsable du traitement et sous-traitant. Rediacc exploite le service de comptes, qui traite des données de compte comme les e-mails des membres, les enregistrements de licences et les événements d'audit, et détient des configurations et des sauvegardes hébergées chiffrées avec des clés détenues par le client. Le service tourne chez Cloudflare, une entreprise américaine, sauf si le client l'exploite sur son propre serveur. Le choix de la région est définitif : voir [Régions de données](/fr/docs/data-regions).
+Pour les données des dépôts, le client est à la fois responsable du traitement et sous-traitant. Pour ce que [le service de commandes hébergé](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et le chat IA lisent dans les dépôts, Rediacc est le sous-traitant. Si l'organisation a accepté le texte sur Rediacc AI, Anthropic Ireland, Limited répond à la conversation en tant que sous-traitant ultérieur de Rediacc, et Cloudflare, Inc. la transmet. Rediacc exploite le service de comptes, qui traite des données de compte comme les e-mails des membres, les enregistrements de licences et les événements d'audit, et détient des configurations et des sauvegardes hébergées chiffrées avec des clés détenues par le client. Le service tourne chez Cloudflare, une entreprise américaine, sauf si le client l'exploite sur son propre serveur. Le choix de la région est définitif : voir [Régions de données](/fr/docs/data-regions).
 
 ## Voir aussi
 

@@ -1,6 +1,6 @@
 ---
 title: "バックアップの検証と修復"
-description: "スナップショットがリストアできることを確認し、パスフレーズを検証し、破損したチャンクを修復し、残ったデータを救出し、失敗のアラートを読み取ります。"
+description: "スナップショットがリストアできることを確認し、ディスク鍵を検証し、破損したチャンクを修復し、残ったデータを救出し、失敗のアラートを読み取ります。"
 category: "Guides"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: ja
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # バックアップの検証と修復
@@ -20,7 +20,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |-------|--------|--------|
 | `unverified` | すべての新しいスナップショット | まだ何も証明されていません |
 | `verified` | 実行後のスポットチェック、`--deep`、または問題のない`--store`のパス | アンカーまたは保存されたチャンクが、ハッシュと一致しています |
-| `proven` | `rdc backup check`または`--restore-test` | パスフレーズで実際の内容を開けます |
+| `proven` | `rdc backup check`または`--restore-test` | ディスク鍵で実際の内容を開けます |
 | `failed` | 問題を見つけたすべてのチェック | 信頼してはいけません |
 
 `failed`のスナップショットは、同じデータを読み取るチェックに合格するまで、failedのままです。保持期間でも、各ストリームの最新の`verified`と最新の`proven`のスナップショットは保持され、どちらを削除する操作も拒否されます。
@@ -37,9 +37,9 @@ rdc backup check my-app
 - `--deep`は、マシン上のすべてのセルを再ハッシュします。
 - `--store`は、サーバーに保存されたすべてのチャンクを再ハッシュさせ、欠落または破損しているものを名前で示します。対象は、そのリポジトリと、そのフォークおよび他のマシン上のコピーです。これらはチャンクを共有しているためです。
 - `--restore-test`は、アンカーのスナップショットを、ストアから一時的な名前でリストアし、比較してから、そのコピーを削除します。移行元に空き容量がない場合は、`--restore-to <machine>`で別の場所で実行します。
-- `rdc backup check`は、このリポジトリがあるマシンで取得された最新のスナップショットを使い、その一覧をパスフレーズで開いて、1つのファイルを一時ディレクトリにリストアします。フォークは`name:tag`の形で確認します。`--path <file>`でファイルを選べます。保存された一覧がないスナップショットは、`proven`になりません。
+- `rdc backup check`は、このリポジトリがあるマシンで取得された最新のスナップショットを使い、その一覧をディスク鍵で開いて、1つのファイルを一時ディレクトリにリストアします。フォークは`name:tag`の形で確認します。`--path <file>`でファイルを選べます。保存された一覧がないスナップショットは、`proven`になりません。
 
-最初の3つは併用できません。スケジュールされたユニットはパスフレーズを持たないため、`check`と`--restore-test`はCLIから実行します。月ごと、または四半期ごとが妥当な頻度です。
+最初の3つは併用できません。スケジュールされたユニットはディスク鍵を持たないため、`check`と`--restore-test`はCLIから実行します。`check`は毎月、`--restore-test`は四半期ごとが妥当な頻度です。
 
 ## スケジュールされた検証
 
@@ -50,7 +50,7 @@ rdc backup check my-app
 一度もラウンドトリップしていないマシンは、バックアップされているとは言えません。
 
 1. `rdc backup snapshot my-app`を実行します。
-2. `rdc backup manifests my-app`で確認します。
+2. `rdc backup manifests my-app -o json`で確認します。
 3. `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`を実行します。
 4. コピーを比較し、`rdc repo delete my-app-drill --yes`を実行します。
 

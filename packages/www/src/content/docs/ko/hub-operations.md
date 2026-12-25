@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ko
-sourceHash: "f3e9734bfa9047cf"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ae9c34690d36135"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub 운영
@@ -50,14 +50,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-매일 실행하려면 cron 같은 호스트의 스케줄러로 두 번째 명령을 예약하세요.
+매일 실행하려면 cron 같은 호스트의 스케줄러로 두 번째 명령을 예약하세요. `--max-age`에는 `12h`, `30d`, `2w`처럼 시간, 일, 주 단위를 지정할 수 있지만 `0`은 지정할 수 없습니다.
 
 ## 사용자 환경 중지
 
+[대시보드](#dashboard)에는 환경마다 **Stop** 버튼이 있습니다. 사용자는 자신의 환경을 직접 중지합니다. 관리자는 모든 환경을 볼 수 있고 각각을 중지할 수 있습니다. 중지하면 실행 중인 프로세스가 종료됩니다. 워크스페이스와 홈 폴더는 그대로 남지만, [임시 모드](/ko/docs/hub-configuration#ephemeral-mode)에서는 예외입니다.
+
+관리자를 지정하려면 `hub/.env`의 `HUB_ADMIN_USERS`에 관리자의 사용자 이름을 쉼표로 구분해 설정하고, 머신에서 Hub를 다시 시작하세요.
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+다시 시작해도 환경은 중지되지 않으며, 사용자는 로그인 상태를 유지합니다.
+
+root는 로그인 없이 Hub가 있는 머신에서 작업할 수도 있습니다. Hub가 7112가 아닌 다른 포트에서 수신하면 `--port <port>`를 추가하세요.
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+공급자에서 사용자를 삭제하면 다음 로그인부터 적용됩니다. `signout`은 지금 바로 접근을 끝내고 열린 터미널을 닫지만, 환경은 `stop`을 실행하거나 유휴 시간 제한이 될 때까지 계속 실행됩니다. 중지하기 전에 사용자를 먼저 로그아웃시키세요. 로그인된 사용자의 다음 요청이 환경을 다시 시작하기 때문입니다.
+
+`HUB_ADMIN_USERS`, 이 세 가지 명령, 그리고 일이나 주 단위의 `--max-age`를 사용하려면 4.0.1보다 새로운 Rediacc 에이전트가 필요합니다. `rdc machine setup <machine>`이 에이전트를 업데이트합니다.
 
 ## 관련 문서
 

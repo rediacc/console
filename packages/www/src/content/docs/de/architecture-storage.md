@@ -1,6 +1,6 @@
 ---
 title: Speicher und Verschlüsselung
-description: Wie Repositories im Ruhezustand mit einem Schlüssel verschlüsselt werden, der beim Kunden bleibt, die zwei Datastore-Backends und Kubernetes-Repositories
+description: Wie Repositories im Ruhezustand mit einem Schlüssel verschlüsselt werden, der in der Config des Kunden aufbewahrt wird, die zwei Datastore-Backends und Kubernetes-Repositories
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: de
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Speicher und Verschlüsselung
 
-In beiden Speicher-Backends wird jedes Repository im Ruhezustand mit einem eigenen Schlüssel verschlüsselt, und der Schlüssel bleibt beim Kunden. Repositories liegen in einem Datastore pro Maschine. Diese Seite behandelt, was die Verschlüsselung schützt, die zwei Datastore-Backends und Kubernetes-Repositories. Den Gesamtentwurf beschreibt die [Architektur](/de/docs/architecture).
+In beiden Speicher-Backends wird jedes Repository im Ruhezustand mit einem eigenen Schlüssel verschlüsselt, und der Schlüssel wird in der Config des Kunden aufbewahrt. Repositories liegen in einem Datastore pro Maschine. Diese Seite behandelt, was die Verschlüsselung schützt, die zwei Datastore-Backends und Kubernetes-Repositories. Den Gesamtentwurf beschreibt die [Architektur](/de/docs/architecture).
 
 Repositories liegen im Datastore des Servers (Standard `/mnt/rediacc`). Jedes Repository:
 
-1. Hat eine zufällig erzeugte Verschlüsselungs-Passphrase, das sogenannte Credential.
+1. Hat eine zufällig erzeugte Passphrase, den sogenannten Datenträgerschlüssel.
 2. Ist als Ganzes verschlüsselt: Anwendungsdaten, Docker-Images und Volumes gleichermaßen.
-3. Wird nur entsperrt, solange es eingebunden ist, und nur mit seinem Credential.
+3. Wird nur entsperrt, solange es eingebunden ist, und nur mit seinem Datenträgerschlüssel.
 
-Das Credential liegt in der CLI-Config und **nie** auf dem Server, ohne es sind die Daten also nicht lesbar, nicht einmal für jemanden mit Root-Zugriff auf den Server oder mit einer Kopie seiner Platten. Bei aktiviertem Autostart bleibt ein zweiter Schlüssel auf dem Server, damit das Repository beim Booten eingebunden wird. Siehe [Autostart](/de/docs/services-autostart).
+Der Datenträgerschlüssel liegt in der CLI-Config und **nie** auf dem Server, ohne ihn sind die Daten also nicht lesbar, nicht einmal für jemanden mit Root-Zugriff auf den Server oder mit einer Kopie seiner Platten. Bei aktiviertem Autostart bleibt ein zweiter Schlüssel auf dem Server, damit das Repository beim Booten eingebunden wird. Siehe [Autostart](/de/docs/services-autostart).
 
 ## Speicher-Backends
 

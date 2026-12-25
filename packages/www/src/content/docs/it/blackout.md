@@ -1,5 +1,5 @@
 ---
-sourceHash: "f82c6ac1acdcbd91"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 title: Continuità Bancaria Durante un Blackout
 description: Mantieni le operazioni bancarie durante le interruzioni di corrente con il mirroring intercontinentale dei dati.
@@ -14,16 +14,16 @@ language: it
 
 > **Quando Le Luci Si Spengono, La Tua Azienda Rimane Operativa.**
 
-**Nota:** Questo è un **esempio d'uso** che dimostra come Rediacc può risolvere questo problema. In quanto startup, questi scenari rappresentano applicazioni potenziali piuttosto che casi di studio completati.
+**Nota:** Questo è un **esempio d'uso** che dimostra come Rediacc può risolvere questo problema. Rediacc è una startup, e questi scenari sono applicazioni potenziali, non casi studio completati.
 
-**Scenario di crisi:** Un massiccio blackout ha colpito Spagna e Portogallo il 28 aprile 2025, innescato da una linea di trasmissione danneggiata in Francia. L'interruzione di corrente ha abbattuto l'infrastruttura IT critica, causando la perdita di accesso ai sistemi da parte di grandi banche e aziende tecnologiche.
+**Scenario di crisi:** Un massiccio blackout ha colpito Spagna e Portogallo il 28 aprile 2025, dopo un rapido aumento della tensione nella rete spagnola. L'interruzione di corrente ha abbattuto l'infrastruttura IT critica, causando la perdita di accesso ai sistemi da parte di grandi banche e aziende tecnologiche.
 
 ## Il Problema
 
 La rete elettrica iberica ha subito un guasto a cascata catastrofico:
 
-* Un **incendio nel sudovest della Francia** ha danneggiato una linea di trasmissione critica
-* Il danno ha causato la **disconnessione improvvisa** delle interconnessioni transfrontaliere
+* La **tensione nella rete è aumentata** rapidamente e in modo incontrollato
+* Le centrali elettriche, per la maggior parte in Spagna, si sono **disconnesse una dopo l'altra**
 * Spagna e Portogallo sono diventate **elettricamente isolate** dalla rete europea
 
 **Impatto sulle Aziende:**
@@ -41,8 +41,8 @@ La rete elettrica iberica ha subito un guasto a cascata catastrofico:
 L'interruzione del servizio IT ha portato a:
 * **Le transazioni finanziarie hanno subito ritardi** in tutto il paese
 * I dati aziendali critici sono rimasti irraggiungibili per ore
-* Principali piattaforme di e-commerce in completa interruzione
-* Sistemi di assistenza clienti in fallimento in numerosi settori
+* Le principali piattaforme di e-commerce erano completamente fuori servizio
+* I sistemi di assistenza clienti si sono bloccati in numerosi settori
 
 ## Soluzione Rediacc
 

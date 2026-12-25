@@ -8,17 +8,17 @@ tags:
 subcategory: architecture
 order: 4.1
 language: tr
-sourceHash: "c0f48107a17d5856"
+sourceHash: "2db6e84fc71217bb"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
-# Erişim ve makine geçişleri
+# Yürütücü erişimi ve makine geçişleri
 
-İnsanlar ve komut servisi makinelere kısa ömürlü geçişlerle erişir ve bir organizasyon, her SSH anahtarının bağlanabileceği ağ adreslerini kısıtlayabilir. Yürütme modeli için bkz. [Vekil ve Yürütücü](/en/docs/proxy-and-executor).
+İnsanlar ve komut servisi makinelere kısa ömürlü geçişlerle erişir ve bir kuruluş, her SSH anahtarının bağlanabileceği ağ adreslerini kısıtlayabilir. Yürütme modeli için bkz. [Vekil ve Yürütücü](/en/docs/proxy-and-executor).
 
 ## Makine geçişleri
 
-Makine geçişi, organizasyonun yöneticilerinin tuttuğu bir otorite tarafından imzalanan, yaklaşık 8 saat geçerli bir SSH sertifikasıdır. Makineler tek tek anahtarlara değil, otoriteye güvenir. Çıkarılan bir üye, geçiş sona erdiğinde ya da acil durum kesmesiyle hemen makine erişimini kaybeder.
+Makine geçişi, kuruluşun yöneticilerinin tuttuğu bir otorite tarafından imzalanan, yaklaşık 8 saat geçerli bir SSH sertifikasıdır. Makineler tek tek anahtarlara değil, otoriteye güvenir. Çıkarılan bir üye, geçiş sona erdiğinde ya da acil durum kesmesiyle hemen makine erişimini kaybeder.
 
 ## Ana makine kimliğini kaydetme
 

@@ -8,21 +8,21 @@ tags:
 subcategory: account
 order: 8.1
 language: et
-sourceHash: "f2f11e2edbd36f4c"
+sourceHash: "a3d1a527c6db0f6e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Delegeerimissertifikaadid
 
-Delegeerimissertifikaat volitab kohapealset paigaldust allkirjastama litsentse oma võtmega, tellimuse piirides. Organisatsioonid, kelle masinad jõuavad Rediacci kontoserverini, seda ei vaja. Portaali leht aadressil **/account/delegation-certs** on nähtav igale kliendile ja ainult kehtivuspiirid erinevad plaani järgi.
+Delegeerimissertifikaat volitab kohapealset paigaldust allkirjastama litsentse oma võtmega, tellimuse piirides. Organisatsioonid, kelle masinad jõuavad Rediacci kontoserverini, seda ei vaja. Portaali leht aadressil **/account/delegation-certs** on nähtav igale kliendile ja ainult kehtivuspiirid erinevad paketi järgi.
 
 ## Mida sertifikaat kannab
 
-Sertifikaat nimetab tellimuse ja põletab sisse selle plaani piirangud: masinad, hoidla suurus ja kuised väljastused. Samuti seab see ülempiiri väljastuste koguarvule, kohapealse serveri avaliku võtme, ahela alguspunkti ja kehtivusakna. Rediacc allkirjastab selle, seega ei saa seda muuta.
+Sertifikaat nimetab tellimuse ja põletab sisse selle paketi piirangud: masinad, hoidla suurus ja kuised väljastused. Samuti seab see ülempiiri väljastuste koguarvule, kohapealse serveri avaliku võtme, ahela alguspunkti ja kehtivusakna. Rediacc allkirjastab selle, seega ei saa seda muuta.
 
 ## Kehtivus
 
-| Plaan | Vaikimisi kehtivus | Lagi |
+| Pakett | Vaikimisi kehtivus | Lagi |
 |---|---|---|
 | Tasuta | 15 päeva | 30 päeva |
 | Professional | 60 päeva | 120 päeva |
@@ -31,9 +31,9 @@ Sertifikaat nimetab tellimuse ja põletab sisse selle plaani piirangud: masinad,
 
 Vaikeväärtus kehtib, kui pikkust ei taotleta, ja lagi on pikim, mida saab taotleda. Tugi saab tellimusele seada kohandatud väärtuse, mis asendab nii vaikeväärtuse kui lae, vahemikus 1 kuni 365 päeva. Iga sertifikaat on piiratud ka tellimuse lõppkuupäeva pluss 3-päevase armuajaga, seega saavad kuutellimused arveldustsükliga joondatud sertifikaadid.
 
-Loomisdialoog näitab kehtivat pikkust eelvaates ja ütleb, miks seda lühendati: plaani lagi, tellimuse ülekirjutus või tellimuse lõpp.
+Loomisdialoog näitab kehtivat pikkust eelvaates ja ütleb, miks seda lühendati: paketi lagi, tellimuse ülekirjutus või tellimuse lõpp.
 
-Automaatselt uuenevad paigaldused uuenevad, kui kehtivusest on jäänud umbes kolmandik, mitte kunagi hiljem kui seadistatud lävend.
+Automaatselt uuenevad paigaldused uuenevad, kui kehtivusest on jäänud umbes kolmandik, kuid mitte kunagi varem kui seadistatud arv päevi enne aegumist (vaikimisi 14).
 
 ## Üks aktiivne sertifikaat
 
@@ -55,10 +55,9 @@ Loomine on piiratud 10 katsega 24 liikuva tunni jooksul tellimuse kohta, ebaõnn
 
 ## Automaatse uuendamise lubamine
 
-1. Ava **/account/delegation-certs** ja vali **Hangi automaatuuenduse token**.
-2. Kopeeri väärtused `UPSTREAM_URL` ja `UPSTREAM_API_KEY` kohapealsesse faili `.env`.
+`rdc server install` lülitab selle sisse, kui sertifikaadi väljastab sisselogitud konto. See loob tokeni ja kirjutab väärtused `UPSTREAM_URL` ja `UPSTREAM_API_KEY` serveri seadetesse. Portaalis selle tokeni jaoks nuppu pole.
 
-Token on ainult uuendamiseks, ei aegu kunagi ning ei saa midagi muud lugeda ega muuta. Seda saab luua ainult sellel lehel. Keskkonnaseaded on lehel [Kohapealne paigaldus](/et/docs/on-premise).
+Token ei aegu kunagi ega anna ligipääsu kontole: see saab uuendada sertifikaati ja, kui lülitad sisse tõukesõnumite edastamise, neid saata. Keskkonnaseaded on lehel [Kohapealne paigaldus](/et/docs/on-premise).
 
 ## Seotud
 

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: tr
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # Yedek Limitleri ve Kotası
@@ -28,11 +28,11 @@ Yedekler eşzamanlılık kurallarıyla, saklama politikasıyla ve abonelik baş�
 
 ## Saklama
 
-Saklamayı `rdc backup retention set` ile ve `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` veya `--keep-within` bayraklarıyla tanımlayın. Saklama sunucu tarafında uygulanır. Bir politikayı `rdc backup retention preview` ile önizleyin. `rdc backup retention clear` politikayı kaldırır ve ardından her anlık görüntü saklanır. Her planın bu değerler için kendi üst sınırı vardır.
+Saklamayı `rdc backup retention set` ile ve `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` veya `--keep-within` bayraklarıyla tanımlayın. Saklama sunucu tarafında uygulanır. Bir politikayı `rdc backup retention preview` ile önizleyin. `rdc backup retention clear` politikayı kaldırır ve planın veya sunucunun varsayılanı yeniden geçerli olur. Her planın bu değerler için kendi üst sınırı vardır.
 
 ## Depolama kotası
 
-Anlık görüntüler, tekilleştirmeden sonra tutulan **fiziksel benzersiz saklanan baytlar** cinsinden abonelik başına ölçülen barındırılan parça depolamaya gider. Veri paylaşan anlık görüntüler ve tek bir fork ailesindeki depolar, o veriyi bir kez sayar. Plan başına kota [fiyatlandırma sayfasındadır](/en/pricing). Bir abonelik kendi geçersiz kılmasını taşıyabilir; bu yüzden gerçek rakamı denetleyin:
+Anlık görüntüler, tekilleştirmeden sonra tutulan **fiziksel benzersiz saklanan baytlar** cinsinden abonelik başına ölçülen barındırılan parça depolamaya gider. Veri paylaşan anlık görüntüler ve tek bir fork ailesindeki depolar, o veriyi bir kez sayar. Plan başına kota [fiyatlandırma sayfasındadır](/tr/pricing). Bir abonelik kendi geçersiz kılmasını taşıyabilir; bu yüzden gerçek rakamı denetleyin:
 
 ```bash
 rdc backup usage
@@ -44,7 +44,7 @@ Kota, veri taşınmadan önce denetlenir. Kotayı aşacak bir anlık görüntü,
 
 ## Bir abonelik sona erdiğinde
 
-Yedek depolama salt okunur olur. Mevcut anlık görüntüler okunabilir kalır ve yenileri yüklenmez. Veri, kesintiden sonra **60 gün** saklanır ve ardından tek bir süpürmeyle kaldırılır. Organizasyonda açık bir iade, süpürmeyi duraklatır.
+Yedek depolama salt okunur olur. Mevcut anlık görüntüler okunabilir kalır ve yenileri yüklenmez. Ücretli bir plan sona erip hesap Ücretsiz plana geçtiğinde veri en az **30 gün** saklanır ve sonra silinir. Bir aboneliğin süresi bu geçiş olmadan dolarsa veri **60 gün** saklanır. Askıya alma tek başına hiçbir şeyi silmez. Abonelikteki bir iade silmeyi duraklatır.
 
 `rdc repo push` ile yapılan makineler arası kopyalar bu kotayı kullanmaz. Hedef veri deposuna iner ve onun boş alanıyla sınırlıdır.
 

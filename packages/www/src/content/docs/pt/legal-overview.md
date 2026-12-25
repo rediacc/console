@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 0
 language: pt
-sourceHash: "20643cfc17a35b36"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8eba9cb43fcd79c9"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-O Rediacc corre nas máquinas do próprio cliente. Os dados dos repositórios ficam nessas máquinas durante forks, backups e implementações, e o cliente é simultaneamente responsável pelo tratamento e subcontratante desses dados. As páginas desta secção relacionam as capacidades técnicas do Rediacc com regulamentos específicos, com ligações para o texto oficial.
+O Rediacc corre nas máquinas do próprio cliente. Os dados dos repositórios ficam nessas máquinas durante forks e implementações, e o cliente é simultaneamente responsável pelo tratamento e subcontratante desses dados. O Rediacc é o subcontratante do que [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA leem, quando o cliente os utiliza. Os backups alojados são guardados encriptados, e o cliente detém as chaves. As páginas desta secção relacionam as capacidades técnicas do Rediacc com regulamentos específicos, com ligações para o texto oficial.
 
 Estas páginas descrevem como a arquitetura apoia um requisito. Nenhuma delas é aconselhamento jurídico ou uma certificação. As políticas, os procedimentos, a formação e as auditorias de terceiros continuam a ser trabalho do cliente.
 
@@ -32,7 +32,7 @@ Estas páginas descrevem como a arquitetura apoia um requisito. Nenhuma delas é
 
 Todas as páginas de quadros de referência remetem para as mesmas capacidades.
 
-- **Encriptação em repouso.** Cada repositório é encriptado em repouso com a sua própria chave. As credenciais dos repositórios ficam na configuração local do operador.
+- **Encriptação em repouso.** Cada repositório é encriptado em repouso com a sua própria chave. As credenciais dos repositórios são guardadas na configuração do cliente.
 - **Isolamento.** Cada repositório corre no seu próprio daemon Docker com a sua própria rede, pelo que os contentores de repositórios diferentes não comunicam.
 - **Forks locais.** O `rdc repo fork` faz uma cópia na mesma máquina em segundos, sem transferência pela rede.
 - **Backup encriptado.** O `rdc repo push` e o `rdc repo pull` movem volumes encriptados por SSH. Consulte [Destinos de Backup](/pt/docs/backup-destinations).
@@ -42,14 +42,14 @@ Todas as páginas de quadros de referência remetem para as mesmas capacidades.
 
 ## O que não está abrangido
 
-O serviço de contas (portal, licenciamento, registo de auditoria, armazenamento de configuração) é operado pelo Rediacc na Cloudflare, uma empresa norte-americana, e trata dados da conta, como e-mails de membros e eventos de auditoria. A região escolhida decide onde esses dados vivem: consulte [Regiões de Dados](/pt/docs/data-regions).
+O serviço de conta (portal, licenciamento, registo de auditoria, armazenamento de configuração) é operado pelo Rediacc na Cloudflare, uma empresa norte-americana, e trata dados da conta, como e-mails de membros e eventos de auditoria. A região escolhida decide onde esses dados vivem: consulte [Regiões de Dados](/pt/docs/data-regions).
 
 ## Aceitação dos Termos
 
-A página Terms em **/account/terms** regista que um membro aceitou os Termos de Serviço em vigor. Aparece quando entra em vigor uma nova versão. Uma conta que já aceitou vê a versão aceite com um controlo **Continue**.
+A página Termos de Serviço em **/account/terms** regista que um membro aceitou os Termos de Serviço em vigor. Aparece quando entra em vigor uma nova versão. Uma conta que já aceitou vê a versão aceite com um controlo **Continuar**.
 
-- **Accept and continue** guarda a aceitação da versão atual e regressa à página pedida.
-- **Review** abre os Termos de Serviço e a Política de Privacidade publicados, a partir do aviso de atualização e do cartão Legal nas definições da conta. O cartão lista também todas as versões publicadas e a data da aceitação do membro.
+- **Aceitar e continuar** guarda a aceitação da versão atual e regressa à página pedida.
+- **Consultar** abre os Termos de Serviço e a Política de Privacidade publicados, a partir do aviso de atualização e do cartão Legal nas definições da conta. O cartão lista também todas as versões publicadas e a data da aceitação do membro.
 
 ## Relacionado
 

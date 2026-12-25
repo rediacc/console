@@ -8,14 +8,14 @@ tags:
 subcategory: architecture
 order: 3
 language: tr
-sourceHash: "add772d68682c1c3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8a22892414c7dfef"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 
 # Sunucu Başvurusu
 
-Bu sayfa, bir görev günlük `rdc` komutlarından fazlasını gerektirdiğinde bir Rediacc sunucusunun neler sunduğunu anlatır: depo dosyaları nerededir, depoları ne çalışır tutar ve yaygın görevler nasıl yapılır. İşin çoğu bir iş istasyonundan `rdc` ile yapılır. Genel tasarım için bkz. [Mimari](/en/docs/architecture), Rediacc'ın iki parçası için [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet).
+Bu sayfa, bir görev günlük `rdc` komutlarından fazlasını gerektirdiğinde bir Rediacc sunucusunun neler sunduğunu anlatır: depo dosyaları nerededir, depoları ne çalışır tutar ve yaygın görevler nasıl yapılır. İşin çoğu bir iş istasyonundan `rdc` ile yapılır. Genel tasarım için bkz. [Mimari](/en/docs/architecture), Rediacc'ın iki parçası için [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent).
 
 ## Dizin düzeni
 

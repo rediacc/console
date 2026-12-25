@@ -24,7 +24,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 签名、机器绑定和仓库绑定在每个级别都会被强制执行。只有时间窗口在运行级别被放宽，所以过期的许可证绝不会阻止仓库运行或关闭。
 
-超出套餐上限的机器不接受新工作；正在运行的内容继续运行。参见[机器与集群](/zh/docs/subscription-licensing-slots)。
+超出方案上限的机器不接受新工作；正在运行的内容继续运行。参见[机器与集群](/zh/docs/subscription-licensing-slots)。
 
 ## 订阅结束之后
 
@@ -41,7 +41,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 迁移虚拟机
 
-机器 ID 由硬件标识符派生而来，当提供商迁移虚拟机时会发生变化。在机器 ID 不再匹配之后，许可证仍会被接受 40 天，下一次刷新会把它绑定到新的 ID。对于从未付费的组织，在免费提供的套餐上，这一宽限期为 72 小时。仓库继续运行，无需任何手动步骤；在这 40 天内，迁移后的机器在[机器数量](/zh/docs/subscription-licensing-slots)中计为同一台机器。用 `rdc machine status <machine> --system --licenses` 检查。
+机器 ID 由硬件标识符派生而来，当提供商迁移虚拟机时会发生变化。在机器 ID 不再匹配之后，许可证仍会被接受 40 天，下一次刷新会把它绑定到新的 ID。对于从未付费的组织，在免费提供的方案上，这一宽限期为 72 小时。仓库继续运行，无需任何手动步骤；在这 40 天内，迁移后的机器在[机器数量](/zh/docs/subscription-licensing-slots)中计为同一台机器。用 `rdc machine status <machine> --system --licenses` 检查。
 
 ## 故障恢复
 

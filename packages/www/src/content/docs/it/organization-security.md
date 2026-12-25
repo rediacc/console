@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "e083e3a4a0dfe364"
+sourceHash: "c16983456817e76d"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -18,13 +18,13 @@ La pagina Sicurezza org del portale imposta protezioni che valgono per tutti i m
 
 ## Stato a due fattori dei membri
 
-Proprietari e admin vedono una colonna 2FA nella pagina Team. Ogni membro mostra TOTP, Passkey o Nessuno, e il filtro Senza 2FA elenca solo i membri che non hanno né l'uno né l'altro. Un membro che non è proprietario né admin non vede la colonna, e la richiesta dei membri omette il campo.
+Proprietari e admin vedono una colonna 2FA nella pagina Membri. Ogni membro mostra TOTP, Passkey o Nessuno, e il filtro Senza 2FA elenca solo i membri che non hanno né l'uno né l'altro. Un membro che non è proprietario né admin non vede la colonna, e la richiesta dei membri omette il campo.
 
 Una passkey associata a una qualsiasi identità config del membro conta come secondo fattore, come un'app di autenticazione.
 
 ## Codici di backup
 
-Dopo che la configurazione della 2FA ha mostrato i codici di backup, il pulsante Codici salvati registra che il membro li ha conservati. La conferma viene cancellata quando i codici vengono rigenerati. La riga I codici di backup sono salvati della checklist di sicurezza segue la conferma. Vedi [Sicurezza dell'account e API](/it/docs/account-security).
+Dopo che la configurazione della 2FA ha mostrato i codici di backup, il pulsante `Ho salvato i miei codici` registra che il membro li ha conservati. La conferma viene cancellata quando i codici vengono rigenerati. La riga I codici di backup sono salvati della checklist di sicurezza segue la conferma. Vedi [Sicurezza dell'account e API](/it/docs/account-security).
 
 ## Richiedere i due fattori
 
@@ -40,7 +40,7 @@ Ogni modifica scrive un evento `org.security.setting_changed` con il valore prec
 
 ## Tolleranza e sospensione
 
-Ogni membro senza 2FA si trova in uno di tre stati:
+Finché il requisito è attivo, ogni membro si trova in uno di tre stati:
 
 | Stato | Significato |
 |---|---|
@@ -123,7 +123,7 @@ La scheda Livello di sicurezza offre tre preimpostazioni. Standard è ciò che u
 | Email di sicurezza obbligatorie | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | Blocco per inattività dell'archivio, massimo (minuti) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | Finestra di approvazione, massimo (minuti) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| Consenso pericoloso | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Consenti a proprio rischio | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | Reinvita dopo un cambio di chiave | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | Livello minimo di verifica aggiuntiva | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modalità IA disattivate | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
@@ -162,11 +162,11 @@ La scheda Checklist di sicurezza elenca le protezioni che nessuna preimpostazion
 - l'autenticazione a due fattori per ogni proprietario e amministratore;
 - i domini per gli inviti impostati.
 
-Una riga è completata, da fare, non disponibile (una protezione non ancora offerta, come il single sign-on, SCIM, i domini verificati, una allowlist di IP o un'esportazione di audit) o non applicabile (una riga dell'archivio di configurazione in un'organizzazione senza archivio). Il punteggio è il peso raggiunto sul peso applicabile, su 100, tra le righe e ogni impostazione di livello; un'impostazione di livello conta come raggiunta dalla soglia di Rafforzato in su.
+Una riga è completata, da fare, non ancora disponibile (una protezione che Rediacc per ora non offre, come il single sign-on, SCIM, i domini verificati, una allowlist di IP o un'esportazione di audit) o non applicabile (una riga dell'archivio di configurazione in un'organizzazione senza archivio). Il punteggio è il peso raggiunto sul peso applicabile, su 100, tra le righe e ogni impostazione di livello; un'impostazione di livello conta come raggiunta dalla soglia di Rafforzato in su.
 
 ## Modifiche trattenute
 
-Una modifica che allenta un'impostazione di livello non vale subito, da qualunque pagina arrivi: le impostazioni dell'organizzazione, le impostazioni di sessione, approvazione e pass SSH dell'archivio di configurazione, Dangerously allow, l'interruttore di nuovo invito, il record della policy o l'applicazione di un livello. La risposta è HTTP 202 con i valori invariati, e la scheda Modifiche di sicurezza in sospeso mostra la modifica.
+Una modifica che allenta un'impostazione di livello non vale subito, da qualunque pagina arrivi: le impostazioni dell'organizzazione, le impostazioni di sessione, approvazione e pass SSH dell'archivio di configurazione, Consenti a proprio rischio, l'interruttore di nuovo invito, il record della policy o l'applicazione di un livello. La risposta è HTTP 202 con i valori invariati, e la scheda Modifiche di sicurezza in sospeso mostra la modifica.
 
 - Un secondo proprietario o amministratore, diverso da chi l'ha proposta, la approva con l'autenticazione a due fattori e una sessione elevata, e vale subito.
 - Un'organizzazione senza un secondo proprietario o amministratore la applica dopo 24 ore, a meno che un proprietario o un amministratore non la annulli prima.

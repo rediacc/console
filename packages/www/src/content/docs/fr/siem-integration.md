@@ -8,13 +8,13 @@ tags:
 subcategory: operations
 order: 15
 language: fr
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Intégration SIEM
 
-Chaque événement au niveau du compte (connexion, stockage de configuration, licences) et chaque opération de la CLI au niveau d'une machine (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) est stocké dans le journal d'audit du serveur de comptes et aussi émis comme un enregistrement de journal OpenTelemetry. Un collecteur OpenTelemetry pointé vers le serveur de comptes transmet ces enregistrements à Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch ou tout autre SIEM.
+Chaque événement au niveau du compte (connexion, stockage de configuration, licences) et chaque opération de la CLI au niveau d'une machine (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) est stocké dans le journal d'audit du serveur de compte et aussi émis comme un enregistrement de journal OpenTelemetry. Un collecteur OpenTelemetry pointé vers le serveur de compte transmet ces enregistrements à Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch ou tout autre SIEM.
 
 Le déploiement de référence du collecteur se trouve dans le dépôt public sous [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
 
@@ -43,7 +43,7 @@ Les types d'événements forment une liste fermée, et en ajouter un exige une m
 
    Il écoute sur `:4318` (OTLP sur HTTP) et affiche par défaut les enregistrements sur sa propre sortie, ce qui est utile pour vérifier d'abord le pipeline.
 
-2. Pointez le serveur de comptes vers lui avec une variable d'environnement, puis redémarrez le serveur. Un serveur sur site la définit dans l'environnement de son processus.
+2. Pointez le serveur de compte vers lui avec une variable d'environnement, puis redémarrez le serveur. Un serveur sur site la définit dans l'environnement de son processus.
 
    ```bash
    OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
@@ -84,7 +84,7 @@ Le pipeline d'audit est une entrée des mesures de journalisation et de surveill
 2. Filtrez par type d'événement ou par ID d'utilisateur de l'acteur, et sélectionnez **Charger plus** pour des enregistrements plus anciens.
 3. Vérifiez la chaîne de hachage. Chaque jour indique intact, rompu ou pas encore compacté, et les enregistrements illisibles sont comptés.
 
-Une organisation sur une offre sans audit voit un aperçu des nombres d'enregistrements quotidiens et un lien vers la page de l'abonnement.
+Une organisation sur un forfait sans audit voit un aperçu des nombres d'enregistrements quotidiens et un lien vers la page de l'abonnement.
 
 ## Voir aussi
 

@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: tr
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Sorun giderme: dağıtımlar
@@ -44,13 +44,9 @@ Kontrol noktası ve geri yükleme bilinen durumdur: `rediacc.checkpoint=true` et
 | Fedora, Oracle Linux | `nothing provides rediacc-cli` | Eski depo üst verisi. `sudo dnf clean all && sudo dnf makecache` çalıştırın |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | `sudo zypper refresh rediacc` komutunu bir kez çalıştırın |
 
-## btrfs modülü bulunamadı
+## Bir çekirdek modülü eksik
 
-RHEL 10, Rocky Linux 10 ve AlmaLinux 10 üzerinde `rdc machine setup` şu hatayla başarısız olur:
-
-```
-Module btrfs not found
-```
+RHEL 10, Rocky Linux 10 ve AlmaLinux 10 üzerinde `rdc machine setup`, `failed to load` ve `module` ifadelerini içeren bir iletiyle durur. Rediacc'ın depolama için ihtiyaç duyduğu bir çekirdek modülü eksiktir.
 
 Stok RHEL 10 çekirdeği bu modül olmadan gelir; bu bir dağıtım kararıdır, Rediacc hatası değildir. Bunun yerine Oracle Linux 10 kullanın: varsayılan Unbreakable Enterprise Kernel'i bu modülü içerir. Bkz. [Gereksinimler](/en/docs/requirements).
 

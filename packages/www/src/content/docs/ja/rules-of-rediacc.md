@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediaccのルール
@@ -45,10 +45,11 @@ down() {
 
 ## Compose
 
-- **`docker compose`ではなく、`renet compose`を使います。** ネットワークの分離、ホストネットワーキング、サービスごとのアドレス、サービスのラベルが適用されます。
+- **`docker compose`ではなく、`renet compose`を使います。** これはマシン上のRediaccエージェントのコマンドで、ネットワークの分離、ホストネットワーキング、サービスごとのアドレス、サービスのラベルが適用されます。
 - **`network_mode`を設定しないでください。** ホストネットワーキングが、すべてのサービスに強制されます。
 - **以下のポートのラベル以外の`rediacc.*`ラベルは、設定しないでください。** 残りは自動的に注入されます。
 - **`ports:`のマッピングは無視されます。** HTTPのルートには`rediacc.service_port`を追加し（ないサービスにはルートがありません）、そのほかのポートを転送するには、`rediacc.tcp_ports`または`rediacc.udp_ports`を追加します。
+- **サービスを素の`docker run`で起動しないでください。** そのようなコンテナは、マシンの再起動やリポジトリの停止時に、ボリュームの外に書き込んだものすべてとともに削除されます。`up()`が起動するComposeのサービスは、次回の起動時に再び作成されます。
 - **再起動ポリシーは安全です。** 自動的に管理され、停止したコンテナーは復旧されます。
 - **危険な設定は拒否されます。** `privileged: true`、`pid: host`、`ipc: host`、システムパスへのホストのバインドマウントは、composeでもDocker APIでも失敗します。
 

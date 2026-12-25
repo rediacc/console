@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 1
 language: es
-sourceHash: "916d6f43d17d1a37"
+sourceHash: "ba3896538af7b133"
 sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
 > **¿Es rígida su arquitectura en la nube? Construya con flexibilidad ilimitada.**
 
-**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Como startup, estos escenarios representan aplicaciones potenciales en lugar de estudios de casos completos.
+**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Rediacc es una startup, y estos escenarios son aplicaciones potenciales, no estudios de casos completos.
 
 **Escenario de crisis:** Los tiempos de entrenamiento de IA **se extendieron 2 o 3 veces**, lo que provocó retrasos en el proyecto. Los ingenieros experimentaron una pérdida significativa de productividad mientras esperaban recursos, lo que amenazó la ventaja competitiva de la empresa.
 

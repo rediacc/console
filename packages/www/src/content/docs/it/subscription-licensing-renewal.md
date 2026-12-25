@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: it
-sourceHash: "c2581a9faa92b437"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "eae778938efb6be3"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Rinnovo della licenza sulle macchine
@@ -19,11 +19,13 @@ Un backup pianificato gira senza presidio e richiede una licenza non scaduta. La
 
 Ogni licenza registra l'indirizzo del server account che l'ha firmata. La macchina presenta la propria licenza installata a quel server, che verifica la propria firma e restituisce una licenza nuova con una nuova validità. La macchina la installa e la convalida di nuovo. Una macchina servita da due server account rinnova presso ciascuno. Il rinnovo riassocia inoltre la licenza alla macchina dopo la migrazione di una VM.
 
-Ogni backup pianificato prova prima un rinnovo. Il tentativo è al meglio, quindi un rifiuto, un problema di rete o un agente Rediacc più vecchio non impedisce mai il backup stesso. Il rinnovo si può anche eseguire a mano sulla macchina:
+Ogni backup pianificato prova prima un rinnovo. Il tentativo è al meglio, quindi un rifiuto, un problema di rete o un agente Rediacc più vecchio non impedisce mai il backup stesso. Le licenze si possono anche aggiornare a mano dalla workstation:
 
 ```bash
-sudo renet license renew
+rdc plan refresh -m <machine>
 ```
+
+Con l'accesso effettuato, il comando recupera di nuovo dall'account le licenze della macchina. Senza accesso, la macchina rinnova da sé le proprie licenze che sono da rinnovare, come prima di un backup.
 
 Un repository con licenza scaduta non blocca gli altri sulla stessa macchina.
 

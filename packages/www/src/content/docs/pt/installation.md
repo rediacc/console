@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 1
 language: pt
-sourceHash: "0ec3bc74ac89589d"
+sourceHash: "9f70969f6bd1600f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -121,6 +121,47 @@ Uma CLI instalada a partir de um site de pré-visualização de pull request fic
 Os comandos que alteram uma máquina, como as implementações, os backups e o `rdc machine setup`, instalam primeiro nela o agente Rediacc correspondente. A atualização não interrompe o tráfego: as rotas continuam a servir a partir da última configuração, as ligações existentes não são afetadas e os contentores das aplicações não são tocados. Os comandos só de leitura nunca substituem o agente e imprimem um aviso quando as versões diferem.
 
 Dispense a atualização das rotas do proxy após uma atualização com `--skip-router-restart` ou `REDIACC_SKIP_ROUTER_RESTART=1`.
+
+## Dados de utilização
+
+O `rdc` só envia dados de utilização, por exemplo que comando foi executado, quanto tempo demorou e se falhou, depois de uma pessoa ter dito que sim. Pergunta uma vez num terminal, durante `rdc auth login` ou `rdc config init`. A [Política de Telemetria](/pt/telemetry-policy) enumera tudo. A resposta pode ser alterada a qualquer momento:
+
+| Tarefa | Comando |
+|------|---------|
+| Dizer que não | `rdc telemetry off` |
+| Ver a pergunta de novo e responder | `rdc telemetry on` |
+| Mostrar se estão ligados e porquê | `rdc telemetry status` |
+
+A resposta aplica-se a cada configuração e a cada comando `rdc` da mesma conta de utilizador. Fica guardada apenas no dispositivo e nunca é sincronizada. A ausência de resposta, ou uma que não se consegue ler, conta como não: nesse caso, o `rdc` não abre nenhuma ligação para dados de utilização. Um script, uma tarefa de CI ou um agente de IA nunca é questionado, e `rdc telemetry on` recusa-os. As variáveis de ambiente `REDIACC_TELEMETRY_DISABLED=1` e `CI` mantêm os dados de utilização desligados mesmo depois de um sim.
+
+O agente Rediacc num servidor só envia dados de utilização quando o proprietário da organização o permitiu nas definições da organização do portal. Quando é o `rdc` a iniciar o agente, a resposta no dispositivo também tem de ser sim. A mesma página desliga os dados de utilização de todos os computadores da organização e as estatísticas da consola alojada.
+
+O interruptor de um dispositivo não chega a:
+
+- Outras pessoas, outras contas de utilizador e outros dispositivos. Cada um tem a sua própria resposta.
+- Comandos executados na consola alojada ou através de um proxy. A Política de Telemetria diz o que é registado aí.
+- Trabalho que já está a decorrer. Uma tarefa numa máquina mantém a definição com que começou, e um comando em execução ainda pode enviar o seu último perfil de desempenho.
+
+Os backups agendados e os outros temporizadores numa máquina funcionam sem o `rdc` e não enviam dados de utilização.
+
+## Países fechados
+
+O direito da União Europeia fecha a Rússia, a Bielorrússia e a Coreia do Norte a este software. A verificação olha para o país do endereço de rede nesse momento. Não se pergunta a nacionalidade a ninguém e não se procuram VPN nem Tor.
+
+| Local | Transferência e atualizações | Conta nova | Licença gratuita | Encomenda paga |
+|------|------|------|------|------|
+| Rússia, Bielorrússia, Coreia do Norte | Não | Não | Não | Não |
+| Irão, Síria, Cuba, as partes ocupadas da Ucrânia | Sim | Sim | Sim | Não |
+
+Um acesso fechado responde com o estado HTTP 451 e um texto curto. A documentação e o código-fonte público continuam abertos em todo o lado.
+
+Para um cliente que viaja para a Rússia, a Bielorrússia ou a Coreia do Norte:
+
+- As aplicações em execução continuam. As licenças instaladas continuam válidas até à sua própria data de fim, e os servidores noutros países renovam as suas como habitualmente.
+- Iniciar sessão numa conta existente funciona.
+- O `rdc update` e uma licença nova ou renovada são recusados com uma mensagem que indica o motivo.
+
+Após uma recusa por engano, por exemplo devido a um endereço de rede errado, escreva para contact@rediacc.com.
 
 ## Relacionado
 

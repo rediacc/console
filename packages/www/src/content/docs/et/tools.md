@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: et
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Tööriistad
 
-Neli käsku katavad igapäevast tööd masinate ja hoidlatega: `repo sync` liigutab faile, `term` avab kestasid, `repo logs` ja `repo exec` jõuavad konteineriteni ning `vscode` avab redaktori. Kõik need töötavad SSH kaudu ega vaja serveris agenti. CLI enda uuendused on lehel [Installimine](/et/docs/installation).
+Need käsud katavad igapäevast tööd masinate ja hoidlatega: `repo sync` liigutab faile, `term` avab kestasid, `repo logs` ja `repo exec` jõuavad konteineriteni ning `vscode` avab redaktori. Kõik need töötavad SSH kaudu. CLI enda uuendused on lehel [Installimine](/et/docs/installation).
 
 ## Failide sünkroonimine
 
@@ -104,6 +104,6 @@ Redaktori server paigaldatakse masinasse üks kord ja see töötab liivakastis, 
 ## Seotud
 
 - [Repositooriumid](/et/docs/repositories)
-- [CLI ja serveriagent](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/cli-and-server-agent)
 - [Petuleht](/et/docs/rdc-cheat-sheet)
 - [Probleemide lahendamine](/et/docs/troubleshooting)

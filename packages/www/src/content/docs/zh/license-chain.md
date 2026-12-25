@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: zh
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -47,15 +47,16 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 | `INVALID_LICENSE_PAYLOAD` | 许可证格式错误 |
 | `DELEGATION_CERT_INVALID`、`DELEGATION_CERT_EXPIRED`、`DELEGATION_CERT_REVOKED` | 附带的委托证书验证失败、已过期或已被吊销 |
 | `LICENSE_IDENTITY_MISMATCH` | 该机器不是获得许可的机器，且 40 天宽限期已过 |
-| `SUBSCRIPTION_LAPSED`、`GRACE_PERIOD_ENDED`、`TRIAL_REQUIRED` | 订阅需要处理 |
+| `SUBSCRIPTION_LAPSED`、`GRACE_PERIOD_ENDED` | 订阅需要处理 |
+| `MACHINE_REMOVED` | 该机器已从账户中移除。参见[续期为什么会被拒绝](/zh/docs/subscription-licensing-renewal#why-a-renewal-is-refused) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | 该仓库属于另一个订阅 |
 | `LICENSE_RENEWAL_FAILED` | 其他任何失败 |
 
 ## 本地部署的委托
 
-本地部署服务器使用自己的密钥签发许可证，并由上游账户服务器颁发的委托证书授权。Rediacc 代理会验证两个层级：先对照 Rediacc 验证证书，再对照证书验证许可证。本地部署服务器无法在其套餐限额之外签发，无法超过证书中的总签发数量，也无法在有效期结束后继续签发。每个订阅有一份有效证书，客户在门户的 **/account/delegation-certs** 管理它。
+本地部署服务器使用自己的密钥签发许可证，并由上游账户服务器颁发的委托证书授权。Rediacc 代理会验证两个层级：先对照 Rediacc 验证证书，再对照证书验证许可证。机器会拒绝超出证书中的方案、仓库大小或总签发数量的许可证，也会拒绝在证书过期后使用的许可证。机器数量和每月签发数量由本地部署服务器自行统计。每个订阅有一份有效证书，客户在门户的 **/account/delegation-certs** 管理它。
 
-有效期、套餐默认值、单一有效证书的强制规则以及门户工作流程见[委托证书](/zh/docs/license-chain-delegation)。离线续期、分叉检测和审计见[离线隔离环境的续期与审计](/zh/docs/license-chain-air-gapped)。
+有效期、方案默认值、单一有效证书的强制规则以及门户工作流程见[委托证书](/zh/docs/license-chain-delegation)。离线续期、分叉检测和审计见[离线隔离环境的续期与审计](/zh/docs/license-chain-air-gapped)。
 
 ## 相关内容
 

@@ -1,5 +1,5 @@
 ---
-title: Registro di audit delle azioni degli agenti AI
+title: Registro di audit delle azioni degli agenti IA
 description: Leggi e verifica il registro di audit locale a prova di manomissione che registra ogni modifica di configurazione, rifiuto e rivelazione effettuati tramite rdc.
 category: Concepts
 tags:
@@ -42,6 +42,6 @@ Esegui `rdc config audit verify`. Segnala che la catena è integra su N voci, op
 
 ## Correlati
 
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)
 - [Segreti, redazione e fork](/it/docs/ai-agents-safety-secrets)
 - [Modello di sicurezza](/it/docs/security-model)

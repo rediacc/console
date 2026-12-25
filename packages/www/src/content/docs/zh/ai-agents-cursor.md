@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: zh
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -31,7 +31,6 @@ Cursor 在启动时读取 `.cursorrules`。需要注意的是：上下文窗口�
 - CLI 工具名称（`rdc`）和安装方法
 - 带有 `--output json` 标志的常用命令
 - 架构概述（仓库隔离、Docker 守护进程）
-- 术语规则（适配器，而非模式）
 
 ## 终端集成
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: fr
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -18,7 +18,7 @@ Ce workflow couvre un incident à l'intérieur des propres dépôts d'un client.
 
 ## Accès
 
-L'investigation exige une offre payante et le rôle de propriétaire ou d'administrateur. Son ouverture demande une réauthentification récente et reste valable 60 minutes. Chaque consultation est auditée. Le support de Rediacc ne voit les données que dans le cadre d'une autorisation que le client délivre, qui dure 7 jours au plus et peut être révoquée à tout moment.
+L'investigation exige un forfait payant et le rôle de propriétaire ou d'administrateur. L'ouverture d'une investigation demande une réauthentification récente. L'investigation reste ensuite ouverte 60 minutes. Chaque consultation est auditée. Le support de Rediacc ne voit les données que dans le cadre d'une autorisation que le client délivre, qui dure 7 jours au plus et peut être révoquée à tout moment.
 
 Les lectures par la CLI exigent la portée `forensics:read`, et déclarer ou clôturer exige `incident:manage`. Les propriétaires et les administrateurs reçoivent les deux après une approbation élevée dans le navigateur du portail.
 

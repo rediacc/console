@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "e5add4fdb5e633df"
-sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
+sourceHash: "dbfb19471b54e633"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 当 Claude Code、Cursor、Gemini CLI、Copilot CLI 或类似助手驱动 `rdc` 时，CLI 会检测到它，并应用比键盘前的人更严格的规则集。即使代理试图用话术绕过，这些防护措施依然有效。
@@ -21,7 +21,7 @@ sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 - **拒绝，无法覆盖：** 任何形式的 `config edit`、`config field rotate`、恢复某个配置的备份，以及 `vault disable`。更改配置中的策略、账户服务器、与配置存储的关联、AI 提供商的地址、云提供商模块的来源或 rdc 在机器上安装的程序的路径，同样如此。这些操作由人工在终端中完成。
 - **未开启则拒绝：** 更改 grand（生产）仓库、更改谁可以登录某台机器（`config access`、`machine access`），以及集群或数据存储的生命周期操作。
 
-每一次拒绝都会写入[审计日志](/zh/docs/ai-agents-safety-audit)。整份配置文档的编辑没有代理路径，因为配置中包含每个仓库的加密凭证。
+每一次拒绝都会写入[审计日志](/zh/docs/ai-agents-safety-audit)。整份配置文档的编辑没有代理路径，因为配置中包含每个仓库的磁盘密钥。
 
 ## 如何检测代理
 
@@ -31,7 +31,7 @@ sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 
 CLI、两个 MCP 服务器、`rdc --proxy` 和 Web 控制台共用同一个决策，因此它们拒绝和允许的事项一致。代理只有在两个条件同时满足时才能行动。
 
-1. **策略上限。** 组织策略经团队策略收窄后，决定调用方可以使用哪些命令、机器和仓库，以及是否允许更改 grand 仓库和进行集群操作。没有策略记录时，所有者和管理员可以操作，成员不可以。只有所有者和管理员能编写已存储配置的策略；本地配置文件可以带有自己的策略，`rdc` 只允许人工更改它（[安全模型](/zh/docs/security-model#policy)）。
+1. **策略上限。** 组织策略经团队策略收窄后，决定调用方可以使用哪些命令、机器和仓库，以及是否允许更改 grand 仓库和进行集群操作。没有策略记录时，所有者和管理员可以操作，成员不可以。只有所有者和管理员能编写已存储配置的组织策略，团队管理员还可以编写本团队的策略，本地配置文件也可以带有自己的策略，`rdc` 只允许人工更改它（[安全模型](/zh/docs/security-model#policy)）。
 2. **人工开启。** 在上限之内，由人工指明代理可以更改的 grand 仓库或集群。
    - **本地代理：** 在终端中导出 `REDIACC_ALLOW_GRAND_REPO`（仓库名称，或 `*`）或 `REDIACC_ALLOW_CLUSTER_OPS`（集群名称，或 `*`），然后启动代理。代理在会话中途设置的变量不算数。
    - **远程代理：** 开启项是授权的一部分（[远程 MCP 服务器](/zh/docs/ai-agents-mcp-remote)）。

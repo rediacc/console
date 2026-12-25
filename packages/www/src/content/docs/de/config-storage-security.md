@@ -8,19 +8,19 @@ tags:
 subcategory: account
 order: 8.3
 language: de
-sourceHash: "5831d529a4d2e4d1"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "d8dc7947390ae38a"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-# Sicherheit
+# Sicherheit des Config Storage
 
-Config Storage ist so gebaut, dass eine Kompromittierung des Speichers oder Codes des Servers keine Config preisgibt. Diese Seite legt dar, was geschützt ist, was kein Entwurf verhindern kann und wie man häufige Fehler behebt.
+Config Storage ist so gebaut, dass eine Kompromittierung der auf dem Server gespeicherten Daten keine Config preisgibt. Ein Server, der eine veränderte Web-App ausliefert, ist ein anderer Fall. Diese Seite legt dar, was geschützt ist, was kein Entwurf verhindern kann und wie man häufige Fehler behebt.
 
 ## Was geschützt ist
 
 Gespeicherte Configs bleiben bei einer Kompromittierung des Servers vertraulich: Er hält keinen Organisationsschlüssel, kein Entsperr-Secret und keinen privaten Schlüssel. Jede Config ist an ihren Store, ihr Team und ihre Version gebunden, sodass der Server keine unbemerkt austauschen oder verändern kann.
 
-Teams sind durch **serverseitige Zugriffskontrolle getrennt, nicht durch kryptografische Isolation**: Ein Organisationsschlüssel verschlüsselt die Configs aller Teams, und der Server setzt durch, welche Teams ein Mitglied lesen darf.
+Standardmäßig sind Teams durch **serverseitige Zugriffskontrolle getrennt, nicht durch kryptografische Isolation**: Ein Organisationsschlüssel verschlüsselt die Configs aller Teams, und der Server setzt durch, welche Teams ein Mitglied lesen darf. Die [Teamisolierung](/de/docs/config-storage#team-isolation) gibt jedem Team einen eigenen Schlüssel.
 
 ## Was kein Entwurf verhindern kann
 
@@ -31,6 +31,7 @@ Entwicklerwerkzeuge im eigenen entsperrten Browser einer Person, ein Skript, das
 | Der Server kann | Der Server kann nicht |
 |---|---|
 | Config-IDs, Teams, Versionsnummern, Zeitstempel, Blob-Größen, Feldanzahlen und -typen sowie Client-IP-Adressen sehen | Namen von Maschinen, Repositories oder Speichern (sie sind verblindet) oder einen Config-Wert sehen |
+| Die Anzahl der versiegelten Teile einer Config sehen (jede Maschine, jedes Repository und jeder KI-Anbieter ist ein eigener Teil, ebenso Einstellungen und Schlüssel), und so sehen, dass ein Teil hinzugefügt oder entfernt wurde | Den Namen eines Teils sehen |
 | Configs und ihren Verlauf ablehnen, verzögern oder löschen | Den Inhalt einer Config als den einer anderen ausliefern oder ihn bearbeiten, ohne dass das Gerät es bemerkt |
 | Einem Gerät, das nie eine neuere gesehen hat, eine alte Version ausliefern | Der CLI eine Version ausliefern, die älter ist als eine, die sie schon gesehen hat |
 
@@ -38,12 +39,12 @@ Entwicklerwerkzeuge im eigenen entsperrten Browser einer Person, ein Skript, das
 
 - Der Organisationsschlüssel bleibt in einem Hintergrund-Worker des Browsers und kann nicht ausgelesen werden. Ein Entsperren gilt für alle geöffneten Tabs.
 - Secrets erscheinen maskiert, und jeweils ein Wert wird für 2 Minuten sichtbar gemacht.
-- Die Config sperrt sich auf Anfrage, beim Abmelden oder nach der Leerlaufzeit, die das Mitglied wählt (5 Minuten bis 4 Stunden, Standard 30), begrenzt durch die Organisation. Eine Sperre beendet auch Befehlssitzungen und Dangerously allow.
+- Die Config sperrt sich auf Anfrage, beim Abmelden oder nach der Leerlaufzeit, die das Mitglied wählt (5 Minuten bis 4 Stunden, standardmäßig 30 Minuten), begrenzt durch die Organisation. Eine Sperre beendet auch Befehlssitzungen und „Auf eigenes Risiko erlauben“.
 
 ## Weitere Schutzmaßnahmen
 
 - **Löschen braucht Wissen.** Das Entfernen eines committeten Werts erfordert den Nachweis, dass der Wert bekannt war, sodass ein Agent mit Teilzugriff nicht unbemerkt Felder verwerfen kann.
-- **Rotierende Token.** Config-Token rotieren bei jeder Anfrage, sind an die IP-Adresse der ersten Nutzung gebunden und laufen nach 7 Tagen ab.
+- **Rotierende Token.** Config-Token rotieren bei jeder Anfrage, sind an die IP-Adresse der ersten Nutzung gebunden und laufen nach 7 Tagen ohne Nutzung ab.
 - **Versiegelt im Ruhezustand.** Der lokale Cache und die Token-Dateien enthalten Geheimnisse nur als Chiffretext unter einem Schlüssel im Schlüsselbund des Betriebssystems, sodass eine kopierte Konfigurationsdatei oder ein Backup sie nicht preisgibt (solange das Versiegeln aktiv ist; `rdc config seal off` und `REDIACC_SECRET_STORE=file` schalten es ab, siehe [Config-Storage-Sync](/de/docs/config-storage-sync)).
 - **Widerruf.** Das Entfernen eines Mitglieds löscht dessen Schlüssel und Token sofort. Was es bereits abgerufen hat, bleibt auf seinem Gerät, und der nächste Schlüsselwechsel verhindert, dass sein alter Schlüssel spätere Versionen öffnet.
 

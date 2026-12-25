@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediacc Kuralları
@@ -45,10 +45,11 @@ down() {
 
 ## Compose
 
-- **`renet compose` kullanın, asla `docker compose` kullanmayın.** Ağ yalıtımını, ana makine ağını, servis başına adresleri ve servis etiketlerini uygular.
+- **`renet compose` kullanın, asla `docker compose` kullanmayın.** Bu, makinedeki Rediacc ajanının komutudur; ağ yalıtımını, ana makine ağını, servis başına adresleri ve servis etiketlerini uygular.
 - **`network_mode` ayarlamayın.** Ana makine ağı her servise zorlanır.
 - **Aşağıdaki bağlantı noktası etiketleri dışında `rediacc.*` etiketleri ayarlamayın.** Geri kalanı enjekte edilir.
 - **`ports:` eşlemeleri yok sayılır.** HTTP rotası için `rediacc.service_port` ekleyin (onsuz bir servis rota almaz) ve diğer bağlantı noktalarını yönlendirmek için `rediacc.tcp_ports` veya `rediacc.udp_ports` ekleyin.
+- **Servisleri düz `docker run` ile başlatmayın.** Böyle bir konteyner, makine yeniden başladığında veya depo durdurulduğunda, bir birimin dışına yazdığı her şeyle birlikte kaldırılır. `up()` tarafından başlatılan Compose servisleri bir sonraki başlatmada yeniden oluşturulur.
 - **Yeniden başlatma politikaları güvenlidir.** Otomatik yönetilirler ve durmuş konteynerler kurtarılır.
 - **Tehlikeli ayarlar reddedilir.** `privileged: true`, `pid: host`, `ipc: host` ve sistem yollarına ana makine bind mount'ları, compose'da ve Docker API'sinde başarısız olur.
 

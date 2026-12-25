@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: es
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ Cada repositorio tiene un único nivel. Un nivel superior registra todo lo que r
 rdc forensics level mail standard
 ```
 
-El nivel se limita a lo que incluye el plan, y un plan sin cuota de análisis forense no registra nada. El análisis forense es solo para planes de pago, y una mejora de plan empieza sin historial. Las cuotas de cada plan siguen la cuota de copias de seguridad del plan ([Precios](/es/pricing)).
+El nivel se limita a lo que incluye el plan, y un plan sin cuota de análisis forense no registra nada. El análisis forense es solo para planes de pago, y una mejora de plan empieza sin historial. La cuota de análisis forense de un plan es la cuarta parte de su cuota de almacenamiento de copias de seguridad ([Precios](/es/pricing)).
 
 Un repositorio cuyo tráfico saliente se dispara muy por encima de su norma pasa a `full` durante 24 horas de forma automática ([Análisis forense: detección](/es/docs/forensics-detection)).
 
@@ -58,7 +58,7 @@ Los registros de un incidente declarado se conservan hasta 30 días después de 
 
 Los registros se envían en lotes cada 30 segundos. Cada lote lo firma la máquina y se encadena con el anterior, de modo que un lote eliminado o editado rompe la cadena. La máquina puede añadir registros pero no sobrescribirlos ni borrarlos. Los lotes esperan en local durante una pérdida de conectividad. Los archivos de auditoría diarios se encadenan del mismo modo.
 
-`rdc forensics verify` y el botón **Verify evidence** de la página de la investigación recalculan las cadenas y listan todos los huecos o ediciones.
+`rdc forensics verify` y el botón **Verificar las pruebas** de la página de la investigación recalculan las cadenas y listan todos los huecos o ediciones.
 
 ## Qué puede leer Rediacc
 

@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: it
-sourceHash: "12b0797642388fb0"
-sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
+sourceHash: "895d77c23b59d58b"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Checkpoint e cronologia
 
-Un **checkpoint** è uno stato salvato di un intero repository: l'applicazione, il suo database e i suoi file, insieme. `rdc repo commit` ne crea uno in un istante a qualsiasi dimensione del repository, perché un checkpoint condivide con la copia di lavoro tutti i dati non modificati. I checkpoint danno a un operatore, o a un agente AI che lavora per lui, una cronologia da consultare, un modo per vedere cosa è cambiato e un modo sicuro per tornare indietro.
+Un **checkpoint** è uno stato salvato di un intero repository: l'applicazione, il suo database e i suoi file, insieme. `rdc repo commit` ne crea uno in un istante a qualsiasi dimensione del repository, perché un checkpoint condivide con la copia di lavoro tutti i dati non modificati. I checkpoint danno a un operatore, o a un agente IA che lavora per lui, una cronologia da consultare, un modo per vedere cosa è cambiato e un modo sicuro per tornare indietro.
 
 ## Cos'è un checkpoint
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nulla viene rimosso automaticamente: non esiste una policy di conservazione. Un checkpoint occupa disco solo per i dati modificati dopo di esso, ma questi si sommano, quindi lo storage cresce a ogni checkpoint finché non viene eseguito `gc`. `gc` elimina i checkpoint che non sono raggiunti da alcun nome di branch né da `HEAD`, e solo con `--apply`.
+Nulla viene rimosso automaticamente: non esiste una policy di conservazione. Un checkpoint occupa disco solo per i dati modificati dopo di esso, ma questi si sommano, quindi lo storage cresce a ogni checkpoint finché non viene eseguito `gc`. `gc` elimina i checkpoint che non sono raggiunti da alcun nome di branch né da `HEAD`, e solo con `--apply`. Non tocca ciò che un promote ha sostituito, cioè le voci con il tag `pre-promote-`.
 
 ## Nomi dei branch
 
@@ -83,9 +83,9 @@ rdc repo branch my-app:work --branch before-migration
 
 Il nome di un branch punta all'ultimo checkpoint di una copia di lavoro, così `checkout` può usarlo al posto di un GUID. I nomi dei branch, `HEAD` e il registro delle posizioni precedenti risiedono nella configurazione locale della CLI, non sulla macchina: la stessa separazione che git fa tra oggetti e riferimenti. Il push di un checkpoint su un'altra macchina invia il checkpoint, non i suoi nomi di branch.
 
-## Per gli agenti AI
+## Per gli agenti IA
 
-Il [server MCP](/it/docs/ai-agents-mcp) offre le stesse operazioni come strumenti: `repo_commit`, `repo_log`, `repo_diff` e `repo_checkout`. Un agente può creare un checkpoint prima di un passaggio rischioso, leggere cosa ha cambiato il suo lavoro e ripartire da un checkpoint su una nuova copia, senza toccare la produzione. La modifica di un repository di produzione resta rifiutata finché una persona non lo consente esplicitamente; vedi [Sicurezza degli AI Agent](/it/docs/ai-agents-safety).
+Il [server MCP](/it/docs/ai-agents-mcp) offre le stesse operazioni come strumenti: `repo_commit`, `repo_log`, `repo_diff` e `repo_checkout`. Un agente può creare un checkpoint prima di un passaggio rischioso, leggere cosa ha cambiato il suo lavoro e ripartire da un checkpoint su una nuova copia, senza toccare la produzione. La modifica di un repository di produzione resta rifiutata finché una persona non lo consente esplicitamente; vedi [Sicurezza degli agenti IA](/it/docs/ai-agents-safety).
 
 ## Quanto costa un checkpoint
 
@@ -97,4 +97,4 @@ Ogni checkpoint è un nuovo repository con la propria licenza, e lo stesso vale 
 
 Avere più checkpoint è uno dei motivi per passare a un piano a pagamento: la quota di setup più ampia copre checkpoint frequenti, per esempio uno prima di ogni esecuzione di un agente.
 
-**Correlati:** [Branching in stile Git](/it/docs/repo-branching), [rdc repo diff](/it/docs/repo-diff), [Tutorial sul branching](/it/docs/tutorial-branching), [Sicurezza degli AI Agent](/it/docs/ai-agents-safety).
+**Correlati:** [Branching in stile Git](/it/docs/repo-branching), [rdc repo diff](/it/docs/repo-diff), [Tutorial sul branching](/it/docs/tutorial-branching), [Sicurezza degli agenti IA](/it/docs/ai-agents-safety).

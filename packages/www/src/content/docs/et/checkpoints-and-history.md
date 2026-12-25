@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: et
-sourceHash: "12b0797642388fb0"
-sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
+sourceHash: "895d77c23b59d58b"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kontrollpunktid ja ajalugu
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-Esimene argument on töökoopia harunimi (vaata [Harunimed](#branch-names)) või ilma lipuga `--from` kontrollpunkti täielik GUID, nagu selle väljastavad `rdc repo commit` ja `rdc repo log`. Kujul `<guid>@<machine>` nimetab see ka masina, mis kontrollpunkti hoiab. Käivita uus koopia, kontrolli seda ning jäta alles või kustuta. Kui see peab tootmise asendama, teeb `rdc repo promote my-app:rollback-test` sellest tootmishoidla. Promote on hävitav, sest see asendab tootmise sisu, seega muudab see grand-hoidlat ja küsib alati kinnitust: passkey puudutust, kui konfiguratsioon on [Konfiguratsioonisalves](/et/docs/config-storage).
+Esimene argument on töökoopia harunimi (vaata [Harunimed](#branch-names)) või ilma lipuga `--from` kontrollpunkti täielik GUID, nagu selle väljastavad `rdc repo commit` ja `rdc repo log`. Kujul `<guid>@<machine>` nimetab see ka masina, mis kontrollpunkti hoiab. Käivita uus koopia, kontrolli seda ning jäta alles või kustuta. Kui see peab tootmise asendama, teeb `rdc repo promote my-app:rollback-test` sellest tootmishoidla. Promote on hävitav, sest see asendab tootmise sisu, seega muudab see grand-hoidlat ja küsib alati kinnitust: pääsuvõtme puudutust, kui konfiguratsioon on [Konfiguratsioonisalves](/et/docs/config-storage).
 
 ## Liitmine
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Midagi ei eemaldata automaatselt: säilituspoliitikat ei ole. Kontrollpunkt võtab kettaruumi ainult andmete jaoks, mis muutusid pärast selle tegemist, kuid see koguneb, nii et salvestusruum kasvab iga kontrollpunktiga, kuni käivitad `gc`. `gc` kustutab kontrollpunktid, milleni ei ulatu ükski harunimi ega `HEAD`, ja ainult koos lipuga `--apply`.
+Midagi ei eemaldata automaatselt: säilituspoliitikat ei ole. Kontrollpunkt võtab kettaruumi ainult andmete jaoks, mis muutusid pärast selle tegemist, kuid see koguneb, nii et salvestusruum kasvab iga kontrollpunktiga, kuni käivitad `gc`. `gc` kustutab kontrollpunktid, milleni ei ulatu ükski harunimi ega `HEAD`, ja ainult koos lipuga `--apply`. See ei puuduta seda, mille promote on asendanud, ehk kirjeid sildiga `pre-promote-`.
 
 ## Harunimed
 

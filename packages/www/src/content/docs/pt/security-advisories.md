@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "d400c8474eb4189f"
+sourceHash: "07c071a3bfbb96a4"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -33,10 +33,10 @@ O `/account/advisories` lista os casos de uma equipa com a gravidade, o estado, 
 
 | Ação | Efeito |
 |---|---|
-| **Check now** | Executa a verificação de exposição |
-| **Fix with AI** | O clique de consentimento que inicia o modelo no fornecedor do próprio membro |
-| **Claim** | Marca o membro como a tratar do caso; os outros veem quem o detém e juntam-se ao chat |
-| **Skip with reason**, **Snooze** | Fecha o caso com um motivo, ou oculta-o durante 1, 7 ou 30 dias |
+| **Verificar agora** | Executa a verificação de exposição |
+| **Corrigir com IA** | O clique de consentimento que inicia o modelo no fornecedor do próprio membro |
+| **Assumir** | Marca o membro como a tratar do caso; os outros veem quem o detém e juntam-se ao chat |
+| **Ignorar**, **Adiar** | Fecha o caso com um motivo, ou oculta-o durante 1, 7 ou 30 dias |
 
 ## Verificação de exposição
 
@@ -62,7 +62,7 @@ A mesma página aprova comandos levantados pela CLI, com um código de correspon
 
 ## Curadoria (root)
 
-O `/account/admin/advisories` é a página de autoria da instalação root. Lista os registos de origem, edita os avisos selecionados, pré-visualiza-os face a fixtures de sondas e publica-os ou retira-os. O **Draft with AI** usa créditos do Rediacc. Uma marca de difusão abre um caso para todas as equipas.
+O `/account/admin/advisories` é a página de autoria da instalação root. Lista os registos de origem, edita os avisos selecionados, pré-visualiza-os face a fixtures de sondas e publica-os ou retira-os. O **Redigir com IA** usa créditos do Rediacc. Uma marca de difusão abre um caso para todas as equipas.
 
 ## Relacionado
 

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: pt
-sourceHash: "b5c39205902f909a"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "b0b74e40330a4376"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Migrar Ficheiros Compose
 
-Cada repositório executa o seu próprio daemon Docker, e cada um dos seus serviços recebe o seu próprio endereço. Um ficheiro compose escrito para o Docker normal precisa de algumas remoções antes de correr com o `renet compose`. Não é preciso acrescentar nada.
+Cada repositório executa o seu próprio daemon Docker, e cada um dos seus serviços recebe o seu próprio endereço. Um ficheiro compose escrito para o Docker normal precisa de algumas remoções antes de correr com o `renet compose`, o comando do agente Rediacc que inicia os serviços. Não é preciso acrescentar nada.
 
 `rdc repo import-check` lista as alterações de que um ficheiro compose precisa, verificadas face às regras que um repositório aplica. Consulte [Verifique primeiro a aplicação](/pt/docs/migration#verifique-primeiro-a-aplicação).
 

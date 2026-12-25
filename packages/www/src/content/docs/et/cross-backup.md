@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 5
 language: et
-sourceHash: "0ae4e8eea8cdeccd"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
@@ -20,11 +20,11 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Probleem
 
-Andmete varundamine samale masinale, millel nad asuvad, ei ole strateegia. Siin on, mida see rike tõestab:
+Ainsa varukoopia hoidmine samas masinas kui kaitstavad andmed ei ole strateegia. Üks sündmus võib hävitada mõlemad:
 * Riistvara rikked
 * Küberrünnakud
 * Füüsilised katastroofid nagu sõda, maavärin, tulekahju, üleujutus
-* Ebapiisav kaitse andmekao vastu
+* Eksimus, mis kustutab kogu masina
 
 **Lahenduse otsimine:**
 * Otsustatakse varundada 20 TB andmeid **kaugserverisse**
@@ -50,7 +50,7 @@ Pärast kliendikõnet:
 * Esimesel korral võtab 20 TB andmete ülekanne kaugserverisse 2 nädalat
 
 ### 2. **Tunniajased ristivarukoopiad**
-* Iga tund luuakse täieliku varukoopia mulje, kuid edastatakse **ainult muutunud andmed**
+* Iga tund viiakse teises masinas olev koopia **ajakohaseks**, kuid edastatakse **ainult muutunud andmed**
 
 ### 3. **Ettevalmistus katastroofistsenaariumiteks**
 * Andmeid saab varundada isegi **mandritevahelist** serveritesse

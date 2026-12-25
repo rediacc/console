@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 7
 language: pt
-sourceHash: "5ad5a3d89fc61ca4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3326dac0ddf1fdf6"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 Muitos países exigem que os dados pessoais sejam guardados e tratados dentro das fronteiras nacionais, ou restringem as transferências para o estrangeiro. Os dados dos repositórios no Rediacc ficam nas máquinas que o cliente escolhe, pelo que colocar essas máquinas na jurisdição exigida mantém esses dados lá. Os forks são feitos na mesma máquina, e os backups vão para o armazenamento alojado da Rediacc ou para os destinos que o cliente configura.
@@ -20,15 +20,15 @@ Esta página lista as leis envolvidas. Saber se uma implementação concreta sat
 | Propriedade | SaaS alojado | Rediacc autoalojado |
 |----------|-------------|---------------------|
 | Localização dos dados dos repositórios | Centros de dados do fornecedor | As máquinas do cliente |
-| Transferência transfronteiriça dos dados dos repositórios | Depende do fornecedor | Nenhuma para os dados em execução. Os backups vão para a região da conta ou para o destino que o cliente escolher |
-| Credenciais de encriptação | Frequentemente geridas pelo fornecedor | Guardadas na configuração local do operador |
+| Transferência transfronteiriça dos dados dos repositórios | Depende do fornecedor | Nenhuma para os dados em execução, exceto o que [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA leem. Com a Rediacc AI, os chats vão para a Anthropic, que os pode tratar nos Estados Unidos, na Europa, na Ásia e na Austrália, e armazena dados nos Estados Unidos. Os backups vão para a região da conta ou para o destino que o cliente escolher |
+| Credenciais de encriptação | Frequentemente geridas pelo fornecedor | Guardadas na configuração do cliente |
 | Cópias de staging | Podem sair do controlo do cliente | Fork na mesma máquina |
 
 ## O que não é local
 
-O serviço de contas do Rediacc (portal, licenciamento, registo de auditoria, armazenamento de configuração opcional) é alojado pelo Rediacc na região escolhida no registo. Contém dados da conta, blobs de configuração encriptados e, se usar o armazenamento de backups alojado pela Rediacc, backups encriptados. Não consegue ler os dados de repositórios neles contidos. Consulte [Regiões de Dados](/pt/docs/data-regions) para saber onde vive cada tipo de dados e que localizações são garantidas ou de melhor esforço.
+O serviço de conta do Rediacc (portal, licenciamento, registo de auditoria, armazenamento de configuração opcional) é alojado pelo Rediacc na região escolhida no registo. Contém dados da conta, blobs de configuração encriptados e, se usar o armazenamento de backups alojado pela Rediacc, backups encriptados. Não consegue ler os dados de repositórios neles contidos. [O serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA são diferentes: tratam comandos, os respetivos resultados e o que leem em forma legível enquanto trabalham. Consulte [Regiões de Dados](/pt/docs/data-regions) para saber onde vive cada tipo de dados e que localizações são garantidas ou de melhor esforço.
 
-O serviço corre na Cloudflare, uma empresa norte-americana, a menos que o cliente o execute no seu próprio servidor. Na região da UE, as configurações, os backups alojados e os ficheiros de auditoria são guardados na UE. As configurações e os backups são encriptados com chaves detidas pelo cliente; os dados da conta são legíveis na Cloudflare. Qualquer plano com conta pode, em alternativa, executar o serviço de contas no seu próprio servidor: consulte [Instalação On-Premise](/pt/docs/on-premise). Um servidor assim precisa de um certificado assinado pelo Rediacc. Depois de o certificado caducar, as máquinas não aceitam licenças novas ou renovadas deste servidor. Copiar e mover repositórios também espera pela renovação. As aplicações em execução continuam.
+O serviço corre na Cloudflare, uma empresa norte-americana, a menos que o cliente o execute no seu próprio servidor. Na região da UE, as configurações, os backups alojados e os ficheiros de auditoria são guardados na UE. As configurações e os backups são encriptados com chaves detidas pelo cliente; os dados da conta são legíveis na Cloudflare. Qualquer plano com conta pode, em alternativa, executar o serviço de conta no seu próprio servidor: consulte [Instalação On-Premise](/pt/docs/on-premise). Um servidor assim precisa de um certificado assinado pelo Rediacc. Depois de o certificado caducar, as máquinas não aceitam licenças novas ou renovadas deste servidor. Copiar e mover repositórios também espera pela renovação. As aplicações em execução continuam.
 
 ## Jurisdições
 
@@ -39,7 +39,7 @@ Cada entrada indica a lei e o tipo de regra a que o autoalojamento responde. Ver
 | União Europeia | [RGPD](https://gdpr-info.eu/) | As transferências para fora da UE/EEE precisam de um mecanismo de transferência. Consulte [Conformidade com o RGPD](/pt/docs/legal-gdpr). |
 | China | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | As transferências transfronteiriças podem exigir uma avaliação de segurança. |
 | Brasil | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | Medidas de segurança e transferências internacionais restritas. |
-| Índia | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | As transferências podem ser restringidas a países listados. |
+| Índia | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | O governo pode restringir as transferências para os países que designar. |
 | Turquia | [KVKK](https://kvkk.gov.tr/en/) | As transferências internacionais são restritas. |
 | Coreia do Sul | [PIPA](https://www.pipc.go.kr/eng/index.do) | Encriptação dos dados pessoais em armazenamento e transmissão. |
 | Japão | [APPI](https://www.ppc.go.jp/en/legal/) | As transferências exigem proteção adequada no destinatário. |

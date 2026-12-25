@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "ca091fde68276390"
-sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
+sourceHash: "c3e4116e466a71cb"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hävitav tööriist muudab või kustutab andmeid. Grand-hoidla puhul palub kohalik server esmalt inimeselt kinnitust. Kaugserver küsib inimese heakskiitu portaalis, kui see funktsioon on sisse lülitatud, ja nimetab muul juhul käsu, mille inimene saab ise käivitada. Kirjutuskaitstud luba peidab hävitavad tööriistad täielikult.
@@ -32,10 +32,10 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `advisory_show` | ei | Näitab üht kureeritud nõuannet: raskusaste, KEV-lipp, allikate ID-d, komponendid, sondi kirjeldus ja selle avaldamine. |
 | `backup_browse` | ei | Loetleb hoidla sisalduvad failid. |
 | `backup_cancel` | ei | Tühistab kaugmasinas käimasoleva varukoopia. |
-| `backup_check` | ei | Tõestab, et salvestatud hetktõmmis avaneb salafraasiga, taastades ühe faili |
+| `backup_check` | ei | Tõestab, et selle hoidla uusim hetktõmmis, mis pärineb selle masinast, avaneb salafraasiga, taastades ühe faili |
 | `backup_immutability_show` | ei | Näitab kehtivat edasilükatud kustutamise akent |
 | `backup_list` | ei | Loetleb masina varukoopia artefaktid. |
-| `backup_manifests` | ei | Loetleb serveris salvestatud varukoopia hetktõmmiste manifestid |
+| `backup_manifests` | ei | Loetleb serveris salvestatud varukoopia hetktõmmiste manifestid, igaüks koos hoidla ja masinaga, kust see pärineb |
 | `backup_reconcile` | jah | Lähtestab hoidla salvestatud baitide pearaamatu selle peale, mida varukoopiahoidla hoiab (ei kustuta kunagi varukoopia andmeid) |
 | `backup_repair` | jah | Laeb selle masina koopiast uuesti üles varukoopia andmed, mille varukoopiahoidla kaotas või mida hoitakse valena |
 | `backup_restore` | jah | Muudab varukoopia artefakti töötavaks hoidlaks. |
@@ -71,7 +71,7 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `job_status` | ei | Näitab eraldatud töö olekut |
 | `job_wait` | ei | Ootab kuni 50 s, kuni töö lõpeb. |
 | `legal_credits` | ei | Näitab rdc-ga komplekteeritud kolmanda osapoole komponente koos nende versioonide, litsentside ja lähtekoodi arhiivi URL-idega. |
-| `legal_terms` | ei | Prindib juriidiliste dokumentide lingid CLI keeles koos siduvate ingliskeelsete linkidega, kehtiva kasutustingimuste versiooni koos kontrollsumma ja arhiivi URL-iga, kirjetes oleva nõusoleku (kontoserverist sisselogituna, sellest konfiguratsioonist anonüümselt) ja lepinguosalise üksuse. |
+| `legal_terms` | ei | Prindib juriidiliste dokumentide lingid nõusolekutekstide keeles koos siduvate ingliskeelsete linkidega, kehtiva kasutustingimuste versiooni koos kontrollsumma ja arhiivi URL-iga, kirjetes oleva nõusoleku (kontoserverist sisselogituna, sellest konfiguratsioonist anonüümselt) ja lepinguosalise üksuse. |
 | `machine_access_show` | ei | Näitab masinaga seotud ligipääsuvõtmeid ja vahemikke, millele igaüks seal lahendub |
 | `machine_add` | ei | Registreerib olemasoleva masina, millele pääsed SSH kaudu. |
 | `machine_containers` | ei | Loetleb masina Dockeri konteinerid. |
@@ -99,7 +99,7 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `repo_checkout` | jah | Kloonib muutumatu sissekande (või haru otsa) koheselt uude kirjutatavasse töötavasse hargnemisse ja suunab HEAD sellele. |
 | `repo_commit` | jah | Külmutab haagitud töötava hargnemise uueks muutumatuks sissekandeks (git-laadne). |
 | `repo_create` | jah | Loob uue hoidla. |
-| `repo_delete` | jah | Kustutab hoidla ja selle andmed. |
+| `repo_delete` | jah | Kustutab hoidla ja selle andmed: selle konteinerid, köited ja tõmmis masinas hävitatakse. |
 | `repo_diff` | ei | Git-laadne failitaseme erinevus kahe hargnenud hoidla vahel. |
 | `repo_down` | jah | Peatab hoidla Dockeri konteinerid (käivitab Rediaccfile'i down). |
 | `repo_exec` | jah | Käivitab käsu hoidla konteineris. |
@@ -122,7 +122,7 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `repo_secret_list` | ei | Loetleb saladuste võtmed ja režiimid (mitte kunagi väärtusi ega sõrmejälgi). |
 | `repo_status` | ei | Annab hoidla oleku (haakimise olek, Dockeri deemon töötab, konteinerite arv, kettakasutus). |
 | `repo_trim` | ei | Nõuab andmehoidla kogumi ruumi tagasi haagitud hoidlatest (võrgus, ilma seisakuta). |
-| `repo_up` | jah | Juurutab/uuendab hoidla (käivitab Rediaccfile'i up() sammud, käivitab konteinerid). |
+| `repo_up` | jah | Juurutab/uuendab hoidla (käivitab Rediaccfile'i up() sammud, käivitab selle, mis ei tööta). |
 
 <!-- <<< translated-table -->
 
@@ -142,7 +142,7 @@ Need tööriistad loevad helistaja enda ketast, seega pakub neid ainult `rdc mcp
 | `forensics_verify` | ei | Arvutab uuesti tõendite kataloogi (rdc incident export kataloog) auditi päevafaili räsiahela ja allkirjastatud forensika partiiahelad ning loetleb iga lünga ja muudatuse. |
 | `incident_export` | ei | Kirjutab intsidendi akna kataloogi: intsidendi kirje koos kelladega, ühendatud ajajoon, väljuvate baitide koondid, toores ahelamanifest ja selles loetletud toorfailid manifesti võtmete all. |
 | `server_status` | ei | Näitab paigaldatud serveri tervist, taset, sertifikaati ja tõmmist |
-| `version` | ei | Prindib CLI versiooni, platvormi, uuenduskanali ja aktiivse litsentsi: plaani sisselogituna, „anonymous (FREE per repository)“ ilma sisselogimiseta ja „unknown (server unreachable)“, kui kontoserverini ei jõua. |
+| `version` | ei | Prindib CLI versiooni, platvormi, uuenduskanali ja aktiivse litsentsi: paketi sisselogituna, „anonymous (FREE per repository)“ ilma sisselogimiseta ja „unknown (server unreachable)“, kui kontoserverini ei jõua. |
 
 <!-- <<< translated-table -->
 

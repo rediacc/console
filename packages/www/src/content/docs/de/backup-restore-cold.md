@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: de
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ Ein Lauf, der länger dauert als das Intervall seines Zeitplans, reiht keinen we
 | Ausfallzeit | Keine | Stoppen und Starten pro Repository |
 | Häufigkeit | Stündlich oder schneller | Täglich oder wöchentlich |
 
-Beide schreiben in denselben Chunk-Store, und gemeinsame Zellen werden einmal gespeichert. Ein Repository kann eine stündliche Hot-Strategie und eine wöchentliche Cold-Strategie haben. Strategien stehen unter [Geplante Backups](/de/docs/backup-restore-schedules).
+Beide schreiben in denselben Chunk-Store, und Daten, die beide enthalten, werden nur einmal gespeichert. Ein Repository kann eine stündliche Hot-Strategie und eine wöchentliche Cold-Strategie haben. Strategien stehen unter [Geplante Backups](/de/docs/backup-restore-schedules).
 
 ## Verwandte Themen
 

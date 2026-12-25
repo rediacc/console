@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: ar
-sourceHash: "e6b810a3d351c5ba"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2daf3b35477632b8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub
 
 يوفّر Hub بيئات حاويات لكل مستخدم خلف تسجيل دخول OAuth2. يفتح المستخدمون عنواناً واحداً، ويصادقون عبر أي مزوّد OAuth2، ويصلون إلى حاوية شخصية. تبدأ الحاويات عند الطلب، ويحصل كل مستخدم على خدمة Docker معزولة، وتؤخذ نقطة تفتيش للجلسات الخاملة بـ CRIU فتُستأنف في ثوانٍ.
 
-يُضبط Hub بالكامل عبر تسميات على خدمة واحدة في `docker-compose.yml` الخاص بالمستودع. ويعمل كخدمة على المضيف، تُثبَّت على الجهاز بالأمر `sudo renet hub install`.
+يُضبط Hub بالكامل عبر تسميات على خدمة واحدة في `docker-compose.yml` الخاص بالمستودع. ويعمل كخدمة على المضيف، تُثبَّت على الجهاز بالأمر `sudo renet hub install`، وهو أمر من أوامر وكيل Rediacc على الجهاز.
 
 ## كيف يعمل
 
@@ -58,13 +58,15 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
    يحتاج كل مسار إلى موجّه Traefik خاص به يشير إلى منفذ Hub، وهو 7112.
 
-2. ضع إعدادات OAuth2 في `hub/.env` (راجع [Hub OAuth](/ar/docs/hub-oauth)).
-3. ثبّت وحدة المضيف، مرة واحدة، بصفة الجذر:
+2. ضع إعدادات OAuth2 و`HUB_DOMAIN` في `hub/.env` (راجع [Hub OAuth](/ar/docs/hub-oauth)). واضبط فيه أيضاً `HUB_ALLOWED_GROUPS` على المجموعات التي يجوز لأعضائها تسجيل الدخول، مفصولة بفواصل: فبدونه يرفض Hub كل تسجيل دخول.
+3. شغّل المستودع مرة واحدة بالأمر `rdc repo up`. ثم ثبّت خدمة المضيف على الجهاز بصفة الجذر. شغّل الأمر في مجلد ملف compose، لأنه يقرأ إعدادات المستودع من هناك:
 
    ```bash
-   sudo renet hub install /path/to/docker-compose.yml
-   systemctl daemon-reload && systemctl enable --now rediacc-hub
+   cd <folder of docker-compose.yml>
+   sudo env DOCKER_SOCKET="$DOCKER_SOCKET" REDIACC_NETWORK_ID="$REDIACC_NETWORK_ID" REDIACC_WORKING_DIR="$REDIACC_WORKING_DIR" renet hub install docker-compose.yml
    ```
+
+   ينقل `sudo env` معه الإعدادات الموجودة فعلاً في الصدفة، لأن `sudo` وحده يسقطها. وعند غياب إعداد لا يستطيع Hub أن يبدأ بدونه، يذكره الأمر ولا يكتب شيئاً. وإلا فإنه يشغّل Hub أيضاً.
 
 ## الأوامر
 
@@ -73,8 +75,9 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `sudo renet hub install <compose-file>` | ينشئ خدمة المضيف لخدمات `install_as=systemd` |
 | `sudo renet hub uninstall <compose-file>` | يزيل الخدمة. تُحفظ جذور بيانات المستخدمين. |
 | `sudo renet hub gc <workspace-dir>` | يزيل جذور بيانات المستخدمين المهجورة (`--max-age`، `--dry-run`) |
-| `renet hub status` | حالة JSON لكل الحاويات |
-| `renet hub stop <username>` | يوقف حاوية مستخدم واحد |
+| `sudo renet hub status` | حالة JSON لكل الحاويات |
+| `sudo renet hub stop <username>` | يوقف حاوية مستخدم واحد |
+| `sudo renet hub signout <username>` | يسجّل خروج مستخدم واحد فوراً. واستخدام `--all` بدلاً من اسم المستخدم يسجّل خروج جميع المستخدمين. |
 
 ## خيارات البدء
 

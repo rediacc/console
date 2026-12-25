@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: et
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ Käivitus, mis kestab kauem kui selle ajakava intervall, ei pane järgmist järj
 | Seisak | Puudub | Hoidlapõhine peatamine ja käivitamine |
 | Sagedus | Tunnis või kiiremini | Päevas või nädalas |
 
-Mõlemad kirjutavad samasse tükihoidlasse ja jagatud lahtrid salvestatakse ühe korra. Hoidla võib olla tunnipõhisel kuumal strateegial ja nädalapõhisel külmal. Strateegiad on lehel [Ajastatud varukoopiad](/et/docs/backup-restore-schedules).
+Mõlemad kirjutavad samasse tükihoidlasse ja andmed, mida mõlemad sisaldavad, salvestatakse ühe korra. Hoidla võib olla tunnipõhisel kuumal strateegial ja nädalapõhisel külmal. Strateegiad on lehel [Ajastatud varukoopiad](/et/docs/backup-restore-schedules).
 
 ## Seotud
 

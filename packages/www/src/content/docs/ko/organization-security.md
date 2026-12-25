@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ko
-sourceHash: "e083e3a4a0dfe364"
+sourceHash: "c16983456817e76d"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -18,13 +18,13 @@ sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 
 ## 구성원의 2단계 인증 현황
 
-소유자와 관리자에게는 팀 페이지에 2FA 열이 보입니다. 각 구성원은 TOTP, 패스키, 없음 중 하나로 표시되고, 2FA 없음 필터는 둘 다 없는 구성원만 보여 줍니다. 소유자나 관리자가 아닌 구성원에게는 이 열이 보이지 않으며, 구성원 요청 응답에도 이 필드가 빠집니다.
+소유자와 관리자에게는 구성원 페이지에 2FA 열이 보입니다. 각 구성원은 TOTP, 패스키, 없음 중 하나로 표시되고, 2FA 없음 필터는 둘 다 없는 구성원만 보여 줍니다. 소유자나 관리자가 아닌 구성원에게는 이 열이 보이지 않으며, 구성원 요청 응답에도 이 필드가 빠집니다.
 
 구성원의 어느 config ID에든 연결된 패스키는 인증 앱과 마찬가지로 2단계 인증으로 인정됩니다.
 
 ## 백업 코드
 
-2FA 설정에서 백업 코드가 표시된 뒤 코드 저장 완료 버튼을 누르면 구성원이 코드를 보관했다는 사실이 기록됩니다. 코드를 다시 생성하면 이 확인은 지워집니다. 보안 체크리스트의 백업 코드 저장됨 항목은 이 확인을 따릅니다. [계정 보안 및 API](/ko/docs/account-security)를 참고하세요.
+2FA 설정에서 백업 코드가 표시된 뒤 `코드를 저장했습니다` 버튼을 누르면 구성원이 코드를 보관했다는 사실이 기록됩니다. 코드를 다시 생성하면 이 확인은 지워집니다. 보안 체크리스트의 백업 코드 저장됨 항목은 이 확인을 따릅니다. [계정 보안 및 API](/ko/docs/account-security)를 참고하세요.
 
 ## 2단계 인증 필수 설정
 
@@ -40,7 +40,7 @@ sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 
 ## 유예 기간과 정지
 
-2FA가 없는 구성원은 세 가지 상태 중 하나입니다.
+요구 사항이 켜져 있는 동안 각 구성원은 세 가지 상태 중 하나입니다.
 
 | 상태 | 의미 |
 |---|---|
@@ -123,7 +123,7 @@ sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 | 필수 보안 메일 | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | 저장소 유휴 잠금 최대 시간(분) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | 승인 창 최대 시간(분) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| 위험한 허용 | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| 위험 허용 | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | 키 변경 후 다시 초대 | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | 추가 인증 최소 수준 | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | AI 모드 비활성화 | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
@@ -166,7 +166,7 @@ sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 
 ## 보류된 변경
 
-수준 설정을 완화하는 변경은 어느 페이지에서 하든 바로 적용되지 않습니다. 조직 설정, 구성 저장소의 세션·승인·SSH 패스 설정, Dangerously allow, 재초대 스위치, 정책 레코드, 수준 적용이 모두 해당합니다. 응답은 값이 바뀌지 않은 HTTP 202이며, 보류 중인 보안 변경 카드에 변경이 표시됩니다.
+수준 설정을 완화하는 변경은 어느 페이지에서 하든 바로 적용되지 않습니다. 조직 설정, 구성 저장소의 세션·승인·SSH 패스 설정, 위험 허용, 재초대 스위치, 정책 레코드, 수준 적용이 모두 해당합니다. 응답은 값이 바뀌지 않은 HTTP 202이며, 보류 중인 보안 변경 카드에 변경이 표시됩니다.
 
 - 제안한 사람이 아닌 두 번째 소유자나 관리자가 2단계 인증과 상승된 세션으로 승인하면 바로 적용됩니다.
 - 두 번째 소유자나 관리자가 없는 조직에서는 그 전에 소유자나 관리자가 취소하지 않으면 24시간 뒤에 적용됩니다.

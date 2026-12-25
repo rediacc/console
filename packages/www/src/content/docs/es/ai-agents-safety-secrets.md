@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: es
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 Los cambios sensibles siguen la regla de `passwd(1)`: para cambiar un secreto hay que demostrar que se conoce el valor actual. Las personas y los agentes pasan por la misma puerta, sin atajos de teclado. Además, los secretos se ocultan al leerlos, de modo que un agente puede seguir un valor sin verlo.
@@ -53,7 +53,7 @@ Una segunda comprobación analiza todo el prompt saliente en busca de valores co
 
 La persona que lee el chat sigue viendo la salida real. Cada valor enmascarado se dibuja como un chip con el texto «Oculto para la IA: » seguido de la etiqueta del secreto. Al hacer clic en el chip, el valor se muestra en ese mismo lugar. El valor procede de la copia de la salida que la página ya tiene, y no se realiza ninguna solicitud para obtenerlo.
 
-El propio chat declara el límite: los secretos conocidos se ocultan a la IA, pero eso no garantiza que se oculten todos. Un secreto para el que el redactor no tiene ni valor ni patrón llega al modelo como texto plano, por lo que conviene mantener las credenciales fuera de los archivos y de la salida de los comandos siempre que sea posible ([secretos por repositorio](/es/docs/repositories-secrets)).
+El propio chat declara el límite: los secretos conocidos se ocultan a la IA, pero eso no garantiza que se oculten todos. Un secreto para el que el redactor no tiene ni valor ni patrón llega al modelo como texto plano, por lo que conviene mantener las credenciales fuera de los archivos y de la salida de los comandos siempre que sea posible ([secretos por repositorio](/es/docs/repositories-secrets)). Los secretos de menos de seis caracteres no siempre se enmascaran.
 
 ## Lo que Rediacc no aísla
 

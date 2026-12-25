@@ -43,7 +43,7 @@ rdc repo policy set my-app --clear-limits
 
 ## Limitleri kim değiştirebilir
 
-Deponun konteynerleri, Rediaccfile'ı ve terminal oturumları limitlerini ne okuyabilir ne değiştirebilir. Grand bir deponun limitlerini değiştiren bir yapay zeka ajanı, bir yol izninde olduğu gibi `REDIACC_ALLOW_GRAND_REPO` gerektirir. Bir fork hiçbir şey gerektirmez.
+Deponun konteynerleri, Rediaccfile'ı ve terminal oturumları limitlerini ne okuyabilir ne değiştirebilir. Grand bir deponun limitlerini değiştiren bir yapay zekâ ajanı, bir yol izninde olduğu gibi `REDIACC_ALLOW_GRAND_REPO` gerektirir. Bir fork hiçbir şey gerektirmez.
 
 Bir fork, üst deposunun limitlerini ve RAM birimini devralır; bu yüzden limitli bir deponun fork'u asla limitsiz çalışmaz.
 

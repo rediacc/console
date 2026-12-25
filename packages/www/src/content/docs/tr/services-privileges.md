@@ -81,4 +81,4 @@ Her servis ana makine ağını kullanır; bu yüzden bir WireGuard tünelinin an
 
 - [Servisler](/en/docs/services)
 - [GPU'lar](/en/docs/gpu)
-- [Yapay zeka ajanı güvenliği](/en/docs/ai-agents-safety)
+- [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety)

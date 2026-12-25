@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: zh
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 清理
@@ -45,7 +45,7 @@ rdc machine prune server-1
 
 在 Web 控制台中以及通过 `rdc serve` 运行时，只读取一个配置。它会列出该配置自己归档的镜像，但一个也不删除。要删除它们，请在计算机上用 `rdc` 运行该命令。
 
-### 第 3 阶段：`--prune-unknown`（精准）
+### 用 `--prune-unknown` 删除未知映像
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 在状态镜像出现之前创建、且之后没有重新挂载过的仓库，无论它们是什么，在 `rdc repo list -m` 中都会显示为 `unknown`。删除之前请先查看试运行的结果。
+
+用 `rdc repo up` 启动分叉会记录它是一个分叉，而 `--prune-unknown` 从不删除已记录的分叉。只有在某个配置中指名的仓库才能以这种方式启动。原始仓库只能靠这台计算机可以读取的配置来保护。当列表上的某个镜像属于另一台计算机上的配置时，不要在这里不带 `--dry-run` 运行该命令：这次运行可能会删除该镜像。
 
 运行时会列出每个镜像的 GUID、大小和存在时间，以及读取过的配置。其他计算机上的配置不在其中，因此其中某个配置正在使用的镜像可能出现在列表中。
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | 参数 | 作用 |
 |------|--------|
 | `--purge-archived` | 无论宽限期如何，删除所有归档仓库及其磁盘密钥。之后将无法再打开这些仓库的备份。执行前会先询问，代理会被拒绝 |
-| `--orphan-repos` | 移除未放置在任何机器上的仓库条目。它们的凭证会永久丢失，所以请先运行 `rdc config reconcile` |
+| `--orphan-repos` | 移除未放置在任何机器上的仓库条目。它们的磁盘密钥会永久丢失，所以请先运行 `rdc config reconcile` |
 | `--gone-machine-repos` | 归档放置在已不在配置中的机器上的条目。只选择这一类 |
 
 活跃的资源、凭证、账户块和已知主机从不会被触及。
-
-## 迁移：状态镜像回填
-
-`--prune-unknown` 背后的镜像是在分叉时以及每次保存仓库状态时写入的，所以从未重新挂载过的旧仓库没有它。回填是在机器上由运维人员执行的任务：`sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`。
 
 ## 安全
 

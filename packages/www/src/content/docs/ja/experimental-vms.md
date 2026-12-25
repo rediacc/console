@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: ja
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 実験的なVM
@@ -79,7 +79,7 @@ rdc ops down                       # destroy all VMs
 | `VM_RAM` | 4096 | ワーカーあたりのRAM（MB） |
 | `VM_DSK` | 16 | ワーカーあたりのディスク（GB） |
 | `VM_NET_BASE` | `192.168.111` | ネットワークのプレフィックス（KVMのみ） |
-| `RENET_DATA_DIR` | `~/.renet` | VMのディスクと設定の場所 |
+| `RENET_DATA_DIR` | ホームディレクトリ内の隠しフォルダー | VMのディスクと設定の場所 |
 
 ## トラブルシューティング
 
@@ -88,10 +88,10 @@ rdc ops down                       # destroy all VMs
 - **KVMが使えない：** `/dev/kvm`が存在することを確認し、ファームウェアで仮想化を有効にして、`modprobe`で`kvm_intel`または`kvm_amd`を読み込みます。
 - **libvirtdが動いていない：** `sudo systemctl enable --now libvirtd`を実行します。
 - **macOSでQEMUがない：** `brew install qemu cdrtools`を実行します。
-- **VMが起動しない：** `~/.renet/disks/`の空き容量を確認し、`rdc ops check`を実行して、`rdc ops down`と`rdc ops up --force`を実行します。
+- **VMが起動しない：** VMのディスクを置いているディスク（既定ではホームディレクトリのあるディスク）の空き容量を確認し、`rdc ops check`を実行して、`rdc ops down`と`rdc ops up --force`を実行します。
 
 ## 関連ページ
 
 - [要件](/ja/docs/requirements)
-- [CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)
+- [CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)
 - [Kubernetesクラスター](/ja/docs/kubernetes-clusters)

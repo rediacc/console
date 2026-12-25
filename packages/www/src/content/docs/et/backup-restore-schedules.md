@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: et
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Ajastatud varukoopiad
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Üleslaadimise, kettalugemise ja protsessori ülempiirid. `none` kustutab kaks viimast |
 | `--include <repos>`, `--exclude <repos>` | Komadega eraldatud filtrid. Ühe seadmine kustutab teise ja `none` kustutab filtri |
 | `--include-forks`, `--no-include-forks` | Varunda ka kõigi strateegia kaetud hoidlate hargnemised. Vaikimisi väljas |
-| `--retention <spec>` | Näiteks `last=7,daily=7,weekly=4,monthly=6`. `none` eemaldab selle |
+| `--retention <spec>` | Näiteks `last=7,daily=7,weekly=4,monthly=6`. `none` eemaldab selle. Vaata jaotisest [Poliitika deklareerimine](/et/docs/backup-restore-retention#declare-a-policy), milliste rakendusteni poliitika jõuab |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Vaata [Kriitilise taseme varukoopiad](/et/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Lülita strateegia sisse või välja |
 
@@ -71,6 +71,9 @@ Strateegiat, mis pole ühegi masinaga seotud, ei juurutata kunagi. Sidumine muud
 3. Juuruta: `rdc backup schedule -m server-1`. Käivita uuesti pärast iga strateegia või sidumise muudatust. Kui viimane strateegia on keelatud või lahti seotud, eemaldab see käsk taimerid masinast. Seni töötavad need edasi. Käsk küsib enne, sest see peatab selles masinas kõik ajastatud varukoopiad ja teise konfiguratsiooni taimerid võivad välja näha samasugused. Skript kinnitab seda lipuga `--adopt-origin`.
 
 Juurutamine puudutab ainult ajakavasid, mille sisu muutus, seega kordus ei tee midagi. Kui muutuva strateegia varukoopia töötab, peatub juurutamine vihjega see tühistada või anda `--force`, mis rakendab muudatuse järgmisel taktil käivitust tapmata. `--reset-failed` kustutab pärast edukat juurutamist masina kirje varasematest ebaõnnestunud käivitustest ja on vaikimisi väljas, et varasemad tõrked jääksid hoiatussüsteemile nähtavaks.
+
+Juurutus võrdleb uusi taimereid masinas olevatega. See nimetab iga originaalhoidla, mida hakataks varundama harvemini, ja näitab pikimat vahet või varukoopiate arvu nädalas enne ja pärast muudatust. Mitu varukoopiat ühe tunni jooksul loetakse üheks. Inimest teavitatakse ja juurutus jätkub, AI-agendi puhul aga lükatakse juurutus tagasi. Masinas endas käsuga `systemctl edit` seatud aeg jääb kehtima ja seda ei võrrelda.
+
 
 ## Käivitamine, uurimine ja tühistamine
 

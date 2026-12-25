@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.1
 language: tr
-sourceHash: "f2f11e2edbd36f4c"
+sourceHash: "a3d1a527c6db0f6e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Yetki Devri Sertifikaları
 
-Yetki devri sertifikası, şirket içi bir kurulumun lisansları aboneliğin sınırları içinde kendi anahtarıyla imzalamasına yetki verir. Makineleri Rediacc hesap sunucusuna ulaşan organizasyonların buna ihtiyacı yoktur. **/account/delegation-certs** adresindeki portal sayfası her müşteriye görünür; plana göre yalnızca geçerlilik sınırları farklıdır.
+Yetki devri sertifikası, şirket içi bir kurulumun lisansları aboneliğin sınırları içinde kendi anahtarıyla imzalamasına yetki verir. Makineleri Rediacc hesap sunucusuna ulaşan kuruluşların buna ihtiyacı yoktur. **/account/delegation-certs** adresindeki portal sayfası her müşteriye görünür; plana göre yalnızca geçerlilik sınırları farklıdır.
 
 ## Sertifikanın taşıdıkları
 
@@ -33,7 +33,7 @@ Süre istenmediğinde varsayılan uygulanır; üst sınır istenebilecek en uzun
 
 Oluşturma iletişim kutusu, etkin süreyi önizler ve neden kısaltıldığını belirtir: plan üst sınırı, bir abonelik geçersiz kılması veya abonelik sonu.
 
-Otomatik yenilenen kurulumlar, geçerliliğin yaklaşık üçte biri kaldığında yenilenir ve yapılandırılan eşikten asla daha geç olmaz.
+Otomatik yenilenen kurulumlar, geçerliliğin yaklaşık üçte biri kaldığında yenilenir, ancak sona erme tarihinden, yapılandırılan gün sayısından (varsayılan 14) daha erken asla yenilenmez.
 
 ## Tek etkin sertifika
 
@@ -55,10 +55,9 @@ Oluşturma, abonelik başına kayan 24 saatte başarısız denemeler dahil 10 de
 
 ## Otomatik yenilemeyi etkinleştirme
 
-1. **/account/delegation-certs** sayfasını açın ve **Get auto-renew token**'ı seçin.
-2. `UPSTREAM_URL` ve `UPSTREAM_API_KEY` değerlerini şirket içi `.env` dosyasına kopyalayın.
+Oturum açılmış hesap sertifikayı düzenlediğinde `rdc server install` bunu açar. Bir token oluşturur ve `UPSTREAM_URL` ile `UPSTREAM_API_KEY` değerlerini sunucunun ayarlarına yazar. Portalda bu token için bir düğme yoktur.
 
-Token yalnızca yenileme içindir, asla sona ermez ve başka hiçbir şeyi okuyamaz veya değiştiremez. Yalnızca bu sayfada üretilebilir. Ortam ayarları [Şirket İçi Kurulum](/en/docs/on-premise) sayfasındadır.
+Token asla sona ermez ve hesaba erişim vermez: sertifikayı yenileyebilir ve anlık bildirim aktarımını açarsanız bu bildirimleri gönderebilir. Ortam ayarları [Şirket İçi Kurulum](/tr/docs/on-premise) sayfasındadır.
 
 ## İlgili sayfalar
 

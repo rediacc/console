@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Netzwerk
@@ -29,11 +29,11 @@ Die Isolation ist automatisch und braucht Linux-Kernel 6.1 oder neuer.
 
 Ein Traefik-Reverse-Proxy auf jeder Maschine erkennt laufende Container aller Repositories innerhalb von Sekunden, liest deren Labels und wendet das Ergebnis an: HTTP/HTTPS-Routing, TLS-Terminierung und TCP/UDP-Weiterleitung.
 
-Ein mit `renet compose` gestarteter Container wird ohne manuelle Proxy-Konfiguration routbar. Ein Update des Rediacc-Agenten auf einer Maschine unterbricht den Datenverkehr nicht: Der Proxy bedient weiter die zuletzt bekannte Konfiguration, und Anwendungs-Container bleiben unberührt.
+Ein mit `renet compose` gestarteter Container mit dem Label `rediacc.service_port` wird ohne manuelle Proxy-Konfiguration routbar. Ein Update des Rediacc-Agenten auf einer Maschine unterbricht den Datenverkehr nicht: Der Proxy bedient weiter die zuletzt bekannte Konfiguration, und Anwendungs-Container bleiben unberührt.
 
 Zwei Label-Ebenen steuern das Routing:
 
-- **`rediacc.*`-Labels** werden automatisch eingefügt. Ein Container mit nur diesen erhält eine automatische Route, `{service}.{repo}.{machine}.{baseDomain}`. Ein Fork erhält `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` unter dem Wildcard-Zertifikat des Originals, sodass ein Fork kein neues Zertifikat braucht.
+- **`rediacc.*`-Labels** werden automatisch eingefügt. Ein Dienst, der zusätzlich `rediacc.service_port` setzt, erhält eine automatische Route, `{service}.{repo}.{machine}.{baseDomain}`. Ein Fork erhält `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` unter dem Wildcard-Zertifikat des Originals, sodass ein Fork kein neues Zertifikat braucht.
 - **`traefik.*`-Labels** werden in der Compose-Datei für eigene Domains, TLS und Entrypoints geschrieben.
 
 Beide Ebenen beschreiben die [Routing-Labels](/de/docs/networking-labels).
@@ -77,7 +77,13 @@ Innerhalb von Sekunden wird die Route erkannt und ein Zertifikat angefordert, un
 
 ## Fehlerbehebung
 
-Führen Sie die Prüfungen auf der Maschine mit `renet proxy status`, `renet proxy routes` und `renet proxy health` aus.
+Der Rediacc-Agent auf der Maschine meldet den Zustand des Proxys, seine Routen und deren Gesundheit. Von der Workstation aus:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | Problem | Ursache | Lösung |
 |---|---|---|

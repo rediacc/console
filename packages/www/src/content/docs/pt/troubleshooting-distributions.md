@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: pt
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Resolução de problemas: distribuições
@@ -44,13 +44,9 @@ O checkpoint e restauro é o caso conhecido: os contentores com a etiqueta `redi
 | Fedora, Oracle Linux | `nothing provides rediacc-cli` | Metadados do repositório obsoletos. Execute `sudo dnf clean all && sudo dnf makecache` |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | Execute `sudo zypper refresh rediacc` uma vez |
 
-## Módulo btrfs não encontrado
+## Falta um módulo do kernel
 
-No RHEL 10, Rocky Linux 10 e AlmaLinux 10, o `rdc machine setup` falha com:
-
-```
-Module btrfs not found
-```
+No RHEL 10, Rocky Linux 10 e AlmaLinux 10, o `rdc machine setup` para com uma mensagem que contém `failed to load` e `module`. Falta um módulo do kernel de que o Rediacc precisa para o armazenamento.
 
 O kernel de origem do RHEL 10 é distribuído sem este módulo, o que é uma decisão da distribuição e não uma falha do Rediacc. Use antes o Oracle Linux 10: o seu Unbreakable Enterprise Kernel predefinido inclui-o. Consulte [Requisitos](/pt/docs/requirements).
 

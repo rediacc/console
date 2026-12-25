@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # Report di incidente
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | Un bundle di indicatori per gli strumenti di threat intelligence |
 | PDF | Un documento leggibile con l'avvertenza, un codice QR e l'hash del report in ogni piè di pagina |
 
-Un report PDF supporta testo latino, cirillico, turco e arabo. Quelli in giapponese, coreano e cinese vengono rifiutati.
+I report PDF sono disponibili in tutte le lingue del sito web.
 
 ## Verificare un report
 
@@ -61,7 +61,7 @@ Ogni report è firmato, quindi qualsiasi modifica successiva alla firma viene ri
   ```
 
   Il comando termina con `1` quando il contenuto o la firma non corrispondono.
-- **Marcatura delle prove.** All'interno di ogni report, l'esito di **Verify evidence** per la finestra.
+- **Marcatura delle prove.** All'interno di ogni report, l'esito di **Verifica le prove** per la finestra.
 
 ## Mappa dei campi
 

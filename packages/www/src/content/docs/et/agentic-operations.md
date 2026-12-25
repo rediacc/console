@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "fef15bb49eb3ca86"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "65ce84b8bfcd76de"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Agentne tegevus muudab meeskonna masinate probleemid tööks, mida meeskond näeb ja mille kallal tegutseda saab. Iga kontrollide leitud probleem, näiteks peatunud konteiner või hilinenud varukoopia, avab ühe jagatud vestluse. Turvateade avab selle asemel juhtumi ja selle vestlus algab, kui liige valib **Fix with AI**. Probleeme leidvad kontrollid on deterministlikud ega kutsu ühtegi mudelit. Mudel käivitub alles pärast inimese klõpsu.
+Agentne tegevus muudab meeskonna masinate probleemid tööks, mida meeskond näeb ja mille kallal tegutseda saab. Iga kontrollide leitud probleem, näiteks peatunud konteiner või hilinenud varukoopia, avab ühe jagatud vestluse. Turvateade avab selle asemel juhtumi ja selle vestlus algab, kui liige valib **Paranda tehisintellektiga**. Probleeme leidvad kontrollid on deterministlikud ega kutsu ühtegi mudelit. Mudel käivitub alles pärast inimese klõpsu.
 
 ## Leiud
 
@@ -37,9 +37,9 @@ Kontrollid töötavad ühe meeskonnaliikme brauseris, kellel on konsool avatud j
 
 ## Automatiseeritud vestlused
 
-Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logiread. Automatiseeritud vestlused jagatakse meeskonnaga ja need on vestlusajaloo jaotises **Automated**, Pinned kohal.
+Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logiread. Automatiseeritud vestlused jagatakse meeskonnaga ja need on vestlusajaloo jaotises **Automaatne**, Pinned kohal.
 
-Vastus on nõusolekuklõps, mis käivitab mudeli selle liikme enda AI pakkujal. Auto-safe paranduse puhul märgib **Fix** leiu kogu meeskonna jaoks parandamisel olevaks ja avab selle vestluse. Assistent küsib enne iga käsku, mis muudab või kustutab andmeid ([Assistendi vestlus](/et/docs/ai-console#assistant-chat)).
+Vastus on nõusolekuklõps, mis käivitab mudeli kasutusel oleva AI pakkuja juures. Auto-safe paranduse puhul märgib **Paranda** leiu kogu meeskonna jaoks parandamisel olevaks ja avab selle vestluse. Assistent küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata ([Assistendi vestlus](/et/docs/ai-console#assistant-chat)).
 
 ## Virnasildid
 
@@ -51,7 +51,7 @@ Virnasildid nimetavad komponente, mida hoidla käitab, näiteks nginx, postgres 
 
 ## Share feedback
 
-**Share feedback** asub koostaja plussmenüüs. Pärast käitaja krahhi, ebaõnnestunud käiku või lehe viga näitab vestlus ka seda pakkuvat kaarti ning mudelikutset ei toimu enne kaardi klõpsamist. Agent esitab mõne küsimuse ja koostab seejärel raporti tundlikud üksikasjad eemaldatud kujul. Midagi ei saadeta enne, kui mustand on heaks kiidetud.
+**Jaga tagasisidet** asub koostaja plussmenüüs. Pärast käitaja krahhi, ebaõnnestunud käiku või lehe viga näitab vestlus ka seda pakkuvat kaarti ning mudelikutset ei toimu enne kaardi klõpsamist. Agent esitab mõne küsimuse ja koostab seejärel raporti tundlikud üksikasjad eemaldatud kujul. Midagi ei saadeta enne, kui mustand on heaks kiidetud.
 
 Rida vestlusriba all kõlab „Rediacc uses AI and can make mistakes.“ ja viitab sellele lehele.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: operations
 order: 15
 language: tr
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -28,7 +28,7 @@ Olay türleri kapalı bir liste oluşturur ve bir tane eklemek CI tarafından ka
 | `event.name` | `cli.repo.up` gibi olay türü |
 | `event.source` | `cli`, `api`, `system` vb. |
 | `enduser.id` | Başlatan kullanıcı |
-| `organization.id`, `team.id` | Organizasyon ve ekip kapsamı |
+| `organization.id`, `team.id` | Kuruluş ve ekip kapsamı |
 | `audit.data.*` | Düzleştirilmiş işlem ayrıntıları |
 
 ## Hattı kurma
@@ -81,10 +81,10 @@ Denetim hattı, GDPR Madde 30, SOC 2 CC6.1 ve CC7.2, PCI DSS Gereksinim 10 ve NI
 **/account/console/audit**, sahipler ve yöneticiler için web konsolu üzerinden yapılan eylemlerin portal içi görünümüdür. Kimin neyi çalıştırdığını yanıtlar ve bir SIEM bağlamadan önce en hızlı denetimdir.
 
 1. Kayıtları okuyun: komut çalıştırmaları, yapılandırma ve politika kayıtları, adım yükseltmeleri ve açığa çıkarmalar; zaman, tür, eylemi yapan, hedef ve ayrıntıyla birlikte, en yeniden başlayarak. Ajan ve destek aktörleri işaretlenir.
-2. Olay türüne veya aktör kullanıcı kimliğine göre filtreleyin ve daha eski kayıtlar için **Load more**'u seçin.
+2. Olay türüne veya aktör kullanıcı kimliğine göre filtreleyin ve daha eski kayıtlar için **Daha fazla yükle** öğesini seçin.
 3. Karma zincirini denetleyin. Her gün sağlam, bozuk veya henüz sıkıştırılmamış olarak görünür ve okunamayan kayıtlar sayılır.
 
-Denetimi olmayan bir plandaki organizasyon, günlük kayıt sayılarının bir önizlemesini ve abonelik sayfasına bir bağlantı görür.
+Denetimi olmayan bir plandaki kuruluş, günlük kayıt sayılarının bir önizlemesini ve abonelik sayfasına bir bağlantı görür.
 
 ## İlgili sayfalar
 

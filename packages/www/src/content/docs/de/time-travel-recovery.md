@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: de
-sourceHash: "56c06a26fc47d2f6"
+sourceHash: "e627d20115d988d3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Wenn andere Daten für immer verlieren, können Sie in die Vergangenheit reisen.**
 
-**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc mit dieser Art von Problem umgeht. Wir sind ein Startup. Das sind realistische Szenarien, für die das Produkt entwickelt wurde, keine Kundenfallstudien, die wir bereits abgeliefert haben.
+**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc mit dieser Art von Problem umgeht. Rediacc ist ein Startup. Das sind realistische Szenarien, für die das Produkt entwickelt wurde, keine abgeschlossenen Fallstudien.
 
 **Krisenszenario:** Ein neuer Mitarbeiter hat vor drei Wochen **versehentlich** kritische Zeilen aus Ihrer Live-Datenbank gelöscht. Ihr Backup-System bewahrt nur 2 Wochen an Verlauf. Mit einem normalen Setup sind diese Daten verloren.
 
@@ -26,12 +26,12 @@ Mehmet ist für die Datenbank einer großen E-Commerce-Plattform zuständig. Ein
 * Vollständige Backups werden einmal pro Woche erstellt
 * **Inkrementelle Backups** werden täglich aufgezeichnet
 
-**Das Dilemma:** Die Löschung erfolgte **vor dem Datum der Vollsicherungen**, sodass die verlorenen Daten in keiner Backup-Datei enthalten sind. Tägliche Backups zeichnen **nur die neuesten Daten auf**, sodass **gelöschte Elemente nicht wiederhergestellt werden können**.
+**Das Dilemma:** Die Löschung erfolgte **vor dem ältesten noch aufbewahrten Backup**, sodass die verlorenen Daten in keiner Backup-Datei enthalten sind. Die täglichen Backups enthalten **nur die Änderungen der letzten 2 Wochen**, sodass **die gelöschten Zeilen nicht wiederhergestellt werden können**.
 
 ## Krisenauswirkungen
 
 Aufgrund verlorener Daten:
-* Kunden können **Rückerstattungsanträge nicht bearbeiten**
+* Das Unternehmen **kann die Rückerstattungsanträge** seiner Kunden **nicht bearbeiten**
 * Im Zahlungssystem treten Inkonsistenzen auf
 * Beschwerden verbreiten sich schnell in den sozialen Medien
 
@@ -51,7 +51,7 @@ Hier ist das Zeitmaschinen-Setup, das Mehmet mit Rediacc aufbaut:
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
 ### 1. **Schnappschüsse**
-* Rediacc erstellt automatisch stündlich Snapshots des Systems
+* Eine Backup-Strategie erstellt stündlich einen Snapshot des Repositorys, und eine Aufbewahrungsrichtlinie behält die Snapshots länger als 3 Wochen
 * Diese Schnappschüsse decken auch die Momente unmittelbar vor dem Löschen der Daten ab
 
 ### 2. **Reise in die Vergangenheit**

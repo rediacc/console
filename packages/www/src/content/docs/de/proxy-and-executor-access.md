@@ -8,11 +8,11 @@ tags:
 subcategory: architecture
 order: 4.1
 language: de
-sourceHash: "c0f48107a17d5856"
+sourceHash: "2db6e84fc71217bb"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
-# Zugriff und Maschinen-Pässe
+# Executor-Zugriff und Maschinen-Pässe
 
 Personen und der Befehlsdienst erreichen Maschinen mit kurzlebigen Pässen, und eine Organisation kann die Netzwerkadressen einschränken, von denen sich jeder SSH-Schlüssel verbinden darf. Das Ausführungsmodell beschreibt [Proxy & Executor](/de/docs/proxy-and-executor).
 

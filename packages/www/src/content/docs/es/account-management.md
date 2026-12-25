@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: es
-sourceHash: "0bdbbdb107da03a9"
+sourceHash: "71b352929b51e284"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -19,13 +19,13 @@ Al registrar una cuenta se crea una organización de forma automática. La organ
 
 ## Organizaciones
 
-Cada organización tiene un nombre único, que por defecto es el correo del propietario, una suscripción y un equipo predeterminado al que se une automáticamente cada miembro. Las cuentas nuevas empiezan con una prueba de 14 días. La región de datos elegida al registrarse es permanente, y la insignia de región del portal la muestra. Consulta [Regiones de datos](/es/docs/data-regions). Las cuentas del canal Edge muestran una insignia Edge en la barra lateral. Consulta [Canales de versiones](/es/docs/release-channels).
+Cada organización tiene un nombre único, que por defecto es el correo del propietario, una suscripción y un equipo predeterminado al que se une automáticamente cada miembro. Las cuentas nuevas empiezan en el plan Gratis. La región de datos elegida al registrarse es permanente, y la insignia de región del portal la muestra. Consulta [Regiones de datos](/es/docs/data-regions).
 
 ## Límites del plan
 
-Cada plan fija las licencias flotantes que incluye una suscripción y los límites que se derivan de ellas. Una licencia cubre hasta 5 máquinas. Consulta [Máquinas y clústeres](/es/docs/subscription-licensing-slots) para saber cómo se cuenta una máquina.
+Cada plan fija el número de licencias que incluye una suscripción y los límites que se derivan de ellas. Una licencia cubre hasta 5 máquinas. Consulta [Máquinas y clústeres](/es/docs/subscription-licensing-slots) para saber cómo se cuenta una máquina.
 
-| Plan | Licencias flotantes | Máquinas | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina |
+| Plan | Licencias | Máquinas | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina |
 |---|---|---|---|---|---|---|---|
 | Licencia gratuita | 1 | Cualquier número | 3 | 0 | 1 | 1 | 16 |
 | Gratis | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
@@ -45,13 +45,13 @@ El tamaño del repositorio y las configuraciones al mes de Enterprise son valore
 | Admin | Invitar y quitar miembros, gestionar equipos, revocar tokens de API |
 | Member (miembro) | Ver los datos de la organización, crear tokens de API, usar los equipos asignados |
 
-Solo el propietario gestiona la facturación: contratar un plan, cambiar el perfil de facturación, mejorar el plan o cancelarlo. Al cancelar, la cuenta vuelve al plan Gratis.
+Solo el propietario gestiona la facturación: contratar un plan, cambiar el perfil de facturación, mejorar el plan o cancelarlo. Un plan cancelado sigue activo hasta el final del periodo ya pagado, y después la cuenta pasa al plan Gratis. Consulta [Cancelar y desistir](/es/docs/subscription-licensing#cancelar-y-desistir).
 
 ### Invitar a un miembro
 
 1. Abre **Organization > Members** en el portal.
-2. Selecciona **Invite** e introduce el correo de trabajo.
-3. Envía la invitación. Queda pendiente hasta que se acepte.
+2. Introduce el correo de trabajo en **Invitar miembro**.
+3. Selecciona **Enviar invitación**. La invitación queda pendiente hasta que se acepte.
 
 Las invitaciones pendientes cuentan para el límite de usuarios del plan. Al quitar a un miembro se revocan al instante sus tokens de API y sus tokens de almacenamiento de configuración.
 

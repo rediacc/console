@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 7
 language: fr
-sourceHash: "4a3b4ac019298e45"
+sourceHash: "ad928d3d26d04dfc"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
@@ -39,7 +39,7 @@ Mehmet a découvert Rediacc. Avec cet outil :
 ![Diagramme de sauvegarde](/img/backup-optimization.svg)
 
 ### Technologie de sauvegarde intelligente 
-* **Des sauvegardes complètes semblent avoir été effectuées**, mais seules les **données modifiées** sont physiquement stockées 
+* Chaque sauvegarde se restaure comme une **sauvegarde complète**, mais seules les **données modifiées** sont physiquement stockées
 * Par exemple, s'il y a des **modifications quotidiennes moyennes de 100 Go** dans une base de données de 10 To, le système **enregistre uniquement ces 100 Go**. 
 * Chaque instantané se **restaure directement**, sans chaîne d'incréments. Les secrets stockés dans Rediacc ne reviennent pas avec lui et sont redéfinis avec `rdc repo secret set`
 
@@ -49,7 +49,7 @@ Mehmet a découvert Rediacc. Avec cet outil :
 * Avec **100 Go** de modifications par jour, un mois de sauvegardes quotidiennes ajoute **environ 3 To** aux 10 To de départ, au lieu de **300 To** de copies complètes quotidiennes
 
 **2. Compatible avec toutes les technologies**
-* Rediacc ne se limite pas à SQL Server. Il fonctionne de manière compatible avec **MySQL, PostgreSQL, MongoDB** et toutes les autres bases de données 
+* Rediacc sauvegarde le disque entier d'un dépôt ; il fonctionne donc avec toute base de données qui s'y exécute, par exemple **MySQL, PostgreSQL, MongoDB** ou SQL Server
 * Pas besoin de **savoir-faire séparé** pour différents systèmes
 
 **3. Cycles plus rapides, moins de matériel**

@@ -1,6 +1,6 @@
 ---
 title: "백업 검증과 복구"
-description: "스냅샷이 복원되는지 확인하고, 암호를 증명하고, 손상된 청크를 복구하고, 남은 것을 건져 내고, 실패 알림을 읽습니다."
+description: "스냅샷이 복원되는지 확인하고, 디스크 키를 증명하고, 손상된 청크를 복구하고, 남은 것을 건져 내고, 실패 알림을 읽습니다."
 category: "Guides"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: ko
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 백업 검증과 복구
@@ -20,7 +20,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |-------|--------|--------|
 | `unverified` | 모든 새 스냅샷 | 아직 아무것도 |
 | `verified` | 실행 뒤의 표본 점검, `--deep`, 또는 문제 없는 `--store` 통과 | 앵커나 저장된 청크가 해시와 일치함 |
-| `proven` | `rdc backup check` 또는 `--restore-test` | 암호로 실제 내용이 열림 |
+| `proven` | `rdc backup check` 또는 `--restore-test` | 디스크 키로 실제 내용이 열림 |
 | `failed` | 문제를 찾은 모든 점검 | 신뢰해서는 안 됨 |
 
 `failed` 스냅샷은 같은 데이터를 읽은 점검이 통과할 때까지 실패로 남습니다. 보존 정책도 각 스트림의 가장 최근 `verified`와 가장 최근 `proven` 스냅샷을 유지하며, 둘 중 하나를 삭제하는 것은 거부됩니다.
@@ -37,9 +37,9 @@ rdc backup check my-app
 - `--deep`은 머신에서 모든 셀을 다시 해시합니다.
 - `--store`는 서버가 저장된 모든 청크를 다시 해시하고 없거나 손상된 청크를 알려 줍니다. 청크를 공유하므로 해당 리포지터리와 그 포크, 다른 머신에 있는 사본까지 검사합니다.
 - `--restore-test`는 앵커의 스냅샷을 저장소에서 임시 이름으로 복원하고, 비교한 뒤, 사본을 삭제합니다. 원본에 여유 공간이 없으면 `--restore-to <machine>`으로 다른 곳에서 실행합니다.
-- `rdc backup check`는 해당 머신에서 만든 이 리포지터리의 가장 최근 스냅샷을 가져와, 그 목록을 암호로 열고 파일 하나를 임시 디렉터리에 복원합니다. 포크는 `name:tag`로 검사합니다. `--path <file>`로 파일을 고릅니다. 저장된 목록이 없는 스냅샷은 `proven`이 되지 않습니다.
+- `rdc backup check`는 해당 머신에서 만든 이 리포지터리의 가장 최근 스냅샷을 가져와, 그 목록을 디스크 키로 열고 파일 하나를 임시 디렉터리에 복원합니다. 포크는 `name:tag`로 검사합니다. `--path <file>`로 파일을 고릅니다. 저장된 목록이 없는 스냅샷은 `proven`이 되지 않습니다.
 
-처음 세 가지는 함께 쓸 수 없습니다. 예약된 유닛에는 암호가 없으므로 `check`와 `--restore-test`는 CLI에서 실행합니다. 매월 또는 분기마다가 적당한 주기입니다.
+처음 세 가지는 함께 쓸 수 없습니다. 예약된 유닛에는 디스크 키가 없으므로 `check`와 `--restore-test`는 CLI에서 실행합니다. `check`는 매월, `--restore-test`는 분기마다가 적당한 주기입니다.
 
 ## 예약된 검증
 
@@ -50,7 +50,7 @@ rdc backup check my-app
 왕복해 본 적 없는 머신은 백업되어 있는 것이 아닙니다.
 
 1. `rdc backup snapshot my-app`을 실행합니다.
-2. `rdc backup manifests my-app`으로 확인합니다.
+2. `rdc backup manifests my-app -o json`으로 확인합니다.
 3. `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`를 실행합니다.
 4. 사본을 비교한 뒤 `rdc repo delete my-app-drill --yes`를 실행합니다.
 

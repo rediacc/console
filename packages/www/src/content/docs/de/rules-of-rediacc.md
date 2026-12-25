@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Regeln von Rediacc
@@ -45,10 +45,11 @@ down() {
 
 ## Compose
 
-- **Nutzen Sie `renet compose`, nie `docker compose`.** Es wendet Netzwerkisolation, Host-Netzwerk, Adressen pro Dienst und Dienst-Labels an.
+- **Nutzen Sie `renet compose`, nie `docker compose`.** Es ist der Befehl des Rediacc-Agenten auf der Maschine und wendet Netzwerkisolation, Host-Netzwerk, Adressen pro Dienst und Dienst-Labels an.
 - **Setzen Sie kein `network_mode`.** Host-Netzwerk wird bei jedem Dienst erzwungen.
 - **Setzen Sie keine `rediacc.*`-Labels** außer den unten genannten Port-Labels. Der Rest wird eingefügt.
 - **`ports:`-Zuordnungen werden ignoriert.** Fügen Sie `rediacc.service_port` für eine HTTP-Route hinzu (ein Dienst ohne es erhält keine) und `rediacc.tcp_ports` oder `rediacc.udp_ports`, um andere Ports weiterzuleiten.
+- **Starten Sie Dienste nicht mit einem einfachen `docker run`.** Ein solcher Container wird entfernt, wenn die Maschine neu startet oder das Repository gestoppt wird, samt allem, was er außerhalb eines Volumes geschrieben hat. Compose-Dienste, die `up()` startet, werden beim nächsten Start neu angelegt.
 - **Neustart-Richtlinien sind sicher.** Sie werden automatisch verwaltet, und gestoppte Container werden wiederhergestellt.
 - **Gefährliche Einstellungen werden abgelehnt.** `privileged: true`, `pid: host`, `ipc: host` und Host-Bind-Mounts auf Systempfade scheitern, in Compose und in der Docker-API.
 

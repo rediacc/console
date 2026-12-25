@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "dc5e44f2fb81ce9b"
+sourceHash: "8e3fac202dd4dc98"
 sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 ---
 
@@ -38,7 +38,7 @@ Sağlayıcının e-postası mevcut bir Rediacc hesabıyla eşleşirse hiçbir ş
 - Tarayıcıda o hesaba ait bir oturum zaten vardır.
 - Hesabın e-posta adresine gönderilen 6 haneli kod girilir.
 
-Hesabı olmayan bir e-posta, kaydın açık olduğu yerde yeni bir hesap oluşturur ve e-posta kanıtlanmış sayılır. Şirket modundaki bir örnekte kayıt kapalıdır ve sosyal oturum açma, sahip etkinleştirene kadar kapalı kalır.
+Hesabı olmayan bir e-posta, kaydın açık olduğu yerde yeni bir hesap oluşturur ve e-posta kanıtlanmış sayılır. [Kapalı bir ülkeden](/tr/docs/installation#kapalı-ülkeler) hesap oluşturulmaz. Hesabın yalnızca iş amaçlı kullanıma açık olduğu bir ülkede sosyal oturum açma hesap oluşturmaz: ilk kayıt için bir e-posta adresi ve iş amaçlı kullanımın onaylanması gerekir. Şirket modundaki bir örnekte kayıt kapalıdır ve sosyal oturum açma, sahip etkinleştirene kadar kapalı kalır.
 
 **Ayarlar** bölümü bağlı hesapları listeler. Bir hesabın bağlantısını kaldırmak, o sağlayıcı üzerinden açılan tüm oturumları sonlandırır. Kalan tek giriş yolunun bağlantısı kaldırılamaz; önce bir parola veya başka bir sağlayıcı eklenmelidir.
 
@@ -53,7 +53,7 @@ Sosyal oturumlar, etkinlikten bağımsız olarak oturum açıldıktan 12 saat so
 Her oturum, oturum açılırken seçilen tek bir kuruluşa aittir. Birden çok kuruluş varsa ve hiçbiri belirtilmemişse oturum en son kullanılana bağlanır.
 
 - Başka bir kuruluşu belirten istek 403 `ORG_SESSION_MISMATCH` yanıtı alır ve portal kilidi açık her yapılandırma deposunu kilitler.
-- Portaldaki **Kuruluş değiştir**, hedefe bağlı yeni bir oturum açar ve eskisini sonlandırır. Sosyal oturum kuruluş değiştiremez; kendi oturum açmasını zorunlu kılan bir kuruluş ise oturum açma URL'siyle birlikte 403 `SSO_REQUIRED` yanıtı verir.
+- Portalın çalışma alanı menüsünde başka bir kuruluş seçmek, hedefe bağlı yeni bir oturum açar ve eskisini sonlandırır. Sosyal oturum kuruluş değiştiremez; kendi oturum açmasını zorunlu kılan bir kuruluş ise oturum açma URL'siyle birlikte 403 `SSO_REQUIRED` yanıtı verir.
 - Sunucunun iptal ettiği oturum 401 `SESSION_REBIND` yanıtı alır. Bu bağlamadan önce oluşturulan oturumlar bir kez daha oturum açar.
 
 CLI bu yanıtları anlaşılır iletilere çevirir. Böyle bir iletiden sonra `rdc auth login` yeniden oturum açar ya da iletideki oturum açma URL'si kullanılır, ardından komut tekrarlanır.

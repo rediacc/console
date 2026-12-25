@@ -10,22 +10,22 @@ tags:
 subcategory: resilience
 order: 6
 language: tr
-sourceHash: "f82c6ac1acdcbd91"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
 > **Işıklar Söndüğünde İşletmeniz Açık Kalır.**
 
-**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Bir startup olarak bu senaryolar, tamamlanmış vaka çalışmalarından ziyade potansiyel uygulamaları temsil ediyor.
+**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Rediacc bir startup'tır ve bu senaryolar tamamlanmış vaka çalışmaları değil, potansiyel uygulamalardır.
 
-**Kriz Senaryosu:** 28 Nisan 2025'te İspanya ve Portekiz'i etkileyen, Fransa'daki hasarlı bir iletim hattının tetiklediği büyük bir elektrik kesintisi. Elektrik kesintisi kritik BT altyapısını çökerterek büyük bankaların ve teknoloji şirketlerinin sistemlerine erişimlerini kaybetmelerine neden oldu.
+**Kriz Senaryosu:** 28 Nisan 2025'te İspanya ve Portekiz'i etkileyen, İspanya şebekesindeki gerilimin hızla yükselmesinin ardından yaşanan büyük bir elektrik kesintisi. Elektrik kesintisi kritik BT altyapısını çökerterek büyük bankaların ve teknoloji şirketlerinin sistemlerine erişimlerini kaybetmelerine neden oldu.
 
 ## Sorun
 
 İberya elektrik şebekesi feci bir arıza kademesiyle karşı karşıya kaldı:
 
-* **Fransa'nın güneybatısındaki bir yangın** kritik bir iletim hattına zarar verdi 
-* Sınır ötesi ara bağlantıların **aniden kopmasından** kaynaklanan hasar 
+* **Şebekedeki gerilim** hızla ve kontrolsüz biçimde **yükseldi**
+* Çoğu İspanya'da olan elektrik santralleri **birbiri ardına devre dışı kaldı**
 * İspanya ve Portekiz Avrupa şebekesinden **elektriksel olarak izole edildi**
 
 **İşletmeler Üzerindeki Etkisi:** 

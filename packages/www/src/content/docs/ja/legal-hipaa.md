@@ -8,11 +8,11 @@ tags:
 subcategory: regulations
 order: 3
 language: ja
-sourceHash: "a1ff1efe4a4013c1"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7629cdf19d597bc2"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-医療保険の携行性と責任に関する法律（HIPAA）は、対象事業者とそのビジネスアソシエイトが保持する患者の医療情報（PHI）を保護するための、米国の基準を定めています。全文：[Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)
+医療保険の携行性と責任に関する法律（HIPAA）は、対象事業者とそのビジネスアソシエイトが保持する保護対象保健情報（PHI）を保護するための、米国の基準を定めています。全文：[Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)
 
 Rediaccが提供するのは、技術的な保護措置です。HIPAAへの準拠には、どのソフトウェアにも提供できない、ポリシー、リスク分析、研修、契約も必要です。
 
@@ -37,9 +37,9 @@ Rediaccが提供するのは、技術的な保護措置です。HIPAAへの準�
 
 ## ビジネスアソシエイト契約
 
-Rediaccのソフトウェアは、お客様のインフラ上で動作し、リポジトリデータがRediaccのシステムを通ることはありません。BAAが必要になるのは、通常、クラウドやコロケーションのホストなど、インフラのプロバイダーとの間です。
+Rediaccのソフトウェアは、お客様のインフラ上で動作し、リポジトリデータはRediaccのシステムを通りません。例外はホスト型バックアップで、お客様が保持するキーで暗号化されています。お客様が利用する場合に[ホスト型コマンドサービス](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)とAIチャットが読み取るものも例外です。Rediacc自体はBAAを提供していません。Rediacc AIを健康データに使用してはなりません。BAAが必要になるのは、通常、クラウドやコロケーションのホストなど、インフラのプロバイダーとの間です。
 
-オプションのconfigストアは、クライアントで暗号化されたconfigを、Rediaccのサーバー経由で同期しますが、サーバーはそれを復号できません。Rediaccのアカウントサービスに対してBAAが必要かどうかは、組織がそこに何を保存するかによります。configのエントリ、リポジトリ名、タグにPHIを含めないようにし、顧問弁護士に見解を確認してください。
+オプションのconfigストアは、クライアントで暗号化されたconfigを、Rediaccのアカウントサーバー経由で同期しますが、アカウントサーバーはそれを復号できません。Rediaccのアカウントサービスに対してBAAが必要かどうかは、組織がそこに何を保存するかによります。configのエントリ、リポジトリ名、タグにPHIを含めないようにし、顧問弁護士に見解を確認してください。
 
 ## 開発用のコピー
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: es
-sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Destinos de copia de seguridad
@@ -27,9 +27,9 @@ Una máquina nunca guarda las claves de un bucket del cliente, solo URL de corta
 
 El registro es una llamada a la API de la cuenta, no un comando de `rdc`: `POST /backups/stores` registra, `GET /backups/stores` lista y `DELETE /backups/stores/<id>` da de baja. Los cambios necesitan un token de API con el ámbito `backup:manage`, creado por un propietario o administrador actual de la organización, y para listar hace falta `backup:read`. Cada cambio se audita, y ningún listado muestra un secreto.
 
-El servidor comprueba un almacén antes de aceptarlo. Se rechazan los almacenes que no aplican sumas de verificación, los endpoints deben ser HTTPS en el puerto 443 fuera de redes internas, y un almacén que rechaza un borrado se registra con la limpieza desactivada. Registrar un id existente rota sus credenciales. Un almacén no se puede dar de baja mientras un destino activado lo nombre, y `home` no se puede dar de baja.
+El servidor comprueba un almacén antes de aceptarlo. Se rechazan los almacenes que no aplican sumas de verificación, un endpoint debe usar HTTPS en el puerto 443 y no puede estar en una red interna, y un almacén que rechaza un borrado se registra con la limpieza desactivada. Registrar un id existente rota sus credenciales. Un almacén no se puede dar de baja mientras un destino activado lo nombre, y `home` no se puede dar de baja.
 
-El plan limita el número de almacenes, `home` incluido: Licencia gratuita 1, Gratis 2, Professional 3, Business 5, Enterprise 10.
+El plan limita el número de almacenes, `home` incluido: 1 con la licencia gratuita, 2 en el plan Gratis, 3 en Professional, 5 en Business y 10 en Enterprise.
 
 ## Nombrar el almacén de un destino
 

@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.2
 language: it
-sourceHash: "759590de9675d4dd"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "11b9b44331887555"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Monitoraggio: salute dello storage e scrub
@@ -63,8 +63,10 @@ Un blocco non correggibile non si può riparare, perché un datastore su un sing
 Dopo un'interruzione di corrente o una migrazione del disco:
 
 ```bash
-rdc term connect server-1 -c "sudo renet maintenance scrub --datastore /mnt/rediacc"
+rdc term connect server-1 -c "sudo systemctl start rediacc-scrub.service"
 ```
+
+Il comando termina quando lo scrub è finito e non stampa alcun risultato. Leggi il risultato in `scrub_status`.
 
 ## Correlati
 

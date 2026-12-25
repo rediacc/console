@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 8
 language: es
-sourceHash: "aa3dcbd956800867"
-sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
+sourceHash: "081d4435f059ca03"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Descarga de copias de seguridad
 
-`rdc backup download` guarda una copia de la imagen cifrada de un repositorio en un directorio local o en una unidad externa. La copia es el mismo texto cifrado que está en la máquina, y la credencial que lo abre permanece en la configuración, así que el registro en el [almacenamiento de configuración](/es/docs/config-storage) es la forma de mantenerla a salvo. Sin la credencial no se puede abrir la imagen.
+`rdc backup download` guarda una copia de la imagen cifrada de un repositorio en un directorio local o en una unidad externa. La copia es el mismo texto cifrado que está en la máquina, y la clave de disco que lo abre permanece en la configuración, así que el registro en el [almacenamiento de configuración](/es/docs/config-storage) es la forma de mantenerla a salvo. Sin la clave de disco no se puede abrir la imagen.
 
 ## Descargar desde una máquina
 
@@ -63,7 +63,7 @@ Para ahorrar transferencia y espacio, `--update <file>` convierte una imagen ant
 rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` envía una imagen descargada a una máquina y la registra como un repositorio nuevo. La transferencia se reanuda tras una interrupción, y la máquina comprueba el sha256 y confirma que la imagen es un repositorio cifrado válido antes de colocarla. El archivo de estado junto a la imagen aporta la credencial, o `--from-repo <name>` nombra el repositorio que la aporta si el archivo se ha perdido. Otras opciones: `--as <name>` da nombre al repositorio, `--datastore <name>` elige el datastore, `--up` lo inicia, `--bwlimit` y `--retries` equivalen a los de la descarga, y `--skip-verify` omite la comparación sha256.
+`rdc backup upload` envía una imagen descargada a una máquina y la registra como un repositorio nuevo. La transferencia se reanuda tras una interrupción, y la máquina comprueba el sha256 y confirma que la imagen es un repositorio cifrado válido antes de colocarla. El archivo de estado junto a la imagen aporta la clave de disco, o `--from-repo <name>` nombra el repositorio que la aporta si el archivo se ha perdido. Otras opciones: `--as <name>` da nombre al repositorio, `--datastore <name>` elige el datastore, `--up` lo inicia, `--bwlimit` y `--retries` equivalen a los de la descarga, y `--skip-verify` omite la comparación sha256.
 
 Una imagen subida devuelve datos propios del cliente. Su primera licencia nunca espera por el número de máquinas, aunque el repositorio arranque días después o desde otro equipo con la misma configuración. Si la cuenta no conoce el repositorio del que se copió la imagen, la licencia cuenta como trabajo nuevo, y `rdc` lo indica antes de la transferencia. Un `rdc` más antiguo que cambie la configuración antes de esa primera licencia pierde el origen, y la licencia cuenta entonces como trabajo nuevo: conviene actualizar primero cada `rdc` que use la configuración.
 

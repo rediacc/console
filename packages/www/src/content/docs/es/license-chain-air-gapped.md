@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.2
 language: es
-sourceHash: "a7904568d5665bf8"
+sourceHash: "e0bfa479a963d287"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Renovación y auditoría sin conexión
 
-Una instalación on-premise sin acceso HTTPS saliente renueva su certificado de delegación mediante un archivo firmado que se mueve a mano. Las mismas comprobaciones de la cadena permiten a Rediacc detectar cuándo se ha compartido un certificado.
+Una instalación on-premise sin acceso HTTPS saliente renueva su certificado de delegación mediante un archivo firmado que se mueve a mano.
 
 ## Renovar un certificado sin conexión
 
@@ -30,11 +30,11 @@ La instalación sigue emitiendo licencias mientras el archivo está en tránsito
 
 ## Detección de bifurcaciones
 
-Compartir un certificado, o ejecutar dos servidores con uno solo, hace que sus cadenas diverjan. En la renovación, el servidor de origen compara la posición de la cadena que se le comunica con su propio registro. Una discrepancia se rechaza con `CHAIN_FORK_DETECTED` y la secuencia en la que divergieron las cadenas. El certificado renovado continúa desde la cadena legítima, así que las máquinas que están en una copia divergente rechazan las licencias nuevas.
+Dos servidores que funcionan con un mismo certificado construyen dos cadenas distintas. Un certificado renovado indica la posición de la cadena del servidor que lo pidió, y un servidor cuya propia cadena no coincide con esa posición lo rechaza con `chain-ahead` o `chain-fork`. El servidor de origen rechaza una renovación con `CHAIN_FORK_DETECTED` cuando la posición comunicada contradice una licencia que él mismo emitió para la suscripción. No ve las licencias que emite un servidor on-premise, por lo que no detecta todos los certificados compartidos.
 
-## Auditoría periódica
+## Auditoría a petición
 
-Los servidores on-premise pueden comprobar la integridad de la cadena sin renovar. El servidor de origen responde que es válida, o nombra la primera secuencia en la que difieren las cadenas. Por defecto la auditoría es semanal, y se configura con la dirección de auditoría del servidor de origen en el entorno on-premise.
+No hay ninguna auditoría automática entre renovaciones. Si hay dudas sobre una cadena, el soporte de Rediacc puede comparar las posiciones de la cadena que envíes con su propio registro. La respuesta es válida, o la primera secuencia en la que ambas difieren.
 
 ## Transporte de correo
 

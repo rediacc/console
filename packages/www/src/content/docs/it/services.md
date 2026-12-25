@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5
 language: it
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Servizi
 
-Un servizio è un container che un repository esegue. Un **Rediaccfile**, uno script Bash dentro il repository, definisce come si avviano e si fermano, e `renet compose` li esegue sul daemon Docker proprio del repository.
+Un servizio è un container che un repository esegue. Un **Rediaccfile**, uno script Bash dentro il repository, definisce come si avviano e si fermano, e `renet compose`, il comando dell'agente Rediacc sulla macchina, li esegue sul daemon Docker proprio del repository.
 
 ## Il Rediaccfile
 
@@ -101,4 +101,4 @@ Tieni le credenziali reali fuori dai file compose e dai file `.env` nel reposito
 - [Privilegi e capability](/it/docs/services-privileges)
 - [Rete dei servizi](/it/docs/services-networking)
 - [Avvio automatico al boot](/it/docs/services-autostart)
-- [Networking](/it/docs/networking) e [La CLI e l'agente server](/it/docs/rdc-vs-renet)
+- [Networking](/it/docs/networking) e [La CLI e l'agente server](/it/docs/cli-and-server-agent)

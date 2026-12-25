@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: es
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # Informes de incidentes
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | Un paquete de indicadores para herramientas de inteligencia de amenazas |
 | PDF | Un documento legible con el aviso legal, un código QR y el hash del informe en cada pie de página |
 
-Los informes PDF admiten texto latino, cirílico, turco y árabe. Los informes en japonés, coreano y chino se rechazan.
+Los informes PDF están disponibles en todos los idiomas del sitio web.
 
 ## Verificar un informe
 
@@ -61,7 +61,7 @@ Cada informe está firmado, de modo que cualquier cambio posterior a la firma se
   ```
 
   El comando termina con `1` cuando el contenido o la firma no coinciden.
-- **Sello de pruebas.** Dentro de cada informe, el resultado de **Verify evidence** para la ventana.
+- **Sello de pruebas.** Dentro de cada informe, el resultado de **Verificar las pruebas** para la ventana.
 
 ## Mapa de campos
 

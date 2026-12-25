@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: it
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Riferimento del server: comandi
@@ -31,7 +31,7 @@ Ogni attività sul server ha un comando `rdc` che si esegue dalla workstation, g
 
 ## Compose e Docker
 
-Dentro un Rediaccfile, `up()` e `down()` avviano e fermano i servizi con `renet compose`, che gira sul server:
+Dentro un Rediaccfile, `up()` e `down()` avviano e fermano i servizi con `renet compose`, un comando dell'agente Rediacc sul server:
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-Sul server, `renet proxy status`, `renet proxy routes` e `renet proxy health` riportano lo stato del proxy, le sue route e la loro salute. Le route derivano dalle etichette dei container. Vedi [Networking](/it/docs/networking).
+Sul server, `sudo renet proxy status`, `sudo renet proxy routes` e `sudo renet proxy health` riportano lo stato del proxy, le sue route e la loro salute. Le route derivano dalle etichette dei container. Vedi [Networking](/it/docs/networking).
 
 ## Checkpoint
 
@@ -111,4 +111,4 @@ Le sessioni shell aperte in un repository, con `rdc term connect my-app` o `rdc 
 
 - [Riferimento del server](/it/docs/server-reference)
 - [Riferimento del server: storage](/it/docs/server-reference-storage)
-- [La CLI e l'agente server](/it/docs/rdc-vs-renet)
+- [La CLI e l'agente server](/it/docs/cli-and-server-agent)

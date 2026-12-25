@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: pt
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Arranque Automático e Recuperação
@@ -18,9 +18,9 @@ Os repositórios com o arranque automático ativado sobem por si no arranque da 
 
 ## Como funciona o arranque automático
 
-Ativar o arranque automático acrescenta um ficheiro de chave aleatório como segundo método de desbloqueio do volume encriptado do repositório, para que a máquina o monte sem a frase-passe. A frase-passe continua a funcionar sem alterações. No arranque, a unidade `rediacc-autostart.service` monta cada repositório de arranque automático, inicia o respetivo daemon Docker e executa o hook `up()` do Rediaccfile. No encerramento, executa o `down()`, para o Docker e fecha os volumes.
+Ativar o arranque automático acrescenta um ficheiro de chave aleatório como segundo método de desbloqueio do volume encriptado do repositório, para que a máquina o monte sem a chave de disco. A chave de disco continua a funcionar sem alterações. No arranque, a unidade `rediacc-autostart.service` monta cada repositório de arranque automático, inicia o respetivo daemon Docker e executa o hook `up()` do Rediaccfile. No encerramento, executa o `down()`, para o Docker e fecha os volumes.
 
-> **Nota de segurança:** o ficheiro de chave abre o repositório sem a frase-passe. Qualquer pessoa com root na máquina pode montar os repositórios de arranque automático. Pondere isso face ao modelo de ameaças antes de ativar o arranque automático em repositórios sensíveis.
+> **Nota de segurança:** o ficheiro de chave abre o repositório sem a chave de disco. Qualquer pessoa com root na máquina pode montar os repositórios de arranque automático. Pondere isso face ao modelo de ameaças antes de ativar o arranque automático em repositórios sensíveis.
 
 Os repositórios criados antes de existir o desbloqueio rápido por ficheiro de chave pagam, em cada montagem, uma derivação de chave de vários segundos. Convertê-los é uma tarefa do operador na máquina, com o repositório desmontado.
 
@@ -49,14 +49,15 @@ Um repositório que não consegue recuperar é tentado de novo com atrasos cresc
 | 2 | 2 minutos |
 | 3 | 5 minutos |
 | 4 | 15 minutos |
-| 5 e seguintes | 30 minutos, depois 60 minutos |
+| 5 | 30 minutos |
+| 6 e seguintes | 60 minutos |
 
-Após 5 falhas consecutivas, o reconciliador escreve um ficheiro marcador e regista um erro. O marcador sobrevive à rotação dos registos e significa que o repositório precisa de atenção do operador. A recuperação automática pára nesse repositório até o marcador ser removido.
+Após 5 falhas consecutivas, o reconciliador escreve um ficheiro marcador e regista um erro. O marcador sobrevive à rotação dos registos e significa que o repositório precisa de atenção do operador. A recuperação automática continua, com uma tentativa a cada 60 minutos. Uma recuperação bem-sucedida remove o marcador.
 
 Causas comuns:
 
 - Uma licença do repositório não fidedigna ou expirada.
-- Um ficheiro de chave eliminado, o que não deixa forma de montar sem a frase-passe.
+- Um ficheiro de chave eliminado, o que não deixa forma de montar sem a chave de disco.
 - Um Rediaccfile com erro, como um erro de sintaxe ou um `up()` que falha sempre.
 
 ## Inspecionar a recuperação
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Cada ficheiro marcador tem o nome do GUID de um repositório. Associe-o a um nome com `rdc repo list`. Depois de corrigir a causa, elimine o marcador, e o ciclo seguinte do temporizador tenta de novo:
+Cada ficheiro marcador tem o nome do GUID de um repositório. Associe-o a um nome com `rdc repo list`. Depois de corrigida a causa, a tentativa seguinte ocorre no prazo de 60 minutos. Para tentar de novo no ciclo seguinte do temporizador, elimine o marcador e a espera guardada:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## Relacionado

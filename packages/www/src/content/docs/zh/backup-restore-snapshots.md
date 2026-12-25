@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: zh
-sourceHash: "93eb3b20ceede45c"
+sourceHash: "0d7c86a79b40bf93"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## 成本
 
-配额统计的是去重之后实际存储的唯一物理字节数，所以一个变化缓慢的仓库的三十个快照，成本接近一个。`rdc backup usage` 会显示已存储字节数与配额的对比。各套餐的额度见[定价页面](/zh/pricing)。使用免费许可证的机器没有托管备份，备份命令会拒绝它并提示升级。
+配额统计的是去重之后实际存储的唯一物理字节数，所以一个变化缓慢的仓库的三十个快照，成本接近一个。`rdc backup usage` 会显示已存储字节数与配额的对比。各方案的额度见[定价页面](/zh/pricing)。使用免费许可证的机器没有托管备份，备份命令会拒绝它并提示升级。
 
 ## 快照不承诺什么
 

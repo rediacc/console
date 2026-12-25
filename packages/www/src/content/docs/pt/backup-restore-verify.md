@@ -1,6 +1,6 @@
 ---
 title: "Verificar e Reparar Backups"
-description: "Verifique se os snapshots restauram, comprove a frase-passe, repare chunks danificados, salve o que resta e leia os alertas de falha."
+description: "Verifique se os snapshots restauram, comprove que a chave de disco funciona, repare chunks danificados, salve o que resta e leia os alertas de falha."
 category: "Guides"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: pt
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Verificar e Reparar Backups
@@ -20,7 +20,7 @@ Um snapshot que foi enviado ainda não é um snapshot que restaura. Cada snapsho
 |-------|--------|--------|
 | `unverified` | Todos os snapshots novos | Ainda nada |
 | `verified` | A verificação pontual após uma execução, `--deep`, ou uma passagem `--store` limpa | A âncora ou os chunks guardados coincidem com os seus hashes |
-| `proven` | `rdc backup check` ou `--restore-test` | A frase-passe abre conteúdo real |
+| `proven` | `rdc backup check` ou `--restore-test` | A chave de disco abre conteúdo real |
 | `failed` | Qualquer verificação que encontrou um problema | Não se deve confiar nele |
 
 Um snapshot `failed` continua falhado até uma verificação que leia os mesmos dados passar. A retenção mantém também o snapshot `verified` mais recente e o `proven` mais recente de cada stream, e eliminar qualquer um deles é recusado.
@@ -37,9 +37,9 @@ rdc backup check my-app
 - O `--deep` volta a calcular o hash de todas as células na máquina.
 - O `--store` faz o servidor recalcular o hash de todos os chunks guardados e nomear os que faltem ou estejam corrompidos. Abrange o repositório com os seus forks e as suas cópias noutras máquinas, porque partilham chunks.
 - O `--restore-test` restaura o snapshot da âncora com um nome descartável a partir do armazenamento, compara-o e elimina a cópia. O `--restore-to <machine>` executa-o noutro local quando a origem não tem espaço livre.
-- O `rdc backup check` usa o snapshot mais recente deste repositório proveniente da sua máquina, abre a respetiva listagem com a frase-passe e restaura um ficheiro para um diretório temporário. Verifique um fork como `name:tag`. O `--path <file>` escolhe o ficheiro. Um snapshot sem listagem guardada não fica `proven`.
+- O `rdc backup check` usa o snapshot mais recente deste repositório proveniente da sua máquina, abre a respetiva listagem com a chave de disco e restaura um ficheiro para um diretório temporário. Verifique um fork como `name:tag`. O `--path <file>` escolhe o ficheiro. Um snapshot sem listagem guardada não fica `proven`.
 
-Os três primeiros não se podem combinar. As unidades agendadas não têm frase-passe, pelo que `check` e `--restore-test` correm a partir da CLI. Uma cadência mensal ou trimestral é razoável.
+Os três primeiros não se podem combinar. As unidades agendadas não têm a chave de disco, pelo que `check` e `--restore-test` correm a partir da CLI. Um `check` todos os meses e um `--restore-test` todos os trimestres são uma cadência razoável.
 
 ## Verificação agendada
 
@@ -50,7 +50,7 @@ O `rdc backup schedule` acrescenta uma verificação pontual de células aleató
 Uma máquina que nunca fez a viagem de ida e volta não tem backup.
 
 1. Execute `rdc backup snapshot my-app`.
-2. Confirme-o com `rdc backup manifests my-app`.
+2. Confirme-o com `rdc backup manifests my-app -o json`.
 3. Execute `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Compare a cópia e execute depois `rdc repo delete my-app-drill --yes`.
 

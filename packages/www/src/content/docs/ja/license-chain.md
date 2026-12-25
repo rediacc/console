@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: ja
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -47,13 +47,14 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 | `INVALID_LICENSE_PAYLOAD` | ライセンスの形式が正しくありません |
 | `DELEGATION_CERT_INVALID`、`DELEGATION_CERT_EXPIRED`、`DELEGATION_CERT_REVOKED` | 添付された委任証明書が、検証に失敗した、期限切れになった、または失効しました |
 | `LICENSE_IDENTITY_MISMATCH` | マシンがライセンスされたものではなく、40日間の猶予が過ぎています |
-| `SUBSCRIPTION_LAPSED`、`GRACE_PERIOD_ENDED`、`TRIAL_REQUIRED` | サブスクリプションの対応が必要です |
+| `SUBSCRIPTION_LAPSED`、`GRACE_PERIOD_ENDED` | サブスクリプションの対応が必要です |
+| `MACHINE_REMOVED` | マシンがアカウントから外されています。[更新が拒否される理由](/ja/docs/subscription-licensing-renewal#why-a-renewal-is-refused)を参照してください |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | リポジトリが、別のサブスクリプションに属しています |
 | `LICENSE_RENEWAL_FAILED` | そのほかの失敗 |
 
 ## オンプレミスでの委任
 
-オンプレミスサーバーは、上流のアカウントサーバーが発行した委任証明書で認可された、独自のキーでライセンスに署名します。Rediaccエージェントは、2つのレベルを検証します。証明書をRediaccに対して、そしてライセンスを証明書に対してです。オンプレミスサーバーは、プランの上限を超えて署名できず、証明書に含まれる発行の合計数を超えられず、有効期間を過ぎて署名を続けることもできません。各サブスクリプションの有効な証明書は1つで、お客様は、ポータルの**/account/delegation-certs**で管理します。
+オンプレミスサーバーは、上流のアカウントサーバーが発行した委任証明書で認可された、独自のキーでライセンスに署名します。Rediaccエージェントは、2つのレベルを検証します。証明書をRediaccに対して、そしてライセンスを証明書に対してです。マシンは、証明書にあるプラン、リポジトリのサイズ、発行の合計数を超えるライセンスと、証明書の期限が切れた後に使われるライセンスを拒否します。マシンの台数と月間の発行数は、オンプレミスサーバー自身が数えます。各サブスクリプションの有効な証明書は1つで、お客様は、ポータルの**/account/delegation-certs**で管理します。
 
 有効期間、プランごとの既定値、有効な証明書を1つに制限する仕組み、ポータルでのワークフローは、[委任証明書](/ja/docs/license-chain-delegation)にあります。オフラインでの更新、フォークの検知、監査は、[エアギャップ環境での更新と監査](/ja/docs/license-chain-air-gapped)にあります。
 

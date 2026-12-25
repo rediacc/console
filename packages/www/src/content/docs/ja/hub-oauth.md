@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.2
 language: ja
-sourceHash: "730579437467ecf3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "442892003ed3dd89"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub OAuth
@@ -29,6 +29,9 @@ Hubは、標準的なOAuth2プロバイダーであれば、どれとでも連�
 | `HUB_OAUTH_REDIRECT_URI` | コールバックURLの上書き。空の場合は自動で計算されます | いいえ |
 | `HUB_OAUTH_SCOPES` | 追加のスコープ。スペース区切り | いいえ |
 | `HUB_SESSION_SECRET` | セッションCookieの署名に使う、16進数の文字列。32バイト以上 | 推奨 |
+| `HUB_ALLOWED_GROUPS` | メンバーがサインインできるグループ。カンマ区切り。全員の場合は`*`だけを指定 | はい |
+| `HUB_OAUTH_GROUPS_PATH` | userinfoのJSON内で、グループを指すドット区切りのパス。既定はユーザー名と同じ階層の`groups` | いいえ |
+| `HUB_ADMIN_USERS` | 管理者のユーザー名。カンマ区切り | いいえ |
 
 userinfoのパスは、JSONレスポンス内のドット区切りのパスです。`{"ocs":{"data":{"id":"alice"}}}`の場合は、`ocs.data.id`を使います。
 
@@ -62,7 +65,15 @@ HUB_OAUTH_USERINFO_PATH=login
 HUB_OAUTH_SCOPES=read:user
 ```
 
-設定したプロバイダーで認証できるユーザーは、誰でも環境を開けます。アクセスの制限は、専用のOAuthアプリケーションやグループポリシーなどを使って、プロバイダー側で行ってください。
+プロバイダーでサインインするだけでは不十分です。Hubがユーザーを入れるのは、そのユーザーのグループのいずれかが`HUB_ALLOWED_GROUPS`にある場合だけです。グループはuserinfoの応答から読み取り、既定ではユーザー名と同じ階層の`groups`フィールドを使います。`HUB_ALLOWED_GROUPS`がないと、すべてのサインインが拒否されます。値を`*`だけにすると、プロバイダーでサインインできる人は全員入れます。
+
+GitHubはこの応答でグループを送らないため、GitHubではグループ名が使えず、`*`はすべてのGitHubアカウントを入れます。アクセスを制限する必要がある場合は、グループを送るプロバイダーを使ってください。
+
+サインインが有効なのは、最長で24時間です。サインアウトしたとき、`sudo renet hub signout <username>`または`--all`を実行したとき、あるいはサインインの設定を変更してHubを再起動したときは、それより早く終了します。それ以外の再起動では、誰もサインアウトされません。
+
+プロバイダーでユーザーを削除すると、次回のサインインから反映されます。アクセスを今すぐ終了する方法は、[Hubの運用](/ja/docs/hub-operations)を参照してください。
+
+まず`hub/.env`で`HUB_ALLOWED_GROUPS`を設定してから、`rdc machine setup <machine>`でエージェントを更新してください。
 
 ## 関連ページ
 

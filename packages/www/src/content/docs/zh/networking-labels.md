@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: zh
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `rediacc.repo_name` | 仓库名称 |
 | `rediacc.tcp_ports`、`rediacc.udp_ports` | 服务监听的端口 |
 
-只带有这些标签的容器会得到自动路由。数据库和缓存等内部服务应保持在这种状态。
+只带有这些标签的容器不会得到来自互联网的路由。数据库和缓存等内部服务应保持在这种状态。要为某个服务提供自动 HTTPS 路由，请添加带有其 HTTP 端口的 `rediacc.service_port` 标签。
 
 ## 用一个标签设置自定义域名
 

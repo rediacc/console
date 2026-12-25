@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: de
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Server-Referenz: Befehle
@@ -31,7 +31,7 @@ Für jede Serveraufgabe gibt es einen `rdc`-Befehl, der von der Workstation aus 
 
 ## Compose und Docker
 
-In einem Rediaccfile starten und stoppen `up()` und `down()` die Dienste mit `renet compose`, das auf dem Server läuft:
+In einem Rediaccfile starten und stoppen `up()` und `down()` die Dienste mit `renet compose`, einem Befehl des Rediacc-Agenten auf dem Server:
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-Auf dem Server melden `renet proxy status`, `renet proxy routes` und `renet proxy health` den Proxy, seine Routen und deren Zustand. Routen stammen aus Container-Labels. Siehe [Netzwerk](/de/docs/networking).
+Auf dem Server melden `sudo renet proxy status`, `sudo renet proxy routes` und `sudo renet proxy health` den Proxy, seine Routen und deren Zustand. Routen stammen aus Container-Labels. Siehe [Netzwerk](/de/docs/networking).
 
 ## Checkpoints
 
@@ -111,4 +111,4 @@ Shell-Sitzungen, die mit `rdc term connect my-app` oder `rdc vscode connect my-a
 
 - [Server-Referenz](/de/docs/server-reference)
 - [Server-Referenz: Speicher](/de/docs/server-reference-storage)
-- [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet)
+- [Die CLI und der Server-Agent](/de/docs/cli-and-server-agent)

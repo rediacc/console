@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: pt
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # VMs Experimentais
@@ -79,7 +79,7 @@ A bridge tem 1 CPU, 1024 MB de RAM e um disco de 8 GB. Os workers têm por omiss
 | `VM_RAM` | 4096 | RAM em MB por worker |
 | `VM_DSK` | 16 | Disco em GB por worker |
 | `VM_NET_BASE` | `192.168.111` | Prefixo de rede (apenas KVM) |
-| `RENET_DATA_DIR` | `~/.renet` | Localização dos discos e da configuração das VMs |
+| `RENET_DATA_DIR` | Uma pasta oculta na pasta pessoal | Localização dos discos e da configuração das VMs |
 
 ## Resolução de problemas
 
@@ -88,10 +88,10 @@ Acrescente `--debug` a qualquer comando para obter saída detalhada.
 - **KVM indisponível:** verifique se `/dev/kvm` existe, ative a virtualização no firmware e carregue `kvm_intel` ou `kvm_amd` com `modprobe`.
 - **libvirtd não está em execução:** `sudo systemctl enable --now libvirtd`.
 - **QEMU em falta no macOS:** `brew install qemu cdrtools`.
-- **As VMs não arrancam:** verifique o espaço livre em `~/.renet/disks/`, execute `rdc ops check`, depois `rdc ops down` e `rdc ops up --force`.
+- **As VMs não arrancam:** verifique o espaço livre no disco que contém os discos das VMs (por predefinição, o disco da pasta pessoal), execute `rdc ops check`, depois `rdc ops down` e `rdc ops up --force`.
 
 ## Relacionado
 
 - [Requisitos](/pt/docs/requirements)
-- [A CLI e o agente do servidor](/pt/docs/rdc-vs-renet)
+- [A CLI e o agente do servidor](/pt/docs/cli-and-server-agent)
 - [Clusters Kubernetes](/pt/docs/kubernetes-clusters)

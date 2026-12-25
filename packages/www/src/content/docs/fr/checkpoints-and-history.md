@@ -1,6 +1,6 @@
 ---
 title: "Points de contrôle et historique"
-description: "Ce qu'enregistre un point de contrôle, comment lire l'historique et les changements, comment revenir en arrière sur une nouvelle copie, et ce que coûte chaque point de contrôle selon votre offre."
+description: "Ce qu'enregistre un point de contrôle, comment lire l'historique et les changements, comment revenir en arrière sur une nouvelle copie, et ce que coûte chaque point de contrôle selon votre forfait."
 category: "Concepts"
 tags:
   - forking
@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: fr
-sourceHash: "12b0797642388fb0"
-sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
+sourceHash: "895d77c23b59d58b"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Points de contrôle et historique
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Rien n'est supprimé automatiquement : il n'y a pas de politique de rétention. Un point de contrôle n'occupe du disque que pour les données modifiées après lui, mais cela s'additionne : le stockage augmente donc à chaque point de contrôle jusqu'à l'exécution de `gc`. `gc` supprime les points de contrôle qu'aucun nom de branche ni aucun `HEAD` n'atteint, et seulement avec `--apply`.
+Rien n'est supprimé automatiquement : il n'y a pas de politique de rétention. Un point de contrôle n'occupe du disque que pour les données modifiées après lui, mais cela s'additionne : le stockage augmente donc à chaque point de contrôle jusqu'à l'exécution de `gc`. `gc` supprime les points de contrôle qu'aucun nom de branche ni aucun `HEAD` n'atteint, et seulement avec `--apply`. Il ne touche pas à ce qu'une promotion a remplacé, c'est-à-dire aux entrées étiquetées `pre-promote-`.
 
 ## Noms de branches
 
@@ -91,10 +91,10 @@ Le [serveur MCP](/fr/docs/ai-agents-mcp) propose les mêmes opérations sous for
 
 Chaque point de contrôle est un nouveau dépôt avec sa propre licence, tout comme chaque checkout.
 
-- **Avec un compte** (offre Gratuit ou offre payante), chaque point de contrôle et chaque checkout utilise une mise en place de serveur du quota mensuel de l'offre. Les [limites des offres](/fr/docs/subscription-licensing) indiquent le nombre de mises en place par mois. Un point de contrôle utilise exactement une mise en place, et le renouvellement ultérieur de sa licence n'en utilise aucune.
-- **Les points de contrôle ne comptent pas dans la limite de dépôts.** La limite ne compte que les dépôts d'origine : un long historique ne fait donc jamais dépasser l'offre.
+- **Avec un compte** (forfait Gratuit ou forfait payant), chaque point de contrôle et chaque checkout utilise une mise en place de serveur du quota mensuel du forfait. Les [limites des forfaits](/fr/docs/subscription-licensing) indiquent le nombre de mises en place par mois. Un point de contrôle utilise exactement une mise en place, et le renouvellement ultérieur de sa licence n'en utilise aucune.
+- **Les points de contrôle ne comptent pas dans la limite de dépôts.** La limite ne compte que les dépôts d'origine : un long historique ne fait donc jamais dépasser le forfait.
 - **Sans compte** (la Licence gratuite), chaque point de contrôle et chaque checkout utilise l'une des 3 licences gratuites qu'une machine peut détenir à la fois, chacune valable 48 heures.
 
-Un plus grand nombre de points de contrôle est une bonne raison de passer à une offre payante : le quota de mises en place plus élevé couvre des points de contrôle fréquents, par exemple un avant chaque exécution d'agent.
+Un plus grand nombre de points de contrôle est une bonne raison de passer à un forfait payant : le quota de mises en place plus élevé couvre des points de contrôle fréquents, par exemple un avant chaque exécution d'agent.
 
 **Voir aussi :** [Branches à la manière de Git](/fr/docs/repo-branching), [rdc repo diff](/fr/docs/repo-diff), [Tutoriel sur les branches](/fr/docs/tutorial-branching), [Sécurité des agents IA](/fr/docs/ai-agents-safety).

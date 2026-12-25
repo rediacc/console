@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.3
 language: es
-sourceHash: "6ac3ff514d0cba57"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "b631255504a41703"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Detalles de ejecución del portal
@@ -17,7 +17,7 @@ Cada ejecución guardada tiene una página en **/account/console/runs/:runId**, 
 
 ## Configuración bloqueada
 
-La salida de una ejecución está sellada con la clave de configuración de la organización. Mientras la configuración está bloqueada, la página solo muestra un candado y **Desbloquea para ver esta ejecución**, con la petición de desbloqueo. No se lee ni se dibuja nada de la ejecución hasta que se desbloquea la configuración, porque incluso el comando y el estado revelarían lo que se ejecutó.
+La salida de una ejecución está cifrada con la clave de configuración de la organización. Mientras la configuración está bloqueada, la página solo muestra un candado y **Desbloquea para ver esta ejecución**, con la petición de desbloqueo. No se lee ni se dibuja nada de la ejecución hasta que se desbloquea la configuración, porque incluso el comando y el estado revelarían lo que se ejecutó.
 
 ## Datos y pasos
 

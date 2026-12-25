@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: de
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Konfigurationsstruktur
@@ -38,7 +38,7 @@ Jede Config ist eine JSON-Datei in `~/.config/rediacc/`. Die Standard-Config hei
 | `defaults` | Nicht sensible Standardwerte wie `machine`, `language` und `universalUser` |
 | `credentials` | Das SSH-Schlüsselpaar mit Known Hosts und das DNS-API-Token |
 | `resources.machines` | SSH-Verbindungsdetails pro Maschine |
-| `resources.repositories` | GUID und Verschlüsselungs-Credential jedes Repositorys |
+| `resources.repositories` | GUID und Datenträgerschlüssel jedes Repositorys |
 | `resources.backupStrategies` | Zeitplan, Modus, Aufbewahrung und Ziele |
 | `infra` | Zertifikats- und DNS-Einstellungen |
 | `encryption.mode` | `plaintext` (Standard) oder `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - `config edit` öffnet einen Editor mit geschwärzten Werten für Menschen. `--dump` gibt eine schreibgeschützte Kopie aus, die sich für Skripte und Agenten eignet.
 - `config audit` listet jede Änderung, Ablehnung und Freigabe auf.
 
-Die Datei enthält SSH-Schlüssel, Repository-Credentials und Token und wird daher mit den Rechten `0600` geschrieben. Geben Sie sie nie weiter und checken Sie sie nie ein. Sensible Felder werden [standardmäßig geschwärzt](/de/docs/ai-agents-safety) und erscheinen nur mit `--reveal` an einem interaktiven Terminal im Klartext.
+Die Datei enthält SSH-Schlüssel, Datenträgerschlüssel und Token und wird daher mit den Rechten `0600` geschrieben. Geben Sie sie nie weiter und checken Sie sie nie ein. Sensible Felder werden [standardmäßig geschwärzt](/de/docs/ai-agents-safety) und erscheinen nur mit `--reveal` an einem interaktiven Terminal im Klartext.
 
 ## Synchronisierte Configs
 

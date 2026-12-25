@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Solo las operaciones que validan al nivel completo leen o avanzan el estado de c
 
 ## Cómo se emite y se renueva una licencia
 
-La estación de trabajo solicita una licencia con la sesión iniciada, y el servidor la firma con el siguiente número de secuencia. La renovación se ejecuta desde la máquina, que no tiene credenciales de cuenta: la propia licencia instalada es la prueba del derecho. Una renovación mantiene la identidad del repositorio y obtiene nuevas ventanas de validez. Una renovación nunca se rechaza por el número de máquinas. Consulta [Renovación de licencias en las máquinas](/es/docs/subscription-licensing-renewal).
+La estación de trabajo solicita una licencia con la sesión iniciada, y el servidor la firma con el siguiente número de secuencia. La renovación se ejecuta desde la máquina, que no tiene credenciales de cuenta: la propia licencia instalada es la prueba del derecho. Una renovación mantiene la identidad del repositorio y obtiene nuevas ventanas de validez. Una renovación nunca se rechaza por el número de máquinas, mientras que una licencia nueva sí puede rechazarse. Consulta [Renovación de licencias en las máquinas](/es/docs/subscription-licensing-renewal).
 
 Una renovación puede rechazarse con uno de estos códigos. Un rechazo deja intacta la licencia instalada.
 
@@ -47,13 +47,14 @@ Una renovación puede rechazarse con uno de estos códigos. Un rechazo deja inta
 | `INVALID_LICENSE_PAYLOAD` | La licencia está mal formada |
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | El certificado de delegación adjunto falló, caducó o se revocó |
 | `LICENSE_IDENTITY_MISMATCH` | La máquina no es la licenciada y ha pasado la gracia de 40 días |
-| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | La suscripción necesita atención |
+| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | La suscripción necesita atención |
+| `MACHINE_REMOVED` | La máquina se quitó de la cuenta. Consulta [Por qué se rechaza una renovación](/es/docs/subscription-licensing-renewal#por-qué-se-rechaza-una-renovación) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | El repositorio pertenece a otra suscripción |
 | `LICENSE_RENEWAL_FAILED` | Cualquier otro fallo |
 
 ## Delegación para on-premise
 
-Un servidor on-premise firma licencias con su propia clave, autorizada por un certificado de delegación del servidor de cuentas de origen. El agente de Rediacc verifica ambos niveles: el certificado frente a Rediacc, y después la licencia frente al certificado. El servidor on-premise no puede firmar fuera de los límites de su plan, no puede superar las emisiones totales del certificado y no puede seguir firmando una vez pasada su validez. Cada suscripción tiene un certificado activo, y los clientes lo gestionan en el portal, en **/account/delegation-certs**.
+Un servidor on-premise firma licencias con su propia clave, autorizada por un certificado de delegación del servidor de cuentas de origen. El agente de Rediacc verifica ambos niveles: el certificado frente a Rediacc, y después la licencia frente al certificado. Una máquina rechaza una licencia que supera el plan, el tamaño de repositorio o las emisiones totales del certificado, o que se usa después de que el certificado haya caducado. El propio servidor on-premise cuenta las máquinas y las emisiones mensuales. Cada suscripción tiene un certificado activo, y los clientes lo gestionan en el portal, en **/account/delegation-certs**.
 
 La validez, los valores predeterminados por plan, la exigencia de un solo certificado activo y el flujo del portal están en [Certificados de delegación](/es/docs/license-chain-delegation). La renovación sin conexión, la detección de bifurcaciones y las auditorías están en [Renovación y auditoría sin conexión](/es/docs/license-chain-air-gapped).
 

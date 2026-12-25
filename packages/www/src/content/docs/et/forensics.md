@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: et
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ Igal hoidlal on üks tase. Kõrgem tase salvestab kõike, mida madalam.
 rdc forensics level mail standard
 ```
 
-Tase on piiratud sellega, mida plaan sisaldab, ja plaan ilma kriminalistika kvoodita ei salvesta midagi. Kriminalistika on ainult tasulistele plaanidele ja uuendus algab ilma ajaloota. Plaani kvoodid järgivad plaani varukoopia kvooti ([Hinnad](/et/pricing)).
+Tase on piiratud sellega, mida pakett sisaldab, ja pakett ilma kriminalistika kvoodita ei salvesta midagi. Kriminalistika on ainult tasulistele pakettidele ja uuendus algab ilma ajaloota. Paketi kriminalistika kvoot on veerand selle varukoopiate salvestuskvoodist ([Hinnad](/et/pricing)).
 
 Hoidla, mille väljuv liiklus hüppab kaugelt üle oma normi, lülitub 24 tunniks automaatselt režiimile `full` ([Kriminalistika: tuvastamine](/et/docs/forensics-detection)).
 
@@ -58,13 +58,13 @@ Deklareeritud intsidendi sees olevaid kirjeid hoitakse 30 päeva pärast intside
 
 Kirjed saadetakse partiidena iga 30 sekundi järel. Iga partii allkirjastab masin ja see aheldatakse eelmisega, nii et eemaldatud või muudetud partii rikub ahela. Masin saab kirjeid lisada, kuid ei saa neid üle kirjutada ega kustutada. Partiid ootavad ühenduvuse kaotuse ajal kohapeal. Päevased auditifailid aheldatakse samamoodi.
 
-`rdc forensics verify` ja nupp **Verify evidence** uurimislehel arvutavad ahelad uuesti ja loetlevad iga lünga või muudatuse.
+`rdc forensics verify` ja nupp **Kontrolli tõendeid** uurimislehel arvutavad ahelad uuesti ja loetlevad iga lünga või muudatuse.
 
 ## Mida Rediacc lugeda saab
 
 Kontoserver loeb sihtkohti, porte, protsessinimesid, DNS-nimesid, baitide arvu ja tundlike failide teid, sest ajajoon ja tuvastus vajavad neid. Sissetulevad kliendiaadressid salvestatakse kärbituna ja kustutatakse täielikult 30 päeva pärast ning ahel kontrollitakse endiselt. Väljuvad sihtkohad jäävad tervikuna, sest need on tõend.
 
-Kliendid loevad kirjeid uurimise kaudu, mis vajab tasulist plaani, omaniku või administraatori rolli ja hiljutist uuesti autentimist. Iga vaade auditeeritakse. Rediacci tugi näeb kriminalistika andmeid ainult ajaliselt piiratud loa all, mille klient annab. Töötlemistingimused on [andmetöötluslepingus](/et/data-processing-agreement).
+Kliendid loevad kirjeid uurimise kaudu, mis vajab tasulist paketti, omaniku või administraatori rolli ja hiljutist uuesti autentimist. Iga vaade auditeeritakse. Rediacci tugi näeb kriminalistika andmeid ainult ajaliselt piiratud loa all, mille klient annab. Töötlemistingimused on [andmetöötluslepingus](/et/data-processing-agreement).
 
 ## Seotud
 

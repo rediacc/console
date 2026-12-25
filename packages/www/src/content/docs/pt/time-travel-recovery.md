@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: pt
-sourceHash: "56c06a26fc47d2f6"
+sourceHash: "e627d20115d988d3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Quando os outros perdem dados para sempre, pode viajar de volta no tempo.**
 
-**Nota:** Este é um **exemplo de caso de uso** que mostra como o Rediacc lida com este tipo de problema. Somos uma startup. Estes são cenários realistas para os quais o produto foi construído, não estudos de caso de clientes que já concluímos.
+**Nota:** Este é um **exemplo de caso de uso** que mostra como o Rediacc lida com este tipo de problema. A Rediacc é uma startup. Estes são cenários realistas para os quais o produto foi construído, não estudos de caso concluídos.
 
 **Cenário de Crise:** Um novo funcionário **apagou acidentalmente** linhas críticas da sua base de dados em produção há 3 semanas. O seu sistema de backup guarda apenas 2 semanas de histórico. Com uma configuração normal, esses dados perderam-se.
 
@@ -26,12 +26,12 @@ Mehmet é especialista em sistemas e responsável pela base de dados de uma gran
 * Backups completos são feitos uma vez por semana
 * **Backups incrementais** são registados diariamente
 
-**Dilema:** A eliminação ocorreu **antes da data dos backups completos**, pelo que os dados perdidos não constam dos backups. Os backups diários **registam apenas os dados mais recentes**, pelo que **os itens eliminados não podem ser recuperados**.
+**Dilema:** A eliminação ocorreu **antes do backup mais antigo ainda conservado**, pelo que os dados perdidos não constam dos backups. Os backups diários contêm **apenas as alterações das últimas 2 semanas**, pelo que **as linhas eliminadas não podem ser recuperadas**.
 
 ## Impacto da Crise
 
 Devido à perda de dados:
-* Os clientes **não conseguem processar pedidos de reembolso**
+* A empresa **não consegue processar os pedidos de reembolso** dos seus clientes
 * Ocorrem inconsistências no sistema de pagamentos
 * As reclamações propagam-se rapidamente nas redes sociais
 
@@ -50,8 +50,8 @@ Aqui está a solução de viagem no tempo que Mehmet constrói com o Rediacc:
 
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
-### 1. **Snapshots**
-* O Rediacc tira snapshots do sistema automaticamente a cada hora
+### 1. **Pontos de snapshot**
+* Uma estratégia de backup tira um snapshot do repositório a cada hora, e uma política de retenção conserva os snapshots durante mais de 3 semanas
 * Esses snapshots cobrem também os momentos imediatamente antes da eliminação dos dados
 
 ### 2. **Voltar no Tempo**

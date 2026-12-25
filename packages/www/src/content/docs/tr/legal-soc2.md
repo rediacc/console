@@ -7,23 +7,23 @@ tags:
 subcategory: frameworks
 order: 2
 language: tr
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-SOC 2, AICPA'nın bir güvence çerçevesidir. Bir denetçi, bir organizasyonun kontrollerinin beş Güven Hizmeti Ölçütüne göre çalışıp çalışmadığını sınar: güvenlik, erişilebilirlik, işleme bütünlüğü, gizlilik ve mahremiyet. Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
+SOC 2, AICPA'nın bir güvence çerçevesidir. Bir denetçi, bir kuruluşun kontrollerinin beş Güven Hizmeti Ölçütüne göre çalışıp çalışmadığını sınar: güvenlik, erişilebilirlik, işleme bütünlüğü, gizlilik ve mahremiyet. Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
 
-Rediacc, kendi sunucunuzda barındırılan araçlar için bir SOC 2 raporuna sahip değildir ve bir organizasyonu uyumlu hâle getiremez. Bir denetçinin örnekleyebileceği teknik kontroller ve kanıt sağlar.
+Rediacc, kendi sunucunuzda barındırılan araçlar için bir SOC 2 raporuna sahip değildir ve bir kuruluşu uyumlu hâle getiremez. Bir denetçinin örnekleyebileceği teknik kontroller ve kanıt sağlar.
 
 ## Ölçüt Eşlemesi
 
 | Ölçüt | Rediacc yeteneği |
 |----------|--------------------|
-| Güvenlik (CC6) | Depo başına durağan şifreleme, makinelere SSH anahtarıyla erişim, depo başına bir Docker daemon'u ve ağ. Kimlik bilgileri operatörün yerel yapılandırmasında kalır. |
+| Güvenlik (CC6) | Depo başına durağan şifreleme, makinelere SSH anahtarıyla erişim, depo başına bir Docker daemon'u ve ağ. Kimlik bilgileri müşterinin yapılandırmasında tutulur. |
 | Erişilebilirlik (A1) | `rdc repo push` ve `rdc repo pull` ile şifreli yedekler, geri alma için fork'lar. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations). |
 | İşleme bütünlüğü (PI1) | Rediaccfile `up` ve `down` kancaları dağıtımları tekrarlanabilir kılar. `rdc repo admin validate` depo bütünlüğünü denetler. |
 | Gizlilik (C1) | Depo başına şifreleme ve yalıtım. Yapılandırma deposu istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. |
-| Mahremiyet (P1-P8) | Depo verileri müşterinin makinelerinde kalır. Şifreleme kimlik bilgileri müşteride kalır. |
+| Mahremiyet (P1-P8) | Depo verileri, şifreli olan barındırılan yedekler ile [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları dışında müşterinin makinelerinde kalır. Şifreleme kimlik bilgileri müşterinin yapılandırmasında tutulur. |
 
 ## Denetim İzi
 
@@ -35,7 +35,7 @@ Denetim günlüğü şunları kaydeder:
 - **Lisanslama.** Lisans düzenleme ve abonelik değişiklikleri.
 - **Makine işlemleri.** Depo oluşturma, başlatma, durdurma ve silme, fork, yedek push ve pull, dosya eşitleme ve terminal oturumları.
 
-Organizasyon yöneticileri portal etkinlik sayfasında türe ve tarihe göre filtreler ve kendi araçları için JSON dışa aktarır. Bkz. [Hesap Güvenliği](/tr/docs/account-security).
+Kuruluş yöneticileri portal etkinlik sayfasında türe ve tarihe göre filtreler ve kendi araçları için JSON dışa aktarır. Bkz. [Hesap Güvenliği](/tr/docs/account-security).
 
 ## Değişiklik Yönetimi
 
@@ -45,7 +45,7 @@ Fork, üretim durumundan başlayan, incelenebilir bir değişiklik yolu sağlar.
 2. Değişikliği fork üzerinde uygulayın ve test edin.
 3. Fork'u `rdc repo promote` ile yükseltin.
 
-Makine işlemleri denetim günlüğüne zaman damgası ve işlemi yapan kimlikle kaydedilir. Onay ve inceleme adımları organizasyonun kendi sürecidir; çünkü günlük neyin yapıldığını gösterir, onaylanıp onaylanmadığını göstermez.
+Makine işlemleri denetim günlüğüne zaman damgası ve işlemi yapan kimlikle kaydedilir. Onay ve inceleme adımları kuruluşun kendi sürecidir; çünkü günlük neyin yapıldığını gösterir, onaylanıp onaylanmadığını göstermez.
 
 ## Erişim Denetimi
 
@@ -72,10 +72,10 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | Davet alan adları | `membership.inviteDomains` | CC6.2 |
 | Depo boşta kilitleme azami süresi (dakika) | `config.maxIdleLockMinutes` | CC6.1 |
 | Onay penceresi azami süresi (dakika) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
-| Tehlikeli izin | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Riskli izin | `config.dangerousAllow` | CC6.3, CC8.1 |
 | Anahtar değişiminden sonra yeniden davet et | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
 | Ek doğrulama alt sınırı | `config.stepupMinimum` | CC6.1 |
-| Yapay zeka modları kapalı | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| Yapay zekâ modları kapalı | `console.aiModesDisabled` | CC6.3, CC8.1 |
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Kilidi açmak için passkey iste | `config.requirePasskey` | CC6.1 |
 | Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |

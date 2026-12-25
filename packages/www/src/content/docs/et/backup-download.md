@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "aa3dcbd956800867"
-sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
+sourceHash: "081d4435f059ca03"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Varukoopia allalaadimine
 
-`rdc backup download` hoiab hoidla krüptitud tõmmise koopiat kohalikus kataloogis või välisel kettal. Koopia on sama šifriteskt, mis masinas asub, ja selle avav mandaat jääb konfiguratsiooni, seega on [konfiguratsioonisalve](/et/docs/config-storage) registreerimine viis selle kaitsmiseks. Ilma mandaadita ei saa tõmmist avada.
+`rdc backup download` hoiab hoidla krüptitud tõmmise koopiat kohalikus kataloogis või välisel kettal. Koopia on sama šifriteskt, mis masinas asub, ja seda avav kettavõti jääb konfiguratsiooni, seega on [konfiguratsioonisalve](/et/docs/config-storage) registreerimine viis selle kaitsmiseks. Ilma kettavõtmeta ei saa tõmmist avada.
 
 ## Allalaadimine masinast
 
@@ -63,7 +63,7 @@ Edastuse ja ruumi säästmiseks muudab `--update <file>` sama kataloogi vanema t
 rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` saadab allalaaditud tõmmise masinasse ja registreerib selle uue hoidlana. Ülekanne jätkub pärast katkestust ning masin kontrollib enne tõmmise paigutamist sha256 ja veendub, et tõmmis on kehtiv krüpteeritud hoidla. Olekufail tõmmise kõrval annab mandaadi või `--from-repo <name>` nimetab hoidla, mis seda teeb, kui fail on kadunud. Muud lipud: `--as <name>` nimetab hoidla, `--datastore <name>` valib andmehoidla, `--up` käivitab selle, `--bwlimit` ja `--retries` vastavad allalaadimisele ning `--skip-verify` jätab sha256 võrdluse vahele.
+`rdc backup upload` saadab allalaaditud tõmmise masinasse ja registreerib selle uue hoidlana. Ülekanne jätkub pärast katkestust ning masin kontrollib enne tõmmise paigutamist sha256 ja veendub, et tõmmis on kehtiv krüpteeritud hoidla. Olekufail tõmmise kõrval annab kettavõtme või `--from-repo <name>` nimetab hoidla, mis seda teeb, kui fail on kadunud. Muud lipud: `--as <name>` nimetab hoidla, `--datastore <name>` valib andmehoidla, `--up` käivitab selle, `--bwlimit` ja `--retries` vastavad allalaadimisele ning `--skip-verify` jätab sha256 võrdluse vahele.
 
 Üles laaditud tõmmis toob tagasi kliendi enda andmed. Selle esimene litsents ei oota kunagi masinate arvu tõttu, isegi kui hoidla käivitub päevi hiljem või teisest sama konfiguratsiooniga arvutist. Kui konto ei tunne hoidlat, millest tõmmis kopeeriti, loetakse litsents uueks tööks ja `rdc` ütleb seda enne ülekannet. Vanem `rdc`, mis muudab konfiguratsiooni enne seda esimest litsentsi, kaotab päritolu ja litsents loetakse siis uueks tööks: kõigepealt tuleb uuendada iga `rdc`, mis seda konfiguratsiooni kasutab.
 

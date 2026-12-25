@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.3
 language: et
-sourceHash: "6ac3ff514d0cba57"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "b631255504a41703"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Portaali käivituse üksikasjad
@@ -17,7 +17,7 @@ Igal salvestatud käivitusel on leht aadressil **/account/console/runs/:runId**,
 
 ## Lukustatud konfiguratsioon
 
-Käivituse väljund on pitseeritud organisatsiooni konfiguratsioonivõtmega. Kuni konfiguratsioon on lukus, näitab leht ainult lukku ja teksti **Selle käivituse nägemiseks avage lukk** koos lukustuse avamise küsimusega. Käivituse kohta ei loeta ega joonistata midagi enne, kui konfiguratsioon on avatud, sest isegi käsk ja olek paljastaksid, mis käivitati.
+Käivituse väljund on krüpteeritud organisatsiooni konfiguratsioonivõtmega. Kuni konfiguratsioon on lukus, näitab leht ainult lukku ja teksti **Selle käivituse nägemiseks avage lukk** koos lukustuse avamise küsimusega. Käivituse kohta ei loeta ega joonistata midagi enne, kui konfiguratsioon on avatud, sest isegi käsk ja olek paljastaksid, mis käivitati.
 
 ## Faktid ja sammud
 

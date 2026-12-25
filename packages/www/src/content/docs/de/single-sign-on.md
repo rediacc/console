@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "dc5e44f2fb81ce9b"
+sourceHash: "8e3fac202dd4dc98"
 sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 ---
 
@@ -38,13 +38,13 @@ Stimmt die E-Mail-Adresse des Anbieters mit einem vorhandenen Rediacc-Konto übe
 - Der Browser hat bereits eine Sitzung dieses Kontos.
 - Ein 6-stelliger Code, der an die E-Mail-Adresse des Kontos gesendet wurde, wird eingegeben.
 
-Gehört die E-Mail-Adresse zu keinem Konto, wird dort, wo die Registrierung offen ist, eines angelegt, und die E-Mail gilt als bestätigt. In einer Instanz im Firmenmodus ist die Registrierung geschlossen, und die Anmeldung über soziale Konten bleibt aus, bis der Inhaber sie aktiviert.
+Gehört die E-Mail-Adresse zu keinem Konto, wird dort, wo die Registrierung offen ist, eines angelegt, und die E-Mail gilt als bestätigt. Aus einem [gesperrten Land](/de/docs/installation#gesperrte-länder) wird kein Konto angelegt. In einem Land, in dem ein Konto nur für die berufliche Nutzung ist, legt eine Anmeldung über ein soziales Konto kein Konto an: Die erste Registrierung braucht eine E-Mail-Adresse und eine Bestätigung der beruflichen Nutzung. In einer Instanz im Firmenmodus ist die Registrierung geschlossen, und die Anmeldung über soziale Konten bleibt aus, bis der Inhaber sie aktiviert.
 
 Unter **Einstellungen** stehen die verknüpften Konten. Beim Aufheben einer Verknüpfung enden alle Sitzungen, die über diesen Anbieter angemeldet wurden. Der letzte verbleibende Zugang lässt sich nicht trennen. Zuerst muss ein Passwort oder ein anderer Anbieter hinzukommen.
 
 ## Die Anmeldedaten-Sperre
 
-Eine Sitzung, die mit einem sozialen Konto begonnen hat, ist keine Anmeldedaten-Sitzung. Passwort ändern, Passkey registrieren, Zwei-Faktor-Authentifizierung einrichten oder deaktivieren, E-Mail-Adresse ändern, Wiederherstellungsdaten anfassen und eine Verknüpfung aufheben werden mit 403 `LOCAL_FACTOR_REQUIRED` beantwortet, bis die Sitzung einen lokalen Faktor nachweist. Ein frischer Authenticator-Code oder eine Passkey-Prüfung in derselben Sitzung hebt die Sperre für 10 Minuten auf. Ein Magic Link oder ein Passwort zählt nicht, und der Nachweis einer anderen Sitzung genügt nicht.
+Eine Sitzung, die mit einem sozialen Konto begonnen hat, ist keine Anmeldedaten-Sitzung. Eine Anfrage, das Passwort zu ändern, einen Passkey zu registrieren, die Zwei-Faktor-Authentifizierung einzurichten oder zu deaktivieren, die E-Mail-Adresse zu ändern, Wiederherstellungsdaten anzufassen oder eine Verknüpfung aufzuheben, wird mit 403 `LOCAL_FACTOR_REQUIRED` abgelehnt, bis die Sitzung einen lokalen Faktor nachweist. Ein frischer Authenticator-Code oder eine Passkey-Prüfung in derselben Sitzung hebt die Sperre für 10 Minuten auf. Ein Magic Link oder ein Passwort zählt nicht, und der Nachweis einer anderen Sitzung genügt nicht.
 
 Sitzungen über soziale Konten enden außerdem 12 Stunden nach der Anmeldung, unabhängig von der Aktivität.
 
@@ -53,7 +53,7 @@ Sitzungen über soziale Konten enden außerdem 12 Stunden nach der Anmeldung, un
 Jede Sitzung gehört zu einer Organisation, die bei der Anmeldung gewählt wird. Gibt es mehrere Organisationen und wird keine genannt, bindet sich die Sitzung an die zuletzt verwendete.
 
 - Eine Anfrage, die eine andere Organisation nennt, wird mit 403 `ORG_SESSION_MISMATCH` beantwortet, und das Portal sperrt einen entsperrten Config-Speicher.
-- **Organisation wechseln** im Portal öffnet eine neue, an das Ziel gebundene Sitzung und beendet die alte. Eine Sitzung über ein soziales Konto kann nicht wechseln, und eine Organisation mit eigener Anmeldepflicht antwortet mit 403 `SSO_REQUIRED` und ihrer Anmelde-URL.
+- Die Wahl einer anderen Organisation im Arbeitsbereich-Menü des Portals öffnet eine neue, an das Ziel gebundene Sitzung und beendet die alte. Eine Sitzung über ein soziales Konto kann nicht wechseln, und eine Organisation mit eigener Anmeldepflicht antwortet mit 403 `SSO_REQUIRED` und ihrer Anmelde-URL.
 - Eine vom Server widerrufene Sitzung wird mit 401 `SESSION_REBIND` beantwortet. Sitzungen, die vor dieser Bindung entstanden sind, melden sich einmal neu an.
 
 Die CLI übersetzt diese Antworten in verständliche Meldungen. Danach meldet `rdc auth login` erneut an, oder es wird die Anmelde-URL aus der Meldung verwendet. Anschließend wird der Befehl wiederholt.

@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: zh
-sourceHash: "ada48290802138bd"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "9b62d022863d0938"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 PCI DSS v4.0.1 适用于任何存储、处理或传输持卡人数据的组织。参考：[PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/)。
@@ -21,7 +21,7 @@ Rediacc 是基础设施工具，并不是经过 PCI 认证的服务。它的仓�
 | 要求 | Rediacc 功能 |
 |-------------|--------------------|
 | 要求 1，网络安全控制 | 每个仓库运行在自己的 Docker 守护进程和网络中，不同仓库的容器之间不会通信。 |
-| 要求 2，安全配置 | Rediaccfile 生命周期钩子使配置可复现。加密凭证由运维人员生成。 |
+| 要求 2，安全配置 | Rediaccfile 生命周期钩子使配置可复现。加密凭证是随机生成的。 |
 | 要求 3，保护存储的账户数据 | 每个仓库都使用自己的密钥进行静态加密。 |
 | 要求 4，保护传输中的数据 | 远程操作通过 SSH 运行，备份传输的是加密卷。 |
 | 要求 6，安全开发 | 分叉提供与生产没有连接的测试环境。分叉仍包含生产数据，所以请对其脱敏，或将其视为在范围内。 |
@@ -29,7 +29,7 @@ Rediacc 是基础设施工具，并不是经过 PCI 认证的服务。它的仓�
 | 要求 8，识别和认证 | SSH 密钥、带 IP 绑定的限定范围 API 令牌、可选的双因素认证。 |
 | 要求 9，物理访问 | 机器由客户控制。加密卷没有凭证就无法读取。 |
 | 要求 10，记录和监控 | 审计日志记录身份验证、API 令牌、配置存储、许可和机器操作，可按用户、团队、类型和日期筛选，并支持 JSON 导出。 |
-| 要求 12.8，第三方提供商 | 仓库数据不由 Rediacc 处理。 |
+| 要求 12.8，第三方提供商 | Rediacc 不处理仓库数据，但它以加密方式存储的托管备份，以及组织使用[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天时它们读取的内容除外。 |
 
 ## 网络分段
 
@@ -42,7 +42,7 @@ Rediacc 是基础设施工具，并不是经过 PCI 认证的服务。它的仓�
 自托管可以通过以下方式缩小范围：
 
 - 通过 Rediacc 的持卡人数据流中没有云提供商。
-- 加密凭证保留在运维人员的本地配置中。
+- 加密凭证保存在客户的配置中。
 - 物理安全由客户管理。
 
 Rediacc 的账户服务处理的是账户和许可数据，而不是仓库内容。请不要把持卡人数据放进配置存储条目、仓库名称和标签。

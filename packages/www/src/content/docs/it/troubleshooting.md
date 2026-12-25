@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: it
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # Risoluzione dei problemi
@@ -67,7 +67,7 @@ Container sul Docker dell'host invece che su quello del repository, nessuna rete
 
 ## Errori di permesso in VS Code
 
-Un errore come `scp: ... Permission denied` su `rdc vscode connect` deriva da file lasciati da una sessione di una versione più vecchia dell'agente Rediacc. Le versioni attuali riparano la proprietà alla connessione. Se l'errore persiste, riavvia il daemon del repository come sopra e connettiti di nuovo.
+Un errore come `scp: ... Permission denied` su `rdc vscode connect` deriva da file lasciati da una sessione di una versione più vecchia dell'agente Rediacc. Le versioni attuali riparano la proprietà alla connessione. Se l'errore persiste, [riavvia il daemon del repository](/it/docs/troubleshooting-docker) e connettiti di nuovo.
 
 ## Il terminale non si apre
 

@@ -97,7 +97,7 @@ rdc backup snapshot my-app
 rdc repo push my-app --to backup-server
 ```
 
-Les instantanés vont vers le magasin de chunks et exigent un serveur de comptes et un dépôt sous licence. `repo push` copie un dépôt vers une autre machine. Voir [Sauvegarde et restauration](/fr/docs/backup-restore) pour les planifications, la rétention et les restaurations.
+Les instantanés vont vers le magasin de chunks et exigent un serveur de compte et un dépôt sous licence. `repo push` copie un dépôt vers une autre machine. Voir [Sauvegarde et restauration](/fr/docs/backup-restore) pour les planifications, la rétention et les restaurations.
 
 ## Voir aussi
 

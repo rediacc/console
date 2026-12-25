@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: fr
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # Limites et quota des sauvegardes
@@ -28,11 +28,11 @@ Les sauvegardes sont limitées par des règles de concurrence, par la politique 
 
 ## Rétention
 
-Déclarez la rétention avec `rdc backup retention set` et les options `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` ou `--keep-within`. La rétention est appliquée côté serveur. Prévisualisez une politique avec `rdc backup retention preview`. `rdc backup retention clear` supprime la politique, et tous les instantanés sont alors conservés. Chaque offre a son propre plafond pour ces valeurs.
+Déclarez la rétention avec `rdc backup retention set` et les options `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` ou `--keep-within`. La rétention est appliquée côté serveur. Prévisualisez une politique avec `rdc backup retention preview`. `rdc backup retention clear` supprime la politique, et la valeur par défaut du forfait ou du serveur s'applique à nouveau. Chaque forfait a son propre plafond pour ces valeurs.
 
 ## Quota de stockage
 
-Les instantanés vont vers un stockage de chunks hébergé, mesuré par abonnement en **octets physiques uniques stockés** : ce qui est détenu après déduplication. Les instantanés qui partagent des données, et les dépôts d'une même famille de forks, comptent ces données une seule fois. Le quota de chaque offre figure sur la [page des tarifs](/fr/pricing). Un abonnement peut porter sa propre dérogation : vérifiez donc le chiffre réel :
+Les instantanés vont vers un stockage de chunks hébergé, mesuré par abonnement en **octets physiques uniques stockés** : ce qui est détenu après déduplication. Les instantanés qui partagent des données, et les dépôts d'une même famille de forks, comptent ces données une seule fois. Le quota de chaque forfait figure sur la [page des tarifs](/fr/pricing). Un abonnement peut porter sa propre dérogation : vérifiez donc le chiffre réel :
 
 ```bash
 rdc backup usage
@@ -44,7 +44,7 @@ Le quota est vérifié avant le déplacement des données. Un instantané qui le
 
 ## Quand un abonnement expire
 
-Le stockage de sauvegarde passe en lecture seule. Les instantanés existants restent lisibles, et aucun nouveau n'est envoyé. Les données sont conservées pendant **60 jours** après l'expiration, puis supprimées en un seul passage. Un remboursement ouvert sur l'organisation suspend ce passage.
+Le stockage de sauvegarde passe en lecture seule. Les instantanés existants restent lisibles, et aucun nouveau n'est envoyé. Lorsqu'un forfait payant prend fin et que le compte passe au forfait Gratuit, les données sont conservées au moins **30 jours**, puis supprimées. Lorsqu'un abonnement expire sans ce passage, les données sont conservées **60 jours**. Une suspension à elle seule ne supprime rien. Un remboursement sur l'abonnement suspend la suppression.
 
 Les copies de machine à machine faites avec `rdc repo push` n'utilisent pas ce quota. Elles arrivent dans le datastore de destination et sont limitées par son espace libre.
 

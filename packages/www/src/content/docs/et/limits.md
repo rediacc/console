@@ -16,7 +16,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Piirangud ja kvoodid
 
-See leht koondab piirangud, mis juurutust kujundavad. Kolm on kõvad ega liigu riistvaraga: 61 teenust hoidla kohta, Linuxi tuuma 6.1 miinimum ja Let's Encrypti sertifikaatide piir domeeni kohta. Kõik muu on pehme ja kasvab masinaga. Plaanist sõltuvad arvud (hoidla suurus, kasutajad, hoidlad, hostitud varukoopia salvestus) on [hinnalehel](/et/pricing).
+See leht koondab piirangud, mis juurutust kujundavad. Kolm on kõvad ega liigu riistvaraga: 61 teenust hoidla kohta, Linuxi tuuma 6.1 miinimum ja Let's Encrypti sertifikaatide piir domeeni kohta. Kõik muu on pehme ja kasvab masinaga. Paketist sõltuvad arvud (hoidla suurus, kasutajad, hoidlad, hostitud varukoopia salvestus) on [hinnalehel](/et/pricing).
 
 ## Teenuseid hoidla kohta
 

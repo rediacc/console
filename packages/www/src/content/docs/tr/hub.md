@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: tr
-sourceHash: "e6b810a3d351c5ba"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2daf3b35477632b8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub
 
 Hub, OAuth2 ile oturum açmanın arkasında kullanıcı başına konteynerli ortamlar sağlar. Kullanıcılar tek bir URL açar, herhangi bir OAuth2 sağlayıcısıyla kimlik doğrular ve kişisel bir konteynere ulaşır. Konteynerler isteğe bağlı başlar, her kullanıcı yalıtılmış bir Docker daemon'u alır ve boştaki oturumlar CRIU ile kontrol noktasına alınır; böylece saniyeler içinde devam eder.
 
-Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin etiketleriyle yapılandırılır. Ana makinede bir servis olarak çalışır ve makineye `sudo renet hub install` ile kurulur.
+Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin etiketleriyle yapılandırılır. Ana makinede bir servis olarak çalışır ve makineye, makinedeki Rediacc ajanının bir komutu olan `sudo renet hub install` ile kurulur.
 
 ## Nasıl çalışır
 
@@ -58,13 +58,15 @@ Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin eti
 
    Her rota, Hub'ın 7112 numaralı bağlantı noktasına işaret eden kendi Traefik yönlendiricisini gerektirir.
 
-2. OAuth2 ayarlarını `hub/.env` içine koyun (bkz. [Hub OAuth](/en/docs/hub-oauth)).
-3. Ana makine birimini bir kez, root olarak kurun:
+2. OAuth2 ayarlarını ve `HUB_DOMAIN` değişkenini `hub/.env` içine koyun (bkz. [Hub OAuth](/en/docs/hub-oauth)). Orada `HUB_ALLOWED_GROUPS` değişkenini de üyeleri oturum açabilen gruplara, virgülle ayırarak ayarlayın: bu olmadan Hub her oturum açmayı reddeder.
+3. Depoyu `rdc repo up` ile bir kez başlatın. Ardından ana makine servisini makineye root olarak kurun. Komutu compose dosyasının bulunduğu klasörde çalıştırın, çünkü deponun ayarlarını oradan okur:
 
    ```bash
-   sudo renet hub install /path/to/docker-compose.yml
-   systemctl daemon-reload && systemctl enable --now rediacc-hub
+   cd <folder of docker-compose.yml>
+   sudo env DOCKER_SOCKET="$DOCKER_SOCKET" REDIACC_NETWORK_ID="$REDIACC_NETWORK_ID" REDIACC_WORKING_DIR="$REDIACC_WORKING_DIR" renet hub install docker-compose.yml
    ```
+
+   `sudo env`, kabukta zaten bulunan ayarları beraberinde taşır, çünkü `sudo` tek başına bunları atar. Hub'ın onsuz başlayamayacağı bir ayar eksikse komut o ayarın adını söyler ve hiçbir şey yazmaz. Aksi halde Hub'ı da başlatır.
 
 ## Komutlar
 
@@ -73,8 +75,9 @@ Hub tamamen, bir deponun `docker-compose.yml` dosyasındaki tek bir servisin eti
 | `sudo renet hub install <compose-file>` | `install_as=systemd` servisleri için ana makine servisini oluşturur |
 | `sudo renet hub uninstall <compose-file>` | Servisi kaldırır. Kullanıcı veri kökleri korunur. |
 | `sudo renet hub gc <workspace-dir>` | Terk edilmiş kullanıcı başına veri köklerini kaldırır (`--max-age`, `--dry-run`) |
-| `renet hub status` | Tüm konteynerlerin JSON durumu |
-| `renet hub stop <username>` | Bir kullanıcının konteynerini durdurur |
+| `sudo renet hub status` | Tüm konteynerlerin JSON durumu |
+| `sudo renet hub stop <username>` | Bir kullanıcının konteynerini durdurur |
+| `sudo renet hub signout <username>` | Bir kullanıcının oturumunu hemen sonlandırır. Kullanıcı adı yerine `--all` tüm oturumları sonlandırır. |
 
 ## Başlatma bayrakları
 

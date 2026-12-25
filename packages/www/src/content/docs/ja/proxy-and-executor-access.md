@@ -8,11 +8,11 @@ tags:
 subcategory: architecture
 order: 4.1
 language: ja
-sourceHash: "c0f48107a17d5856"
+sourceHash: "2db6e84fc71217bb"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
-# アクセスとマシンパス
+# エグゼキューターのアクセスとマシンパス
 
 人とコマンドサービスは、短期間有効なパスでマシンに到達します。組織は、各SSHキーが接続できるネットワークアドレスを制限できます。実行モデルについては、[プロキシとエグゼキューター](/ja/docs/proxy-and-executor)を参照してください。
 

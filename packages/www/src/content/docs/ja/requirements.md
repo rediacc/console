@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ja
-sourceHash: "006f9a7beb79fe0d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 要件
@@ -27,7 +27,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## サーバー
 
-サーバーは、Rediaccエージェントをrootとして実行します。エージェントは、各リポジトリを暗号化された状態に保ち、それぞれに分離された専用のDockerデーモンを用意します。どのツールがどこで動くかは、[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)を参照してください。
+サーバーは、Rediaccエージェントをrootとして実行します。エージェントは、各リポジトリを暗号化された状態に保ち、それぞれに分離された専用のDockerデーモンを用意します。どのツールがどこで動くかは、[CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)を参照してください。
 
 ### 対応するオペレーティングシステム
 
@@ -71,7 +71,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 **複数のマシン。** まずは1台のサーバーで十分です。それを超えて広げるには、最大4つの手順があり、どれも任意です。
 
 1. **1台のサーバー。** `rdc machine setup`は、サーバー自身のディスク上に、ローカルのデータストアを作成します。[データストア](/ja/docs/setup-datastore)を参照してください。
-2. **複数のサーバー。** `rdc repo push <repo> --to <machine>`は、リポジトリを別のサーバーへコピーし、`rdc repo migrate <repo> --to <machine>`は、動かしたまま移します。[マシン間のコピー](/ja/docs/backup-restore-machine-copy)と[リポジトリを移行する](/ja/docs/repositories-migrate)を参照してください。
+2. **複数のサーバー。** `rdc repo push <repo> --to <machine>`は、リポジトリを別のサーバーへコピーし、`rdc repo migrate <repo> --to <machine>`は、短時間の停止だけで移します。[マシン間のコピー](/ja/docs/backup-restore-machine-copy)と[リポジトリを移行する](/ja/docs/repositories-migrate)を参照してください。
 3. **共有ストレージ。** 外部のCephクラスター上のデータストアは、データを多数のディスクとマシンに分散します。同時にデータストアを保持するのは1台のマシンで、`rdc datastore attach <datastore> --to <machine>`で別のマシンへ移せるため、故障したマシンのストレージを引き継げます(`--force`は、きれいに手放さなかった保持元を遮断します)。[Cephで共有ストレージを使う](/ja/docs/setup-datastore#use-ceph-for-shared-storage)を参照してください。
 4. **クラスター。** `rdc cluster create`は、Kubernetes(k3s)クラスターを構築します。ボリュームがCeph上にあれば、`rdc cluster fork`と`rdc cluster migrate`で、稼働中のクラスター全体を、同じCephストレージ上のほかのマシンへコピーまたは移動できます。[Kubernetes](/ja/docs/kubernetes)と[Kubernetesクラスター](/ja/docs/kubernetes-clusters)を参照してください。
 

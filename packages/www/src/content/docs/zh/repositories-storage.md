@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: zh
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc repo policy get my-app                                             # stored 
 
 - 当存储池的可用空间低于预留值时，自动扩容会拒绝执行。
 - 同一个仓库的两次扩容之间，自动扩容会等待，并且从不会超过 `--max-quota`。
-- 不会自动缩小任何内容。减小最大值仍是手动的离线 `repo resize`。
+- 不会自动缩小任何内容。减小最大值仍需在仓库卸载状态下手动执行 `repo resize`。
 - 每个仓库的设置会覆盖机器范围的默认值，重复的 `policy set` 只会更改传入的参数。
 
 同一条命令还用于设置[资源限制](/zh/docs/repositories-limits)。

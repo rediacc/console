@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: zh
-sourceHash: "006f9a7beb79fe0d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 要求
@@ -27,7 +27,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 服务器
 
-服务器以 root 身份运行 Rediacc 代理。它让每个仓库保持加密，并为每个仓库提供一个相互隔离的 Docker 守护进程。关于哪个工具在哪里运行，请参见 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)。
+服务器以 root 身份运行 Rediacc 代理。它让每个仓库保持加密，并为每个仓库提供一个相互隔离的 Docker 守护进程。关于哪个工具在哪里运行，请参见 [CLI 与服务器代理](/zh/docs/cli-and-server-agent)。
 
 ### 支持的操作系统
 
@@ -71,11 +71,11 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 **不止一台机器。** 一台服务器足以起步。要继续扩展，最多有四步，每一步都是可选的：
 
 1. **一台服务器。** `rdc machine setup` 会在服务器自身的磁盘上创建本地数据存储。参见[数据存储](/zh/docs/setup-datastore)。
-2. **多台服务器。** `rdc repo push <repo> --to <machine>` 把仓库复制到另一台服务器，`rdc repo migrate <repo> --to <machine>` 则在仓库持续运行的同时把它迁过去。参见[机器间复制](/zh/docs/backup-restore-machine-copy)和[迁移仓库](/zh/docs/repositories-migrate)。
-3. **共享存储。** 位于外部 Ceph 集群上的数据存储把数据分散在许多磁盘和机器上。同一时间由一台机器持有它，`rdc datastore attach <datastore> --to <machine>` 可把它转移到另一台机器，因此出故障机器的存储可以被接管（`--force` 会隔离未能干净交出存储的持有者）。参见[使用 Ceph 作为共享存储](/zh/docs/setup-datastore#使用-ceph-作为共享存储)。
+2. **多台服务器。** `rdc repo push <repo> --to <machine>` 把仓库复制到另一台服务器，`rdc repo migrate <repo> --to <machine>` 则只需短暂停机即可把它迁过去。参见[机器间复制](/zh/docs/backup-restore-machine-copy)和[迁移仓库](/zh/docs/repositories-migrate)。
+3. **共享存储。** 位于外部 Ceph 集群上的数据存储把数据分散在许多磁盘和机器上。同一时间由一台机器持有它，`rdc datastore attach <datastore> --to <machine>` 可把它转移到另一台机器，因此出故障机器的存储可以被接管（`--force` 会隔离未能干净交出存储的持有者）。参见[使用 Ceph 作为共享存储](/zh/docs/setup-datastore#use-ceph-for-shared-storage)。
 4. **集群。** `rdc cluster create` 会构建 Kubernetes（k3s）集群。当卷位于 Ceph 上时，`rdc cluster fork` 和 `rdc cluster migrate` 可把整个运行中的集群复制或迁移到使用同一 Ceph 存储的其他机器上。参见 [Kubernetes](/zh/docs/kubernetes) 和 [Kubernetes 集群](/zh/docs/kubernetes-clusters)。
 
-每个集群节点计为一台机器。参见[机器与集群](/zh/docs/subscription-licensing-slots#集群)。
+每个集群节点计为一台机器。参见[机器与集群](/zh/docs/subscription-licensing-slots#clusters)。
 
 ## 本地虚拟机
 
@@ -86,4 +86,4 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 - [安装](/zh/docs/installation)
 - [机器设置](/zh/docs/setup)
 - [快速开始](/zh/docs/quick-start)
-- [限制与配额](/zh/docs/limits)和[订阅与许可](/zh/docs/subscription-licensing)，了解套餐的机器限制
+- [限制与配额](/zh/docs/limits)和[订阅与许可](/zh/docs/subscription-licensing)，了解方案的机器限制

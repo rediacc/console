@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: de
-sourceHash: "12b0797642388fb0"
-sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
+sourceHash: "895d77c23b59d58b"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Checkpoints und Verlauf
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nichts wird automatisch entfernt: Es gibt keine Aufbewahrungsrichtlinie. Ein Checkpoint belegt nur für die Daten Platz, die sich nach ihm geändert haben, doch das summiert sich, sodass der Speicherbedarf mit jedem Checkpoint wächst, bis `gc` läuft. `gc` löscht die Checkpoints, die weder ein Branch-Name noch `HEAD` erreicht, und das nur mit `--apply`.
+Nichts wird automatisch entfernt: Es gibt keine Aufbewahrungsrichtlinie. Ein Checkpoint belegt nur für die Daten Platz, die sich nach ihm geändert haben, doch das summiert sich, sodass der Speicherbedarf mit jedem Checkpoint wächst, bis `gc` läuft. `gc` löscht die Checkpoints, die weder ein Branch-Name noch `HEAD` erreicht, und das nur mit `--apply`. Was ein Promote ersetzt hat, die mit `pre-promote-` gekennzeichneten Einträge, lässt es unangetastet.
 
 ## Branch-Namen
 

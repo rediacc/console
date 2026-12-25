@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: de
-sourceHash: "c2581a9faa92b437"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "eae778938efb6be3"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Lizenzerneuerung auf Maschinen
@@ -19,11 +19,13 @@ Geplante Backups laufen ohne Aufsicht und brauchen eine Lizenz, die nicht abgela
 
 Jede Lizenz hält die Adresse des Account-Servers fest, der sie signiert hat. Die Maschine legt diesem Server ihre installierte Lizenz vor, der seine eigene Signatur verifiziert und eine frische Lizenz mit neuer Gültigkeit zurückgibt. Die Maschine installiert sie und validiert sie erneut. Eine Maschine, die zwei Account-Server bedient, erneuert gegenüber jedem. Die Erneuerung bindet die Lizenz nach einer VM-Migration auch wieder an die Maschine.
 
-Jedes geplante Backup versucht zuerst eine Erneuerung. Der Versuch erfolgt nach bestem Bemühen, sodass eine Ablehnung, ein Netzwerkproblem oder ein älterer Rediacc-Agent das Backup selbst nie verhindert. Die Erneuerung lässt sich auch von Hand auf der Maschine ausführen:
+Jedes geplante Backup versucht zuerst eine Erneuerung. Der Versuch erfolgt nach bestem Bemühen, sodass eine Ablehnung, ein Netzwerkproblem oder ein älterer Rediacc-Agent das Backup selbst nie verhindert. Lizenzen lassen sich auch von Hand von der Workstation aus aktualisieren:
 
 ```bash
-sudo renet license renew
+rdc plan refresh -m <machine>
 ```
+
+Wenn Sie angemeldet sind, holt der Befehl die Lizenzen der Maschine erneut vom Konto. Ohne Anmeldung erneuert die Maschine ihre eigenen fälligen Lizenzen, wie vor einem Backup.
 
 Ein abgelaufenes Repository blockiert die anderen auf derselben Maschine nicht.
 

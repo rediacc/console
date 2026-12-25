@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: ja
-sourceHash: "1124f8ffe8c1acd4"
+sourceHash: "1915c8ae616f4a08"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -21,7 +21,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | OS | 最小バージョン | 既定のカーネル |
 |---|---|---|
 | Ubuntu | 24.04 LTS（推奨） | 6.8 |
-| Debian | 13（Trixie）。12でも動作します | 6.12（Debian 12では6.1） |
+| Debian | 13（Trixie） | 6.12 |
 | Fedora | 43 | 6.12 |
 | openSUSE Leap | 16.0 | 6.4以降 |
 | Oracle Linux | 10（UEK） | UEK 7以降 |

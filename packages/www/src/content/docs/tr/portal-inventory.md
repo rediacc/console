@@ -1,13 +1,13 @@
 ---
 title: Portal Envanteri
-description: Yedek depolama, makineler ve yapay zeka kredisi için kullanım şeridini ve her makine için bir durum kartını içeren Envanter ana sayfası.
+description: Yedek depolama, makineler ve yapay zekâ kredisi için kullanım şeridini ve her makine için bir durum kartını içeren Envanter ana sayfası.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: tr
-sourceHash: "a7724d3e8b454838"
+sourceHash: "3308d220a8f2548e"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
@@ -20,8 +20,8 @@ Envanter, **/account/dashboard** adresindeki portal ana sayfasıdır. İki soruy
 Kartların üstündeki şerit, şu sırayla üç kutucuk içerir:
 
 - **Yedek depolama**, barındırılan yedek alanının plan kotasına göre ne kadarının kullanıldığını gösterir. Makineler son 24 saatte başarısız yedek bildirirse kutucuk sayıyı ve kaç makinenin yanıt verdiğini de ekler.
-- **Makineler**, plandaki sayıya göre kullanılan makineleri ve kaçının yeni olduğunu gösterir.
-- **Yapay zeka kredisi**, kalan krediyi gösterir. Kuruluş kendi model sağlayıcısını kullanıyorsa `Kendi sağlayıcınız kullanılıyor` yazar.
+- **Makineler**, sayılan makineleri planın kapsadığı sayıya göre ve kaçının yeni olduğunu gösterir. Yeni bir makine 7 gün sonra sayılır.
+- **Yapay zekâ kredisi**, kalan krediyi gösterir. Kuruluş kendi model sağlayıcısını kullanıyorsa `Kendi sağlayıcınız kullanılıyor` yazar.
 
 Her kutucuk kendi yanıtı geldiğinde dolar, bu yüzden yavaş bir yanıt diğerlerini hiçbir zaman engellemez.
 

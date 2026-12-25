@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ko
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 예약 백업
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | 업로드, 디스크 읽기, CPU 상한. `none`은 마지막 둘을 해제 |
 | `--include <repos>`, `--exclude <repos>` | 쉼표로 구분한 필터. 하나를 설정하면 다른 하나가 해제되며, `none`은 필터를 해제 |
 | `--include-forks`, `--no-include-forks` | 전략이 다루는 모든 리포지터리의 포크도 백업. 기본값은 꺼짐 |
-| `--retention <spec>` | 예: `last=7,daily=7,weekly=4,monthly=6`. `none`은 제거 |
+| `--retention <spec>` | 예: `last=7,daily=7,weekly=4,monthly=6`. `none`은 제거. 적용되는 앱은 [정책 선언](/ko/docs/backup-restore-retention#declare-a-policy)을 참고하세요 |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | [핵심 등급 백업](/ko/docs/backup-restore-critical)을 참고하세요 |
 | `--enable`, `--disable` | 전략을 켜거나 끔 |
 
@@ -71,6 +71,9 @@ rdc 4.0.1로 배포한 일정은 포크도 백업합니다. 업데이트한 뒤,
 3. 배포: `rdc backup schedule -m server-1`. 전략이나 묶기가 바뀔 때마다 다시 실행하세요. 마지막 전략을 비활성화하거나 묶기를 해제한 뒤에는 이 명령이 머신에서 타이머를 제거합니다. 그전까지 타이머는 계속 실행됩니다. 이 명령은 먼저 확인을 요청합니다. 이 작업은 해당 머신의 예약된 백업을 모두 중지하며, 다른 구성의 타이머도 똑같이 보일 수 있기 때문입니다. 스크립트에서는 `--adopt-origin`으로 확인합니다.
 
 배포는 내용이 바뀐 일정만 건드리므로 반복해도 아무 일도 일어나지 않습니다. 바뀔 전략의 백업이 실행 중이면 배포가 취소하거나 `--force`를 주라는 힌트와 함께 멈추며, `--force`는 실행을 죽이지 않고 다음 틱에 변경을 적용합니다. `--reset-failed`는 배포가 성공한 뒤 머신에 남은 이전 실패 실행 기록을 지우며 기본값은 꺼짐이므로 이전 실패가 알림에 계속 보입니다.
+
+배포할 때 새 타이머를 머신에 있는 타이머와 비교합니다. 백업 빈도가 줄어드는 원본을 모두 알려 주며, 변경 전후의 가장 긴 간격 또는 주당 백업 횟수를 함께 보여 줍니다. 한 시간 안의 여러 백업은 하나로 셉니다. 사람에게는 알려 주고 배포를 계속하며, AI 에이전트는 거부됩니다. 머신에서 `systemctl edit`로 직접 설정한 시각은 그대로 유지되며 비교 대상이 아닙니다.
+
 
 ## 실행, 확인, 취소
 

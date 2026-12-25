@@ -1,6 +1,6 @@
 ---
-title: Template AGENTS.md per assistenti AI
-description: Template da copiare e incollare per configurare Claude Code, Cursor e altri assistenti AI di programmazione affinché lavorino con l'infrastruttura Rediacc.
+title: Template AGENTS.md per assistenti IA
+description: Template da copiare e incollare per configurare Claude Code, Cursor e altri assistenti IA di programmazione affinché lavorino con l'infrastruttura Rediacc.
 category: Reference
 tags:
   - ai-agents
@@ -12,7 +12,7 @@ sourceHash: "de1d804c19fe0d7d"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Gli assistenti AI di programmazione inventano flag di `rdc` che non esistono e non sanno associare il nome di un repository a una macchina senza chiedere. Un breve file di istruzioni risolve entrambi i problemi. Incolla il blocco qui sotto nel `CLAUDE.md` del progetto, in `.cursorrules` o nel file che lo strumento legge.
+Gli assistenti IA di programmazione inventano flag di `rdc` che non esistono e non sanno associare il nome di un repository a una macchina senza chiedere. Un breve file di istruzioni risolve entrambi i problemi. Incolla il blocco qui sotto nel `CLAUDE.md` del progetto, in `.cursorrules` o nel file che lo strumento legge.
 
 ## Template
 
@@ -77,4 +77,4 @@ rdc --help-all
 
 - [Configurazione di Claude Code](/it/docs/ai-agents-claude-code)
 - [Riferimento dell'output JSON](/it/docs/ai-agents-json-output)
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)

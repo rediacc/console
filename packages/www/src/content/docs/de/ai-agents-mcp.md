@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: de
-sourceHash: "9d36d2259deb5662"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ecf6d46229043e2b"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 Das Model Context Protocol (MCP) lässt einen KI-Agenten `rdc`-Operationen als Tools aufrufen, statt Shell-Befehle zu tippen. Rediacc bietet zwei MCP-Server aus einer gemeinsamen Tool-Registry: einen lokalen Server, der auf dem Rechner des Nutzers läuft, und einen Remote-Server, der pro Agent einen Grant bereitstellt.

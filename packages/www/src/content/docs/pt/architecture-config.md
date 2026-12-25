@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: pt
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Estrutura da configuração
@@ -38,7 +38,7 @@ Cada configuração é um ficheiro JSON em `~/.config/rediacc/`. O predefinido �
 | `defaults` | Valores predefinidos não sensíveis, como `machine`, `language` e `universalUser` |
 | `credentials` | O par de chaves SSH e os known hosts, e o token da API de DNS |
 | `resources.machines` | Os detalhes da ligação SSH de cada máquina |
-| `resources.repositories` | O GUID e a credencial de encriptação de cada repositório |
+| `resources.repositories` | O GUID e a chave de disco de cada repositório |
 | `resources.backupStrategies` | Agenda, modo, retenção e destinos |
 | `infra` | Definições de certificados e de DNS |
 | `encryption.mode` | `plaintext` (predefinido) ou `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - O `config edit` abre um editor com os dados ocultados, para pessoas. O `--dump` imprime uma cópia só de leitura, segura para scripts e agentes.
 - O `config audit` lista cada alteração, recusa e revelação.
 
-O ficheiro contém chaves SSH, credenciais de repositórios e tokens, pelo que é escrito com permissões `0600`. Nunca o partilhe nem o faça commit. Os campos sensíveis estão [ocultados por omissão](/pt/docs/ai-agents-safety) e só aparecem em texto simples com `--reveal` num terminal interativo.
+O ficheiro contém chaves SSH, chaves de disco e tokens, pelo que é escrito com permissões `0600`. Nunca o partilhe nem o faça commit. Os campos sensíveis estão [ocultados por omissão](/pt/docs/ai-agents-safety) e só aparecem em texto simples com `--reveal` num terminal interativo.
 
 ## Configurações sincronizadas
 

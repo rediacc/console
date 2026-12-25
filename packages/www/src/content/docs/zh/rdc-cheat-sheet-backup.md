@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: zh
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # 备份速查表
@@ -23,7 +23,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | 上传快照：先上传完整清单，再上传变化的数据 |
 | `rdc backup snapshot <repo> --dry-run` | 报告将会上传什么 |
-| `rdc backup manifests <repo>` | 列出已存储的快照及其仓库和机器 |
+| `rdc backup manifests <repo> -o json` | 列出已存储的快照及其仓库和机器 |
 | `rdc backup browse <repo>` | 列出仓库包含的文件 |
 | `rdc backup verify <repo>` | 对照数据块存储验证备份 |
 | `rdc backup usage` | 已存储字节数与配额的对比 |

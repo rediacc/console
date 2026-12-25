@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: de
-sourceHash: "0e64daefe379629d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7b8ccd6f83ee5671"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 Der California Consumer Privacy Act (CCPA) ist ein Landesgesetz, das Verbrauchern in Kalifornien Rechte über ihre persönlichen Daten einräumt, einschließlich des Rechts zu erfahren, welche Daten erhoben werden, des Rechts auf Löschung und des Rechts, dem Verkauf zu widersprechen.
@@ -23,15 +23,15 @@ CCPA konzentriert sich auf Verbraucherrechte in Bezug auf persönliche Daten. Re
 |-----------|-------------|-------------------|
 | Auskunftsrecht (1798.100) | Offenlegung der Kategorien und Zwecke erhobener Daten | Audit-Logs verfolgen alle Datenoperationen. Self-Hosted: Ihre Organisation behält die vollständige Übersicht über vorhandene Daten in jedem Repository. |
 | Löschungsrecht (1798.105) | Löschung persönlicher Daten des Verbrauchers auf Anfrage | `rdc repo delete` löscht das verschlüsselte Repository kryptographisch. Fork-Löschung entfernt geklonte Kopien. |
-| Widerspruchsrecht (1798.120) | Keine Weitergabe oder kein Verkauf persönlicher Daten | Self-Hosted-Architektur: Keine Datenübertragung an Rediacc oder Dritte. Daten verbleiben auf Ihren Servern. Die Config-Store-Synchronisation verwendet Zero-Knowledge-Verschlüsselung. Selbst der Synchronisationsserver kann die Daten nicht lesen. |
+| Widerspruchsrecht (1798.120) | Keine Weitergabe oder kein Verkauf persönlicher Daten | Repository-Daten bleiben auf Ihren Servern. Rediacc erhält sie nur als verschlüsselte Backups, wenn Sie den gehosteten Backup-Speicher nutzen, und als das, was der gehostete Befehlsdienst und der KI-Chat lesen, wenn Sie sie nutzen. Rediacc verkauft keine personenbezogenen Daten. Der Config Store wird auf dem Client verschlüsselt, sodass sein Server ihn nicht lesen kann. |
 | Datensicherheit (1798.150) | Angemessene Sicherheitsmaßnahmen implementieren | AES-256-Verschlüsselung im Ruhezustand pro Repository, Netzwerkisolation, ausschließlicher SSH-Zugang, isolierte Docker Daemons, Audit-Logging. Der Config Store wird auf dem Client verschlüsselt. |
 
 ## Status als Dienstleister
 
-Rediacc als Software greift nicht auf Verbraucherdaten zu, verarbeitet sie nicht und speichert sie nicht. Ihr IT-Team betreibt Rediacc auf Ihrer eigenen Infrastruktur. Es fließen keine Daten an das Unternehmen Rediacc. Die Konsequenzen:
+Rediacc hat keinen Zugriff auf die Verbraucherdaten in Ihren Repositories, ausgenommen das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen, wenn Sie sie nutzen. Ihr IT-Team betreibt Rediacc auf Ihrer eigenen Infrastruktur. Das Unternehmen Rediacc erhält jedoch Kontodaten, Lizenzdaten und Telemetrie, wie die [Datenschutzerklärung](/de/privacy-policy) es beschreibt, sowie verschlüsselte Configs und Backups, wenn Sie seinen gehosteten Speicher nutzen. Die Konsequenzen:
 
-- Rediacc ist kein "Dienstleister" im Sinne des CCPA (es verarbeitet keine Daten in Ihrem Auftrag)
-- Für das Self-Hosted-Produkt ist kein Datenverarbeitungsvertrag mit Rediacc erforderlich
+- Ohne den gehosteten Befehlsdienst und den KI-Chat verarbeitet Rediacc die Repository-Daten auf den Maschinen des Kunden nicht
+- Für die gehosteten Dienste, etwa Config- und Backup-Speicher, den gehosteten Befehlsdienst und den KI-Chat, gilt der [Auftragsverarbeitungsvertrag](/de/data-processing-agreement)
 - Ihre CCPA-Pflichten bestehen zwischen Ihrer Organisation und Ihren Verbrauchern
 
 ## Dateninventar

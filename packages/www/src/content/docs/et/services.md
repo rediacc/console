@@ -10,13 +10,13 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Teenused
 
-Teenused on konteinerid, mida hoidla käitab. **Rediaccfile**, hoidla sees olev Bashi skript, määrab, kuidas need käivituvad ja peatuvad, ning `renet compose` käivitab need hoidla enda Dockeri deemonis.
+Teenused on konteinerid, mida hoidla käitab. **Rediaccfile**, hoidla sees olev Bashi skript, määrab, kuidas need käivituvad ja peatuvad, ning `renet compose`, masinas töötava Rediacci agendi käsk, käivitab need hoidla enda Dockeri deemonis.
 
 ## Rediaccfile
 
@@ -103,4 +103,4 @@ Hoia päris mandaadid compose-failidest ja hoidla `.env` failidest väljas, sest
 - [Õigused ja võimekused](/et/docs/services-privileges)
 - [Teenuste võrgundus](/et/docs/services-networking)
 - [Automaatkäivitus alglaadimisel](/et/docs/services-autostart)
-- [Võrgundus](/et/docs/networking) ja [CLI ja serveriagent](/et/docs/rdc-vs-renet)
+- [Võrgundus](/et/docs/networking) ja [CLI ja serveriagent](/et/docs/cli-and-server-agent)

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ja
-sourceHash: "b5c39205902f909a"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "b0b74e40330a4376"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Composeファイルの移行
 
-すべてのリポジトリは、独自のDockerデーモンで動作し、その各サービスは、それぞれ独自のアドレスを持ちます。通常のDocker向けに書かれたcomposeファイルは、`renet compose`で動かす前に、いくつかの削除が必要です。追加するものはありません。
+すべてのリポジトリは、独自のDockerデーモンで動作し、その各サービスは、それぞれ独自のアドレスを持ちます。通常のDocker向けに書かれたcomposeファイルは、サービスを起動するRediaccエージェントのコマンドである`renet compose`で動かす前に、いくつかの削除が必要です。追加するものはありません。
 
 `rdc repo import-check`は、リポジトリが適用するルールに照らして、composeファイルに必要な変更を一覧にします。[先にアプリを確認する](/ja/docs/migration#check-the-app-first)を参照してください。
 

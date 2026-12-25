@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: fr
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Guide de migration
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-Utilisez `renet compose --`, jamais `docker compose` ni `sudo docker`. L'enveloppe ajoute le réseau de l'hôte, les adresses par service et la découverte de services dont les dépôts dépendent, et un `docker compose` nu est rejeté à la validation. `sudo` supprime aussi `DOCKER_HOST`, ce qui envoie les conteneurs vers le daemon du système. Le cycle de vie est détaillé dans [Services](/fr/docs/services).
+Utilisez `renet compose --`, la commande de l'agent Rediacc sur la machine, jamais `docker compose` ni `sudo docker`. L'enveloppe ajoute le réseau de l'hôte, les adresses par service et la découverte de services dont les dépôts dépendent, et un `docker compose` nu est rejeté à la validation. `sudo` supprime aussi `DOCKER_HOST`, ce qui envoie les conteneurs vers le daemon du système. Le cycle de vie est détaillé dans [Services](/fr/docs/services).
 
 ## 5. Adapter le fichier compose
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` monte le dépôt, démarre son daemon Docker et exécute `up()` depuis les Rediaccfiles. Pour démarrer les services automatiquement après un redémarrage du serveur, exécutez `rdc repo admin autostart enable my-project`, qui stocke une clé sur le serveur : toute personne disposant de root peut ainsi monter le dépôt. Voir [Services](/fr/docs/services-autostart).
+`repo up` monte le dépôt, démarre son daemon Docker et exécute `up()` depuis les Rediaccfiles. Pour démarrer les services automatiquement après un redémarrage du serveur, exécutez `rdc repo admin autostart enable my-project`, qui stocke une clé sur le serveur : toute personne disposant de root peut ainsi monter le dépôt. Voir [Démarrage automatique au boot](/fr/docs/services-autostart).
 
 ## Bases de données et dépendances
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: ru
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Руководство по миграции
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-Используйте `renet compose --`, а не `docker compose` или `sudo docker`. Обёртка добавляет сеть хоста, адреса для каждого сервиса и обнаружение сервисов, на которые опираются репозитории, а голый `docker compose` отклоняется при проверке. `sudo` также сбрасывает `DOCKER_HOST`, из-за чего контейнеры уходят в системный daemon. Подробности жизненного цикла описаны в разделе [Сервисы](/ru/docs/services).
+Используйте `renet compose --`, команду агента Rediacc на машине, а не `docker compose` или `sudo docker`. Обёртка добавляет сеть хоста, адреса для каждого сервиса и обнаружение сервисов, на которые опираются репозитории, а голый `docker compose` отклоняется при проверке. `sudo` также сбрасывает `DOCKER_HOST`, из-за чего контейнеры уходят в системный daemon. Подробности жизненного цикла описаны в разделе [Сервисы](/ru/docs/services).
 
 ## 5. Адаптация файла compose
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` монтирует репозиторий, запускает его Docker daemon и выполняет `up()` из Rediaccfile. Чтобы сервисы запускались автоматически после перезагрузки сервера, выполните `rdc repo admin autostart enable my-project`: это сохраняет ключ на сервере, поэтому любой, у кого есть root, может смонтировать репозиторий. См. [Сервисы](/ru/docs/services-autostart).
+`repo up` монтирует репозиторий, запускает его Docker daemon и выполняет `up()` из Rediaccfile. Чтобы сервисы запускались автоматически после перезагрузки сервера, выполните `rdc repo admin autostart enable my-project`: это сохраняет ключ на сервере, поэтому любой, у кого есть root, может смонтировать репозиторий. См. [Автозапуск при загрузке](/ru/docs/services-autostart).
 
 ## Базы данных и зависимости
 

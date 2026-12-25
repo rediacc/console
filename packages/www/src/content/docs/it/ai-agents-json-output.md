@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 51
 language: it
-sourceHash: "07a0ff5817d4e65a"
+sourceHash: "f2ea6e33683c8bb7"
 sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
-Ogni comando `rdc` può stampare il proprio risultato come un unico envelope JSON, così uno script o un agente AI analizza una struttura fissa invece di testo. L'output passa a JSON da solo quando `rdc` gira senza terminale (in pipe, in una subshell o avviato da un agente). Aggiungi `--output json` (o `-o json`) per forzarlo.
+Ogni comando `rdc` può stampare il proprio risultato come un unico envelope JSON, così uno script o un agente IA analizza una struttura fissa invece di testo. L'output passa a JSON da solo quando `rdc` gira senza terminale (in pipe, in una subshell o avviato da un agente). Aggiungi `--output json` (o `-o json`) per forzarlo.
 
 ## Envelope
 
@@ -67,7 +67,7 @@ Il risultato di uno strumento MCP riporta lo stesso codice di errore in `structu
 | `REDIACC_KEY_ROTATED` | La chiave di configurazione è stata ruotata dopo la creazione del grant, che va quindi autorizzato di nuovo. |
 | `POLICY_DENIED` | L'attivazione volontaria o il limite massimo della policy dell'organizzazione non consente lo strumento. |
 | `NEEDS_CONFIRMATION` | La chiamata richiede la conferma dell'utente prima di essere eseguita. |
-| `REDIACC_RATE_LIMITED` | Più di 60 chiamate al minuto o 5 in corso per uno stesso grant. Il messaggio indica i secondi di attesa. |
+| `REDIACC_RATE_LIMITED` | Più di 60 chiamate al minuto, o più di 5 contemporanee, per uno stesso grant. Il messaggio indica i secondi di attesa. |
 
 Un executor che esegue un comando che modifica la configurazione può anche rispondere `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` o `AUDIT_UNAVAILABLE`, e una sessione che l'executor ha perso risponde `EXECUTOR_SESSION_UNKNOWN`. Vedi [Proxy ed executor](/it/docs/proxy-and-executor).
 
@@ -126,7 +126,7 @@ if not envelope["success"]:
 
 ## Correlati
 
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)
 - [Template AGENTS.md](/it/docs/agents-md-template)
 - [Configurazione del server MCP](/it/docs/ai-agents-mcp)
 - [Server MCP remoto](/it/docs/ai-agents-mcp-remote)

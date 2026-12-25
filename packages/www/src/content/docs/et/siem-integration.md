@@ -8,7 +8,7 @@ tags:
 subcategory: operations
 order: 15
 language: et
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -81,10 +81,10 @@ Auditi torujuhe on sisend ligipääsulogimise ja jälgimise kontrollidele, näit
 **/account/console/audit** on portaalisisene vaade veebikonsooli kaudu tehtud toimingutele, omanikele ja administraatoritele. See vastab küsimusele, kes mida käivitas, ja on kiireim kontroll enne SIEM-i ühendamist.
 
 1. Loe kirjeid: käsukäivitused, konfiguratsiooni- ja poliitikasalvestused, astmelised kontrollid ja paljastamised, uusimad esimesena, koos aja, tüübi, tegija, sihtmärgi ja üksikasjaga. Agendi ja toe tegijad on märgitud.
-2. Filtreeri sündmuse tüübi või tegija kasutaja ID järgi ja vali **Load more** vanemate kirjete jaoks.
+2. Filtreeri sündmuse tüübi või tegija kasutaja ID järgi ja vali **Laadi rohkem** vanemate kirjete jaoks.
 3. Kontrolli räsiahelat. Iga päev näitab terve, katkise või veel kokkupakkimata ning loetamatud kirjed loetakse kokku.
 
-Plaanil ilma auditita organisatsioon näeb päevaste kirjete arvu eelvaadet ja linki tellimuse lehele.
+Paketil ilma auditita organisatsioon näeb päevaste kirjete arvu eelvaadet ja linki tellimuse lehele.
 
 ## Seotud
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: ru
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # CLI и серверный агент
@@ -79,6 +79,6 @@ rdc ops down               # Destroy cluster
 
 ## Примечание о Rediaccfile
 
-`Rediaccfile` запускает и останавливает свои сервисы через `renet compose -- ...`. Функции Rediaccfile выполняются на сервере, где эта команда уже установлена, поэтому один и тот же файл работает на любой машине.
+`Rediaccfile` запускает и останавливает свои сервисы через `renet compose -- ...`, команду агента Rediacc. Функции Rediaccfile выполняются на сервере, где агент уже установлен, поэтому один и тот же файл работает на любой машине.
 
 С рабочей станции запускайте и останавливайте рабочие нагрузки командами `rdc repo up` и `rdc repo down`.

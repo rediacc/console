@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: fr
-sourceHash: "aa2478f77b49d40d"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "13f1b90e4666afc9"
+sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
 ---
 
 # Clés et récupération
@@ -24,7 +24,7 @@ Chaque membre ouvre la configuration avec ses propres clés de déverrouillage e
 | **Clé d'approbation** | N'importe quelle passkey | Signe les approbations de commandes dangereuses |
 | **Code de récupération** | Code `RC1-` du kit de récupération | Ouvre la configuration quand aucune passkey n'est à portée de main |
 
-Une organisation qui veut un déverrouillage uniquement matériel active la politique **passkey obligatoire**, qui n'autorise que les passkeys et les codes de récupération. Les clés de déverrouillage s'ajoutent et se retirent sur la page Stockage de configuration sans rien rechiffrer.
+Une organisation peut activer **Exiger des clés d'accès** sur la page Coffre-fort. Les membres déverrouillent alors avec une passkey, et le code de récupération est le seul autre moyen. Les clés de déverrouillage s'ajoutent et se retirent sur la page Coffre-fort sans rien rechiffrer.
 
 ## Compatibilité des passkeys
 
@@ -49,15 +49,15 @@ Le serveur refuse de supprimer une clé de déverrouillage, de retirer un membre
 
 ## Membres
 
-Gérez les membres dans **Stockage de configuration → Membres**.
+Gérez les membres sur la page **Membres du coffre-fort** du portail.
 
 1. **Ajouter.** Le nouveau membre crée une paire de clés dans le navigateur, et le navigateur déverrouillé d'un administrateur scelle la clé d'organisation pour lui.
-2. **Vérifier.** Avant le partage de la clé, le membre lit le code affiché sur son propre écran, par téléphone ou en personne, et l'administrateur le saisit. L'administrateur lit ensuite le code du coffre, et le membre le saisit avant d'ouvrir la clé. Les deux codes figurent sur la page Emplacements de clés.
+2. **Vérifier.** Avant le partage de la clé, le membre lit le code affiché sur son propre écran, par téléphone ou en personne, et l'administrateur le saisit. L'administrateur lit ensuite le code du coffre, et le membre le saisit avant d'ouvrir la clé. Le portail affiche les deux codes sur la page des méthodes de déverrouillage.
 3. **Retirer.** Les clés et les tokens du membre sont supprimés aussitôt. L'authentification à deux facteurs et une nouvelle authentification sont exigées.
 
 ## Changer la clé d'organisation
 
-Utilisez la page Stockage de configuration ou exécutez :
+Utilisez la page Coffre-fort ou exécutez :
 
 ```bash
 rdc vault rotate-key
@@ -69,7 +69,7 @@ rdc vault rotate-key
 - Les membres retirés ne reçoivent rien.
 - Les secrets de machine et les autorisations d'agent prennent fin et doivent être émis de nouveau.
 
-Une organisation peut choisir à la place **réinviter après un changement de clé** : la nouvelle clé n'est remise qu'à l'administrateur, et chaque autre membre rejoint de nouveau par une invitation.
+Une organisation peut choisir à la place **Réinviter après le changement de clé** : la nouvelle clé n'est remise qu'à l'administrateur, et chaque autre membre rejoint de nouveau par une invitation.
 
 ## Voir aussi
 

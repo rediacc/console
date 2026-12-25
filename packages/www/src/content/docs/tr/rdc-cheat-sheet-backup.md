@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: tr
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Yedekleme Kopya Kağıdı
@@ -23,7 +23,7 @@ Anlık görüntüler, geri yüklemeler, saklama, zamanlamalar ve depoları makin
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Bir anlık görüntü yükler: önce tam envanter, sonra değişen veri |
 | `rdc backup snapshot <repo> --dry-run` | Nelerin yükleneceğini bildirir |
-| `rdc backup manifests <repo>` | Saklanan anlık görüntüleri deposu ve makinesiyle listeler |
+| `rdc backup manifests <repo> -o json` | Saklanan anlık görüntüleri deposu ve makinesiyle listeler |
 | `rdc backup browse <repo>` | Bir deponun içerdiği dosyaları listeler |
 | `rdc backup verify <repo>` | Yedeği parça deposuna karşı doğrular |
 | `rdc backup usage` | Kotaya karşı saklanan baytlar |

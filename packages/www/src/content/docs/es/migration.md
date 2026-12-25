@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: es
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "32c22c8c3aa38817b0c06f7b5eba4297dd2eb890"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Guía de migración
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-Usa `renet compose --`, nunca `docker compose` ni `sudo docker`. El envoltorio añade la red del host, las direcciones por servicio y el descubrimiento de servicios en los que se apoyan los repositorios, y un `docker compose` a secas se rechaza durante la validación. Además, `sudo` descarta `DOCKER_HOST`, lo que envía los contenedores al daemon del sistema. Los detalles del ciclo de vida están en [Servicios](/es/docs/services).
+Usa `renet compose --`, el comando del agente de Rediacc en la máquina, nunca `docker compose` ni `sudo docker`. El envoltorio añade la red del host, las direcciones por servicio y el descubrimiento de servicios en los que se apoyan los repositorios, y un `docker compose` a secas se rechaza durante la validación. Además, `sudo` descarta `DOCKER_HOST`, lo que envía los contenedores al daemon del sistema. Los detalles del ciclo de vida están en [Servicios](/es/docs/services).
 
 ## 5. Adaptar el archivo compose
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` monta el repositorio, inicia su daemon de Docker y ejecuta `up()` de los Rediaccfile. Para iniciar los servicios automáticamente tras un reinicio del servidor, ejecuta `rdc repo admin autostart enable my-project`, que guarda una clave en el servidor, de modo que cualquiera con root puede montar el repositorio. Consulta [Servicios](/es/docs/services-autostart).
+`repo up` monta el repositorio, inicia su daemon de Docker y ejecuta `up()` de los Rediaccfile. Para iniciar los servicios automáticamente tras un reinicio del servidor, ejecuta `rdc repo admin autostart enable my-project`, que guarda una clave en el servidor, de modo que cualquiera con root puede montar el repositorio. Consulta [Inicio automático en el arranque](/es/docs/services-autostart).
 
 ## Bases de datos y dependencias
 

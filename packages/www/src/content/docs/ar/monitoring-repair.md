@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.1
 language: ar
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # المراقبة: الإصلاح
@@ -43,7 +43,7 @@ rdc machine repair server-1 --code cert.expiry.near
 |---|---|
 | `datastore.usage.high` و`repo.disk.high` | قلّم، ثم أزل الحاويات المتوقفة والوحدات المعلّقة والصور غير المستخدمة |
 | `container.unhealthy` و`container.restart-loop` | أعد تشغيل الحاوية |
-| `renet.binary.replaced` | أعد تشغيل خدمات المستودع المتأثرة (في نافذة الصيانة فقط) |
+| إحدى خدمات Rediacc لا تزال تشغّل إصداراً جرى استبداله (ينتهي الرمز بـ `.binary.replaced`) | أعد تشغيل خدمات المستودع المتأثرة (في نافذة الصيانة فقط) |
 | `cert.expiry.near` | أعد تشغيل الوكيل ليعيد محاولة التجديد |
 | `acme.challenge.cname-shared` | أضف سجل مرساة ACME (أدناه) |
 | `repo.health.warning` و`repo.health.error` | شغّل `repair()` الخاصة بالمستودع |

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "ca091fde68276390"
-sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
+sourceHash: "c3e4116e466a71cb"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler. Grand bir depo için yerel sunucu önce insandan onay ister. Uzak sunucu, bu özellik açıksa insanın onayını portalda ister; değilse insanın çalıştıracağı komutu belirtir. Salt okunur bir grant, yıkıcı araçları tamamen gizler.
@@ -32,10 +32,10 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `advisory_show` | hayır | Seçilmiş bir bülteni gösterir: önem derecesi, KEV işareti, kaynak kimlikleri, bileşenler, sonda tanımı ve yayımlanma bilgisi. |
 | `backup_browse` | hayır | Bir deponun içerdiği dosyaları listeler. |
 | `backup_cancel` | hayır | Uzak bir makinede çalışan yedeklemeyi iptal eder. |
-| `backup_check` | hayır | Saklanan bir anlık görüntünün parola ile açılabildiğini, bir dosyayı geri yükleyerek kanıtlar. |
+| `backup_check` | hayır | Bu deponun kendi makinesinden alınmış en yeni anlık görüntüsünün parola ile açıldığını, bir dosyayı geri yükleyerek kanıtlar. |
 | `backup_immutability_show` | hayır | Geçerli gecikmeli silme penceresini gösterir. |
 | `backup_list` | hayır | Bir makinedeki yedekleme çıktılarını listeler. |
-| `backup_manifests` | hayır | Sunucuda kayıtlı yedek anlık görüntü bildirimlerini listeler. |
+| `backup_manifests` | hayır | Sunucuda kayıtlı yedek anlık görüntü bildirimlerini, her birini geldiği depo ve makineyle birlikte listeler. |
 | `backup_reconcile` | evet | Bir deponun saklanan bayt defterini depolamanın tuttuğu değere sıfırlar (yedek verilerini asla silmez). |
 | `backup_repair` | evet | Depolamanın kaybettiği veya hatalı tuttuğu yedek verilerini, bu makinedeki kopyadan yeniden yükler. |
 | `backup_restore` | evet | Bir yedekleme çıktısını canlı bir depoya dönüştürür. |
@@ -71,7 +71,7 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `job_status` | hayır | Bir ayrık işin durumunu gösterir. |
 | `job_wait` | hayır | Bir işin bitmesi için en fazla 50 sn bekler. |
 | `legal_credits` | hayır | Bu hesabın kalan kredi bakiyesini gösterir. |
-| `legal_terms` | hayır | Yasal belgelerin bağlantılarını CLI dilinde, bağlayıcı İngilizce bağlantılarla birlikte yazdırır; ayrıca güncel Hizmet Şartları sürümünü sağlama toplamı ve arşiv URL'siyle, kayıtlı kabulü (oturum açıkken hesap sunucusundan, anonimken bu yapılandırmadan) ve sözleşme tarafını gösterir. |
+| `legal_terms` | hayır | Yasal belgelerin bağlantılarını onay metinlerinin dilinde, bağlayıcı İngilizce bağlantılarla birlikte yazdırır; ayrıca güncel Hizmet Koşulları sürümünü sağlama toplamı ve arşiv URL'siyle, kayıtlı kabulü (oturum açıkken hesap sunucusundan, anonimken bu yapılandırmadan) ve sözleşme tarafını gösterir. |
 | `machine_access_show` | hayır | Bir makineye bağlı erişim anahtarlarını ve her birinin orada çözümlediği aralıkları gösterir. |
 | `machine_add` | hayır | SSH ile ulaşılabilen mevcut bir makineyi kaydeder. |
 | `machine_containers` | hayır | Bir makinedeki Docker konteynerlerini listeler. |
@@ -99,7 +99,7 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `repo_checkout` | evet | Değişmez bir commit'i (veya dal ucunu) anında yeni, yazılabilir bir çalışma çatalına kopyalar ve HEAD'i oraya yönlendirir. |
 | `repo_commit` | evet | Bağlı bir çalışma çatalını yeni, değişmez bir commit'e dondurur (git benzeri). |
 | `repo_create` | evet | Yeni bir depo oluşturur. |
-| `repo_delete` | evet | Bir depoyu ve verilerini siler. |
+| `repo_delete` | evet | Bir depoyu ve verilerini siler: makinedeki konteynerleri, birimleri ve imajı yok edilir. |
 | `repo_diff` | hayır | İki çatallanmış depo arasında git tarzı dosya düzeyinde fark. |
 | `repo_down` | evet | Bir deponun Docker konteynerlerini durdurur (Rediaccfile down çalıştırır). |
 | `repo_exec` | evet | Bir depo konteynerinin içinde komut çalıştırır. |
@@ -122,7 +122,7 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `repo_secret_list` | hayır | Sır anahtarlarını ve kiplerini listeler (değerleri veya özetleri asla göstermez). |
 | `repo_status` | hayır | Bir deponun durumunu getirir (bağlama durumu, Docker arka plan hizmetinin çalışıp çalışmadığı, konteyner sayısı, disk kullanımı). |
 | `repo_trim` | hayır | Bağlı depolardan veri deposu havuzu alanını geri kazanır (çevrimiçi, kesintisiz). |
-| `repo_up` | evet | Bir depoyu dağıtır veya günceller (Rediaccfile'ın up() adımlarını çalıştırır, konteynerleri başlatır). |
+| `repo_up` | evet | Bir depoyu dağıtır veya günceller (Rediaccfile'ın up() adımlarını çalıştırır, çalışmayanları başlatır). |
 
 <!-- <<< translated-table -->
 
@@ -150,4 +150,4 @@ Bu araçlar çağıranın kendi diskini okur; bu yüzden yalnızca `rdc mcp serv
 
 - [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
 - [Uzak MCP sunucusu](/en/docs/ai-agents-mcp-remote)
-- [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)

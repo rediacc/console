@@ -18,8 +18,8 @@ proofs:
   - id: import-check-script
     ref: packages/cli/src/services/import-check/collect-script.ts#COLLECT_SCRIPT
     hash: 'f40bfa07319e'
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 移行ガイド
@@ -109,7 +109,7 @@ down() {
 }
 ```
 
-`docker compose`や`sudo docker`ではなく、必ず`renet compose --`を使ってください。このラッパーは、リポジトリが前提とするホストネットワーキング、サービスごとのアドレス、サービスディスカバリーを追加します。素の`docker compose`は、検証で拒否されます。また、`sudo`は`DOCKER_HOST`を落としてしまうため、コンテナーがシステムのデーモンに送られます。ライフサイクルの詳細は、[サービス](/ja/docs/services)にあります。
+`docker compose`や`sudo docker`ではなく、必ずマシン上のRediaccエージェントのコマンドである`renet compose --`を使ってください。このラッパーは、リポジトリが前提とするホストネットワーキング、サービスごとのアドレス、サービスディスカバリーを追加します。素の`docker compose`は、検証で拒否されます。また、`sudo`は`DOCKER_HOST`を落としてしまうため、コンテナーがシステムのデーモンに送られます。ライフサイクルの詳細は、[サービス](/ja/docs/services)にあります。
 
 ## 5. composeファイルを調整する
 
@@ -122,7 +122,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up`は、リポジトリをマウントし、そのDockerデーモンを起動して、Rediaccfileの`up()`を実行します。サーバーの再起動後にサービスを自動で起動するには、`rdc repo admin autostart enable my-project`を実行します。サーバーにキーが保存されるため、root権限を持つ人なら誰でもリポジトリをマウントできます。[サービス](/ja/docs/services-autostart)を参照してください。
+`repo up`は、リポジトリをマウントし、そのDockerデーモンを起動して、Rediaccfileの`up()`を実行します。サーバーの再起動後にサービスを自動で起動するには、`rdc repo admin autostart enable my-project`を実行します。サーバーにキーが保存されるため、root権限を持つ人なら誰でもリポジトリをマウントできます。[起動時の自動起動](/ja/docs/services-autostart)を参照してください。
 
 ## データベースと依存関係
 

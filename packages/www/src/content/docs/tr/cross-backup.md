@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 5
 language: tr
-sourceHash: "0ae4e8eea8cdeccd"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
@@ -20,11 +20,11 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Sorun
 
-Şirket, verileri **yalnızca aynı makineye** yedeklemenin risklerinin farkına vardı: 
+Tek yedeği, koruduğu veriyle aynı makinede tutmak bir strateji değildir. Tek bir olay ikisini de yok edebilir:
 * Donanım arızaları 
 * Siber saldırılar 
 * Savaş, deprem, yangın, sel gibi fiziki afetler 
-* Veri kaybına karşı yetersiz koruma
+* Tüm makineyi silen bir hata
 
 **Çözüm Arayın:** 
 * 20 TB verinin **uzak bir sunucuya** yedeklenmesine karar verilmiştir. 
@@ -50,7 +50,7 @@ Bir müşteri aramasından sonra:
 * İlk defa 20 TB verinin uzaktaki bir sunucuya aktarılması 2 hafta sürer
 
 ### 2. **Saatlik Çapraz Yedeklemeler** 
-* Her saat başı tam yedekleme algısı oluşturulup **yalnızca değişen veriler** aktarılır
+* Her saat diğer makinedeki kopya **güncel hale getirilir**, ancak **yalnızca değişen veriler** aktarılır
 
 ### 3. **Afet Senaryolarına Hazırlık** 
 * Veriler **kıtalararası** sunuculara bile yedeklenebilir 

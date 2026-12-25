@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: tr
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Commit'leri birleştirme ve temizleme
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Bir commit, bir dal ucu veya `HEAD` ona üst zincir üzerinden ulaştığında erişilebilirdir. `gc`, makinedeki hiçbir referansın ulaşmadığı commit'leri listeler ve yalnızca `--apply` ile siler. Bağlı bir commit veya bir çalışma fork'u asla toplanmaz.
+Bir commit, bir dal ucu veya `HEAD` ona üst zincir üzerinden ulaştığında erişilebilirdir. `gc`, makinedeki hiçbir referansın ulaşmadığı commit'leri listeler ve yalnızca `--apply` ile siler. Bağlı bir commit veya bir çalışma fork'u asla toplanmaz. Bir promote işleminin yerine yenisini koyduğu veriler de toplanmaz: `gc` bu `pre-promote-` girdilerini ayrı olarak listeler ve `rdc repo delete <name>:pre-promote-<date>` artık gerekmeyen bir girdiyi siler. İki noktadan sonraki kısmı her zaman yazın: bu kısım olmazsa ad, uygulamanın kendisini belirtir. Bu durumda yapılandırmada uygulamanın bir fork'u bulunduğu sürece komut reddedilir, aksi halde uygulamayı siler.
 
 ## Referansları denetleme
 
@@ -54,7 +54,7 @@ Bir commit, bir dal ucu veya `HEAD` ona üst zincir üzerinden ulaştığında e
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` salt okunurdur. Sarkan referansları (makinede bulunmayan bir commit'e işaret eden bir dal veya `HEAD`) ve yetim commit'leri (hiçbir referansın ulaşmadığı commit'ler) bildirir. Yetimleri `rdc repo gc --apply` ile geri kazanın.
+`fsck` salt okunurdur. Sarkan referansları (makinede bulunmayan bir commit'e işaret eden bir dal veya `HEAD`) ve yetim commit'leri (hiçbir referansın ulaşmadığı commit'ler) bildirir. Yetim commit'leri silmek için önce `rdc repo gc -m server-1` komutunun önizlemesine bakın, ardından `--apply` ekleyin.
 
 ## İlgili sayfalar
 

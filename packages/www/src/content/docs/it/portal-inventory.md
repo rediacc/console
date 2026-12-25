@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "a7724d3e8b454838"
+sourceHash: "3308d220a8f2548e"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
@@ -20,7 +20,7 @@ L'inventario è la home del portale, all'indirizzo **/account/dashboard**. Rispo
 La barra sopra le schede contiene tre riquadri, in quest'ordine:
 
 - **Archiviazione backup** mostra lo spazio di backup ospitato usato rispetto alla quota del piano. Quando le macchine segnalano backup non riusciti nelle ultime 24 ore, il riquadro aggiunge il conteggio e quante macchine hanno risposto.
-- **Macchine** mostra le macchine in uso rispetto al numero del piano e quante sono nuove.
+- **Macchine** mostra le macchine che contano rispetto al numero coperto dal piano, e quante sono nuove. Una nuova macchina conta dopo 7 giorni.
 - **Crediti IA** mostra i crediti rimasti, oppure `Con il tuo provider` quando l'organizzazione usa un proprio provider di modelli.
 
 Ogni riquadro si compila man mano che arriva la sua risposta, quindi una risposta lenta non blocca mai le altre.

@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: ar
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # ورقة مرجعية للنسخ الاحتياطي
@@ -23,7 +23,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | يرفع لقطة: الجرد الكامل أولاً ثم البيانات المتغيرة |
 | `rdc backup snapshot <repo> --dry-run` | يبلّغ بما سيُرفع |
-| `rdc backup manifests <repo>` | يسرد اللقطات المخزّنة مع مستودعها وجهازها |
+| `rdc backup manifests <repo> -o json` | يسرد اللقطات المخزّنة مع مستودعها وجهازها |
 | `rdc backup browse <repo>` | يسرد الملفات التي يحتويها المستودع |
 | `rdc backup verify <repo>` | يتحقق من النسخة الاحتياطية مقابل مخزن الأجزاء |
 | `rdc backup usage` | البايتات المخزّنة مقابل الحصة |

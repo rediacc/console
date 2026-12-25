@@ -1,6 +1,6 @@
 ---
 title: "Installation sur site"
-description: "Installez le serveur de comptes Rediacc sur une machine contrôlée par l'opérateur avec une seule commande, et gardez-le à jour."
+description: "Installez le serveur de compte Rediacc sur une machine contrôlée par l'opérateur avec une seule commande, et gardez-le à jour."
 category: "Guides"
 tags:
   - account
@@ -14,7 +14,7 @@ sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 
 # Installation sur site
 
-Rediacc peut exécuter le serveur de comptes, le portail web et la distribution de la CLI sur une infrastructure que le client contrôle. `rdc server install` fait tout le travail sur une machine joignable par SSH : contrôles de la machine, configuration de l'agent Rediacc, DNS, TLS, génération des clés, licences, démarrage et compte propriétaire. Un compte enregistré est requis (`rdc auth login`). Le serveur gère ensuite ses propres licences dans les limites de l'offre.
+Rediacc peut exécuter le serveur de compte, le portail web et la distribution de la CLI sur une infrastructure que le client contrôle. `rdc server install` fait tout le travail sur une machine joignable par SSH : contrôles de la machine, configuration de l'agent Rediacc, DNS, TLS, génération des clés, licences, démarrage et compte propriétaire. Un compte enregistré est requis (`rdc auth login`). Le serveur gère ensuite ses propres licences dans les limites du forfait.
 
 Chaque valeur a une option. Dans un terminal, une valeur manquante est demandée. Avec `--yes`, rien n'est demandé et une valeur manquante est refusée. Chaque étape est enregistrée : une nouvelle exécution saute ce qui est fait.
 
@@ -57,7 +57,7 @@ L'image du serveur est par défaut `ghcr.io/rediacc/server:latest`. `--image` ch
 rdc server status accounts.example.com
 ```
 
-L'état affiche la santé, l'offre, le certificat et l'image. `--machine` et `--repo` désignent la cible lorsque l'appareil n'a pas d'enregistrement d'installation pour le domaine.
+L'état affiche la santé, le forfait, le certificat et l'image. `--machine` et `--repo` désignent la cible lorsque l'appareil n'a pas d'enregistrement d'installation pour le domaine.
 
 ## Passkeys et stockage de configuration
 

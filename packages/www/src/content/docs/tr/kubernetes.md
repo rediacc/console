@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ Küme, Rediacc tarafından kurulan ve yönetilen [k3s](https://k3s.io/) çalış
 |---|---|---|
 | Çalışma ortamı | Yalıtılmış Docker daemon'u | Bir kümedeki ad alanı |
 | Ortam değişkeni | `DOCKER_HOST` | `KUBECONFIG` |
-| Dağıtım sarmalayıcısı | `renet compose` | `renet kube` |
+| Dağıtımı yapan | Rediaccfile içindeki `renet compose` | `manifests/` içindeki dosyalar, `rdc repo up` tarafından uygulanır |
 | Fork | Deponun kopyası | Ad alanının ve birimlerinin kopyası |
 | Tüm yerin kopyası | Uygulanmaz | `rdc cluster fork`, `rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: names
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Rediaccfile'da her iki çalışma ortamını da destekleme
+## Bir kümeye dağıtım
 
-Bir depoyu Docker ile Kubernetes arasında taşımak, bildirim dönüştürmesine değil bir kurala dayanır. `up()` ve `down()` altında her iki yolu da sağlayan bir depo her iki yönde serbestçe taşınır. Küme hedefinde `KUBECONFIG`, makine hedefinde `DOCKER_HOST` ayarlanır.
+`rdc repo up`, deponun `manifests/` klasöründeki her dosyayı deponun ad alanına uygular, ardından Rediaccfile'ın `up()` işlevini çalıştırır. Alt klasörler okunmaz. Rediaccfile'ın bildirimler için bir komuta ihtiyacı yoktur:
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-Hedefin çalışma ortamına sahip olmayan bir depo, veri aktarımından sonra eksik yolu belirten bir mesajla reddedilir. Hiçbir şey bozulmaz.
+Her iki işlevde de `KUBECONFIG` ayarlanır, `DOCKER_HOST` ayarlanmaz. `renet compose` içeren bir Rediaccfile bir kümede reddedilir; bu yüzden tek bir Rediaccfile hem bir makineye hem de bir kümeye hizmet edemez. Rediacc bir compose dosyasını bildirimlere dönüştürmez.
 
 ## Depoyu fork'lama
 

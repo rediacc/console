@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # ネットワーク
@@ -29,11 +29,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 各マシン上のTraefikリバースプロキシは、すべてのリポジトリの稼働中のコンテナーを数秒以内に検出し、そのラベルを読み取って、結果を適用します。HTTP/HTTPSのルーティング、TLSの終端、TCP/UDPの転送です。
 
-`renet compose`で起動したコンテナーは、プロキシを手動で設定しなくても、ルーティングできるようになります。マシンのRediaccエージェントを更新しても、トラフィックは中断されません。プロキシは最後に把握した設定で提供し続け、アプリケーションのコンテナーにも触れません。
+`rediacc.service_port`ラベルを持ち、`renet compose`で起動したコンテナーは、プロキシを手動で設定しなくても、ルーティングできるようになります。マシンのRediaccエージェントを更新しても、トラフィックは中断されません。プロキシは最後に把握した設定で提供し続け、アプリケーションのコンテナーにも触れません。
 
 ルーティングを制御するラベルには、2つの層があります。
 
-- **`rediacc.*`ラベル**は自動的に注入されます。これだけを持つコンテナーには、自動のルート`{service}.{repo}.{machine}.{baseDomain}`が割り当てられます。フォークには、親のワイルドカード証明書のもとで、`{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`が割り当てられるため、フォークに新しい証明書は不要です。
+- **`rediacc.*`ラベル**は自動的に注入されます。さらに`rediacc.service_port`を設定したサービスには、自動のルート`{service}.{repo}.{machine}.{baseDomain}`が割り当てられます。フォークには、親のワイルドカード証明書のもとで、`{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`が割り当てられるため、フォークに新しい証明書は不要です。
 - **`traefik.*`ラベル**は、カスタムドメイン、TLS、エントリポイントのために、composeファイルに書きます。
 
 両方の層については、[ルーティングラベル](/ja/docs/networking-labels)を参照してください。
@@ -77,7 +77,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## トラブルシューティング
 
-マシン上で、`renet proxy status`、`renet proxy routes`、`renet proxy health`を使って確認します。
+マシン上のRediaccエージェントが、プロキシの状態、ルート、その正常性を報告します。ワークステーションからは次のとおりです。
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | 問題 | 原因 | 対処 |
 |---|---|---|

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -37,7 +37,7 @@ Ainult toimingud, mis kontrollivad täielikul tasemel, loevad või edendavad sal
 
 ## Kuidas litsents väljastatakse ja uuendatakse
 
-Töökoht taotleb litsentsi autenditult ja server allkirjastab selle järgmise järjenumbriga. Uuendus käib masinast, millel pole konto mandaate: paigaldatud litsents ise on õiguse tõend. Uuendus säilitab hoidla identiteedi ja saab uued kehtivusaknad. Uuendust ei lükata kunagi tagasi masinate arvu tõttu. Vaata [Litsentsi uuendamine masinates](/et/docs/subscription-licensing-renewal).
+Töökoht taotleb litsentsi autenditult ja server allkirjastab selle järgmise järjenumbriga. Uuendus käib masinast, millel pole konto mandaate: paigaldatud litsents ise on õiguse tõend. Uuendus säilitab hoidla identiteedi ja saab uued kehtivusaknad. Uuendust ei lükata kunagi tagasi masinate arvu tõttu, uue litsentsi aga võib tagasi lükata. Vaata [Litsentsi uuendamine masinates](/et/docs/subscription-licensing-renewal).
 
 Uuendusest saab keelduda ühe nende koodidega. Keeldumine jätab paigaldatud litsentsi puutumata.
 
@@ -47,15 +47,16 @@ Uuendusest saab keelduda ühe nende koodidega. Keeldumine jätab paigaldatud lit
 | `INVALID_LICENSE_PAYLOAD` | Litsents on vigase kujuga |
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Lisatud delegeerimissertifikaat ebaõnnestus, aegus või tühistati |
 | `LICENSE_IDENTITY_MISMATCH` | Masin pole litsentsitud masin ja 40-päevane armuaeg on möödas |
-| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | Tellimus vajab tähelepanu |
+| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | Tellimus vajab tähelepanu |
+| `MACHINE_REMOVED` | Masin on kontolt eemaldatud. Vaata [Miks uuendusest keeldutakse](/et/docs/subscription-licensing-renewal#miks-uuendusest-keeldutakse) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Hoidla kuulub teisele tellimusele |
 | `LICENSE_RENEWAL_FAILED` | Mis tahes muu tõrge |
 
 ## Delegeerimine kohapealsele
 
-Kohapealne server allkirjastab litsentse oma võtmega, mille volitab ülesvoolu kontoserveri delegeerimissertifikaat. Rediacci agent kontrollib mõlemat taset: sertifikaati Rediacci vastu, seejärel litsentsi sertifikaadi vastu. Kohapealne server ei saa allkirjastada väljaspool oma plaanipiire, ei saa ületada sertifikaadis olevat väljastuste koguarvu ega jätkata allkirjastamist pärast kehtivuse lõppu. Igal tellimusel on üks aktiivne sertifikaat ja kliendid haldavad seda portaalis aadressil **/account/delegation-certs**.
+Kohapealne server allkirjastab litsentse oma võtmega, mille volitab ülesvoolu kontoserveri delegeerimissertifikaat. Rediacci agent kontrollib mõlemat taset: sertifikaati Rediacci vastu, seejärel litsentsi sertifikaadi vastu. Masin lükkab tagasi litsentsi, mis ületab sertifikaadis oleva paketi, hoidla suuruse või väljastuste koguarvu või mida kasutatakse pärast sertifikaadi aegumist. Masinaid ja igakuiseid väljastusi loeb kohapealne server ise. Igal tellimusel on üks aktiivne sertifikaat ja kliendid haldavad seda portaalis aadressil **/account/delegation-certs**.
 
-Kehtivus, plaani vaikeväärtused, ühe aktiivse jõustamine ja portaali töövoog on lehel [Delegeerimissertifikaadid](/et/docs/license-chain-delegation). Võrguühenduseta uuendus, hargnemise tuvastamine ja auditid on lehel [Õhkvaakumiga uuendamine ja audit](/et/docs/license-chain-air-gapped).
+Kehtivus, paketi vaikeväärtused, ühe aktiivse jõustamine ja portaali töövoog on lehel [Delegeerimissertifikaadid](/et/docs/license-chain-delegation). Võrguühenduseta uuendus, hargnemise tuvastamine ja auditid on lehel [Õhkvaakumiga uuendamine ja audit](/et/docs/license-chain-air-gapped).
 
 ## Seotud
 

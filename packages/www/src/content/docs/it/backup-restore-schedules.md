@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: it
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Backup pianificati
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Limiti di caricamento, di lettura del disco e di CPU. `none` azzera gli ultimi due |
 | `--include <repos>`, `--exclude <repos>` | Filtri separati da virgole. Impostarne uno azzera l'altro, e `none` azzera un filtro |
 | `--include-forks`, `--no-include-forks` | Esegue il backup anche dei fork di ogni repository coperto dalla strategia. Disattivato per impostazione predefinita |
-| `--retention <spec>` | Per esempio `last=7,daily=7,weekly=4,monthly=6`. `none` la rimuove |
+| `--retention <spec>` | Per esempio `last=7,daily=7,weekly=4,monthly=6`. `none` la rimuove. Vedi [Dichiarare una policy](/it/docs/backup-restore-retention#declare-a-policy) per le applicazioni che raggiunge |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Vedi [Backup di livello critico](/it/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Attiva o disattiva la strategia |
 
@@ -71,6 +71,9 @@ Una strategia non associata ad alcuna macchina non viene mai distribuita. L'asso
 3. Distribuisci: `rdc backup schedule -m server-1`. Ripeti dopo ogni modifica a una strategia o a un'associazione. Dopo che l'ultima strategia è stata disabilitata o dissociata, questo comando rimuove i timer dalla macchina. Fino ad allora continuano a girare. Il comando chiede prima conferma, perché così si fermano tutti i backup pianificati su quella macchina, e i timer di un'altra configurazione possono sembrare uguali. Uno script lo conferma con `--adopt-origin`.
 
 Il deploy tocca solo le pianificazioni il cui contenuto è cambiato, quindi una ripetizione non fa nulla. Se è in corso un backup per una strategia che sta per cambiare, il deploy si ferma con un suggerimento di annullarlo oppure di passare `--force`, che applica la modifica al tick successivo senza terminare l'esecuzione. `--reset-failed` azzera il registro della macchina delle esecuzioni fallite in precedenza dopo un deploy riuscito, ed è disattivato per impostazione predefinita così gli errori precedenti restano visibili agli avvisi.
+
+Il deploy confronta i nuovi timer con quelli sulla macchina. Indica ogni originale di cui si farebbe il backup meno spesso, con l'intervallo più lungo o il numero di backup a settimana, prima e dopo. Più backup entro un'ora contano come uno. Una persona viene avvisata e il deploy prosegue, mentre un agente IA viene rifiutato. Un orario impostato sulla macchina stessa, con `systemctl edit`, resta in vigore e non viene confrontato.
+
 
 ## Eseguire, ispezionare e annullare
 

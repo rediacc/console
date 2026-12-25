@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: pt
-sourceHash: "9d36d2259deb5662"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "ecf6d46229043e2b"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 O Model Context Protocol (MCP) permite que um agente de IA chame operações do `rdc` como ferramentas, em vez de escrever comandos de shell. O Rediacc oferece dois servidores MCP, ambos alimentados por um único registo de ferramentas: um servidor local, que corre na máquina do utilizador, e um servidor remoto, que serve uma concessão por agente.

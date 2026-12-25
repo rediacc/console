@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: fr
-sourceHash: "e75f616249e22a30"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "93fc3e0f40f4d97b"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 # Modèle de sécurité : agents et politique
@@ -20,13 +20,13 @@ Un agent IA se connecte à Rediacc par une URL MCP distante. Cette page indique 
 
 ![Flux MCP distant](/img/security-remote-mcp-flow.svg)
 
-Une autorisation d'agent est le détenteur de clé derrière une URL MCP distante. Elle porte la clé d'une seule configuration et les clés de politique, jamais la clé de l'organisation : un agent lit donc exactement ce que lit sa personne.
+Une autorisation d'agent est le détenteur de clé derrière une URL MCP distante. Elle ouvre une configuration, ou seulement les machines et les dépôts que l'autorisation désigne, et elle ne porte jamais la clé d'organisation. Un agent lit au plus ce que lit sa personne. Le service de commandes hébergé peut conserver les parties ouvertes dans sa mémoire vive entre les appels jusqu'à la fin de l'autorisation ([détails](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Durée.** Une URL vit 7 jours par défaut et 30 jours au plus, puis expire ou est révoquée. Un client qui détient une autorisation expirée est invité à autoriser de nouveau.
 - **Portée.** Une autorisation atteint une seule configuration dans une seule région (eu, us ou asia). Une URL présentée à une autre région est refusée, en nommant la bonne région, et jamais transmise. Les installations sur site forment une seule région.
-- **Approbation.** Un agent n'agit que là où un accord explicite de l'humain et le plafond de politique l'autorisent tous deux. Chaque commande dangereuse qu'il propose attend l'approbation d'une personne.
+- **Approbation.** Un agent n'agit que là où un accord explicite de l'humain et le plafond de politique l'autorisent tous deux. Certaines étapes attendent l'approbation d'une personne, et d'autres étapes peuvent s'exécuter sans question.
 - **Limites.** Un agent ne peut ni modifier la politique, ni lire les valeurs des secrets, ni élargir sa propre autorisation.
-- **Rayon d'impact.** Une URL divulguée agit comme cet utilisateur sur sa seule configuration jusqu'à son expiration ou sa révocation. Révoquez-la depuis le portail du compte.
+- **Rayon d'impact.** L'URL seule n'ouvre rien. Un identifiant d'accès divulgué agit comme cet utilisateur sur sa seule configuration jusqu'à l'expiration ou la révocation de l'autorisation. Révoquez l'autorisation depuis le portail du compte.
 
 La sortie des outils atteint le fournisseur de modèle que l'utilisateur connecte, que Rediacc ne choisit pas. Voir [Sécurité des agents IA](/fr/docs/ai-agents-safety).
 

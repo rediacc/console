@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: zh
-sourceHash: "b5880d0a3b9ea59a"
+sourceHash: "b42edd3ee26b13f0"
 sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
 ---
 
@@ -36,7 +36,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={2} />
 
-输出描述了迁移过程：第一阶段在源端保持在线的同时传输 2 GB 的主要数据，然后打印切换行，显示实际的 `DOWNTIME`：对于一个两 GB 的仓库，仅约数十兆字节、大约二十秒。
+输出描述了迁移过程：第一阶段在源端保持在线的同时传输 2 GB 的主要数据，然后打印切换行，显示实际的 `DOWNTIME`。对于这个两 GB 的仓库，本次约为 4 秒，期间复制了约 23 MB。
 
 ## 第三步：验证新家
 

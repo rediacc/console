@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: pt
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ Uma execução que ultrapasse o intervalo da sua agenda não coloca outra em fil
 | Indisponibilidade | Nenhuma | Paragem e arranque por repositório |
 | Frequência | De hora a hora ou mais rápido | Diária ou semanal |
 
-Ambos escrevem no mesmo armazenamento de chunks, e as células partilhadas são guardadas uma só vez. Um repositório pode ter uma estratégia a quente de hora a hora e uma a frio semanal. As estratégias estão em [Backups agendados](/pt/docs/backup-restore-schedules).
+Ambos escrevem no mesmo armazenamento de chunks, e os dados que ambos contêm são guardados uma só vez. Um repositório pode ter uma estratégia a quente de hora a hora e uma a frio semanal. As estratégias estão em [Backups agendados](/pt/docs/backup-restore-schedules).
 
 ## Relacionado
 

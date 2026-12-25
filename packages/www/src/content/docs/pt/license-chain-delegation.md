@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.1
 language: pt
-sourceHash: "f2f11e2edbd36f4c"
+sourceHash: "a3d1a527c6db0f6e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Certificados de Delegação
 
-Um certificado de delegação autoriza uma instalação on-premise a assinar licenças com a sua própria chave, dentro dos limites da subscrição. As organizações cujas máquinas alcançam o servidor de contas do Rediacc não precisam de um. A página do portal em **/account/delegation-certs** é visível para todos os clientes, e só os limites de validade diferem por plano.
+Um certificado de delegação autoriza uma instalação on-premise a assinar licenças com a sua própria chave, dentro dos limites da subscrição. As organizações cujas máquinas alcançam o servidor de conta do Rediacc não precisam de um. A página do portal em **/account/delegation-certs** é visível para todos os clientes, e só os limites de validade diferem por plano.
 
 ## O que um certificado contém
 
@@ -33,7 +33,7 @@ O valor predefinido aplica-se quando não é pedida nenhuma duração, e o máxi
 
 A caixa de diálogo de criação mostra uma pré-visualização da duração efetiva e indica porque foi encurtada: o máximo do plano, uma substituição da subscrição ou o fim da subscrição.
 
-As instalações com renovação automática renovam quando resta cerca de um terço da validade, nunca depois do limiar configurado.
+As instalações com renovação automática renovam quando resta cerca de um terço da validade, mas nunca antes do número de dias configurado em relação à expiração (14 por predefinição).
 
 ## Um certificado ativo
 
@@ -55,10 +55,9 @@ A criação está limitada a 10 tentativas por 24 horas deslizantes por subscri�
 
 ## Ativar a renovação automática
 
-1. Abra **/account/delegation-certs** e selecione **Get auto-renew token**.
-2. Copie os valores `UPSTREAM_URL` e `UPSTREAM_API_KEY` para o `.env` on-premise.
+O `rdc server install` ativa-a quando é a conta com sessão iniciada que emite o certificado. Cria um token e escreve os valores `UPSTREAM_URL` e `UPSTREAM_API_KEY` nas definições do servidor. O portal não tem nenhum botão para este token.
 
-O token serve apenas para renovação, nunca expira e não consegue ler nem alterar mais nada. Só pode ser emitido nesta página. As definições de ambiente estão em [Instalação On-Premise](/pt/docs/on-premise).
+O token nunca expira e não dá acesso à conta: pode renovar o certificado e, se ativar o reencaminhamento de mensagens push, enviá-las. As definições de ambiente estão em [Instalação On-Premise](/pt/docs/on-premise).
 
 ## Relacionado
 

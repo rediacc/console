@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: it
-sourceHash: "56c06a26fc47d2f6"
+sourceHash: "e627d20115d988d3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Quando gli altri perdono i dati per sempre, tu puoi viaggiare indietro nel tempo.**
 
-**Nota:** Questo è un **esempio di caso d'uso** che mostra come Rediacc gestisce questo tipo di problema. Siamo una startup. Questi sono scenari realistici per cui il prodotto è stato costruito, non casi studio di clienti già completati.
+**Nota:** Questo è un **esempio di caso d'uso** che mostra come Rediacc gestisce questo tipo di problema. Rediacc è una startup. Questi sono scenari realistici per cui il prodotto è stato costruito, non casi studio completati.
 
 **Scenario di crisi:** Un nuovo assunto ha **eliminato accidentalmente** righe critiche dal tuo database di produzione 3 settimane fa. Il tuo sistema di backup conserva solo 2 settimane di storia. Con una configurazione normale, quei dati sono perduti.
 
@@ -26,12 +26,12 @@ Mehmet gestisce il database di una grande piattaforma e-commerce. Una mattina i 
 * I backup completi vengono eseguiti una volta alla settimana
 * I **backup incrementali** vengono registrati giornalmente
 
-**Il dilemma:** l'eliminazione è avvenuta **prima della data dei backup completi**, quindi i dati persi non si trovano in nessun file di backup. I backup giornalieri **registrano solo i dati più recenti**, quindi **gli elementi eliminati non possono essere recuperati**.
+**Il dilemma:** l'eliminazione è avvenuta **prima del backup più vecchio ancora conservato**, quindi i dati persi non si trovano in nessun file di backup. I backup giornalieri contengono **solo le modifiche delle ultime 2 settimane**, quindi **le righe eliminate non possono essere recuperate**.
 
 ## Impatto della Crisi
 
 A causa dei dati persi:
-* I clienti **non possono elaborare le richieste di rimborso**
+* L'azienda **non può elaborare le richieste di rimborso** dei propri clienti
 * Si verificano incoerenze nel sistema di pagamento
 * Le lamentele si diffondono rapidamente sui social media
 
@@ -51,7 +51,7 @@ Ecco la configurazione a "macchina del tempo" che Mehmet costruisce con Rediacc:
 ![Recupero nel Tempo](/img/time-travel-recovery.svg)
 
 ### 1. **Snapshot**
-* Rediacc acquisisce automaticamente snapshot del sistema ogni ora
+* Una strategia di backup acquisisce ogni ora uno snapshot del repository, e una policy di retention conserva gli snapshot per più di 3 settimane
 * Questi snapshot coprono anche i momenti immediatamente prima dell'eliminazione dei dati
 
 ### 2. **Tornare Indietro nel Tempo**

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: tr
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ Zamanlama aralığından uzun süren bir çalıştırma başka bir çalıştırm
 | Kesinti | Yok | Depo başına durdurma ve başlatma |
 | Sıklık | Saatlik veya daha sık | Günlük veya haftalık |
 
-İkisi de aynı parça deposuna yazar ve ortak hücreler bir kez saklanır. Bir depo saatlik sıcak bir stratejide ve haftalık soğuk bir stratejide olabilir. Stratejiler [Zamanlanmış yedekler](/en/docs/backup-restore-schedules) sayfasındadır.
+İkisi de aynı parça deposuna yazar ve ikisinin de içerdiği veri bir kez saklanır. Bir depo saatlik sıcak bir stratejide ve haftalık soğuk bir stratejide olabilir. Stratejiler [Zamanlanmış yedekler](/tr/docs/backup-restore-schedules) sayfasındadır.
 
 ## İlgili sayfalar
 

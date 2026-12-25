@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 1
 language: et
-sourceHash: "0ec3bc74ac89589d"
+sourceHash: "9f70969f6bd1600f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -121,6 +121,47 @@ Pull-requesti eelvaatesaidilt paigaldatud CLI seadistatakse selle eelvaate jaoks
 Käsud, mis muudavad masinat, näiteks juurutused, varukoopiad ja `rdc machine setup`, paigaldavad sinna esmalt sobiva Rediacci agendi. Uuendus ei katkesta liiklust: marsruudid teenindavad edasi oma viimasest konfiguratsioonist, olemasolevaid ühendusi see ei mõjuta ja rakenduse konteinereid ei puututa. Ainult lugemise käsud ei asenda kunagi agenti ja prindivad hoiatuse, kui versioonid erinevad.
 
 Jäta proksi marsruutide värskendamine pärast uuendust vahele lipuga `--skip-router-restart` või `REDIACC_SKIP_ROUTER_RESTART=1`.
+
+## Kasutusandmed
+
+`rdc` saadab kasutusandmeid, näiteks milline käsk käivitati, kui kaua see kestis ja kas see ebaõnnestus, alles siis, kui inimene on jah öelnud. See küsib üks kord terminalis, käsu `rdc auth login` või `rdc config init` ajal. [Telemetria poliitika](/et/telemetry-policy) loetleb kõik. Vastust saab igal ajal muuta:
+
+| Ülesanne | Käsk |
+|------|---------|
+| Ütle ei | `rdc telemetry off` |
+| Vaata küsimust uuesti ja vasta | `rdc telemetry on` |
+| Näita, kas sees või väljas ja miks | `rdc telemetry status` |
+
+Vastus kehtib sama kasutajakonto iga konfiguratsiooni ja iga `rdc` käsu kohta. Seda hoitakse ainult seadmes ja seda ei sünkroonita kunagi. Puuduv või loetamatu vastus loetakse eitavaks: siis ei ava `rdc` kasutusandmete jaoks ühtegi ühendust. Skriptilt, CI töölt ega tehisintellekti agendilt ei küsita kunagi ning `rdc telemetry on` lükkab need tagasi. Keskkonnamuutujad `REDIACC_TELEMETRY_DISABLED=1` ja `CI` hoiavad kasutusandmed väljas ka pärast jah-vastust.
+
+Rediacci agent serveris saadab kasutusandmeid ainult siis, kui organisatsiooni omanik on seda portaali organisatsiooni seadetes lubanud. Kui agendi käivitab `rdc`, peab ka seadmes antud vastus olema jah. Samal lehel saab välja lülitada organisatsiooni kõigi arvutite kasutusandmed ja majutatud konsooli statistika.
+
+Seadme lüliti ei mõjuta:
+
+- Teisi inimesi, teisi kasutajakontosid ega teisi seadmeid. Igaühel on oma vastus.
+- Käske, mis töötavad majutatud konsoolis või puhverserveri kaudu. Telemetria poliitika ütleb, mida seal salvestatakse.
+- Tööd, mis juba käib. Masinas töötav töö jätkab seadega, millega see algas, ja töötav käsk võib veel saata oma viimase jõudlusprofiili.
+
+Ajastatud varukoopiad ja muud taimerid masinas töötavad ilma `rdc`-ta ega saada kasutusandmeid.
+
+## Suletud riigid
+
+Euroopa Liidu õigus sulgeb Venemaa, Valgevene ja Põhja-Korea selle tarkvara jaoks. Kontrollitakse võrguaadressi riiki sel hetkel. Kelleltki ei küsita kodakondsust ning VPN-i ega Tori ei otsita.
+
+| Koht | Allalaadimine ja uuendused | Uus konto | Tasuta litsents | Tasuline tellimus |
+|------|------|------|------|------|
+| Venemaa, Valgevene, Põhja-Korea | Ei | Ei | Ei | Ei |
+| Iraan, Süüria, Kuuba, Ukraina okupeeritud alad | Jah | Jah | Jah | Ei |
+
+Suletud koht vastab HTTP olekuga 451 ja lühikese tekstiga. Dokumentatsioon ja avalik lähtekood jäävad kõikjal avatuks.
+
+Kliendile, kes reisib Venemaale, Valgevenesse või Põhja-Koreasse:
+
+- Töötavad rakendused töötavad edasi. Paigaldatud litsentsid kehtivad oma lõppkuupäevani ja teistes riikides asuvad serverid uuendavad enda omi nagu tavaliselt.
+- Olemasolevale kontole saab sisse logida.
+- `rdc update` ning uus või uuendatud litsents lükatakse tagasi teatega, mis nimetab põhjuse.
+
+Eksliku keeldumise korral, näiteks vale võrguaadressi tõttu, kirjutage aadressil contact@rediacc.com.
 
 ## Seotud
 

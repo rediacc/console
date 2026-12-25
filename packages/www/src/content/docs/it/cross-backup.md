@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 5
 language: it
-sourceHash: "0ae4e8eea8cdeccd"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
@@ -20,11 +20,11 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Il Problema
 
-Mantenere il backup solo sulla stessa macchina dei dati che protegge non è una strategia. Ecco cosa conferma questo fallimento:
+Tenere l'unico backup sulla stessa macchina dei dati che protegge non è una strategia. Un solo evento può distruggere entrambi:
 * Guasti hardware
 * Attacchi informatici
 * Disastri fisici come guerra, terremoto, incendio, alluvione
-* Protezione insufficiente contro la perdita di dati
+* Un errore che cancella l'intera macchina
 
 **Ricerca di una Soluzione:**
 * Si decide di eseguire il backup di 20 TB di dati su **un server remoto**
@@ -50,7 +50,7 @@ Dopo una chiamata di un cliente:
 * La prima volta che 20 TB di dati vengono trasferiti su un server remoto, ci vogliono 2 settimane
 
 ### 2. **Backup Intercontinentali Orari**
-* Ogni ora viene creata la percezione di un backup completo, ma vengono trasferiti **solo i dati modificati**
+* Ogni ora la copia sull'altra macchina viene **aggiornata**, ma vengono trasferiti **solo i dati modificati**
 
 ### 3. **Preparazione per Scenari di Disastro**
 * I dati possono essere sottoposti a backup anche su server **intercontinentali**

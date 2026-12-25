@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: zh
-sourceHash: "fac0d7d523070cd5"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # TLS 证书
@@ -55,7 +55,7 @@ volumes:
 
 1. 被路由的容器带有 `rediacc.cert_export=true`。
 2. 该域名出现在其 Traefik 的 `Host` 或 `HostSNI` 规则之一中，并且已有签发的证书。
-3. 已安装导出功能：在机器上运行 `sudo renet cert export-install`。
+3. 已安装导出功能。`rdc machine infra push <machine>` 会把它与代理服务器一起安装；如有疑问，请再运行一次。
 
 ## 客户端证书缓存
 

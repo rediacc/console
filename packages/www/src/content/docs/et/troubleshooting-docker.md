@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: et
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Probleemide lahendamine: Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 Tootmisteenuste jaoks kasuta Rediaccfile'i ([Teenused](/et/docs/services)).
 
-## Deemon ebaõnnestub renet'i uuenduse järel
+## Deemon ebaõnnestub Rediacci agendi uuenduse järel
 
 Hoidla Dockeri seadistus ehitatakse igal käivitamisel uuesti, seega migratsiooni pole vaja. Taaskäivita hoidlate deemonid paigaldatud versiooniga, üks hoidla korraga. See taaskäivitab iga hoidla konteinerid:
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: es
-sourceHash: "12b0797642388fb0"
-sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
+sourceHash: "895d77c23b59d58b"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Puntos de control e historial
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nada se elimina automáticamente: no hay política de retención. Un punto de control ocupa disco solo por los datos que cambiaron después de crearlo, pero eso se va sumando, así que el almacenamiento crece con cada punto de control hasta que se ejecuta `gc`. `gc` elimina los puntos de control a los que no llega ningún nombre de rama ni `HEAD`, y solo con `--apply`.
+Nada se elimina automáticamente: no hay política de retención. Un punto de control ocupa disco solo por los datos que cambiaron después de crearlo, pero eso se va sumando, así que el almacenamiento crece con cada punto de control hasta que se ejecuta `gc`. `gc` elimina los puntos de control a los que no llega ningún nombre de rama ni `HEAD`, y solo con `--apply`. No toca lo que un promote ha sustituido, es decir, las entradas etiquetadas como `pre-promote-`.
 
 ## Nombres de rama
 

@@ -8,19 +8,19 @@ tags:
 subcategory: account
 order: 8.3
 language: es
-sourceHash: "5831d529a4d2e4d1"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "d8dc7947390ae38a"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-# Seguridad
+# Seguridad de Config Storage
 
-El almacenamiento de configuración está diseñado para que un compromiso del almacenamiento o del código del servidor no exponga ninguna configuración. Esta página explica qué está protegido, qué no puede impedir ningún diseño y cómo resolver los errores habituales.
+El almacenamiento de configuración está diseñado para que un compromiso de los datos almacenados en el servidor no exponga ninguna configuración. Un servidor que sirve una aplicación web modificada es un caso distinto. Esta página explica qué está protegido, qué no puede impedir ningún diseño y cómo resolver los errores habituales.
 
 ## Qué está protegido
 
 Las configuraciones almacenadas siguen siendo confidenciales frente a un compromiso del servidor: este no tiene ninguna clave de la organización, ningún secreto de desbloqueo ni ninguna clave privada. Cada configuración está vinculada a su almacén, su equipo y su versión, de modo que el servidor no puede intercambiar ni alterar una sin que se detecte.
 
-Los equipos se separan mediante **un control de acceso en el servidor, no un aislamiento criptográfico**: una clave de la organización cifra las configuraciones de todos los equipos, y el servidor controla qué equipos puede leer un miembro.
+De forma predeterminada, los equipos se separan mediante **un control de acceso en el servidor, no un aislamiento criptográfico**: una clave de la organización cifra las configuraciones de todos los equipos, y el servidor controla qué equipos puede leer un miembro. El [aislamiento por equipo](/es/docs/config-storage#team-isolation) da a cada equipo su propia clave.
 
 ## Lo que ningún diseño puede impedir
 
@@ -31,6 +31,7 @@ Las herramientas de desarrollo del propio navegador desbloqueado de una persona,
 | El servidor puede | El servidor no puede |
 |---|---|
 | Ver ids de configuración, equipos, números de versión, marcas de tiempo, tamaños de blob, recuentos y tipos de campos, y direcciones IP de clientes | Ver nombres de máquinas, repositorios o almacenamientos (están ocultos) ni ningún valor de configuración |
+| Ver el número de partes selladas de una configuración (cada máquina, repositorio y proveedor de IA es una parte propia, y también los ajustes y las claves), y así ver que se ha añadido o quitado una parte | Ver el nombre de una parte |
 | Rechazar, retrasar o eliminar configuraciones y su historial | Servir el contenido de una configuración como si fuera de otra, ni modificarlo, sin que el dispositivo lo detecte |
 | Servir una versión antigua a un dispositivo que nunca vio una más reciente | Servir a la CLI una versión anterior a una que ya vio |
 
@@ -38,12 +39,12 @@ Las herramientas de desarrollo del propio navegador desbloqueado de una persona,
 
 - La clave de la organización permanece dentro de un worker en segundo plano del navegador y no se puede exportar. Un desbloqueo sirve a todas las pestañas abiertas.
 - Los secretos aparecen enmascarados, y se revela un valor cada vez durante 2 minutos.
-- La configuración se bloquea a petición, al cerrar sesión o tras el tiempo de inactividad que elija el miembro (de 5 minutos a 4 horas, 30 por defecto), con el tope que fije la organización. Un bloqueo también termina las sesiones de comandos y Dangerously allow.
+- La configuración se bloquea a petición, al cerrar sesión o tras el tiempo de inactividad que elija el miembro (de 5 minutos a 4 horas, 30 minutos por defecto), con el tope que fije la organización. Un bloqueo también termina las sesiones de comandos y Permitir con riesgo.
 
 ## Otras salvaguardas
 
 - **Borrar exige conocimiento.** Eliminar un valor confirmado requiere demostrar que se conocía el valor, de modo que un agente con acceso parcial no puede eliminar campos en silencio.
-- **Tokens rotatorios.** Los tokens de configuración rotan en cada petición, quedan vinculados a la dirección IP del primer uso y caducan a los 7 días.
+- **Tokens rotatorios.** Los tokens de configuración rotan en cada petición, quedan vinculados a la dirección IP del primer uso y caducan tras 7 días sin uso.
 - **Sellado en reposo.** la caché local y los archivos de token guardan los secretos solo como texto cifrado bajo una clave del llavero del sistema operativo, de modo que un archivo de configuración o una copia de seguridad copiados no los exponen mientras el sellado esté activo (`rdc config seal off` y `REDIACC_SECRET_STORE=file` lo desactivan; consulta [Sincronización del almacenamiento de configuración](/es/docs/config-storage-sync)).
 - **Revocación.** Quitar a un miembro elimina sus claves y tokens al instante. Lo que ya descargó permanece en su dispositivo, y el siguiente cambio de clave impide que su clave antigua abra versiones posteriores.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: "916d6f43d17d1a37"
+sourceHash: "ba3896538af7b133"
 title: Escalamento Dinâmico de Recursos
 description: Construa arquitetura cloud com flexibilidade ilimitada para treino de IA e cargas de trabalho dinâmicas.
 category: Use Cases
@@ -13,7 +13,7 @@ language: pt
 
 > **A Sua Arquitetura Cloud É Rígida? Construa Com Flexibilidade Ilimitada.**
 
-**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. Enquanto startup, estes cenários representam aplicações potenciais e não estudos de caso concluídos.
+**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. A Rediacc é uma startup, e estes cenários são aplicações potenciais, não estudos de caso concluídos.
 
 **Cenário de Crise:** Os tempos de treino de IA **estenderam-se 2 a 3 vezes**, causando atrasos nos projetos. Os engenheiros sofreram perdas significativas de produtividade enquanto aguardavam recursos, ameaçando a vantagem competitiva da organização.
 
@@ -21,7 +21,7 @@ language: pt
 
 Os engenheiros de software da organização estão a ter problemas de desempenho com servidores **on-premise** utilizados para **treino de modelos de IA**:
 * Durante o **horário de escritório** (08:00-17:00), os pedidos ao servidor atingem 99% da capacidade
-* O treino que requer grande poder de processamento faz com que o hardware **seja insuficiente**
+* O treino precisa de muito poder de processamento, e o hardware **não é suficiente**
 
 **Procura de Solução:**
 * O custo de atualização dos servidores **não é considerado adequado** devido a **6 a 7 horas de uso diário**

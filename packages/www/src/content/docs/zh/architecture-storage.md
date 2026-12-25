@@ -1,6 +1,6 @@
 ---
 title: 存储与加密
-description: 仓库如何以加密形式静态存储（密钥由客户掌握）、两种数据存储后端以及 Kubernetes 仓库
+description: 仓库如何以加密形式静态存储（密钥保存在客户的配置中）、两种数据存储后端以及 Kubernetes 仓库
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: zh
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 存储与加密
 
-在两种存储后端上，每个仓库都用自己的密钥加密静态存储，密钥由客户自己掌握。仓库保存在每台机器的数据存储中。本页介绍加密能保护什么、两种数据存储后端和 Kubernetes 仓库。整体设计请参见[架构](/zh/docs/architecture)。
+在两种存储后端上，每个仓库都用自己的密钥加密静态存储，密钥保存在客户的配置中。仓库保存在每台机器的数据存储中。本页介绍加密能保护什么、两种数据存储后端和 Kubernetes 仓库。整体设计请参见[架构](/zh/docs/architecture)。
 
 仓库存储在服务器的数据存储中（默认为 `/mnt/rediacc`）。每个仓库：
 
-1. 拥有随机生成的加密口令，称为凭证。
+1. 拥有随机生成的口令，称为磁盘密钥。
 2. 整体加密：应用数据、Docker 镜像和卷全部包含在内。
-3. 只在挂载期间、并且只能用其凭证解锁。
+3. 只在挂载期间、并且只能用其磁盘密钥解锁。
 
-凭证保存在 CLI 配置中，**绝不**保存在服务器上，因此没有它就无法读取数据，即使拥有服务器 root 权限或其磁盘副本的人也不行。启用自动启动后，服务器上会保留一个辅助密钥，使仓库能在开机时挂载。参见[自动启动](/zh/docs/services-autostart)。
+磁盘密钥保存在 CLI 配置中，**绝不**保存在服务器上，因此没有它就无法读取数据，即使拥有服务器 root 权限或其磁盘副本的人也不行。启用自动启动后，服务器上会保留一个辅助密钥，使仓库能在开机时挂载。参见[自动启动](/zh/docs/services-autostart)。
 
 ## 存储后端
 

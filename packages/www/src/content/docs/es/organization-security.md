@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "e083e3a4a0dfe364"
+sourceHash: "c16983456817e76d"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -18,13 +18,13 @@ La página Seguridad de la org del portal define protecciones que se aplican a t
 
 ## Estado de dos pasos de los miembros
 
-Propietarios y administradores ven una columna 2FA en la página Equipo. Cada miembro aparece como TOTP, Passkey o Ninguno, y el filtro Sin 2FA muestra solo a quienes no tienen ninguno de los dos. Un miembro que no es propietario ni administrador no ve la columna, y la consulta de miembros omite el campo.
+Propietarios y administradores ven una columna 2FA en la página Miembros. Cada miembro aparece como TOTP, Passkey o Ninguno, y el filtro Sin 2FA muestra solo a quienes no tienen ninguno de los dos. Un miembro que no es propietario ni administrador no ve la columna, y la consulta de miembros omite el campo.
 
 Una passkey vinculada a cualquier identidad de config del miembro cuenta como segundo factor, igual que una app de autenticación.
 
 ## Códigos de respaldo
 
-Cuando la configuración de 2FA muestra los códigos de respaldo, el botón Códigos guardados registra que el miembro los guardó. La confirmación se borra al regenerar los códigos. La fila Los códigos de respaldo están guardados de la lista de seguridad sigue esa confirmación. Consulta [Seguridad de la cuenta y API](/es/docs/account-security).
+Cuando la configuración de 2FA muestra los códigos de respaldo, el botón `He guardado mis códigos` registra que el miembro los guardó. La confirmación se borra al regenerar los códigos. La fila Los códigos de respaldo están guardados de la lista de seguridad sigue esa confirmación. Consulta [Seguridad de la cuenta y API](/es/docs/account-security).
 
 ## Exigir dos pasos
 
@@ -40,7 +40,7 @@ Cada cambio escribe un evento `org.security.setting_changed` con el valor anteri
 
 ## Gracia y suspensión
 
-Cada miembro sin 2FA está en uno de tres estados:
+Mientras el requisito está activado, cada miembro está en uno de tres estados:
 
 | Estado | Significado |
 |---|---|
@@ -123,7 +123,7 @@ La tarjeta Nivel de seguridad ofrece tres preajustes. Estándar es lo que tiene 
 | Correos de seguridad obligatorios | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | Máximo del bloqueo por inactividad del almacén (minutos) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | Máximo de la ventana de aprobación (minutos) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| Permiso peligroso | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Permitir con riesgo | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | Reinvitar tras un cambio de clave | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | Mínimo de verificación adicional | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modos de IA desactivados | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
@@ -162,11 +162,11 @@ La tarjeta Lista de seguridad enumera las protecciones que ningún preajuste fij
 - la verificación en dos pasos de cada propietario y administrador;
 - los dominios de invitación definidos.
 
-Una fila está hecha, pendiente, no disponible (una protección que aún no se ofrece, como el inicio de sesión único, SCIM, dominios verificados, una lista de IP permitidas o una exportación de auditoría) o no aplicable (una fila del almacén de configuración en una organización sin almacén). La puntuación es el peso cumplido sobre el peso aplicable, sobre 100, entre las filas y cada ajuste de nivel; un ajuste de nivel cuenta como cumplido a partir del mínimo de Reforzado o más estricto.
+Una fila está hecha, pendiente, aún no disponible (una protección que Rediacc no ofrece por ahora, como el inicio de sesión único, SCIM, dominios verificados, una lista de IP permitidas o una exportación de auditoría) o no aplicable (una fila del almacén de configuración en una organización sin almacén). La puntuación es el peso cumplido sobre el peso aplicable, sobre 100, entre las filas y cada ajuste de nivel; un ajuste de nivel cuenta como cumplido a partir del mínimo de Reforzado o más estricto.
 
 ## Cambios retenidos
 
-Un cambio que relaja un ajuste de nivel no se aplica al momento, venga de la página que venga: los ajustes de la organización, los ajustes de sesión, aprobación y pases SSH del almacén de configuración, Dangerously allow, el interruptor de reinvitación, el registro de política o la aplicación de un nivel. La respuesta es HTTP 202 con los valores sin cambios, y la tarjeta Cambios de seguridad pendientes muestra el cambio.
+Un cambio que relaja un ajuste de nivel no se aplica al momento, venga de la página que venga: los ajustes de la organización, los ajustes de sesión, aprobación y pases SSH del almacén de configuración, Permitir con riesgo, el interruptor de reinvitación, el registro de política o la aplicación de un nivel. La respuesta es HTTP 202 con los valores sin cambios, y la tarjeta Cambios de seguridad pendientes muestra el cambio.
 
 - Un segundo propietario o administrador, distinto de quien lo propuso, lo aprueba con verificación en dos pasos y una sesión elevada, y se aplica al momento.
 - Una organización sin un segundo propietario o administrador lo aplica pasadas 24 horas, salvo que un propietario o administrador lo cancele antes.

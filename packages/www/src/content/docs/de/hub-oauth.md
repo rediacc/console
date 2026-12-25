@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.2
 language: de
-sourceHash: "730579437467ecf3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "442892003ed3dd89"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub-OAuth
@@ -29,6 +29,9 @@ Der Hub funktioniert mit jedem standardkonformen OAuth2-Anbieter. Die Einstellun
 | `HUB_OAUTH_REDIRECT_URI` | Überschreibung der Callback-URL, bei leerem Wert berechnet | Nein |
 | `HUB_OAUTH_SCOPES` | Zusätzliche Scopes, durch Leerzeichen getrennt | Nein |
 | `HUB_SESSION_SECRET` | Hex-String zum Signieren der Sitzungs-Cookies, 32 Bytes oder mehr | Empfohlen |
+| `HUB_ALLOWED_GROUPS` | Gruppen, deren Mitglieder sich anmelden dürfen, durch Kommas getrennt; `*` allein für alle | Ja |
+| `HUB_OAUTH_GROUPS_PATH` | Punkt-Pfad zu den Gruppen im Userinfo-JSON, standardmäßig `groups` neben dem Benutzernamen | Nein |
+| `HUB_ADMIN_USERS` | Benutzernamen der Administratoren, durch Kommas getrennt | Nein |
 
 Der Userinfo-Pfad ist ein durch Punkte getrennter Pfad in die JSON-Antwort. Für `{"ocs":{"data":{"id":"alice"}}}` verwenden Sie `ocs.data.id`.
 
@@ -62,7 +65,15 @@ HUB_OAUTH_USERINFO_PATH=login
 HUB_OAUTH_SCOPES=read:user
 ```
 
-Jeder Benutzer, der sich beim konfigurierten Anbieter authentifizieren kann, kann eine Umgebung öffnen. Beschränken Sie den Zugriff beim Anbieter, zum Beispiel mit einer eigenen OAuth-Anwendung oder einer Gruppenrichtlinie.
+Die Anmeldung beim Anbieter reicht nicht aus. Der Hub lässt einen Benutzer nur herein, wenn eine seiner Gruppen in `HUB_ALLOWED_GROUPS` steht. Er liest die Gruppen aus der Userinfo-Antwort, standardmäßig aus dem Feld `groups` neben dem Benutzernamen. Ohne `HUB_ALLOWED_GROUPS` wird jede Anmeldung abgelehnt. Der Wert `*` allein lässt alle herein, die sich beim Anbieter anmelden können.
+
+GitHub sendet in dieser Antwort keine Gruppen, daher funktionieren Gruppennamen damit nicht, und `*` lässt jedes GitHub-Konto herein. Verwenden Sie einen Anbieter, der Gruppen sendet, wenn der Zugriff beschränkt werden muss.
+
+Eine Anmeldung gilt höchstens 24 Stunden. Sie endet früher beim Abmelden, mit `sudo renet hub signout <username>` oder `--all`, oder wenn der Hub mit geänderten Anmeldeeinstellungen neu startet. Jeder andere Neustart meldet niemanden ab.
+
+Das Entfernen eines Benutzers beim Anbieter wirkt erst bei der nächsten Anmeldung. [Hub-Betrieb](/de/docs/hub-operations) zeigt, wie Sie den Zugriff sofort beenden.
+
+Setzen Sie zuerst `HUB_ALLOWED_GROUPS` in `hub/.env` und aktualisieren Sie dann den Agenten mit `rdc machine setup <machine>`.
 
 ## Verwandte Themen
 

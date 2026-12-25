@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: ru
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # Устранение неполадок
@@ -67,7 +67,7 @@ rdc machine status server-1 --containers
 
 ## Ошибки прав доступа в VS Code
 
-Ошибка вида `scp: ... Permission denied` при `rdc vscode connect` возникает из-за файлов, оставшихся от сессии на старой версии агента Rediacc. Текущие версии исправляют владельца при подключении. Если ошибка остаётся, перезапустите daemon репозитория, как описано выше, и подключитесь снова.
+Ошибка вида `scp: ... Permission denied` при `rdc vscode connect` возникает из-за файлов, оставшихся от сессии на старой версии агента Rediacc. Текущие версии исправляют владельца при подключении. Если ошибка остаётся, [перезапустите daemon репозитория](/ru/docs/troubleshooting-docker) и подключитесь снова.
 
 ## Терминал не открывается
 

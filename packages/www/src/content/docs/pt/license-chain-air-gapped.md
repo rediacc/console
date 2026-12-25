@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.2
 language: pt
-sourceHash: "a7904568d5665bf8"
+sourceHash: "e0bfa479a963d287"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Renovação e Auditoria em Ambiente Isolado
 
-Uma instalação on-premise sem acesso HTTPS de saída renova o seu certificado de delegação através de um ficheiro assinado movido à mão. As mesmas verificações da cadeia permitem ao Rediacc aperceber-se de que um certificado foi partilhado.
+Uma instalação on-premise sem acesso HTTPS de saída renova o seu certificado de delegação através de um ficheiro assinado movido à mão.
 
 ## Renovar um certificado offline
 
@@ -30,11 +30,11 @@ A instalação continua a emitir licenças enquanto o ficheiro está em trânsit
 
 ## Deteção de forks
 
-Partilhar um certificado, ou executar dois servidores a partir de um, faz com que as suas cadeias divirjam. Na renovação, o servidor a montante compara a posição da cadeia comunicada com o seu próprio registo. Uma incompatibilidade é recusada com `CHAIN_FORK_DETECTED` e a sequência em que as cadeias divergiram. O certificado renovado continua a partir da cadeia legítima, pelo que as máquinas numa cópia divergente rejeitam novas licenças.
+Dois servidores que usam o mesmo certificado constroem duas cadeias diferentes. Um certificado renovado indica a posição na cadeia do servidor que o pediu, e um servidor cuja cadeia não corresponde a essa posição recusa-o com `chain-ahead` ou `chain-fork`. O servidor a montante recusa uma renovação com `CHAIN_FORK_DETECTED` quando a posição comunicada contradiz uma licença que ele próprio emitiu para a subscrição. Não vê as licenças emitidas por um servidor on-premise, pelo que não deteta todos os certificados partilhados.
 
-## Auditoria periódica
+## Auditoria a pedido
 
-Os servidores on-premise podem verificar a integridade da cadeia sem renovar. O servidor a montante responde que é válida ou indica a primeira sequência em que as cadeias diferem. O predefinido é uma auditoria semanal, configurada com o endereço de auditoria a montante no ambiente on-premise.
+Não há auditoria automática entre renovações. Se houver dúvidas sobre uma cadeia, o suporte da Rediacc pode comparar as posições da cadeia que enviar com o seu próprio registo. A resposta é válida, ou indica a primeira sequência em que as duas diferem.
 
 ## Transporte de e-mail
 

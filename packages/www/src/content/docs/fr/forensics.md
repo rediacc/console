@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: fr
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ Chaque dépôt a un seul niveau. Un niveau supérieur enregistre tout ce que fai
 rdc forensics level mail standard
 ```
 
-Le niveau est plafonné à ce que l'offre inclut, et une offre sans quota d'investigation n'enregistre rien. L'investigation numérique est réservée aux offres payantes, et une mise à niveau démarre sans historique. Les quotas des offres suivent le quota de sauvegarde de l'offre ([Tarifs](/fr/pricing)).
+Le niveau est plafonné à ce que le forfait inclut, et un forfait sans quota d'investigation n'enregistre rien. L'investigation numérique est réservée aux forfaits payants, et une mise à niveau démarre sans historique. Le quota d'investigation d'un forfait est égal au quart de son quota de stockage de sauvegarde ([Tarifs](/fr/pricing)).
 
 Un dépôt dont le trafic sortant dépasse largement sa propre norme bascule automatiquement en `full` pendant 24 heures ([Investigation numérique : détection](/fr/docs/forensics-detection)).
 
@@ -62,9 +62,9 @@ Les enregistrements sont envoyés par lots toutes les 30 secondes. Chaque lot es
 
 ## Ce que Rediacc peut lire
 
-Le serveur de comptes lit les destinations, les ports, les noms de processus, les noms DNS, les nombres d'octets et les chemins de fichiers sensibles, car la chronologie et la détection en ont besoin. Les adresses entrantes des clients sont stockées tronquées et supprimées en entier après 30 jours, et la chaîne se vérifie toujours. Les destinations sortantes restent entières, car ce sont elles les preuves.
+Le serveur de compte lit les destinations, les ports, les noms de processus, les noms DNS, les nombres d'octets et les chemins de fichiers sensibles, car la chronologie et la détection en ont besoin. Les adresses entrantes des clients sont stockées tronquées et supprimées en entier après 30 jours, et la chaîne se vérifie toujours. Les destinations sortantes restent entières, car ce sont elles les preuves.
 
-Les clients lisent les enregistrements au moyen d'une investigation, qui exige une offre payante, le rôle de propriétaire ou d'administrateur et une réauthentification récente. Chaque consultation est auditée. Le support de Rediacc ne voit les données d'investigation que dans le cadre d'une autorisation limitée dans le temps que le client délivre. Les conditions de traitement figurent dans l'[accord de traitement des données](/fr/data-processing-agreement).
+Les clients lisent les enregistrements au moyen d'une investigation, qui exige un forfait payant, le rôle de propriétaire ou d'administrateur et une réauthentification récente. Chaque consultation est auditée. Le support de Rediacc ne voit les données d'investigation que dans le cadre d'une autorisation limitée dans le temps que le client délivre. Les conditions de traitement figurent dans l'[accord de traitement des données](/fr/data-processing-agreement).
 
 ## Voir aussi
 

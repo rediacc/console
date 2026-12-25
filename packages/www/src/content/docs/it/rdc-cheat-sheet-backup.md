@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: it
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Cheat sheet dei backup
@@ -23,7 +23,7 @@ Comandi per snapshot, ripristini, retention, pianificazioni e spostamento dei re
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Carica uno snapshot: prima l'inventario completo, poi i dati modificati |
 | `rdc backup snapshot <repo> --dry-run` | Riporta cosa verrebbe caricato |
-| `rdc backup manifests <repo>` | Elenca gli snapshot memorizzati con il loro repository e la loro macchina |
+| `rdc backup manifests <repo> -o json` | Elenca gli snapshot memorizzati con il loro repository e la loro macchina |
 | `rdc backup browse <repo>` | Elenca i file contenuti in un repository |
 | `rdc backup verify <repo>` | Verifica il backup rispetto al chunk store |
 | `rdc backup usage` | Byte memorizzati rispetto alla quota |

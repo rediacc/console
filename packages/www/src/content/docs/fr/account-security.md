@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "070b305892d68abd"
+sourceHash: "a28aac8898e51ee2"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc authentifie les personnes dans le portail, ainsi que les scripts et les 
 
 Gérez le profil, le mot de passe et la 2FA dans [Activité, sessions et paramètres](/fr/docs/account-security-activity).
 
-Une fois que la configuration de la 2FA a affiché les codes de secours, le bouton Codes enregistrés note qu'ils sont conservés. Régénérer les codes efface la confirmation, et la ligne Les codes de secours sont enregistrés de la liste de contrôle de sécurité la suit. Les propriétaires et les admins d'une organisation voient l'état à deux facteurs des membres dans [Sécurité de l'organisation](/fr/docs/organization-security).
+Une fois que la configuration de la 2FA a affiché les codes de secours, le bouton `J'ai enregistré mes codes` note qu'ils sont conservés. Le bouton **Confirmer les codes de secours** des paramètres du compte fait la même chose plus tard. Régénérer les codes efface la confirmation, et la ligne Les codes de secours sont enregistrés de la liste de contrôle de sécurité la suit. Les propriétaires et les admins d'une organisation voient l'état à deux facteurs des membres dans [Sécurité de l'organisation](/fr/docs/organization-security).
 
 ## Tokens d'API
 
@@ -35,7 +35,7 @@ Les tokens d'API authentifient les opérations de machine à machine, comme l'ac
 
 ![Cycle de vie d'un token d'API](/img/account-api-token-lifecycle.svg)
 
-1. Ouvrez **API Tokens** dans le portail et sélectionnez **Créer**.
+1. Ouvrez **Jetons** dans le portail et sélectionnez **+ Créer un jeton**.
 2. Choisissez les portées et, si vous le souhaitez, une équipe.
 3. Copiez le token. La valeur n'est affichée qu'une seule fois.
 

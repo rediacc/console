@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: de
-sourceHash: "aa2478f77b49d40d"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "13f1b90e4666afc9"
+sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
 ---
 
 # Schlüssel und Wiederherstellung
@@ -20,11 +20,11 @@ Jedes Mitglied öffnet die Config mit eigenen Entsperrschlüsseln und gibt gefä
 
 | Rolle | Welche Passkeys | Was sie tut |
 |---|---|---|
-| **Unlock key** | Ein Passkey, der ein PRF-Secret erzeugt | Öffnet die Config |
-| **Approval key** | Jeder Passkey | Signiert Freigaben für gefährliche Befehle |
-| **Recovery code** | `RC1-`-Code aus dem Recovery-Kit | Öffnet die Config, wenn kein Passkey zur Hand ist |
+| **Entsperrschlüssel** | Ein Passkey, der ein PRF-Secret erzeugt | Öffnet die Config |
+| **Bestätigungsschlüssel** | Jeder Passkey | Signiert Freigaben für gefährliche Befehle |
+| **Wiederherstellungscode** | `RC1-`-Code aus dem Recovery-Kit | Öffnet die Config, wenn kein Passkey zur Hand ist |
 
-Eine Organisation, die ein reines Hardware-Entsperren will, aktiviert die Richtlinie **require passkey**, die nur Passkeys und Recovery-Codes zulässt. Entsperrschlüssel werden auf der Seite Config Storage hinzugefügt und entfernt, ohne dass etwas neu verschlüsselt wird.
+Eine Organisation kann auf der Seite Tresor **Passkeys verpflichtend machen** einschalten. Mitglieder entsperren dann mit einem Passkey, und der Recovery-Code ist der einzige andere Weg. Entsperrschlüssel werden auf der Seite Tresor hinzugefügt und entfernt, ohne dass etwas neu verschlüsselt wird.
 
 ## Passkey-Kompatibilität
 
@@ -49,15 +49,15 @@ Der Server lehnt es ab, einen Entsperrschlüssel zu löschen, ein Mitglied zu en
 
 ## Mitglieder
 
-Verwalten Sie Mitglieder unter **Config Storage → Members**.
+Verwalten Sie Mitglieder auf der Seite **Tresor-Mitglieder** im Portal.
 
 1. **Add.** Das neue Mitglied erzeugt im Browser ein Schlüsselpaar, und der entsperrte Browser eines Admins versiegelt den Organisationsschlüssel für dieses Mitglied.
-2. **Verify.** Bevor der Schlüssel geteilt wird, liest das Mitglied den Code von seinem eigenen Bildschirm am Telefon oder persönlich vor, und der Admin gibt ihn ein. Danach liest der Admin den Tresorcode vor, und das Mitglied gibt ihn ein, bevor es den Schlüssel öffnet. Beide Codes stehen auf der Seite „Schlüssel-Slots“.
+2. **Verify.** Bevor der Schlüssel geteilt wird, liest das Mitglied den Code von seinem eigenen Bildschirm am Telefon oder persönlich vor, und der Admin gibt ihn ein. Danach liest der Admin den Tresorcode vor, und das Mitglied gibt ihn ein, bevor es den Schlüssel öffnet. Das Portal zeigt beide Codes auf der Seite mit den Entsperrmethoden.
 3. **Remove.** Die Schlüssel und Token des Mitglieds werden sofort gelöscht. Zwei-Faktor-Authentifizierung und erneute Authentifizierung sind erforderlich.
 
 ## Den Organisationsschlüssel wechseln
 
-Nutzen Sie die Seite Config Storage oder führen Sie aus:
+Nutzen Sie die Seite Tresor oder führen Sie aus:
 
 ```bash
 rdc vault rotate-key
@@ -69,7 +69,7 @@ rdc vault rotate-key
 - Entfernte Mitglieder erhalten nichts.
 - Maschinen-Secrets und Agenten-Grants enden und müssen neu ausgestellt werden.
 
-Eine Organisation kann stattdessen **re-invite after a key change** wählen: Der neue Schlüssel geht nur an den Admin, und jedes andere Mitglied tritt über eine Einladung erneut bei.
+Eine Organisation kann stattdessen **Nach dem Schlüsselwechsel neu einladen** wählen: Der neue Schlüssel geht nur an den Admin, und jedes andere Mitglied tritt über eine Einladung erneut bei.
 
 ## Verwandte Themen
 

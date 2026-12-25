@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: es
-sourceHash: "07363a9a4d1aebb3"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "99be1229ad320713"
+sourceCommit: "193df0ff2ea9f2c69a5653ebb8848442e982d762"
 ---
 
 El portal web incluye tres páginas de IA: el chat del asistente, la lista de proveedores que usa el chat y una página que informa del uso de modelos y del saldo de créditos de Rediacc AI. El chat lee su perfil de IA de la configuración cifrada, por lo que el envío queda desactivado mientras la configuración está bloqueada ([Almacenamiento de configuración](/es/docs/config-storage)).
@@ -21,7 +21,7 @@ El chat en **/account/console/ai** es una conversación con un modelo que puede 
 1. Abre el chat y escribe una pregunta o una instrucción. Stop detiene una respuesta que aún se está generando.
 2. Para no tener que nombrar un recurso, abre el chat desde la página de una máquina o de un repositorio, que lo adjunta como contexto.
 3. Si quieres, elige el modelo y el esfuerzo. Ambos toman por defecto el perfil del proveedor y se aplican al siguiente mensaje.
-4. Revisa cada comando que el chat retenga a la espera de aprobación. El chat muestra el comando completo, y una aprobación ejecuta ese comando una vez. Algunas aprobaciones requieren una pulsación de la passkey. Dangerously allow no cubre los comandos que propone la IA ([Aprobaciones](/es/docs/config-storage#approvals)).
+4. Revisa cada comando que el chat retenga a la espera de aprobación. El chat muestra el comando completo, y una aprobación ejecuta ese comando una vez. Algunas aprobaciones requieren una pulsación de la passkey. Permitir con riesgo no cubre los comandos que propone la IA ([Aprobaciones](/es/docs/config-storage#approvals)).
 
 La IA puede equivocarse. Pregunta antes de algunos pasos, y otros pasos pueden ejecutarse sin preguntar: lee registros y archivos, toma instantáneas de copia de seguridad, crea forks y hace en un fork cambios que se pueden deshacer. Un comando de shell permitido en un fork puede eliminar archivos allí. Ten una copia de seguridad probada antes de empezar.
 
@@ -29,13 +29,22 @@ Un mensaje editado conserva la versión anterior, y las flechas de versión perm
 
 ## Proveedores de IA
 
-La lista en **/account/console/ai-providers** decide qué modelos puede usar el asistente. Un proveedor es un perfil: un preajuste (como Anthropic o un endpoint personalizado), una URL base, un modelo, un tamaño máximo de salida y un esfuerzo predeterminado opcional. Las claves se escriben en la configuración cifrada. Si usas nuestro servicio de comandos alojado, este las abre en su memoria de trabajo para llamar a tu proveedor; nuestro servidor de cuentas solo las guarda cifradas. Si ejecutas tu propio servicio, permanecen en tus servidores.
+La lista en **/account/console/ai-providers** decide qué modelos puede usar el asistente. Un proveedor es un perfil: un preajuste (como Anthropic o un endpoint personalizado), una URL base, un modelo, un tamaño máximo de salida y un esfuerzo predeterminado opcional. Las claves se escriben en la configuración cifrada, y el servidor de cuentas solo las guarda cifradas. Para el chat de IA, el servicio de comandos alojado abre solo la clave del proveedor en uso, en su memoria de trabajo ([qué abre, y durante cuánto tiempo](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). Con un servicio de comandos autoalojado, Rediacc no puede abrirlas.
 
-1. Selecciona **Add provider**, rellena el perfil y guarda. Edit modifica un perfil existente, y dejar la clave en blanco conserva la almacenada.
-2. Selecciona **Test**. Una llamada real debe usar una herramienta de prueba y responder. El resultado muestra si ha pasado o fallado con un motivo, el estado HTTP, la latencia y las capacidades observadas (streaming, herramientas).
-3. Selecciona **Make default** para fijar el perfil con el que arranca el asistente. **Remove** lo elimina de la configuración.
+1. Selecciona **Añadir proveedor**, rellena el perfil y guarda. Edit modifica un perfil existente, y dejar la clave en blanco conserva la almacenada.
+2. Selecciona **Probar**. Una llamada real debe usar una herramienta de prueba y responder. El resultado muestra si ha pasado o fallado con un motivo, el estado HTTP, la latencia y las capacidades observadas (streaming, herramientas).
+3. Selecciona **Usar como predeterminado** para fijar el perfil con el que arranca el asistente. **Quitar** lo elimina de la configuración.
 
 Los proveedores se aplican a una configuración. Los proveedores de la organización valen para todos los equipos que no tengan uno propio, y los proveedores del equipo tienen preferencia en ese equipo. Los propietarios y administradores gestionan los proveedores de la organización, y los administradores de equipo gestionan los de su equipo. El bloque de política de modelos de la misma página restringe qué modelos pueden usar los miembros.
+
+## Rediacc AI
+
+Con Rediacc AI, una organización no necesita una clave de proveedor propia. Rediacc elige el modelo, y las solicitudes se pagan con créditos. Se ofrece con el plan Enterprise, en los países que permite el proveedor del modelo.
+
+1. Un propietario o administrador abre **/account/ai-credits** y acepta el texto sobre Rediacc AI para la organización. Los miembros pueden leer el texto.
+2. El consentimiento puede retirarse en la misma página o con un correo electrónico a [contact@rediacc.com](mailto:contact@rediacc.com). Entonces Rediacc AI se detiene para la organización.
+
+Anthropic Ireland, Limited responde el chat, y Cloudflare, Inc. lo transmite. Son subencargados de Rediacc, y el [Acuerdo de encargo de tratamiento de datos](/es/data-processing-agreement) los nombra. Los secretos conocidos se enmascaran antes; los secretos desconocidos y los datos personales, no. Los secretos de menos de seis caracteres no siempre se enmascaran. No uses Rediacc AI con categorías especiales de datos personales (por ejemplo, datos de salud) ni con información sujeta a secreto profesional. La [Política de privacidad](/es/privacy-policy) indica cuánto tiempo se conservan el texto y los registros.
 
 ## Uso y créditos de IA
 
@@ -43,7 +52,7 @@ La página **/account/ai-credits**, que se muestra como la pestaña AI de los aj
 
 1. Elige un periodo. Define la ventana de todas las tablas.
 2. Consulta el uso por día, por modelo y por miembro: llamadas, llamadas fallidas, y tokens de entrada, de salida y en caché. Los propietarios y administradores ven a todos los miembros, y los miembros solo ven lo suyo.
-3. Selecciona **Export CSV** para descargar el periodo.
+3. Selecciona **Exportar CSV** para descargar el periodo.
 
 En los planes que incluyen Rediacc AI, los lotes de créditos muestran lo concedido, cuándo vence cada uno y su estado (activo, caducado o reembolsado). Un saldo bajo se señala, y los créditos se añaden a través del soporte. La página indica cuándo Rediacc AI está desactivado para la organización o en pausa para todos. El uso con las claves de proveedor propias de la organización también aparece aquí.
 

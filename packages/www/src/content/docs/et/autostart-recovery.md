@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: et
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Automaatkäivitus ja taastamine
@@ -18,9 +18,9 @@ Hoidlad, millel on automaatkäivitus lubatud, tulevad alglaadimisel ise üles. K
 
 ## Kuidas automaatkäivitus töötab
 
-Automaatkäivituse lubamine lisab hoidla krüptitud köitele teise avamisviisina juhusliku võtmefaili, nii et masin haagib selle ilma salasõnata. Salasõna töötab edasi muutumatuna. Alglaadimisel haagib üksus `rediacc-autostart.service` iga automaatkäivituse hoidla, käivitab selle Dockeri deemoni ja täidab Rediaccfile'i konksu `up()`. Seiskamisel täidab see `down()`, peatab Dockeri ja sulgeb köited.
+Automaatkäivituse lubamine lisab hoidla krüptitud köitele teise avamisviisina juhusliku võtmefaili, nii et masin haagib selle ilma kettavõtmeta. Kettavõti töötab edasi muutumatuna. Alglaadimisel haagib üksus `rediacc-autostart.service` iga automaatkäivituse hoidla, käivitab selle Dockeri deemoni ja täidab Rediaccfile'i konksu `up()`. Seiskamisel täidab see `down()`, peatab Dockeri ja sulgeb köited.
 
-> **Turvamärkus:** võtmefail avab hoidla ilma salasõnata. Igaüks, kellel on masinas juurõigused, saab automaatkäivituse hoidlaid haakida. Kaalu seda ohumudeli taustal enne automaatkäivituse lubamist tundlikel hoidlatel.
+> **Turvamärkus:** võtmefail avab hoidla ilma kettavõtmeta. Igaüks, kellel on masinas juurõigused, saab automaatkäivituse hoidlaid haakida. Kaalu seda ohumudeli taustal enne automaatkäivituse lubamist tundlikel hoidlatel.
 
 Hoidlad, mis loodi enne kiiret võtmefaili avamist, maksavad iga haakimisega mitu sekundit võtme tuletamist. Nende teisendamine on operaatori ülesanne masinas, lahtihaagitud hoidlaga.
 
@@ -49,14 +49,15 @@ Hoidlat, mis taastuda ei suuda, proovitakse uuesti kasvavate viivitustega.
 | 2 | 2 minutit |
 | 3 | 5 minutit |
 | 4 | 15 minutit |
-| 5 ja hiljem | 30 minutit, seejärel 60 minutit |
+| 5 | 30 minutit |
+| 6 ja hiljem | 60 minutit |
 
-Pärast 5 järjestikust tõrget kirjutab lepitaja markerifaili ja logib vea. Marker elab logi rotatsiooni üle ja tähendab, et hoidla vajab operaatori tähelepanu. Automaatne taastamine selle hoidla puhul peatub, kuni marker kustutatakse.
+Pärast 5 järjestikust tõrget kirjutab lepitaja markerifaili ja logib vea. Marker elab logi rotatsiooni üle ja tähendab, et hoidla vajab operaatori tähelepanu. Automaatne taastamine jätkub ühe katsega iga 60 minuti järel. Õnnestunud taastamine eemaldab markeri.
 
 Levinud põhjused:
 
 - Mitteusaldatud või aegunud hoidla litsents.
-- Kustutatud võtmefail, mis ei jäta haakimiseks ilma salasõnata ühtegi võimalust.
+- Kustutatud võtmefail, mis ei jäta haakimiseks ilma kettavõtmeta ühtegi võimalust.
 - Katkine Rediaccfile, näiteks süntaksiviga või `up()`, mis alati ebaõnnestub.
 
 ## Taastamise uurimine
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Iga markerifail on nimetatud hoidla GUID-i järgi. Seo see nimega käsuga `rdc repo list`. Pärast põhjuse parandamist kustuta marker ja järgmine taimeri tiks proovib uuesti:
+Iga markerifail on nimetatud hoidla GUID-i järgi. Seo see nimega käsuga `rdc repo list`. Pärast põhjuse parandamist järgneb järgmine katse 60 minuti jooksul. Et proovida uuesti järgmise taimeri tiksuga, kustuta marker ja salvestatud ooteaeg:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## Seotud

@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: fr
-sourceHash: "56c06a26fc47d2f6"
+sourceHash: "e627d20115d988d3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Lorsque d'autres perdent des données pour toujours, vous pouvez voyager dans le temps.**
 
-**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** montrant comment Rediacc gère ce type de problème. Nous sommes une startup. Ce sont des scénarios réalistes pour lesquels le produit a été conçu, pas des études de cas déjà livrées à des clients.
+**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** montrant comment Rediacc gère ce type de problème. Rediacc est une startup. Ce sont des scénarios réalistes pour lesquels le produit a été conçu, pas des études de cas réalisées.
 
 **Scénario de crise :** Un nouvel employé a **accidentellement supprimé** des lignes critiques de votre base de données en direct il y a 3 semaines. Votre système de sauvegarde ne conserve que 2 semaines d'historique. Avec une configuration normale, ces données sont perdues.
 
@@ -26,12 +26,12 @@ Mehmet gère la base de données pour une grande plateforme de commerce électro
 * Les sauvegardes complètes sont effectuées une fois par semaine
 * **Les sauvegardes incrémentielles** sont enregistrées quotidiennement
 
-**Le dilemme :** la suppression a eu lieu **avant la date des sauvegardes complètes**, donc les données perdues ne figurent dans aucun fichier de sauvegarde. Les sauvegardes quotidiennes **enregistrent uniquement les données les plus récentes**, donc **les éléments supprimés ne peuvent pas être récupérés**.
+**Le dilemme :** la suppression a eu lieu **avant la plus ancienne sauvegarde encore conservée**, donc les données perdues ne figurent dans aucun fichier de sauvegarde. Les sauvegardes quotidiennes ne contiennent **que les modifications des 2 dernières semaines**, donc **les lignes supprimées ne peuvent pas être récupérées**.
 
 ## Impact de la crise
 
 En raison de la perte de données :
-* Les clients **ne peuvent pas traiter les demandes de remboursement**
+* L'entreprise **ne peut pas traiter les demandes de remboursement** de ses clients
 * Des incohérences surviennent dans le système de paiement
 * Les plaintes se propagent rapidement sur les réseaux sociaux
 
@@ -51,7 +51,7 @@ Voici la configuration de machine à voyager dans le temps que Mehmet construit 
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
 ### 1. **Instantanés**
-* Rediacc prend automatiquement des instantanés du système toutes les heures
+* Une stratégie de sauvegarde prend toutes les heures un instantané du dépôt, et une politique de rétention conserve les instantanés plus de 3 semaines
 * Ces instantanés couvrent également les moments juste avant la suppression des données
 
 ### 2. **Remonter dans le temps**

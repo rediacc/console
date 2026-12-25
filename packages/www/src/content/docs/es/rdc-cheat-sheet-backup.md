@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 3.1
 language: es
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Hoja de referencia de copias de seguridad
@@ -22,7 +22,7 @@ Comandos para instantáneas, restauraciones, retención, programaciones y trasla
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Sube una instantánea: primero el inventario completo y después los datos modificados |
 | `rdc backup snapshot <repo> --dry-run` | Informa de lo que se subiría |
-| `rdc backup manifests <repo>` | Lista las instantáneas almacenadas con su repositorio y su máquina |
+| `rdc backup manifests <repo> -o json` | Lista las instantáneas almacenadas con su repositorio y su máquina |
 | `rdc backup browse <repo>` | Lista los archivos que contiene un repositorio |
 | `rdc backup verify <repo>` | Verifica la copia de seguridad frente al almacén de fragmentos |
 | `rdc backup usage` | Bytes almacenados frente a la cuota |

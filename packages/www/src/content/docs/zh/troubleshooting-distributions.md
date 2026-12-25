@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: zh
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 故障排除：发行版
@@ -44,13 +44,9 @@ sudo aa-status
 | Fedora、Oracle Linux | `nothing provides rediacc-cli` | 仓库元数据过期。运行 `sudo dnf clean all && sudo dnf makecache` |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | 运行一次 `sudo zypper refresh rediacc` |
 
-## 找不到 btrfs 模块
+## 缺少某个内核模块
 
-在 RHEL 10、Rocky Linux 10 和 AlmaLinux 10 上，`rdc machine setup` 会失败，并显示：
-
-```
-Module btrfs not found
-```
+在 RHEL 10、Rocky Linux 10 和 AlmaLinux 10 上，`rdc machine setup` 会停止，并显示包含 `failed to load` 和 `module` 的消息。缺少 Rediacc 存储所需的某个内核模块。
 
 RHEL 10 的原版内核不带这个模块，这是发行版的决定，而不是 Rediacc 的过错。请改用 Oracle Linux 10：其默认的 Unbreakable Enterprise Kernel 包含该模块。参见[要求](/zh/docs/requirements)。
 

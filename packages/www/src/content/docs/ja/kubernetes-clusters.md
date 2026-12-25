@@ -56,7 +56,7 @@ rdc cluster destroy prod                    # tear down members and remove from 
 rdc cluster kubeconfig prod
 ```
 
-kubeconfigは、必要に応じてSSH経由で取得され、オーナーだけが読める権限でローカルにキャッシュされます。configファイルに保存されることはありません。
+kubeconfigは、必要に応じてSSH経由で取得され、所有者だけが読める権限でローカルにキャッシュされます。configファイルに保存されることはありません。
 
 ## クラスターのスナップショットを取る
 

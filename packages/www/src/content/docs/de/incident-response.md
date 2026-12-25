@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: de
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -18,7 +18,7 @@ Dieser Workflow betrifft einen Vorfall in den eigenen Repositories eines Kunden.
 
 ## Zugriff
 
-Eine Untersuchung braucht einen kostenpflichtigen Plan und die Rolle Owner oder Admin. Beim Öffnen wird eine kürzliche erneute Authentifizierung verlangt, die 60 Minuten gültig bleibt. Jeder Aufruf wird protokolliert. Der Rediacc-Support sieht die Daten nur im Rahmen einer Freigabe, die der Kunde erteilt, die höchstens 7 Tage dauert und jederzeit widerrufen werden kann.
+Eine Untersuchung braucht einen kostenpflichtigen Tarif und die Rolle Owner oder Admin. Beim Öffnen einer Untersuchung wird eine kürzliche erneute Authentifizierung verlangt. Die Untersuchung bleibt danach 60 Minuten offen. Jeder Aufruf wird protokolliert. Der Rediacc-Support sieht die Daten nur im Rahmen einer Freigabe, die der Kunde erteilt, die höchstens 7 Tage dauert und jederzeit widerrufen werden kann.
 
 Lesezugriffe der CLI brauchen den Scope `forensics:read`, und Erklären und Schließen brauchen `incident:manage`. Owner und Admins erhalten beide nach einer erhöhten Browser-Genehmigung im Portal.
 
@@ -35,7 +35,7 @@ rdc repo opens mail --since 2026-11-20T00:00:00Z --until 2026-11-21T00:00:00Z
 
 ## Die Beweise verifizieren
 
-**Verify evidence** berechnet die Hash-Ketten für das Fenster im Browser neu und listet jede Lücke und Bearbeitung auf. Beweise über 2 GiB sind für den Browser zu groß, verifizieren Sie sie daher aus einem Verzeichnis:
+**Nachweise prüfen** berechnet die Hash-Ketten für das Fenster im Browser neu und listet jede Lücke und Bearbeitung auf. Beweise über 2 GiB sind für den Browser zu groß, verifizieren Sie sie daher aus einem Verzeichnis:
 
 ```bash
 rdc forensics verify --dir ./incident-evidence

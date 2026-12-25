@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: zh
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # 合并与清理提交
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-当分支顶端或 `HEAD` 通过父链指向某个提交时，该提交是可达的。`gc` 会列出机器上没有任何引用到达的提交，并且只在带 `--apply` 时才删除它们。已挂载的提交或工作分叉绝不会被回收。
+当分支顶端或 `HEAD` 通过父链指向某个提交时，该提交是可达的。`gc` 会列出机器上没有任何引用到达的提交，并且只在带 `--apply` 时才删除它们。已挂载的提交或工作分叉绝不会被回收。被 promote 替换下来的数据同样不会被回收：`gc` 会单独列出这些 `pre-promote-` 条目，不再需要的条目可用 `rdc repo delete <name>:pre-promote-<date>` 删除。务必写出冒号后面的部分：没有它，名称指的就是应用本身。此时，只要配置中还有该应用的分叉，命令就会被拒绝；否则命令会删除该应用。
 
 ## 检查引用
 
@@ -54,7 +54,7 @@ rdc repo gc --apply -m server-1   # delete
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` 是只读的。它会报告悬空引用（指向不在机器上的提交的分支或 `HEAD`）和孤立提交（没有任何引用到达的提交）。用 `rdc repo gc --apply` 回收孤立提交。
+`fsck` 是只读的。它会报告悬空引用（指向不在机器上的提交的分支或 `HEAD`）和孤立提交（没有任何引用到达的提交）。要删除孤立提交，请先查看 `rdc repo gc -m server-1` 的预览，然后再加上 `--apply`。
 
 ## 相关内容
 

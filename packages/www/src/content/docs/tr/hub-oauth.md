@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.2
 language: tr
-sourceHash: "730579437467ecf3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "442892003ed3dd89"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub OAuth
@@ -29,6 +29,9 @@ Hub, standart herhangi bir OAuth2 sağlayıcısıyla çalışır. Ayarlar, Hub s
 | `HUB_OAUTH_REDIRECT_URI` | Geri çağırma URL'sini geçersiz kılar, boşsa hesaplanır | Hayır |
 | `HUB_OAUTH_SCOPES` | Boşlukla ayrılmış ek kapsamlar | Hayır |
 | `HUB_SESSION_SECRET` | Oturum çerezlerini imzalamak için onaltılık dize, 32 bayt veya daha fazla | Önerilir |
+| `HUB_ALLOWED_GROUPS` | Üyeleri oturum açabilen gruplar, virgülle ayrılır; herkes için tek başına `*` | Evet |
+| `HUB_OAUTH_GROUPS_PATH` | Kullanıcı bilgisi JSON'undaki gruplara giden nokta yolu; varsayılan olarak kullanıcı adının yanındaki `groups` | Hayır |
+| `HUB_ADMIN_USERS` | Yöneticilerin kullanıcı adları, virgülle ayrılır | Hayır |
 
 Kullanıcı bilgisi yolu, JSON yanıtına giden noktayla ayrılmış bir yoldur. `{"ocs":{"data":{"id":"alice"}}}` için `ocs.data.id` kullanın.
 
@@ -62,7 +65,15 @@ HUB_OAUTH_USERINFO_PATH=login
 HUB_OAUTH_SCOPES=read:user
 ```
 
-Yapılandırılan sağlayıcıyla kimlik doğrulayabilen herhangi bir kullanıcı bir ortam açabilir. Erişimi sağlayıcıda kısıtlayın; örneğin ayrılmış bir OAuth uygulaması veya grup politikasıyla.
+Sağlayıcıda oturum açmak yeterli değildir. Hub bir kullanıcıyı yalnızca kullanıcının gruplarından biri `HUB_ALLOWED_GROUPS` içindeyse içeri alır. Grupları kullanıcı bilgisi yanıtından, varsayılan olarak kullanıcı adının yanındaki `groups` alanından okur. `HUB_ALLOWED_GROUPS` olmadan her oturum açma reddedilir. Tek başına `*` değeri, sağlayıcıda oturum açabilen herkesi içeri alır.
+
+GitHub bu yanıtta grup göndermez; bu yüzden grup adları onunla çalışmaz ve `*` her GitHub hesabını içeri alır. Erişimin sınırlanması gerekiyorsa grup gönderen bir sağlayıcı kullanın.
+
+Bir oturum en fazla 24 saat sürer. Çıkış yapıldığında, `sudo renet hub signout <username>` veya `--all` ile ya da Hub değiştirilmiş oturum açma ayarlarıyla yeniden başlatıldığında daha erken sona erer. Başka hiçbir yeniden başlatma kimsenin oturumunu kapatmaz.
+
+Bir kullanıcıyı sağlayıcıdan kaldırmak bir sonraki oturum açmada geçerli olur. Erişimin hemen nasıl sonlandırılacağı [Hub işletimi](/tr/docs/hub-operations) sayfasında gösterilir.
+
+Önce `hub/.env` içinde `HUB_ALLOWED_GROUPS` değerini ayarlayın, ardından ajanı `rdc machine setup <machine>` ile güncelleyin.
 
 ## İlgili sayfalar
 

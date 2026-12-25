@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: it
-sourceHash: "e7edd2c2420a3a13"
+sourceHash: "603ffb0913a8a92e"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,8 +28,8 @@ Per impostazione predefinita una passkey svolge entrambi i compiti quando può s
 ## Approvazioni
 
 - **Safe mode (predefinita).** Un tocco per ogni comando pericoloso. Ogni approvazione firma esattamente quel comando ed è valida una sola volta.
-- **Dangerously allow.** La abilita l'organizzazione (disattivata per impostazione predefinita). Un membro la attiva per un periodo da 15 minuti a 8 ore, un banner resta visibile mentre è attiva e termina quando la configurazione si blocca.
-- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Dangerously allow è attiva, e Dangerously allow non copre i comandi che un'AI propone.
+- **Consenti a proprio rischio.** Lo abilita l'organizzazione (disattivato per impostazione predefinita). Un membro lo attiva per un periodo da 15 minuti a 8 ore, un banner resta visibile mentre è attivo e termina quando la configurazione si blocca.
+- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda.
 - **Routine pianificate.** Controlli di sicurezza, backup e controlli di salute applicano solo i tipi di correzione pre-approvati da un admin, sulle macchine e sui repository approvati. Qualsiasi altra cosa attende una persona.
 
 ## Cambio della chiave
@@ -62,4 +62,4 @@ Il server rifiuta l'eliminazione di una chiave di sblocco, la rimozione di un me
 
 - [Modello di sicurezza](/it/docs/security-model)
 - [Avvisi di sicurezza](/it/docs/security-advisories#approvals)
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)

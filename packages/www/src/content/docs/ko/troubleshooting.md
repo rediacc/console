@@ -1,19 +1,19 @@
 ---
 title: "문제 해결"
-description: "SSH, 설정, 리포지토리, 서비스, Docker, 터미널의 흔한 문제 해결과 지원 팀에 문의하는 방법."
+description: "SSH, 설정, 리포지터리, 서비스, Docker, 터미널의 흔한 문제 해결과 지원 팀에 문의하는 방법."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10
 language: ko
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # 문제 해결
 
-대부분의 문제는 몇 군데에서 나타납니다. SSH 연결, 머신 설정, 리포지토리의 서비스, 또는 Docker 데몬입니다. CLI, Rediacc 에이전트, Docker, 활성 구성을 점검하고 `0`, `1`(경고), `2`(오류)로 종료하는 `rdc doctor`부터 시작하세요.
+대부분의 문제는 몇 군데에서 나타납니다. SSH 연결, 머신 설정, 리포지터리의 서비스, 또는 Docker 데몬입니다. CLI, Rediacc 에이전트, Docker, 활성 구성을 점검하고 `0`, `1`(경고), `2`(오류)로 종료하는 `rdc doctor`부터 시작하세요.
 
 ## SSH 연결 실패
 
@@ -38,7 +38,7 @@ rdc machine scan-keys server-1
 
 배포판별 원인(SELinux, AppArmor, 패키지 관리자, 누락된 커널 모듈)은 [문제 해결: 배포판](/en/docs/troubleshooting-distributions)에 있습니다.
 
-## 리포지토리 생성 실패
+## 리포지터리 생성 실패
 
 - 머신 설정이 끝나서 데이터스토어가 있는지 확인하세요.
 - 여유 디스크 공간을 확인하세요.
@@ -58,16 +58,16 @@ rdc machine status server-1 --containers
 
 ## 권한 거부
 
-- 리포지토리 작업은 서버에서 `sudo`로 실행되므로 SSH 사용자가 이를 사용할 수 있어야 합니다.
+- 리포지터리 작업은 서버에서 `sudo`로 실행되므로 SSH 사용자가 이를 사용할 수 있어야 합니다.
 - 데이터스토어 디렉터리의 권한을 확인하세요.
 
 ## Docker 문제
 
-리포지토리가 아니라 호스트의 Docker에 있는 컨테이너, `docker run` 안의 네트워크 없음, Rediacc 에이전트 업그레이드 후 실패하는 데몬은 [문제 해결: Docker](/en/docs/troubleshooting-docker)에서 다룹니다.
+리포지터리가 아니라 호스트의 Docker에 있는 컨테이너, `docker run` 안의 네트워크 없음, Rediacc 에이전트 업그레이드 후 실패하는 데몬은 [문제 해결: Docker](/en/docs/troubleshooting-docker)에서 다룹니다.
 
 ## VS Code 권한 오류
 
-`rdc vscode connect`에서 `scp: ... Permission denied` 같은 오류는 이전 Rediacc 에이전트 버전의 세션이 남긴 파일 때문에 생깁니다. 현재 버전은 연결할 때 소유권을 바로잡습니다. 오류가 계속되면 위와 같이 리포지토리 데몬을 재시작하고 다시 연결하세요.
+`rdc vscode connect`에서 `scp: ... Permission denied` 같은 오류는 이전 Rediacc 에이전트 버전의 세션이 남긴 파일 때문에 생깁니다. 현재 버전은 연결할 때 소유권을 바로잡습니다. 오류가 계속되면 [리포지터리 데몬을 재시작](/ko/docs/troubleshooting-docker)하고 다시 연결하세요.
 
 ## 터미널이 열리지 않음
 

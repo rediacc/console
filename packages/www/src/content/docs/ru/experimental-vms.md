@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: ru
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Экспериментальные ВМ
@@ -79,7 +79,7 @@ rdc ops down                       # destroy all VMs
 | `VM_RAM` | 4096 | ОЗУ в МБ на рабочий узел |
 | `VM_DSK` | 16 | Диск в ГБ на рабочий узел |
 | `VM_NET_BASE` | `192.168.111` | Префикс сети (только KVM) |
-| `RENET_DATA_DIR` | `~/.renet` | Расположение дисков ВМ и конфигурации |
+| `RENET_DATA_DIR` | Скрытая папка в домашнем каталоге | Расположение дисков ВМ и конфигурации |
 
 ## Устранение неполадок
 
@@ -88,10 +88,10 @@ rdc ops down                       # destroy all VMs
 - **KVM недоступен:** проверьте, что `/dev/kvm` существует, включите виртуализацию в прошивке и загрузите `kvm_intel` или `kvm_amd` через `modprobe`.
 - **libvirtd не работает:** `sudo systemctl enable --now libvirtd`.
 - **В macOS нет QEMU:** `brew install qemu cdrtools`.
-- **ВМ не запускаются:** проверьте свободное место в `~/.renet/disks/`, выполните `rdc ops check`, затем `rdc ops down` и `rdc ops up --force`.
+- **ВМ не запускаются:** проверьте свободное место на диске, где лежат диски ВМ (по умолчанию это диск с домашним каталогом), выполните `rdc ops check`, затем `rdc ops down` и `rdc ops up --force`.
 
 ## Связанные материалы
 
 - [Требования](/ru/docs/requirements)
-- [CLI и серверный агент](/ru/docs/rdc-vs-renet)
+- [CLI и серверный агент](/ru/docs/cli-and-server-agent)
 - [Кластеры Kubernetes](/ru/docs/kubernetes-clusters)

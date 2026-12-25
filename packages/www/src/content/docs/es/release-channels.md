@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 2
 language: es
-sourceHash: "7ab1a52cd5b96acd"
+sourceHash: "ae269d80d87b7991"
 sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
@@ -50,9 +50,9 @@ rdc update --channel stable
 
 El administrador root de un despliegue fija en **/account/admin/version-policy** las versiones de cliente más antiguas que acepta el servicio, de modo que una versión se puede retirar sin esperar a que se actualicen todas las instalaciones. Cada tipo de cliente (CLI, escritorio y web) tiene su propia fila.
 
-1. **Add policy** crea la fila de un tipo de cliente que no la tiene.
+1. **Añadir** con el nombre del tipo de cliente, junto a **Añadir política para:**, abre una fila nueva para un tipo de cliente que no la tiene.
 2. **Edit** define la **Min Version**, por debajo de la cual el servicio rechaza al cliente, y la **Warn Version**, por debajo de la cual se avisa al cliente de que actualice.
-3. **Save** registra el cambio con la hora y el administrador que lo hizo.
+3. **Guardar**, o **Añadir** en una fila nueva, registra el cambio con la hora y el administrador que lo hizo.
 
 ## Relacionado
 

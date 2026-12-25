@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 敏感更改遵循 `passwd(1)` 规则：要更改密钥，必须证明知道当前的值。人和代理走同一道关卡，没有键盘绕过的办法。读取时密钥也会被脱敏，因此代理可以跟踪某个值，却看不到它。
@@ -53,7 +53,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 
 阅读聊天的人看到的仍是真实输出。每个被脱敏的值显示为一个标签，内容为“对 AI 隐藏：”，后面跟着该密钥的名称。点击标签即可在原位置显示该值。该值来自页面已经持有的输出副本，不会发起任何请求去获取。
 
-聊天本身会说明这一限制：已知的密钥会对 AI 隐藏，但这并不保证所有密钥都被隐藏。脱敏器没有对应值或模式的密钥会以明文到达模型，因此应尽量不要把凭证放在文件和命令输出中（[每仓库密钥](/zh/docs/repositories-secrets)）。
+聊天本身会说明这一限制：已知的密钥会对 AI 隐藏，但这并不保证所有密钥都被隐藏。脱敏器没有对应值或模式的密钥会以明文到达模型，因此应尽量不要把凭证放在文件和命令输出中（[每仓库密钥](/zh/docs/repositories-secrets)）。少于六个字符的密钥并不总是会被脱敏。
 
 ## Rediacc 不隔离的内容
 

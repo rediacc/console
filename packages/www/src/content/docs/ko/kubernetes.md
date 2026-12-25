@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes"
-description: "Docker와 같은 리포지토리 모델로 Kubernetes를 실행합니다: 리포지토리는 네임스페이스이며, 실행 중인 클러스터는 데이터와 함께 포크하거나 옮길 수 있습니다."
+description: "Docker와 같은 리포지터리 모델로 Kubernetes를 실행합니다: 리포지터리는 네임스페이스이며, 실행 중인 클러스터는 데이터와 함께 포크하거나 옮길 수 있습니다."
 category: "Guides"
 tags:
   - containers
@@ -8,60 +8,55 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
 
-Kubernetes 클러스터는 Docker 리포지토리와 같은 모델을 따릅니다. 클러스터는 이름 있는 머신 집합이고, 리포지토리는 그 안의 네임스페이스이며, 포크는 데이터를 즉시 복사합니다. 실행 중인 클러스터는 데이터와 함께 포크하거나, 짧은 전환으로 같은 Ceph 스토리지의 다른 머신으로 옮길 수 있습니다. 워크로드는 대상에서 다시 시작되므로, 이는 무중단이 아니라 측정된 전환입니다. 다른 Ceph 스토리지의 클러스터로 이동하는 것은 실험적 기능입니다. 명령은 이를 지원하지만, 처음부터 끝까지 검증되지는 않았습니다.
+Kubernetes 클러스터는 Docker 리포지터리와 같은 모델을 따릅니다. 클러스터는 이름 있는 머신 집합이고, 리포지터리는 그 안의 네임스페이스이며, 포크는 데이터를 즉시 복사합니다. 실행 중인 클러스터는 데이터와 함께 포크하거나, 짧은 전환으로 같은 Ceph 스토리지의 다른 머신으로 옮길 수 있습니다. 워크로드는 대상에서 다시 시작되므로, 이는 무중단이 아니라 측정된 전환입니다. 다른 Ceph 스토리지의 클러스터로 이동하는 것은 실험적 기능입니다. 명령은 이를 지원하지만, 처음부터 끝까지 검증되지는 않았습니다.
 
 클러스터는 Rediacc가 설치하고 관리하는 [k3s](https://k3s.io/)를 실행합니다.
 
 ## 개념
 
-| 개념 | Docker 리포지토리 | Kubernetes 리포지토리 |
+| 개념 | Docker 리포지터리 | Kubernetes 리포지터리 |
 |---|---|---|
 | 런타임 거처 | 격리된 Docker 데몬 | 클러스터의 네임스페이스 |
 | 환경 변수 | `DOCKER_HOST` | `KUBECONFIG` |
-| 배포 래퍼 | `renet compose` | `renet kube` |
-| 포크 | 리포지토리의 복사본 | 네임스페이스와 그 볼륨의 복사본 |
+| 배포 주체 | Rediaccfile의 `renet compose` | `manifests/`의 파일, `rdc repo up`이 적용 |
+| 포크 | 리포지터리의 복사본 | 네임스페이스와 그 볼륨의 복사본 |
 | 위치 전체 복사 | 해당 없음 | `rdc cluster fork`, `rdc cluster migrate` |
 
 클러스터 노드는 `<cluster>-<pool>-<n>`이라는 이름의 일반 머신으로 등록됩니다. 상태, 터미널, 백업 명령은 그대로 동작합니다.
 
-## 클러스터에 리포지토리 만들기
+## 클러스터에 리포지터리 만들기
 
-리포지토리의 거처가 런타임을 결정합니다. 유형 플래그는 없습니다.
+리포지터리의 거처가 런타임을 결정합니다. 유형 플래그는 없습니다.
 
 ```bash
 rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
 rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
 ```
 
-대부분의 리포지토리 명령은 Kubernetes 리포지토리를 받아들이고 배치를 스스로 해석합니다. `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` 등이 그렇습니다. `kubectl`을 직접 쓰려면 다음과 같이 합니다.
+대부분의 리포지터리 명령은 Kubernetes 리포지터리를 받아들이고 배치를 스스로 해석합니다. `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` 등이 그렇습니다. `kubectl`을 직접 쓰려면 다음과 같이 합니다.
 
 ```bash
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Rediaccfile에서 두 런타임 모두 지원
+## 클러스터에 배포하기
 
-리포지토리를 Docker와 Kubernetes 사이에서 옮기는 것은 매니페스트 변환이 아니라 관례에 의존합니다. `up()`과 `down()` 아래에 두 경로를 모두 제공하는 리포지토리는 양방향으로 자유롭게 옮겨 다닙니다. 클러스터 대상에서는 `KUBECONFIG`가, 머신 대상에서는 `DOCKER_HOST`가 설정됩니다.
+`rdc repo up`은 리포지터리의 `manifests/` 폴더에 있는 모든 파일을 그 리포지터리의 네임스페이스에 적용한 다음 Rediaccfile의 `up()`을 실행합니다. 하위 폴더는 읽지 않습니다. 매니페스트를 위해 Rediaccfile에 명령을 넣을 필요가 없습니다.
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-대상의 런타임이 없는 리포지토리는 데이터 전송 뒤에 없는 경로를 알리는 메시지와 함께 거부됩니다. 아무것도 손상되지 않습니다.
+`KUBECONFIG`는 두 함수 모두에서 설정되며 `DOCKER_HOST`는 설정되지 않습니다. `renet compose`가 들어 있는 Rediaccfile은 클러스터에서 거부되므로, 하나의 Rediaccfile로 머신과 클러스터를 모두 지원할 수는 없습니다. Rediacc는 compose 파일을 매니페스트로 변환하지 않습니다.
 
-## 리포지토리 포크
+## 리포지터리 포크
 
 ```bash
 rdc repo fork shop --tag joseph
@@ -71,7 +66,7 @@ rdc repo fork shop --tag joseph
 
 ## 클러스터 전체 포크 또는 이동
 
-클러스터 전체 작업은 모든 리포지토리가 있는 위치 전체에 작용합니다.
+클러스터 전체 작업은 모든 리포지터리가 있는 위치 전체에 작용합니다.
 
 ```bash
 rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running

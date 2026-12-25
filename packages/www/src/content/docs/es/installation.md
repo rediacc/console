@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 1
 language: es
-sourceHash: "0ec3bc74ac89589d"
+sourceHash: "9f70969f6bd1600f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -121,6 +121,47 @@ Una CLI instalada desde un sitio de vista previa de un pull request se configura
 Los comandos que modifican una máquina, como los despliegues, las copias de seguridad y `rdc machine setup`, instalan antes en ella el agente de Rediacc correspondiente. La actualización no interrumpe el tráfico: las rutas siguen sirviendo con su última configuración, las conexiones existentes no se ven afectadas y los contenedores de las aplicaciones no se tocan. Los comandos de solo lectura nunca sustituyen el binario y muestran una advertencia cuando las versiones difieren.
 
 Omite la actualización de las rutas del proxy tras una actualización con `--skip-router-restart` o `REDIACC_SKIP_ROUTER_RESTART=1`.
+
+## Datos de uso
+
+`rdc` envía datos de uso, por ejemplo qué comando se ejecutó, cuánto tardó y si falló, solo después de que una persona haya dicho que sí. Lo pregunta una vez en un terminal, durante `rdc auth login` o `rdc config init`. La [Política de telemetría](/es/telemetry-policy) lo enumera todo. La respuesta se puede cambiar en cualquier momento:
+
+| Tarea | Comando |
+|------|---------|
+| Decir que no | `rdc telemetry off` |
+| Ver de nuevo la pregunta y responderla | `rdc telemetry on` |
+| Mostrar si están activados y por qué | `rdc telemetry status` |
+
+La respuesta vale para cada configuración y cada comando `rdc` de la misma cuenta de usuario. Se guarda solo en el dispositivo y nunca se sincroniza. Si no hay respuesta, o no se puede leer, cuenta como un no: `rdc` no abre entonces ninguna conexión para datos de uso. A un script, un trabajo de CI o un agente de IA nunca se le pregunta, y `rdc telemetry on` los rechaza. Las variables de entorno `REDIACC_TELEMETRY_DISABLED=1` y `CI` mantienen los datos de uso desactivados incluso después de un sí.
+
+El agente de Rediacc de un servidor envía datos de uso solo cuando el propietario de la organización lo ha permitido en la configuración de la organización del portal. Cuando `rdc` inicia el agente, la respuesta del dispositivo también debe ser sí. La misma página desactiva los datos de uso de todos los ordenadores de la organización y las estadísticas de la consola alojada.
+
+El interruptor de un dispositivo no llega a:
+
+- Otras personas, otras cuentas de usuario y otros dispositivos. Cada uno tiene su propia respuesta.
+- Los comandos que se ejecutan en la consola alojada o a través de un proxy. La Política de telemetría dice qué se registra allí.
+- El trabajo que ya está en marcha. Un trabajo en una máquina conserva el ajuste con el que empezó, y un comando en ejecución aún puede enviar su último perfil de rendimiento.
+
+Las copias de seguridad programadas y los demás temporizadores de una máquina funcionan sin `rdc` y no envían datos de uso.
+
+## Países cerrados
+
+El Derecho de la Unión Europea cierra Rusia, Bielorrusia y Corea del Norte a este software. Se comprueba el país de la dirección de red en ese momento. A nadie se le pregunta la nacionalidad y no se buscan VPN ni Tor.
+
+| Lugar | Descarga y actualizaciones | Cuenta nueva | Licencia gratuita | Pedido de pago |
+|------|------|------|------|------|
+| Rusia, Bielorrusia, Corea del Norte | No | No | No | No |
+| Irán, Siria, Cuba, las partes ocupadas de Ucrania | Sí | Sí | Sí | No |
+
+Una puerta cerrada responde con el estado HTTP 451 y un texto breve. La documentación y el código fuente público siguen abiertos en todas partes.
+
+Para un cliente que viaja a Rusia, Bielorrusia o Corea del Norte:
+
+- Las aplicaciones en marcha siguen funcionando. Las licencias instaladas siguen siendo válidas hasta su propia fecha de fin, y los servidores de otros países renuevan las suyas como siempre.
+- Iniciar sesión en una cuenta existente funciona.
+- `rdc update` y una licencia nueva o renovada se rechazan con un mensaje que indica el motivo.
+
+Tras un rechazo por error, por ejemplo por una dirección de red equivocada, escribe a contact@rediacc.com.
 
 ## Relacionado
 

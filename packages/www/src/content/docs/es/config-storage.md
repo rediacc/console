@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "daf20c1e0a4bccaf"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "1ee5ff3f323743c4"
+sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
 ---
 
 # Almacenamiento de configuración
@@ -18,8 +18,8 @@ El almacenamiento de configuración mantiene sincronizadas las configuraciones d
 
 ## Cómo funciona
 
-- **Clave de la organización.** Una única clave cifra las configuraciones de todos los equipos. Cada miembro tiene una copia sellada.
-- **Claves de desbloqueo.** Una passkey PRF o el código de recuperación. Cualquiera de ellas abre la configuración.
+- **Clave de la organización.** De forma predeterminada, una única clave cifra las configuraciones de todos los equipos. Cada miembro tiene una copia sellada.
+- **Formas de desbloquear.** Una clave de desbloqueo, que es una passkey que abre la bóveda, o el código de recuperación. Cualquiera de los dos abre la configuración.
 - **Claves de aprobación.** Cualquier passkey. Firma los comandos peligrosos y nunca abre la configuración.
 
 El desbloqueo es por dispositivo. Tras un desbloqueo, el trabajo diario con la CLI no necesita tocar la passkey.
@@ -28,8 +28,8 @@ El desbloqueo es por dispositivo. Tras un desbloqueo, el trabajo diario con la C
 
 Requisitos previos: verificación en dos pasos en la cuenta, un proveedor de passkeys con soporte PRF (o un teléfono mediante QR) y Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+.
 
-1. Abre **Config Storage** en la barra lateral del portal y haz clic en **Set Up Config Storage**.
-2. Registra una clave de desbloqueo y haz clic en **Create config store**.
+1. Abre **Bóveda** en los ajustes del portal y haz clic en **Configurar la bóveda**.
+2. Registra una clave de desbloqueo y haz clic en **Crear almacén de configuración**.
 3. Guarda el **kit de recuperación**. La configuración no se completa sin él.
 4. Añade una segunda clave de desbloqueo, para que perder un dispositivo no suponga un bloqueo.
 5. Conecta la CLI:
@@ -49,21 +49,21 @@ Por defecto una passkey hace ambas funciones cuando puede desbloquear. Un miembr
 Un comando peligroso modifica o elimina datos en una máquina o un repositorio.
 
 - **Modo seguro (predeterminado).** Cada comando peligroso pide una pulsación de la clave de aprobación, válida una sola vez para ese comando.
-- **Dangerously allow.** Desactivado por defecto. Un propietario o administrador lo activa para la organización, y después un miembro lo enciende durante un periodo de 15 minutos a 8 horas. Un aviso se muestra hasta que termina.
-- **No cubierto.** Los repositorios grand y el borrado de repositorios enteros preguntan también mientras Dangerously allow está activado, y Dangerously allow no cubre los comandos que propone una IA.
+- **Permitir con riesgo.** Desactivado por defecto. Un propietario o administrador lo activa para la organización, y después un miembro lo enciende durante un periodo de 15 minutos a 8 horas. Un aviso se muestra hasta que termina.
+- **No cubierto.** Los repositorios grand y el borrado de repositorios enteros preguntan también mientras Permitir con riesgo está activado, y Permitir con riesgo no cubre los comandos que propone una IA. La IA te pregunta antes de algunos pasos, y otros pasos pueden ejecutarse sin preguntar.
 
 ## Configuraciones por equipo
 
-Un ajuste de la organización decide cuántas configuraciones puede tener un equipo. Un propietario o administrador lo cambia en la página Config Storage tras confirmar su identidad.
+Un ajuste de la organización decide cuántas configuraciones puede tener un equipo. Un propietario o administrador lo cambia en la página Bóveda tras confirmar su identidad.
 
 | Ajuste | Comportamiento |
 |---|---|
-| **One** (predeterminado) | Cada equipo tiene una única configuración. |
-| **Several** | Un equipo puede tener más de una. |
+| **Una** (predeterminado) | Cada equipo tiene una única configuración. |
+| **Varias** | Un equipo puede tener más de una. |
 
-- Las organizaciones que ya tenían varias configuraciones para un equipo empiezan en **Several**. Volver a **One** se rechaza mientras algún equipo tenga más de una.
+- Las organizaciones que ya tenían varias configuraciones para un equipo empiezan en **Varias**. Volver a **Una** se rechaza mientras algún equipo tenga más de una.
 - La primera configuración de un equipo es su **predeterminada**, y la consola la abre. Al eliminar la predeterminada, se promueve la configuración restante más antigua del equipo.
-- En **One**, `rdc vault enable` en un equipo que ya tiene una configuración ofrece asociarse a ella. Sin terminal, termina con un error que nombra el id de la configuración. Vuelve a ejecutarlo con `--config-id <id>` para asociarte.
+- En **Una**, `rdc vault enable` en un equipo que ya tiene una configuración ofrece asociarse a ella. Sin terminal, termina con un error que nombra el id de la configuración. Vuelve a ejecutarlo con `--config-id <id>` para asociarte.
 
 ## Nombrar configuraciones
 
@@ -78,7 +78,7 @@ rdc vault enable --name prod-eu
 - **Nombre ocupado.** El comando termina y nombra el id de la configuración existente. Elige otro nombre o pasa `--config-id <id>` para asociarte.
 - **Predeterminado.** Sin `--name` se usa el nombre de la configuración local.
 
-En el portal, **Name it** pone nombre a una configuración sin él y renombrar lo cambia. Un cambio de clave vuelve a cifrar cada nombre.
+En el portal, **Ponerle nombre** pone nombre a una configuración sin él y renombrar lo cambia. Un cambio de clave vuelve a cifrar cada nombre.
 
 ## Cambios de otros miembros
 
@@ -90,6 +90,8 @@ Cuando otro miembro hace push, el portal se entera de la nueva versión en cinco
 - **CLI.** `rdc vault status` muestra la versión en caché y la del servidor, con quién la escribió y cuándo. Sin conexión imprime `serverVersion: unknown`. Un push que sigue en conflicto tras tres intentos indica la versión del servidor y su autor, y remite a `rdc vault refresh`.
 
 ## Aislamiento por equipo
+
+Pasar a una bóveda por equipo no está disponible en esta versión.
 
 Un propietario de la organización puede dar a cada equipo su propio almacén de configuraciones y su propia clave. El propietario confirma con una passkey y mantiene la página abierta mientras el navegador traslada cada versión guardada de las configuraciones de cada equipo a la nueva clave de ese equipo. Al final se muestra una sola vez un kit de recuperación que abre todos los almacenes nuevos. Quien tenía la clave de la organización antes del cambio la conserva, así que lo que ya obtuvo sigue siendo legible; el aislamiento protege lo que se escribe después.
 

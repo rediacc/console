@@ -8,11 +8,11 @@ tags:
 subcategory: regulations
 order: 3
 language: zh
-sourceHash: "a1ff1efe4a4013c1"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7629cdf19d597bc2"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-《健康保险流通与责任法案》（HIPAA）为受保实体及其业务伙伴所持有的患者健康信息（PHI）设定了美国的保护标准。全文：[Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)。
+《健康保险流通与责任法案》（HIPAA）为受保实体及其业务伙伴所持有的受保护健康信息（PHI）设定了美国的保护标准。全文：[Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm)。
 
 Rediacc 提供技术保障措施。HIPAA 合规还需要政策、风险分析、培训和协议，这些是任何软件都无法提供的。
 
@@ -31,15 +31,15 @@ Rediacc 提供技术保障措施。HIPAA 合规还需要政策、风险分析、
 | 要求 | Rediacc 功能 |
 |-------------|--------------------|
 | 工作人员访问 | 限定范围的 API 令牌和基于团队的访问，团队成员被移除时令牌会被吊销。 |
-| 安全事件 | 对于其涵盖的操作，审计日志会记录谁做了什么。在付费套餐中，流量记录和调查时间线提供额外的证据，显示数据量和目的地，而不是内容。不会生成针对 HIPAA 的专门报告。 |
+| 安全事件 | 对于其涵盖的操作，审计日志会记录谁做了什么。在付费方案中，流量记录和调查时间线提供额外的证据，显示数据量和目的地，而不是内容。不会生成针对 HIPAA 的专门报告。 |
 | 应急计划 | 使用 `rdc repo push` 和 `rdc repo pull` 进行加密的多目的地备份，并使用分叉进行恢复。 |
 | 设施和设备安全 | 机器由客户控制。未挂载的仓库是一个加密卷，没有凭证就无法读取。 |
 
 ## 业务伙伴协议
 
-Rediacc 软件运行在客户的基础设施上，仓库数据不会经过 Rediacc 的系统。通常需要与基础设施提供商（例如云或托管机房主机）签订 BAA。
+Rediacc 软件运行在客户的基础设施上，仓库数据不会经过 Rediacc 的系统，托管备份除外，它们用客户持有的密钥加密；客户使用[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天时，这两者读取的内容也除外。Rediacc 本身不提供 BAA。不得将 Rediacc AI 用于健康数据。通常需要与基础设施提供商（例如云或托管机房主机）签订 BAA。
 
-可选的配置存储通过 Rediacc 的服务器同步客户端加密的配置，服务器无法解密它们。Rediacc 的账户服务是否需要 BAA，取决于组织在其中存储了什么。请不要把 PHI 放进配置条目、仓库名称和标签，并向法律顾问确认立场。
+可选的配置存储通过 Rediacc 的账户服务器同步客户端加密的配置，账户服务器无法解密它们。Rediacc 的账户服务是否需要 BAA，取决于组织在其中存储了什么。请不要把 PHI 放进配置条目、仓库名称和标签，并向法律顾问确认立场。
 
 ## 开发副本
 

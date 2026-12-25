@@ -80,7 +80,7 @@ rdc server status accounts.example.com
 | 머신의 Rediacc 에이전트 | `rdc machine setup <machine>` |
 | 서버 이미지와 템플릿 | `rdc server upgrade <domain>` |
 
-`rdc server upgrade`는 롤백 지점으로 리포지토리를 포크하고, 새 이미지를 놓고, 내장 템플릿이 더 새로우면 다시 적용하고, 재시작합니다. 설치와 마찬가지로 `--image`, `--image-file`, `--local-image`를 받습니다.
+`rdc server upgrade`는 롤백 지점으로 리포지터리를 포크하고, 새 이미지를 놓고, 내장 템플릿이 더 새로우면 다시 적용하고, 재시작합니다. 설치와 마찬가지로 `--image`, `--image-file`, `--local-image`를 받습니다.
 
 ## 원격 MCP 엔드포인트
 

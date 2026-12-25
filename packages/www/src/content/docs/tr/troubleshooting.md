@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: tr
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # Sorun Giderme
@@ -67,7 +67,7 @@ Deponun yerine ana makinenin Docker'ındaki konteynerler, `docker run` içinde a
 
 ## VS Code izin hataları
 
-`rdc vscode connect` üzerinde `scp: ... Permission denied` gibi bir hata, Rediacc ajanının daha eski bir sürümündeki bir oturumun bıraktığı dosyalardan gelir. Güncel sürümler bağlanırken sahipliği onarır. Hata sürerse depo daemon'unu yukarıdaki gibi yeniden başlatın ve yeniden bağlanın.
+`rdc vscode connect` üzerinde `scp: ... Permission denied` gibi bir hata, Rediacc ajanının daha eski bir sürümündeki bir oturumun bıraktığı dosyalardan gelir. Güncel sürümler bağlanırken sahipliği onarır. Hata sürerse [depo daemon'unu yeniden başlatın](/tr/docs/troubleshooting-docker) ve yeniden bağlanın.
 
 ## Terminal açılmıyor
 

@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 5
 language: es
-sourceHash: "0ae4e8eea8cdeccd"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
@@ -20,11 +20,11 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## El problema
 
-Mantener tu única copia de seguridad en la misma máquina que los datos que protege no es una estrategia. Aquí está lo que confirma esa falla:
+Mantener la única copia de seguridad en la misma máquina que los datos que protege no es una estrategia. Un solo suceso puede destruir ambas cosas:
 * Fallos de hardware
 * Ciberataques
 * Desastres físicos como guerra, terremotos, incendios, inundaciones
-* Protección insuficiente contra la pérdida de datos
+* Un error que borra toda la máquina
 
 **Buscando una solución:**
 * Se decide realizar una copia de seguridad de 20 TB de datos en **un servidor remoto**
@@ -50,7 +50,7 @@ Después de una llamada de cliente:
 * La primera vez que se transfieren 20 TB de datos a un servidor remoto, tarda 2 semanas
 
 ### 2. **Copias de seguridad cruzadas cada hora**
-* Cada hora, se crea la percepción de una copia de seguridad completa, pero **solo se transfieren los datos modificados**
+* Cada hora, la copia en la otra máquina **se pone al día**, pero **solo se transfieren los datos modificados**
 
 ### 3. **Preparación para escenarios de desastre**
 * Se puede realizar una copia de seguridad de los datos incluso en servidores **intercontinentales**

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ar
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # مرجع الخادم: التخزين
@@ -49,11 +49,11 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ## عقد العنقود
 
-على عقدة عنقود، `renet kube` هو مقابل `renet compose`. يضبط `KUBECONFIG` ويطبّق ملفات تعريفية أو مخططات Helm من `up()` في Rediaccfile:
+لا يلزم كتابة أي شيء على عقدة العنقود. يطبّق `rdc repo up` الملفات الموجودة في مجلد `manifests/` الخاص بالمستودع على فضاء أسمائه. ولاستخدام `kubectl`، شغّله على محطة العمل مع ملف kubeconfig الخاص بالعنقود:
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 سير عمل المستخدم في [Kubernetes](/ar/docs/kubernetes)، يقوده `rdc cluster` وأوامر المستودعات.

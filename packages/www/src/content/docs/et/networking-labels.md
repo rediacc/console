@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: et
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ Failis `docker-compose.yml` olevad Dockeri sildid ütlevad proksile, kuidas kont
 | `rediacc.repo_name` | Hoidla nimi |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Pordid, mida teenus kuulab |
 
-Konteiner ainult nende siltidega saab automaatse marsruudi. Sisemised teenused, näiteks andmebaasid ja vahemälud, peaksid jääma sellesse olekusse.
+Konteiner ainult nende siltidega ei saa internetist ühtegi marsruuti. Sisemised teenused, näiteks andmebaasid ja vahemälud, peaksid jääma sellesse olekusse. Et anda teenusele automaatne HTTPS-marsruut, lisa silt `rediacc.service_port` selle HTTP-pordiga.
 
 ## Kohandatud domeen ühe sildiga
 

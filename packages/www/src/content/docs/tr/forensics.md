@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: tr
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ Her deponun tek bir seviyesi vardır. Daha yüksek bir seviye, daha düşük ola
 rdc forensics level mail standard
 ```
 
-Seviye, planın içerdiğiyle sınırlıdır ve adli bilişim kotası olmayan bir plan hiçbir şey kaydetmez. Adli bilişim yalnızca ücretli planlara özeldir ve bir yükseltme geçmişsiz başlar. Plan kotaları planın yedek kotasını izler ([Fiyatlandırma](/en/pricing)).
+Seviye, planın içerdiğiyle sınırlıdır ve adli bilişim kotası olmayan bir plan hiçbir şey kaydetmez. Adli bilişim yalnızca ücretli planlara özeldir ve bir yükseltme geçmişsiz başlar. Bir planın adli bilişim kotası, yedek depolama kotasının dörtte biridir ([Fiyatlandırma](/tr/pricing)).
 
 Giden trafiği kendi normunun çok üzerine çıkan bir depo, otomatik olarak 24 saatliğine `full` seviyesine geçer ([Adli bilişim: algılama](/en/docs/forensics-detection)).
 
@@ -58,7 +58,7 @@ Bildirilmiş bir olayın içindeki kayıtlar, olay kapandıktan 30 gün sonrası
 
 Kayıtlar her 30 saniyede bir toplu olarak gönderilir. Her toplu kayıt makine tarafından imzalanır ve öncekine zincirlenir; böylece kaldırılan veya düzenlenen bir toplu kayıt zinciri bozar. Makine kayıt ekleyebilir ama üzerine yazamaz veya silemez. Toplu kayıtlar bağlantı kaybı sırasında yerelde bekler. Günlük denetim dosyaları aynı şekilde zincirlenir.
 
-`rdc forensics verify` ve soruşturma sayfasındaki **Verify evidence** düğmesi zincirleri yeniden hesaplar ve her boşluğu veya düzenlemeyi listeler.
+`rdc forensics verify` ve soruşturma sayfasındaki **Kanıtları doğrula** düğmesi zincirleri yeniden hesaplar ve her boşluğu veya düzenlemeyi listeler.
 
 ## Rediacc neleri okuyabilir
 

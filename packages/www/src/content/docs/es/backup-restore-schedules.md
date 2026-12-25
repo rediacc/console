@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: es
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Copias de seguridad programadas
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Límites de subida, de lectura de disco y de CPU. `none` borra los dos últimos |
 | `--include <repos>`, `--exclude <repos>` | Filtros separados por comas. Definir uno borra el otro, y `none` borra un filtro |
 | `--include-forks`, `--no-include-forks` | Hacer también copias de seguridad de los forks de cada repositorio que cubre la estrategia. Desactivado por defecto |
-| `--retention <spec>` | Por ejemplo `last=7,daily=7,weekly=4,monthly=6`. `none` lo elimina |
+| `--retention <spec>` | Por ejemplo `last=7,daily=7,weekly=4,monthly=6`. `none` lo elimina. Consulta [Declarar una política](/es/docs/backup-restore-retention#declare-a-policy) para saber a qué aplicaciones llega |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Consulta [Copias de seguridad de nivel crítico](/es/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Activa o desactiva la estrategia |
 
@@ -71,6 +71,9 @@ Una estrategia que no está vinculada a ninguna máquina nunca se despliega. Vin
 3. Despliega: `rdc backup schedule -m server-1`. Vuelve a ejecutarlo tras cada cambio de estrategia o de vinculación. Después de desactivar o desvincular la última estrategia, este comando quita los temporizadores de la máquina. Hasta entonces siguen ejecutándose. El comando pregunta antes, porque esto detiene todas las copias de seguridad programadas en esa máquina, y los temporizadores de otra configuración pueden tener el mismo aspecto. Un script lo confirma con `--adopt-origin`.
 
 El despliegue solo toca las programaciones cuyo contenido cambió, así que repetirlo no hace nada. Si hay una copia en ejecución para una estrategia que va a cambiar, el despliegue se detiene con una sugerencia de cancelarla o de pasar `--force`, que aplica el cambio en el siguiente ciclo sin matar la ejecución. `--reset-failed` borra el registro de ejecuciones fallidas anteriores de la máquina tras un despliegue correcto, y está desactivado por defecto para que los fallos anteriores sigan siendo visibles para las alertas.
+
+El despliegue compara los temporizadores nuevos con los de la máquina. Nombra cada original del que se haría copia con menos frecuencia, con el intervalo más largo o el número de copias por semana, antes y después. Varias copias dentro de una hora cuentan como una. A una persona se le avisa y el despliegue continúa, y a un agente de IA se le rechaza. Una hora definida en la propia máquina, con `systemctl edit`, sigue en vigor y no se compara.
+
 
 ## Ejecutar, inspeccionar y cancelar
 

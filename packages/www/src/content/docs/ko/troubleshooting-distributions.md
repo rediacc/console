@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ko
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 문제 해결: 배포판
@@ -41,16 +41,12 @@ sudo aa-status
 | OS | 오류 | 해결 |
 |---|---|---|
 | Ubuntu, Debian | `File has unexpected size ... Mirror sync in progress?` | 캐시가 잠시 뒤처진 상태입니다. 약 15초 후 `apt-get update`를 다시 실행하세요 |
-| Fedora, Oracle Linux | `nothing provides rediacc-cli` | 리포지토리 메타데이터가 오래되었습니다. `sudo dnf clean all && sudo dnf makecache`를 실행하세요 |
+| Fedora, Oracle Linux | `nothing provides rediacc-cli` | 리포지터리 메타데이터가 오래되었습니다. `sudo dnf clean all && sudo dnf makecache`를 실행하세요 |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | `sudo zypper refresh rediacc`를 한 번 실행하세요 |
 
-## btrfs 모듈을 찾을 수 없음
+## 커널 모듈이 없음
 
-RHEL 10, Rocky Linux 10, AlmaLinux 10에서는 `rdc machine setup`이 다음 오류로 실패합니다.
-
-```
-Module btrfs not found
-```
+RHEL 10, Rocky Linux 10, AlmaLinux 10에서는 `rdc machine setup`이 `failed to load`와 `module`이 포함된 메시지를 내고 중단됩니다. Rediacc가 스토리지에 필요로 하는 커널 모듈이 없는 것입니다.
 
 기본 RHEL 10 커널은 이 모듈 없이 배포됩니다. 배포판의 결정이며 Rediacc의 결함이 아닙니다. 대신 Oracle Linux 10을 사용하세요. 기본 Unbreakable Enterprise Kernel에 이 모듈이 포함되어 있습니다. [요구 사항](/en/docs/requirements)을 참고하세요.
 

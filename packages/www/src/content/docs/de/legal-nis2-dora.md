@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: de
-sourceHash: "01805ba2d7597c07"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fbe464b8e6b4c99c"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 NIS2 und DORA legen Anforderungen an Cybersicherheit und operationale Resilienz für kritische Sektoren und den EU-Finanzsektor fest. Rediacc liefert technische Kontrollen und Vorfallbeweise. Die Einstufung als wesentliche Einrichtung, Risikobewertungen und Meldungen bleiben bei der Organisation.
@@ -20,9 +20,9 @@ Die [Richtlinie (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) 
 | Anforderung | Rediacc-Fähigkeit |
 |-------------|--------------------|
 | Risikomanagement (Art. 21) | Verschlüsselung im Ruhezustand pro Repository, Isolation pro Repository, Maschinenzugriff nur per SSH, Audit-Log. |
-| Bewältigung von Vorfällen (Art. 21 Abs. 2 Buchst. b) | Bei kostenpflichtigen Plänen Netzwerk-Flow-Datensätze pro Repository auf einer pro Repository gewählten Stufe und eine Untersuchungs-Zeitleiste. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. |
+| Bewältigung von Vorfällen (Art. 21 Abs. 2 Buchst. b) | Bei kostenpflichtigen Tarifen Netzwerk-Flow-Datensätze pro Repository auf einer pro Repository gewählten Stufe und eine Untersuchungs-Zeitleiste. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. |
 | Aufrechterhaltung des Betriebs (Art. 21 Abs. 2 Buchst. c) | `rdc repo push` und `rdc repo pull` an verschlüsselte Backup-Ziele sowie Forks für das Zurückrollen. |
-| Lieferkette (Art. 21 Abs. 2 Buchst. d) | Repository-Daten bleiben auf den Maschinen des Kunden. Gehostete Backups werden verschlüsselt bei Cloudflare, einem US-Unternehmen, gespeichert. Der Account-Dienst von Rediacc bleibt ein Lieferant, es sei denn, der Kunde betreibt ihn selbst. |
+| Lieferkette (Art. 21 Abs. 2 Buchst. d) | Repository-Daten bleiben auf den Maschinen des Kunden, ausgenommen gehostete Backups und das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen. Gehostete Backups werden verschlüsselt bei Cloudflare, einem US-Unternehmen, gespeichert. Der Account-Dienst von Rediacc bleibt ein Lieferant, es sei denn, der Kunde betreibt ihn selbst. Mit Rediacc AI ist Anthropic ein weiterer Lieferant in der Kette. |
 | Netzwerksicherheit (Art. 21 Abs. 2 Buchst. e) | Ein Docker-Daemon und ein Netzwerk pro Repository. |
 | Verschlüsselung (Art. 21 Abs. 2 Buchst. h) | Jedes Repository im Ruhezustand mit eigenem Schlüssel verschlüsselt. Config-Store auf dem Client verschlüsselt. |
 | Zugriffskontrolle (Art. 21 Abs. 2 Buchst. i) | SSH-Schlüssel, API-Token mit Scope und IP-Bindung, optionale Zwei-Faktor-Authentifizierung. |
@@ -42,9 +42,9 @@ Die [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 
 |-------------|--------------------|
 | IKT-Risikomanagement (Art. 6) | Verschlüsselung, Isolation, Audit-Log und Backup als technische Kontrollschicht. |
 | Schutz (Art. 9) | Verschlüsselung im Ruhezustand pro Repository, Isolation pro Repository, Zugriff nur per SSH. |
-| Erkennung (Art. 10) | Anomalie-Detektoren lösen bei ungewöhnlichem Datenverkehr gegenüber einer gelernten Basislinie pro Repository eine Sicherheitsmeldung aus. Sie beweisen keine Verletzung und decken nur Repositories mit aktivierter Flow-Erfassung bei einem kostenpflichtigen Plan ab. Das Audit-Log unterstützt die Prüfung pro Benutzer und Team. |
+| Erkennung (Art. 10) | Anomalie-Detektoren lösen bei ungewöhnlichem Datenverkehr gegenüber einer gelernten Basislinie pro Repository eine Sicherheitsmeldung aus. Sie beweisen keine Verletzung und decken nur Repositories mit aktivierter Flow-Erfassung bei einem kostenpflichtigen Tarif ab. Das Audit-Log unterstützt die Prüfung pro Benutzer und Team. |
 | Reaktion und Wiederherstellung (Art. 11) | Forks für Rollback und Wiederherstellungstests sowie Backup mit mehreren Zielen. |
-| IKT-Drittparteienrisiko (Art. 28-30) | Repository-Daten bleiben auf der Infrastruktur des Instituts. Gehostete Backups werden verschlüsselt bei Cloudflare, einem US-Unternehmen, gespeichert. Die Nutzung des Account-Dienstes von Rediacc muss unter Umständen weiterhin als IKT-Dienst registriert werden. |
+| IKT-Drittparteienrisiko (Art. 28-30) | Repository-Daten bleiben auf der Infrastruktur des Instituts, ausgenommen gehostete Backups und das, was der gehostete Befehlsdienst und der KI-Chat lesen. Gehostete Backups werden verschlüsselt bei Cloudflare, einem US-Unternehmen, gespeichert. Die Nutzung des Account-Dienstes von Rediacc muss unter Umständen weiterhin als IKT-Dienst registriert werden. |
 | Resilienztests (Art. 24-27) | Gegen einen Fork statt gegen die Produktion testen. |
 
 ### Gegen einen Fork testen

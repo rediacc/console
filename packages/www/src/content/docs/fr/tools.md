@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: fr
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Outils
 
-Quatre commandes couvrent le travail quotidien sur les machines et les dépôts : `repo sync` déplace des fichiers, `term` ouvre des shells, `repo logs` et `repo exec` atteignent les conteneurs, et `vscode` ouvre un éditeur. Toutes passent par SSH et n'ont besoin d'aucun agent sur le serveur. Les mises à jour automatiques de la CLI sont décrites dans [Installation](/fr/docs/installation).
+Ces commandes couvrent le travail quotidien sur les machines et les dépôts : `repo sync` déplace des fichiers, `term` ouvre des shells, `repo logs` et `repo exec` atteignent les conteneurs, et `vscode` ouvre un éditeur. Toutes passent par SSH. Les mises à jour automatiques de la CLI sont décrites dans [Installation](/fr/docs/installation).
 
 ## Synchroniser des fichiers
 
@@ -104,6 +104,6 @@ Le serveur d'éditeur est installé une fois sur la machine et s'exécute dans l
 ## Voir aussi
 
 - [Dépôts](/fr/docs/repositories)
-- [La CLI et l'agent serveur](/fr/docs/rdc-vs-renet)
+- [La CLI et l'agent serveur](/fr/docs/cli-and-server-agent)
 - [Aide-mémoire](/fr/docs/rdc-cheat-sheet)
 - [Dépannage](/fr/docs/troubleshooting)

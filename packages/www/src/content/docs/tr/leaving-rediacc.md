@@ -8,15 +8,15 @@ tags:
 subcategory: account
 order: 7.4
 language: tr
-sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
+sourceHash: "631e4f2935303e6f"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediacc'ten Ayrılma
 
 Bu adımlar bir uygulamayı Rediacc çalışmayan bir Linux sunucusuna taşır. Bu sırada uygulamalar kendi makinelerinde çalışmaya devam eder. 1. ve 2. adımları ücretli plan bitmeden yapın. Adımlar varsayılan yerel depolamadaki Docker depoları içindir, Kubernetes depoları veya Ceph için değildir. Kendi bucket'ınızdaki anlık görüntüler yalnızca açık bir Rediacc hesabıyla okunabilir, bu yüzden onları önceden indirin.
 
-- Yeni sunucuda Compose içeren Docker ve `cryptsetup` gerekir. Sürücüyü oraya bağlayın veya imajı `rsync --sparse` ile kopyalayın.
+- Yeni sunucuda Compose içeren Docker ve `cryptsetup` gerekir. İmajı oraya harici bir sürücüyle götürün veya `rsync --sparse` ile kopyalayın.
 - Sürücüde, deponun tam boyutuna ulaşabilen imaj için yer gerekir. Yeni sunucuda açılan dosyalar için de yer gerekir.
 - Komutlar `latest` etiketini ve `rediacc` yapılandırmasını kullanır. Başka bir etiket, işaretçilerde ve dosya adlarında `latest` yerine geçer. Başka bir yapılandırma için `--config <name>` ekleyin; dosyası `<name>.json` olur.
 
@@ -29,8 +29,8 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 ```
 
 1. `rdc vault disable` en yeni yapılandırmayı alır ve bu cihazda tutar. Yapılandırma hiç [yapılandırma depolamada](/tr/docs/config-storage) bulunmadıysa bu komutu atlayın.
-2. `~/.config/rediacc/rediacc.json` dosyasını güvenli bir yere kopyalayın. Dosya SSH anahtarlarını, her deponun kimlik bilgisini ve saklanan gizli değerleri düz metin olarak içerir.
-3. Diğer iki komut, bir deponun diskini açan kimlik bilgisini ve gizli değerlerini gösterir. İkisini de bir parola yöneticisinde saklayın. Komutlar etkileşimli bir terminal ister.
+2. `~/.config/rediacc/rediacc.json` dosyasını güvenli bir yere kopyalayın. Dosya SSH anahtarlarını, her deponun disk anahtarını ve saklanan gizli değerleri düz metin olarak içerir.
+3. Diğer iki komut, bir deponun `credential` alanı olan disk anahtarını ve gizli değerlerini gösterir. İkisini de bir parola yöneticisinde saklayın. Komutlar etkileşimli bir terminal ister.
 4. Ana parola varsa dosyadaki gizli değerler şifreli kalır ve yukarıdaki komutlar parolayı sorar. `rdc config master-password remove` dosyayı düz metne çevirir.
 
 ## 2. Uygulamayı ve verilerini kopyalayın
@@ -57,7 +57,7 @@ Her anlık görüntü kendi dosyasını alır: `my-app.latest.<snapshot>.img`. B
 
 ## 3. Kopyayı Rediacc olmadan açın
 
-İmaj, standart bir şifreli Linux diskidir. `cryptsetup` bulunan herhangi bir Linux sunucusunda en yeni dosyayı açın ve 1. adımdaki kimlik bilgisini girin:
+İmaj, standart bir şifreli Linux diskidir. `cryptsetup` bulunan herhangi bir Linux sunucusunda en yeni dosyayı açın ve 1. adımdaki disk anahtarını girin:
 
 ```bash
 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app

@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: zh
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # 仓库
 
-仓库是远程机器上一个加密的隔离单元，拥有自己的密钥，该密钥始终留在客户手中。挂载之后，它提供用于应用数据的隔离文件系统、与主机分开的专用 Docker 守护进程，以及一个私有网络范围，其中每个服务都有自己的地址。
+仓库是远程机器上一个加密的隔离单元，拥有自己的密钥，该密钥保存在客户的配置中。挂载之后，它提供用于应用数据的隔离文件系统、与主机分开的专用 Docker 守护进程，以及一个私有网络范围，其中每个服务都有自己的地址。
 
 ## 创建仓库
 
@@ -22,12 +22,12 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine` 和 `--size`（例如 `5G` 或 `50G`）是必需的。该命令会打印生成的值，包括：
+`-m, --machine` 和 `--size`（例如 `5G` 或 `50G`）是必需的。该命令会生成仓库的值，包括：
 
 - **仓库 GUID**：标识机器上的仓库。
-- **凭证**：解锁仓库的口令。它保存在本地 CLI 配置中，不存储在机器上。
+- **磁盘密钥**：打开仓库磁盘及其备份的口令。它保存在客户配置的 `credential` 字段中，不存储在机器上。
 
-> **请安全保存凭证。** 凭证丢失意味着数据无法恢复。
+> **请安全保存磁盘密钥。** 磁盘密钥丢失意味着数据无法恢复。
 
 ## 挂载与卸载
 
@@ -55,7 +55,7 @@ rdc repo list -m server-1
 | `fork` | 另一个仓库的分叉 |
 | `unknown` | CLI 无法对该仓库分类，通常是被中断的操作留下的残留 |
 
-用 [`rdc machine prune --prune-unknown`](/zh/docs/pruning#phase-3---prune-unknown-surgical) 清理未知条目。
+用 [`rdc machine prune --prune-unknown`](/zh/docs/pruning#delete-unknown-images-with---prune-unknown) 清理未知条目。
 
 ## 分叉
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- 分叉一开始就带有父仓库的凭证和数据，包括保存在文件中的凭证。参见 [Rediacc 不隔离的内容](/zh/docs/ai-agents-safety#what-rediacc-does-not-isolate)。
+- 分叉一开始就带有父仓库的磁盘密钥和数据，包括保存在文件中的凭证。参见 [Rediacc 不隔离的内容](/zh/docs/ai-agents-safety#what-rediacc-does-not-isolate)。
 - 密钥、GPU 授权和权限授权不会被复制。分叉在没有它们的情况下启动。参见[密钥](/zh/docs/repositories-secrets)。
 - `--no-wait` 会在容器启动后返回。用 `rdc machine status <machine> --containers` 跟踪进度。
 
@@ -98,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-删除会销毁仓库及其数据，且无法撤销。分叉的配置条目会被归档，并可用 `rdc repo admin archive restore` 恢复。对于 grand 仓库，`--archive-config` 也会归档其条目。加上 `--dry-run` 可预览，加上 `--purge-backups` 可立即删除其云备份，而不是等它们过期。
+删除会销毁仓库及其数据，且无法撤销。分叉的配置条目会被归档，并可用 `rdc repo admin archive restore` 恢复。对于 grand 仓库，`--archive-config` 也会归档其条目。加上 `--dry-run` 可预览，加上 `--purge-backups` 可让它的云备份在[删除延迟](/zh/docs/backup-restore-retention#delayed-destruction)（默认 7 天）之后删除，而不是等它们过期。
 
 ## 相关内容
 

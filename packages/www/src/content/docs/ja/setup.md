@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: ja
-sourceHash: "cf6f7b06bc6e5393"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "af09c2e52c2868a8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # マシンのセットアップ
@@ -24,7 +24,7 @@ configは、SSHの設定、マシン、リポジトリのマッピングを保�
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>`は、リモートマシン上のRediaccエージェントの場所を上書きします。後でキーを切り替えるには、`rdc config ssh set --key <path>`を実行します。
+後でキーを切り替えるには、`rdc config ssh set --key <path>`を実行します。
 
 ## マシンを追加する
 

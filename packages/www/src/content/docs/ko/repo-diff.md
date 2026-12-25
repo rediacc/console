@@ -1,6 +1,6 @@
 ---
 title: "rdc repo diff"
-description: "마운트하거나 두 트리를 직접 훑지 않고, 포크된 두 리포지토리 사이의 Git 스타일 파일 단위 diff를 봅니다."
+description: "마운트하거나 두 트리를 직접 훑지 않고, 포크된 두 리포지터리 사이의 Git 스타일 파일 단위 diff를 봅니다."
 category: Reference
 tags:
   - forking
@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # rdc repo diff
 
-`rdc repo diff`는 서로 관련된 두 리포지토리 사이에서 바뀐 파일을 나열합니다. 포크와 그 부모, 또는 공통 조상에서 포크된 임의의 두 리포지토리입니다. 이 명령은 읽기 전용이며 머신에서 실행되고, 비용은 리포지토리 크기가 아니라 바뀐 데이터의 양을 따르므로, 같은 편집이 있는 1GB 리포지토리와 100GB 리포지토리는 같은 시간이 걸립니다.
+`rdc repo diff`는 서로 관련된 두 리포지터리 사이에서 바뀐 파일을 나열합니다. 포크와 그 부모, 또는 공통 조상에서 포크된 임의의 두 리포지터리입니다. 이 명령은 읽기 전용이며 머신에서 실행되고, 비용은 리포지터리 크기가 아니라 바뀐 데이터의 양을 따르므로, 같은 편집이 있는 1GB 리포지터리와 100GB 리포지터리는 같은 시간이 걸립니다.
 
 ## 사용하는 때
 
@@ -22,7 +22,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 - 복원 뒤에 기대한 파일 집합이 돌아왔고 다른 것은 어긋나지 않았는지 확인합니다.
 - 오래 유지된 포크에 누적된 차이를 살펴봅니다.
 
-양쪽이 포크 조상을 공유해야 하므로 서로 무관한 리포지토리는 비교할 수 없습니다.
+양쪽이 포크 조상을 공유해야 하므로 서로 무관한 리포지터리는 비교할 수 없습니다.
 
 ## diff 실행
 
@@ -45,7 +45,7 @@ M  hello.txt
 
 | 옵션 | 설명 |
 |---|---|
-| `--base <ref>` | 비교 기준이 되는 리포지토리 |
+| `--base <ref>` | 비교 기준이 되는 리포지터리 |
 | `--name-only` | 한 줄에 경로 하나, 상태 문자 없음 |
 | `--stat` | 파일별 바이트와 블록 변경량, 합계 포함 |
 | `--content [path]` | 텍스트 파일 하나의 unified diff. 바이너리 파일은 `Binary files differ`로 보고 |
@@ -83,5 +83,5 @@ rdc repo diff my-app:fork1 -o json | jq '.data.entries[] | select(.status=="M")'
 ## 관련 문서
 
 - [Git 방식 브랜칭](/en/docs/repo-branching)
-- [리포지토리](/en/docs/repositories)
+- [리포지터리](/en/docs/repositories)
 - [암호화된 디스크 이미지를 위한 Git diff](/en/blog/git-diff-for-encrypted-disk-images)

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: pt
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -18,7 +18,7 @@ Este fluxo cobre um incidente dentro dos repositórios do próprio cliente. Lê 
 
 ## Acesso
 
-A investigação exige um plano pago e a função de proprietário ou administrador. Abrir uma pede uma nova autenticação recente e fica válida durante 60 minutos. Cada visualização é auditada. O suporte do Rediacc só vê os dados sob uma concessão que o cliente emita, que dura no máximo 7 dias e pode ser revogada a qualquer momento.
+A investigação exige um plano pago e a função de proprietário ou administrador. Abrir uma investigação pede uma nova autenticação recente. A investigação fica depois aberta durante 60 minutos. Cada visualização é auditada. O suporte do Rediacc só vê os dados sob uma concessão que o cliente emita, que dura no máximo 7 dias e pode ser revogada a qualquer momento.
 
 As leituras pela CLI precisam do âmbito `forensics:read`, e declarar e fechar precisam de `incident:manage`. Os proprietários e administradores recebem ambos depois de uma aprovação elevada no navegador, no portal.
 
@@ -35,7 +35,7 @@ O `--since` e o `--until` aceitam um instante ISO 8601 ou um intervalo para trá
 
 ## Verificar as provas
 
-**Verify evidence** volta a calcular no navegador as cadeias de hashes da janela e lista todas as lacunas e edições. As provas acima de 2 GiB são demasiado grandes para o navegador, por isso verifique-as a partir de um diretório:
+**Verificar as evidências** volta a calcular no navegador as cadeias de hashes da janela e lista todas as lacunas e edições. As provas acima de 2 GiB são demasiado grandes para o navegador, por isso verifique-as a partir de um diretório:
 
 ```bash
 rdc forensics verify --dir ./incident-evidence

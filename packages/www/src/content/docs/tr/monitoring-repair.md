@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.1
 language: tr
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # İzleme: onarım
@@ -43,7 +43,7 @@ Adlandırılmış veriyi silen veya para harcayan her şey `operator-only`'dir.
 |---|---|
 | `datastore.usage.high`, `repo.disk.high` | Trim, ardından durmuş konteynerleri, askıdaki birimleri ve kullanılmayan imajları temizleme |
 | `container.unhealthy`, `container.restart-loop` | Konteyneri yeniden başlatma |
-| `renet.binary.replaced` | Etkilenen depo servislerini yeniden başlatma (yalnızca bakım penceresinde) |
+| Bir Rediacc servisi hâlâ değiştirilmiş eski bir sürümü çalıştırıyor (kod `.binary.replaced` ile biter) | Etkilenen depo servislerini yeniden başlatma (yalnızca bakım penceresinde) |
 | `cert.expiry.near` | Yenilemeyi yeniden denemesi için vekil sunucuyu yeniden başlatma |
 | `acme.challenge.cname-shared` | Bir ACME çapa kaydı ekleme (aşağıda) |
 | `repo.health.warning`, `repo.health.error` | Deponun `repair()` işlevini çalıştırma |

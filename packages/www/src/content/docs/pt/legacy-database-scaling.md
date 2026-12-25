@@ -1,5 +1,5 @@
 ---
-sourceHash: "f172e9770cdb71aa"
+sourceHash: "7665e7b18145d8a4"
 title: Escalamento de Bases de Dados Legadas
 description: "Escale bases de dados antigas sem migração: copie os dados regularmente para outros servidores e distribua as consultas de leitura."
 category: Use Cases
@@ -13,7 +13,7 @@ language: pt
 
 > **A Sua Base de Dados Legada Está a Travar-lhe o Caminho. Liberte-se Sem a Quebrar.**
 
-**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. Enquanto startup, estes cenários representam aplicações potenciais e não estudos de caso concluídos.
+**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. A Rediacc é uma startup, e estes cenários são aplicações potenciais, não estudos de caso concluídos.
 
 **Cenário de Crise:** Apesar de escalar os servidores 10 vezes com Kubernetes, o desempenho melhorou apenas 2 vezes. Os clientes queixavam-se de tempos de consulta lentos, os custos aumentaram sem resultados satisfatórios e a reputação estava em risco.
 
@@ -21,7 +21,7 @@ language: pt
 
 Os serviços da organização no ambiente cloud **estavam com dificuldades em responder**. Como solução, a equipa de software:
 * Realizou **escalamento horizontal com Kubernetes** e **aumentou o número de servidores 10 vezes**
-* No entanto, o desempenho melhorou **apenas 2 vezes**
+* Viu o desempenho melhorar **apenas 2 vezes**
 
 **Deteção do Estrangulamento:**
 * Percebeu-se que a origem do problema era uma **base de dados legada que não pode ser escalada**
@@ -39,7 +39,7 @@ Os serviços da organização no ambiente cloud **estavam com dificuldades em re
 
 ## Solução Rediacc
 
-O engenheiro de sistemas Yüksel, usando a funcionalidade de cross-backup da Rediacc:
+O engenheiro de sistemas Yüksel usa a funcionalidade de cross-backup da Rediacc:
 
 ![Escalamento de BD Legada](/img/legacy-scaling.svg)
 
@@ -51,7 +51,7 @@ O engenheiro de sistemas Yüksel, usando a funcionalidade de cross-backup da Red
 * As consultas de leitura foram **distribuídas por múltiplas máquinas**
 * As operações de escrita foram mantidas **na base de dados principal** para garantir consistência
 
-### 3. **Escalamento Sem Custos Adicionais**
+### 3. **Escalamento de Baixo Custo**
 * O sistema legado foi suportado com servidores adicionais **sem ser alterado**
 * Sem necessidade de aquisição de hardware novo -- **os servidores cloud foram alugados à hora** para otimização de custos
 
@@ -62,7 +62,7 @@ O engenheiro de sistemas Yüksel, usando a funcionalidade de cross-backup da Red
 * Podem ser acrescentados mais servidores para consultas de leitura quando necessário
 
 **Controlo de Custos:**
-* Poupanças ao evitar a reescrita do sistema legado -- **os recursos financeiros foram preservados**
+* Não foi preciso reescrever o sistema legado -- **os recursos financeiros foram preservados**
 
 **Ganho de Tempo:**
 * Não é preciso reescrever nada nem mudar para outra base de dados

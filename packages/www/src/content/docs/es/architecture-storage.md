@@ -1,6 +1,6 @@
 ---
 title: Almacenamiento y cifrado
-description: Cómo se cifran en reposo los repositorios con una clave que se queda con el cliente, los dos backends de datastore y los repositorios de Kubernetes
+description: Cómo se cifran en reposo los repositorios con una clave guardada en la configuración del cliente, los dos backends de datastore y los repositorios de Kubernetes
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: es
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Almacenamiento y cifrado
 
-En ambos backends de almacenamiento, cada repositorio se cifra en reposo con su propia clave, y la clave se queda con el cliente. Los repositorios viven en un datastore por máquina. Esta página explica qué protege el cifrado, los dos backends de datastore y los repositorios de Kubernetes. Para el diseño general, consulta [Arquitectura](/es/docs/architecture).
+En ambos backends de almacenamiento, cada repositorio se cifra en reposo con su propia clave, y la clave se guarda en la configuración del cliente. Los repositorios viven en un datastore por máquina. Esta página explica qué protege el cifrado, los dos backends de datastore y los repositorios de Kubernetes. Para el diseño general, consulta [Arquitectura](/es/docs/architecture).
 
 Los repositorios se guardan en el datastore del servidor (por defecto `/mnt/rediacc`). Cada repositorio:
 
-1. Tiene una frase de contraseña de cifrado generada al azar, llamada credencial.
+1. Tiene una frase de contraseña generada al azar, llamada clave de disco.
 2. Se cifra por completo: los datos de la aplicación, las imágenes y los volúmenes de Docker por igual.
-3. Solo se desbloquea mientras está montado, y solo con su credencial.
+3. Solo se desbloquea mientras está montado, y solo con su clave de disco.
 
-La credencial se guarda en la configuración de la CLI y **nunca** en el servidor, así que sin ella no se pueden leer los datos, ni siquiera alguien con root en el servidor o con una copia de sus discos. Con el inicio automático activado, en el servidor queda una clave secundaria para que el repositorio se monte en el arranque. Consulta [Inicio automático](/es/docs/services-autostart).
+La clave de disco se guarda en la configuración de la CLI y **nunca** en el servidor, así que sin ella no se pueden leer los datos, ni siquiera alguien con root en el servidor o con una copia de sus discos. Con el inicio automático activado, en el servidor queda una clave secundaria para que el repositorio se monte en el arranque. Consulta [Inicio automático](/es/docs/services-autostart).
 
 ## Backends de almacenamiento
 

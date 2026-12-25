@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: ko
-sourceHash: "e6b810a3d351c5ba"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2daf3b35477632b8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub
 
 Hub는 OAuth2 로그인 뒤에서 사용자별 컨테이너 환경을 제공합니다. 사용자는 URL 하나를 열고, 아무 OAuth2 공급자로 인증하고, 개인 컨테이너에 들어갑니다. 컨테이너는 필요할 때 시작되고, 사용자마다 격리된 Docker 데몬을 받으며, 유휴 세션은 CRIU로 체크포인트되어 몇 초 만에 재개됩니다.
 
-Hub는 리포지토리의 `docker-compose.yml`에 있는 서비스 하나의 레이블만으로 구성됩니다. 호스트의 서비스로 실행되며 머신에서 `sudo renet hub install`로 설치합니다.
+Hub는 리포지터리의 `docker-compose.yml`에 있는 서비스 하나의 레이블만으로 구성됩니다. 호스트의 서비스로 실행되며, 머신의 Rediacc 에이전트 명령인 `sudo renet hub install`로 머신에 설치합니다.
 
 ## 동작 방식
 
@@ -28,7 +28,7 @@ Hub는 리포지토리의 `docker-compose.yml`에 있는 서비스 하나의 레
 
 ## Hub 설정
 
-1. 리포지토리의 `docker-compose.yml`에 Hub 서비스를 추가합니다. 레이블 `rediacc.install_as=systemd`는 이를 호스트 서비스로 실행하며, 사용자별 데몬에 필요합니다.
+1. 리포지터리의 `docker-compose.yml`에 Hub 서비스를 추가합니다. 레이블 `rediacc.install_as=systemd`는 이를 호스트 서비스로 실행하며, 사용자별 데몬에 필요합니다.
 
    ```yaml
    services:
@@ -58,13 +58,15 @@ Hub는 리포지토리의 `docker-compose.yml`에 있는 서비스 하나의 레
 
    각 라우트에는 Hub의 포트 7112를 가리키는 자체 Traefik 라우터가 필요합니다.
 
-2. OAuth2 설정을 `hub/.env`에 넣습니다([Hub OAuth](/en/docs/hub-oauth) 참고).
-3. 호스트 유닛을 root로 한 번 설치합니다.
+2. OAuth2 설정과 `HUB_DOMAIN`을 `hub/.env`에 넣습니다([Hub OAuth](/ko/docs/hub-oauth) 참고). `HUB_ALLOWED_GROUPS`도 이 파일에 설정하세요. 값은 구성원의 로그인을 허용할 그룹이며 쉼표로 구분합니다. 이 값이 없으면 Hub는 모든 로그인을 거부합니다.
+3. `rdc repo up`으로 리포지터리를 한 번 시작합니다. 그런 다음 머신에서 root로 호스트 서비스를 설치합니다. 이 명령은 리포지터리의 설정을 compose 파일이 있는 폴더에서 읽으므로 그 폴더에서 실행하세요.
 
    ```bash
-   sudo renet hub install /path/to/docker-compose.yml
-   systemctl daemon-reload && systemctl enable --now rediacc-hub
+   cd <folder of docker-compose.yml>
+   sudo env DOCKER_SOCKET="$DOCKER_SOCKET" REDIACC_NETWORK_ID="$REDIACC_NETWORK_ID" REDIACC_WORKING_DIR="$REDIACC_WORKING_DIR" renet hub install docker-compose.yml
    ```
+
+   `sudo`만 사용하면 설정이 빠지므로, `sudo env`로 셸에 이미 있는 설정을 함께 넘깁니다. Hub를 시작하는 데 꼭 필요한 설정이 없으면, 명령은 그 설정의 이름을 알려 주고 아무것도 기록하지 않습니다. 그렇지 않으면 Hub도 시작합니다.
 
 ## 명령
 
@@ -73,8 +75,9 @@ Hub는 리포지토리의 `docker-compose.yml`에 있는 서비스 하나의 레
 | `sudo renet hub install <compose-file>` | `install_as=systemd` 서비스를 위한 호스트 서비스 생성 |
 | `sudo renet hub uninstall <compose-file>` | 서비스 제거. 사용자 데이터 루트는 유지됨. |
 | `sudo renet hub gc <workspace-dir>` | 방치된 사용자별 데이터 루트 제거(`--max-age`, `--dry-run`) |
-| `renet hub status` | 모든 컨테이너의 JSON 상태 |
-| `renet hub stop <username>` | 사용자 한 명의 컨테이너 중지 |
+| `sudo renet hub status` | 모든 컨테이너의 JSON 상태 |
+| `sudo renet hub stop <username>` | 사용자 한 명의 컨테이너 중지 |
+| `sudo renet hub signout <username>` | 사용자 한 명을 즉시 로그아웃. 사용자 이름 대신 `--all`을 지정하면 모든 사용자를 로그아웃. |
 
 ## 시작 플래그
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.3
 language: tr
-sourceHash: "6ac3ff514d0cba57"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "b631255504a41703"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Portal Çalıştırma Ayrıntıları
@@ -17,7 +17,7 @@ Kaydedilen her çalıştırmanın **/account/console/runs/:runId** adresinde bir
 
 ## Kilitli yapılandırma
 
-Bir çalıştırmanın çıktısı, kuruluşun yapılandırma anahtarıyla mühürlüdür. Yapılandırma kilitliyken sayfa yalnızca bir kilit ile **Bu çalıştırmayı görmek için kilidi açın** yazısını ve kilit açma istemini gösterir. Yapılandırmanın kilidi açılana kadar çalıştırmayla ilgili hiçbir şey okunmaz veya çizilmez, çünkü komut ve durum bile neyin çalıştığını ele verir.
+Bir çalıştırmanın çıktısı, kuruluşun yapılandırma anahtarıyla şifrelenir. Yapılandırma kilitliyken sayfa yalnızca bir kilit ile **Bu çalıştırmayı görmek için kilidi açın** yazısını ve kilit açma istemini gösterir. Yapılandırmanın kilidi açılana kadar çalıştırmayla ilgili hiçbir şey okunmaz veya çizilmez, çünkü komut ve durum bile neyin çalıştığını ele verir.
 
 ## Bilgiler ve adımlar
 

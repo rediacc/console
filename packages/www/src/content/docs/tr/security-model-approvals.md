@@ -1,6 +1,6 @@
 ---
 title: "Güvenlik Modeli: Onaylar, Anahtar Değişikliği ve Kurtarma"
-description: "Passkey rolleri, tehlikeli komutların nasıl onaylandığı, organizasyon anahtarı değiştiğinde ne olduğu ve nelerin kurtarılabilir olduğu."
+description: "Passkey rolleri, tehlikeli komutların nasıl onaylandığı, kuruluş anahtarı değiştiğinde ne olduğu ve nelerin kurtarılabilir olduğu."
 category: Guides
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "e7edd2c2420a3a13"
+sourceHash: "603ffb0913a8a92e"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -23,25 +23,25 @@ Bu sayfa kilidi açan ve onaylayan passkey'leri, tehlikeli komutlar için onay m
 | Kilit açma anahtarı | PRF'li bir passkey: bir güvenlik anahtarı, bir telefon, iCloud Keychain, Google Password Manager, 1Password | Yapılandırmayı açar |
 | Onay anahtarı | Bitwarden dahil herhangi bir passkey | Onayları imzalar; yapılandırmayı asla açmaz |
 
-Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir üye veya organizasyon ayrı bir onay anahtarı zorunlu kılabilir. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
+Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir üye veya kuruluş ayrı bir onay anahtarı zorunlu kılabilir. Her üye kurtarma kodunu ve ikinci bir kilit açma anahtarını tutar.
 
 ## Onaylar
 
 - **Güvenli mod (varsayılan).** Tehlikeli komut başına bir dokunuş. Her onay tam olarak o komutu imzalar ve bir kez geçerlidir.
-- **Dangerously allow.** Organizasyon etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar, açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer.
-- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Dangerously allow açıkken de sorar; Dangerously allow, bir yapay zekanın önerdiği komutları kapsamaz.
+- **Riskli izin.** Kuruluş etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar, açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer.
+- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir.
 - **Zamanlanmış rutinler.** Güvenlik denetimleri, yedekler ve sağlık denetimleri yalnızca bir yöneticinin önceden onayladığı düzeltme türlerini, onaylanan makinelerde ve depolarda uygular. Diğer her şey bir kişiyi bekler.
 
 ## Anahtar değişikliği
 
-Organizasyon anahtarını değiştirmenin dört etkisi vardır:
+Kuruluş anahtarını değiştirmenin dört etkisi vardır:
 
 1. Kodunu yöneticinin karşılaştırdığı her mevcut üye yeni anahtarı alır.
 2. Her yapılandırma ve geçmişi yeniden anahtarlanır.
 3. Sunucunun kendi gizli değeri değiştirilir.
 4. Kaldırılan üyeler hiçbir şey almaz.
 
-İki kod telefonda ya da yüz yüze karşılaştırılır: yönetici her üyenin kodunu yazar ve her üye, yeni anahtar kullanılmadan önce kasa kodunu yazar. Sunucu bu kodların hiçbirini göstermez. Bir organizasyon bunun yerine anahtar değişikliğinden sonra tüm üyeleri yeniden davet edebilir.
+İki kod telefonda ya da yüz yüze karşılaştırılır: yönetici her üyenin kodunu yazar ve her üye, yeni anahtar kullanılmadan önce kasa kodunu yazar. Sunucu bu kodların hiçbirini göstermez. Bir kuruluş bunun yerine anahtar değişikliğinden sonra tüm üyeleri yeniden davet edebilir.
 
 ## Nelerin kurtarılabilir olduğu
 
@@ -62,4 +62,4 @@ Sunucu, iki anahtar sahibinden azını ve hiç kurtarma kodu bırakmayacak bir k
 
 - [Güvenlik modeli](/en/docs/security-model)
 - [Güvenlik duyuruları](/en/docs/security-advisories#approvals)
-- [Yapay zeka ajanı güvenliği](/en/docs/ai-agents-safety)
+- [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety)

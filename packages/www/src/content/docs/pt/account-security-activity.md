@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: pt
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -20,14 +20,14 @@ Duas páginas do portal tratam da segurança pessoal: a Atividade mostra quem fe
 
 A página Atividade, em **/account/activity**, lista todas as sessões iniciadas, com o endereço IP e o dispositivo.
 
-- **Revoke** termina uma sessão.
+- **Revogar** termina uma sessão.
 - **Revoke other sessions** termina todas, exceto a atual.
 
-Abaixo das sessões está o histórico de eventos, com um filtro por tipo, a origem e o autor de cada evento e **View details** para o registo completo.
+Abaixo das sessões está o histórico de eventos, com um filtro por tipo, a origem e o autor de cada evento e **Ver detalhes** para o registo completo.
 
 O histórico tem dois âmbitos. O pessoal mostra apenas os eventos do próprio membro. O da organização mostra os eventos de todos os membros aos proprietários e administradores, e um seletor de âmbito restringe-o à equipa atual ou alarga-o a todas as equipas.
 
-O `rdc` acrescenta a este histórico os seus comandos nas máquinas. Um evento destes contém os nomes da máquina e da aplicação, o comando, o seu resultado e, após uma falha, um texto de erro. É conservado durante três meses. Num [servidor de contas próprio](/pt/docs/on-premise), são guardados durante tanto tempo como os outros eventos desse servidor.
+O `rdc` acrescenta a este histórico os seus comandos nas máquinas. Um evento destes contém os nomes da máquina e da aplicação, o comando, o seu resultado e, após uma falha, um texto de erro. É conservado durante três meses. Num [servidor de conta self-hosted](/pt/docs/on-premise), é conservado durante tanto tempo como os outros eventos desse servidor.
 
 ## Definições da conta
 

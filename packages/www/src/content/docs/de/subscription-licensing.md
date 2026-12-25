@@ -1,14 +1,14 @@
 ---
 title: "Abonnement & Lizenzierung"
-description: "Wie Pläne, Maschinen und Repository-Lizenzen zusammenspielen und wie man die Lizenzierung über die CLI prüft und aktualisiert."
+description: "Wie Tarife, Maschinen und Repository-Lizenzen zusammenspielen und wie man die Lizenzierung über die CLI prüft und aktualisiert."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: de
-sourceHash: "f6db5aca9d764765"
-sourceCommit: "fbfd598a3b52a1d50ac4f84ee4ff5f6b23a50839"
+sourceHash: "427b0923f12d11e6"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Abonnement & Lizenzierung
@@ -17,12 +17,12 @@ Die Lizenzierung entscheidet, wie viele Maschinen ein Abonnement abdeckt und ob 
 
 ## Zwei Arten von Limits
 
-- **Lizenzen** decken Maschinen ab: je bis zu 5 gleichzeitig. Eine neu hinzugefügte Maschine ist die ersten 7 Tage frei. Siehe [Maschinen und Cluster](/de/docs/subscription-licensing-slots).
+- **Lizenzen** decken Maschinen ab: jede Lizenz deckt bis zu 5 Maschinen gleichzeitig ab. Eine neu hinzugefügte Maschine ist die ersten 7 Tage frei. Siehe [Maschinen und Cluster](/de/docs/subscription-licensing-slots).
 - **Repository-Lizenzen** sind signierte Dateien, die ein Repository auf einer Maschine berechtigen. Sie tragen die Plangrenzen und ein Ablaufdatum. Siehe [Was jede Operation braucht](/de/docs/subscription-licensing-operations).
 
-Die Plangrenzen stammen aus einer einzigen Tabelle im gemeinsamen Paket, und ein Test stellt sicher, dass die Zellen für Floating-Lizenzen und Teams auf der [Preisseite](/de/pricing) mit derselben Tabelle übereinstimmen.
+Die Plangrenzen stammen aus einer einzigen Tabelle im gemeinsamen Paket, und ein Test stellt sicher, dass die Zellen für Lizenzen und Teams auf der [Preisseite](/de/pricing) mit derselben Tabelle übereinstimmen. Enterprise wird von einem zertifizierten Partner im Land des Kunden oder direkt von Rediacc verkauft.
 
-| Plan | Floating-Lizenzen | Maschinen | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine |
+| Tarif | Lizenzen | Maschinen | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine |
 |---|---|---|---|---|---|---|---|
 | Kostenlose Lizenz | 1 | Beliebig viele | 3 | 0 | 1 | 1 | 16 |
 | Kostenlos | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
@@ -45,7 +45,7 @@ Findet eine erste lizenzierte Operation keine Lizenz, startet sie in einem inter
 printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-Das Setzen von `REDIACC_TOKEN` und `REDIACC_ACCOUNT_SERVER` in der Umgebung funktioniert ebenfalls. Begrenzen Sie das Token auf die Operationen, die die Automatisierung braucht. Die Aufteilung zwischen Workstation und Server beschreibt [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet).
+Das Setzen von `REDIACC_TOKEN` und `REDIACC_ACCOUNT_SERVER` in der Umgebung funktioniert ebenfalls. Begrenzen Sie das Token auf die Operationen, die die Automatisierung braucht. Die Aufteilung zwischen Workstation und Server beschreibt [Die CLI und der Server-Agent](/de/docs/cli-and-server-agent).
 
 <a id="license-check"></a>
 
@@ -66,19 +66,53 @@ Das Setzen von `REDIACC_TOKEN` und `REDIACC_ACCOUNT_SERVER` in der Umgebung funk
 | Ob `rdc` für einen KI-Agenten läuft | Die Maschine wird als Maschine des Agenten geführt | So lange wie die Maschine |
 | Bei einer Erneuerung die aktuelle Lizenz oder ihre Datumsangaben | Die Erneuerung belegen und überspringen, was noch nicht fällig ist | Nicht aufbewahrt |
 | Die Version von `rdc` | Zu alte Versionen ablehnen | Nicht aufbewahrt. Bei einer Free License 3 Jahre, zusammen mit der Zustimmung |
-| Nur bei einer Free License: die Zustimmung zu den Nutzungsbedingungen | Nachweis | 3 Jahre |
+| Nur bei einer Free License: die Zustimmung zu den Nutzungsbedingungen und die Erklärung zu den gesperrten Ländern | Nachweis | Die Zustimmung 3 Jahre, die Erklärung 5 Jahre ab dem Ende des Jahres, in dem sie abgegeben wurde |
 
-Die IP-Adresse wird nicht mit einer Lizenz gespeichert. Bei einer Free License wird ein mit einem Schlüssel gebildeter Hash davon 72 Stunden aufbewahrt.
+Die IP-Adresse wird nicht mit einer Lizenz gespeichert. Bei einer Free License wird ein mit einem Schlüssel gebildeter Hash davon 72 Stunden aufbewahrt. Das Land der Adresse entscheidet, ob dort eine neue Lizenz möglich ist. Wir bewahren das Land so lange auf wie die Erklärung. Siehe [Gesperrte Länder](/de/docs/installation#gesperrte-länder).
 
 Eine Lizenzanfrage enthält weder Namen von Maschinen und Apps noch den Inhalt von Dateien. Davon getrennt schreibt `rdc` das [Aktivitätsprotokoll](/de/docs/account-security-activity) Ihrer Organisation: die Namen von Maschine und App, den Befehl, sein Ergebnis und einen Fehlertext, drei Monate aufbewahrt. Mit einem [eigenen Account-Server](/de/docs/on-premise) sprechen Maschinen nur mit diesem Server.
 
-## Testphase und der Fallback auf den kostenlosen Tarif
+## Wie kostenpflichtige Tarife beginnen, sich verlängern und enden
 
-Neue Registrierungen starten eine 14-tägige kostenlose Testphase mit Professional oder Business. Bei der Registrierung wird eine Kreditkarte erfasst, und die erste Abbuchung erfolgt erst am Ende der Testphase, sodass eine Kündigung davor nichts kostet. Pro Kunde ist eine Testphase möglich.
+Kostenpflichtige Tarife starten sofort und werden in Rechnung gestellt. Die Zahlung ist innerhalb von 14 Tagen fällig. Ist die Rechnung etwa 7 Tage danach noch offen, kehrt das Konto zu dem Tarif zurück, der bereits bezahlt war, sonst zu einem kostenlosen Tarif. Die erste Lizenz eines Unternehmers, der im Kontoportal ein Jahr bestellt und nie eine Rechnung an uns bezahlt hat, beginnt mit einem früheren Enddatum, das die Bestellseite nennt. Mit der Zahlung erhält sie die volle Laufzeit ab dem ersten Tag. Eine Testphase gibt es für kostenpflichtige Tarife nicht. Ein zertifizierter Rediacc-Partner kann einem Kunden, der Enterprise ernsthaft in Betracht zieht, eine Testlizenz ausstellen: bis zu 30 Tage auf bis zu 10 Maschinen, einmal pro Kunde.
 
-Der kostenlose Tarif (ein registriertes Konto ohne Gebühr) ist die dauerhafte Untergrenze und wird bei der Registrierung nicht zur Wahl angeboten. Ein Konto landet dort, wenn ein Abonnement endet: eine gekündigte Testphase, ein gekündigter kostenpflichtiger Plan oder eine fehlgeschlagene Zahlung. Konten, die vor dem Testmodell angelegt wurden, behalten ihren Zugang zum kostenlosen Tarif. Laufende Repositories funktionieren nach dem Ende eines Abonnements weiter. Was wann stoppt, steht unter [Was jede Operation braucht](/de/docs/subscription-licensing-operations).
+Ein Monatstarif verlängert sich per Rechnung. Die Rechnung für den nächsten Monat kommt 14 Tage vor dem Ende des bezahlten Monats und ist an dessen letztem Tag fällig. Inhaber und Admins bekommen Erinnerungen per E-Mail. Ab dem Fälligkeitstag zeigt ihnen auch das Portal, was noch offen ist, die Bankverbindung und den Tag, an dem sich der Tarif ändern würde.
 
-Konten im Edge-Kanal laufen auf dem kostenlosen Tarif mit verdoppelten Limits und können keine kostenpflichtigen Pläne kaufen. Siehe [Release-Kanäle](/de/docs/release-channels).
+Auch der Jahrestarif eines Unternehmens verlängert sich per Rechnung. Eine E-Mail 60 Tage vorher nennt den Preis des nächsten Jahres. Die Rechnung kommt 30 Tage vor dem Ende des bezahlten Jahres und ist an dessen letztem Tag fällig. Der Jahrestarif einer Privatperson endet nach seinem Jahr: Etwa einen Monat vorher kommt eine E-Mail, und derselbe Tarif kann ab dann neu bestellt werden, ohne dass bezahlte Tage verloren gehen.
+
+Ändern sich die Nutzungsbedingungen, läuft ein bezahlter Tarif bis zum Ende des bezahlten Zeitraums zu der angenommenen Fassung weiter. Der nächste Zeitraum wird berechnet, sobald ein Inhaber oder Admin die neue Fassung angenommen hat.
+
+Der kostenlose Tarif (ein registriertes Konto ohne Gebühr) ist der Start jedes neuen Kontos und die dauerhafte Untergrenze. Ein Konto kehrt dorthin zurück, wenn ein kostenpflichtiges Abonnement endet, durch Kündigung oder eine unbezahlte Rechnung. Laufende Repositories funktionieren nach dem Ende eines Abonnements weiter. Was wann stoppt, steht unter [Was jede Operation braucht](/de/docs/subscription-licensing-operations).
+
+Die Kanäle Edge und Stable haben dasselbe Konto, dieselben Tarife und dieselben Limits. Siehe [Release-Kanäle](/de/docs/release-channels).
+
+## Bestellungen, Preise und Umsatzsteuer
+
+Die Bestellseite fragt, wer bestellt: ein Unternehmen, eine öffentliche Stelle oder eine andere Organisation, oder eine Privatperson. Über der Bestellschaltfläche zeigt sie den Tarif, die Zahl der Lizenzen, den Abrechnungszeitraum, den Preis, die USt. und wann sich der Tarif verlängert oder endet. Das Land der Rechnungsanschrift bestimmt die Währung: Euro in der Europäischen Union, Island, Liechtenstein, Norwegen, der Schweiz, dem Vereinigten Königreich, Andorra, Monaco, San Marino und dem Vatikan, US-Dollar überall sonst. Gibt es für ein Land mehr als eine Währung, lässt sie sich auf der Bestellseite und im Menü **Standort und Sprache** wählen. Der Preis kommt dann aus der Liste dieser Währung und die USt. aus dem Land der Rechnungsanschrift. Ein bezahlter Zeitraum behält seine Währung. Rechnungen werden per Überweisung bezahlt.
+
+| Wer bestellt | Angezeigter Preis | USt. auf der Rechnung |
+|---|---|---|
+| Unternehmen in einem anderen EU-Land, USt-IdNr. bestätigt | Ohne USt. | Keine, das Unternehmen meldet sie selbst an (Reverse Charge) |
+| Unternehmen außerhalb der EU | Ohne USt. | Keine, es sei denn, das Recht des Landes oder Bundesstaats verlangt dort eine Steuer; sie wird vor der Bestellung angezeigt |
+| Jedes andere Unternehmen | Ohne USt. | Kommt hinzu und wird vor der Bestellung angezeigt |
+| Privatperson in der EU | Gesamtpreis mit USt. | Enthalten und auf der Rechnung ausgewiesen |
+| Privatperson außerhalb der EU | Gesamtpreis | Die Steuer dieses Landes, soweit eine anfällt, und auf der Rechnung ausgewiesen |
+
+Privatkunden können Professional und Business monatlich oder jährlich bestellen. Die Seite [Wo Rediacc verfügbar ist](/de/availability) zeigt für jedes Land, was Unternehmen und Privatkunden bestellen können und warum etwas noch nicht möglich ist. Enterprise, Angebote, KI-Guthaben, Wartungsrichtlinien und kostenpflichtige Dienstleistungen gibt es nur für Unternehmen und andere Organisationen. Die [Preisseite](/de/pricing) zeigt unter **Privatperson (mit USt.)** den Gesamtpreis für jedes EU-Land. Die Preise für Unternehmen auf jener Seite sind ohne USt.
+
+Mehr Lizenzen oder ein Wechsel von Professional zu Business gelten sofort. Berechnet wird nur die Differenz für die restlichen Tage des bezahlten Zeitraums, und dessen Ende bleibt. Bleibt diese Rechnung unbezahlt, wird nur die Änderung rückgängig gemacht und der bezahlte Tarif läuft weiter. Ein Wechsel von monatlicher zu jährlicher Abrechnung beginnt einen neuen Zeitraum, und die nicht genutzten Tage des bezahlten Monats werden von der neuen Rechnung abgezogen. Weniger Lizenzen sind ab dem nächsten Zeitraum über den Support möglich.
+
+## Kündigen und widerrufen
+
+Ein kostenpflichtiger Tarif lässt sich jederzeit kündigen. Er läuft bis zum Ende des bereits bezahlten Zeitraums, und es kommt keine weitere Rechnung. Es gibt drei Wege:
+
+1. Der Inhaber kündigt auf der Abonnementseite des Portals (**/account/subscription**). Bis zum letzten Tag lässt sich die Kündigung dort zurücknehmen.
+2. Die Seite [Verträge hier kündigen](/de/cancel-contract) geht ohne Anmeldung. Sie ist unten auf jeder Seite der Website verlinkt.
+3. Eine E-Mail an [contact@rediacc.com](mailto:contact@rediacc.com).
+
+Das Portal und die Seite bestätigen den Eingang sofort per E-Mail mit Datum und Uhrzeit. Nach einer Erklärung auf der Seite bekommt auch der Inhaber des Kontos eine E-Mail mit einer Schaltfläche, die sie ausführt. Ohne die Schaltfläche erledigt es ein Mensch, und die Erklärung zählt ab dem Zeitpunkt ihres Eingangs.
+
+Eine Privatperson kann eine Bestellung außerdem innerhalb von 14 Tagen ohne Grund widerrufen, im Portal oder auf der Seite [Vertrag widerrufen](/de/withdraw-contract). Bezahltes Geld kommt innerhalb von 14 Tagen per Überweisung zurück. Nutzungstage werden nur berechnet, wenn der Kunde bei der Bestellung verlangt hat, vor dem Ende dieser 14 Tage zu beginnen. Das Konto hat dann wieder den Tarif, den es vor der Bestellung hatte. Nach einem Widerruf beginnt der nächste Tarif derselben Person, sobald die Zahlung eingegangen ist.
 
 ## Lizenzen prüfen und aktualisieren
 
@@ -97,9 +131,17 @@ rdc plan refresh -m <machine> --repo <repo>
 
 Die Ref bei `--repo` muss sich in der lokalen `rdc`-Config auflösen lassen. Ein Repository, das auf der Maschine gefunden wird, aber in der Config fehlt, wird als Fehlschlag gemeldet. Für Details zur installierten Lizenz, einschließlich des Erneuerungsstatus, führen Sie `rdc machine status <machine> --licenses` aus.
 
-## Evaluierungslizenzen
+## Testlizenzen
 
-Der Reiter Trials der Kontoeinstellungen (**/account/eval-licenses**) listet Evaluierungslizenzen auf, die der Organisation ausgestellt wurden, meist von einem Rediacc-Partner, der einen Proof of Concept durchführt. Jede Zeile zeigt Edition, Ausstellungsdatum, Ablauf mit verbleibenden Tagen und Status. **Download** speichert die Lizenzdatei einer aktiven Evaluierung und ist nach dem Ablauf deaktiviert. Der Ablauf ist ein harter Stopp. E-Mail-Alarme folgen der Einstellung zum Ablauf von Evaluierungen unter [Portal-Hinweise und E-Mail-Benachrichtigungen](/de/docs/portal-notifications).
+Der Reiter Test licenses der Kontoeinstellungen (**/account/eval-licenses**) listet Testlizenzen auf, die der Organisation ausgestellt wurden, meist von einem Rediacc-Partner, der einen Proof of Concept durchführt. Jede Zeile zeigt Edition, Ausstellungsdatum, Ablauf mit verbleibenden Tagen und Status. **Herunterladen** speichert die Lizenzdatei einer aktiven Testlizenz und ist nach dem Ablauf deaktiviert. Der Ablauf ist ein harter Stopp. E-Mail-Alarme folgen der Einstellung zum Ablauf von Testlizenzen unter [Portal-Hinweise und E-Mail-Benachrichtigungen](/de/docs/portal-notifications).
+
+## Weiterempfehlen und profitieren
+
+Ist das Programm geöffnet, finden Geschäftskunden im Portal **/account/refer**. Dort stehen ein persönlicher Link und ein kurzer Text zum Teilen. Die Seite nennt die Prämie, also Geld von einer Rechnung oder mehr Repositories, und auch die geworbene Person kann eine erhalten. Die Regeln dort sagen, wann die Prämie kommt und ob es eine Obergrenze gibt. Keine Prämie gibt es für eigene Konten oder das eigene Unternehmen und nicht für jemanden, den ein Rediacc-Partner vorgestellt hat. Eine neu geworbene Person wird unter Umständen zuerst von einer Person geprüft.
+
+Geld von einer Rechnung wirkt auf zwei Arten. Für die geworbene Person ist es ein Nachlass und mindert den Preis vor Umsatzsteuer. Für den Kunden, der den Link geteilt hat, ist es eine Prämie: Die Umsatzsteuer wird auf den vollen Preis berechnet, und die Prämie wird vom Gesamtbetrag abgezogen. Die Rechnung zeigt sie unter dem Gesamtbetrag. Die Prämie ist ein Betrag in US-Dollar. Eine Rechnung in Euro zeigt denselben Wert in Euro, zum Kurs der Euro-Preisliste. Ist die Rechnung niedriger, verfällt der Rest.
+
+Wer durch einen Partner von Rediacc erfahren hat, kann dessen Partnercode auf der Abonnementseite eingeben. Die dort angezeigte Frist zählt ab der ersten Registrierung des Unternehmens, nicht jedes einzelnen Kontos. Er ist kein Rabattcode.
 
 ## Verwandte Themen
 

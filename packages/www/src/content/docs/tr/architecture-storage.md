@@ -1,6 +1,6 @@
 ---
 title: Depolama ve Şifreleme
-description: Depoların müşteride kalan bir anahtarla bekleyen veri olarak nasıl şifrelendiği, iki veri deposu arka ucu ve Kubernetes depoları
+description: Depoların müşterinin yapılandırmasında tutulan bir anahtarla bekleyen veri olarak nasıl şifrelendiği, iki veri deposu arka ucu ve Kubernetes depoları
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: tr
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Depolama ve şifreleme
 
-Her iki depolama arka ucunda da her depo, bekleyen veri olarak kendi anahtarıyla şifrelenir ve anahtar müşteride kalır. Depolar makine başına bir veri deposunda durur. Bu sayfa şifrelemenin neyi koruduğunu, iki veri deposu arka ucunu ve Kubernetes depolarını kapsar. Genel tasarım için bkz. [Mimari](/en/docs/architecture).
+Her iki depolama arka ucunda da her depo, bekleyen veri olarak kendi anahtarıyla şifrelenir ve anahtar müşterinin yapılandırmasında tutulur. Depolar makine başına bir veri deposunda durur. Bu sayfa şifrelemenin neyi koruduğunu, iki veri deposu arka ucunu ve Kubernetes depolarını kapsar. Genel tasarım için bkz. [Mimari](/en/docs/architecture).
 
 Depolar, sunucunun veri deposunda (varsayılan `/mnt/rediacc`) saklanır. Her depo:
 
-1. Kimlik bilgisi adı verilen, rastgele üretilmiş bir şifreleme parolasına sahiptir.
+1. Disk anahtarı adı verilen, rastgele üretilmiş bir parolaya sahiptir.
 2. Bir bütün olarak şifrelenir: uygulama verileri, Docker imajları ve birimleri dahil.
-3. Yalnızca bağlıyken ve yalnızca kendi kimlik bilgisiyle kilidi açılır.
+3. Yalnızca bağlıyken ve yalnızca kendi disk anahtarıyla kilidi açılır.
 
-Kimlik bilgisi CLI yapılandırmasında saklanır ve sunucuda **asla** tutulmaz; bu yüzden onsuz veri, sunucuda root yetkisine sahip biri ya da disklerinin bir kopyasını elinde tutan biri tarafından bile okunamaz. Otomatik başlatma etkinse ikincil bir anahtar sunucuda kalır ve depo açılışta bağlanır. Bkz. [Otomatik başlatma](/en/docs/services-autostart).
+Disk anahtarı CLI yapılandırmasında saklanır ve sunucuda **asla** tutulmaz; bu yüzden onsuz veri, sunucuda root yetkisine sahip biri ya da disklerinin bir kopyasını elinde tutan biri tarafından bile okunamaz. Otomatik başlatma etkinse ikincil bir anahtar sunucuda kalır ve depo açılışta bağlanır. Bkz. [Otomatik başlatma](/tr/docs/services-autostart).
 
 ## Depolama arka uçları
 

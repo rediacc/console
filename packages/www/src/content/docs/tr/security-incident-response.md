@@ -37,13 +37,13 @@ Henüz bilinmeyen bir değer, bilineceği tarihle birlikte öyle işaretlenir.
 
 ## Müşterilerin aldıkları
 
-Bir olay bir organizasyonu etkilediğinde:
+Bir olay bir kuruluşu etkilediğinde:
 
 - Her aşama, sahiplere, yöneticilere ve güvenlik iletişim kişisine bir portal bildirimi ve e-posta olarak ulaşır. Bunlar güvenlik iletişimleri olduğundan bildirim tercihleri geçerli değildir.
 - Bir portal başlığı, yayımlanmış her aşamayı gösteren olay sayfasına bağlanır.
 - Her aşama, güvenlik araçları için ele geçirilme göstergelerini içeren bir STIX 2.1 paketi sunar.
 
-Etkilenmeyen bir organizasyon hiçbir şey almaz. Sahipler ve yöneticiler güvenlik iletişim kişisini portalda belirler.
+Etkilenmeyen bir kuruluş hiçbir şey almaz. Sahipler ve yöneticiler güvenlik iletişim kişisini portalda belirler.
 
 ## Düzenleyici bildirim
 

@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5
 language: ar
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # الخدمات
 
-الخدمات هي الحاويات التي يشغّلها المستودع. يحدد **Rediaccfile**، وهو سكربت Bash داخل المستودع، كيف تبدأ وتتوقف، ويشغّلها `renet compose` على خدمة Docker الخاصة بالمستودع.
+الخدمات هي الحاويات التي يشغّلها المستودع. يحدد **Rediaccfile**، وهو سكربت Bash داخل المستودع، كيف تبدأ وتتوقف، ويشغّلها `renet compose`، وهو أمر وكيل Rediacc على الجهاز، على خدمة Docker الخاصة بالمستودع.
 
 ## Rediaccfile
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [الصلاحيات والقدرات](/ar/docs/services-privileges)
 - [شبكات الخدمات](/ar/docs/services-networking)
 - [التشغيل التلقائي عند الإقلاع](/ar/docs/services-autostart)
-- [الشبكات](/ar/docs/networking) و[واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet)
+- [الشبكات](/ar/docs/networking) و[واجهة سطر الأوامر ووكيل الخادم](/ar/docs/cli-and-server-agent)

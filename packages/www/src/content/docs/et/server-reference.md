@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 3
 language: et
-sourceHash: "add772d68682c1c3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8a22892414c7dfef"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Serveri viide
 
-See leht katab, mida Rediacci server pakub, kui ülesanne vajab enamat kui igapäevased `rdc` käsud: kus hoidla failid asuvad, mis hoiab hoidlad töös ja kuidas tavalisi ülesandeid teha. Enamik tööd tehakse töökohast käsuga `rdc`. Üldise disaini kohta vaata [Arhitektuur](/et/docs/architecture) ja Rediacci kahe osa kohta [CLI ja serveriagent](/et/docs/rdc-vs-renet).
+See leht katab, mida Rediacci server pakub, kui ülesanne vajab enamat kui igapäevased `rdc` käsud: kus hoidla failid asuvad, mis hoiab hoidlad töös ja kuidas tavalisi ülesandeid teha. Enamik tööd tehakse töökohast käsuga `rdc`. Üldise disaini kohta vaata [Arhitektuur](/et/docs/architecture) ja Rediacci kahe osa kohta [CLI ja serveriagent](/et/docs/cli-and-server-agent).
 
 ## Kataloogipaigutus
 

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: et
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # Varukoopiate piirangud ja kvoot
@@ -28,11 +28,11 @@ Varukoopiaid piiravad samaaegsusreeglid, säilituspoliitika ja tellimuse salvest
 
 ## Säilitus
 
-Deklareeri säilitus käsuga `rdc backup retention set` ja lippudega `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` või `--keep-within`. Säilitust jõustatakse serveripoolselt. Poliitikat saab eelvaadata käsuga `rdc backup retention preview`. `rdc backup retention clear` eemaldab poliitika ja siis säilitatakse kõik hetktõmmised. Igal plaanil on nende väärtuste jaoks oma ülempiir.
+Deklareeri säilitus käsuga `rdc backup retention set` ja lippudega `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` või `--keep-within`. Säilitust jõustatakse serveripoolselt. Poliitikat saab eelvaadata käsuga `rdc backup retention preview`. `rdc backup retention clear` eemaldab poliitika ja taas kehtib paketi või serveri vaikeväärtus. Igal paketil on nende väärtuste jaoks oma ülempiir.
 
 ## Salvestuskvoot
 
-Hetktõmmised lähevad hostitud tükksalvestusse, mida mõõdetakse tellimuse kohta **füüsiliste unikaalsete salvestatud baitidena**: see, mis alles jääb pärast dedubleerimist. Andmeid jagavad hetktõmmised ja ühe hargnemisperekonna hoidlad loevad need andmed kokku ühe korra. Plaani kvoot on [hinnalehel](/et/pricing). Tellimusel võib olla oma ülekirjutus, seega kontrolli tegelikku arvu:
+Hetktõmmised lähevad hostitud tükksalvestusse, mida mõõdetakse tellimuse kohta **füüsiliste unikaalsete salvestatud baitidena**: see, mis alles jääb pärast dedubleerimist. Andmeid jagavad hetktõmmised ja ühe hargnemisperekonna hoidlad loevad need andmed kokku ühe korra. Paketi kvoot on [hinnalehel](/et/pricing). Tellimusel võib olla oma ülekirjutus, seega kontrolli tegelikku arvu:
 
 ```bash
 rdc backup usage
@@ -44,7 +44,7 @@ Kvooti kontrollitakse enne andmete liikumist. Hetktõmmis, mis seda ületaks, l�
 
 ## Kui tellimus aegub
 
-Varukoopia salvestus muutub kirjutuskaitstuks. Olemasolevad hetktõmmised jäävad loetavaks ja uusi ei laadita üles. Andmeid hoitakse **60 päeva** pärast aegumist ning seejärel eemaldatakse need ühe pühkimisega. Organisatsiooni lahtine tagasimakse peatab pühkimise.
+Varukoopia salvestus muutub kirjutuskaitstuks. Olemasolevad hetktõmmised jäävad loetavaks ja uusi ei laadita üles. Kui tasuline pakett lõpeb ja konto läheb üle Tasuta paketile, hoitakse andmeid vähemalt **30 päeva** ja seejärel need kustutatakse. Kui tellimus aegub ilma selle üleminekuta, hoitakse andmeid **60 päeva**. Tellimuse peatamine iseenesest ei kustuta midagi. Tellimuse tagasimakse peatab kustutamise.
 
 Masinatevahelised koopiad, mis tehakse käsuga `rdc repo push`, seda kvooti ei kasuta. Need maanduvad sihtandmehoidlas ja nende piiriks on selle vaba ruum.
 

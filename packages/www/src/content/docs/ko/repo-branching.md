@@ -34,7 +34,7 @@ rdc repo commit my-app:work --message "schema migration applied"
 rdc repo commit my-app:work --message "nightly snapshot" --author ci-bot
 ```
 
-포크는 마운트되어 있어야 합니다. 커밋은 메시지, 작성자, 시각, 부모를 기록하며 작업 포크는 변함없이 계속됩니다. 불변 리포지토리를 커밋하는 것은 거부됩니다. 먼저 쓰기 가능한 포크로 체크아웃하세요.
+포크는 마운트되어 있어야 합니다. 커밋은 메시지, 작성자, 시각, 부모를 기록하며 작업 포크는 변함없이 계속됩니다. 불변 리포지터리를 커밋하는 것은 거부됩니다. 먼저 쓰기 가능한 포크로 체크아웃하세요.
 
 ## 브랜치
 
@@ -51,7 +51,7 @@ rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
 rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-첫 번째 형태는 `rdc repo commit`이 출력하는 전체 GUID로 커밋을 체크아웃합니다. 줄여 쓴 GUID는 찾지 못합니다. `--from`을 쓰면 첫 번째 인수는 그 작업 포크의 브랜치 이름입니다. 체크아웃은 리포지토리 크기와 관계없이 거의 즉시 끝납니다.
+첫 번째 형태는 `rdc repo commit`이 출력하는 전체 GUID로 커밋을 체크아웃합니다. 줄여 쓴 GUID는 찾지 못합니다. `--from`을 쓰면 첫 번째 인수는 그 작업 포크의 브랜치 이름입니다. 체크아웃은 리포지터리 크기와 관계없이 거의 즉시 끝납니다.
 
 ## 이력 따라가기
 
@@ -81,5 +81,5 @@ rdc repo fork my-app --tag baseline-v1 --immutable
 - [병합과 정리](/en/docs/repo-branching-merge)
 - [델타 푸시와 풀](/en/docs/repo-branching-delta)
 - [rdc repo diff](/en/docs/repo-diff)
-- [리포지토리](/en/docs/repositories)
+- [리포지터리](/en/docs/repositories)
 - [브랜칭 튜토리얼](/en/docs/tutorial-branching)

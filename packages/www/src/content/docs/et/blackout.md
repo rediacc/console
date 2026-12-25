@@ -1,5 +1,5 @@
 ---
-sourceHash: "f82c6ac1acdcbd91"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 title: Panganduse järjepidevus elektrikatkestuse ajal
 description: Hoia pangandusoperatsioone käigus elektrikatkestuste ajal mandritevaheline andmete peegeldamisega.
@@ -14,16 +14,16 @@ language: et
 
 > **Kui tuled kustuvad, su äri jätkub.**
 
-**Märkus:** See on **kasutusjuhu näide**, mis demonstreerib, kuidas Rediacc saab seda probleemi lahendada. Idufirmana esindavad need stsenaariumid potentsiaalseid rakendusi, mitte lõpetatud juhtumiuuringuid.
+**Märkus:** See on **kasutusjuhu näide**, mis demonstreerib, kuidas Rediacc saab seda probleemi lahendada. Rediacc on idufirma ning need stsenaariumid on võimalikud rakendused, mitte lõpetatud juhtumiuuringud.
 
-**Kriisiskenaarium:** Massiivne elektrikatkestus mõjutas Hispaaniat ja Portugali 28. aprillil 2025, mille käivitas Prantsusmaal kahjustatud ülekandeliin. Elektrikatkestus lõhkus kriitilise IT-infrastruktuuri, mistõttu suurpangad ja tehnoloogiaettevõtted kaotasid juurdepääsu oma süsteemidele.
+**Kriisiskenaarium:** Massiivne elektrikatkestus mõjutas Hispaaniat ja Portugali 28. aprillil 2025, mis järgnes pinge kiirele tõusule Hispaania elektrivõrgus. Elektrikatkestus lõhkus kriitilise IT-infrastruktuuri, mistõttu suurpangad ja tehnoloogiaettevõtted kaotasid juurdepääsu oma süsteemidele.
 
 ## Probleem
 
 Ibeeria elektrivõrk koges katastroofilist tõrkekaskaadi:
 
-* **Tulekahju Edela-Prantsusmaal** kahjustas kriitilist ülekandeliini
-* Kahjustus põhjustas piiriüleste ühenduste **äkilise katkemise**
+* **Pinge võrgus tõusis** kiiresti ja kontrollimatult
+* Elektrijaamad, enamik neist Hispaanias, **lülitusid üksteise järel välja**
 * Hispaania ja Portugal muutusid Euroopa elektrivõrgust **elektriliselt isoleerituks**
 
 **Mõju ettevõtetele:**
@@ -41,8 +41,8 @@ Ibeeria elektrivõrk koges katastroofilist tõrkekaskaadi:
 IT-teenuste katkestus viis:
 * **Finantstehingud viibisid** kogu riigis
 * Kriitilised äriandmed olid tundide kaupa kättesaamatud
-* Suuremad e-kaubanduse platvormid kogesid täielikku sulgemist
-* Klienditeenindusse süsteemid ebaõnnestusid mitmes tööstusharus
+* Suuremad e-kaubanduse platvormid olid täielikult maas
+* Klienditeeninduse süsteemid lakkasid töötamast mitmes tööstusharus
 
 ## Rediacc lahendus
 

@@ -7,25 +7,25 @@ tags:
 subcategory: account
 order: 12
 language: de
-sourceHash: "0bdbbdb107da03a9"
+sourceHash: "71b352929b51e284"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Kontoverwaltung
 
-Mit der Registrierung entsteht automatisch eine Organisation. Sie ist der oberste Container für Maschinen, Repositories, Abonnements und die Personen, die zur Mitarbeit eingeladen wurden. Pro Konto gibt es genau eine Organisation, und jedes Team und jede Ressource gehört zu ihr. Pläne, Abrechnung und Lizenzierung behandelt [Abonnement & Lizenzierung](/de/docs/subscription-licensing).
+Mit der Registrierung entsteht automatisch eine Organisation. Sie ist der oberste Container für Maschinen, Repositories, Abonnements und die Personen, die zur Mitarbeit eingeladen wurden. Pro Konto gibt es genau eine Organisation, und jedes Team und jede Ressource gehört zu ihr. Tarife, Abrechnung und Lizenzierung behandelt [Abonnement & Lizenzierung](/de/docs/subscription-licensing).
 
 ![Registration Flow](/img/account-registration-flow.svg)
 
 ## Organisationen
 
-Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Adresse des Eigentümers entspricht, ein Abonnement und ein Standardteam, dem jedes Mitglied automatisch beitritt. Neue Konten starten eine 14-tägige Testphase. Die bei der Registrierung gewählte Datenregion ist dauerhaft, das Regions-Badge im Portal zeigt sie an. Siehe [Datenregionen](/de/docs/data-regions). Konten im Edge-Kanal zeigen in der Seitenleiste ein Edge-Badge. Siehe [Release-Kanäle](/de/docs/release-channels).
+Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Adresse des Eigentümers entspricht, ein Abonnement und ein Standardteam, dem jedes Mitglied automatisch beitritt. Neue Konten starten mit dem kostenlosen Tarif. Die bei der Registrierung gewählte Datenregion ist dauerhaft, das Regions-Badge im Portal zeigt sie an. Siehe [Datenregionen](/de/docs/data-regions).
 
 ## Plangrenzen
 
-Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Lizenz deckt bis zu 5 Maschinen ab. Wie eine Maschine gezählt wird, steht unter [Maschinen und Cluster](/de/docs/subscription-licensing-slots).
+Jeder Tarif legt fest, wie viele Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Lizenz deckt bis zu 5 Maschinen ab. Wie eine Maschine gezählt wird, steht unter [Maschinen und Cluster](/de/docs/subscription-licensing-slots).
 
-| Plan | Floating-Lizenzen | Maschinen | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine |
+| Tarif | Lizenzen | Maschinen | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine |
 |---|---|---|---|---|---|---|---|
 | Kostenlose Lizenz | 1 | Beliebig viele | 3 | 0 | 1 | 1 | 16 |
 | Kostenlos | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
@@ -45,15 +45,15 @@ Repository-Größe und Setups pro Monat sind bei Enterprise Standardwerte, die e
 | Admin | Mitglieder einladen und entfernen, Teams verwalten, API-Token widerrufen |
 | Member | Organisationsdaten einsehen, API-Token erstellen, zugewiesene Teams nutzen |
 
-Nur der Owner verwaltet die Abrechnung: einen Plan starten, das Rechnungsprofil ändern, upgraden oder kündigen. Mit der Kündigung fällt das Konto auf den kostenlosen Tarif zurück.
+Nur der Owner verwaltet die Abrechnung: einen Tarif starten, das Rechnungsprofil ändern, upgraden oder kündigen. Ein gekündigter Tarif läuft bis zum Ende des bereits bezahlten Zeitraums, danach wechselt das Konto in den kostenlosen Tarif. Siehe [Kündigen und widerrufen](/de/docs/subscription-licensing#kündigen-und-widerrufen).
 
 ### Mitglied einladen
 
 1. Öffnen Sie im Portal **Organization > Members**.
-2. Wählen Sie **Invite** und geben Sie die geschäftliche E-Mail-Adresse ein.
-3. Senden Sie die Einladung. Sie bleibt ausstehend, bis sie angenommen wird.
+2. Geben Sie unter **Mitglied einladen** die geschäftliche E-Mail-Adresse ein.
+3. Wählen Sie **Einladung senden**. Die Einladung bleibt ausstehend, bis sie angenommen wird.
 
-Ausstehende Einladungen zählen auf das Benutzerlimit des Plans. Wird ein Mitglied entfernt, werden seine API-Token und Config-Storage-Token sofort widerrufen.
+Ausstehende Einladungen zählen auf das Benutzerlimit des Tarifs. Wird ein Mitglied entfernt, werden seine API-Token und Config-Storage-Token sofort widerrufen.
 
 ## Teams
 

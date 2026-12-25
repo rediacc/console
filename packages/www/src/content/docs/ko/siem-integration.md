@@ -8,7 +8,7 @@ tags:
 subcategory: operations
 order: 15
 language: ko
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -16,7 +16,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 모든 계정 수준 이벤트(로그인, 구성 스토리지, 라이선스)와 모든 머신 수준 CLI 작업(`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`)은 계정 서버의 감사 로그에 저장되며 OpenTelemetry 로그 레코드로도 내보내집니다. 계정 서버를 가리키는 OpenTelemetry Collector가 이 레코드를 Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch 또는 다른 SIEM으로 전달합니다.
 
-Collector 참조 배포는 공개 리포지토리의 [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector)에 있습니다.
+Collector 참조 배포는 공개 리포지터리의 [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector)에 있습니다.
 
 ## 레코드 속성
 
@@ -55,7 +55,7 @@ Collector 참조 배포는 공개 리포지토리의 [`compose/otel-collector/`]
 
 ## 탐지 규칙
 
-이벤트는 [Sigma](https://sigmahq.io) 규칙에 알맞으며, `sigma-cli`가 이를 SIEM별 네이티브 쿼리로 변환합니다. 이 규칙은 실패한 리포지토리 포크와 일치합니다.
+이벤트는 [Sigma](https://sigmahq.io) 규칙에 알맞으며, `sigma-cli`가 이를 SIEM별 네이티브 쿼리로 변환합니다. 이 규칙은 실패한 리포지터리 포크와 일치합니다.
 
 ```yaml
 title: Failed Rediacc repo fork
@@ -81,7 +81,7 @@ level: medium
 **/account/console/audit**은 소유자와 관리자를 위한, 웹 콘솔을 통해 수행한 작업의 포털 내 보기입니다. 누가 무엇을 실행했는지 답해 주며, SIEM을 연결하기 전에 가장 빨리 확인하는 방법입니다.
 
 1. 기록을 읽습니다. 명령 실행, 구성과 정책 저장, 단계 상승과 reveal이 최신순으로 시각, 유형, 행위자, 대상, 세부 정보와 함께 표시됩니다. 에이전트와 지원 행위자는 표시됩니다.
-2. 이벤트 유형이나 행위자 사용자 ID로 필터링하고, **Load more**를 선택해 더 오래된 기록을 봅니다.
+2. 이벤트 유형이나 행위자 사용자 ID로 필터링하고, **더 보기**를 선택해 더 오래된 기록을 봅니다.
 3. 해시 체인을 확인합니다. 각 날짜는 온전함, 깨짐, 아직 압축되지 않음 중 하나로 표시되며, 읽을 수 없는 기록은 개수가 표시됩니다.
 
 감사가 없는 요금제의 조직은 일별 기록 수 미리 보기와 구독 페이지 링크를 봅니다.

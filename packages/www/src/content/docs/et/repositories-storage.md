@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.1
 language: et
-sourceHash: "f0b2e9c3b093913b"
+sourceHash: "b29fc2faf638eb21"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ Kaitsemeetmed:
 
 - Automaatne kasv keeldub, kui kogumi vaba ruum on reservist väiksem.
 - Automaatne kasv ootab sama hoidla kahe kasvu vahel ega ületa kunagi `--max-quota`.
-- Midagi ei kahandata automaatselt. Maksimumi vähendamine jääb käsitsi, võrguühenduseta `repo resize`-ks.
+- Midagi ei kahandata automaatselt. Maksimumi vähendamine jääb käsitsi tehtavaks `repo resize`-ks lahtihaagitud hoidlaga.
 - Hoidlapõhine säte kirjutab masinaülese vaikeväärtuse üle ja korduv `policy set` muudab ainult antud lippe.
 
 Sama käsk seab [ressursipiirangud](/et/docs/repositories-limits).

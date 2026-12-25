@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: de
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # Backup-Limits und Kontingent
@@ -28,11 +28,11 @@ Backups werden durch Regeln zur Parallelität, durch die Aufbewahrungsrichtlinie
 
 ## Aufbewahrung
 
-Legen Sie die Aufbewahrung mit `rdc backup retention set` und den Flags `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` oder `--keep-within` fest. Die Aufbewahrung wird serverseitig durchgesetzt. Eine Richtlinie sehen Sie vorab mit `rdc backup retention preview`. `rdc backup retention clear` entfernt die Richtlinie, und jeder Snapshot wird dann behalten. Jeder Plan hat für diese Werte eine eigene Obergrenze.
+Legen Sie die Aufbewahrung mit `rdc backup retention set` und den Flags `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` oder `--keep-within` fest. Die Aufbewahrung wird serverseitig durchgesetzt. Eine Richtlinie sehen Sie vorab mit `rdc backup retention preview`. `rdc backup retention clear` entfernt die Richtlinie, und dann gilt wieder die Vorgabe des Tarifs oder des Servers. Jeder Tarif hat für diese Werte eine eigene Obergrenze.
 
 ## Speicherkontingent
 
-Snapshots gehen in gehostetes Chunk-Storage, gemessen pro Abonnement in **physisch eindeutig gespeicherten Bytes**: dem, was nach der Deduplizierung gehalten wird. Snapshots, die Daten teilen, und Repositories in einer Fork-Familie zählen diese Daten einmal. Das Kontingent pro Plan steht auf der [Preisseite](/de/pricing). Ein Abonnement kann eine eigene Überschreibung tragen, prüfen Sie also den tatsächlichen Wert:
+Snapshots gehen in gehostetes Chunk-Storage, gemessen pro Abonnement in **physisch eindeutig gespeicherten Bytes**: dem, was nach der Deduplizierung gehalten wird. Snapshots, die Daten teilen, und Repositories in einer Fork-Familie zählen diese Daten einmal. Das Kontingent pro Tarif steht auf der [Preisseite](/de/pricing). Ein Abonnement kann eine eigene Überschreibung tragen, prüfen Sie also den tatsächlichen Wert:
 
 ```bash
 rdc backup usage
@@ -44,7 +44,7 @@ Das Kontingent wird geprüft, bevor Daten bewegt werden. Ein Snapshot, der es ü
 
 ## Wenn ein Abonnement ausläuft
 
-Der Backup-Speicher wird schreibgeschützt. Vorhandene Snapshots bleiben lesbar, und neue werden nicht hochgeladen. Die Daten werden **60 Tage** nach dem Auslaufen aufbewahrt und dann in einem Durchgang entfernt. Eine offene Erstattung bei der Organisation hält den Durchgang an.
+Der Backup-Speicher wird schreibgeschützt. Vorhandene Snapshots bleiben lesbar, und neue werden nicht hochgeladen. Endet ein kostenpflichtiger Tarif und wechselt das Konto in den Gratis-Tarif, werden die Daten mindestens **30 Tage** aufbewahrt und dann gelöscht. Läuft ein Abonnement ohne diesen Wechsel ab, werden die Daten **60 Tage** aufbewahrt. Eine Sperrung allein löscht nichts. Eine Erstattung beim Abonnement hält die Löschung an.
 
 Maschine-zu-Maschine-Kopien mit `rdc repo push` nutzen dieses Kontingent nicht. Sie landen im Ziel-Datastore und sind durch dessen freien Platz begrenzt.
 

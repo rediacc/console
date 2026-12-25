@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: fr
-sourceHash: "f3e9734bfa9047cf"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ae9c34690d36135"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Exploitation du Hub
@@ -50,14 +50,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Pour l'exécuter chaque jour, planifiez la seconde commande avec le planificateur de l'hôte, par exemple cron.
+Pour l'exécuter chaque jour, planifiez la seconde commande avec le planificateur de l'hôte, par exemple cron. `--max-age` accepte des heures, des jours ou des semaines, comme `12h`, `30d` ou `2w`, mais pas `0`.
 
 ## Arrêter l'environnement d'un utilisateur
 
+Le [tableau de bord](#dashboard) a un bouton **Stop** sur chaque environnement. Les utilisateurs arrêtent le leur. Un administrateur voit tous les environnements et peut arrêter chacun d'eux. L'arrêt met fin aux processus en cours. L'espace de travail et le dossier personnel sont conservés, sauf en [mode éphémère](/fr/docs/hub-configuration#ephemeral-mode).
+
+Pour désigner des administrateurs, définissez `HUB_ADMIN_USERS` dans `hub/.env` avec leurs noms d'utilisateur, séparés par des virgules, et redémarrez le Hub sur la machine :
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+Le redémarrage n'arrête pas les environnements, et les utilisateurs restent connectés.
+
+Root peut aussi travailler sur la machine du Hub, sans connexion. Lorsque le Hub écoute sur un autre port que 7112, ajoutez `--port <port>` :
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+La suppression d'un utilisateur chez le fournisseur prend effet à la connexion suivante. `signout` met fin à l'accès immédiatement et ferme les terminaux ouverts, mais l'environnement continue de tourner jusqu'à `stop` ou jusqu'à l'expiration du délai d'inactivité. Déconnectez un utilisateur avant l'arrêt, car la requête suivante d'un utilisateur connecté redémarre l'environnement.
+
+`HUB_ADMIN_USERS`, les trois commandes et `--max-age` en jours ou en semaines nécessitent un agent Rediacc plus récent que 4.0.1. `rdc machine setup <machine>` le met à jour.
 
 ## Voir aussi
 

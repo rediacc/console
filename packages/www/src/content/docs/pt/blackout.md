@@ -1,5 +1,5 @@
 ---
-sourceHash: "f82c6ac1acdcbd91"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 title: Continuidade Bancária Durante Apagão
 description: Manter as operações bancárias durante cortes de energia com espelhamento de dados intercontinental.
@@ -14,16 +14,16 @@ language: pt
 
 > **Quando as Luzes se Apagam, o Seu Negócio Continua.**
 
-**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. Como startup, estes cenários representam aplicações potenciais e não estudos de caso concluídos.
+**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. A Rediacc é uma startup, e estes cenários são aplicações potenciais, não estudos de caso concluídos.
 
-**Cenário de Crise:** Um grande apagão afetou Espanha e Portugal a 28 de abril de 2025, desencadeado por uma linha de transmissão danificada em França. O corte de energia derrubou infraestrutura de TI crítica, fazendo com que os principais bancos e empresas tecnológicas perdessem o acesso aos seus sistemas.
+**Cenário de Crise:** Um grande apagão afetou Espanha e Portugal a 28 de abril de 2025, após uma subida rápida da tensão na rede espanhola. O corte de energia derrubou infraestrutura de TI crítica, fazendo com que os principais bancos e empresas tecnológicas perdessem o acesso aos seus sistemas.
 
 ## O Problema
 
 A rede elétrica ibérica enfrentou uma cascata de falhas catastróficas:
 
-* Um **incêndio no sudoeste de França** danificou uma linha de transmissão crítica
-* O dano causou a **desconexão súbita** das interligações transfronteiriças
+* A **tensão na rede subiu** rapidamente e sem controlo
+* As centrais elétricas, a maioria em Espanha, **desligaram-se uma após a outra**
 * Espanha e Portugal ficaram **eletricamente isoladas** da rede europeia
 
 **Impacto nas Empresas:**
@@ -41,8 +41,8 @@ A rede elétrica ibérica enfrentou uma cascata de falhas catastróficas:
 A interrupção dos serviços de TI levou a:
 * **As transações financeiras atrasaram-se** em todo o país
 * Dados críticos das empresas ficaram inacessíveis durante horas
-* Plataformas de comércio eletrónico importantes com encerramento total
-* Sistemas de atendimento ao cliente a falhar em múltiplas indústrias
+* Importantes plataformas de comércio eletrónico ficaram totalmente em baixo
+* Os sistemas de atendimento ao cliente falharam em múltiplas indústrias
 
 ## Solução Rediacc
 

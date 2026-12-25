@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: pt
-sourceHash: "c2581a9faa92b437"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "eae778938efb6be3"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Renovação de Licenças nas Máquinas
@@ -17,13 +17,15 @@ Os backups agendados correm sem supervisão e precisam de uma licença que não 
 
 ## Como funciona a renovação
 
-Cada licença regista o endereço do servidor de contas que a assinou. A máquina apresenta a sua licença instalada a esse servidor, que verifica a sua própria assinatura e devolve uma licença nova com nova validade. A máquina instala-a e volta a validá-la. Uma máquina que serve dois servidores de contas renova junto de cada um. A renovação volta também a associar a licença à máquina depois de uma migração de VM.
+Cada licença regista o endereço do servidor de conta que a assinou. A máquina apresenta a sua licença instalada a esse servidor, que verifica a sua própria assinatura e devolve uma licença nova com nova validade. A máquina instala-a e volta a validá-la. Uma máquina que serve dois servidores de conta renova junto de cada um. A renovação volta também a associar a licença à máquina depois de uma migração de VM.
 
-Cada backup agendado tenta primeiro uma renovação. A tentativa é de melhor esforço, pelo que uma recusa, um problema de rede ou um agente Rediacc mais antigo nunca impedem o próprio backup. A renovação também pode ser executada à mão na máquina:
+Cada backup agendado tenta primeiro uma renovação. A tentativa é de melhor esforço, pelo que uma recusa, um problema de rede ou um agente Rediacc mais antigo nunca impedem o próprio backup. As licenças também podem ser atualizadas à mão a partir da estação de trabalho:
 
 ```bash
-sudo renet license renew
+rdc plan refresh -m <machine>
 ```
+
+Com sessão iniciada, o comando obtém de novo na conta as licenças da máquina. Sem início de sessão, a máquina renova as suas próprias licenças que já devam ser renovadas, como antes de um backup.
 
 Um repositório caducado não bloqueia os outros na mesma máquina.
 

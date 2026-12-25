@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: pt
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # Relatórios de incidentes
@@ -47,7 +47,7 @@ O `--format` só se aplica com `--stage` e assume `json` por omissão. O ficheir
 | STIX 2.1 | Um pacote de indicadores para ferramentas de threat intelligence |
 | PDF | Um documento legível com o aviso legal, um código QR e o hash do relatório em cada rodapé |
 
-Os relatórios PDF suportam texto latino, cirílico, turco e árabe. Os relatórios em japonês, coreano e chinês são recusados.
+Os relatórios PDF estão disponíveis em todas as línguas do site.
 
 ## Verificar um relatório
 
@@ -61,7 +61,7 @@ Cada relatório é assinado, pelo que qualquer alteração posterior à assinatu
   ```
 
   O comando termina com `1` quando o conteúdo ou a assinatura não coincidem.
-- **Selo das provas.** Dentro de cada relatório, o resultado de **Verify evidence** para a janela.
+- **Selo das provas.** Dentro de cada relatório, o resultado de **Verificar as evidências** para a janela.
 
 ## Mapa de campos
 

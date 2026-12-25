@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: fr
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Structure de la configuration
@@ -38,7 +38,7 @@ Chaque configuration est un fichier JSON dans `~/.config/rediacc/`. La configura
 | `defaults` | Valeurs par défaut non sensibles comme `machine`, `language` et `universalUser` |
 | `credentials` | La paire de clés SSH et les hôtes connus, et le token d'API DNS |
 | `resources.machines` | Détails de connexion SSH pour chaque machine |
-| `resources.repositories` | GUID et identifiant de chiffrement de chaque dépôt |
+| `resources.repositories` | GUID et clé de disque de chaque dépôt |
 | `resources.backupStrategies` | Planification, mode, rétention et destinations |
 | `infra` | Paramètres de certificats et de DNS |
 | `encryption.mode` | `plaintext` (par défaut) ou `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - `config edit` ouvre un éditeur masqué pour les humains. `--dump` affiche une copie en lecture seule, sûre pour les scripts et les agents.
 - `config audit` liste chaque modification, chaque refus et chaque révélation.
 
-Le fichier contient des clés SSH, des identifiants de dépôts et des tokens, il est donc écrit avec les permissions `0600`. Ne le partagez jamais et ne le validez jamais dans un dépôt. Les champs sensibles sont [masqués par défaut](/fr/docs/ai-agents-safety) et n'apparaissent en clair qu'avec `--reveal` dans un terminal interactif.
+Le fichier contient des clés SSH, des clés de disque et des tokens, il est donc écrit avec les permissions `0600`. Ne le partagez jamais et ne le validez jamais dans un dépôt. Les champs sensibles sont [masqués par défaut](/fr/docs/ai-agents-safety) et n'apparaissent en clair qu'avec `--reveal` dans un terminal interactif.
 
 ## Configurations synchronisées
 

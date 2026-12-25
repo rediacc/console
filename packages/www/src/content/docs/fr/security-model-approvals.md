@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: fr
-sourceHash: "e7edd2c2420a3a13"
+sourceHash: "603ffb0913a8a92e"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,8 +28,8 @@ Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrou
 ## Approbations
 
 - **Mode sûr (par défaut).** Un toucher par commande dangereuse. Chaque approbation signe exactement cette commande et n'est valable qu'une fois.
-- **Dangerously allow.** L'organisation l'active (désactivé par défaut). Un membre l'active pour 15 minutes à 8 heures, une bannière s'affiche tant qu'il est actif, et il prend fin lorsque la configuration se verrouille.
-- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que Dangerously allow est activé, et Dangerously allow ne couvre pas les commandes qu'une IA propose.
+- **Autorisation à risque.** L'organisation l'active (désactivée par défaut). Un membre l'active pour 15 minutes à 8 heures, une bannière s'affiche tant qu'elle est active, et elle prend fin lorsque la configuration se verrouille.
+- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que l'Autorisation à risque est activée, et l'Autorisation à risque ne couvre pas les commandes qu'une IA propose. L'IA vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question.
 - **Routines planifiées.** Les contrôles de sécurité, les sauvegardes et les contrôles de santé n'appliquent que les types de correction pré-approuvés par un administrateur, sur les machines et dépôts approuvés. Tout le reste attend une personne.
 
 ## Changement de clé

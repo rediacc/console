@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: et
-sourceHash: "e6b810a3d351c5ba"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2daf3b35477632b8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub
 
 Hub pakub kasutajapõhiseid konteineriseeritud keskkondi OAuth2 sisselogimise taga. Kasutajad avavad ühe URL-i, autentivad mis tahes OAuth2 pakkujaga ja jõuavad isiklikku konteinerisse. Konteinerid käivituvad nõudmisel, iga kasutaja saab eraldatud Dockeri deemoni ning jõudeolevatest seanssidest tehakse CRIU-ga kontrollpunkt, et need jätkuksid sekunditega.
 
-Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-compose.yml`. See töötab hostis teenusena ja paigaldatakse masinasse käsuga `sudo renet hub install`.
+Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-compose.yml`. See töötab hostis teenusena ja paigaldatakse masinasse käsuga `sudo renet hub install`, mis on masinas töötava Rediacci agendi käsk.
 
 ## Kuidas see töötab
 
@@ -58,13 +58,15 @@ Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-com
 
    Iga marsruut vajab oma Traefiki ruuterit, mis osutab Hubi pordile 7112.
 
-2. Pane OAuth2 seaded faili `hub/.env` (vt [Hubi OAuth](/et/docs/hub-oauth)).
-3. Paigalda hosti üksus, üks kord, juurena:
+2. Pane OAuth2 seaded ja `HUB_DOMAIN` faili `hub/.env` (vt [Hubi OAuth](/et/docs/hub-oauth)). Pane seal muutujasse `HUB_ALLOWED_GROUPS` ka rühmad, mille liikmed võivad sisse logida, komadega eraldatud: ilma selleta keeldub Hub igast sisselogimisest.
+3. Käivita hoidla üks kord käsuga `rdc repo up`. Seejärel paigalda masinasse hosti teenus, juurena. Käivita käsk compose-faili kaustas, sest see loeb hoidla seaded sealt:
 
    ```bash
-   sudo renet hub install /path/to/docker-compose.yml
-   systemctl daemon-reload && systemctl enable --now rediacc-hub
+   cd <folder of docker-compose.yml>
+   sudo env DOCKER_SOCKET="$DOCKER_SOCKET" REDIACC_NETWORK_ID="$REDIACC_NETWORK_ID" REDIACC_WORKING_DIR="$REDIACC_WORKING_DIR" renet hub install docker-compose.yml
    ```
+
+   `sudo env` võtab kaasa seaded, mis kestal juba on, sest `sudo` üksinda jätab need kõrvale. Kui puudub seade, ilma milleta Hub käivituda ei saa, nimetab käsk selle ega kirjuta midagi. Muul juhul käivitab see ka Hubi.
 
 ## Käsud
 
@@ -73,8 +75,9 @@ Hub seadistatakse täielikult siltidega ühel teenusel hoidla failis `docker-com
 | `sudo renet hub install <compose-file>` | Loo hosti teenus teenustele `install_as=systemd` |
 | `sudo renet hub uninstall <compose-file>` | Eemalda teenus. Kasutajate andmejuured säilitatakse. |
 | `sudo renet hub gc <workspace-dir>` | Eemalda maha jäetud kasutajapõhised andmejuured (`--max-age`, `--dry-run`) |
-| `renet hub status` | Kõigi konteinerite JSON-olek |
-| `renet hub stop <username>` | Peata ühe kasutaja konteiner |
+| `sudo renet hub status` | Kõigi konteinerite JSON-olek |
+| `sudo renet hub stop <username>` | Peata ühe kasutaja konteiner |
+| `sudo renet hub signout <username>` | Logi üks kasutaja kohe välja. `--all` kasutajanime asemel logib välja kõik kasutajad. |
 
 ## Käivituslipud
 

@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "20643cfc17a35b36"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8eba9cb43fcd79c9"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Rediacc töötab kliendi enda masinatel. Hoidla andmed jäävad nendesse masinatesse hargnemiste, varukoopiate ja juurutuste ajal ning klient on nende nii vastutav kui volitatud töötleja. Selle jaotise lehed vastendavad Rediacci tehnilisi võimekusi konkreetsetele regulatsioonidele, koos linkidega ametlikule tekstile.
+Rediacc töötab kliendi enda masinatel. Hoidla andmed jäävad nendesse masinatesse hargnemiste ja juurutuste ajal ning klient on nende nii vastutav kui volitatud töötleja. Selle puhul, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad, kui klient neid kasutab, on volitatud töötleja Rediacc. Majutatud varukoopiaid hoitakse krüptituna ja võtmed on kliendi käes. Selle jaotise lehed vastendavad Rediacci tehnilisi võimekusi konkreetsetele regulatsioonidele, koos linkidega ametlikule tekstile.
 
 Need lehed kirjeldavad, kuidas arhitektuur nõuet toetab. Ükski neist pole õigusnõu ega sertifikaat. Poliitikad, protseduurid, koolitus ja kolmanda osapoole auditid jäävad kliendi tööks.
 
@@ -32,13 +32,13 @@ Need lehed kirjeldavad, kuidas arhitektuur nõuet toetab. Ükski neist pole õig
 
 Iga raamistiku leht vastendub tagasi samadele võimekustele.
 
-- **Krüptimine puhkeolekus.** Iga hoidla on puhkeolekus krüptitud oma võtmega. Hoidla mandaadid hoitakse operaatori kohalikus konfiguratsioonis.
+- **Krüptimine puhkeolekus.** Iga hoidla on puhkeolekus krüptitud oma võtmega. Hoidla mandaate hoitakse kliendi konfiguratsioonis.
 - **Eraldatus.** Iga hoidla töötab oma Dockeri deemonis oma võrguga, seega erinevate hoidlate konteinerid omavahel ei suhtle.
 - **Kohalikud hargnemised.** `rdc repo fork` teeb sekunditega koopia samas masinas, ilma võrguedastuseta.
 - **Krüptitud varukoopia.** `rdc repo push` ja `rdc repo pull` liigutavad krüptitud köiteid SSH kaudu. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations).
 - **Auditilogi.** Autentimine, API tokenid, konfiguratsioonisalve toimingud, litsentsimine ja CLI masinatoimingud salvestatakse. Organisatsiooni administraatorid loevad neid portaali tegevuslehelt; eksport antakse taotluse korral toe kaudu.
 - **Valikuline konfiguratsioonisalv.** Konfiguratsioonid krüptitakse kliendis enne üleslaadimist ja server hoiab ainult šifritesti. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).
-- **Intsidenditõendid.** Tasulised plaanid lisavad hoidlapõhised võrguvoo kirjed, uurimise ajajoone ja intsidendikellad. Vaata [Intsidentidele reageerimine](/et/docs/incident-response).
+- **Intsidenditõendid.** Tasulised paketid lisavad hoidlapõhised võrguvoo kirjed, uurimise ajajoone ja intsidendikellad. Vaata [Intsidentidele reageerimine](/et/docs/incident-response).
 
 ## Mis ei ole kaetud
 
@@ -46,10 +46,10 @@ Kontoteenust (portaal, litsentsimine, auditilogi, konfiguratsioonisalv) käitab 
 
 ## Tingimustega nõustumine
 
-Tingimuste leht aadressil **/account/terms** salvestab, et liige nõustus kehtivate kasutustingimustega. See ilmub, kui jõustub uus versioon. Konto, mis on juba nõustunud, näeb nõustutud versiooni koos juhtelemendiga **Continue**.
+Kasutustingimuste leht aadressil **/account/terms** salvestab, et liige nõustus kehtivate kasutustingimustega. See ilmub, kui jõustub uus versioon. Konto, mis on juba nõustunud, näeb nõustutud versiooni koos juhtelemendiga **Jätka**.
 
-- **Accept and continue** salvestab kehtiva versiooniga nõustumise ja naaseb soovitud lehele.
-- **Review** avab avaldatud kasutustingimused ja privaatsuspoliitika, uuendusteatest ja konto seadete kaardilt Legal. Kaart loetleb ka iga avaldatud versiooni ja liikme nõustumise kuupäeva.
+- **Nõustun ja jätkan** salvestab kehtiva versiooniga nõustumise ja naaseb soovitud lehele.
+- **Vaata** avab avaldatud kasutustingimused ja privaatsuspoliitika, uuendusteatest ja konto seadete kaardilt Legal. Kaart loetleb ka iga avaldatud versiooni ja liikme nõustumise kuupäeva.
 
 ## Seotud
 

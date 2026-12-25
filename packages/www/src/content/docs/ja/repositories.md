@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: ja
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # リポジトリ
 
-リポジトリは、リモートマシン上にある、暗号化され分離された単位で、お客様の手元にとどまる専用のキーを持ちます。マウントすると、アプリケーションのデータ用の分離されたファイルシステム、ホストのものとは別の専用のDockerデーモン、サービスごとに独自のアドレスを持つプライベートなネットワーク範囲が提供されます。
+リポジトリは、リモートマシン上にある、暗号化され分離された単位で、お客様の設定に保管される専用のキーを持ちます。マウントすると、アプリケーションのデータ用の分離されたファイルシステム、ホストのものとは別の専用のDockerデーモン、サービスごとに独自のアドレスを持つプライベートなネットワーク範囲が提供されます。
 
 ## リポジトリを作成する
 
@@ -22,12 +22,12 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine`と`--size`（たとえば`5G`や`50G`）は必須です。コマンドは、生成された値を表示します。主なものは次のとおりです。
+`-m, --machine`と`--size`（たとえば`5G`や`50G`）は必須です。コマンドは、リポジトリの値を生成します。主なものは次のとおりです。
 
 - **リポジトリのGUID**：マシン上のリポジトリを識別します。
-- **認証情報**：リポジトリのロックを解除するパスフレーズです。ローカルのCLIのconfigに保存され、マシンには保存されません。
+- **ディスク鍵**：リポジトリのディスクとそのバックアップを開くパスフレーズです。お客様の設定の`credential`フィールドに保管され、マシンには保存されません。
 
-> **認証情報は安全に保管してください。** 認証情報を失うと、データを復旧できません。
+> **ディスク鍵は安全に保管してください。** ディスク鍵を失うと、データを復旧できません。
 
 ## マウントとアンマウント
 
@@ -55,7 +55,7 @@ rdc repo list -m server-1
 | `fork` | 別のリポジトリのフォーク |
 | `unknown` | CLIが分類できないリポジトリ。通常は、中断された操作の残りです |
 
-unknownのエントリは、[`rdc machine prune --prune-unknown`](/ja/docs/pruning#phase-3---prune-unknown-surgical)で整理します。
+unknownのエントリは、[`rdc machine prune --prune-unknown`](/ja/docs/pruning#delete-unknown-images-with---prune-unknown)で整理します。
 
 ## フォーク
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- フォークは、親の認証情報と、ファイルに保存された認証情報を含むデータを引き継いで始まります。[Rediaccが分離しないもの](/ja/docs/ai-agents-safety#what-rediacc-does-not-isolate)を参照してください。
+- フォークは、親のディスク鍵と、ファイルに保存された認証情報を含むデータを引き継いで始まります。[Rediaccが分離しないもの](/ja/docs/ai-agents-safety#what-rediacc-does-not-isolate)を参照してください。
 - シークレット、GPUのグラント、権限のグラントは、コピーされません。フォークは、それらがない状態で始まります。[シークレット](/ja/docs/repositories-secrets)を参照してください。
 - `--no-wait`は、コンテナーが起動した時点で戻ります。進捗は、`rdc machine status <machine> --containers`で確認します。
 
@@ -98,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-削除すると、リポジトリとそのデータが破棄され、元に戻せません。フォークのconfigのエントリはアーカイブされ、`rdc repo admin archive restore`でリストアできます。grandリポジトリでは、`--archive-config`で、エントリもアーカイブされます。`--dry-run`を追加するとプレビューでき、`--purge-backups`を追加すると、クラウドのバックアップが期限切れになるのを待たずに、今すぐ削除されます。
+削除すると、リポジトリとそのデータが破棄され、元に戻せません。フォークのconfigのエントリはアーカイブされ、`rdc repo admin archive restore`でリストアできます。grandリポジトリでは、`--archive-config`で、エントリもアーカイブされます。`--dry-run`を追加するとプレビューでき、`--purge-backups`を追加すると、クラウドのバックアップは期限切れを待たず、[削除の遅延](/ja/docs/backup-restore-retention#delayed-destruction)（デフォルトは7日）の後に削除されます。
 
 ## 関連ページ
 

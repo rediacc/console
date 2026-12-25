@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: pt
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Regras do Rediacc
@@ -45,10 +45,11 @@ down() {
 
 ## Compose
 
-- **Use `renet compose`, nunca `docker compose`.** Aplica o isolamento de rede, a rede do anfitrião, os endereços por serviço e as etiquetas de serviço.
+- **Use `renet compose`, nunca `docker compose`.** É o comando do agente Rediacc na máquina e aplica o isolamento de rede, a rede do anfitrião, os endereços por serviço e as etiquetas de serviço.
 - **Não defina `network_mode`.** A rede do anfitrião é imposta em todos os serviços.
 - **Não defina etiquetas `rediacc.*`** além das etiquetas de porta abaixo. As restantes são injetadas.
 - **Os mapeamentos `ports:` são ignorados.** Acrescente `rediacc.service_port` para uma rota HTTP (um serviço sem ela não recebe nenhuma) e `rediacc.tcp_ports` ou `rediacc.udp_ports` para reencaminhar outras portas.
+- **Não inicie serviços com um `docker run` simples.** Um contentor assim é removido quando a máquina reinicia ou o repositório é parado, com tudo o que escreveu fora de um volume. Os serviços Compose que o `up()` inicia são criados novamente no arranque seguinte.
 - **As políticas de reinício são seguras.** São geridas automaticamente, e os contentores parados são recuperados.
 - **As definições perigosas são rejeitadas.** `privileged: true`, `pid: host`, `ipc: host` e bind mounts do anfitrião para caminhos do sistema falham, no compose e na API do Docker.
 

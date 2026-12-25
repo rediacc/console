@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: ko
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -30,8 +30,7 @@ Rediacc 인프라 컨텍스트를 담은 `.cursorrules`를 프로젝트 루트�
 
 - CLI 도구 이름(`rdc`) 및 설치 방법
 - `--output json` 플래그가 포함된 공통 명령
-- 아키텍처 개요 (리포지토리 격리, Docker 데몬)
-- 용어 규칙 (어댑터, 모드 아님)
+- 아키텍처 개요 (리포지터리 격리, Docker 데몬)
 
 ## 터미널 통합
 

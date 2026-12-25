@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: pt
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Backups Agendados
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Limites de envio, de leitura de disco e de CPU. `none` limpa os dois últimos |
 | `--include <repos>`, `--exclude <repos>` | Filtros separados por vírgulas. Definir um limpa o outro, e `none` limpa um filtro |
 | `--include-forks`, `--no-include-forks` | Faz também o backup dos forks de todos os repositórios que a estratégia abrange. Desativado por omissão |
-| `--retention <spec>` | Por exemplo `last=7,daily=7,weekly=4,monthly=6`. `none` remove-a |
+| `--retention <spec>` | Por exemplo `last=7,daily=7,weekly=4,monthly=6`. `none` remove-a. Consulte [Declarar uma política](/pt/docs/backup-restore-retention#declare-a-policy) para saber que aplicações abrange |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Consulte [Backups de nível crítico](/pt/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Liga ou desliga a estratégia |
 
@@ -71,6 +71,9 @@ Uma estratégia associada a nenhuma máquina nunca é implementada. A associaç�
 3. Implemente: `rdc backup schedule -m server-1`. Repita depois de cada alteração de estratégia ou de associação. Depois de a última estratégia ser desativada ou desassociada, este comando remove os temporizadores da máquina. Até lá, continuam a correr. O comando pergunta primeiro, porque isto põe fim a todos os backups agendados nessa máquina, e os temporizadores de outra configuração podem ter o mesmo aspeto. Um script confirma-o com `--adopt-origin`.
 
 A implementação só toca nos agendamentos cujo conteúdo mudou, pelo que repeti-la não faz nada. Se estiver a correr um backup de uma estratégia prestes a mudar, a implementação pára com uma indicação para o cancelar ou passar `--force`, que aplica a alteração no ciclo seguinte sem terminar a execução. O `--reset-failed` limpa o registo da máquina de execuções falhadas anteriores depois de uma implementação bem-sucedida e está desativado por omissão, para que as falhas anteriores continuem visíveis para os alertas.
+
+A implementação compara os novos temporizadores com os que estão na máquina. Indica cada original que passaria a ter backups menos frequentes, com o maior intervalo ou o número de backups por semana, antes e depois. Vários backups dentro de uma hora contam como um. Uma pessoa é avisada e a implementação prossegue, e um agente de IA é recusado. Uma hora definida na própria máquina, com `systemctl edit`, continua em vigor e não é comparada.
+
 
 ## Executar, inspecionar e cancelar
 

@@ -32,7 +32,7 @@ Depo boşken etkinleştirme, depoyu yerel yapılandırmadan tohumlar ve gidiş d
 
 Tarayıcısı olmayan bir sunucu veya CI çalıştırıcısı, bir makine gizli değeriyle kaydolur.
 
-1. Deponun kilidi açıkken **Machine secrets** sayfasında gizli değeri üretin. `RM1-` gizli değeri kimliğiyle birlikte bir kez gösterilir ve portalda seçili ekiple sınırlıdır.
+1. Deponun kilidi açıkken **Makine sırları** sayfasında gizli değeri üretin. `RM1-` gizli değeri kimliğiyle birlikte bir kez gösterilir ve portalda seçili ekiple sınırlıdır.
 2. Aynı ekip için `config:enroll` kapsamlı bir API token'ı oluşturun. Başka bir ekibin token'ı bu gizli değerle kayıt yapamaz.
 3. Kaydolun:
 

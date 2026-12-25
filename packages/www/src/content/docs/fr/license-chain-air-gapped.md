@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.2
 language: fr
-sourceHash: "a7904568d5665bf8"
+sourceHash: "e0bfa479a963d287"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Renouvellement isolé du réseau et audit
 
-Une installation sur site sans accès HTTPS sortant renouvelle son certificat de délégation au moyen d'un fichier signé déplacé à la main. Les mêmes contrôles de chaîne permettent à Rediacc de remarquer qu'un certificat a été partagé.
+Une installation sur site sans accès HTTPS sortant renouvelle son certificat de délégation au moyen d'un fichier signé déplacé à la main.
 
 ## Renouveler un certificat hors ligne
 
@@ -30,11 +30,11 @@ L'installation continue d'émettre des licences pendant le transit du fichier. L
 
 ## Détection de divergence
 
-Partager un certificat, ou exécuter deux serveurs avec un seul, fait diverger leurs chaînes. Au renouvellement, l'amont compare la position de chaîne déclarée avec son propre enregistrement. Un écart est refusé avec `CHAIN_FORK_DETECTED` et la séquence où les chaînes ont divergé. Le certificat renouvelé continue depuis la chaîne légitime : les machines d'une copie divergente rejettent donc les nouvelles licences.
+Deux serveurs qui utilisent un même certificat construisent deux chaînes différentes. Un certificat renouvelé indique la position de chaîne du serveur qui l'a demandé, et un serveur dont la propre chaîne ne correspond pas à cette position le refuse avec `chain-ahead` ou `chain-fork`. L'amont refuse un renouvellement avec `CHAIN_FORK_DETECTED` lorsque la position déclarée contredit une licence qu'il a lui-même émise pour l'abonnement. Il ne voit pas les licences émises par un serveur sur site et ne remarque donc pas chaque certificat partagé.
 
-## Audit périodique
+## Audit sur demande
 
-Les serveurs sur site peuvent vérifier l'intégrité de la chaîne sans renouveler. L'amont répond valide, ou nomme la première séquence où les chaînes diffèrent. Le réglage par défaut est un audit hebdomadaire, configuré avec l'adresse d'audit amont dans l'environnement sur site.
+Il n'y a pas d'audit automatique entre les renouvellements. En cas de doute sur une chaîne, le support de Rediacc peut comparer les positions de chaîne que vous envoyez avec son propre enregistrement. La réponse est valide, ou indique la première séquence où les deux diffèrent.
 
 ## Transport des e-mails
 

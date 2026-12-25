@@ -8,11 +8,11 @@ tags:
 subcategory: regulations
 order: 3
 language: de
-sourceHash: "a1ff1efe4a4013c1"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7629cdf19d597bc2"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Der Health Insurance Portability and Accountability Act (HIPAA) legt US-Standards für den Schutz von Patientengesundheitsinformationen (PHI) fest, die von betroffenen Einrichtungen und deren Geschäftspartnern gehalten werden. Volltext: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
+Der Health Insurance Portability and Accountability Act (HIPAA) legt US-Standards für die Absicherung geschützter Gesundheitsinformationen (PHI) fest, die von betroffenen Einrichtungen und deren Geschäftspartnern gehalten werden. Volltext: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
 Rediacc liefert technische Schutzmaßnahmen. Für die HIPAA-Konformität braucht es außerdem Richtlinien, Risikoanalysen, Schulungen und Vereinbarungen, die keine Software bereitstellt.
 
@@ -31,15 +31,15 @@ Rediacc liefert technische Schutzmaßnahmen. Für die HIPAA-Konformität braucht
 | Anforderung | Rediacc-Fähigkeit |
 |-------------|--------------------|
 | Zugriff der Mitarbeiter | API-Token mit Scope und teambasierter Zugriff, wobei Token beim Entfernen aus dem Team widerrufen werden. |
-| Sicherheitsvorfälle | Das Audit-Log hält fest, wer bei den abgedeckten Vorgängen was getan hat. Bei kostenpflichtigen Plänen ergänzen Flow-Datensätze und eine Untersuchungs-Zeitleiste Beweise, die Volumen und Ziel zeigen, nicht den Inhalt. Ein HIPAA-spezifischer Bericht wird nicht erzeugt. |
+| Sicherheitsvorfälle | Das Audit-Log hält fest, wer bei den abgedeckten Vorgängen was getan hat. Bei kostenpflichtigen Tarifen ergänzen Flow-Datensätze und eine Untersuchungs-Zeitleiste Beweise, die Volumen und Ziel zeigen, nicht den Inhalt. Ein HIPAA-spezifischer Bericht wird nicht erzeugt. |
 | Notfallplanung | Verschlüsseltes Backup mit mehreren Zielen über `rdc repo push` und `rdc repo pull` sowie Forks für die Wiederherstellung. |
 | Anlagen- und Geräteschutz | Der Kunde kontrolliert die Maschinen. Ein nicht eingebundenes Repository ist ein verschlüsseltes Volume, das ohne die Credentials nicht lesbar ist. |
 
 ## Business Associate Agreements
 
-Die Rediacc-Software läuft auf der Infrastruktur des Kunden, und Repository-Daten passieren nicht die Systeme von Rediacc. Ein BAA wird typischerweise mit dem Infrastrukturanbieter benötigt, etwa einem Cloud- oder Colocation-Host.
+Die Rediacc-Software läuft auf der Infrastruktur des Kunden. Repository-Daten passieren nicht die Systeme von Rediacc, ausgenommen gehostete Backups, die mit Schlüsseln verschlüsselt sind, die der Kunde hält, und das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen, wenn der Kunde sie nutzt. Rediacc selbst bietet kein BAA an. Rediacc AI darf nicht mit Gesundheitsdaten genutzt werden. Ein BAA wird typischerweise mit dem Infrastrukturanbieter benötigt, etwa einem Cloud- oder Colocation-Host.
 
-Der optionale Config-Store synchronisiert clientseitig verschlüsselte Configs über die Server von Rediacc, die sie nicht entschlüsseln können. Ob der Account-Dienst von Rediacc ein BAA braucht, hängt davon ab, was die Organisation darin speichert. Halten Sie PHI aus Config-Einträgen, Repository-Namen und Tags heraus und klären Sie die Lage mit einem Rechtsbeistand.
+Der optionale Config-Store synchronisiert clientseitig verschlüsselte Configs über den Kontoserver von Rediacc, der sie nicht entschlüsseln kann. Ob der Account-Dienst von Rediacc ein BAA braucht, hängt davon ab, was die Organisation darin speichert. Halten Sie PHI aus Config-Einträgen, Repository-Namen und Tags heraus und klären Sie die Lage mit einem Rechtsbeistand.
 
 ## Entwicklungskopien
 

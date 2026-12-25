@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: ar
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # المستودعات
 
-المستودع وحدة مشفّرة ومعزولة على جهاز بعيد، بمفتاح خاص بها يبقى لدى العميل. عند تركيبه يوفّر نظام ملفات معزولاً لبيانات التطبيق، وخدمة Docker مخصصة منفصلة عن خدمة المضيف، ونطاق شبكة خاصاً بعنوان مستقل لكل خدمة.
+المستودع وحدة مشفّرة ومعزولة على جهاز بعيد، بمفتاح خاص بها يُحفظ في إعدادات العميل. عند تركيبه يوفّر نظام ملفات معزولاً لبيانات التطبيق، وخدمة Docker مخصصة منفصلة عن خدمة المضيف، ونطاق شبكة خاصاً بعنوان مستقل لكل خدمة.
 
 ## إنشاء مستودع
 
@@ -22,12 +22,12 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-الخياران `-m, --machine` و`--size` (مثل `5G` أو `50G`) مطلوبان. يطبع الأمر القيم المولَّدة، ومنها:
+الخياران `-m, --machine` و`--size` (مثل `5G` أو `50G`) مطلوبان. يولّد الأمر قيم المستودع، ومنها:
 
 - **معرّف GUID للمستودع**: يعرّف المستودع على الجهاز.
-- **بيانات الاعتماد**: عبارة المرور التي تفتح المستودع. تُحفظ في إعدادات CLI المحلية ولا تُخزَّن على الجهاز.
+- **مفتاح القرص**: عبارة المرور التي تفتح قرص المستودع ونسخه الاحتياطية. يُحفظ في إعدادات العميل، في الحقل `credential`، ولا يُخزَّن على الجهاز.
 
-> **احفظ بيانات الاعتماد بأمان.** فقدانها يعني أن البيانات لا يمكن استردادها.
+> **احفظ مفتاح القرص بأمان.** فقدانه يعني أن البيانات لا يمكن استردادها.
 
 ## التركيب وإلغاء التركيب
 
@@ -55,7 +55,7 @@ rdc repo list -m server-1
 | `fork` | نسخة متفرعة من مستودع آخر |
 | `unknown` | لا يستطيع CLI تصنيف المستودع، وعادةً هو بقية عملية مقطوعة |
 
-نظّف المدخلات المجهولة بـ [`rdc machine prune --prune-unknown`](/ar/docs/pruning#phase-3---prune-unknown-surgical).
+نظّف المدخلات المجهولة بـ [`rdc machine prune --prune-unknown`](/ar/docs/pruning#delete-unknown-images-with---prune-unknown).
 
 ## التفرّع
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- تبدأ النسخة المتفرعة ببيانات اعتماد الأصل وبياناته، بما فيها بيانات الاعتماد المخزّنة في ملفات. راجع [ما لا يعزله Rediacc](/ar/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- تبدأ النسخة المتفرعة بمفتاح القرص الخاص بالأصل وبياناته، بما فيها بيانات الاعتماد المخزّنة في ملفات. راجع [ما لا يعزله Rediacc](/ar/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - لا تُنسخ الأسرار ومنح GPU ومنح الصلاحيات. تبدأ النسخة المتفرعة بدونها. راجع [الأسرار](/ar/docs/repositories-secrets).
 - يعود `--no-wait` بعد أن تبدأ الحاويات. تابع التقدم بالأمر `rdc machine status <machine> --containers`.
 
@@ -98,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-يدمّر الحذف المستودع وبياناته ولا يمكن التراجع عنه. يُؤرشف مدخل إعدادات النسخة المتفرعة ويمكن استعادته بالأمر `rdc repo admin archive restore`. وللمستودع الأصلي، يؤرشف `--archive-config` المدخل أيضاً. أضف `--dry-run` للمعاينة، أو `--purge-backups` لحذف نسخه الاحتياطية السحابية الآن بدل تركها تنتهي.
+يدمّر الحذف المستودع وبياناته ولا يمكن التراجع عنه. يُؤرشف مدخل إعدادات النسخة المتفرعة ويمكن استعادته بالأمر `rdc repo admin archive restore`. وللمستودع الأصلي، يؤرشف `--archive-config` المدخل أيضاً. أضف `--dry-run` للمعاينة، أو `--purge-backups` لحذف نسخه الاحتياطية السحابية بعد [مهلة الحذف](/ar/docs/backup-restore-retention#delayed-destruction)، وهي 7 أيام افتراضياً، بدل تركها تنتهي.
 
 ## ذات صلة
 

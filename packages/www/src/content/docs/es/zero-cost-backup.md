@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 7
 language: es
-sourceHash: "4a3b4ac019298e45"
+sourceHash: "ad928d3d26d04dfc"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
@@ -39,7 +39,7 @@ Mehmet encontró Rediacc. Con él:
 ![Diagrama de copia de seguridad](/img/backup-optimization.svg)
 
 ### Tecnología de copia de seguridad inteligente 
-* **Parece que se realizan copias de seguridad completas**, pero solo se almacenan físicamente **los datos modificados** 
+* Cada copia de seguridad se puede restaurar como una **copia completa**, pero solo se almacenan físicamente **los datos modificados**
 * Por ejemplo, si hay **cambios diarios promedio de 100 GB** en una base de datos de 10 TB, el sistema **registra solo esos 100 GB** 
 * Cada instantánea se **restaura directamente**, sin una cadena de incrementos. Los secretos guardados en Rediacc no vuelven con ella y se definen de nuevo con `rdc repo secret set`
 
@@ -49,7 +49,7 @@ Mehmet encontró Rediacc. Con él:
 * Con **100 GB** de cambios diarios, un mes de copias diarias añade **unos 3 TB** a los 10 TB iniciales, en lugar de **300 TB** de copias completas diarias
 
 **2. Funciona con cualquier stack**
-* Rediacc no se limita a SQL Server. Funciona de manera compatible con **MySQL, PostgreSQL, MongoDB** y todas las demás bases de datos.
+* Rediacc hace copia de seguridad del disco completo de un repositorio, así que funciona con cualquier base de datos que se ejecute en él, por ejemplo **MySQL, PostgreSQL, MongoDB** o SQL Server
 * No es necesario **conocimiento separado** para diferentes sistemas
 
 **3. Ciclos más rápidos, menos hardware**

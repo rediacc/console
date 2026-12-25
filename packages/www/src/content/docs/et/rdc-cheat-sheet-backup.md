@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 3.1
 language: et
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Varundamise spikker
@@ -22,7 +22,7 @@ Käsud hetktõmmiste, taastamiste, säilituse, ajakavade ja hoidlate masinatevah
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Lae üles hetktõmmis: esmalt täielik inventar, hiljem muutunud andmed |
 | `rdc backup snapshot <repo> --dry-run` | Teata, mis üles laaditaks |
-| `rdc backup manifests <repo>` | Loetle salvestatud hetktõmmised koos hoidla ja masinaga |
+| `rdc backup manifests <repo> -o json` | Loetle salvestatud hetktõmmised koos hoidla ja masinaga |
 | `rdc backup browse <repo>` | Loetle hoidla sisalduvad failid |
 | `rdc backup verify <repo>` | Kontrolli varukoopiat tükihoidla vastu |
 | `rdc backup usage` | Salvestatud baidid kvoodi vastu |

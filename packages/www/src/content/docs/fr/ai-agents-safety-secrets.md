@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: fr
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 Les modifications sensibles suivent la règle de `passwd(1)` : pour changer un secret, il faut prouver qu'on connaît la valeur actuelle. Les humains et les agents passent par la même porte, sans contournement par le clavier. Les secrets sont aussi masqués à la lecture, de sorte qu'un agent peut suivre une valeur sans la voir.
@@ -53,7 +53,7 @@ Un second contrôle analyse l'ensemble du prompt sortant à la recherche de vale
 
 La personne qui lit le chat voit toujours la sortie réelle. Chaque valeur masquée s'affiche sous la forme d'une pastille indiquant « Masqué à l'IA : » suivi du libellé du secret. Un clic sur la pastille affiche la valeur à cet endroit. La valeur provient de la copie de la sortie que la page détient déjà, et aucune requête n'est envoyée pour la récupérer.
 
-Le chat énonce lui-même la limite : les secrets connus sont masqués à l'IA, ce qui ne garantit pas que tous les secrets le soient. Un secret pour lequel le masqueur n'a ni valeur ni modèle parvient au modèle en clair. Gardez donc les identifiants hors des fichiers et de la sortie des commandes dans la mesure du possible ([secrets par dépôt](/fr/docs/repositories-secrets)).
+Le chat énonce lui-même la limite : les secrets connus sont masqués à l'IA, ce qui ne garantit pas que tous les secrets le soient. Un secret pour lequel le masqueur n'a ni valeur ni modèle parvient au modèle en clair. Gardez donc les identifiants hors des fichiers et de la sortie des commandes dans la mesure du possible ([secrets par dépôt](/fr/docs/repositories-secrets)). Les secrets de moins de six caractères ne sont pas toujours masqués.
 
 ## Ce que Rediacc n'isole pas
 

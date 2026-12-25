@@ -24,7 +24,7 @@ Le déclencheur s'exécute sur la machine, il réagit donc immédiatement, même
 
 ## Détecteurs côté serveur
 
-Le serveur de comptes exécute ses propres détecteurs sur les enregistrements entrants, de sorte que la détection survit à une machine compromise. Aucun modèle de langage ne lit les enregistrements individuels.
+Le serveur de compte exécute ses propres détecteurs sur les enregistrements entrants, de sorte que la détection survit à une machine compromise. Aucun modèle de langage ne lit les enregistrements individuels.
 
 | Détecteur | Recherche |
 |---|---|

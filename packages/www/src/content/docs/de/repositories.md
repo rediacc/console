@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: de
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Repositories
 
-Ein Repository ist eine verschlüsselte, isolierte Einheit auf einer Remote-Maschine, mit einem eigenen Schlüssel, der beim Kunden bleibt. Nach dem Einbinden bietet es ein isoliertes Dateisystem für Anwendungsdaten, einen eigenen Docker-Daemon getrennt von dem des Hosts und einen privaten Netzwerkbereich mit einer eigenen Adresse für jeden Dienst.
+Ein Repository ist eine verschlüsselte, isolierte Einheit auf einer Remote-Maschine, mit einem eigenen Schlüssel, der in der Config des Kunden aufbewahrt wird. Nach dem Einbinden bietet es ein isoliertes Dateisystem für Anwendungsdaten, einen eigenen Docker-Daemon getrennt von dem des Hosts und einen privaten Netzwerkbereich mit einer eigenen Adresse für jeden Dienst.
 
 ## Ein Repository anlegen
 
@@ -22,12 +22,12 @@ Ein Repository ist eine verschlüsselte, isolierte Einheit auf einer Remote-Masc
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine` und `--size` (zum Beispiel `5G` oder `50G`) sind erforderlich. Der Befehl gibt die erzeugten Werte aus, darunter:
+`-m, --machine` und `--size` (zum Beispiel `5G` oder `50G`) sind erforderlich. Der Befehl erzeugt die Werte des Repositorys, darunter:
 
 - **Repository-GUID**: identifiziert das Repository auf der Maschine.
-- **Credential**: die Passphrase, die das Repository entsperrt. Sie wird in der lokalen CLI-Config gehalten und nicht auf der Maschine gespeichert.
+- **Datenträgerschlüssel**: die Passphrase, die den Datenträger des Repositorys und seine Backups öffnet. Er wird in der Config des Kunden im Feld `credential` aufbewahrt und nicht auf der Maschine gespeichert.
 
-> **Bewahren Sie das Credential sicher auf.** Ein verlorenes Credential bedeutet, dass sich die Daten nicht wiederherstellen lassen.
+> **Bewahren Sie den Datenträgerschlüssel sicher auf.** Ein verlorener Datenträgerschlüssel bedeutet, dass sich die Daten nicht wiederherstellen lassen.
 
 ## Einbinden und aushängen
 
@@ -55,7 +55,7 @@ Die Liste zeigt eine Spalte `Type`:
 | `fork` | Ein Fork eines anderen Repositorys |
 | `unknown` | Die CLI kann das Repository nicht einordnen, meist ein Überbleibsel eines unterbrochenen Vorgangs |
 
-Bereinigen Sie unbekannte Einträge mit [`rdc machine prune --prune-unknown`](/de/docs/pruning#phase-3---prune-unknown-surgical).
+Bereinigen Sie unbekannte Einträge mit [`rdc machine prune --prune-unknown`](/de/docs/pruning#delete-unknown-images-with---prune-unknown).
 
 ## Fork
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- Ein Fork teilt das Credential und die Daten auf der Platte des Originals, auch in Dateien gespeicherte Zugangsdaten. Siehe [Was Rediacc nicht isoliert](/de/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- Ein Fork beginnt mit dem Datenträgerschlüssel und den Daten des Originals, einschließlich der in Dateien gespeicherten Zugangsdaten. Siehe [Was Rediacc nicht isoliert](/de/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Secrets, GPU-Freigaben und Privilegien-Freigaben werden nicht kopiert. Ein Fork startet ohne sie. Siehe [Secrets](/de/docs/repositories-secrets).
 - `--no-wait` kehrt zurück, sobald die Container gestartet sind. Verfolgen Sie den Fortschritt mit `rdc machine status <machine> --containers`.
 
@@ -98,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Das Löschen zerstört das Repository samt seinen Daten und lässt sich nicht rückgängig machen. Der Config-Eintrag eines Forks wird archiviert und lässt sich mit `rdc repo admin archive restore` wiederherstellen. Bei einem Grand-Repository archiviert `--archive-config` den Eintrag ebenfalls. Fügen Sie `--dry-run` für eine Vorschau hinzu oder `--purge-backups`, um seine Cloud-Backups sofort zu löschen, statt sie ablaufen zu lassen.
+Das Löschen zerstört das Repository samt seinen Daten und lässt sich nicht rückgängig machen. Der Config-Eintrag eines Forks wird archiviert und lässt sich mit `rdc repo admin archive restore` wiederherstellen. Bei einem Grand-Repository archiviert `--archive-config` den Eintrag ebenfalls. Fügen Sie `--dry-run` für eine Vorschau hinzu oder `--purge-backups`, um seine Cloud-Backups nach der Frist für die [verzögerte Zerstörung](/de/docs/backup-restore-retention#delayed-destruction), standardmäßig 7 Tage, löschen zu lassen, statt sie ablaufen zu lassen.
 
 ## Verwandte Themen
 

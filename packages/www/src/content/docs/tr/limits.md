@@ -16,7 +16,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Sınırlar ve Kotalar
 
-Bu sayfa, bir dağıtımı şekillendiren limitleri toplar. Üçü kesindir ve donanımla birlikte değişmez: depo başına 61 servis, en az Linux 6.1 çekirdeği ve alan adı başına sertifikalar için Let's Encrypt üst sınırı. Geri kalan her şey esnektir ve makineyle birlikte büyür. Plana bağlı sayılar (depo boyutu, kullanıcılar, depolar, barındırılan yedek depolama) [fiyatlandırma sayfasındadır](/en/pricing).
+Bu sayfa, bir dağıtımı şekillendiren limitleri toplar. Üçü kesindir ve donanımla birlikte değişmez: depo başına 61 servis, en az Linux 6.1 çekirdeği ve alan adı başına sertifikalar için Let's Encrypt üst sınırı. Geri kalan her şey esnektir ve makineyle birlikte büyür. Plana bağlı sayılar (depo boyutu, kullanıcılar, depolar, barındırılan yedek depolama) [fiyatlandırma sayfasındadır](/tr/pricing).
 
 ## Depo başına servisler
 

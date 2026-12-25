@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: et
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Eksperimentaalsed VM-id
@@ -79,7 +79,7 @@ Sillal on 1 CPU, 1024 MB RAM ja 8 GB ketas. Töölistel on vaikimisi 2 CPU-d, 40
 | `VM_RAM` | 4096 | RAM MB-des töölise kohta |
 | `VM_DSK` | 16 | Ketas GB-des töölise kohta |
 | `VM_NET_BASE` | `192.168.111` | Võrgu eesliide (ainult KVM) |
-| `RENET_DATA_DIR` | `~/.renet` | VM-ketaste ja seadistuse asukoht |
+| `RENET_DATA_DIR` | Peidetud kaust kodukataloogis | VM-ketaste ja seadistuse asukoht |
 
 ## Probleemide lahendamine
 
@@ -88,10 +88,10 @@ Lisa mis tahes käsule `--debug` sõnaohtliku väljundi jaoks.
 - **KVM pole saadaval:** kontrolli, et `/dev/kvm` on olemas, luba püsivaras virtualiseerimine ja laadi `kvm_intel` või `kvm_amd` käsuga `modprobe`.
 - **libvirtd ei tööta:** `sudo systemctl enable --now libvirtd`.
 - **QEMU puudub macOS-is:** `brew install qemu cdrtools`.
-- **VM-id ei käivitu:** kontrolli vaba ruumi kaustas `~/.renet/disks/`, käivita `rdc ops check`, seejärel `rdc ops down` ja `rdc ops up --force`.
+- **VM-id ei käivitu:** kontrolli vaba ruumi kettal, millel asuvad VM-kettad (vaikimisi kodukataloogi ketas), käivita `rdc ops check`, seejärel `rdc ops down` ja `rdc ops up --force`.
 
 ## Seotud
 
 - [Nõuded](/et/docs/requirements)
-- [CLI ja serveriagent](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/cli-and-server-agent)
 - [Kubernetese klastrid](/et/docs/kubernetes-clusters)

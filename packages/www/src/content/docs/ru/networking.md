@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ru
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Сеть
@@ -29,11 +29,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 Обратный прокси Traefik на каждой машине за несколько секунд подхватывает работающие контейнеры всех репозиториев, читает их метки и применяет результат: маршрутизацию HTTP/HTTPS, завершение TLS и проброс TCP/UDP.
 
-Контейнер, запущенный через `renet compose`, становится маршрутизируемым без ручной настройки прокси. Обновление агента Rediacc на машине не прерывает трафик: прокси продолжает работать с последней известной конфигурацией, а контейнеры приложений остаются нетронутыми.
+Контейнер с меткой `rediacc.service_port`, запущенный через `renet compose`, становится маршрутизируемым без ручной настройки прокси. Обновление агента Rediacc на машине не прерывает трафик: прокси продолжает работать с последней известной конфигурацией, а контейнеры приложений остаются нетронутыми.
 
 Маршрутизацией управляют два уровня меток:
 
-- **Метки `rediacc.*`** подставляются автоматически. Контейнер только с ними получает автоматический маршрут `{service}.{repo}.{machine}.{baseDomain}`. Форк получает `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` под wildcard-сертификатом родителя, поэтому новый сертификат форку не нужен.
+- **Метки `rediacc.*`** подставляются автоматически. Сервис, который также задаёт `rediacc.service_port`, получает автоматический маршрут `{service}.{repo}.{machine}.{baseDomain}`. Форк получает `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` под wildcard-сертификатом родителя, поэтому новый сертификат форку не нужен.
 - **Метки `traefik.*`** пишутся в файле compose для пользовательских доменов, TLS и точек входа.
 
 Оба уровня описаны в разделе [Метки маршрутизации](/ru/docs/networking-labels).
@@ -77,7 +77,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Устранение неполадок
 
-Выполните проверки на машине командами `renet proxy status`, `renet proxy routes` и `renet proxy health`.
+Агент Rediacc на машине сообщает о состоянии прокси, его маршрутах и их работоспособности. С рабочей станции:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | Проблема | Причина | Решение |
 |---|---|---|

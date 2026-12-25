@@ -1,6 +1,6 @@
 ---
 title: "네트워킹"
-description: "격리된 리포지토리 안의 서비스가 외부에서 접근 가능해지는 방식: 커널 네트워크 격리, 리버스 프록시, 자동 라우트, 실제 배포 예."
+description: "격리된 리포지터리 안의 서비스가 외부에서 접근 가능해지는 방식: 커널 네트워크 격리, 리버스 프록시, 자동 라우트, 실제 배포 예."
 category: "Guides"
 tags:
   - networking
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 네트워킹
 
-모든 리포지토리는 자체 사설 주소 범위를 가진 격리된 Docker 데몬에서 실행됩니다. 머신의 리버스 프록시는 레이블에서 실행 중인 컨테이너를 찾아 TLS와 TCP/UDP 포워딩을 포함해 인터넷 트래픽을 그곳으로 라우팅합니다. 이 페이지는 모델과 전체 배포를 다룹니다. 세부 사항은 하위 페이지에 있습니다.
+모든 리포지터리는 자체 사설 주소 범위를 가진 격리된 Docker 데몬에서 실행됩니다. 머신의 리버스 프록시는 레이블에서 실행 중인 컨테이너를 찾아 TLS와 TCP/UDP 포워딩을 포함해 인터넷 트래픽을 그곳으로 라우팅합니다. 이 페이지는 모델과 전체 배포를 다룹니다. 세부 사항은 하위 페이지에 있습니다.
 
 서비스가 주소를 받는 방식과 `.rediacc.json` 슬롯 체계는 [서비스](/en/docs/services-networking)를 참고하세요.
 
@@ -23,17 +23,17 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 격리는 자동이며 Linux 커널 6.1 이상이 필요합니다.
 
 - 서비스는 평소처럼 `0.0.0.0`이나 `127.0.0.1`에 바인드합니다. 각 서비스는 그래도 자신에게 할당된 주소에 놓입니다.
-- 리포지토리는 다른 리포지토리의 서비스에 닿을 수 없습니다. 포크도 같은 방식으로 처리됩니다. 포크가 부모의 주소로 연결하면 포크 자신의 서비스에 닿으므로 포크는 부모를 건드리지 않습니다([한도](/en/docs/limits) 참고).
+- 리포지터리는 다른 리포지터리의 서비스에 닿을 수 없습니다. 포크도 같은 방식으로 처리됩니다. 포크가 부모의 주소로 연결하면 포크 자신의 서비스에 닿으므로 포크는 부모를 건드리지 않습니다([한도](/en/docs/limits) 참고).
 
 ## 라우팅이 동작하는 방식
 
-각 머신의 Traefik 리버스 프록시는 모든 리포지토리에서 실행 중인 컨테이너를 몇 초 안에 찾아 레이블을 읽고 결과를 적용합니다. HTTP/HTTPS 라우팅, TLS 종료, TCP/UDP 포워딩입니다.
+각 머신의 Traefik 리버스 프록시는 모든 리포지터리에서 실행 중인 컨테이너를 몇 초 안에 찾아 레이블을 읽고 결과를 적용합니다. HTTP/HTTPS 라우팅, TLS 종료, TCP/UDP 포워딩입니다.
 
-`renet compose`로 시작한 컨테이너는 수동 프록시 구성 없이 라우팅할 수 있게 됩니다. 머신에서 Rediacc 에이전트를 업데이트해도 트래픽은 끊기지 않습니다. 프록시는 마지막으로 알려진 구성으로 계속 서비스하고 애플리케이션 컨테이너는 건드리지 않습니다.
+`rediacc.service_port` 레이블이 있고 `renet compose`로 시작한 컨테이너는 수동 프록시 구성 없이 라우팅할 수 있게 됩니다. 머신에서 Rediacc 에이전트를 업데이트해도 트래픽은 끊기지 않습니다. 프록시는 마지막으로 알려진 구성으로 계속 서비스하고 애플리케이션 컨테이너는 건드리지 않습니다.
 
 두 가지 레이블 계층이 라우팅을 제어합니다.
 
-- **`rediacc.*` 레이블**은 자동으로 주입됩니다. 이 레이블만 있는 컨테이너는 자동 라우트 `{service}.{repo}.{machine}.{baseDomain}`을 받습니다. 포크는 부모의 와일드카드 인증서 아래에서 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`을 받으므로 새 인증서가 필요 없습니다.
+- **`rediacc.*` 레이블**은 자동으로 주입됩니다. `rediacc.service_port`도 설정한 서비스는 자동 라우트 `{service}.{repo}.{machine}.{baseDomain}`을 받습니다. 포크는 부모의 와일드카드 인증서 아래에서 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`을 받으므로 새 인증서가 필요 없습니다.
 - **`traefik.*` 레이블**은 사용자 정의 도메인, TLS, 진입점을 위해 compose 파일에 직접 작성합니다.
 
 두 계층 모두 [라우팅 레이블](/en/docs/networking-labels)을 참고하세요.
@@ -67,7 +67,7 @@ TLS가 적용된 `app.example.com`에 앱을 배포합니다. 데이터베이스
        image: postgres:17
    ```
 
-4. `up()`이 `renet compose -- up -d`를 실행하는 Rediaccfile로 리포지토리를 시작합니다.
+4. `up()`이 `renet compose -- up -d`를 실행하는 Rediaccfile로 리포지터리를 시작합니다.
 
    ```bash
    rdc repo up my-app
@@ -77,11 +77,17 @@ TLS가 적용된 `app.example.com`에 앱을 배포합니다. 데이터베이스
 
 ## 문제 해결
 
-머신에서 `renet proxy status`, `renet proxy routes`, `renet proxy health`로 점검하세요.
+머신의 Rediacc 에이전트는 프록시의 상태, 라우트, 라우트의 정상 여부를 보고합니다. 워크스테이션에서 실행합니다.
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | 문제 | 원인 | 해결 |
 |---|---|---|
-| 라우트에 서비스가 없음 | 컨테이너가 멈췄거나 레이블이 없음 | 리포지토리의 데몬에서 컨테이너와 레이블을 확인하세요 |
+| 라우트에 서비스가 없음 | 컨테이너가 멈췄거나 레이블이 없음 | 리포지터리의 데몬에서 컨테이너와 레이블을 확인하세요 |
 | 인증서가 발급되지 않음 | DNS가 머신을 가리키지 않거나 Cloudflare 토큰이 유효하지 않음 | DNS 해석과 토큰 권한을 확인하세요 |
 | 502 Bad Gateway | 애플리케이션이 `loadbalancer.server.port`에서 수신하지 않음 | 포트를 애플리케이션에 맞추세요 |
 | TCP 포트에 닿을 수 없음 | 포트가 등록되지 않음 | `rdc machine infra set <machine> --tcp-ports ...`를 실행한 뒤 `rdc machine infra push`를 실행하세요 |

@@ -8,13 +8,13 @@ tags:
 subcategory: frameworks
 order: 5
 language: tr
-sourceHash: "4e34638f566a1e0a"
+sourceHash: "825299a63cd083ed"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022, bilgi güvenliği yönetim sistemleri (ISMS) için uluslararası standarttır. Referans: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
 
-Rediacc, bir ISMS'deki teknik kontrollerin yalnızca bir bileşenidir. Her kontrolü kapsamaz ve bir organizasyonu sertifikalandırmaz. Tablo, desteklediği kontrolleri eşleştirir.
+Rediacc, bir ISMS'deki teknik kontrollerin yalnızca bir bileşenidir. Her kontrolü kapsamaz ve bir kuruluşu sertifikalandırmaz. Tablo, desteklediği kontrolleri eşleştirir.
 
 ## Ek A Eşlemesi
 
@@ -47,7 +47,7 @@ Fork iş akışı bir değişiklik sürecine uyar:
 3. **Yükseltme.** `rdc repo promote` fork'u üretimin yerine geçirir.
 4. **Denetim.** Denetim günlüğü her işlemi zaman damgası ve işlemi yapan kimlikle kaydeder.
 
-Denetim günlüğü neyin yapıldığını gösterir, değişikliğin onaylanıp onaylanmadığını göstermez. Onay, organizasyonun kendi sürecinde kalır.
+Denetim günlüğü neyin yapıldığını gösterir, değişikliğin onaylanıp onaylanmadığını göstermez. Onay, kuruluşun kendi sürecinde kalır.
 
 ## İzleme
 
@@ -73,10 +73,10 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | Davet alan adları | `membership.inviteDomains` | A.5.16 |
 | Depo boşta kilitleme azami süresi (dakika) | `config.maxIdleLockMinutes` | A.8.5 |
 | Onay penceresi azami süresi (dakika) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
-| Tehlikeli izin | `config.dangerousAllow` | A.8.2 |
+| Riskli izin | `config.dangerousAllow` | A.8.2 |
 | Anahtar değişiminden sonra yeniden davet et | `config.reinviteAfterKeyChange` | A.5.18 |
 | Ek doğrulama alt sınırı | `config.stepupMinimum` | A.5.17, A.8.5 |
-| Yapay zeka modları kapalı | `console.aiModesDisabled` | A.8.2 |
+| Yapay zekâ modları kapalı | `console.aiModesDisabled` | A.8.2 |
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Kilidi açmak için passkey iste | `config.requirePasskey` | A.8.5 |
 | Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | A.8.2 |

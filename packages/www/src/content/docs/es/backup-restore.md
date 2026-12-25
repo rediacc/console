@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: es
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Copia de seguridad y restauración
 
-Rediacc hace copias de seguridad de repositorios cifrados y los restaura en la misma máquina o en otra. Lo que sale de la máquina es texto cifrado, y para restaurar hace falta la credencial del repositorio que está en la configuración.
+Rediacc hace copias de seguridad de repositorios cifrados y los restaura en la misma máquina o en otra. Lo que sale de la máquina es texto cifrado, y para restaurar hace falta la clave de disco del repositorio que está en la configuración.
 
 Existen dos vías independientes. Un repositorio con copia por una vía no la tiene por la otra.
 
@@ -37,6 +37,8 @@ La primera ejecución sube todas las celdas escritas. Las siguientes suben solo 
 
 `rdc backup restore` convierte una copia de seguridad en un repositorio activo. Es el mismo comando para el almacén de fragmentos y para una copia que dejó un push en una máquina.
 
+**La primera regla de la recuperación:** Nunca trabajes sobre la única copia de un cliente. Haz primero una copia y restaura en un lugar nuevo.
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. Da nombre al resultado con `--as`. Una restauración con un nombre nuevo no sobrescribe nada, y un nombre que ya existe se rechaza.
 4. Añade `--up` para desplegar el repositorio tras la transferencia.
 
-Antes de colocar nada, la restauración abre a modo de prueba la imagen ensamblada con la frase de contraseña de la configuración. Si falla, no se coloca nada y la descarga se conserva preparada para reintentar. `--allow-unopenable` coloca una imagen anterior a un cambio de frase de contraseña.
+Antes de colocar nada, la restauración abre a modo de prueba la imagen ensamblada con la clave de disco de la configuración. Si falla, no se coloca nada y la descarga se conserva preparada para reintentar. `--allow-unopenable` coloca una imagen anterior a un cambio de la clave de disco.
 
 Los secretos guardados en Rediacc no vuelven con una restauración: omite `--up`, defínelos de nuevo con `rdc repo secret set <repo> --key <KEY> --value - --current ""` y después inicia el repositorio con `rdc repo up <repo>`. Consulta [Secretos del repositorio](/es/docs/repositories-secrets).
 
@@ -60,9 +62,9 @@ Los secretos guardados en Rediacc no vuelven con una restauración: omite `--up`
 | `--no-seed` | Obtiene todos los fragmentos del almacén, lo que demuestra que el almacén se puede leer |
 | `--salvage` | Continúa más allá de los fragmentos perdidos, con `--as`. Consulta [Verificar y reparar](/es/docs/backup-restore-verify) |
 
-El [almacenamiento de configuración](/es/docs/config-storage) recupera la credencial en una máquina nueva.
+El [almacenamiento de configuración](/es/docs/config-storage) recupera la clave de disco en una máquina nueva.
 
-Una copia de seguridad solo se abre con la frase de contraseña del disco de su repositorio, y la cuenta nunca la tiene en forma legible. La frase de contraseña está en la configuración de la estación de trabajo que creó el repositorio.
+Una copia de seguridad solo se abre con la clave de disco de su repositorio, y la cuenta nunca la tiene en forma legible. La clave de disco está en la configuración de la estación de trabajo que creó el repositorio.
 
 - **Con almacenamiento de configuración.** Ejecuta `rdc auth login`, después `rdc vault enable`, añade la máquina nueva y restaura. Una clave de desbloqueo o el código de recuperación abre el almacenamiento.
 - **Sin él.** Copia el archivo de configuración de la estación de trabajo antigua, o una copia de seguridad de ese archivo, en el directorio de configuración e indícalo con `--config <name>`. Si no queda ninguna copia, nadie puede abrir las copias de seguridad. `rdc vault enable` evita esta situación, siempre que se haya ejecutado antes de la pérdida.
@@ -81,7 +83,7 @@ La página Storage del portal, en `/account/backup-storage`, muestra el uso del 
 - [Instantáneas en frío](/es/docs/backup-restore-cold): ejecuciones coherentes con la aplicación.
 - [Copias entre máquinas](/es/docs/backup-restore-machine-copy): push, pull y migración.
 - [Retención y almacenamiento](/es/docs/backup-restore-retention): política, borrado diferido, uso.
-- [Verificar y reparar](/es/docs/backup-restore-verify): escalera, comprobación de la frase de contraseña, recuperación parcial.
+- [Verificar y reparar](/es/docs/backup-restore-verify): escalera, comprobación de la clave de disco, recuperación parcial.
 - [Copias de seguridad de nivel crítico](/es/docs/backup-restore-critical): objetivos, hooks, tamaño de celda.
 - [Copias de seguridad programadas](/es/docs/backup-restore-schedules): estrategias y temporizadores.
 

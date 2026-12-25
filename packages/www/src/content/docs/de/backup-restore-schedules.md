@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: de
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Geplante Backups
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Limits für Upload, Lesen von der Platte und CPU. `none` löscht die letzten beiden |
 | `--include <repos>`, `--exclude <repos>` | Filter, durch Kommas getrennt. Das Setzen des einen löscht den anderen, und `none` löscht einen Filter |
 | `--include-forks`, `--no-include-forks` | Auch die Forks jedes Repositorys sichern, das die Strategie abdeckt. Standardmäßig aus |
-| `--retention <spec>` | Zum Beispiel `last=7,daily=7,weekly=4,monthly=6`. `none` entfernt sie |
+| `--retention <spec>` | Zum Beispiel `last=7,daily=7,weekly=4,monthly=6`. `none` entfernt sie. Welche Apps sie erreicht, steht unter [Eine Richtlinie festlegen](/de/docs/backup-restore-retention#declare-a-policy) |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Siehe [Backups der kritischen Stufe](/de/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Die Strategie ein- oder ausschalten |
 
@@ -71,6 +71,9 @@ Eine Strategie, die an keine Maschine gebunden ist, wird nie bereitgestellt. Das
 3. Bereitstellen: `rdc backup schedule -m server-1`. Wiederholen Sie es nach jeder Änderung an einer Strategie oder Bindung. Wurde die letzte Strategie deaktiviert oder ihre Bindung gelöst, entfernt dieser Befehl die Timer von der Maschine. Bis dahin laufen sie weiter. Der Befehl fragt vorher nach, denn damit endet jedes geplante Backup auf dieser Maschine, und Timer einer anderen Config können genauso aussehen. Ein Skript bestätigt dies mit `--adopt-origin`.
 
 Das Deployment berührt nur Zeitpläne, deren Inhalt sich geändert hat, eine Wiederholung bewirkt also nichts. Läuft ein Backup für eine Strategie, die sich ändern soll, hält das Deployment mit einem Hinweis an, es abzubrechen oder `--force` zu übergeben, was die Änderung beim nächsten Tick anwendet, ohne den Lauf zu beenden. `--reset-failed` löscht nach einem erfolgreichen Deployment die Aufzeichnung früherer fehlgeschlagener Läufe auf der Maschine und ist standardmäßig aus, damit frühere Fehler für die Alarmierung sichtbar bleiben.
+
+Das Deployment vergleicht die neuen Timer mit denen auf der Maschine. Es nennt jedes Original, das seltener gesichert würde, mit der längsten Lücke oder der Zahl der Backups pro Woche, vorher und nachher. Mehrere Backups innerhalb einer Stunde zählen als eines. Ein Mensch wird darauf hingewiesen und das Deployment läuft weiter, ein KI-Agent wird abgewiesen. Eine Zeit, die auf der Maschine selbst mit `systemctl edit` gesetzt wurde, bleibt gültig und wird nicht verglichen.
+
 
 ## Ausführen, prüfen und abbrechen
 

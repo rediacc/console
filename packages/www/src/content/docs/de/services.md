@@ -10,13 +10,13 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Dienste
 
-Dienste sind die Container, die ein Repository ausführt. Ein **Rediaccfile**, ein Bash-Skript im Repository, legt fest, wie sie starten und stoppen, und `renet compose` führt sie auf dem eigenen Docker-Daemon des Repositorys aus.
+Dienste sind die Container, die ein Repository ausführt. Ein **Rediaccfile**, ein Bash-Skript im Repository, legt fest, wie sie starten und stoppen, und `renet compose`, der Befehl des Rediacc-Agenten auf der Maschine, führt sie auf dem eigenen Docker-Daemon des Repositorys aus.
 
 ## Das Rediaccfile
 
@@ -103,4 +103,4 @@ Halten Sie echte Zugangsdaten aus Compose-Dateien und `.env`-Dateien im Reposito
 - [Privilegien und Capabilities](/de/docs/services-privileges)
 - [Dienst-Netzwerk](/de/docs/services-networking)
 - [Autostart beim Booten](/de/docs/services-autostart)
-- [Netzwerk](/de/docs/networking) und [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet)
+- [Netzwerk](/de/docs/networking) und [Die CLI und der Server-Agent](/de/docs/cli-and-server-agent)

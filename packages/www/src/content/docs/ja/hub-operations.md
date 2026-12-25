@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: ja
-sourceHash: "f3e9734bfa9047cf"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ae9c34690d36135"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hubの運用
@@ -50,14 +50,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-毎日実行するには、2つ目のコマンドを、cronなどホストのスケジューラーでスケジュールします。
+毎日実行するには、2つ目のコマンドを、cronなどホストのスケジューラーでスケジュールします。`--max-age`には、`12h`、`30d`、`2w`のように時間、日、週を指定できますが、`0`は指定できません。
 
 ## ユーザーの環境を停止する
 
+[ダッシュボード](#dashboard)では、各環境に**Stop**ボタンがあります。ユーザーは自分の環境を停止します。管理者はすべての環境を表示でき、どれでも停止できます。停止すると、実行中のプロセスは終了します。ワークスペースとホームフォルダーは、[エフェメラルモード](/ja/docs/hub-configuration#ephemeral-mode)を除いて残ります。
+
+管理者を指定するには、`hub/.env`の`HUB_ADMIN_USERS`に管理者のユーザー名をカンマ区切りで設定し、マシン上でHubを再起動します。
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+再起動しても環境は停止せず、ユーザーはサインインしたままです。
+
+rootは、サインインせずにHubのマシン上で操作することもできます。Hubが7112以外のポートで待ち受けている場合は、`--port <port>`を追加します。
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+プロバイダーでユーザーを削除すると、次回のサインインから反映されます。`signout`はアクセスを今すぐ終了し、開いているターミナルを閉じますが、環境は`stop`かアイドルタイムアウトまで動き続けます。停止する前に、ユーザーをサインアウトさせてください。サインインしているユーザーの次のリクエストで、環境が再び起動するためです。
+
+`HUB_ADMIN_USERS`、この3つのコマンド、日や週で指定する`--max-age`には、4.0.1より新しいRediaccエージェントが必要です。`rdc machine setup <machine>`でエージェントを更新できます。
 
 ## 関連ページ
 

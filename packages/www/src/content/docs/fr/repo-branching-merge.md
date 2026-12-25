@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: fr
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Fusionner et nettoyer les commits
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Un commit est accessible lorsqu'une pointe de branche ou `HEAD` y mène par la chaîne des parents. `gc` liste les commits de la machine qu'aucune référence n'atteint et ne les supprime qu'avec `--apply`. Un commit monté ou un fork de travail n'est jamais collecté.
+Un commit est accessible lorsqu'une pointe de branche ou `HEAD` y mène par la chaîne des parents. `gc` liste les commits de la machine qu'aucune référence n'atteint et ne les supprime qu'avec `--apply`. Un commit monté ou un fork de travail n'est jamais collecté. Les données qu'une promotion a remplacées ne le sont pas non plus : `gc` affiche ces entrées `pre-promote-` dans une liste à part, et `rdc repo delete <name>:pre-promote-<date>` en supprime une qui n'est plus nécessaire. Écrivez toujours la partie après les deux-points : sans elle, le nom désigne l'application elle-même. La commande est alors refusée tant que la configuration contient un fork de l'application, et sinon elle supprime l'application.
 
 ## Vérifier les références
 
@@ -54,7 +54,7 @@ Un commit est accessible lorsqu'une pointe de branche ou `HEAD` y mène par la c
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` est en lecture seule. Il signale les références pendantes (une branche ou `HEAD` qui pointe vers un commit absent de la machine) et les commits orphelins (des commits qu'aucune référence n'atteint). Récupérez les orphelins avec `rdc repo gc --apply`.
+`fsck` est en lecture seule. Il signale les références pendantes (une branche ou `HEAD` qui pointe vers un commit absent de la machine) et les commits orphelins (des commits qu'aucune référence n'atteint). Pour supprimer les commits orphelins, consultez d'abord l'aperçu de `rdc repo gc -m server-1`, puis ajoutez `--apply`.
 
 ## Voir aussi
 

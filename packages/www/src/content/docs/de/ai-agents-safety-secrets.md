@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: de
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 Sensible Änderungen folgen der Regel von `passwd(1)`: Um ein Secret zu ändern, muss man beweisen, dass man den aktuellen Wert kennt. Menschen und Agenten durchlaufen dieselbe Schranke, ohne Umweg über die Tastatur. Secrets werden außerdem beim Lesen geschwärzt, sodass ein Agent einen Wert verfolgen kann, ohne ihn zu sehen.
@@ -53,7 +53,7 @@ Eine zweite Prüfung durchsucht den gesamten ausgehenden Prompt nach bekannten W
 
 Wer den Chat liest, sieht weiterhin die echte Ausgabe. Jeder geschwärzte Wert erscheint als Chip mit dem Text „Vor der KI verborgen: “ gefolgt von der Bezeichnung des Secrets. Ein Klick auf den Chip zeigt den Wert an dieser Stelle. Der Wert stammt aus der Kopie der Ausgabe, die die Seite bereits besitzt, und es wird keine Anfrage gestellt, um ihn abzurufen.
 
-Der Chat benennt die Grenze selbst: Bekannte Secrets werden vor der KI verborgen, das ist aber kein Versprechen, dass jedes Secret verborgen ist. Ein Secret, für das die Schwärzung weder einen Wert noch ein Muster kennt, erreicht das Modell als Klartext. Halten Sie Zugangsdaten daher nach Möglichkeit aus Dateien und Befehlsausgaben heraus ([Secrets pro Repository](/de/docs/repositories-secrets)).
+Der Chat benennt die Grenze selbst: Bekannte Secrets werden vor der KI verborgen, das ist aber kein Versprechen, dass jedes Secret verborgen ist. Ein Secret, für das die Schwärzung weder einen Wert noch ein Muster kennt, erreicht das Modell als Klartext. Halten Sie Zugangsdaten daher nach Möglichkeit aus Dateien und Befehlsausgaben heraus ([Secrets pro Repository](/de/docs/repositories-secrets)). Secrets mit weniger als sechs Zeichen werden nicht immer geschwärzt.
 
 ## Was Rediacc nicht isoliert
 

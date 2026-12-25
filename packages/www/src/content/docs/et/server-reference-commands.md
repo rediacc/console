@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: et
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Serveri viide: käsud
@@ -31,7 +31,7 @@ Igal serveriülesandel on `rdc` käsk, mis käivitatakse töökohast, käsitleb 
 
 ## Compose ja Docker
 
-Rediaccfile'i sees käivitavad ja peatavad `up()` ja `down()` teenused käsuga `renet compose`, mis töötab serveris:
+Rediaccfile'i sees käivitavad ja peatavad `up()` ja `down()` teenused käsuga `renet compose`, mis on serveris töötava Rediacci agendi käsk:
 
 ```bash
 renet compose -- up -d
@@ -72,7 +72,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-Serveris teatavad `renet proxy status`, `renet proxy routes` ja `renet proxy health` proksi, selle marsruutide ja nende tervise kohta. Marsruudid tulevad konteineri siltidest. Vaata [Võrgundus](/et/docs/networking).
+Serveris teatavad `sudo renet proxy status`, `sudo renet proxy routes` ja `sudo renet proxy health` proksi, selle marsruutide ja nende tervise kohta. Marsruudid tulevad konteineri siltidest. Vaata [Võrgundus](/et/docs/networking).
 
 ## Kontrollpunktid
 
@@ -111,4 +111,4 @@ Hoidlasse avatud kestaseansid, käsuga `rdc term connect my-app` või `rdc vscod
 
 - [Serveri viide](/et/docs/server-reference)
 - [Serveri viide: salvestus](/et/docs/server-reference-storage)
-- [CLI ja serveriagent](/et/docs/rdc-vs-renet)
+- [CLI ja serveriagent](/et/docs/cli-and-server-agent)

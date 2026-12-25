@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: et
-sourceHash: "93eb3b20ceede45c"
+sourceHash: "0d7c86a79b40bf93"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## Maksumus
 
-Kvoot loeb füüsilisi unikaalseid salvestatud baite pärast dedubleerimist, seega maksab kolmkümmend aeglaselt muutuva hoidla hetktõmmist peaaegu ühe. `rdc backup usage` näitab salvestatud baite kvoodi vastu. Plaanide mahud on [hinnalehel](/et/pricing). Masinal, millel on tasuta litsents, hostitud varukoopiat pole ja varukoopia käsud lükkavad selle tagasi uuendamisteatega.
+Kvoot loeb füüsilisi unikaalseid salvestatud baite pärast dedubleerimist, seega maksab kolmkümmend aeglaselt muutuva hoidla hetktõmmist peaaegu ühe. `rdc backup usage` näitab salvestatud baite kvoodi vastu. Pakettide mahud on [hinnalehel](/et/pricing). Masinal, millel on tasuta litsents, hostitud varukoopiat pole ja varukoopia käsud lükkavad selle tagasi uuendamisteatega.
 
 ## Mida hetktõmmis ei luba
 

@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 2
 language: ko
-sourceHash: "7ab1a52cd5b96acd"
+sourceHash: "ae269d80d87b7991"
 sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
@@ -50,9 +50,9 @@ rdc update --channel stable
 
 배포의 루트 관리자는 **/account/admin/version-policy**에서 서비스가 받아들이는 가장 오래된 클라이언트 버전을 정합니다. 그래서 모든 설치본이 업데이트되기를 기다리지 않고 릴리스를 퇴역시킬 수 있습니다. 클라이언트 유형(CLI, 데스크톱, 웹)마다 자기 행이 있습니다.
 
-1. **Add policy**는 아직 정책이 없는 클라이언트 유형의 행을 만듭니다.
+1. **다음에 대한 정책 추가:** 옆에 있는, 클라이언트 유형 이름이 붙은 **추가**는 아직 행이 없는 유형의 새 행을 엽니다.
 2. **Edit**에서 **Min Version**(이보다 낮으면 서비스가 클라이언트를 거부)과 **Warn Version**(이보다 낮으면 클라이언트에 업데이트하라고 안내)을 설정합니다.
-3. **Save**는 변경을 시각과 변경한 관리자와 함께 기록합니다.
+3. **저장**, 또는 새 행의 **추가**는 변경을 시각과 변경한 관리자와 함께 기록합니다.
 
 ## 관련 문서
 

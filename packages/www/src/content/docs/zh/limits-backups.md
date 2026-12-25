@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: zh
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # 备份限制与配额
@@ -28,11 +28,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 保留
 
-用 `rdc backup retention set` 声明保留策略，参数包括 `--keep-last`、`--keep-hourly`、`--keep-daily`、`--keep-weekly`、`--keep-monthly`、`--keep-yearly` 或 `--keep-within`。保留策略在服务器端执行。用 `rdc backup retention preview` 预览策略。`rdc backup retention clear` 会移除策略，之后每个快照都会被保留。每个套餐对这些值都有自己的上限。
+用 `rdc backup retention set` 声明保留策略，参数包括 `--keep-last`、`--keep-hourly`、`--keep-daily`、`--keep-weekly`、`--keep-monthly`、`--keep-yearly` 或 `--keep-within`。保留策略在服务器端执行。用 `rdc backup retention preview` 预览策略。`rdc backup retention clear` 会移除策略，之后重新应用方案或服务器的默认值。每个方案对这些值都有自己的上限。
 
 ## 存储配额
 
-快照存入托管的数据块存储，按每个订阅的**实际存储的唯一物理字节数**计量：即去重之后保存的数据。共享数据的快照，以及同一个分叉家族中的仓库，对该数据只计一次。各套餐的配额见[定价页面](/zh/pricing)。订阅可以带有自己的覆盖值，所以请查看实际的数字：
+快照存入托管的数据块存储，按每个订阅的**实际存储的唯一物理字节数**计量：即去重之后保存的数据。共享数据的快照，以及同一个分叉家族中的仓库，对该数据只计一次。各方案的配额见[定价页面](/zh/pricing)。订阅可以带有自己的覆盖值，所以请查看实际的数字：
 
 ```bash
 rdc backup usage
@@ -44,7 +44,7 @@ rdc backup usage
 
 ## 订阅失效时
 
-备份存储变为只读。已有的快照仍可读取，不再上传新的快照。数据在失效后保留 **60 天**，然后一次性清除。组织有未完成的退款时会暂停清除。
+备份存储变为只读。已有的快照仍可读取，不再上传新的快照。当付费方案结束且账户转为免费方案时，数据至少保留 **30 天**，然后删除。当订阅到期而没有发生这种转换时，数据保留 **60 天**。暂停本身不会删除任何内容。订阅有退款时会暂停删除。
 
 用 `rdc repo push` 进行的机器间复制不使用此配额。它们存放在目标数据存储中，受其可用空间限制。
 

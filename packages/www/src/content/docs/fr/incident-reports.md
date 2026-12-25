@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: fr
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # Rapports d'incident
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | Un bundle d'indicateurs pour les outils de renseignement sur les menaces |
 | PDF | Un document lisible avec l'avertissement, un code QR et le hachage du rapport dans chaque pied de page |
 
-Les rapports PDF prennent en charge le texte latin, cyrillique, turc et arabe. Les rapports en japonais, coréen et chinois sont refusés.
+Les rapports PDF existent dans toutes les langues du site web.
 
 ## Vérifier un rapport
 

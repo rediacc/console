@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: tr
-sourceHash: "f3e9734bfa9047cf"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ae9c34690d36135"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub İşletimi
@@ -50,14 +50,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Günlük çalıştırmak için ikinci komutu ana makinenin zamanlayıcısıyla, örneğin cron ile zamanlayın.
+Günlük çalıştırmak için ikinci komutu ana makinenin zamanlayıcısıyla, örneğin cron ile zamanlayın. `--max-age`, `12h`, `30d` veya `2w` gibi saat, gün veya hafta değerleri alır, ancak `0` almaz.
 
 ## Bir kullanıcının ortamını durdurma
 
+[Panelde](#dashboard) her ortamda bir **Stop** düğmesi vardır. Kullanıcılar kendi ortamlarını durdurur. Yönetici tüm ortamları görür ve her birini durdurabilir. Durdurmak, çalışan süreçleri sonlandırır. [Geçici mod](/tr/docs/hub-configuration#ephemeral-mode) dışında çalışma alanı ve ana dizin kalır.
+
+Yönetici belirlemek için `hub/.env` içindeki `HUB_ADMIN_USERS` değişkenine yöneticilerin kullanıcı adlarını virgülle ayırarak yazın ve makinede Hub'ı yeniden başlatın:
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+Yeniden başlatma ortamları durdurmaz ve kullanıcıların oturumları açık kalır.
+
+Root, oturum açmadan Hub'ın makinesinde de çalışabilir. Hub 7112 dışında bir portu dinliyorsa `--port <port>` ekleyin:
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+Bir kullanıcıyı sağlayıcıdan kaldırmak bir sonraki oturum açmada geçerli olur. `signout` erişimi hemen sonlandırır ve açık terminalleri kapatır, ancak ortam `stop` komutuna veya boşta kalma zaman aşımına kadar çalışmaya devam eder. Durdurmadan önce kullanıcının oturumunu sonlandırın, çünkü oturumu açık bir kullanıcının bir sonraki isteği ortamı yeniden başlatır.
+
+`HUB_ADMIN_USERS`, üç komut ve gün veya hafta cinsinden `--max-age` için 4.0.1'den yeni bir Rediacc ajanı gerekir. `rdc machine setup <machine>` ajanı günceller.
 
 ## İlgili sayfalar
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "549b31c0d446ca2d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "a3a5a5b88f3b079d"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 Genel Veri Koruma Tüzüğü (GDPR), AB'deki kişilerin kişisel verilerinin nasıl toplanacağını, işleneceğini ve saklanacağını düzenler. Tam metin: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -22,7 +22,7 @@ Rediacc kendi sunucunuzda barındırılır; bu yüzden depo verileri müşterini
 | [Madde 5](https://gdpr-info.eu/art-5-gdpr/), ilkeler | Veri minimizasyonu, bütünlük, gizlilik | Fork'lar ağ aktarımı olmadan aynı makinede yapılır. Her depo durağan halde kendi anahtarıyla şifrelenir. |
 | [Madde 17](https://gdpr-info.eu/art-17-gdpr/), silme | Talep üzerine kişisel verileri silme | `rdc repo delete`, bir depoyu ve verisini makineden kaldırır. Yedekler için aşağıdaki Silme bölümüne bakın. |
 | [Madde 25](https://gdpr-info.eu/art-25-gdpr/), tasarımdan itibaren | Varsayılan olarak gizlilik | Şifreleme her zaman açıktır. Depolar birbirinden yalıtılmıştır. Yapılandırma deposu istemcide şifrelenir. |
-| [Madde 28](https://gdpr-info.eu/art-28-gdpr/), veri işleyen | Üçüncü taraf işleme | Fork'lar ve klonlar müşterinin makinelerinde kalır. Yedekler müşterinin seçtiği hedeflere gider; Rediacc'in barındırılan deposu bir ABD şirketi olan Cloudflare'de çalışır ve yedekleri şifreli olarak alır. |
+| [Madde 28](https://gdpr-info.eu/art-28-gdpr/), veri işleyen | Üçüncü taraf işleme | Fork'lar ve klonlar müşterinin makinelerinde kalır. Yedekler müşterinin seçtiği hedeflere gider; Rediacc'in barındırılan deposu bir ABD şirketi olan Cloudflare'de çalışır ve yedekleri şifreli olarak alır. Barındırılan komut hizmetinin ve yapay zekâ sohbetinin okudukları için veri işleyen Rediacc'tır. |
 | [Madde 30](https://gdpr-info.eu/art-30-gdpr/), kayıtlar | İşleme kayıtları | Denetim günlüğü kimlik doğrulamayı, API token'larını, yapılandırma deposu işlemlerini, lisanslamayı ve makine işlemlerini kapsar; portal etkinlik sayfasından JSON dışa aktarımı vardır. |
 | [Madde 32](https://gdpr-info.eu/art-32-gdpr/), güvenlik | Uygun teknik önlemler | Durağan şifreleme, depo başına yalıtım, yalnızca SSH ile makine erişimi, kapsamlı API token'ları ve isteğe bağlı iki aşamalı doğrulama. |
 | [Madde 33](https://gdpr-info.eu/art-33-gdpr/), ihlal bildirimi | 72 saatlik bildirim | Olay sayaçları farkına varmadan itibaren 72 saati sayar ve aşamalı raporlar alanlarını Madde 33(3) ile eşler. |
@@ -31,7 +31,7 @@ Rediacc kendi sunucunuzda barındırılır; bu yüzden depo verileri müşterini
 
 `rdc repo delete`, depo birimini makineden kaldırır. İki şey, ele alınmazsa bundan sonra da kalır:
 
-- **Bulut yedekleri** kendi takvimlerine göre sona erer. Hemen silmek için `--purge-backups` ekleyin.
+- **Bulut yedekleri** kendi takvimlerine göre sona erer. Daha erken silinmeleri için `--purge-backups` ekleyin: silme, hesapta ayarlı [silme gecikmesi](/tr/docs/backup-restore-retention#delayed-destruction) sona erdiğinde, varsayılan olarak 7 gün sonra başlar. Gecikme 0 ise hemen başlar.
 - **Arşivlenmiş yapılandırma girdileri.** Silinmiş bir fork'un yapılandırma girdisi, `rdc repo admin archive purge <name>` ile temizlenene kadar geri yüklenebilir kalır. Bu komut disk anahtarını da siler.
 
 Diğer makinelerdeki kopyalar, diğer hedeflerdeki yedekler ve dışa aktarımlar müşterinin kaldıracağı şeyler olarak kalır.
@@ -46,7 +46,7 @@ Bir üretim fork'u üretim verisini taşır. Rediaccfile `up()` kancası, bir fo
 
 ## Veri Sorumlusu ve Veri İşleyen
 
-Depo verileri için müşteri hem veri sorumlusu hem veri işleyendir. Rediacc, üye e-postaları, lisanslama kayıtları ve denetim olayları gibi hesap verilerini işleyen hesap servisini işletir ve müşterinin tuttuğu anahtarlarla şifrelenmiş yapılandırmaları ve barındırılan yedekleri tutar. Müşteri kendi sunucusunda çalıştırmadığı sürece servis, bir ABD şirketi olan Cloudflare'de çalışır. Bölge seçimi kalıcıdır: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
+Depo verileri için müşteri hem veri sorumlusu hem veri işleyendir. [Barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin depolardan okudukları için veri işleyen Rediacc'tır. Kuruluş Rediacc AI hakkındaki metni kabul ettiyse sohbeti Rediacc'ın alt işleyeni olarak Anthropic Ireland, Limited yanıtlar ve Cloudflare, Inc. onu iletir. Rediacc, üye e-postaları, lisanslama kayıtları ve denetim olayları gibi hesap verilerini işleyen hesap servisini işletir ve müşterinin tuttuğu anahtarlarla şifrelenmiş yapılandırmaları ve barındırılan yedekleri tutar. Müşteri kendi sunucusunda çalıştırmadığı sürece servis, bir ABD şirketi olan Cloudflare'de çalışır. Bölge seçimi kalıcıdır: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## İlgili sayfalar
 

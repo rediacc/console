@@ -74,6 +74,6 @@ Sincronizzare i file: `rdc repo sync upload mail@prod-1 --local ./config --dry-r
 
 ## Correlati
 
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)
 - [Configurazione del server MCP](/it/docs/ai-agents-mcp)
 - [Riferimento dell'output JSON](/it/docs/ai-agents-json-output)

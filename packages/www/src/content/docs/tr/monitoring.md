@@ -7,7 +7,7 @@ tags:
 subcategory: operations
 order: 9
 language: tr
-sourceHash: "a9d0d8c631051be2"
+sourceHash: "3f198cf606092ff9"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 

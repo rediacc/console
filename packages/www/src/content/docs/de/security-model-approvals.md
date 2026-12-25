@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "e7edd2c2420a3a13"
+sourceHash: "603ffb0913a8a92e"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,8 +28,8 @@ Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitgli
 ## Freigaben
 
 - **Safe mode (Standard).** Ein Tipp pro gefährlichem Befehl. Jede Freigabe signiert genau diesen Befehl und gilt einmal.
-- **Dangerously allow.** Die Organisation aktiviert es (standardmäßig aus). Ein Mitglied schaltet es für 15 Minuten bis 8 Stunden ein, ein Banner zeigt es an, solange es an ist, und es endet, wenn die Config sperrt.
-- **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während Dangerously allow eingeschaltet ist, und Dangerously allow gilt nicht für Befehle, die eine KI vorschlägt.
+- **Auf eigenes Risiko erlauben.** Die Organisation aktiviert es (standardmäßig aus). Ein Mitglied schaltet es für 15 Minuten bis 8 Stunden ein, ein Banner zeigt es an, solange es an ist, und es endet, wenn die Config sperrt.
+- **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während „Auf eigenes Risiko erlauben“ eingeschaltet ist, und „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die eine KI vorschlägt. Die KI fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen.
 - **Geplante Routinen.** Sicherheitsprüfungen, Backups und Zustandsprüfungen wenden nur die Lösungstypen an, die ein Admin vorab freigegeben hat, auf den freigegebenen Maschinen und Repositories. Alles andere wartet auf eine Person.
 
 ## Schlüsselwechsel

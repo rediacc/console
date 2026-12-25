@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.2
 language: tr
-sourceHash: "a7904568d5665bf8"
+sourceHash: "e0bfa479a963d287"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # İnternete Kapalı Yenileme ve Denetim
 
-Giden HTTPS erişimi olmayan bir şirket içi kurulum, yetki devri sertifikasını elle taşınan imzalı bir dosya aracılığıyla yeniler. Aynı zincir denetimleri, Rediacc'ın bir sertifikanın paylaşıldığını fark etmesini sağlar.
+Giden HTTPS erişimi olmayan bir şirket içi kurulum, yetki devri sertifikasını elle taşınan imzalı bir dosya aracılığıyla yeniler.
 
 ## Bir sertifikayı çevrimdışı yenileme
 
@@ -30,11 +30,11 @@ Dosya yoldayken kurulum lisans vermeye devam eder. Yeni sertifika yüklendiğind
 
 ## Çatallanma algılama
 
-Bir sertifikayı paylaşmak ya da tek sertifikadan iki sunucu çalıştırmak, zincirlerinin ayrışmasına yol açar. Yenilemede üst akış, bildirilen zincir konumunu kendi kaydıyla karşılaştırır. Uyuşmazlık, `CHAIN_FORK_DETECTED` ve zincirlerin ayrıştığı sıra numarasıyla reddedilir. Yenilenen sertifika meşru zincirden devam eder; bu yüzden ayrışmış bir kopyadaki makineler yeni lisansları reddeder.
+Tek sertifikayla çalışan iki sunucu iki farklı zincir oluşturur. Yenilenen sertifika, onu isteyen sunucunun zincir konumunu belirtir ve kendi zinciri bu konuma uymayan bir sunucu onu `chain-ahead` veya `chain-fork` ile reddeder. Üst akış, bildirilen konum abonelik için kendisinin verdiği bir lisansla çeliştiğinde yenilemeyi `CHAIN_FORK_DETECTED` ile reddeder. Şirket içi bir sunucunun verdiği lisansları görmez, bu nedenle paylaşılan her sertifikayı fark etmez.
 
-## Dönemsel denetim
+## İstek üzerine denetim
 
-Şirket içi sunucular, yenilemeden zincir bütünlüğünü denetleyebilir. Üst akış geçerli yanıtını verir ya da zincirlerin farklılaştığı ilk sırayı adlandırır. Varsayılan haftalık bir denetimdir ve şirket içi ortamda üst akış denetim adresiyle yapılandırılır.
+Yenilemeler arasında otomatik denetim yoktur. Bir zincirden şüphe duyulursa Rediacc desteği, gönderdiğiniz zincir konumlarını kendi kaydıyla karşılaştırabilir. Yanıt geçerlidir ya da ikisinin farklılaştığı ilk sıradır.
 
 ## E-posta aktarımı
 

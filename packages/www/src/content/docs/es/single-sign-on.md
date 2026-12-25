@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "dc5e44f2fb81ce9b"
+sourceHash: "8e3fac202dd4dc98"
 sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 ---
 
@@ -38,13 +38,13 @@ Cuando el correo del proveedor coincide con una cuenta de Rediacc existente, nad
 - El navegador ya tiene una sesión de esa cuenta.
 - Se introduce un código de 6 dígitos enviado al correo de la cuenta.
 
-Un correo sin cuenta crea una donde el registro está abierto, con el correo marcado como comprobado. En una instancia en modo empresa el registro está cerrado, y el inicio de sesión social sigue desactivado hasta que el propietario lo habilite.
+Un correo sin cuenta crea una donde el registro está abierto, con el correo marcado como comprobado. No se crea ninguna cuenta desde un [país cerrado](/es/docs/installation#países-cerrados). En un país donde la cuenta es solo para uso profesional, un inicio de sesión social no crea ninguna cuenta: el primer registro necesita una dirección de correo y una confirmación del uso profesional. En una instancia en modo empresa el registro está cerrado, y el inicio de sesión social sigue desactivado hasta que el propietario lo habilite.
 
 **Ajustes** muestra las cuentas vinculadas. Al desvincular una, terminan todas las sesiones iniciadas con ese proveedor. La única vía de acceso que queda no se puede desvincular, así que primero hay que añadir una contraseña u otro proveedor.
 
 ## El bloqueo de credenciales
 
-Una sesión iniciada con una cuenta social no es una sesión de credenciales. Cambiar la contraseña, registrar una passkey, configurar o desactivar la autenticación en dos pasos, cambiar el correo y tocar el material de recuperación, además de desvincular una cuenta, responden 403 `LOCAL_FACTOR_REQUIRED` hasta que la sesión demuestre un factor local. Un código nuevo del autenticador o una comprobación de passkey en la misma sesión levanta el bloqueo durante 10 minutos. Un enlace mágico o una contraseña no cuentan, y la prueba de otra sesión no admite nada.
+Una sesión iniciada con una cuenta social no es una sesión de credenciales. Una solicitud para cambiar la contraseña, registrar una passkey, configurar o desactivar la autenticación en dos pasos, cambiar el correo, tocar el material de recuperación o desvincular una cuenta se rechaza con 403 `LOCAL_FACTOR_REQUIRED` hasta que la sesión demuestre un factor local. Un código nuevo del autenticador o una comprobación de passkey en la misma sesión levanta el bloqueo durante 10 minutos. Un enlace mágico o una contraseña no cuentan, y la prueba de otra sesión no admite nada.
 
 Las sesiones sociales también terminan 12 horas después del inicio de sesión, sin importar la actividad.
 
@@ -53,7 +53,7 @@ Las sesiones sociales también terminan 12 horas después del inicio de sesión,
 Cada sesión pertenece a una organización, elegida al iniciar sesión. Con varias organizaciones y ninguna indicada, la sesión se liga a la última utilizada.
 
 - Una solicitud que nombra otra organización responde 403 `ORG_SESSION_MISMATCH`, y el portal bloquea cualquier almacén de configuración desbloqueado.
-- **Cambiar de organización** en el portal abre una sesión nueva ligada al destino y termina la anterior. Una sesión social no puede cambiar, y una organización que exige su propio inicio de sesión responde 403 `SSO_REQUIRED` con su URL de acceso.
+- Elegir otra organización en el menú del espacio de trabajo del portal abre una sesión nueva ligada al destino y termina la anterior. Una sesión social no puede cambiar, y una organización que exige su propio inicio de sesión responde 403 `SSO_REQUIRED` con su URL de acceso.
 - Una sesión revocada por el servidor responde 401 `SESSION_REBIND`. Las sesiones creadas antes de este vínculo inician sesión una vez más.
 
 La CLI convierte estas respuestas en mensajes claros. Después de una, `rdc auth login` vuelve a iniciar sesión, o se usa la URL de acceso del mensaje, y se repite el comando.

@@ -1,6 +1,6 @@
 ---
 title: "인시던트 대응: 조사, 선언, 증거 보존"
-description: "리포지토리나 머신에 대한 조사를 열고, 증거를 검증하고, 인시던트를 선언해 증거를 동결하고 24시간, 72시간, 1개월 시계를 시작하고, rdc로 내보냅니다."
+description: "리포지터리나 머신에 대한 조사를 열고, 증거를 검증하고, 인시던트를 선언해 증거를 동결하고 24시간, 72시간, 1개월 시계를 시작하고, rdc로 내보냅니다."
 category: "Guides"
 tags:
   - security
@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 10
 language: ko
-sourceHash: "260991127f597218"
+sourceHash: "1d6e5439ce2fb3f9"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # 인시던트 대응
 
-이 워크플로는 고객 자신의 리포지토리 안에서 일어난 인시던트를 다룹니다. [포렌식](/en/docs/forensics)에 설명된 기록을 읽습니다. Rediacc 자체 시스템의 인시던트는 [보안 인시던트 대응](/en/docs/security-incident-response)을 따릅니다.
+이 워크플로는 고객 자신의 리포지터리 안에서 일어난 인시던트를 다룹니다. [포렌식](/en/docs/forensics)에 설명된 기록을 읽습니다. Rediacc 자체 시스템의 인시던트는 [보안 인시던트 대응](/en/docs/security-incident-response)을 따릅니다.
 
 ## 접근
 
@@ -24,7 +24,7 @@ CLI 읽기에는 `forensics:read` 범위가 필요하고, 선언과 종료에는
 
 ## 타임라인 읽기
 
-Investigate 페이지는 리포지토리나 머신 하나를 최대 31일 기간의 감사 이벤트, 실행, 네트워크 플로, 파일 열기, 이상 징후 타임라인으로 병합합니다. 증거가 없는 구간은 머신과 이유를 적은 공백 행으로 나타납니다. 같은 데이터를 CLI에서도 얻을 수 있습니다.
+Investigate 페이지는 리포지터리나 머신 하나를 최대 31일 기간의 감사 이벤트, 실행, 네트워크 플로, 파일 열기, 이상 징후 타임라인으로 병합합니다. 증거가 없는 구간은 머신과 이유를 적은 공백 행으로 나타납니다. 같은 데이터를 CLI에서도 얻을 수 있습니다.
 
 ```bash
 rdc repo flows mail --since 24h
@@ -35,7 +35,7 @@ rdc repo opens mail --since 2026-11-20T00:00:00Z --until 2026-11-21T00:00:00Z
 
 ## 증거 검증
 
-**Verify evidence**는 브라우저에서 해당 기간의 해시 체인을 다시 계산하고 모든 공백과 편집을 나열합니다. 2GiB가 넘는 증거는 브라우저에서 처리하기에 너무 크므로 디렉터리에서 검증하세요.
+**증거 검증**은 브라우저에서 해당 기간의 해시 체인을 다시 계산하고 모든 공백과 편집을 나열합니다. 2GiB가 넘는 증거는 브라우저에서 처리하기에 너무 크므로 디렉터리에서 검증하세요.
 
 ```bash
 rdc forensics verify --dir ./incident-evidence
@@ -46,7 +46,7 @@ rdc forensics verify --dir ./incident-evidence --machine-key web-1=<public-key-h
 
 ## 인시던트 선언
 
-선언하면 증거가 동결됩니다. 인시던트가 기간, 선언자, 인지 시각과 함께 기록되고, 기간은 삭제로부터 보호되며, 리포지토리가 `incident-<id>` 태그의 스냅샷으로 포크되고, 캡처가 `full`로 전환됩니다.
+선언하면 증거가 동결됩니다. 인시던트가 기간, 선언자, 인지 시각과 함께 기록되고, 기간은 삭제로부터 보호되며, 리포지터리가 `incident-<id>` 태그의 스냅샷으로 포크되고, 캡처가 `full`로 전환됩니다.
 
 ```bash
 rdc incident declare mail

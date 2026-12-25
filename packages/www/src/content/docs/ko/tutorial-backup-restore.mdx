@@ -1,6 +1,6 @@
 ---
 title: "백업 및 복원"
-description: "실행 중인 저장소를 두 번째 머신으로 복사하고, 첫 번째 머신을 내린 다음, 데이터를 다시 가져옵니다."
+description: "실행 중인 리포지터리를 두 번째 머신으로 복사하고, 첫 번째 머신을 내린 다음, 데이터를 다시 가져옵니다."
 category: "Tutorials"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 11
 language: ko
-sourceHash: "e1dfa95e287c18c9"
-sourceCommit: "9082b01b6e2fea0bd15a066613f3ddf4f34422c6"
+sourceHash: "bfd0046dcf8f56e7"
+sourceCommit: "fe286c7079c9c0b3a496c3cb4fdba5ce49018e80"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 백업 및 복원
 
-앱이 프로덕션에서 실행 중입니다. 이제 백업해두세요. `rdc`는 앱, 데이터베이스, 파일, 구성을 포함한 전체 저장소를 두 번째 머신에 복사하고, 첫 번째 머신이 사라졌을 때 그 복사본으로 되돌립니다.
+앱이 프로덕션에서 실행 중입니다. 이제 백업해두세요. `rdc`는 앱, 데이터베이스, 파일, 구성을 포함한 전체 리포지터리를 두 번째 머신에 복사하고, 첫 번째 머신이 사라졌을 때 그 복사본으로 되돌립니다.
 
 이 튜토리얼은 그것을 설명만 하지 않습니다. 실제 머신 두 대에서 그대로 실행하고, 마지막에는 데이터를 직접 읽어 확인합니다.
 
@@ -26,8 +26,8 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 ![복사, 복원, 증명](/img/tutorials/tutorial-backup-restore/slide-1.svg)
 
-1. 저장소를 직접 관리하는 머신에 **복사**합니다.
-2. 그 복사본을 독립된 저장소로 **복원**합니다.
+1. 리포지터리를 직접 관리하는 머신에 **복사**합니다.
+2. 그 복사본을 독립된 리포지터리로 **복원**합니다.
 3. 데이터를 다시 읽어 **증명**합니다.
 
 ## 1단계: 반드시 살아남아야 하는 데이터
@@ -36,13 +36,13 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 아래의 모든 과정은 이 한 줄을 기준으로 평가됩니다. 7단계에서 다시 확인하세요.
 
-## 2단계: 저장소를 두 번째 머신으로 복사
+## 2단계: 리포지터리를 두 번째 머신으로 복사
 
 <TutorialStep number={2} />
 
 [델타 전송 튜토리얼](/ko/docs/tutorial-delta-transfer)에서 이 증분 전송 과정을 실시간으로 보여줍니다.
 
-아티팩트는 실행 중인 저장소가 아닙니다. 이것이 5단계가 존재하는 이유입니다.
+아티팩트는 실행 중인 리포지터리가 아닙니다. 이것이 5단계가 존재하는 이유입니다.
 
 ## 3단계: 백업 머신에 데이터가 도착했다
 
@@ -52,7 +52,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-## 5단계: 아티팩트를 저장소로 되돌리기
+## 5단계: 아티팩트를 리포지터리로 되돌리기
 
 <TutorialStep number={5} />
 
@@ -66,13 +66,13 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={7} />
 
-두 결과를 나란히 놓고 비교해봅시다. 1단계, 원본 머신의 원본 저장소에서:
+두 결과를 나란히 놓고 비교해봅시다. 1단계, 원본 머신의 원본 리포지터리에서:
 
 ```text
 order-1042 paid 2026-08-16
 ```
 
-7단계, 두 명령어 전까지는 존재하지도 않았던 저장소에서, 그것도 다른 하드웨어 위에서:
+7단계, 두 명령어 전까지는 존재하지도 않았던 리포지터리에서, 그것도 다른 하드웨어 위에서:
 
 ```text
 order-1042 paid 2026-08-16
@@ -88,7 +88,7 @@ order-1042 paid 2026-08-16
 
 ```bash
 rdc backup snapshot my-app
-rdc backup manifests my-app
+rdc backup manifests my-app -o json
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 ```
 

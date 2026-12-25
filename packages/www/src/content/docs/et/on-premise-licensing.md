@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5.1
 language: et
-sourceHash: "96f35a9e6d25421a"
+sourceHash: "1b2e28f4417b433d"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
 # Kohapealne litsentsimine
 
-Kohapealne server väljastab litsentse kohapeal ülesvoolu allkirjastatud delegeerimissertifikaadi all. Sertifikaat volitab serveri enda allkirjastamisvõtit ja hoiab selle tellimuse plaanipiirangute sees. Krüptograafiline disain on lehel [Litsentsiahelad ja delegeerimine](/et/docs/license-chain). See leht katab toimingud.
+Kohapealne server väljastab litsentse kohapeal ülesvoolu allkirjastatud delegeerimissertifikaadi all. Sertifikaat volitab serveri enda allkirjastamisvõtit ja hoiab selle tellimuse paketipiirangute sees. Krüptograafiline disain on lehel [Litsentsiahelad ja delegeerimine](/et/docs/license-chain). See leht katab toimingud.
 
 ## Üks tellimus, üks paigaldus
 
@@ -22,7 +22,7 @@ Tellimusel on kõige rohkem üks aktiivne delegeerimissertifikaat. Iga paigaldus
 
 ## Kuidas sertifikaat saabub
 
-Paigaldus genereerib allkirjastamisvõtmed masinas ja sisselogitud konto väljastab täpselt selle võtme sertifikaadi. Paigaldus vajab sisselogimist, mis saab delegeerimissertifikaate välja anda. Vanemat sisselogimist või liiget ilma selle ulatuseta juhendatakse käivitama `rdc auth login` uuesti omaniku või administraatorina kaheastmelise autentimisega. Sertifikaate saab luua ka portaalis jaotises **Delegation certs**. Masinate puhul, millel pole teed kontoserverini, vaata [Kohapealne võrguühenduseta ja CLI](/et/docs/on-premise-offline).
+Paigaldus genereerib allkirjastamisvõtmed masinas ja sisselogitud konto väljastab täpselt selle võtme sertifikaadi. Paigaldus vajab sisselogimist, mis saab delegeerimissertifikaate välja anda. Vanemat sisselogimist või liiget ilma selle ulatuseta juhendatakse käivitama `rdc auth login` uuesti omaniku või administraatorina kaheastmelise autentimisega. Sertifikaate saab luua ka portaalis jaotises **Sertifikaadid**. Masinate puhul, millel pole teed kontoserverini, vaata [Kohapealne võrguühenduseta ja CLI](/et/docs/on-premise-offline).
 
 ## Sertifikaadi asendamine või uuendamine
 
@@ -36,7 +36,9 @@ Käsk annab sertifikaadi töötavale serverile, mis kontrollib selle üle ja vas
 
 ## Kui sertifikaadist keeldutakse
 
-Sertifikaat, millest server käivitamisel keeldub, ei peata seda. Server käivitub tasuta tasemel, litsentside allkirjastamine pole saadaval ja `rdc server status` näitab `cert REFUSED (reason)`. Paranda see käivitades `rdc server cert apply` kehtiva sertifikaadiga. Aegunud sertifikaat langetab serveri samamoodi tasuta tasemele ja töötavad teenused töötavad edasi.
+Server keeldub käivitamisel sertifikaadist, mis on vigane, väljastatud teisele võtmele või mida Rediacc ei ole allkirjastanud. Seejärel paneb server selle kõrvale, töötab edasi ega allkirjasta litsentse: litsentsi taotlusele vastatakse 503 `DELEGATION_CERT_REFUSED` ja `rdc server status` näitab `cert REFUSED (reason)`. Olek näitab ka tasuta taset, kuid selles seisundis saab server ainult edastada Rediaccile tasuta litsentside taotlusi, milleks on vaja internetiühendust. Paranda see, käivitades `rdc server cert apply` kehtiva sertifikaadiga.
+
+Aegunud sertifikaat jääb laadituks, kuid server ei allkirjasta sellega litsentse. Litsentsi taotlusele vastatakse 503 `DELEGATION_CERT_EXPIRED`. Masinad lükkavad tagasi ka varem sama sertifikaadi alusel väljastatud litsentsid. `repo create`, `repo fork`, `repo commit`, `repo merge`, `repo promote`, `repo resize`, `repo expand`, `repo push`, `repo pull`, `repo migrate` ja ajastatud varukoopiad seisavad, kuni rakendatakse kehtiv sertifikaat ja litsentsid on uuendatud. `repo up`, `repo exec`, `repo down` ja automaatkäivitus pärast taaskäivitust töötavad endiselt ning töötavad teenused jätkavad.
 
 | Põhjus | Tekitaja |
 |---|---|
@@ -51,7 +53,7 @@ Sertifikaat, millest server käivitamisel keeldub, ei peata seda. Server käivit
 
 ## Turvaomadused
 
-Delegeerimismudel kaitseb võltsitud litsentside eest (server allkirjastab ainult plaanipiirides), sertifikaadi jagamise eest paigalduste vahel (ahela lahknemine tuvastatakse uuendamisel), mitme paigalduse kvoodi möödaminemise eest (üks sertifikaat tellimuse kohta) ja ahela tagasipööramise eest. Uuendustoken annab ainult uuendamisõiguse.
+Delegeerimismudel kaitseb võltsitud litsentside eest (server allkirjastab ainult paketipiirides), sertifikaadi jagamise eest paigalduste vahel (uuendatud sertifikaat sobib ainult seda taotlenud serveri ahelaga), mitme paigalduse kvoodi möödaminemise eest (üks sertifikaat tellimuse kohta) ja ahela tagasipööramise eest. Uuendustoken annab ainult uuendamisõiguse.
 
 See ei kaitse lekkinud kohapealse privaatvõtme eest, millega saab litsentse allkirjastada kuni sertifikaadi aegumiseni. Tühista sertifikaat, väljasta uus uue võtme jaoks ja pea vana võtmega allkirjastatud litsentse kahtlasteks. Ülesvoolu peavõti on usaldusjuur.
 

@@ -18,7 +18,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Quando usarlo
 
-- Vedere quali file ha toccato un agente AI in un fork della produzione prima di riportare indietro la modifica.
+- Vedere quali file ha toccato un agente IA in un fork della produzione prima di riportare indietro la modifica.
 - Dopo un ripristino, confermare che sia tornato l'insieme di file atteso e che nient'altro sia cambiato.
 - Ispezionare la divergenza accumulata da un fork di lunga durata.
 

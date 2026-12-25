@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: fr
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ Le cluster exécute [k3s](https://k3s.io/), installé et géré par Rediacc.
 |---|---|---|
 | Environnement d'exécution | Daemon Docker isolé | Espace de noms dans un cluster |
 | Variable d'environnement | `DOCKER_HOST` | `KUBECONFIG` |
-| Enveloppe de déploiement | `renet compose` | `renet kube` |
+| Déployé par | `renet compose` dans le Rediaccfile | Les fichiers de `manifests/`, appliqués par `rdc repo up` |
 | Fork | Copie du dépôt | Copie de l'espace de noms et de ses volumes |
 | Copie d'un ensemble | Sans objet | `rdc cluster fork`, `rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ La plupart des commandes de dépôt acceptent un dépôt Kubernetes et résolven
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Prendre en charge les deux environnements dans un Rediaccfile
+## Déployer sur un cluster
 
-Déplacer un dépôt entre Docker et Kubernetes repose sur une convention, pas sur une conversion de manifestes. Un dépôt qui fournit les deux chemins dans `up()` et `down()` se déplace librement dans les deux sens. `KUBECONFIG` est défini sur une cible cluster et `DOCKER_HOST` sur une cible machine.
+`rdc repo up` applique chaque fichier du dossier `manifests/` du dépôt à son espace de noms, puis exécute `up()` du Rediaccfile. Les sous-dossiers ne sont pas lus. Le Rediaccfile n'a besoin d'aucune commande pour les manifestes :
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-Un dépôt sans l'environnement d'exécution de la destination est refusé après le transfert des données, avec un message qui nomme le chemin manquant. Rien n'est corrompu.
+`KUBECONFIG` est défini dans les deux fonctions, mais pas `DOCKER_HOST`. Un Rediaccfile qui contient `renet compose` est refusé sur un cluster : un même Rediaccfile ne peut donc pas servir à la fois une machine et un cluster. Rediacc ne convertit pas un fichier compose en manifestes.
 
 ## Forker un dépôt
 

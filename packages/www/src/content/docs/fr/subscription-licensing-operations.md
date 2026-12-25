@@ -24,24 +24,24 @@ Une licence de dépôt lie un dépôt à une machine et à un abonnement. Les op
 
 Les signatures, la liaison à la machine et la liaison au dépôt sont imposées à chaque niveau. Seules les fenêtres de temps sont assouplies pour l'exploitation : une licence expirée ne peut donc jamais empêcher un dépôt de tourner ni de s'arrêter.
 
-Une machine au-delà de la limite de l'offre n'accepte aucun nouveau travail ; ce qui tourne continue. Voir [Machines et clusters](/fr/docs/subscription-licensing-slots).
+Une machine au-delà de la limite du forfait n'accepte aucun nouveau travail ; ce qui tourne continue. Voir [Machines et clusters](/fr/docs/subscription-licensing-slots).
 
 ## Après la fin d'un abonnement
 
 Les dépôts en marche continuent de fonctionner. Deux règles s'appliquent à tout le reste :
 
-- **Les opérations qui ont besoin du serveur de comptes** s'arrêtent aussitôt, car le serveur refuse de signer : `create`, `fork` et tout rafraîchissement ou renouvellement.
+- **Les opérations qui ont besoin du serveur de compte** s'arrêtent aussitôt, car le serveur refuse de signer : `create`, `fork` et tout rafraîchissement ou renouvellement.
 - **Les opérations qui n'ont besoin que d'une licence valide installée** continuent jusqu'à son expiration définitive : `resize`, `expand` et le transfert de sauvegarde. La licence d'un dépôt expire définitivement 60 jours après la date de fin de l'abonnement. La licence d'un fork dure 7 jours au plus : les machines à forte activité de forks dépendent donc de l'[auto-renouvellement](/fr/docs/subscription-licensing-renewal).
 
 Un abonnement échu arrête donc aussitôt la croissance de la flotte, et la croissance des dépôts existants après 60 jours.
 
 ## Machines hors ligne
 
-La validation a lieu sur la machine : les commandes en cours n'ont donc besoin d'aucune connexion au serveur de comptes. La vérification des signatures ne peut pas être désactivée. Une licence expirée doit être remplacée avant `resize` ou `expand`, depuis le poste de travail ou par le renouvellement automatique de la machine.
+La validation a lieu sur la machine : les commandes en cours n'ont donc besoin d'aucune connexion au serveur de compte. La vérification des signatures ne peut pas être désactivée. Une licence expirée doit être remplacée avant `resize` ou `expand`, depuis le poste de travail ou par le renouvellement automatique de la machine.
 
 ## Déplacer une VM
 
-L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence reste acceptée pendant 40 jours après que l'ID de sa machine cesse de correspondre, et le prochain rafraîchissement la lie au nouvel ID. Sur une offre fournie gratuitement à une organisation qui n'a jamais payé, ce délai est de 72 heures. Les dépôts continuent de tourner sans étape manuelle, et pendant ces 40 jours la machine déplacée compte comme la même machine dans le [nombre de machines](/fr/docs/subscription-licensing-slots). Vérifiez avec `rdc machine status <machine> --system --licenses`.
+L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence reste acceptée pendant 40 jours après que l'ID de sa machine cesse de correspondre, et le prochain rafraîchissement la lie au nouvel ID. Sur un forfait fourni gratuitement à une organisation qui n'a jamais payé, ce délai est de 72 heures. Les dépôts continuent de tourner sans étape manuelle, et pendant ces 40 jours la machine déplacée compte comme la même machine dans le [nombre de machines](/fr/docs/subscription-licensing-slots). Vérifiez avec `rdc machine status <machine> --system --licenses`.
 
 ## Reprise après des échecs
 

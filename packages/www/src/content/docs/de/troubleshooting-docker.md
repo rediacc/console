@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: de
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Fehlerbehebung: Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 Für Produktionsdienste nutzen Sie ein Rediaccfile ([Dienste](/de/docs/services)).
 
-## Der Daemon scheitert nach einem renet-Upgrade
+## Der Daemon scheitert nach einem Upgrade des Rediacc-Agenten
 
 Die Docker-Konfiguration des Repositorys wird bei jedem Start neu aufgebaut, sodass keine Migration nötig ist. Starten Sie die Repository-Daemons auf der installierten Version neu, ein Repository nach dem anderen. Dabei werden die Container jedes Repositorys neu gestartet:
 

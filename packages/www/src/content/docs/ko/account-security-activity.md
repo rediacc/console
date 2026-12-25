@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: ko
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -20,10 +20,10 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 **/account/activity**의 Activity 페이지에는 로그인된 모든 세션이 IP 주소와 기기와 함께 나열됩니다.
 
-- **Revoke**는 세션 하나를 종료합니다.
+- **취소**는 세션 하나를 종료합니다.
 - **Revoke other sessions**는 현재 세션을 뺀 나머지를 모두 종료합니다.
 
-세션 아래에는 이벤트 기록이 있습니다. 유형 필터, 각 이벤트의 출처와 행위자, 전체 기록을 보는 **View details**가 있습니다.
+세션 아래에는 이벤트 기록이 있습니다. 유형 필터, 각 이벤트의 출처와 행위자, 전체 기록을 보는 **상세 보기**가 있습니다.
 
 기록에는 두 가지 범위가 있습니다. Personal은 구성원 본인의 이벤트만 보여 줍니다. Organization은 소유자와 관리자에게 모든 구성원의 이벤트를 보여 주며, 범위 선택기로 현재 팀이나 모든 팀으로 좁힐 수 있습니다.
 

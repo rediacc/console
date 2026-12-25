@@ -9,8 +9,8 @@ subcategory: cli-tools
 order: 3.1
 cardGrid: true
 language: de
-sourceHash: "2a9ba615da338cde"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "22a622101e3c983b"
+sourceCommit: "f54dc894fbcf5e4c3056cb49550bef1cf1d3ba51"
 ---
 
 # Backup-Spickzettel
@@ -23,7 +23,7 @@ Befehle für Snapshots, Wiederherstellungen, Aufbewahrung, Zeitpläne und das Ve
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Einen Snapshot hochladen: zuerst das vollständige Inventar, danach geänderte Daten |
 | `rdc backup snapshot <repo> --dry-run` | Melden, was hochgeladen würde |
-| `rdc backup manifests <repo>` | Gespeicherte Snapshots mit Repository und Maschine auflisten |
+| `rdc backup manifests <repo> -o json` | Gespeicherte Snapshots mit Repository und Maschine auflisten |
 | `rdc backup browse <repo>` | Die Dateien auflisten, die ein Repository enthält |
 | `rdc backup verify <repo>` | Das Backup gegen den Chunk-Store verifizieren |
 | `rdc backup usage` | Gespeicherte Bytes gegenüber dem Kontingent |

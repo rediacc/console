@@ -1,6 +1,6 @@
 ---
 title: Dinamik Kaynak Ölçeklendirme
-description: Yapay zeka eğitimi ve dinamik iş yükleri için sınırsız esnekliğe sahip bulut mimarisi oluşturun.
+description: Yapay zekâ eğitimi ve dinamik iş yükleri için sınırsız esnekliğe sahip bulut mimarisi oluşturun.
 category: Use Cases
 tags:
   - storage
@@ -8,19 +8,19 @@ tags:
 subcategory: scaling
 order: 1
 language: tr
-sourceHash: "916d6f43d17d1a37"
+sourceHash: "ba3896538af7b133"
 sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
 > **Bulut Mimariniz Sağlam mı? Sınırsız Esneklikle Oluşturun.**
 
-**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Bir startup olarak bu senaryolar, tamamlanmış vaka çalışmalarından ziyade potansiyel uygulamaları temsil ediyor.
+**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Rediacc bir startup'tır ve bu senaryolar tamamlanmış vaka çalışmaları değil, potansiyel uygulamalardır.
 
-**Kriz Senaryosu:** Yapay zeka eğitim süreleri **2-3 kat uzatıldı**, bu da projede gecikmelere neden oldu. Mühendisler kaynakları beklerken önemli bir üretkenlik kaybı yaşadılar ve bu durum şirketin rekabet avantajını tehdit etti.
+**Kriz Senaryosu:** Yapay zekâ eğitim süreleri **2-3 kat uzatıldı**, bu da projede gecikmelere neden oldu. Mühendisler kaynakları beklerken önemli bir üretkenlik kaybı yaşadılar ve bu durum şirketin rekabet avantajını tehdit etti.
 
 ## Sorun
 
-Şirketin yazılım mühendisleri, **yapay zeka modeli eğitimi** için kullanılan **şirket içi** sunucularda performans sorunları yaşıyor: 
+Şirketin yazılım mühendisleri, **yapay zekâ modeli eğitimi** için kullanılan **şirket içi** sunucularda performans sorunları yaşıyor: 
 * **mesai saatleri** sırasında (08:00-17:00), sunucu istekleri %99 kapasiteye ulaşır 
 * Yüksek işlem gücü gerektiren eğitimler donanımın **yetersiz** kalmasına neden olur
 
@@ -30,7 +30,7 @@ sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 
 ## Krizin Etkisi
 
-* Yapay zeka eğitim süreleri **2-3 kat uzar**, projeler ertelenir 
+* Yapay zekâ eğitim süreleri **2-3 kat uzar**, projeler ertelenir 
 * Mühendisler kaynakları beklerken **üretkenlik kaybı** yaşarlar 
 * Şirket **rekabet avantajını yavaş yavaş kaybetme** riskiyle karşı karşıyadır
 

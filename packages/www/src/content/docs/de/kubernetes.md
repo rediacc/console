@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ Der Cluster betreibt [k3s](https://k3s.io/), das Rediacc installiert und verwalt
 |---|---|---|
 | Laufzeit-Heimat | Isolierter Docker-Daemon | Namespace in einem Cluster |
 | Umgebungsvariable | `DOCKER_HOST` | `KUBECONFIG` |
-| Deploy-Wrapper | `renet compose` | `renet kube` |
+| Bereitgestellt durch | `renet compose` im Rediaccfile | Die Dateien in `manifests/`, angewendet von `rdc repo up` |
 | Fork | Kopie des Repositorys | Kopie des Namespace und seiner Volumes |
 | Kopie des ganzen Ortes | Nicht zutreffend | `rdc cluster fork`, `rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ Die meisten Repository-Befehle akzeptieren ein Kubernetes-Repository und lösen 
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Beide Laufzeiten in einem Rediaccfile unterstützen
+## Auf einem Cluster bereitstellen
 
-Das Verschieben eines Repositorys zwischen Docker und Kubernetes beruht auf einer Konvention, nicht auf der Umwandlung von Manifesten. Ein Repository, das unter `up()` und `down()` beide Pfade bereitstellt, lässt sich in beide Richtungen frei verschieben. `KUBECONFIG` wird bei einem Cluster-Ziel gesetzt und `DOCKER_HOST` bei einem Maschinen-Ziel.
+`rdc repo up` wendet jede Datei im Ordner `manifests/` des Repositorys auf dessen Namespace an und führt dann `up()` des Rediaccfiles aus. Unterordner werden nicht gelesen. Das Rediaccfile braucht keinen Befehl für die Manifeste:
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-Ein Repository ohne die Laufzeit des Ziels wird nach der Datenübertragung abgelehnt, mit einer Meldung, die den fehlenden Pfad nennt. Nichts wird beschädigt.
+`KUBECONFIG` ist in beiden Funktionen gesetzt, `DOCKER_HOST` nicht. Ein Rediaccfile, das `renet compose` enthält, wird auf einem Cluster abgelehnt, sodass ein Rediaccfile nicht zugleich eine Maschine und einen Cluster bedienen kann. Rediacc wandelt eine Compose-Datei nicht in Manifeste um.
 
 ## Ein Repository forken
 

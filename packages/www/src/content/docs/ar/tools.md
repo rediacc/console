@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: ar
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # الأدوات
 
-أربعة أوامر تغطي العمل اليومي على الأجهزة والمستودعات: ينقل `repo sync` الملفات، ويفتح `term` الصدفات، ويصل `repo logs` و`repo exec` إلى الحاويات، ويفتح `vscode` محرراً. وكلها تعمل عبر SSH ولا تحتاج إلى وكيل على الخادم. التحديثات الذاتية لـ CLI في [التثبيت](/ar/docs/installation).
+تغطي هذه الأوامر العمل اليومي على الأجهزة والمستودعات: ينقل `repo sync` الملفات، ويفتح `term` الصدفات، ويصل `repo logs` و`repo exec` إلى الحاويات، ويفتح `vscode` محرراً. وكلها تعمل عبر SSH. التحديثات الذاتية لـ CLI في [التثبيت](/ar/docs/installation).
 
 ## مزامنة الملفات
 
@@ -104,6 +104,6 @@ rdc vscode connect my-app --browser
 ## ذات صلة
 
 - [المستودعات](/ar/docs/repositories)
-- [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet)
+- [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/cli-and-server-agent)
 - [الورقة المرجعية](/ar/docs/rdc-cheat-sheet)
 - [استكشاف الأخطاء](/ar/docs/troubleshooting)

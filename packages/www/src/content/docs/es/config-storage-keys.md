@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: es
-sourceHash: "aa2478f77b49d40d"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "13f1b90e4666afc9"
+sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
 ---
 
 # Claves y recuperación
@@ -24,7 +24,7 @@ Cada miembro abre la configuración con sus propias claves de desbloqueo y aprue
 | **Clave de aprobación** | Cualquier passkey | Firma las aprobaciones de comandos peligrosos |
 | **Código de recuperación** | Código `RC1-` del kit de recuperación | Abre la configuración cuando no hay ninguna passkey a mano |
 
-Una organización que quiera un desbloqueo solo con hardware activa la política **require passkey**, que permite únicamente passkeys y códigos de recuperación. Las claves de desbloqueo se añaden y se quitan en la página Config Storage sin volver a cifrar nada.
+Una organización puede activar **Exigir llaves de acceso** en la página Bóveda. Los miembros desbloquean entonces con una passkey, y el código de recuperación es la única otra vía. Las claves de desbloqueo se añaden y se quitan en la página Bóveda sin volver a cifrar nada.
 
 ## Compatibilidad de passkeys
 
@@ -49,15 +49,15 @@ El servidor rechaza eliminar una clave de desbloqueo, quitar a un miembro o acep
 
 ## Miembros
 
-Gestiona los miembros en **Config Storage → Members**.
+Gestiona los miembros en la página **Miembros de la bóveda** del portal.
 
 1. **Add.** El nuevo miembro crea un par de claves en el navegador, y el navegador desbloqueado de un administrador sella la clave de la organización para él.
-2. **Verify.** Antes de compartir la clave, el miembro lee el código de su propia pantalla, por teléfono o en persona, y el administrador lo escribe. Después el administrador lee el código de la bóveda y el miembro lo escribe antes de abrir la clave. Ambos códigos están en la página Ranuras de clave.
+2. **Verify.** Antes de compartir la clave, el miembro lee el código de su propia pantalla, por teléfono o en persona, y el administrador lo escribe. Después el administrador lee el código de la bóveda y el miembro lo escribe antes de abrir la clave. El portal muestra ambos códigos en la página de los métodos de desbloqueo.
 3. **Remove.** Las claves y los tokens del miembro se eliminan al instante. Se exigen la verificación en dos pasos y volver a autenticarse.
 
 ## Cambiar la clave de la organización
 
-Usa la página Config Storage o ejecuta:
+Usa la página Bóveda o ejecuta:
 
 ```bash
 rdc vault rotate-key
@@ -69,7 +69,7 @@ rdc vault rotate-key
 - Los miembros eliminados no reciben nada.
 - Los secretos de máquina y las concesiones de agentes terminan y hay que emitirlos de nuevo.
 
-Una organización puede elegir en su lugar **re-invite after a key change**: la nueva clave va solo al administrador, y todos los demás miembros se incorporan de nuevo mediante una invitación.
+Una organización puede elegir en su lugar **Volver a invitar tras el cambio de clave**: la nueva clave va solo al administrador, y todos los demás miembros se incorporan de nuevo mediante una invitación.
 
 ## Relacionado
 

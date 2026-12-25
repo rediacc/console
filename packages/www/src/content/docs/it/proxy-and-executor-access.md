@@ -8,11 +8,11 @@ tags:
 subcategory: architecture
 order: 4.1
 language: it
-sourceHash: "c0f48107a17d5856"
+sourceHash: "2db6e84fc71217bb"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
-# Accesso e pass delle macchine
+# Accesso dell'executor e pass delle macchine
 
 Persone e servizio di comando raggiungono le macchine con pass di breve durata, e un'organizzazione può limitare gli indirizzi di rete da cui ogni chiave SSH può connettersi. Per il modello di esecuzione, vedi [Proxy ed executor](/it/docs/proxy-and-executor).
 

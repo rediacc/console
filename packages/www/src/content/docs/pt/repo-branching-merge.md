@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: pt
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Fundir e limpar commits
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Um commit é alcançável quando a ponta de um ramo ou o `HEAD` leva até ele pela cadeia de pais. O `gc` lista os commits na máquina que nenhuma ref alcança e só os elimina com `--apply`. Um commit montado ou um fork de trabalho nunca é recolhido.
+Um commit é alcançável quando a ponta de um ramo ou o `HEAD` leva até ele pela cadeia de pais. O `gc` lista os commits na máquina que nenhuma ref alcança e só os elimina com `--apply`. Um commit montado ou um fork de trabalho nunca é recolhido. Os dados que uma promoção substituiu também não são recolhidos: o `gc` lista estas entradas `pre-promote-` à parte, e o `rdc repo delete <name>:pre-promote-<date>` elimina uma que já não seja necessária. Escreva sempre a parte depois dos dois pontos: sem ela, o nome designa a própria aplicação. O comando é então recusado enquanto a configuração tiver um fork da aplicação e, caso contrário, elimina a aplicação.
 
 ## Verificar as refs
 
@@ -54,7 +54,7 @@ Um commit é alcançável quando a ponta de um ramo ou o `HEAD` leva até ele pe
 rdc repo admin fsck -m server-1
 ```
 
-O `fsck` é só de leitura. Reporta as refs soltas (um ramo ou o `HEAD` a apontar para um commit que não está na máquina) e os commits órfãos (commits que nenhuma ref alcança). Recupere os órfãos com `rdc repo gc --apply`.
+O `fsck` é só de leitura. Reporta as refs soltas (um ramo ou o `HEAD` a apontar para um commit que não está na máquina) e os commits órfãos (commits que nenhuma ref alcança). Para eliminar os commits órfãos, veja primeiro a pré-visualização do `rdc repo gc -m server-1` e só depois acrescente `--apply`.
 
 ## Relacionado
 

@@ -10,22 +10,22 @@ tags:
 subcategory: resilience
 order: 6
 language: fr
-sourceHash: "f82c6ac1acdcbd91"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
 > **Lorsque les lumières s'éteignent, votre entreprise reste allumée.**
 
-**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** démontrant comment Rediacc peut résoudre ce problème. En tant que startup, ces scénarios représentent des applications potentielles plutôt que des études de cas réalisées.
+**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** démontrant comment Rediacc peut résoudre ce problème. Rediacc est une startup, et ces scénarios sont des applications potentielles, pas des études de cas réalisées.
 
-**Scénario de crise :** Une panne d'électricité massive a touché l'Espagne et le Portugal le 28 avril 2025, déclenchée par une ligne de transport endommagée en France. La panne de courant a mis hors service une infrastructure informatique critique, entraînant la perte de l’accès à leurs systèmes par les grandes banques et les entreprises technologiques.
+**Scénario de crise :** Une panne d'électricité massive a touché l'Espagne et le Portugal le 28 avril 2025, après une hausse rapide de la tension sur le réseau espagnol. La panne de courant a mis hors service une infrastructure informatique critique, entraînant la perte de l’accès à leurs systèmes par les grandes banques et les entreprises technologiques.
 
 ## Le problème
 
 Le réseau électrique ibérique a été confronté à une cascade de pannes catastrophiques :
 
-* Un **incendie dans le sud-ouest de la France** a endommagé une ligne de transport critique 
-* Les dégâts provoqués par la **déconnexion brutale** des interconnexions transfrontalières 
+* La **tension sur le réseau a augmenté** rapidement et de façon incontrôlée
+* Des centrales, pour la plupart en Espagne, **se sont déconnectées les unes après les autres**
 * L'Espagne et le Portugal sont devenus **électriquement isolés** du réseau européen
 
 **Impact sur les entreprises :** 

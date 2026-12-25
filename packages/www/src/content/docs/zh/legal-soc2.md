@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 SOC 2 是 AICPA 的鉴证框架。审计员会依据五项信任服务标准测试组织的控制措施是否有效：安全性、可用性、处理完整性、保密性和隐私。参考：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
@@ -19,11 +19,11 @@ Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它�
 
 | 标准 | Rediacc 功能 |
 |----------|--------------------|
-| 安全性（CC6） | 每个仓库的静态加密、通过 SSH 密钥访问机器、每个仓库一个 Docker 守护进程和网络。凭证保留在运维人员的本地配置中。 |
+| 安全性（CC6） | 每个仓库的静态加密、通过 SSH 密钥访问机器、每个仓库一个 Docker 守护进程和网络。凭证保存在客户的配置中。 |
 | 可用性（A1） | 使用 `rdc repo push` 和 `rdc repo pull` 的加密备份，以及用于回滚的分叉。参见[备份目标位置](/zh/docs/backup-destinations)。 |
 | 处理完整性（PI1） | Rediaccfile 的 `up` 和 `down` 钩子使部署可重复。`rdc repo admin validate` 检查仓库完整性。 |
 | 保密性（C1） | 每个仓库的加密和隔离。配置存储在客户端加密，服务器只持有密文。 |
-| 隐私（P1-P8） | 仓库数据保留在客户的机器上。加密凭证由客户持有。 |
+| 隐私（P1-P8） | 仓库数据保留在客户的机器上，加密存储的托管备份以及[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天读取的内容除外。加密凭证保存在客户的配置中。 |
 
 ## 审计追踪
 

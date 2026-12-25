@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: it
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # Limiti e quota dei backup
@@ -28,7 +28,7 @@ Un backup è limitato da regole di concorrenza, dalla policy di retention e da u
 
 ## Retention
 
-Dichiara la retention con `rdc backup retention set` e i flag `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` o `--keep-within`. La retention viene applicata lato server. Mostra l'anteprima di una policy con `rdc backup retention preview`. `rdc backup retention clear` rimuove la policy, e a quel punto ogni snapshot viene conservato. Ogni piano ha un proprio massimo per questi valori.
+Dichiara la retention con `rdc backup retention set` e i flag `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` o `--keep-within`. La retention viene applicata lato server. Mostra l'anteprima di una policy con `rdc backup retention preview`. `rdc backup retention clear` rimuove la policy, e tornano a valere le impostazioni predefinite del piano o del server. Ogni piano ha un proprio massimo per questi valori.
 
 ## Quota di storage
 
@@ -44,7 +44,7 @@ La quota viene controllata prima che i dati si muovano. Uno snapshot che la supe
 
 ## Quando un abbonamento scade
 
-Lo storage dei backup diventa di sola lettura. Gli snapshot esistenti restano leggibili e non se ne caricano di nuovi. Ogni dato viene conservato per **60 giorni** dopo la scadenza e poi rimosso in un'unica pulizia. Un rimborso aperto per l'organizzazione sospende la pulizia.
+Lo storage dei backup diventa di sola lettura. Gli snapshot esistenti restano leggibili e non se ne caricano di nuovi. Quando un piano a pagamento termina e l'account passa al piano Gratuito, i dati vengono conservati per almeno **30 giorni** e poi eliminati. Quando un abbonamento scade senza questo passaggio, i dati vengono conservati per **60 giorni**. Una sospensione di per sé non elimina nulla. Un rimborso sull'abbonamento mette in pausa l'eliminazione.
 
 Le copie da macchina a macchina fatte con `rdc repo push` non usano questa quota. Finiscono nel datastore di destinazione e sono limitate dal suo spazio libero.
 

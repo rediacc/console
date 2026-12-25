@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: fr
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Référence du serveur : stockage
@@ -49,11 +49,11 @@ Le miroir doit servir le dépôt OBS sans modification, car les contrôles de si
 
 ## Nœuds de cluster
 
-Sur un nœud de cluster, `renet kube` est le pendant de `renet compose`. Il définit `KUBECONFIG` et applique des manifestes ou des charts Helm depuis le `up()` d'un Rediaccfile :
+Il n'y a rien à taper sur un nœud de cluster. `rdc repo up` applique les fichiers du dossier `manifests/` du dépôt à son espace de noms. Pour utiliser `kubectl`, exécutez-le sur le poste de travail avec le kubeconfig du cluster :
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 Le workflow utilisateur est décrit dans [Kubernetes](/fr/docs/kubernetes), piloté par `rdc cluster` et les commandes de dépôt.

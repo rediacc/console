@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: zh
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -20,10 +20,10 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 位于 **/account/activity** 的“活动”页面列出所有已登录的会话，包括其 IP 地址和设备。
 
-- **Revoke** 结束单个会话。
+- **撤销** 结束单个会话。
 - **Revoke other sessions** 结束除当前会话之外的所有会话。
 
-会话下方是事件历史，带有类型筛选器，并显示每个事件的来源和发起者，点击 **View details** 可查看完整记录。
+会话下方是事件历史，带有类型筛选器，并显示每个事件的来源和发起者，点击 **查看详情** 可查看完整记录。
 
 历史记录分为两种范围。“个人”只显示成员自己的事件。“组织”向所有者和管理员显示所有成员的事件，还可以用范围选择器缩小到当前团队或所有团队。
 

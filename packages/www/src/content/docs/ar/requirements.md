@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: ar
-sourceHash: "006f9a7beb79fe0d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # المتطلبات
@@ -27,7 +27,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## الخادم
 
-يشغّل الخادم وكيل Rediacc بصلاحيات الجذر. يُبقي كل مستودع مشفّراً ويمنح كلاً منها خدمة Docker معزولة خاصة به. ولمعرفة أي أداة تعمل وأين، راجع [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet).
+يشغّل الخادم وكيل Rediacc بصلاحيات الجذر. يُبقي كل مستودع مشفّراً ويمنح كلاً منها خدمة Docker معزولة خاصة به. ولمعرفة أي أداة تعمل وأين، راجع [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/cli-and-server-agent).
 
 ### أنظمة التشغيل المدعومة
 
@@ -71,7 +71,7 @@ sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),land
 **أكثر من جهاز واحد.** يكفي خادم واحد للبدء. والتوسع بعده يمر بما يصل إلى أربع خطوات، كل منها اختيارية:
 
 1. **خادم واحد.** ينشئ `rdc machine setup` مخزن بيانات محلياً على قرص الخادم نفسه. راجع [مخازن البيانات](/ar/docs/setup-datastore).
-2. **عدة خوادم.** ينسخ `rdc repo push <repo> --to <machine>` مستودعاً إلى خادم آخر، وينقله `rdc repo migrate <repo> --to <machine>` إلى هناك وهو يواصل العمل. راجع [النسخ من جهاز إلى جهاز](/ar/docs/backup-restore-machine-copy) و[ترحيل مستودع](/ar/docs/repositories-migrate).
+2. **عدة خوادم.** ينسخ `rdc repo push <repo> --to <machine>` مستودعاً إلى خادم آخر، وينقله `rdc repo migrate <repo> --to <machine>` إلى هناك مع توقف قصير فقط. راجع [النسخ من جهاز إلى جهاز](/ar/docs/backup-restore-machine-copy) و[ترحيل مستودع](/ar/docs/repositories-migrate).
 3. **تخزين مشترك.** يوزع مخزن البيانات على عنقود Ceph خارجي بياناته على أقراص وأجهزة كثيرة. يحمله جهاز واحد في كل مرة، وينقله `rdc datastore attach <datastore> --to <machine>` إلى جهاز آخر، فيمكن لجهاز آخر أن يتولى تخزين جهاز تعطل (ويعزل `--force` الحامل الذي لم يتخلَّ عنه بشكل سليم). راجع [استخدام Ceph لتخزين مشترك](/ar/docs/setup-datastore#استخدام-ceph-لتخزين-مشترك).
 4. **العناقيد.** ينشئ `rdc cluster create` عنقود Kubernetes (k3s). ومع وجود وحدات تخزينه على Ceph، ينسخ `rdc cluster fork` و`rdc cluster migrate` عنقوداً كاملاً يعمل أو ينقلانه إلى أجهزة أخرى على تخزين Ceph نفسه. راجع [Kubernetes](/ar/docs/kubernetes) و[عناقيد Kubernetes](/ar/docs/kubernetes-clusters).
 

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.2
 language: pt
-sourceHash: "9dd1faa85628468d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d244d01bbed443e3"
+sourceCommit: "4f1bcdc9d8bc505a9a2973b82207e17ff324fefe"
 ---
 
 # Limites e Quota de Backups
@@ -28,7 +28,7 @@ Os backups são limitados por regras de concorrência, pela política de retenç
 
 ## Retenção
 
-Declare a retenção com `rdc backup retention set` e as opções `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` ou `--keep-within`. A retenção é aplicada no servidor. Pré-visualize uma política com `rdc backup retention preview`. O `rdc backup retention clear` remove a política, e todos os snapshots passam então a ser mantidos. Cada plano tem o seu próprio teto para estes valores.
+Declare a retenção com `rdc backup retention set` e as opções `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` ou `--keep-within`. A retenção é aplicada no servidor. Pré-visualize uma política com `rdc backup retention preview`. O `rdc backup retention clear` remove a política, e volta a aplicar-se a predefinição do plano ou do servidor. Cada plano tem o seu próprio teto para estes valores.
 
 ## Quota de armazenamento
 
@@ -44,7 +44,7 @@ A quota é verificada antes de os dados se moverem. Um snapshot que a excedesse 
 
 ## Quando uma subscrição caduca
 
-O armazenamento de backups passa a só de leitura. Os snapshots existentes continuam legíveis, e nenhum novo é enviado. Os dados são mantidos durante **60 dias** após a caducidade e depois removidos numa única limpeza. Um reembolso em aberto na organização suspende a limpeza.
+O armazenamento de backups passa a só de leitura. Os snapshots existentes continuam legíveis, e nenhum novo é enviado. Quando um plano pago termina e a conta passa para o plano Gratuito, os dados são mantidos durante pelo menos **30 dias** e depois eliminados. Quando uma subscrição expira sem essa passagem, os dados são mantidos durante **60 dias**. Uma suspensão, por si só, não elimina nada. Um reembolso na subscrição suspende a eliminação.
 
 As cópias de máquina para máquina feitas com `rdc repo push` não usam esta quota. Ficam no datastore de destino e são limitadas pelo seu espaço livre.
 

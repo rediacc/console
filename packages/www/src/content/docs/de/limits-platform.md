@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 99.3
 language: de
-sourceHash: "1124f8ffe8c1acd4"
+sourceHash: "1915c8ae616f4a08"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -21,7 +21,7 @@ Remote-Maschinen müssen eines der unten genannten, in der CI getesteten Systeme
 | OS | Mindestversion | Standard-Kernel |
 |---|---|---|
 | Ubuntu | 24.04 LTS (empfohlen) | 6.8 |
-| Debian | 13 (Trixie); 12 funktioniert auch | 6.12 (6.1 bei Debian 12) |
+| Debian | 13 (Trixie) | 6.12 |
 | Fedora | 43 | 6.12 |
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |

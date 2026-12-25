@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: es
-sourceHash: "d9a509cf877e79ad"
-sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
+sourceHash: "fa1b9cafb8e41b8a"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Retención y almacenamiento de copias de seguridad
@@ -28,10 +28,10 @@ rdc backup retention set my-app --stream <stream-id> --keep-last 3
 rdc backup retention clear my-app
 ```
 
-1. Lee la política vigente y de dónde procede con `rdc backup retention my-app`.
+1. Lee la política vigente y de dónde procede con `rdc backup retention my-app`. Sin nombre, el comando solo lista las políticas que se han definido, con una aplicación y sus forks en una línea.
 2. Ejecuta `preview` para ver qué eliminaría la próxima limpieza y el espacio que liberaría. No se elimina nada.
 3. Ejecuta `set` con al menos una regla. `set` reemplaza todas las reglas, así que pasa la política completa cada vez, y `set` sin reglas se rechaza.
-4. Ejecuta `clear` para volver al valor predeterminado. Nunca significa no conservar nada, ni conservarlo todo.
+4. Ejecuta `clear` para volver al valor predeterminado. Entonces se aplica el valor predeterminado, que también elimina copias de seguridad antiguas. Con una ventana de eliminación diferida, el cambio puede surtir efecto más tarde.
 
 | Regla | Conserva |
 |------|-------|
@@ -40,9 +40,22 @@ rdc backup retention clear my-app
 | `--keep-within <duration>` | Todas las instantáneas dentro de ese intervalo respecto a la más reciente del flujo, como `24h` |
 | `--stream <id>` | Aplica la política a un solo flujo |
 
-Una estrategia puede llevar la política de sus repositorios: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, y `--retention none` la elimina. Las instantáneas que superan sus comprobaciones también están protegidas, consulta [Verificar y reparar](/es/docs/backup-restore-verify).
+Una estrategia puede llevar la política de sus repositorios: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, y `--retention none` la elimina. La política se envía a las aplicaciones que cubre la propia estrategia. Una estrategia que solo cubre un fork no define ninguna política, porque un fork comparte el historial de su aplicación. Por la misma razón, una política sobre una aplicación también elimina las copias de seguridad antiguas de sus forks.
+
+Cuando dos estrategias con políticas distintas cubren la misma aplicación, no se envía ninguna de las dos políticas, y `rdc backup schedule` nombra ambas estrategias. Dales el mismo `--retention`, saca la aplicación de una de ellas o define una política para la propia aplicación con `retention set`. Una política que ya está vigente sigue en vigor hasta entonces, y `rdc backup retention clear my-app` vuelve al valor predeterminado.
+
+Las instantáneas más recientes que han superado una comprobación también están protegidas, consulta [Verificar y reparar](/es/docs/backup-restore-verify).
 
 Una sola instantánea se elimina con `rdc backup snapshots delete my-app <snapshot-id>`, y los datos que solo ella usaba se liberan en la siguiente recolección de basura. Una instantánea de un fork se rechaza bajo el nombre de su aplicación, así que indica el fork, como `my-app:test`. Cuando el repositorio de una instantánea ya no está en la configuración, la elimina una persona en una terminal escribiendo su id. Lo mismo vale para `rdc backup purge --lineage <id>` cuando de la aplicación solo quedan forks.
+
+## Después de eliminar un repositorio
+
+| Eliminado | Sus copias de seguridad en la nube |
+|---------|-------------------|
+| Una aplicación | Tras el plazo de [destrucción diferida](#delayed-destruction), las instantáneas más recientes se conservan durante 90 días y después caducan. Con `rdc repo delete my-app --purge-backups`, todas se eliminan cuando termina el plazo |
+| Un fork | Se quedan y cuentan para la cuota del plan hasta que se eliminan |
+
+Las instantáneas de un fork eliminado se almacenan junto con las de su aplicación. Una persona las elimina una por una, como se indica arriba. `rdc backup purge my-app` las elimina todas juntas, con todas las copias de seguridad de la aplicación, cuando termina el plazo de destrucción diferida.
 
 ## Destrucción diferida
 
@@ -52,7 +65,7 @@ rdc backup immutability set 7
 rdc backup undelete <snapshot-id>
 ```
 
-Con una ventana de `D` días (de 0 a 30), el borrado de una instantánea, la purga de un repositorio (`rdc backup purge`) y un cambio de retención que conserva menos esperan `D` días, y se pueden deshacer hasta entonces con `undelete` o `purge --cancel`. Una instantánea borrada sigue pudiendo restaurarse mientras espera, y se avisa de inmediato al propietario y a los administradores. Un cambio que conserva más se aplica al instante. Los bytes se eliminan `D + 7` días después de la solicitud.
+Con una ventana de `D` días (de 0 a 30, 7 por defecto), el borrado de una instantánea, la purga de un repositorio (`rdc backup purge`) y un cambio de retención que conserva menos esperan `D` días, y se pueden deshacer hasta entonces con `undelete` o `purge --cancel`. Una instantánea borrada sigue pudiendo restaurarse mientras espera, y se avisa de inmediato al propietario y a los administradores. Un cambio que conserva más se aplica al instante. Una purga elimina los datos cuando termina la ventana. Tras el borrado de una instantánea o un cambio que conserva menos, los datos se eliminan `D + 7` días después de la solicitud.
 
 Límites: el servidor de cuentas aplica la ventana, no el almacén de objetos, por lo que esto no es almacenamiento WORM. No protege frente a un propietario o administrador que espere a que pase, ni frente a la pérdida del propio almacenamiento cuando hay un único destino.
 
@@ -60,7 +73,7 @@ Límites: el servidor de cuentas aplica la ventana, no el almacén de objetos, p
 
 `rdc backup usage` informa de dos cifras. Activo es lo que las instantáneas conservadas pueden restaurar, y solo eso cuenta para la cuota del plan. En espera es el almacenamiento que ya no nombra ninguna instantánea conservada, retenido durante un periodo de gracia de 7 días antes de borrarse y sin coste.
 
-El almacenamiento en espera tiene un tope del doble de la cuota del plan. Por encima del tope, a un flujo que confirmó hace menos de 60 minutos se le rechaza una subida nueva hasta que se vacíe, y la ejecución cuenta como objetivo incumplido. Un flujo que se ejecuta cada hora o con menos frecuencia nunca se rechaza. `rdc backup reconcile --check` compara el libro de bytes almacenados con el almacén y termina con 1 si hay diferencia.
+El almacenamiento en espera tiene un tope del doble de la cuota del plan. Por encima del tope, a un flujo que confirmó hace menos de 60 minutos se le rechaza una subida nueva hasta que se vacíe, y la ejecución incumple su [objetivo de protección](/es/docs/backup-restore-critical). Un flujo que se ejecuta cada hora o con menos frecuencia nunca se rechaza. `rdc backup reconcile --check` compara el libro de bytes almacenados con el almacén y termina con 1 si hay diferencia.
 
 ## Relacionado
 

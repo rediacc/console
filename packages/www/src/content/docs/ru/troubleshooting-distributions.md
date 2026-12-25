@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ru
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Устранение неполадок: дистрибутивы
@@ -44,13 +44,9 @@ sudo aa-status
 | Fedora, Oracle Linux | `nothing provides rediacc-cli` | Устарели метаданные репозитория. Выполните `sudo dnf clean all && sudo dnf makecache` |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | Один раз выполните `sudo zypper refresh rediacc` |
 
-## Модуль btrfs не найден
+## Не хватает модуля ядра
 
-В RHEL 10, Rocky Linux 10 и AlmaLinux 10 команда `rdc machine setup` завершается ошибкой:
-
-```
-Module btrfs not found
-```
+В RHEL 10, Rocky Linux 10 и AlmaLinux 10 команда `rdc machine setup` останавливается с сообщением, в котором есть `failed to load` и `module`. Отсутствует модуль ядра, который нужен Rediacc для хранилища.
 
 Штатное ядро RHEL 10 поставляется без этого модуля: это решение дистрибутива, а не сбой Rediacc. Используйте Oracle Linux 10: его ядро Unbreakable Enterprise Kernel по умолчанию его включает. См. [Требования](/ru/docs/requirements).
 

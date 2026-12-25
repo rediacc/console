@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ru
-sourceHash: "3ed9b29927eeda57"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "1d6a7af74775c362"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Справочник по серверу: хранилище
@@ -49,11 +49,11 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ## Узлы кластера
 
-На узле кластера `renet kube` это аналог `renet compose`. Он задаёт `KUBECONFIG` и применяет манифесты или чарты Helm из `up()` в Rediaccfile:
+На узле кластера ничего набирать не нужно. `rdc repo up` применяет файлы из папки `manifests/` репозитория в его пространстве имён. Чтобы пользоваться `kubectl`, запускайте его на рабочей станции с kubeconfig кластера:
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 Пользовательский сценарий описан в разделе [Kubernetes](/ru/docs/kubernetes) и выполняется через `rdc cluster` и команды репозитория.

@@ -1,6 +1,6 @@
 ---
 title: "Vérifier et réparer les sauvegardes"
-description: "Vérifiez que les instantanés se restaurent, prouvez la phrase secrète, réparez les chunks endommagés, récupérez ce qui reste et lisez les alertes d'échec."
+description: "Vérifiez que les instantanés se restaurent, prouvez que la clé de disque fonctionne, réparez les chunks endommagés, récupérez ce qui reste et lisez les alertes d'échec."
 category: "Guides"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: fr
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Vérifier et réparer les sauvegardes
@@ -20,7 +20,7 @@ Un instantané envoyé n'est pas encore un instantané qui se restaure. Chaque i
 |-------|--------|--------|
 | `unverified` | Chaque nouvel instantané | Rien pour l'instant |
 | `verified` | Le contrôle ponctuel après une exécution, `--deep`, ou un passage `--store` sans erreur | L'ancre ou les chunks stockés correspondent à leurs hachages |
-| `proven` | `rdc backup check` ou `--restore-test` | La phrase secrète ouvre un contenu réel |
+| `proven` | `rdc backup check` ou `--restore-test` | La clé de disque ouvre un contenu réel |
 | `failed` | Tout contrôle qui a trouvé un problème | À ne pas utiliser |
 
 Un instantané `failed` le reste jusqu'à ce qu'un contrôle qui a lu les mêmes données réussisse. La rétention conserve aussi l'instantané `verified` le plus récent et l'instantané `proven` le plus récent de chaque flux, et supprimer l'un ou l'autre est refusé.
@@ -37,9 +37,9 @@ rdc backup check my-app
 - `--deep` recalcule le hachage de chaque cellule sur la machine.
 - `--store` demande au serveur de recalculer le hachage de chaque chunk stocké et de nommer ceux qui manquent ou sont corrompus. La vérification couvre le dépôt avec ses forks et ses copies sur d'autres machines, car ils partagent des chunks.
 - `--restore-test` restaure l'instantané de l'ancre sous un nom jetable depuis le magasin, le compare puis supprime la copie. `--restore-to <machine>` l'exécute ailleurs lorsque la source manque d'espace libre.
-- `rdc backup check` prend l'instantané le plus récent de ce dépôt provenant de sa machine, ouvre son listage avec la phrase secrète et restaure un fichier dans un répertoire temporaire. Vérifiez un fork sous la forme `name:tag`. `--path <file>` choisit le fichier. Un instantané sans listage stocké n'est pas `proven`.
+- `rdc backup check` prend l'instantané le plus récent de ce dépôt provenant de sa machine, ouvre son listage avec la clé de disque et restaure un fichier dans un répertoire temporaire. Vérifiez un fork sous la forme `name:tag`. `--path <file>` choisit le fichier. Un instantané sans listage stocké n'est pas `proven`.
 
-Les trois premiers ne peuvent pas être combinés. Les unités planifiées ne détiennent aucune phrase secrète : `check` et `--restore-test` s'exécutent donc depuis la CLI. Une cadence mensuelle ou trimestrielle est raisonnable.
+Les trois premiers ne peuvent pas être combinés. Les unités planifiées ne détiennent aucune clé de disque : `check` et `--restore-test` s'exécutent donc depuis la CLI. Un `check` chaque mois et un `--restore-test` chaque trimestre constituent une cadence raisonnable.
 
 ## Vérification planifiée
 
@@ -50,7 +50,7 @@ Les trois premiers ne peuvent pas être combinés. Les unités planifiées ne d�
 Une machine qui n'a jamais fait l'aller-retour n'est pas sauvegardée.
 
 1. Exécutez `rdc backup snapshot my-app`.
-2. Confirmez-le avec `rdc backup manifests my-app`.
+2. Confirmez-le avec `rdc backup manifests my-app -o json`.
 3. Exécutez `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Comparez la copie, puis exécutez `rdc repo delete my-app-drill --yes`.
 

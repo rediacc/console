@@ -1,6 +1,6 @@
 ---
 title: Verificar y reparar copias de seguridad
-description: Comprueba que las instantáneas se restauran, demuestra la frase de contraseña, repara fragmentos dañados, recupera lo que quede y lee las alertas de fallo.
+description: "Comprueba que las instantáneas se restauran, demuestra que la clave de disco funciona, repara fragmentos dañados, recupera lo que quede y lee las alertas de fallo."
 category: Guides
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: es
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Verificar y reparar copias de seguridad
@@ -20,7 +20,7 @@ Una instantánea que se subió todavía no es una instantánea que se restaura. 
 |-------|--------|--------|
 | `unverified` | Toda instantánea nueva | Todavía nada |
 | `verified` | La comprobación por muestreo tras una ejecución, `--deep` o una pasada `--store` limpia | El ancla o los fragmentos almacenados coinciden con sus hashes |
-| `proven` | `rdc backup check` o `--restore-test` | La frase de contraseña abre contenido real |
+| `proven` | `rdc backup check` o `--restore-test` | La clave de disco abre contenido real |
 | `failed` | Cualquier comprobación que encontró un problema | No se puede confiar en ella |
 
 Una instantánea `failed` sigue así hasta que pasa una comprobación que haya leído los mismos datos. La retención también conserva la instantánea `verified` más reciente y la `proven` más reciente de cada flujo, y borrar cualquiera de ellas se rechaza.
@@ -37,9 +37,9 @@ rdc backup check my-app
 - `--deep` vuelve a calcular el hash de todas las celdas en la máquina.
 - `--store` hace que el servidor recalcule el hash de todos los fragmentos almacenados y nombre los que falten o estén dañados. Abarca el repositorio con sus forks y sus copias en otras máquinas, porque comparten fragmentos.
 - `--restore-test` restaura desde el almacén la instantánea del ancla con un nombre desechable, la compara y elimina la copia. `--restore-to <machine>` lo ejecuta en otra máquina cuando el origen no tiene espacio libre.
-- `rdc backup check` toma la instantánea más reciente de este repositorio procedente de su máquina, abre su listado con la frase de contraseña y restaura un archivo en un directorio temporal. Comprueba un fork como `name:tag`. `--path <file>` elige el archivo. Una instantánea sin listado almacenado no llega a `proven`.
+- `rdc backup check` toma la instantánea más reciente de este repositorio procedente de su máquina, abre su listado con la clave de disco y restaura un archivo en un directorio temporal. Comprueba un fork como `name:tag`. `--path <file>` elige el archivo. Una instantánea sin listado almacenado no llega a `proven`.
 
-Las tres primeras no se pueden combinar. Las unidades programadas no tienen frase de contraseña, así que `check` y `--restore-test` se ejecutan desde la CLI. Una cadencia mensual o trimestral es razonable.
+Las tres primeras no se pueden combinar. Las unidades programadas no tienen clave de disco, así que `check` y `--restore-test` se ejecutan desde la CLI. Un `check` cada mes y un `--restore-test` cada trimestre son una cadencia razonable.
 
 ## Verificación programada
 
@@ -50,7 +50,7 @@ Las tres primeras no se pueden combinar. Las unidades programadas no tienen fras
 Una máquina que nunca ha hecho el recorrido completo no tiene copia de seguridad.
 
 1. Ejecuta `rdc backup snapshot my-app`.
-2. Confírmala con `rdc backup manifests my-app`.
+2. Confírmala con `rdc backup manifests my-app -o json`.
 3. Ejecuta `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Compara la copia y después ejecuta `rdc repo delete my-app-drill --yes`.
 

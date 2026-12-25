@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: de
-sourceHash: "4e34638f566a1e0a"
+sourceHash: "825299a63cd083ed"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -73,7 +73,7 @@ Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal
 | Einladungsdomains | `membership.inviteDomains` | A.5.16 |
 | Maximale Leerlaufsperre des Speichers (Minuten) | `config.maxIdleLockMinutes` | A.8.5 |
 | Maximales Genehmigungsfenster (Minuten) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
-| Gefährliche Freigabe | `config.dangerousAllow` | A.8.2 |
+| Auf eigenes Risiko erlauben | `config.dangerousAllow` | A.8.2 |
 | Nach Schlüsselwechsel neu einladen | `config.reinviteAfterKeyChange` | A.5.18 |
 | Mindeststufe für Step-up | `config.stepupMinimum` | A.5.17, A.8.5 |
 | KI-Modi deaktiviert | `console.aiModesDisabled` | A.8.2 |

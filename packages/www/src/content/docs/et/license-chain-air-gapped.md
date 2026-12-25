@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.2
 language: et
-sourceHash: "a7904568d5665bf8"
+sourceHash: "e0bfa479a963d287"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Õhkvaakumiga uuendamine ja audit
 
-Kohapealne paigaldus ilma väljuva HTTPS-ligipääsuta uuendab oma delegeerimissertifikaati käsitsi liigutatava allkirjastatud faili kaudu. Samad ahelakontrollid lasevad Rediaccil märgata, kui sertifikaati on jagatud.
+Kohapealne paigaldus ilma väljuva HTTPS-ligipääsuta uuendab oma delegeerimissertifikaati käsitsi liigutatava allkirjastatud faili kaudu.
 
 ## Sertifikaadi uuendamine võrguühenduseta
 
@@ -30,11 +30,11 @@ Paigaldus väljastab litsentse edasi, kuni fail on teel. Kui uus sertifikaat on 
 
 ## Hargnemise tuvastamine
 
-Sertifikaadi jagamine või kahe serveri käitamine ühest muudab nende ahelad lahknevaks. Uuendamisel võrdleb ülesvool teatatud ahela positsiooni oma kirjega. Mittesobivus lükatakse tagasi koodiga `CHAIN_FORK_DETECTED` ja järjenumbriga, kus ahelad lahknesid. Uuendatud sertifikaat jätkab seaduslikust ahelast, seega lükkavad lahknenud koopial olevad masinad uued litsentsid tagasi.
+Kaks serverit, mis töötavad ühe sertifikaadiga, loovad kaks erinevat ahelat. Uuendatud sertifikaat nimetab seda taotlenud serveri ahelapositsiooni ja server, mille enda ahel sellega ei sobi, keeldub sellest koodiga `chain-ahead` või `chain-fork`. Ülesvool keeldub uuendusest koodiga `CHAIN_FORK_DETECTED`, kui teatatud positsioon on vastuolus litsentsiga, mille ta ise tellimusele väljastas. Kohapealse serveri väljastatud litsentse ta ei näe, seega ei märka ta iga jagatud sertifikaati.
 
-## Perioodiline audit
+## Audit soovi korral
 
-Kohapealsed serverid saavad kontrollida ahela terviklikkust uuendamata. Ülesvool vastab kas kehtiv või nimetab esimese järjenumbri, kus ahelad erinevad. Vaikimisi on nädalane audit, mis seadistatakse ülesvoolu auditiaadressiga kohapealses keskkonnas.
+Uuenduste vahel automaatset auditit ei ole. Kui ahelas on kahtlusi, saab Rediacci tugi võrrelda sinu saadetud ahelapositsioone oma kirjega. Vastus on kehtiv või esimene järjenumber, kus need erinevad.
 
 ## E-posti transport
 

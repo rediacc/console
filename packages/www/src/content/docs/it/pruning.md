@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: it
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Pulizia
@@ -45,7 +45,7 @@ Subito prima di ogni eliminazione, la macchina e tutte le configurazioni vengono
 
 Nella console web, e tramite `rdc serve`, un'esecuzione legge una sola configurazione. Elenca le immagini che quella configurazione stessa ha archiviato e non ne elimina nessuna. Per eliminarle, esegui il comando con `rdc` su un computer.
 
-### Fase 3: `--prune-unknown` (chirurgico)
+### Eliminare le immagini sconosciute con `--prune-unknown`
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 Un repository creato prima dell'esistenza dello specchio di stato e non rimontato da allora compare come `unknown` in `rdc repo list -m`, qualunque cosa sia. Esamina la simulazione prima di eliminare.
+
+L'avvio di un fork con `rdc repo up` registra che si tratta di un fork, e `--prune-unknown` non elimina mai un fork registrato. In questo modo si può avviare solo un repository che una configurazione nomina. Un repository originale è protetto solo da una configurazione che questo computer può leggere. Quando un'immagine nell'elenco appartiene a una configurazione su un altro computer, non eseguire qui il comando senza `--dry-run`: l'esecuzione può eliminare quell'immagine.
 
 L'esecuzione elenca il GUID, la dimensione e l'età di ogni immagine e le configurazioni che ha letto. Le configurazioni su altri computer non sono comprese, quindi un'immagine usata da una di loro può comparire nell'elenco.
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | Flag | Effetto |
 |------|--------|
 | `--purge-archived` | Elimina ogni repository archiviato con la sua chiave del disco, a prescindere dalla tolleranza. I backup di questi repository non si potranno più aprire. Chiede prima conferma e rifiuta gli agenti |
-| `--orphan-repos` | Rimuove le voci di repository collocate su nessuna macchina. Le loro credenziali vanno perse per sempre, quindi esegui prima `rdc config reconcile` |
+| `--orphan-repos` | Rimuove le voci di repository che non sono collocate su nessuna macchina. Le loro chiavi del disco vanno perse per sempre, quindi esegui prima `rdc config reconcile` |
 | `--gone-machine-repos` | Archivia le voci collocate su una macchina non più presente nella configurazione. Seleziona solo questo gruppo |
 
 Risorse attive, credenziali, il blocco dell'account e gli host noti non vengono mai toccati.
-
-## Migrazione: riempimento dello specchio di stato
-
-Lo specchio alla base di `--prune-unknown` viene scritto al momento del fork e a ogni salvataggio dello stato del repository, quindi un repository legacy mai rimontato non ne ha uno. Il riempimento è un'attività dell'operatore sulla macchina: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Sicurezza
 

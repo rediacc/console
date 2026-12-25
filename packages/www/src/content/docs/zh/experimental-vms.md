@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: zh
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 实验性虚拟机
@@ -79,7 +79,7 @@ rdc ops down                       # destroy all VMs
 | `VM_RAM` | 4096 | 每个工作节点的内存（MB） |
 | `VM_DSK` | 16 | 每个工作节点的磁盘（GB） |
 | `VM_NET_BASE` | `192.168.111` | 网络前缀（仅 KVM） |
-| `RENET_DATA_DIR` | `~/.renet` | 虚拟机磁盘和配置的位置 |
+| `RENET_DATA_DIR` | 主目录中的一个隐藏文件夹 | 虚拟机磁盘和配置的位置 |
 
 ## 故障排除
 
@@ -88,10 +88,10 @@ rdc ops down                       # destroy all VMs
 - **KVM 不可用：** 检查 `/dev/kvm` 是否存在，在固件中启用虚拟化，并用 `modprobe` 加载 `kvm_intel` 或 `kvm_amd`。
 - **libvirtd 未运行：** `sudo systemctl enable --now libvirtd`。
 - **macOS 上缺少 QEMU：** `brew install qemu cdrtools`。
-- **虚拟机无法启动：** 检查 `~/.renet/disks/` 的可用空间，运行 `rdc ops check`，然后 `rdc ops down` 和 `rdc ops up --force`。
+- **虚拟机无法启动：** 检查存放虚拟机磁盘的那块磁盘（默认是主目录所在的磁盘）的可用空间，运行 `rdc ops check`，然后 `rdc ops down` 和 `rdc ops up --force`。
 
 ## 相关内容
 
 - [要求](/zh/docs/requirements)
-- [CLI 与服务器代理](/zh/docs/rdc-vs-renet)
+- [CLI 与服务器代理](/zh/docs/cli-and-server-agent)
 - [Kubernetes 集群](/zh/docs/kubernetes-clusters)

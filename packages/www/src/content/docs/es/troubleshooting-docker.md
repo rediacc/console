@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: es
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Solución de problemas: Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 Para los servicios de producción, usa un Rediaccfile ([Servicios](/es/docs/services)).
 
-## El daemon falla tras una actualización de renet
+## El daemon falla tras una actualización del agente de Rediacc
 
 La configuración de Docker del repositorio se reconstruye en cada arranque, así que no hace falta ninguna migración. Reinicia los daemons de los repositorios con la versión instalada, de un repositorio en uno. Esto reinicia los contenedores de cada repositorio:
 

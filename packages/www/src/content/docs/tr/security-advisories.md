@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "d400c8474eb4189f"
+sourceHash: "07c071a3bfbb96a4"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -33,10 +33,10 @@ Ayarlardaki **Security advisories** kartı bir asgari önem derecesini, atlanaca
 
 | Eylem | Etki |
 |---|---|
-| **Check now** | Maruz kalma denetimini çalıştırır |
-| **Fix with AI** | Modeli üyenin kendi sağlayıcısında başlatan onay tıklaması |
-| **Claim** | Üyeyi üzerinde çalışan olarak işaretler; diğerleri sahibini görür ve sohbete katılır |
-| **Skip with reason**, **Snooze** | Vakayı bir gerekçeyle kapatır ya da 1, 7 veya 30 gün gizler |
+| **Şimdi kontrol et** | Maruz kalma denetimini çalıştırır |
+| **Yapay zekâyla düzelt** | Modeli üyenin kendi sağlayıcısında başlatan onay tıklaması |
+| **Üstlen** | Üyeyi üzerinde çalışan olarak işaretler; diğerleri sahibini görür ve sohbete katılır |
+| **Atla**, **Ertele** | Vakayı bir gerekçeyle kapatır ya da 1, 7 veya 30 gün gizler |
 
 ## Maruz kalma denetimi
 
@@ -62,10 +62,10 @@ Aynı sayfa CLI'ın oluşturduğu komutları bir eşleşme koduyla onaylar. Yaln
 
 ## Düzenleme (kök)
 
-`/account/admin/advisories`, kök kurulumun yazım sayfasıdır. Kaynak kayıtlarını listeler, düzenlenmiş duyuruları düzenler, sonda fikstürlerine karşı önizler ve yayımlar veya geri çeker. **Draft with AI**, Rediacc kredilerini kullanır. Bir yayın bayrağı her ekip için bir vaka açar.
+`/account/admin/advisories`, kök kurulumun yazım sayfasıdır. Kaynak kayıtlarını listeler, düzenlenmiş duyuruları düzenler, sonda fikstürlerine karşı önizler ve yayımlar veya geri çeker. **Yapay zekâyla taslak hazırla**, Rediacc kredilerini kullanır. Bir yayın bayrağı her ekip için bir vaka açar.
 
 ## İlgili sayfalar
 
 - [Güvenlik duyuruları: denetimler ve düzeltmeler](/en/docs/security-advisories-fixes)
 - [Ajan Operasyonları](/en/docs/agentic-operations)
-- [Yapay zeka ajanı güvenliği](/en/docs/ai-agents-safety)
+- [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety)

@@ -34,7 +34,7 @@ CRIU 권한(capability)을 직접 설정하지 마세요. `renet compose`가 레
 | `rdc repo down <repo> --checkpoint` | 중지하기 전에 프로세스 상태를 저장합니다. 다음 `repo up`이 복원합니다. 같은 머신에서 쓰는 주된 흐름입니다. |
 | `rdc repo push <repo> --to <machine> --checkpoint` | 레이블이 붙은 컨테이너의 메모리와 디스크 상태를 캡처하고 볼륨을 전송합니다. 대상에서 복원합니다. |
 | `rdc repo fork <repo> --tag <tag> --checkpoint` | 실행 중인 부모의 상태를 포크로 복제합니다. 부모가 계속 실행되는 동안 포크의 `repo up`이 이를 복원합니다. |
-| `rdc repo migrate <repo> --to <machine> --checkpoint` | 프로세스 상태와 함께 리포지토리를 옮깁니다. |
+| `rdc repo migrate <repo> --to <machine> --checkpoint` | 프로세스 상태와 함께 리포지터리를 옮깁니다. |
 | `rdc repo up <repo> --skip-checkpoint` | 저장된 상태를 무시하고 새로 시작합니다. |
 
 `repo up`은 체크포인트 데이터가 있으면 자동으로 복원합니다. 복원은 compose의 `depends_on`을 따릅니다. 데이터베이스가 먼저 시작되어 정상 상태가 된 뒤, 레이블이 붙은 애플리케이션 컨테이너가 복원됩니다.
@@ -55,5 +55,5 @@ CRIU 권한(capability)을 직접 설정하지 마세요. `renet compose`가 레
 
 - [Rediacc의 규칙](/en/docs/rules-of-rediacc)
 - [백업 및 복원](/en/docs/backup-restore)
-- [리포지토리](/en/docs/repositories)
+- [리포지터리](/en/docs/repositories)
 - [라이브 마이그레이션 튜토리얼](/en/docs/tutorial-live-migration)

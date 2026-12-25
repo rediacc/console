@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: fr
-sourceHash: "07a0ff5817d4e65a"
+sourceHash: "f2ea6e33683c8bb7"
 sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
@@ -67,7 +67,7 @@ Le résultat d'un outil MCP porte le même code d'erreur dans `structuredContent
 | `REDIACC_KEY_ROTATED` | La clé de configuration a changé depuis la création de l'autorisation, qui doit donc être autorisée de nouveau. |
 | `POLICY_DENIED` | L'activation volontaire ou le plafond de la politique de l'organisation n'autorise pas l'outil. |
 | `NEEDS_CONFIRMATION` | L'appel nécessite la confirmation de l'utilisateur avant de s'exécuter. |
-| `REDIACC_RATE_LIMITED` | Plus de 60 appels par minute ou 5 appels simultanés pour une même autorisation. Le message indique le nombre de secondes à attendre. |
+| `REDIACC_RATE_LIMITED` | Plus de 60 appels par minute ou plus de 5 appels simultanés pour une même autorisation. Le message indique le nombre de secondes à attendre. |
 
 Un exécuteur qui traite une commande modifiant la configuration peut aussi répondre `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` ou `AUDIT_UNAVAILABLE`, et une session que l'exécuteur a perdue renvoie `EXECUTOR_SESSION_UNKNOWN`. Voir [Proxy et exécuteur](/fr/docs/proxy-and-executor).
 

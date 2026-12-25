@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 3
 language: de
-sourceHash: "add772d68682c1c3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8a22892414c7dfef"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Server-Referenz
 
-Diese Seite beschreibt, was ein Rediacc-Server bietet, wenn eine Aufgabe mehr braucht als die alltäglichen `rdc`-Befehle: wo die Dateien eines Repositorys liegen, was Repositories am Laufen hält und wie man gängige Aufgaben erledigt. Die meiste Arbeit erfolgt von einer Workstation mit `rdc`. Den Gesamtaufbau beschreibt die [Architektur](/de/docs/architecture), die beiden Teile von Rediacc [Die CLI und der Server-Agent](/de/docs/rdc-vs-renet).
+Diese Seite beschreibt, was ein Rediacc-Server bietet, wenn eine Aufgabe mehr braucht als die alltäglichen `rdc`-Befehle: wo die Dateien eines Repositorys liegen, was Repositories am Laufen hält und wie man gängige Aufgaben erledigt. Die meiste Arbeit erfolgt von einer Workstation mit `rdc`. Den Gesamtaufbau beschreibt die [Architektur](/de/docs/architecture), die beiden Teile von Rediacc [Die CLI und der Server-Agent](/de/docs/cli-and-server-agent).
 
 ## Verzeichnisaufbau
 

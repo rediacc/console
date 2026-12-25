@@ -32,7 +32,7 @@ Ist der Store leer, befüllt das Aktivieren ihn aus der lokalen Config und holt 
 
 Ein Server oder CI-Runner ohne Browser registriert sich mit einem Maschinen-Secret.
 
-1. Erzeugen Sie das Secret auf der Seite **Machine secrets**, während der Store entsperrt ist. Das `RM1-`-Secret wird einmal mit seiner ID angezeigt und gilt für das im Portal ausgewählte Team.
+1. Erzeugen Sie das Secret auf der Seite **Maschinengeheimnisse**, während der Store entsperrt ist. Das `RM1-`-Secret wird einmal mit seiner ID angezeigt und gilt für das im Portal ausgewählte Team.
 2. Erstellen Sie für dasselbe Team ein API-Token mit dem Scope `config:enroll`. Mit dem Token eines anderen Teams lässt sich das Secret nicht registrieren.
 3. Registrieren Sie:
 

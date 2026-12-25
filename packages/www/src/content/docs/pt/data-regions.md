@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: pt
-sourceHash: "3c3607151debb636"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 # Regiões de Dados
@@ -51,9 +51,9 @@ O produto corre nos domínios `rediacc.cloud`. A documentação e o site de mark
 
 Na região da UE, o armazenamento de configurações, cópias de segurança e registo de auditoria está sujeito a uma jurisdição garantida, que a Cloudflare impõe como restrição rigorosa. A localização da base de dados e o armazenamento dos EUA e da Ásia-Pacífico usam sugestões de localização, que são de melhor esforço. A Cloudflare não garante que corram na região sugerida.
 
-A Cloudflare continua a ser uma empresa norte-americana sujeita à lei dos EUA. Qualquer plano com conta também pode executar o serviço de contas no seu próprio servidor: consulte [Instalação On-Premise](/pt/docs/on-premise).
+A Cloudflare continua a ser uma empresa norte-americana sujeita à lei dos EUA. Qualquer plano com conta também pode executar o serviço de conta no seu próprio servidor: consulte [Instalação On-Premise](/pt/docs/on-premise).
 
-Cada região tem a sua própria base de dados e o seu próprio armazenamento, e não há consultas entre regiões. Dois fluxos de dados atravessam-nas: o e-mail da Ásia-Pacífico sai do endpoint da UE, e a telemetria de todas as regiões vai para um endpoint na UE.
+Cada região tem a sua própria base de dados e o seu próprio armazenamento, e não há consultas entre regiões. Três fluxos de dados atravessam-nas. O e-mail da Ásia-Pacífico sai do endpoint da UE. A telemetria de todas as regiões vai para um endpoint na UE. Se uma organização tiver aceitado o texto sobre a Rediacc AI, os seus chats seguem pela rede mundial da Cloudflare até à Anthropic. A Anthropic pode tratá-los nos Estados Unidos, na Europa, na Ásia e na Austrália, e armazena dados nos Estados Unidos. O [Acordo de Tratamento de Dados](/pt/data-processing-agreement) tem os pormenores.
 
 ## Encriptação da configuração
 
@@ -63,7 +63,7 @@ Os blobs de configuração são encriptados no cliente antes do envio, pelo que 
 
 - Uma conta de utilizador existe numa única região.
 - Cada região tem a sua própria base de dados e o seu próprio bucket de armazenamento.
-- As chaves de encriptação da configuração nunca saem do dispositivo do cliente.
+- O Rediacc só armazena a chave da organização em forma selada e não a consegue abrir. O serviço de comandos alojado recebe as chaves das partes da configuração que abre ([que partes e durante quanto tempo](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Relacionado
 

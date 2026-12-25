@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.1
 language: it
-sourceHash: "aa2478f77b49d40d"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "13f1b90e4666afc9"
+sourceCommit: "dec8be54e289a4d1bd04d7d31d6f544dd894e064"
 ---
 
 # Chiavi e ripristino
@@ -20,11 +20,11 @@ Ogni membro apre la configurazione con le proprie chiavi di sblocco e approva i 
 
 | Ruolo | Quali passkey | Cosa fa |
 |---|---|---|
-| **Unlock key** | Una passkey che produce un segreto PRF | Apre la configurazione |
-| **Approval key** | Qualsiasi passkey | Firma le approvazioni dei comandi pericolosi |
-| **Recovery code** | Codice `RC1-` del kit di ripristino | Apre la configurazione quando non si ha una passkey a portata di mano |
+| **Chiave di sblocco** | Una passkey che produce un segreto PRF | Apre la configurazione |
+| **Chiave di approvazione** | Qualsiasi passkey | Firma le approvazioni dei comandi pericolosi |
+| **Codice di ripristino** | Codice `RC1-` del kit di ripristino | Apre la configurazione quando non si ha una passkey a portata di mano |
 
-Un'organizzazione che vuole lo sblocco solo con hardware attiva la policy **require passkey**, che consente soltanto passkey e codici di ripristino. Le chiavi di sblocco si aggiungono e si rimuovono dalla pagina Config Storage senza ricifrare nulla.
+Un'organizzazione può attivare **Richiedi chiavi di accesso** nella pagina Cassaforte. I membri sbloccano allora con una passkey, e il codice di ripristino è l'unica altra via. Le chiavi di sblocco si aggiungono e si rimuovono dalla pagina Cassaforte senza ricifrare nulla.
 
 ## Compatibilità delle passkey
 
@@ -49,15 +49,15 @@ Il server rifiuta di eliminare una chiave di sblocco, rimuovere un membro o acce
 
 ## Membri
 
-Gestisci i membri in **Config Storage → Members**.
+Gestisci i membri nella pagina **Membri della cassaforte** del portale.
 
 1. **Add.** Il nuovo membro crea una coppia di chiavi nel browser, e il browser sbloccato di un admin sigilla per lui la chiave dell'organizzazione.
-2. **Verify.** Prima che la chiave venga condivisa, il membro legge il codice dal proprio schermo, per telefono o di persona, e l'admin lo scrive. Poi l'admin legge il codice della cassaforte e il membro lo scrive prima di aprire la chiave. Entrambi i codici sono nella pagina Slot delle chiavi.
+2. **Verify.** Prima che la chiave venga condivisa, il membro legge il codice dal proprio schermo, per telefono o di persona, e l'admin lo scrive. Poi l'admin legge il codice della cassaforte e il membro lo scrive prima di aprire la chiave. Il portale mostra entrambi i codici nella pagina dei metodi di sblocco.
 3. **Remove.** Le chiavi e i token del membro vengono eliminati subito. Richiede l'autenticazione a due fattori e una nuova autenticazione.
 
 ## Cambiare la chiave dell'organizzazione
 
-Usa la pagina Config Storage oppure esegui:
+Usa la pagina Cassaforte oppure esegui:
 
 ```bash
 rdc vault rotate-key
@@ -69,7 +69,7 @@ rdc vault rotate-key
 - Ai membri rimossi non arriva nulla.
 - Terminano anche i segreti delle macchine e le concessioni degli agenti, da emettere di nuovo.
 
-Un'organizzazione può scegliere invece **re-invite after a key change**: la nuova chiave va solo all'admin, e ogni altro membro si unisce di nuovo tramite un invito.
+Un'organizzazione può scegliere invece **Reinvita dopo il cambio di chiave**: la nuova chiave va solo all'admin, e ogni altro membro si unisce di nuovo tramite un invito.
 
 ## Correlati
 

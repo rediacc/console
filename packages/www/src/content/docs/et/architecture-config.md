@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: et
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Seadistuse struktuur
@@ -38,7 +38,7 @@ Iga seadistus on üks JSON-fail kaustas `~/.config/rediacc/`. Vaikeseadistus on 
 | `defaults` | Mittetundlikud vaikeväärtused, näiteks `machine`, `language` ja `universalUser` |
 | `credentials` | SSH võtmepaar ja teadaolevad hostid ning DNS API token |
 | `resources.machines` | SSH ühenduse andmed masina kohta |
-| `resources.repositories` | Iga hoidla GUID ja krüptimismandaat |
+| `resources.repositories` | Iga hoidla GUID ja kettavõti |
 | `resources.backupStrategies` | Ajakava, režiim, säilitus ja sihtkohad |
 | `infra` | Sertifikaadi ja DNS-i seaded |
 | `encryption.mode` | `plaintext` (vaikimisi) või `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - `config edit` avab inimestele varjatud redaktori. `--dump` prindib kirjutuskaitstud koopia, mis on skriptidele ja agentidele ohutu.
 - `config audit` loetleb iga muudatuse, keeldumise ja paljastamise.
 
-Fail sisaldab SSH-võtmeid, hoidlamandaate ja tokeneid, seega kirjutatakse see õigustega `0600`. Ära jaga seda ega sissekanna seda. Tundlikud väljad on [vaikimisi varjatud](/et/docs/ai-agents-safety) ja ilmuvad avatekstina ainult lipuga `--reveal` interaktiivses terminalis.
+Fail sisaldab SSH-võtmeid, kettavõtmeid ja tokeneid, seega kirjutatakse see õigustega `0600`. Ära jaga seda ega sissekanna seda. Tundlikud väljad on [vaikimisi varjatud](/et/docs/ai-agents-safety) ja ilmuvad avatekstina ainult lipuga `--reveal` interaktiivses terminalis.
 
 ## Sünkroonitud seadistused
 

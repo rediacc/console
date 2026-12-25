@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: zh
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 自动启动与恢复
@@ -18,9 +18,9 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 
 ## 自动启动如何工作
 
-启用自动启动会把一个随机密钥文件添加为仓库加密卷的第二种解锁方式，使机器无需口令即可挂载它。口令仍然照常有效。开机时，`rediacc-autostart.service` 单元会挂载每个自动启动的仓库、启动其 Docker 守护进程，并运行 Rediaccfile 的 `up()` 钩子。关机时它会运行 `down()`、停止 Docker 并关闭各个卷。
+启用自动启动会把一个随机密钥文件添加为仓库加密卷的第二种解锁方式，使机器无需磁盘密钥即可挂载它。磁盘密钥仍然照常有效。开机时，`rediacc-autostart.service` 单元会挂载每个自动启动的仓库、启动其 Docker 守护进程，并运行 Rediaccfile 的 `up()` 钩子。关机时它会运行 `down()`、停止 Docker 并关闭各个卷。
 
-> **安全提示：** 该密钥文件无需口令即可打开仓库。任何拥有机器 root 权限的人都可以挂载自动启动的仓库。在对敏感仓库启用自动启动之前，请结合威胁模型权衡这一点。
+> **安全提示：** 该密钥文件无需磁盘密钥即可打开仓库。任何拥有机器 root 权限的人都可以挂载自动启动的仓库。在对敏感仓库启用自动启动之前，请结合威胁模型权衡这一点。
 
 在快速密钥文件解锁出现之前创建的仓库，每次挂载都要付出数秒的密钥派生开销。转换它们是机器上的运维任务，需要在仓库已卸载的状态下进行。
 
@@ -49,14 +49,15 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 | 2 | 2 分钟 |
 | 3 | 5 分钟 |
 | 4 | 15 分钟 |
-| 5 次及以后 | 30 分钟，然后 60 分钟 |
+| 5 次 | 30 分钟 |
+| 6 次及以后 | 60 分钟 |
 
-连续失败 5 次后，协调器会写入一个标记文件并记录一条错误日志。该标记在日志轮转后依然保留，表示该仓库需要运维人员处理。在标记被清除之前，该仓库的自动恢复会停止。
+连续失败 5 次后，协调器会写入一个标记文件并记录一条错误日志。该标记在日志轮转后依然保留，表示该仓库需要运维人员处理。自动恢复仍会继续，每 60 分钟尝试一次。恢复成功后，该标记会被移除。
 
 常见原因：
 
 - 仓库许可证不受信任或已过期。
-- 密钥文件被删除，导致没有口令就无法挂载。
+- 密钥文件被删除，导致没有磁盘密钥就无法挂载。
 - Rediaccfile 有问题，例如语法错误，或 `up()` 总是失败。
 
 ## 检查恢复情况
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-每个标记文件都以仓库 GUID 命名。用 `rdc repo list` 把它与名称对应起来。排除原因后，删除该标记，下一次定时器触发时会重新尝试：
+每个标记文件都以仓库 GUID 命名。用 `rdc repo list` 把它与名称对应起来。排除原因后，下一次尝试会在 60 分钟内进行。若要在下一次定时器触发时就重试，请删除该标记和已保存的等待时间：
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## 相关内容

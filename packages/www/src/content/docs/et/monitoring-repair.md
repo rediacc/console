@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.1
 language: et
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Jälgimine: parandamine
@@ -43,7 +43,7 @@ Kõik, mis kustutab nimega andmeid või kulutab raha, on `operator-only`.
 |---|---|
 | `datastore.usage.high`, `repo.disk.high` | Trimmi, seejärel kärbi peatatud konteinerid, rippuvad köited ja kasutamata tõmmised |
 | `container.unhealthy`, `container.restart-loop` | Taaskäivita konteiner |
-| `renet.binary.replaced` | Taaskäivita mõjutatud hoidla teenused (ainult hooldusaknas) |
+| Rediacci teenus käitab endiselt asendatud versiooni (kood lõpeb osaga `.binary.replaced`) | Taaskäivita mõjutatud hoidla teenused (ainult hooldusaknas) |
 | `cert.expiry.near` | Taaskäivita proksi, et see uuendust uuesti proovida |
 | `acme.challenge.cname-shared` | Lisa ACME ankurkirje (allpool) |
 | `repo.health.warning`, `repo.health.error` | Käivita hoidla `repair()` |

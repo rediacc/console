@@ -69,7 +69,7 @@ Küçük harfli ad (`stripe_live_key`), konteyner içindeki dosya adıdır. Ana 
 
 ## Ajanlar
 
-`repo secret list` ve `repo secret get`, yapay zeka ajanlarına MCP araçları olarak sunulur ve yalnızca adları ve özetleri döndürür. `set` ve `unset` CLI'da kalır; orada ajanlar insanlarla aynı `--current` kapısıyla karşılaşır. Kapı reddettiğinde JSON hatası, bir ajanın kullanıcıya olduğu gibi ilettiği komutları `errors[].next.options[].run` içinde taşır. Bkz. [Yapay zeka ajanı güvenliği](/en/docs/ai-agents-safety).
+`repo secret list` ve `repo secret get`, yapay zekâ ajanlarına MCP araçları olarak sunulur ve yalnızca adları ve özetleri döndürür. `set` ve `unset` CLI'da kalır; orada ajanlar insanlarla aynı `--current` kapısıyla karşılaşır. Kapı reddettiğinde JSON hatası, bir ajanın kullanıcıya olduğu gibi ilettiği komutları `errors[].next.options[].run` içinde taşır. Bkz. [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety).
 
 ## İlgili sayfalar
 

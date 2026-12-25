@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5.1
 language: it
-sourceHash: "96f35a9e6d25421a"
+sourceHash: "1b2e28f4417b433d"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -22,7 +22,7 @@ Un abbonamento ha al massimo un certificato di delega attivo. Ogni installazione
 
 ## Come arriva il certificato
 
-L'installazione genera le chiavi di firma sulla macchina, e l'account con cui si è effettuato l'accesso emette un certificato per quella chiave esatta. L'installazione richiede un accesso in grado di emettere certificati di delega. A un accesso più vecchio o a un membro senza quell'ambito viene indicato di eseguire di nuovo `rdc auth login` come proprietario o admin con la 2FA. Si possono creare certificati anche nel portale, in **Delegation certs**. Per le macchine senza una via verso il server account, vedi [On-premise offline e CLI](/it/docs/on-premise-offline).
+L'installazione genera le chiavi di firma sulla macchina, e l'account con cui si è effettuato l'accesso emette un certificato per quella chiave esatta. L'installazione richiede un accesso in grado di emettere certificati di delega. A un accesso più vecchio o a un membro senza quell'ambito viene indicato di eseguire di nuovo `rdc auth login` come proprietario o admin con la 2FA. Si possono creare certificati anche nel portale, in **Certificati**. Per le macchine senza una via verso il server account, vedi [On-premise offline e CLI](/it/docs/on-premise-offline).
 
 ## Sostituire o rinnovare un certificato
 
@@ -36,7 +36,9 @@ Il comando consegna il certificato al server in esecuzione, che lo verifica e ri
 
 ## Quando un certificato viene rifiutato
 
-Un certificato che il server rifiuta all'avvio non lo ferma. Il server parte con il livello gratuito, la firma delle licenze non è disponibile e `rdc server status` mostra `cert REFUSED (reason)`. Esegui `rdc server cert apply` con un certificato valido per ripararlo. Un certificato scaduto fa passare il server al livello gratuito nello stesso modo, e i servizi in esecuzione continuano a funzionare.
+All'avvio il server rifiuta un certificato malformato, emesso per un'altra chiave o non firmato da Rediacc. Lo mette quindi da parte, resta in funzione e non firma licenze: a una richiesta di licenza risponde 503 `DELEGATION_CERT_REFUSED`, e `rdc server status` mostra `cert REFUSED (reason)`. Lo stato mostra anche il livello gratuito, ma in questa condizione il server può solo inoltrare a Rediacc richieste di licenze gratuite, e per farlo serve una connessione a internet. Esegui `rdc server cert apply` con un certificato valido per ripararlo.
+
+Un certificato scaduto resta caricato, ma il server non firma licenze con esso. A una richiesta di licenza risponde 503 `DELEGATION_CERT_EXPIRED`. Le macchine rifiutano anche le licenze emesse prima con lo stesso certificato. `repo create`, `repo fork`, `repo commit`, `repo merge`, `repo promote`, `repo resize`, `repo expand`, `repo push`, `repo pull`, `repo migrate` e i backup pianificati si fermano finché non viene applicato un certificato valido e le licenze non sono rinnovate. `repo up`, `repo exec`, `repo down` e l'avvio automatico dopo un riavvio funzionano ancora, e i servizi in esecuzione continuano.
 
 | Motivo | Causa |
 |---|---|
@@ -51,7 +53,7 @@ Un certificato che il server rifiuta all'avvio non lo ferma. Il server parte con
 
 ## Proprietà di sicurezza
 
-Il modello di delega difende da licenze falsificate (il server firma solo entro i limiti del piano), dalla condivisione di un certificato tra distribuzioni (la divergenza della catena viene rilevata al rinnovo), dall'elusione della quota con più installazioni (un certificato per abbonamento) e dal rollback della catena. Il token di rinnovo concede solo il rinnovo.
+Il modello di delega difende da licenze falsificate (il server firma solo entro i limiti del piano), dalla condivisione di un certificato tra distribuzioni (un certificato rinnovato si adatta solo alla catena del server che lo ha richiesto), dall'elusione della quota con più installazioni (un certificato per abbonamento) e dal rollback della catena. Il token di rinnovo concede solo il rinnovo.
 
 Non difende da una chiave privata on-premise trapelata, che può firmare licenze fino alla scadenza del certificato. Revoca il certificato, emettine uno nuovo per una nuova chiave e tratta come sospette le licenze firmate dalla vecchia chiave. La chiave master upstream è la radice di fiducia.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "a7724d3e8b454838"
+sourceHash: "3308d220a8f2548e"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
@@ -20,7 +20,7 @@ L'inventaire est la page d'accueil du portail, à l'adresse **/account/dashboard
 La bande au-dessus des cartes contient trois tuiles, dans cet ordre :
 
 - **Stockage de sauvegarde** affiche l'espace de sauvegarde hébergé utilisé par rapport au quota du forfait. Lorsque des machines signalent des sauvegardes échouées au cours des dernières 24 heures, la tuile ajoute leur nombre et combien de machines ont répondu.
-- **Machines** affiche les machines utilisées par rapport au nombre de l'offre, et combien sont nouvelles.
+- **Machines** affiche les machines qui comptent par rapport au nombre que le forfait couvre, et combien sont nouvelles. Une nouvelle machine compte après 7 jours.
 - **Crédits IA** affiche les crédits restants, ou `Avec votre propre fournisseur` lorsque l'organisation utilise son propre fournisseur de modèles.
 
 Chaque tuile se remplit dès que sa réponse arrive, de sorte qu'une réponse lente ne bloque jamais les autres.

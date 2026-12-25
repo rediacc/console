@@ -1,6 +1,6 @@
 ---
 title: "验证与修复备份"
-description: "检查快照能否恢复，证明口令有效，修复损坏的数据块，抢救剩余内容，并阅读失败告警。"
+description: "检查快照能否恢复，证明磁盘密钥有效，修复损坏的数据块，抢救剩余内容，并阅读失败告警。"
 category: "Guides"
 tags:
   - backup
@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.5
 language: zh
-sourceHash: "95856f79d2165988"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "c85e91efbd4a61a6"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 验证与修复备份
@@ -20,7 +20,7 @@ sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 |-------|--------|--------|
 | `unverified` | 每个新快照 | 尚未证明任何事 |
 | `verified` | 运行后的抽查、`--deep`，或一次干净的 `--store` 检查 | 锚点或已存储的数据块与其哈希一致 |
-| `proven` | `rdc backup check` 或 `--restore-test` | 口令能够打开真实内容 |
+| `proven` | `rdc backup check` 或 `--restore-test` | 磁盘密钥能够打开真实内容 |
 | `failed` | 任何发现问题的检查 | 不可依赖 |
 
 `failed` 的快照会一直保持失败，直到一次读取了相同数据的检查通过。保留策略还会保留每个流最新的 `verified` 快照和最新的 `proven` 快照，删除其中任何一个都会被拒绝。
@@ -37,9 +37,9 @@ rdc backup check my-app
 - `--deep` 会在机器上重新计算每个单元的哈希。
 - `--store` 让服务器重新计算每个已存储数据块的哈希，并指出任何缺失或损坏的数据块。检查范围包括该仓库、它的分叉以及它在其他机器上的副本，因为它们共享数据块。
 - `--restore-test` 会从存储中把锚点的快照恢复到一个临时名称下，进行比较，然后删除该副本。当源机器没有足够的空闲空间时，`--restore-to <machine>` 可在别处运行。
-- `rdc backup check` 取此仓库在其机器上的最新快照，用口令打开它的列表，并把一个文件恢复到临时目录。分叉请用 `name:tag` 检查。`--path <file>` 用来选择文件。没有存储列表的快照不会被标为 `proven`。
+- `rdc backup check` 取此仓库由其所在机器生成的最新快照，用磁盘密钥打开它的列表，并把一个文件恢复到临时目录。分叉请用 `name:tag` 检查。`--path <file>` 用来选择文件。没有存储列表的快照不会被标为 `proven`。
 
-前三个选项不能组合使用。计划单元不持有口令，所以 `check` 和 `--restore-test` 要在 CLI 中运行。每月和每季度一次是合理的频率。
+前三个选项不能组合使用。计划单元不持有磁盘密钥，所以 `check` 和 `--restore-test` 要在 CLI 中运行。每月运行一次 `check`、每季度运行一次 `--restore-test` 是合理的频率。
 
 ## 计划验证
 
@@ -50,7 +50,7 @@ rdc backup check my-app
 从未走完一次往返的机器，就不算已经备份。
 
 1. 运行 `rdc backup snapshot my-app`。
-2. 用 `rdc backup manifests my-app` 确认。
+2. 用 `rdc backup manifests my-app -o json` 确认。
 3. 运行 `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`。
 4. 比较该副本，然后运行 `rdc repo delete my-app-drill --yes`。
 

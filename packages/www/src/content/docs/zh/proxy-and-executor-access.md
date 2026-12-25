@@ -8,11 +8,11 @@ tags:
 subcategory: architecture
 order: 4.1
 language: zh
-sourceHash: "c0f48107a17d5856"
+sourceHash: "2db6e84fc71217bb"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
-# 访问与机器通行证
+# 执行器访问与机器通行证
 
 人员和命令服务通过短期通行证访问机器，组织还可以限制每个 SSH 密钥可以从哪些网络地址连接。执行模型请参见[代理与执行器](/zh/docs/proxy-and-executor)。
 

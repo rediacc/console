@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: pt
-sourceHash: "07a0ff5817d4e65a"
+sourceHash: "f2ea6e33683c8bb7"
 sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
@@ -67,7 +67,7 @@ O resultado de uma ferramenta MCP traz o mesmo código de erro em `structuredCon
 | `REDIACC_KEY_ROTATED` | A chave da configuração foi rodada depois de a concessão ser criada, por isso é preciso autorizá-la de novo. |
 | `POLICY_DENIED` | A adesão voluntária ou o limite da política da organização não permite a ferramenta. |
 | `NEEDS_CONFIRMATION` | A chamada precisa da confirmação do utilizador antes de ser executada. |
-| `REDIACC_RATE_LIMITED` | Mais de 60 chamadas por minuto ou 5 em curso para uma mesma concessão. A mensagem indica os segundos de espera. |
+| `REDIACC_RATE_LIMITED` | Mais de 60 chamadas por minuto, ou mais de 5 em simultâneo, para uma mesma concessão. A mensagem indica os segundos de espera. |
 
 Um executor que processa um comando que altera a configuração também pode responder `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` ou `AUDIT_UNAVAILABLE`, e uma sessão que o executor perdeu responde `EXECUTOR_SESSION_UNKNOWN`. Consulte [Proxy e Executor](/pt/docs/proxy-and-executor).
 

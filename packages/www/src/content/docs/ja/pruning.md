@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ja
-sourceHash: "7c2b30b2192c07b9"
-sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
+sourceHash: "1c98de2c43a3357e"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # プルーニング
@@ -45,7 +45,7 @@ configに名前があるイメージが削除されることはなく、config�
 
 Webコンソールと`rdc serve`経由では、1回の実行で読み取るconfigは1つだけです。そのconfig自身がアーカイブしたイメージを一覧表示し、何も削除しません。削除するには、コンピューター上で`rdc`を使ってコマンドを実行してください。
 
-### フェーズ3：`--prune-unknown`（的を絞った方法）
+### `--prune-unknown`で不明なイメージを削除する
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -53,6 +53,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 状態ミラーが存在する前に作成され、その後マウントし直されていないリポジトリは、実際の状態にかかわらず、`rdc repo list -m`で`unknown`と表示されます。削除する前に、ドライランの結果を確認してください。
+
+`rdc repo up`でフォークを起動すると、フォークであることが記録され、`--prune-unknown`は記録されたフォークを削除しません。この方法で起動できるのは、いずれかのconfigに名前があるリポジトリだけです。元のリポジトリは、このコンピューターが読み取れるconfigによってのみ保護されます。一覧のイメージが別のコンピューターのconfigに属する場合は、ここで`--dry-run`なしにコマンドを実行しないでください。そのイメージが削除される可能性があります。
 
 実行すると、各イメージのGUID、サイズ、経過期間と、読み取ったconfigが一覧表示されます。ほかのコンピューターにあるconfigは含まれないため、そうしたconfigが使っているイメージが一覧に載ることがあります。
 
@@ -75,14 +77,10 @@ rdc config prune --refs-only
 | フラグ | 効果 |
 |------|--------|
 | `--purge-archived` | 猶予期間にかかわらず、アーカイブされたすべてのリポジトリをディスク鍵ごと削除します。これらのリポジトリのバックアップは二度と開けなくなります。実行前に確認し、エージェントは拒否します |
-| `--orphan-repos` | どのマシンにも配置されていないリポジトリのエントリを削除します。認証情報は完全に失われるため、先に`rdc config reconcile`を実行してください |
+| `--orphan-repos` | どのマシンにも配置されていないリポジトリのエントリを削除します。それらのディスク鍵は完全に失われるため、先に`rdc config reconcile`を実行してください |
 | `--gone-machine-repos` | configにもうないマシンに配置されていたエントリをアーカイブします。このバケットだけが対象になります |
 
 有効なリソース、認証情報、アカウントブロック、既知のホストに、触れることはありません。
-
-## 移行：状態ミラーのバックフィル
-
-`--prune-unknown`が使う状態ミラーは、フォーク時と、リポジトリの状態を保存するたびに書き込まれるため、一度もマウントし直されていない古いリポジトリには、ありません。バックフィルは、マシン上で運用担当者が行う作業です。`sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`を実行します。
 
 ## 安全性
 

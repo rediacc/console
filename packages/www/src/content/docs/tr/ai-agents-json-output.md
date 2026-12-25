@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 51
 language: tr
-sourceHash: "07a0ff5817d4e65a"
+sourceHash: "f2ea6e33683c8bb7"
 sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
-Her `rdc` komutu sonucunu tek bir JSON zarfı olarak yazdırabilir; böylece bir betik veya yapay zeka ajanı metin yerine sabit bir yapıyı ayrıştırır. `rdc` terminal olmadan çalıştığında (boru hattında, bir alt kabukta veya bir ajan tarafından başlatıldığında) çıktı kendiliğinden JSON'a geçer. Zorlamak için `--output json` (veya `-o json`) ekleyin.
+Her `rdc` komutu sonucunu tek bir JSON zarfı olarak yazdırabilir; böylece bir betik veya yapay zekâ ajanı metin yerine sabit bir yapıyı ayrıştırır. `rdc` terminal olmadan çalıştığında (boru hattında, bir alt kabukta veya bir ajan tarafından başlatıldığında) çıktı kendiliğinden JSON'a geçer. Zorlamak için `--output json` (veya `-o json`) ekleyin.
 
 ## Zarf
 
@@ -67,7 +67,7 @@ Bir MCP araç sonucu aynı hata kodunu `structuredContent.code` içinde taşır.
 | `REDIACC_KEY_ROTATED` | Grant oluşturulduktan sonra yapılandırma anahtarı döndürüldü, bu yüzden grant'in yeniden yetkilendirilmesi gerekir. |
 | `POLICY_DENIED` | Kullanıcının onayı ya da kuruluşun ilke üst sınırı bu aracı kabul etmiyor. |
 | `NEEDS_CONFIRMATION` | Çağrının çalışmadan önce kullanıcı onayına ihtiyacı var. |
-| `REDIACC_RATE_LIMITED` | Tek bir grant için dakikada 60'tan fazla çağrı veya aynı anda 5'ten fazla çağrı yapıldı. Mesajda beklenecek saniye yazar. |
+| `REDIACC_RATE_LIMITED` | Tek bir grant için dakikada 60'tan fazla çağrı veya aynı anda 5'ten fazla çağrı yapıldığında. Mesajda beklenecek saniye yazar. |
 
 Yapılandırmayı değiştiren bir komutu çalıştıran yürütücü ayrıca `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` veya `AUDIT_UNAVAILABLE` ile yanıt verebilir. Yürütücünün kaybettiği bir oturum ise `EXECUTOR_SESSION_UNKNOWN` döndürür. Bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor).
 
@@ -126,7 +126,7 @@ if not envelope["success"]:
 
 ## İlgili sayfalar
 
-- [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
 - [AGENTS.md şablonu](/en/docs/agents-md-template)
 - [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
 - [Uzak MCP Sunucusu](/tr/docs/ai-agents-mcp-remote)

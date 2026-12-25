@@ -8,20 +8,20 @@ tags:
 subcategory: frameworks
 order: 6
 language: tr
-sourceHash: "ada48290802138bd"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "9b62d022863d0938"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-PCI DSS v4.0.1, kart sahibi verilerini saklayan, işleyen veya ileten her organizasyon için geçerlidir. Referans: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
+PCI DSS v4.0.1, kart sahibi verilerini saklayan, işleyen veya ileten her kuruluş için geçerlidir. Referans: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
 
-Rediacc altyapı araçlarıdır ve PCI sertifikalı bir servis değildir. Depo yalıtımı ve şifrelemesi, kart sahibi verilerini tutan sistemleri daraltabilir. Kapsam belirleme, kanıt ve değerlendirme, organizasyonun değerlendiricisiyle yürüttüğü iş olarak kalır.
+Rediacc altyapı araçlarıdır ve PCI sertifikalı bir servis değildir. Depo yalıtımı ve şifrelemesi, kart sahibi verilerini tutan sistemleri daraltabilir. Kapsam belirleme, kanıt ve değerlendirme, kuruluşun değerlendiricisiyle yürüttüğü iş olarak kalır.
 
 ## Gereksinim Eşlemesi
 
 | Gereksinim | Rediacc yeteneği |
 |-------------|--------------------|
 | Gereksinim 1, ağ güvenliği kontrolleri | Her depo kendi Docker daemon'unda ve ağında çalışır ve farklı depoların konteynerleri iletişim kurmaz. |
-| Gereksinim 2, güvenli yapılandırmalar | Rediaccfile yaşam döngüsü kancaları yapılandırmayı yeniden üretilebilir kılar. Şifreleme kimlik bilgilerini operatör üretir. |
+| Gereksinim 2, güvenli yapılandırmalar | Rediaccfile yaşam döngüsü kancaları yapılandırmayı yeniden üretilebilir kılar. Şifreleme kimlik bilgileri rastgeledir. |
 | Gereksinim 3, saklanan hesap verilerini koruma | Her depo durağan halde kendi anahtarıyla şifrelenir. |
 | Gereksinim 4, iletimdeki verileri koruma | Uzak işlemler SSH üzerinden çalışır ve yedekler şifreli birimleri aktarır. |
 | Gereksinim 6, güvenli geliştirme | Bir fork, üretimle bağlantısı olmayan bir test ortamı sağlar. Bir fork yine de üretim verisini tutar; bu yüzden temizleyin ya da kapsam içinde sayın. |
@@ -29,7 +29,7 @@ Rediacc altyapı araçlarıdır ve PCI sertifikalı bir servis değildir. Depo y
 | Gereksinim 8, tanımlama ve kimlik doğrulama | SSH anahtarları, IP bağlamalı kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. |
 | Gereksinim 9, fiziksel erişim | Makineleri müşteri denetler. Şifreli birimler kimlik bilgileri olmadan okunamaz. |
 | Gereksinim 10, günlükleme ve izleme | Denetim günlüğü kimlik doğrulamayı, API token'larını, yapılandırma deposunu, lisanslamayı ve makine işlemlerini kaydeder; kullanıcıya, ekibe, türe ve tarihe göre filtrelenebilir ve JSON olarak dışa aktarılabilir. |
-| Gereksinim 12.8, üçüncü taraf sağlayıcılar | Depo verileri Rediacc tarafından işlenmez. |
+| Gereksinim 12.8, üçüncü taraf sağlayıcılar | Rediacc depo verilerini işlemez; şifreli olarak sakladığı barındırılan yedekler ile kuruluş bunları kullandığında [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları hariçtir. |
 
 ## Ağ Bölümleme
 
@@ -42,7 +42,7 @@ Bu bölümlemenin belirli bir kart sahibi verisi ortamı için Gereksinim 1'i ka
 Kendi sunucunuzda barındırma kapsamı şu şekillerde azaltabilir:
 
 - Rediacc üzerinden kart sahibi verisi akışında hiçbir bulut sağlayıcısı yer almaz.
-- Şifreleme kimlik bilgileri operatörün yerel yapılandırmasında kalır.
+- Şifreleme kimlik bilgileri müşterinin yapılandırmasında tutulur.
 - Fiziksel güvenliği müşteri yönetir.
 
 Rediacc hesap servisi, depo içeriğini değil, hesap ve lisanslama verilerini işler. Kart sahibi verilerini yapılandırma deposu girdilerinden, depo adlarından ve etiketlerinden uzak tutun.

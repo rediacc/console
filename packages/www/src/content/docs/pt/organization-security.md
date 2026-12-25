@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "e083e3a4a0dfe364"
+sourceHash: "c16983456817e76d"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -18,13 +18,13 @@ A página Segurança da org do portal define proteções que valem para todos os
 
 ## Estado de dois fatores dos membros
 
-Proprietários e administradores veem uma coluna 2FA na página Equipa. Cada membro mostra TOTP, Passkey ou Nenhum, e o filtro Sem 2FA lista só os membros que não têm nenhum dos dois. Um membro que não é proprietário nem administrador não vê a coluna, e o pedido de membros omite o campo.
+Proprietários e administradores veem uma coluna 2FA na página Membros. Cada membro mostra TOTP, Passkey ou Nenhum, e o filtro Sem 2FA lista só os membros que não têm nenhum dos dois. Um membro que não é proprietário nem administrador não vê a coluna, e o pedido de membros omite o campo.
 
 Uma passkey associada a qualquer identidade de config do membro conta como segundo fator, tal como uma app de autenticação.
 
 ## Códigos de backup
 
-Depois de a configuração da 2FA mostrar os códigos de backup, o botão Códigos guardados regista que o membro os guardou. A confirmação é apagada quando os códigos são gerados de novo. A linha Os códigos de backup estão guardados da lista de verificação de segurança acompanha essa confirmação. Consulte [Segurança da Conta e API](/pt/docs/account-security).
+Depois de a configuração da 2FA mostrar os códigos de backup, o botão `Guardei os meus códigos` regista que o membro os guardou. A confirmação é apagada quando os códigos são gerados de novo. A linha Os códigos de backup estão guardados da lista de verificação de segurança acompanha essa confirmação. Consulte [Segurança da Conta e API](/pt/docs/account-security).
 
 ## Exigir dois fatores
 
@@ -40,7 +40,7 @@ Cada alteração grava um evento `org.security.setting_changed` com o valor ante
 
 ## Tolerância e suspensão
 
-Cada membro sem 2FA está num de três estados:
+Enquanto o requisito está ativo, cada membro está num de três estados:
 
 | Estado | Significado |
 |---|---|
@@ -123,7 +123,7 @@ O cartão Nível de segurança oferece três predefinições. Padrão é o que u
 | E-mails de segurança obrigatórios | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | Máximo do bloqueio por inatividade do armazenamento (minutos) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | Máximo da janela de aprovação (minutos) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| Permissão perigosa | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Permitir por sua conta e risco | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | Convidar novamente após mudança de chave | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | Mínimo de verificação adicional | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | Modos de IA desativados | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
@@ -162,11 +162,11 @@ O cartão Lista de verificação de segurança enumera as proteções que nenhum
 - dois fatores para cada proprietário e administrador;
 - domínios de convite definidos.
 
-Uma linha está concluída, por fazer, indisponível (uma proteção ainda não oferecida, como o início de sessão único, SCIM, domínios verificados, uma lista de IP permitidos ou uma exportação de auditoria) ou não aplicável (uma linha do armazenamento de configuração numa organização sem armazenamento). A pontuação é o peso cumprido sobre o peso aplicável, em 100, entre as linhas e cada configuração de nível; uma configuração de nível conta como cumprida a partir do mínimo de Reforçado ou mais rigorosa.
+Uma linha está concluída, por fazer, ainda não disponível (uma proteção que o Rediacc por agora não oferece, como o início de sessão único, SCIM, domínios verificados, uma lista de IP permitidos ou uma exportação de auditoria) ou não aplicável (uma linha do armazenamento de configuração numa organização sem armazenamento). A pontuação é o peso cumprido sobre o peso aplicável, em 100, entre as linhas e cada configuração de nível; uma configuração de nível conta como cumprida a partir do mínimo de Reforçado ou mais rigorosa.
 
 ## Alterações retidas
 
-Uma alteração que afrouxa uma configuração de nível não se aplica de imediato, venha de que página vier: as configurações da organização, as configurações de sessão, aprovação e passes SSH do armazenamento de configuração, Dangerously allow, o interruptor de novo convite, o registo da política ou a aplicação de um nível. A resposta é HTTP 202 com os valores inalterados, e o cartão Alterações de segurança pendentes mostra a alteração.
+Uma alteração que afrouxa uma configuração de nível não se aplica de imediato, venha de que página vier: as configurações da organização, as configurações de sessão, aprovação e passes SSH do armazenamento de configuração, Permitir por sua conta e risco, o interruptor de novo convite, o registo da política ou a aplicação de um nível. A resposta é HTTP 202 com os valores inalterados, e o cartão Alterações de segurança pendentes mostra a alteração.
 
 - Um segundo proprietário ou administrador, que não quem a propôs, aprova-a com dois fatores e uma sessão elevada, e ela aplica-se de imediato.
 - Uma organização sem um segundo proprietário ou administrador aplica-a ao fim de 24 horas, a não ser que um proprietário ou administrador a cancele antes.

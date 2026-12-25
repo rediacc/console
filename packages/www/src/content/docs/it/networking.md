@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: it
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Networking
@@ -29,11 +29,11 @@ L'isolamento è automatico e richiede un kernel Linux 6.1 o successivo.
 
 Un reverse proxy Traefik su ogni macchina rileva in pochi secondi i container in esecuzione di tutti i repository, ne legge le etichette e applica il risultato: routing HTTP/HTTPS, terminazione TLS e inoltro TCP/UDP.
 
-Un container avviato con `renet compose` diventa instradabile senza alcuna configurazione manuale del proxy. L'aggiornamento dell'agente Rediacc su una macchina non interrompe il traffico: il proxy continua a servire l'ultima configurazione nota e i container applicativi non vengono toccati.
+Un container con l'etichetta `rediacc.service_port` avviato con `renet compose` diventa instradabile senza alcuna configurazione manuale del proxy. L'aggiornamento dell'agente Rediacc su una macchina non interrompe il traffico: il proxy continua a servire l'ultima configurazione nota e i container applicativi non vengono toccati.
 
 Due livelli di etichette controllano il routing:
 
-- **Le etichette `rediacc.*`** vengono iniettate automaticamente. Un container che ha solo queste ottiene una route automatica, `{service}.{repo}.{machine}.{baseDomain}`. Un fork ottiene `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` sotto il certificato wildcard del genitore, quindi un fork non richiede un nuovo certificato.
+- **Le etichette `rediacc.*`** vengono iniettate automaticamente. Un servizio che imposta anche `rediacc.service_port` ottiene una route automatica, `{service}.{repo}.{machine}.{baseDomain}`. Un fork ottiene `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` sotto il certificato wildcard del genitore, quindi un fork non richiede un nuovo certificato.
 - **Le etichette `traefik.*`** si scrivono nel file compose per domini personalizzati, TLS ed entrypoint.
 
 Vedi [Etichette di routing](/it/docs/networking-labels) per entrambi i livelli.
@@ -77,7 +77,13 @@ In pochi secondi la route viene scoperta e viene richiesto un certificato, e `ht
 
 ## Risoluzione dei problemi
 
-Esegui i controlli sulla macchina con `renet proxy status`, `renet proxy routes` e `renet proxy health`.
+L'agente Rediacc sulla macchina riporta lo stato del proxy, le sue route e la loro salute. Dalla workstation:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | Problema | Causa | Soluzione |
 |---|---|---|

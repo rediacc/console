@@ -1,6 +1,6 @@
 ---
 title: Järelevalveta aken ja masinavõti
-description: Lase Rediacci agendil töötada edasi, kui kedagi pole kohal, kindla akna või püsiva masinavõtmega, ning kummagi riskid.
+description: Lase Rediacci agendil töötada edasi, kui kedagi pole kohal, kindla akna või masinavõtmega, ning kummagi riskid.
 category: Guides
 tags:
   - account
@@ -8,28 +8,28 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "af5d0f4eb541b3a1"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "a90549edbe4dcd1a"
+sourceCommit: "ad1f34d80f1620aa8fa9c49de96d59e6d4c5e49d"
 ---
 
-Vaikimisi ei juhtu meeskonna masinates midagi, kui kedagi pole kohal. Meeskonna administraator saab lubada agendil töötada edasi järelevalveta kindla akna jooksul ja organisatsiooni omanik saab selle asemel valida püsiva masinavõtme. Mõlemad kehtivad ainult automaatselt ohutute parandustele ([Agentne haldus](/et/docs/agentic-operations#findings)).
+Vaikimisi ei juhtu meeskonna masinates midagi, kui kedagi pole kohal. Meeskonna administraator saab lubada agendil töötada edasi järelevalveta kindla akna jooksul ja organisatsiooni omanik saab selle asemel valida masinavõtme, mis töötab kõige rohkem 30 päeva. Mõlemad kehtivad ainult automaatselt ohutute parandustele ([Agentne haldus](/et/docs/agentic-operations#findings)).
 
 ## Akna avamine
 
 1. Avamisel märgib meeskonna administraator ruudu **Lase agendil töötada, kui kedagi pole siin**.
-2. Märgi esmalt ohuruut. See algab märkimata ning nõusolek salvestatakse teksti versiooni, aja, kasutaja ja organisatsiooniga. Uus teksti versioon küsib enne järgmist kasutust uuesti.
-3. Vali 8, 12 või 24 tundi.
+2. Vali 8, 12 või 24 tundi.
+3. Loe allolevat hoiatust ja märgi selle ruut. See algab märkimata ning aken avaneb alles pärast selle märkimist. Nõusolek salvestatakse teksti versiooni, aja, kasutaja ja organisatsiooniga. Uus teksti versioon küsib enne järgmist kasutust uuesti.
 
 Akna ajal:
 
-- Käitaja hoiab seadistuse võtit ainult mälus, mitte kunagi kettal, kuni aken lõpeb.
+- Käitaja avab oma töömälus kinnitatud masinad ja hoidlad ning konfiguratsiooni SSH-võtme ja seaded ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). Kinnitus on kontoserveris pitseeritult, kuni see aegub.
 - See käivitab kontrollid meeskonna intervalliga ja rakendab ainult automaatselt ohutuid parandusi.
 - Iga muu parandus ja iga valik, mis võib andmeid kaotada, ootab küsimuskaardina automatiseeritud vestluses ning meeskonna administraatorid saavad teate ja häire.
 - Käitaja annab aru iga 2 minuti järel. Aken, mis on vaikinud 10 minutit, märgitakse peatunuks, avaneb leid „agent peatunud“ ning akna avanud administraatorit ja meeskonna administraatoreid hoiatatakse.
 
 ## Akna lõpp
 
-Käitaja ei alusta uut tööd ja palub akna avanud administraatoril valida kahe vastuse vahel. Jätka lubab käimasoleval ülesandel lõpule jõuda kõige rohkem 2 tunniga ja eemaldab seejärel konteineri. Eemalda kohe eemaldab selle otsekohe. Mõlemal juhul võti kustutatakse ja agendi vestlusajalugu säilib.
+Käitaja ei alusta uut tööd ja palub akna avanud administraatoril valida kahe vastuse vahel. **Jätka, kuni praegune ülesanne on lõpetatud (kuni 2 tundi)** lubab käimasoleval ülesandel jätkuda, kuni see on valmis, hiljemalt kinnituse aegumiseni, ja eemaldab seejärel konteineri. **Eemalda konteiner kohe** eemaldab selle otsekohe. Kui töö on lõppenud, loobub käitaja konfiguratsiooni avatud osadest. Agendi vestlusajalugu säilib.
 
 ## Riskid
 
@@ -37,11 +37,11 @@ Kui keegi ei jälgi, võib agent teenuse peatada, kustutada andmeid, mida parand
 
 Andmekaoga sammud ei kuulu kunagi akna, lubatud hulga ega loa alla. Igaüks küsib oma küsimuse, kui seda täidetakse. Režiim jääb igas paigalduses välja lülitatuks, kuni kehtiv nõusolekutekst on Rediacci poolt üle vaadatuks märgitud, ja seni on valik selle põhjusega keelatud.
 
-## Püsiv masinavõti
+## Masinavõti
 
-Organisatsiooni omanik saab valida masinas hoitava võtme, mis avab organisatsiooni võtme koopia järelevalveta kontrollideks ilma aknata. Sellel on sama automaatselt ohutu piir ja sama ülevaatusvärav.
+Organisatsiooni omanik saab valida võtme, mida hoiab masin, järelevalveta kontrollideks ilma aknata. See avab kinnitatud masinad ja hoidlad ning konfiguratsiooni SSH-võtme ja seaded ega sisalda organisatsiooni võtit. Sellel on sama automaatselt ohutu piir ja sama ülevaatusvärav.
 
-Ohutekst on rangem: kuni tühistamiseni saab masinas olev võti lugeda organisatsiooni kõiki seadistusi. Nõusolek salvestatakse eraldi ja võti on loetletud nupuga **Tühista**. Varastatud võti on rikkumine ning omanikku teavitatakse rikkumisteatega. Luba see ainult masinas, mis on füüsiliselt ja haldusmõttes usaldatud.
+Ohutekst on rangem: kuni see tühistatakse või aegub (hiljemalt 30 päeva pärast), saab masinas olev võti avada kinnitatud masinad ja hoidlad koos nende saladustega. Nõusolek salvestatakse eraldi ja võti on loetletud nupuga **Tühista**. Varastatud võti on rikkumine ning omanikku teavitatakse rikkumisteatega. Luba see ainult masinas, mis on füüsiliselt ja haldusmõttes usaldatud.
 
 ## Seotud
 

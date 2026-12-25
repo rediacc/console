@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.1
 language: fr
-sourceHash: "a1e959b856813f14"
+sourceHash: "26539a11dfb215b1"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -27,7 +27,7 @@ Sous les sessions figure l'historique des événements, avec un filtre par type,
 
 L'historique a deux portées. La portée personnelle n'affiche que les événements du membre. La portée organisation affiche les événements de tous les membres aux propriétaires et aux administrateurs, et un sélecteur la restreint à l'équipe courante ou l'étend à toutes les équipes.
 
-`rdc` ajoute à cet historique ses commandes sur les machines. Un tel événement contient les noms de la machine et de l'application, la commande, son résultat et, après un échec, un texte d'erreur. Il est conservé trois mois. Sur [un serveur de comptes en propre](/fr/docs/on-premise), ils sont conservés aussi longtemps que ses autres événements.
+`rdc` ajoute à cet historique ses commandes sur les machines. Un tel événement contient les noms de la machine et de l'application, la commande, son résultat et, après un échec, un texte d'erreur. Il est conservé trois mois. Sur [un serveur de compte en propre](/fr/docs/on-premise), ils sont conservés aussi longtemps que ses autres événements.
 
 ## Paramètres du compte
 

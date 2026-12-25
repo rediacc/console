@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.2
 language: pt
-sourceHash: "730579437467ecf3"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "442892003ed3dd89"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # OAuth do Hub
@@ -29,6 +29,9 @@ O Hub funciona com qualquer fornecedor OAuth2 padrão. As definições são vari
 | `HUB_OAUTH_REDIRECT_URI` | Substituição do URL de callback, calculado quando vazio | Não |
 | `HUB_OAUTH_SCOPES` | Âmbitos adicionais, separados por espaços | Não |
 | `HUB_SESSION_SECRET` | Cadeia hexadecimal para assinar os cookies de sessão, 32 bytes ou mais | Recomendada |
+| `HUB_ALLOWED_GROUPS` | Grupos cujos membros podem iniciar sessão, separados por vírgulas; `*` sozinho para todos | Sim |
+| `HUB_OAUTH_GROUPS_PATH` | Caminho com pontos até aos grupos no JSON do userinfo, por predefinição `groups` ao lado do nome de utilizador | Não |
+| `HUB_ADMIN_USERS` | Nomes de utilizador dos administradores, separados por vírgulas | Não |
 
 O caminho do userinfo é um caminho separado por pontos para dentro da resposta JSON. Para `{"ocs":{"data":{"id":"alice"}}}`, use `ocs.data.id`.
 
@@ -62,7 +65,15 @@ HUB_OAUTH_USERINFO_PATH=login
 HUB_OAUTH_SCOPES=read:user
 ```
 
-Qualquer utilizador que consiga autenticar-se no fornecedor configurado pode abrir um ambiente. Restrinja o acesso no fornecedor, por exemplo com uma aplicação OAuth dedicada ou uma política de grupo.
+Iniciar sessão no fornecedor não basta. O Hub só deixa entrar um utilizador quando um dos grupos dele está em `HUB_ALLOWED_GROUPS`. Lê os grupos na resposta do userinfo, por predefinição no campo `groups` ao lado do nome de utilizador. Sem `HUB_ALLOWED_GROUPS`, todos os inícios de sessão são recusados. O valor `*`, sozinho, deixa entrar qualquer pessoa que consiga iniciar sessão no fornecedor.
+
+O GitHub não envia grupos nesta resposta, pelo que os nomes de grupos não funcionam com ele, e `*` deixa entrar qualquer conta do GitHub. Use um fornecedor que envie grupos quando o acesso tiver de ser limitado.
+
+Uma sessão dura no máximo 24 horas. Termina mais cedo quando o utilizador sai, com `sudo renet hub signout <username>` ou `--all`, ou quando o Hub reinicia com definições de início de sessão alteradas. Qualquer outro reinício não termina a sessão de ninguém.
+
+A remoção de um utilizador no fornecedor produz efeito no início de sessão seguinte. [Operações do Hub](/pt/docs/hub-operations) mostra como terminar o acesso de imediato.
+
+Defina primeiro `HUB_ALLOWED_GROUPS` em `hub/.env` e depois atualize o agente com `rdc machine setup <machine>`.
 
 ## Relacionado
 

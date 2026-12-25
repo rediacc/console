@@ -8,7 +8,7 @@ tags:
 subcategory: operations
 order: 15
 language: es
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -81,7 +81,7 @@ La canalización de auditoría es una entrada para los controles de registro y s
 **/account/console/audit** es la vista en el portal de las acciones realizadas mediante la consola web, para propietarios y administradores. Responde a quién ejecutó qué, y es la comprobación más rápida antes de conectar un SIEM.
 
 1. Lee los registros: ejecuciones de comandos, guardados de configuración y política, verificaciones reforzadas y revelaciones, de más reciente a más antiguo, con hora, tipo, actor, destino y detalle. Los actores de agentes y de soporte aparecen marcados.
-2. Filtra por tipo de evento o ID de usuario del actor, y selecciona **Load more** para ver registros más antiguos.
+2. Filtra por tipo de evento o ID de usuario del actor, y selecciona **Cargar más** para ver registros más antiguos.
 3. Comprueba la cadena de hashes. Cada día muestra íntegro, roto o aún no compactado, y se cuentan los registros ilegibles.
 
 Una organización con un plan sin auditoría ve una vista previa de los recuentos diarios de registros y un enlace a la página de suscripción.

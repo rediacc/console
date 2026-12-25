@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: fr
-sourceHash: "fac0d7d523070cd5"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Certificats TLS
@@ -55,7 +55,7 @@ Si `data/tls/<domain>/` reste vide, vérifiez trois choses :
 
 1. Le conteneur routé porte `rediacc.cert_export=true`.
 2. Le domaine apparaît dans l'une de ses règles Traefik `Host` ou `HostSNI` et a un certificat émis.
-3. L'export est installé : exécutez `sudo renet cert export-install` sur la machine.
+3. L'export est installé. `rdc machine infra push <machine>` l'installe avec le proxy ; relancez la commande en cas de doute.
 
 ## Cache de certificats côté client
 

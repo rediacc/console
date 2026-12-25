@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: it
-sourceHash: "0bdbbdb107da03a9"
+sourceHash: "71b352929b51e284"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -19,13 +19,13 @@ Registrando un account si crea automaticamente un'organizzazione. L'organizzazio
 
 ## Organizzazioni
 
-Ogni organizzazione ha un nome univoco, che per impostazione predefinita è l'email del proprietario, un abbonamento e un team predefinito a cui ogni membro si unisce automaticamente. I nuovi account iniziano con una prova di 14 giorni. La regione dei dati scelta in fase di registrazione è definitiva, e il badge della regione nel portale la mostra. Vedi [Regioni dei dati](/it/docs/data-regions). Gli account sul canale Edge mostrano un badge Edge nella barra laterale. Vedi [Canali di rilascio](/it/docs/release-channels).
+Ogni organizzazione ha un nome univoco, che per impostazione predefinita è l'email del proprietario, un abbonamento e un team predefinito a cui ogni membro si unisce automaticamente. I nuovi account iniziano con il piano Gratuito. La regione dei dati scelta in fase di registrazione è definitiva, e il badge della regione nel portale la mostra. Vedi [Regioni dei dati](/it/docs/data-regions).
 
 ## Limiti del piano
 
-Ogni piano stabilisce le licenze flottanti incluse in un abbonamento e i limiti che ne derivano. Una licenza copre fino a 5 macchine. Vedi [Macchine e cluster](/it/docs/subscription-licensing-slots) per come viene conteggiata una macchina.
+Ogni piano stabilisce il numero di licenze incluse in un abbonamento e i limiti che ne derivano. Una licenza copre fino a 5 macchine. Vedi [Macchine e cluster](/it/docs/subscription-licensing-slots) per come viene conteggiata una macchina.
 
-| Piano | Licenze flottanti | Macchine | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina |
+| Piano | Licenze | Macchine | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina |
 |---|---|---|---|---|---|---|---|
 | Licenza gratuita | 1 | Qualsiasi numero | 3 | 0 | 1 | 1 | 16 |
 | Gratuito | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
@@ -45,13 +45,13 @@ La dimensione del repository e le configurazioni al mese di Enterprise sono valo
 | Admin | Invitare e rimuovere membri, gestire i team, revocare i token API |
 | Member | Consultare i dati dell'organizzazione, creare token API, usare i team assegnati |
 
-Solo il proprietario gestisce la fatturazione: avvio di un piano, modifica del profilo di fatturazione, upgrade o disdetta. Con la disdetta l'account passa al piano Gratuito.
+Solo il proprietario gestisce la fatturazione: avvio di un piano, modifica del profilo di fatturazione, upgrade o disdetta. Un piano disdetto resta attivo fino alla fine del periodo già pagato, poi l'account passa al piano Gratuito. Vedi [Disdire e recedere](/it/docs/subscription-licensing#disdire-e-recedere).
 
 ### Invitare un membro
 
 1. Apri **Organization > Members** nel portale.
-2. Seleziona **Invite** e inserisci l'email di lavoro.
-3. Invia l'invito. Resta in sospeso finché non viene accettato.
+2. Inserisci l'email di lavoro sotto **Invita membro**.
+3. Seleziona **Invia invito**. L'invito resta in sospeso finché non viene accettato.
 
 Gli inviti in sospeso contano per il limite di utenti del piano. Rimuovendo un membro si revocano subito i suoi token API e i token dell'archivio di configurazione.
 

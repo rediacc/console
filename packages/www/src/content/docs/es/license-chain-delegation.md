@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.1
 language: es
-sourceHash: "f2f11e2edbd36f4c"
+sourceHash: "a3d1a527c6db0f6e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -33,7 +33,7 @@ El valor predeterminado se aplica cuando no se solicita ninguna duración, y el 
 
 El cuadro de diálogo de creación muestra la duración efectiva y explica por qué se acortó: el máximo del plan, un ajuste de la suscripción o el fin de la suscripción.
 
-Las instalaciones con renovación automática renuevan cuando queda aproximadamente un tercio de la validez, nunca más tarde del umbral configurado.
+Las instalaciones con renovación automática renuevan cuando queda aproximadamente un tercio de la validez, pero nunca antes del número configurado de días previos a la caducidad (14 de forma predeterminada).
 
 ## Un certificado activo
 
@@ -55,10 +55,9 @@ La creación se limita a 10 intentos por cada 24 horas móviles y suscripción, 
 
 ## Activar la renovación automática
 
-1. Abre **/account/delegation-certs** y selecciona **Get auto-renew token**.
-2. Copia los valores `UPSTREAM_URL` y `UPSTREAM_API_KEY` en el `.env` on-premise.
+`rdc server install` la activa cuando la cuenta con la sesión iniciada emite el certificado. El comando crea un token y escribe los valores `UPSTREAM_URL` y `UPSTREAM_API_KEY` en los ajustes del servidor. El portal no tiene ningún botón para este token.
 
-El token es solo de renovación, nunca caduca y no puede leer ni cambiar nada más. Solo se puede generar en esta página. Los ajustes del entorno están en [Instalación on-premise](/es/docs/on-premise).
+El token nunca caduca y no da acceso a la cuenta: puede renovar el certificado y, si activas el reenvío de mensajes push, enviarlos. Los ajustes del entorno están en [Instalación on-premise](/es/docs/on-premise).
 
 ## Relacionado
 

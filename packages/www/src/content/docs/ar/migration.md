@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: ar
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # دليل الترحيل
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-استخدم `renet compose --` ولا تستخدم `docker compose` أو `sudo docker` أبداً. يضيف الغلاف شبكة المضيف والعناوين الخاصة بكل خدمة واكتشاف الخدمات التي تعتمد عليها المستودعات، ويُرفض `docker compose` المجرد أثناء التحقق. كما يُسقط `sudo` المتغير `DOCKER_HOST`، فتذهب الحاويات إلى خدمة النظام. تفاصيل دورة الحياة في [الخدمات](/ar/docs/services).
+استخدم `renet compose --`، وهو أمر وكيل Rediacc على الجهاز، ولا تستخدم `docker compose` أو `sudo docker` أبداً. يضيف الغلاف شبكة المضيف والعناوين الخاصة بكل خدمة واكتشاف الخدمات التي تعتمد عليها المستودعات، ويُرفض `docker compose` المجرد أثناء التحقق. كما يُسقط `sudo` المتغير `DOCKER_HOST`، فتذهب الحاويات إلى خدمة النظام. تفاصيل دورة الحياة في [الخدمات](/ar/docs/services).
 
 ## 5. تكييف ملف compose
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-يركّب `repo up` المستودع ويشغّل خدمة Docker الخاصة به وينفّذ `up()` من ملفات Rediaccfile. ولبدء الخدمات تلقائياً بعد إعادة تشغيل الخادم، شغّل `rdc repo admin autostart enable my-project`، الذي يخزّن مفتاحاً على الخادم فيستطيع أي صاحب صلاحيات جذر تركيب المستودع. راجع [الخدمات](/ar/docs/services-autostart).
+يركّب `repo up` المستودع ويشغّل خدمة Docker الخاصة به وينفّذ `up()` من ملفات Rediaccfile. ولبدء الخدمات تلقائياً بعد إعادة تشغيل الخادم، شغّل `rdc repo admin autostart enable my-project`، الذي يخزّن مفتاحاً على الخادم فيستطيع أي صاحب صلاحيات جذر تركيب المستودع. راجع [التشغيل التلقائي عند الإقلاع](/ar/docs/services-autostart).
 
 ## قواعد البيانات والاعتماديات
 

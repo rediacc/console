@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 6
 language: de
-sourceHash: "ada48290802138bd"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "9b62d022863d0938"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 PCI DSS v4.0.1 gilt für jede Organisation, die Karteninhaberdaten speichert, verarbeitet oder überträgt. Referenz: [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
@@ -21,7 +21,7 @@ Rediacc ist Infrastruktur-Tooling und kein PCI-zertifizierter Dienst. Seine Repo
 | Anforderung | Rediacc-Fähigkeit |
 |-------------|--------------------|
 | Req 1, Netzwerksicherheitskontrollen | Jedes Repository läuft in einem eigenen Docker-Daemon und Netzwerk, und Container verschiedener Repositories kommunizieren nicht miteinander. |
-| Req 2, sichere Konfigurationen | Rediaccfile-Lifecycle-Hooks machen die Konfiguration reproduzierbar. Verschlüsselungs-Credentials werden vom Operator erzeugt. |
+| Req 2, sichere Konfigurationen | Rediaccfile-Lifecycle-Hooks machen die Konfiguration reproduzierbar. Verschlüsselungs-Credentials sind zufällig erzeugt. |
 | Req 3, gespeicherte Kontodaten schützen | Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. |
 | Req 4, Daten bei der Übertragung schützen | Remote-Vorgänge laufen über SSH, und Backups übertragen verschlüsselte Volumes. |
 | Req 6, sichere Entwicklung | Ein Fork liefert eine Testumgebung ohne Verbindung zur Produktion. Ein Fork enthält weiterhin Produktionsdaten, bereinigen Sie ihn also oder behandeln Sie ihn als im Geltungsbereich. |
@@ -29,7 +29,7 @@ Rediacc ist Infrastruktur-Tooling und kein PCI-zertifizierter Dienst. Seine Repo
 | Req 8, identifizieren und authentifizieren | SSH-Schlüssel, API-Token mit Scope und IP-Bindung, optionale Zwei-Faktor-Authentifizierung. |
 | Req 9, physischer Zugang | Der Kunde kontrolliert die Maschinen. Verschlüsselte Volumes sind ohne die Credentials nicht lesbar. |
 | Req 10, protokollieren und überwachen | Das Audit-Log hält Authentifizierung, API-Token, Config-Store, Lizenzierung und Maschinenvorgänge fest, filterbar nach Benutzer, Team, Typ und Datum, mit JSON-Export. |
-| Req 12.8, Drittanbieter | Repository-Daten werden nicht von Rediacc verarbeitet. |
+| Req 12.8, Drittanbieter | Rediacc verarbeitet keine Repository-Daten, ausgenommen gehostete Backups, die es verschlüsselt speichert, und das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen, wenn die Organisation sie nutzt. |
 
 ## Netzwerksegmentierung
 
@@ -42,7 +42,7 @@ Ob diese Segmentierung Req 1 für eine bestimmte Umgebung mit Karteninhaberdaten
 Self-Hosting kann den Geltungsbereich auf folgende Weise verkleinern:
 
 - Kein Cloud-Anbieter sitzt im Fluss der Karteninhaberdaten durch Rediacc.
-- Verschlüsselungs-Credentials bleiben in der lokalen Config des Operators.
+- Verschlüsselungs-Credentials werden in der Config des Kunden aufbewahrt.
 - Der Kunde verantwortet die physische Sicherheit.
 
 Der Account-Dienst von Rediacc verarbeitet Konto- und Lizenzdaten, keine Repository-Inhalte. Halten Sie Karteninhaberdaten aus Config-Store-Einträgen, Repository-Namen und Tags heraus.

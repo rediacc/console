@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: fr
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ Une exécution qui dépasse l'intervalle de sa planification n'en met pas une au
 | Interruption | Aucune | Arrêt et redémarrage par dépôt |
 | Fréquence | Toutes les heures ou plus vite | Quotidienne ou hebdomadaire |
 
-Les deux écrivent dans le même magasin de chunks, et les cellules partagées ne sont stockées qu'une fois. Un dépôt peut suivre une stratégie à chaud horaire et une stratégie à froid hebdomadaire. Les stratégies sont décrites dans [Sauvegardes planifiées](/fr/docs/backup-restore-schedules).
+Les deux écrivent dans le même magasin de chunks, et les données que les deux contiennent ne sont stockées qu'une fois. Un dépôt peut suivre une stratégie à chaud horaire et une stratégie à froid hebdomadaire. Les stratégies sont décrites dans [Sauvegardes planifiées](/fr/docs/backup-restore-schedules).
 
 ## Voir aussi
 

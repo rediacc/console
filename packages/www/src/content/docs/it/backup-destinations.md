@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: it
-sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Destinazioni di backup
@@ -27,9 +27,9 @@ Una macchina non conserva mai le chiavi di un bucket del cliente, solo URL di br
 
 La registrazione è una chiamata API dell'account, non un comando `rdc`: `POST /backups/stores` registra, `GET /backups/stores` elenca e `DELETE /backups/stores/<id>` ritira. Le modifiche richiedono un token API con l'ambito `backup:manage`, creato da un proprietario o admin attuale dell'organizzazione, mentre l'elenco richiede `backup:read`. Ogni modifica viene registrata nell'audit, e nessun elenco mostra un segreto.
 
-Il server controlla uno store prima di accettarlo. Gli store che non applicano i checksum vengono rifiutati, gli endpoint devono usare HTTPS sulla porta 443 fuori dalle reti interne, e uno store che rifiuta un'eliminazione viene registrato con la pulizia disattivata. Registrare un id già esistente ne ruota le credenziali. Uno store non può essere ritirato finché una destinazione attiva lo indica, e `home` non può essere ritirato.
+Il server controlla uno store prima di accettarlo. Gli store che non applicano i checksum vengono rifiutati, un endpoint deve usare HTTPS sulla porta 443 e non deve trovarsi in una rete interna, e uno store che rifiuta un'eliminazione viene registrato con la pulizia disattivata. Registrare un id già esistente ne ruota le credenziali. Uno store non può essere ritirato finché una destinazione attiva lo indica, e `home` non può essere ritirato.
 
-Il piano limita il numero di store, `home` compreso: Licenza gratuita 1, Gratuito 2, Professional 3, Business 5, Enterprise 10.
+Il piano limita il numero di store, `home` compreso: 1 con la licenza gratuita, 2 con il piano Gratuito, 3 con Professional, 5 con Business e 10 con Enterprise.
 
 ## Indicare lo store di una destinazione
 

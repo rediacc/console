@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: fr
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Démarrage automatique et reprise
@@ -18,9 +18,9 @@ Les dépôts pour lesquels le démarrage automatique est activé se lancent d'eu
 
 ## Comment fonctionne le démarrage automatique
 
-L'activation du démarrage automatique ajoute un fichier de clé aléatoire comme seconde méthode de déverrouillage du volume chiffré du dépôt, de sorte que la machine le monte sans la phrase secrète. La phrase secrète continue de fonctionner sans changement. Au démarrage, l'unité `rediacc-autostart.service` monte chaque dépôt en démarrage automatique, démarre son daemon Docker et exécute le hook `up()` du Rediaccfile. À l'arrêt, elle exécute `down()`, arrête Docker et ferme les volumes.
+L'activation du démarrage automatique ajoute un fichier de clé aléatoire comme seconde méthode de déverrouillage du volume chiffré du dépôt, de sorte que la machine le monte sans la clé de disque. La clé de disque continue de fonctionner sans changement. Au démarrage, l'unité `rediacc-autostart.service` monte chaque dépôt en démarrage automatique, démarre son daemon Docker et exécute le hook `up()` du Rediaccfile. À l'arrêt, elle exécute `down()`, arrête Docker et ferme les volumes.
 
-> **Note de sécurité :** le fichier de clé ouvre le dépôt sans la phrase secrète. Toute personne disposant de root sur la machine peut monter les dépôts en démarrage automatique. Pesez cela par rapport au modèle de menace avant d'activer le démarrage automatique sur des dépôts sensibles.
+> **Note de sécurité :** le fichier de clé ouvre le dépôt sans la clé de disque. Toute personne disposant de root sur la machine peut monter les dépôts en démarrage automatique. Pesez cela par rapport au modèle de menace avant d'activer le démarrage automatique sur des dépôts sensibles.
 
 Les dépôts créés avant l'existence du déverrouillage rapide par fichier de clé paient une dérivation de clé de plusieurs secondes à chaque montage. Leur conversion est une tâche d'opérateur sur la machine, le dépôt étant démonté.
 
@@ -49,14 +49,15 @@ Un dépôt dont la reprise échoue est retenté avec des délais croissants.
 | 2 | 2 minutes |
 | 3 | 5 minutes |
 | 4 | 15 minutes |
-| 5 et suivants | 30 minutes, puis 60 minutes |
+| 5 | 30 minutes |
+| 6 et suivants | 60 minutes |
 
-Après 5 échecs consécutifs, le réconciliateur écrit un fichier marqueur et consigne une erreur. Le marqueur survit à la rotation des journaux et signifie que le dépôt demande l'attention d'un opérateur. La reprise automatique s'arrête pour ce dépôt tant que le marqueur n'est pas supprimé.
+Après 5 échecs consécutifs, le réconciliateur écrit un fichier marqueur et consigne une erreur. Le marqueur survit à la rotation des journaux et signifie que le dépôt demande l'attention d'un opérateur. La reprise automatique se poursuit, avec une tentative toutes les 60 minutes. Une reprise réussie supprime le marqueur.
 
 Causes courantes :
 
 - Une licence de dépôt non approuvée ou expirée.
-- Un fichier de clé supprimé, qui ne laisse aucun moyen de monter sans la phrase secrète.
+- Un fichier de clé supprimé, qui ne laisse aucun moyen de monter sans la clé de disque.
 - Un Rediaccfile défectueux, comme une erreur de syntaxe ou un `up()` qui échoue toujours.
 
 ## Inspecter la reprise
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Chaque fichier marqueur porte le GUID d'un dépôt. Associez-le à un nom avec `rdc repo list`. Après avoir corrigé la cause, supprimez le marqueur, et le prochain déclenchement du minuteur réessaie :
+Chaque fichier marqueur porte le GUID d'un dépôt. Associez-le à un nom avec `rdc repo list`. Une fois la cause corrigée, la tentative suivante a lieu dans les 60 minutes. Pour réessayer au prochain déclenchement du minuteur, supprimez le marqueur et l'attente enregistrée :
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## Voir aussi

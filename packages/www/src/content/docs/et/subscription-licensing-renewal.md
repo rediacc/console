@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: et
-sourceHash: "c2581a9faa92b437"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "eae778938efb6be3"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Litsentsi uuendamine masinates
@@ -19,11 +19,13 @@ Ajastatud varukoopiad töötavad järelevalveta ja vajavad litsentsi, mis pole a
 
 Iga litsents salvestab selle allkirjastanud kontoserveri aadressi. Masin esitab oma paigaldatud litsentsi sellele serverile, mis kontrollib oma allkirja ja tagastab uue litsentsi uue kehtivusega. Masin paigaldab selle ja kontrollib uuesti. Kahte kontoserverit teenindav masin uuendab kummagi vastu. Uuendus seob litsentsi pärast VM-i migratsiooni masinaga uuesti.
 
-Iga ajastatud varukoopia proovib esmalt uuendust. Katse on parima jõupingutuse alusel, nii et keeldumine, võrguprobleem või vanem Rediacci agent ei takista kunagi varukoopiat ennast. Uuendust saab masinas käivitada ka käsitsi:
+Iga ajastatud varukoopia proovib esmalt uuendust. Katse on parima jõupingutuse alusel, nii et keeldumine, võrguprobleem või vanem Rediacci agent ei takista kunagi varukoopiat ennast. Litsentse saab värskendada ka käsitsi töökohast:
 
 ```bash
-sudo renet license renew
+rdc plan refresh -m <machine>
 ```
+
+Sisselogituna hangib käsk masina litsentsid kontolt uuesti. Ilma sisselogimiseta uuendab masin ise oma litsentsid, mille uuendamise aeg on käes, nagu enne varukoopiat.
 
 Üks aegunud hoidla ei blokeeri teisi sama masina hoidlaid.
 

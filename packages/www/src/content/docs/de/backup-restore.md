@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: de
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Backup & Wiederherstellung
 
-Rediacc sichert verschlüsselte Repositories und stellt sie auf derselben oder einer anderen Maschine wieder her. Was die Maschine verlässt, ist Chiffretext, und für die Wiederherstellung wird das Credential des Repositorys aus der Config benötigt.
+Rediacc sichert verschlüsselte Repositories und stellt sie auf derselben oder einer anderen Maschine wieder her. Was die Maschine verlässt, ist Chiffretext, und für die Wiederherstellung wird der Datenträgerschlüssel des Repositorys aus der Config benötigt.
 
 Es gibt zwei unabhängige Wege. Ein Repository, das auf dem einen Weg gesichert ist, ist auf dem anderen nicht gesichert.
 
@@ -37,6 +37,8 @@ Der erste Lauf lädt jede beschriebene Zelle hoch. Spätere Läufe laden nur Zel
 
 `rdc backup restore` macht aus einem Backup ein lebendes Repository. Es ist derselbe Befehl für Chunk-Storage und für eine Kopie, die ein Push auf einer Maschine hinterlassen hat.
 
+**Die erste Regel der Wiederherstellung:** Arbeiten Sie nie an der einzigen Kopie eines Kunden. Erstellen Sie zuerst eine Kopie, und stellen Sie an einem neuen Ort wieder her.
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. Benennen Sie das Ergebnis mit `--as`. Eine Wiederherstellung unter neuem Namen überschreibt nichts, und ein bereits vorhandener Name wird abgelehnt.
 4. Mit `--up` stellen Sie das Repository nach der Übertragung bereit.
 
-Bevor etwas abgelegt wird, öffnet die Wiederherstellung das zusammengesetzte Image testweise mit der Passphrase aus der Config. Bei einem Fehler wird nichts abgelegt, und der Download bleibt für einen neuen Versuch bereitgestellt. `--allow-unopenable` legt ein Image von vor einer Passphrase-Änderung ab.
+Bevor etwas abgelegt wird, öffnet die Wiederherstellung das zusammengesetzte Image testweise mit dem Datenträgerschlüssel aus der Config. Bei einem Fehler wird nichts abgelegt, und der Download bleibt für einen neuen Versuch bereitgestellt. `--allow-unopenable` legt ein Image ab, das aus der Zeit vor einer Änderung des Datenträgerschlüssels stammt.
 
 In Rediacc gespeicherte Secrets kommen mit einer Wiederherstellung nicht zurück: Lassen Sie `--up` weg, setzen Sie sie mit `rdc repo secret set <repo> --key <KEY> --value - --current ""` neu und starten Sie das Repository dann mit `rdc repo up <repo>`. Siehe [Repository-Secrets](/de/docs/repositories-secrets).
 
@@ -60,9 +62,9 @@ In Rediacc gespeicherte Secrets kommen mit einer Wiederherstellung nicht zurück
 | `--no-seed` | Jeden Chunk aus dem Store holen, was beweist, dass der Store lesbar ist |
 | `--salvage` | Mit `--as` über verlorene Chunks hinweg fortfahren. Siehe [Verifizieren und reparieren](/de/docs/backup-restore-verify) |
 
-[Config Storage](/de/docs/config-storage) bringt das Credential auf einer frischen Maschine zurück.
+[Config Storage](/de/docs/config-storage) bringt den Datenträgerschlüssel auf einer frischen Maschine zurück.
 
-Ein Backup lässt sich nur mit der Festplatten-Passphrase seines Repositorys öffnen, und das Konto hat sie nie in lesbarer Form. Die Passphrase steht in der Config des Arbeitsrechners, der das Repository angelegt hat.
+Ein Backup lässt sich nur mit dem Datenträgerschlüssel seines Repositorys öffnen, und das Konto hat ihn nie in lesbarer Form. Der Datenträgerschlüssel steht in der Config des Arbeitsrechners, der das Repository angelegt hat.
 
 - **Mit Config Storage.** Führen Sie `rdc auth login` aus, dann `rdc vault enable`, fügen Sie die neue Maschine hinzu und stellen Sie wieder her. Ein Entsperrschlüssel oder der Recovery-Code öffnet den Config Storage.
 - **Ohne Config Storage.** Kopieren Sie die Config-Datei des alten Arbeitsrechners, oder eine Sicherung dieser Datei, in das Config-Verzeichnis und geben Sie sie mit `--config <name>` an. Ist keine Kopie mehr vorhanden, kann niemand die Backups öffnen. `rdc vault enable` beugt dem vor, sofern der Befehl vor dem Verlust ausgeführt wurde.
@@ -81,7 +83,7 @@ Die Seite Storage des Portals unter `/account/backup-storage` zeigt die Nutzung 
 - [Cold-Snapshots](/de/docs/backup-restore-cold): anwendungskonsistente Läufe.
 - [Maschine-zu-Maschine-Kopien](/de/docs/backup-restore-machine-copy): Push, Pull und Migration.
 - [Aufbewahrung und Speicher](/de/docs/backup-restore-retention): Richtlinie, verzögertes Löschen, Nutzung.
-- [Verifizieren und reparieren](/de/docs/backup-restore-verify): Stufenleiter, Passphrase-Prüfung, Salvage.
+- [Verifizieren und reparieren](/de/docs/backup-restore-verify): Stufenleiter, Prüfung des Datenträgerschlüssels, Salvage.
 - [Backups der kritischen Stufe](/de/docs/backup-restore-critical): Ziele, Hooks, Zellgröße.
 - [Geplante Backups](/de/docs/backup-restore-schedules): Strategien und Timer.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: foundations
 order: 9
 language: pt
-sourceHash: "4f917e9649036bb9"
+sourceHash: "4ffe6edec047bdfd"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -19,7 +19,7 @@ O Rediacc acolhe relatos de vulnerabilidades de segurança nos seus produtos e s
 No âmbito:
 
 - A CLI `rdc` e o agente Rediacc no servidor.
-- O servidor de contas, o seu portal web e a sua API.
+- O servidor de conta, o seu portal web e a sua API.
 - Os sites do Rediacc em `rediacc.com` e `rediacc.cloud`.
 - Os artefactos de lançamento: binários, imagens de contentores e instaladores.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ru
-sourceHash: "30fa7424a082c210"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "afa8f58c72e791d7"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kubernetes
@@ -24,7 +24,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 |---|---|---|
 | Среда выполнения | Изолированный Docker daemon | Пространство имён в кластере |
 | Переменная окружения | `DOCKER_HOST` | `KUBECONFIG` |
-| Обёртка развёртывания | `renet compose` | `renet kube` |
+| Чем развёртывается | `renet compose` в Rediaccfile | Файлы в `manifests/`, которые применяет `rdc repo up` |
 | Форк | Копия репозитория | Копия пространства имён и его томов |
 | Копия целого места | Неприменимо | `rdc cluster fork`, `rdc cluster migrate` |
 
@@ -45,21 +45,16 @@ rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: names
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Поддержка обеих сред выполнения в Rediaccfile
+## Развёртывание в кластере
 
-Перенос репозитория между Docker и Kubernetes опирается на соглашение, а не на преобразование манифестов. Репозиторий, который предоставляет оба пути в `up()` и `down()`, свободно переносится в обе стороны. `KUBECONFIG` задан для целевого кластера, а `DOCKER_HOST` для целевой машины.
+`rdc repo up` применяет все файлы из папки `manifests/` репозитория в его пространстве имён, а затем выполняет `up()` из Rediaccfile. Вложенные папки не читаются. Для манифестов в Rediaccfile не нужна никакая команда:
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-Репозиторий без среды выполнения назначения отклоняется после передачи данных с сообщением, называющим недостающий путь. Ничего не повреждается.
+`KUBECONFIG` задан в обеих функциях, а `DOCKER_HOST` нет. Rediaccfile, содержащий `renet compose`, в кластере отклоняется, поэтому один Rediaccfile не может обслуживать и машину, и кластер. Rediacc не превращает файл compose в манифесты.
 
 ## Форк репозитория
 

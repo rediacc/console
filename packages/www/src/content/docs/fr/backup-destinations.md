@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Destinations de sauvegarde
@@ -27,9 +27,9 @@ Une machine ne détient jamais les clés d'un bucket client, seulement des URL d
 
 L'enregistrement est un appel d'API du compte, pas une commande `rdc` : `POST /backups/stores` enregistre, `GET /backups/stores` liste et `DELETE /backups/stores/<id>` retire. Les modifications exigent un token d'API ayant la portée `backup:manage`, créé par un propriétaire ou un administrateur actuel de l'organisation, et le listage exige `backup:read`. Chaque modification est auditée, et aucun listage n'affiche de secret.
 
-Le serveur vérifie un magasin avant de l'accepter. Les magasins qui n'appliquent pas les sommes de contrôle sont refusés, les points de terminaison doivent être en HTTPS sur le port 443 hors des réseaux internes, et un magasin qui refuse une suppression est enregistré avec le nettoyage désactivé. Enregistrer un identifiant existant renouvelle ses identifiants d'accès. Un magasin ne peut pas être retiré tant qu'une destination activée le nomme, et `home` ne peut pas être retiré.
+Le serveur vérifie un magasin avant de l'accepter. Les magasins qui n'appliquent pas les sommes de contrôle sont refusés, un point de terminaison doit utiliser HTTPS sur le port 443 et ne doit pas se trouver dans un réseau interne, et un magasin qui refuse une suppression est enregistré avec le nettoyage désactivé. Enregistrer un identifiant existant renouvelle ses identifiants d'accès. Un magasin ne peut pas être retiré tant qu'une destination activée le nomme, et `home` ne peut pas être retiré.
 
-L'offre limite le nombre de magasins, `home` compris : Licence gratuite 1, Gratuit 2, Professional 3, Business 5, Enterprise 10.
+Le forfait limite le nombre de magasins, `home` compris : 1 avec la licence gratuite, 2 avec le forfait Gratuit, 3 avec Professional, 5 avec Business et 10 avec Enterprise.
 
 ## Nommer le magasin d'une destination
 

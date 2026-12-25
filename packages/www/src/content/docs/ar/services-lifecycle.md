@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ar
-sourceHash: "1421e5583a666d9d"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "34c86df1d8a0ed66"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # دورة حياة Rediaccfile
@@ -45,7 +45,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 ## المهل
 
-تحصل `up()` و`down()` على 10 دقائق لكل منهما. غيّر ذلك بـ `--up-timeout` و`--down-timeout`، أو بـ `RENET_UP_TIMEOUT` و`RENET_DOWN_TIMEOUT` و`RENET_HEALTH_TIMEOUT` و`RENET_REPAIR_TIMEOUT` على الجهاز. ويستطيع Rediaccfile رفع حد بسطر تعليق:
+تحصل `up()` و`down()` على 10 دقائق لكل منهما. ويستطيع Rediaccfile رفع حد بسطر تعليق:
 
 ```bash
 # rediacc:timeout up=20m down=15m backup=120s health=60s repair=10m

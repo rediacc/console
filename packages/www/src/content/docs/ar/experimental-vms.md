@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: ar
-sourceHash: "f627cf5ddfd57b24"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # الأجهزة الافتراضية التجريبية
@@ -79,7 +79,7 @@ rdc ops down                       # destroy all VMs
 | `VM_RAM` | 4096 | الذاكرة بوحدة MB لكل عامل |
 | `VM_DSK` | 16 | القرص بوحدة GB لكل عامل |
 | `VM_NET_BASE` | `192.168.111` | بادئة الشبكة (KVM فقط) |
-| `RENET_DATA_DIR` | `~/.renet` | موقع أقراص الأجهزة الافتراضية وإعداداتها |
+| `RENET_DATA_DIR` | مجلد مخفي في المجلد الرئيسي | موقع أقراص الأجهزة الافتراضية وإعداداتها |
 
 ## استكشاف الأخطاء
 
@@ -88,10 +88,10 @@ rdc ops down                       # destroy all VMs
 - **KVM غير متاح:** تأكد من وجود `/dev/kvm`، وفعّل المحاكاة الافتراضية في البرنامج الثابت، وحمّل `kvm_intel` أو `kvm_amd` بـ `modprobe`.
 - **libvirtd لا يعمل:** `sudo systemctl enable --now libvirtd`.
 - **QEMU مفقود على macOS:** `brew install qemu cdrtools`.
-- **الأجهزة الافتراضية لا تبدأ:** تحقق من المساحة الحرة في `~/.renet/disks/`، وشغّل `rdc ops check`، ثم `rdc ops down` و`rdc ops up --force`.
+- **الأجهزة الافتراضية لا تبدأ:** تحقق من المساحة الحرة على القرص الذي يضم أقراص الأجهزة الافتراضية (وهو افتراضياً قرص المجلد الرئيسي)، وشغّل `rdc ops check`، ثم `rdc ops down` و`rdc ops up --force`.
 
 ## ذات صلة
 
 - [المتطلبات](/ar/docs/requirements)
-- [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/rdc-vs-renet)
+- [واجهة سطر الأوامر ووكيل الخادم](/ar/docs/cli-and-server-agent)
 - [عناقيد Kubernetes](/ar/docs/kubernetes-clusters)

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: pt
-sourceHash: "f3e9734bfa9047cf"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ae9c34690d36135"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Operações do Hub
@@ -50,14 +50,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Para o executar diariamente, agende o segundo comando com o agendador do anfitrião, como o cron.
+Para o executar diariamente, agende o segundo comando com o agendador do anfitrião, como o cron. `--max-age` aceita horas, dias ou semanas, como `12h`, `30d` ou `2w`, mas não `0`.
 
 ## Parar o ambiente de um utilizador
 
+O [painel](#dashboard) tem um botão **Stop** em cada ambiente. Os utilizadores param os seus próprios ambientes. Um administrador vê todos os ambientes e pode parar qualquer um. Parar termina os processos em execução. O espaço de trabalho e a pasta pessoal mantêm-se, exceto no [modo efémero](/pt/docs/hub-configuration#ephemeral-mode).
+
+Para designar administradores, defina `HUB_ADMIN_USERS` em `hub/.env` com os nomes de utilizador deles, separados por vírgulas, e reinicie o Hub na máquina:
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+O reinício não pára os ambientes, e os utilizadores mantêm a sessão iniciada.
+
+O root também pode trabalhar na máquina do Hub, sem iniciar sessão. Quando o Hub escuta numa porta diferente de 7112, acrescente `--port <port>`:
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+A remoção de um utilizador no fornecedor produz efeito no início de sessão seguinte. `signout` termina o acesso de imediato e fecha os terminais abertos, mas o ambiente continua em execução até `stop` ou até ao tempo limite de inatividade. Termine a sessão de um utilizador antes de parar o ambiente, porque o pedido seguinte de um utilizador com sessão iniciada volta a arrancá-lo.
+
+`HUB_ADMIN_USERS`, os três comandos e `--max-age` em dias ou semanas precisam de um agente Rediacc mais recente do que 4.0.1. `rdc machine setup <machine>` atualiza-o.
 
 ## Relacionado
 

@@ -9,13 +9,13 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 服务
 
-服务是仓库运行的容器。**Rediaccfile** 是仓库内的 Bash 脚本，定义它们如何启动和停止，`renet compose` 则在仓库自己的 Docker 守护进程上运行它们。
+服务是仓库运行的容器。**Rediaccfile** 是仓库内的 Bash 脚本，定义它们如何启动和停止，机器上的 Rediacc 代理的命令 `renet compose` 则在仓库自己的 Docker 守护进程上运行它们。
 
 ## Rediaccfile
 
@@ -102,4 +102,4 @@ rdc repo down --all -m server-1
 - [权限与能力](/zh/docs/services-privileges)
 - [服务网络](/zh/docs/services-networking)
 - [开机自动启动](/zh/docs/services-autostart)
-- [网络](/zh/docs/networking)和 [CLI 与服务器代理](/zh/docs/rdc-vs-renet)
+- [网络](/zh/docs/networking)和 [CLI 与服务器代理](/zh/docs/cli-and-server-agent)

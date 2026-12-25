@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ar
-sourceHash: "07a0ff5817d4e65a"
+sourceHash: "f2ea6e33683c8bb7"
 sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
@@ -65,9 +65,9 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `REDIACC_GRANT_EXPIRED` | انتهت صلاحية المنحة. تتضمن النتيجة `reauthUrl` للحصول على منحة جديدة. |
 | `REDIACC_GRANT_REVOKED` | أُلغيت المنحة من الحساب. |
 | `REDIACC_KEY_ROTATED` | تغيّر مفتاح الإعداد بعد إنشاء المنحة، فتحتاج المنحة إلى تفويض جديد. |
-| `POLICY_DENIED` | لا يسمح الاشتراك الاختياري أو الحد الأقصى لسياسة المؤسسة باستخدام هذه الأداة. |
+| `POLICY_DENIED` | لا يسمح الاشتراك الاختياري أو الحد الأقصى لسياسة المنظمة باستخدام هذه الأداة. |
 | `NEEDS_CONFIRMATION` | يحتاج الاستدعاء إلى تأكيد المستخدم قبل تنفيذه. |
-| `REDIACC_RATE_LIMITED` | أكثر من 60 استدعاءً في الدقيقة أو 5 استدعاءات متزامنة لمنحة واحدة. تذكر الرسالة عدد الثواني المطلوب انتظارها. |
+| `REDIACC_RATE_LIMITED` | أكثر من 60 استدعاءً في الدقيقة أو أكثر من 5 استدعاءات متزامنة لمنحة واحدة. تذكر الرسالة عدد الثواني المطلوب انتظارها. |
 
 وقد يردّ المنفِّذ الذي ينفّذ أمرًا يغيّر الإعداد أيضًا بـ `CONFIG_WRITE_UNAVAILABLE` أو `CONFIG_WRITE_FAILED` أو `AUDIT_UNAVAILABLE`، وتردّ الجلسة التي فقدها المنفِّذ بالرمز `EXECUTOR_SESSION_UNKNOWN`. راجع [الوكيل والمنفِّذ](/ar/docs/proxy-and-executor).
 

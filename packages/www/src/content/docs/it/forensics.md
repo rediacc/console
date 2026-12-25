@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 9
 language: it
-sourceHash: "081b8612afddc9b5"
+sourceHash: "6f687fad0d09695d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -44,7 +44,7 @@ Ogni repository ha un solo livello. Un livello più alto registra tutto ciò che
 rdc forensics level mail standard
 ```
 
-Il livello è limitato a quanto incluso nel piano, e un piano senza quota di forensics non registra nulla. La forensics è riservata ai piani a pagamento, e un upgrade parte senza cronologia. Le quote dei piani seguono la quota di backup del piano ([Prezzi](/it/pricing)).
+Il livello è limitato a quanto incluso nel piano, e un piano senza quota di forensics non registra nulla. La forensics è riservata ai piani a pagamento, e un upgrade parte senza cronologia. La quota di forensics di un piano è un quarto della sua quota di storage per i backup ([Prezzi](/it/pricing)).
 
 Un repository il cui traffico in uscita sale ben oltre la propria norma passa automaticamente a `full` per 24 ore ([Forensics: rilevamento](/it/docs/forensics-detection)).
 
@@ -58,7 +58,7 @@ Restano conservati fino a 30 giorni dopo la chiusura dell'incidente i record di 
 
 Ogni 30 secondi i record vengono inviati in batch. Ogni batch è firmato dalla macchina e concatenato al precedente, quindi un batch rimosso o modificato spezza la catena. La macchina può aggiungere record ma non sovrascriverli né eliminarli. Durante una perdita di connettività i batch restano in attesa in locale. Anche i file di audit giornalieri sono concatenati allo stesso modo.
 
-`rdc forensics verify` e il pulsante **Verify evidence** nella pagina dell'indagine ricalcolano le catene ed elencano ogni vuoto o modifica.
+`rdc forensics verify` e il pulsante **Verifica le prove** nella pagina dell'indagine ricalcolano le catene ed elencano ogni vuoto o modifica.
 
 ## Cosa può leggere Rediacc
 

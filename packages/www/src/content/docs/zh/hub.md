@@ -8,15 +8,15 @@ tags:
 subcategory: workloads
 order: 14
 language: zh
-sourceHash: "e6b810a3d351c5ba"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2daf3b35477632b8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hub
 
 Hub 在 OAuth2 登录之后，为每个用户提供容器化的环境。用户打开一个 URL，用任意 OAuth2 提供商完成认证，就进入属于自己的容器。容器按需启动，每个用户都有隔离的 Docker 守护进程，空闲会话会通过 CRIU 做检查点，几秒钟就能恢复。
 
-Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置。它作为主机上的服务运行，在机器上用 `sudo renet hub install` 安装。
+Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置。它作为主机上的服务运行，用机器上的 Rediacc 代理的命令 `sudo renet hub install` 安装在机器上。
 
 ## 工作原理
 
@@ -58,13 +58,15 @@ Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置
 
    每个路由都需要自己的 Traefik 路由器，指向 Hub 的端口 7112。
 
-2. 把 OAuth2 设置放入 `hub/.env`（参见 [Hub OAuth](/zh/docs/hub-oauth)）。
-3. 以 root 身份安装一次主机单元：
+2. 把 OAuth2 设置和 `HUB_DOMAIN` 放入 `hub/.env`（参见 [Hub OAuth](/zh/docs/hub-oauth)）。同时在其中把 `HUB_ALLOWED_GROUPS` 设置为其成员可以登录的组，以逗号分隔：没有它，Hub 会拒绝所有登录。
+3. 用 `rdc repo up` 启动一次仓库。然后以 root 身份在机器上安装主机服务。请在 compose 文件所在的文件夹中运行该命令，因为它从那里读取仓库的设置：
 
    ```bash
-   sudo renet hub install /path/to/docker-compose.yml
-   systemctl daemon-reload && systemctl enable --now rediacc-hub
+   cd <folder of docker-compose.yml>
+   sudo env DOCKER_SOCKET="$DOCKER_SOCKET" REDIACC_NETWORK_ID="$REDIACC_NETWORK_ID" REDIACC_WORKING_DIR="$REDIACC_WORKING_DIR" renet hub install docker-compose.yml
    ```
+
+   `sudo env` 会带上 shell 中已有的设置，因为单独使用 `sudo` 会丢弃它们。如果缺少某个 Hub 启动所必需的设置，该命令会指出它的名称，并且不写入任何内容。否则它还会启动 Hub。
 
 ## 命令
 
@@ -73,8 +75,9 @@ Hub 完全通过仓库 `docker-compose.yml` 中某个服务上的标签来配置
 | `sudo renet hub install <compose-file>` | 为 `install_as=systemd` 的服务创建主机服务 |
 | `sudo renet hub uninstall <compose-file>` | 移除该服务。用户的 data-root 会保留。 |
 | `sudo renet hub gc <workspace-dir>` | 移除被遗弃的每用户 data-root（`--max-age`、`--dry-run`） |
-| `renet hub status` | 所有容器的 JSON 状态 |
-| `renet hub stop <username>` | 停止某个用户的容器 |
+| `sudo renet hub status` | 所有容器的 JSON 状态 |
+| `sudo renet hub stop <username>` | 停止某个用户的容器 |
+| `sudo renet hub signout <username>` | 立即让某个用户退出登录。用 `--all` 代替用户名，则让所有用户退出登录。 |
 
 ## 启动参数
 

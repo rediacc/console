@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: et
-sourceHash: "50e1db9d09ff69e3"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # Probleemide lahendamine
@@ -67,7 +67,7 @@ Konteinerid hosti Dockeris hoidla oma asemel, võrk puudub käsu `docker run` se
 
 ## VS Code'i õigusvead
 
-Viga, näiteks `scp: ... Permission denied` käsul `rdc vscode connect`, tuleb failidest, mille vanema Rediacci agendi versiooni seanss maha jättis. Praegused versioonid parandavad omandi ühendumisel. Kui viga püsib, taaskäivita hoidla deemon nagu ülal ja ühendu uuesti.
+Viga, näiteks `scp: ... Permission denied` käsul `rdc vscode connect`, tuleb failidest, mille vanema Rediacci agendi versiooni seanss maha jättis. Praegused versioonid parandavad omandi ühendumisel. Kui viga püsib, [taaskäivita hoidla deemon](/et/docs/troubleshooting-docker) ja ühendu uuesti.
 
 ## Terminal ei avane
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.2
 language: zh
-sourceHash: "d92f7e2248e8f55a"
+sourceHash: "2836918c2216fdac"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -63,7 +63,7 @@ rdc backup snapshot my-app --cold
 | 停机时间 | 无 | 每个仓库的停止与启动 |
 | 频率 | 每小时或更频繁 | 每天或每周 |
 
-两者写入同一个数据块存储，共享的单元只存储一次。一个仓库可以同时使用每小时的热策略和每周的冷策略。策略见[计划备份](/zh/docs/backup-restore-schedules)。
+两者写入同一个数据块存储，两者都包含的数据只存储一次。一个仓库可以同时使用每小时的热策略和每周的冷策略。策略见[计划备份](/zh/docs/backup-restore-schedules)。
 
 ## 相关内容
 

@@ -1,31 +1,31 @@
 ---
 title: Hesap Yönetimi
-description: Rediacc'ta organizasyonlar, üyeler, roller ve ekipler.
+description: Rediacc'ta kuruluşlar, üyeler, roller ve ekipler.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 12
 language: tr
-sourceHash: "0bdbbdb107da03a9"
+sourceHash: "71b352929b51e284"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Hesap Yönetimi
 
-Bir hesap kaydettiğinizde otomatik olarak bir organizasyon oluşturulur. Organizasyon; makinelerin, depoların, aboneliklerin ve bunlar üzerinde çalışmaya davet edilen kişilerin en üst düzey kapsayıcısıdır. Hesap başına tam olarak bir organizasyon vardır ve her ekip ile kaynak ona bağlıdır. Planlar, faturalandırma ve lisanslama [Abonelik ve Lisanslama](/en/docs/subscription-licensing) sayfasında anlatılır.
+Bir hesap kaydettiğinizde otomatik olarak bir kuruluş oluşturulur. Kuruluş; makinelerin, depoların, aboneliklerin ve bunlar üzerinde çalışmaya davet edilen kişilerin en üst düzey kapsayıcısıdır. Hesap başına tam olarak bir kuruluş vardır ve her ekip ile kaynak ona bağlıdır. Planlar, faturalandırma ve lisanslama [Abonelik ve Lisanslama](/en/docs/subscription-licensing) sayfasında anlatılır.
 
 ![Registration Flow](/img/account-registration-flow.svg)
 
-## Organizasyonlar
+## Kuruluşlar
 
-Her organizasyonun benzersiz bir adı (varsayılan olarak sahibin e-postası), bir aboneliği ve her üyenin otomatik katıldığı varsayılan bir ekibi vardır. Yeni hesaplar 14 günlük deneme sürümüyle başlar. Kayıt sırasında seçilen veri bölgesi kalıcıdır ve portaldaki bölge rozeti bunu gösterir. Bkz. [Veri Bölgeleri](/en/docs/data-regions). Edge kanalındaki hesaplarda kenar çubuğunda bir Edge rozeti görünür. Bkz. [Sürüm Kanalları](/en/docs/release-channels).
+Her kuruluşun benzersiz bir adı (varsayılan olarak sahibin e-postası), bir aboneliği ve her üyenin otomatik katıldığı varsayılan bir ekibi vardır. Yeni hesaplar Ücretsiz planla başlar. Kayıt sırasında seçilen veri bölgesi kalıcıdır ve portaldaki bölge rozeti bunu gösterir. Bkz. [Veri Bölgeleri](/en/docs/data-regions).
 
 ## Plan limitleri
 
-Her plan, bir aboneliğin taşıdığı kayan lisansları ve bunlardan doğan limitleri belirler. Bir lisans en fazla 5 makineyi kapsar. Bir makinenin nasıl sayıldığı için [Makineler ve Kümeler](/en/docs/subscription-licensing-slots) sayfasına bakın.
+Her plan, bir aboneliğin taşıdığı lisans sayısını ve bunlardan doğan limitleri belirler. Bir lisans en fazla 5 makineyi kapsar. Bir makinenin nasıl sayıldığı için [Makineler ve Kümeler](/en/docs/subscription-licensing-slots) sayfasına bakın.
 
-| Plan | Kayan lisanslar | Makineler | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU |
+| Plan | Lisanslar | Makineler | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU |
 |---|---|---|---|---|---|---|---|
 | Ücretsiz lisans | 1 | Sınırsız sayıda | 3 | 0 | 1 | 1 | 16 |
 | Ücretsiz | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
@@ -33,7 +33,7 @@ Her plan, bir aboneliğin taşıdığı kayan lisansları ve bunlardan doğan li
 | Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | Lisans başına 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınır yok | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
 | Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | Lisans başına 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınır yok | Sınır yok | Sınır yok |
 
-Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükseltebileceği varsayılan değerlerdir.
+Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükseltebileceği varsayılan değerlerdir. Fiyatlar [fiyatlandırma sayfasındadır](/tr/pricing).
 
 ## Üyeler ve roller
 
@@ -43,21 +43,21 @@ Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükselte
 |---|---|
 | Owner (Sahip) | Tam denetim: faturalandırma, sahiplik devri, tüm üyeler ve ekipler |
 | Admin (Yönetici) | Üye davet etme ve çıkarma, ekipleri yönetme, API token'larını iptal etme |
-| Member (Üye) | Organizasyon verilerini görüntüleme, API token'ı oluşturma, atanan ekipleri kullanma |
+| Member (Üye) | Kuruluş verilerini görüntüleme, API token'ı oluşturma, atanan ekipleri kullanma |
 
-Faturalandırmayı yalnızca sahip yönetir: plan başlatma, fatura profilini değiştirme, yükseltme veya iptal etme. İptal edildiğinde hesap Ücretsiz plana düşer.
+Faturalandırmayı yalnızca sahip yönetir: plan başlatma, fatura profilini değiştirme, yükseltme veya iptal etme. İptal edilen bir plan, ödenmiş dönemin sonuna kadar sürer ve hesap ardından Ücretsiz plana geçer. Bkz. [İptal ve cayma](/tr/docs/subscription-licensing#i̇ptal-ve-cayma).
 
 ### Üye davet etme
 
 1. Portalda **Organization > Members** sayfasını açın.
-2. **Invite**'ı seçin ve iş e-postasını girin.
-3. Daveti gönderin. Kabul edilene kadar beklemede kalır.
+2. **Üye Davet Et** altında iş e-postasını girin.
+3. **Davet Gönder** seçeneğini seçin. Davet kabul edilene kadar beklemede kalır.
 
 Bekleyen davetler planın kullanıcı limitine sayılır. Bir üyeyi çıkarmak, API token'larını ve yapılandırma depolama token'larını hemen iptal eder.
 
 ## Ekipler
 
-Ekipler, bir organizasyon içindeki kaynakları kapsamlandırır. Her organizasyon varsayılan bir ekiple başlar.
+Ekipler, bir kuruluş içindeki kaynakları kapsamlandırır. Her kuruluş varsayılan bir ekiple başlar.
 
 ![Team Structure](/img/account-team-structure.svg)
 
@@ -66,7 +66,7 @@ Ekipler, bir organizasyon içindeki kaynakları kapsamlandırır. Her organizasy
 | Team Admin (Ekip Yöneticisi) | Ekibin üyelerini ekleme ve çıkarma |
 | Member (Üye) | Ekibin kaynaklarını kullanma |
 
-Organizasyon sahipleri ve yöneticileri, üye olmadan tüm ekiplere erişebilir.
+Kuruluş sahipleri ve yöneticileri, üye olmadan tüm ekiplere erişebilir.
 
 ## İlgili sayfalar
 

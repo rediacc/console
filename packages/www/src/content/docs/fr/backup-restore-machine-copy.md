@@ -14,7 +14,7 @@ sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
 
 # Copies de machine à machine
 
-`rdc repo push` et `rdc repo pull` copient un dépôt chiffré entre deux machines déjà présentes dans la configuration, par SSH. La copie elle-même ne fait intervenir aucun serveur de comptes ni aucun stockage cloud. Les deux commandes nécessitent une licence de dépôt valide, et une Licence gratuite suffit ([Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations)). Pour un historique à un instant donné, utilisez plutôt les [instantanés](/fr/docs/backup-restore-snapshots).
+`rdc repo push` et `rdc repo pull` copient un dépôt chiffré entre deux machines déjà présentes dans la configuration, par SSH. La copie elle-même ne fait intervenir aucun serveur de compte ni aucun stockage cloud. Les deux commandes nécessitent une licence de dépôt valide, et une Licence gratuite suffit ([Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations)). Pour un historique à un instant donné, utilisez plutôt les [instantanés](/fr/docs/backup-restore-snapshots).
 
 Chaque commande agit sur un seul dépôt, désigné par une référence (`name`, `name:tag` ou `name@machine`). Il n'existe pas de forme pour tous les dépôts.
 

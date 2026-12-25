@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.1
 language: fr
-sourceHash: "93eb3b20ceede45c"
+sourceHash: "0d7c86a79b40bf93"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -36,7 +36,7 @@ rdc backup snapshot my-app --reseed
 
 | Option | Effet |
 |--------|--------|
-| `--dry-run` | Planification seule. Exige tout de même la licence et un serveur de comptes |
+| `--dry-run` | Planification seule. Exige tout de même la licence et un serveur de compte |
 | `--cold` | Arrêter les conteneurs autour du gel. Voir [Instantanés à froid](/fr/docs/backup-restore-cold). Non combinable avec `--dry-run` |
 | `--reseed` | Se méfier de l'ancre locale et envoyer l'inventaire complet. Refacture le quota |
 | `--accept-identity-change` | Prendre l'image comme nouvelle référence après un changement de l'identité de chiffrement du dépôt ou une réduction du dépôt. Une exécution planifiée ne le porte jamais |
@@ -48,7 +48,7 @@ rdc backup snapshot my-app --reseed
 
 ## Coût
 
-Le quota compte les octets physiques uniques stockés après déduplication : trente instantanés d'un dépôt qui change lentement coûtent donc presque comme un seul. `rdc backup usage` affiche les octets stockés par rapport au quota. Les quotas des offres figurent sur la [page des tarifs](/fr/pricing). Une machine sous licence gratuite n'a pas de sauvegarde hébergée, et les commandes de sauvegarde la refusent avec un message de mise à niveau.
+Le quota compte les octets physiques uniques stockés après déduplication : trente instantanés d'un dépôt qui change lentement coûtent donc presque comme un seul. `rdc backup usage` affiche les octets stockés par rapport au quota. Les quotas des forfaits figurent sur la [page des tarifs](/fr/pricing). Une machine sous licence gratuite n'a pas de sauvegarde hébergée, et les commandes de sauvegarde la refusent avec un message de mise à niveau.
 
 ## Ce qu'un instantané ne promet pas
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: pt
-sourceHash: "070b305892d68abd"
+sourceHash: "a28aac8898e51ee2"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ O Rediacc autentica as pessoas no portal, os scripts e os agentes através de to
 
 Gira o perfil, a palavra-passe e a 2FA em [Atividade, sessões e definições](/pt/docs/account-security-activity).
 
-Depois de a configuração da 2FA mostrar os códigos de backup, o botão Códigos guardados regista que estão guardados. Gerar os códigos de novo apaga a confirmação, e a linha Os códigos de backup estão guardados da lista de verificação de segurança acompanha-a. Os proprietários e administradores de uma organização veem o estado de dois fatores dos membros em [Segurança da organização](/pt/docs/organization-security).
+Depois de a configuração da 2FA mostrar os códigos de backup, o botão `Guardei os meus códigos` regista que estão guardados. O botão **Confirmar códigos de recuperação** nas definições da conta faz o mesmo mais tarde. Gerar os códigos de novo apaga a confirmação, e a linha Os códigos de backup estão guardados da lista de verificação de segurança acompanha-a. Os proprietários e administradores de uma organização veem o estado de dois fatores dos membros em [Segurança da organização](/pt/docs/organization-security).
 
 ## Tokens de API
 
@@ -35,7 +35,7 @@ Os tokens de API autenticam operações máquina a máquina, como a ativação d
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-1. Abra **API Tokens** no portal e selecione **Create**.
+1. Abra **Credenciais** no portal e selecione **+ Criar Token**.
 2. Escolha os âmbitos e, opcionalmente, uma equipa.
 3. Copie o token. O valor é mostrado uma única vez.
 

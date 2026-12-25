@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "daf20c1e0a4bccaf"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "1ee5ff3f323743c4"
+sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
 ---
 
 # Armazenamento de Configuração
@@ -18,8 +18,8 @@ O armazenamento de configuração mantém as configurações da CLI de uma organ
 
 ## Como funciona
 
-- **Chave da organização.** Uma chave encripta as configurações de todas as equipas. Cada membro tem uma cópia selada.
-- **Chaves de desbloqueio.** Uma passkey PRF ou o código de recuperação. Qualquer uma abre a configuração.
+- **Chave da organização.** Por predefinição, uma chave encripta as configurações de todas as equipas. Cada membro tem uma cópia selada.
+- **Formas de desbloquear.** Uma chave de desbloqueio, que é uma passkey que abre o cofre, ou o código de recuperação. Qualquer uma das duas opções abre a configuração.
 - **Chaves de aprovação.** Qualquer passkey. Assina os comandos perigosos e nunca abre a configuração.
 
 O desbloqueio é por dispositivo. Depois de um desbloqueio, o trabalho diário com a CLI não exige nenhum toque na passkey.
@@ -28,8 +28,8 @@ O desbloqueio é por dispositivo. Depois de um desbloqueio, o trabalho diário c
 
 Pré-requisitos: autenticação de dois fatores na conta, um fornecedor de passkeys com suporte PRF (ou um telemóvel por QR) e Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+.
 
-1. Abra **Config Storage** na barra lateral do portal e clique em **Set Up Config Storage**.
-2. Registe uma chave de desbloqueio e clique em **Create config store**.
+1. Abra **Cofre** nas definições do portal e clique em **Configurar o cofre**.
+2. Registe uma chave de desbloqueio e clique em **Criar armazenamento de configuração**.
 3. Guarde o **kit de recuperação**. A configuração não termina sem ele.
 4. Adicione uma segunda chave de desbloqueio, para que perder um dispositivo não signifique ficar bloqueado.
 5. Ligue a CLI:
@@ -49,21 +49,21 @@ Por omissão, uma passkey faz os dois papéis quando consegue desbloquear. Um me
 Um comando perigoso altera ou elimina dados numa máquina ou num repositório.
 
 - **Modo seguro (predefinido).** Cada comando perigoso pede um toque na chave de aprovação, válido uma só vez para esse comando.
-- **Dangerously allow.** Desativado por omissão. Um proprietário ou administrador ativa-o para a organização, e depois um membro liga-o durante 15 minutos a 8 horas. Um aviso permanece visível até terminar.
-- **Não abrangido.** Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Dangerously allow está ligado, e Dangerously allow não abrange os comandos que uma IA propõe.
+- **Permitir por sua conta e risco.** Desativado por omissão. Um proprietário ou administrador ativa-o para a organização, e depois um membro liga-o durante 15 minutos a 8 horas. Um aviso permanece visível até terminar.
+- **Não abrangido.** Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Permitir por sua conta e risco está ligado, e Permitir por sua conta e risco não abrange os comandos que uma IA propõe. A IA pergunta-lhe antes de alguns passos, e outros passos podem correr sem uma pergunta.
 
 ## Configurações por equipa
 
-Uma definição da organização decide quantas configurações uma equipa pode ter. Um proprietário ou administrador altera-a na página Config Storage depois de confirmar a sua identidade.
+Uma definição da organização decide quantas configurações uma equipa pode ter. Um proprietário ou administrador altera-a na página Cofre depois de confirmar a sua identidade.
 
 | Definição | Comportamento |
 |---|---|
-| **One** (predefinido) | Cada equipa tem uma única configuração. |
-| **Several** | Uma equipa pode ter mais do que uma. |
+| **Uma** (predefinido) | Cada equipa tem uma única configuração. |
+| **Várias** | Uma equipa pode ter mais do que uma. |
 
-- As organizações que já tinham várias configurações para uma equipa começam em **Several**. Voltar a **One** é recusado enquanto alguma equipa tiver mais do que uma.
+- As organizações que já tinham várias configurações para uma equipa começam em **Várias**. Voltar a **Uma** é recusado enquanto alguma equipa tiver mais do que uma.
 - A primeira configuração de uma equipa é a sua **predefinida**, e a consola abre-a. Eliminar a predefinida promove a configuração restante mais antiga da equipa.
-- Em **One**, o `rdc vault enable` numa equipa que já tem uma configuração oferece-se para a associar. Sem terminal, termina com um erro que indica o id da configuração. Execute de novo com `--config-id <id>` para associar.
+- Em **Uma**, o `rdc vault enable` numa equipa que já tem uma configuração oferece-se para a associar. Sem terminal, termina com um erro que indica o id da configuração. Execute de novo com `--config-id <id>` para associar.
 
 ## Nomear configurações
 
@@ -78,7 +78,7 @@ rdc vault enable --name prod-eu
 - **Nome já usado.** O comando termina e indica o id da configuração existente. Escolha outro nome ou passe `--config-id <id>` para associar.
 - **Predefinição.** Sem `--name`, usa-se o nome da configuração local.
 
-No portal, **Name it** dá nome a uma configuração sem nome e renomear altera-o. Uma mudança de chave volta a encriptar todos os nomes.
+No portal, **Dar nome** dá nome a uma configuração sem nome e renomear altera-o. Uma mudança de chave volta a encriptar todos os nomes.
 
 ## Alterações de outros membros
 
@@ -90,6 +90,8 @@ Quando outro membro faz push, o portal toma conhecimento da nova versão em cinc
 - **CLI.** O `rdc vault status` mostra a versão em cache e a do servidor, com quem a escreveu e quando. Offline, imprime `serverVersion: unknown`. Um push que continua em conflito após três tentativas indica a versão do servidor e o autor e remete para `rdc vault refresh`.
 
 ## Isolamento por equipa
+
+A passagem para um cofre por equipa não está disponível nesta versão.
 
 Um proprietário da organização pode dar a cada equipa o seu próprio armazenamento de configurações e a sua própria chave. O proprietário confirma com uma passkey e mantém a página aberta enquanto o navegador move cada versão guardada das configurações de cada equipa para a nova chave dessa equipa. No fim é mostrado uma única vez um kit de recuperação que abre todos os novos armazenamentos. Quem tinha a chave da organização antes da alteração continua a tê-la, por isso o que já capturou permanece legível; o isolamento protege o que é escrito depois.
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: fr
-sourceHash: "0e64daefe379629d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7b8ccd6f83ee5671"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 Le California Consumer Privacy Act (CCPA) est une loi de l'État de Californie qui accorde aux consommateurs californiens des droits sur leurs informations personnelles, notamment le droit de savoir quelles données sont collectées, le droit de les supprimer et le droit de refuser leur vente.
@@ -23,15 +23,15 @@ Le CCPA se concentre sur les droits des consommateurs liés aux informations per
 |-----------|----------|-----------------|
 | Droit de savoir (1798.100) | Divulguer les catégories et finalités des données collectées | Les journaux d'audit tracent toutes les opérations de données. Auto-hébergé : votre organisation conserve une visibilité complète sur les données présentes dans chaque dépôt. |
 | Droit de suppression (1798.105) | Supprimer les informations personnelles du consommateur sur demande | `rdc repo delete` efface cryptographiquement le dépôt chiffré. La suppression d'un fork retire entièrement les copies clonées. |
-| Droit de refus (1798.120) | Ne pas vendre ni partager les informations personnelles | Architecture auto-hébergée : aucun transfert de données vers Rediacc ou un tiers. Les données restent sur vos serveurs. La synchronisation du magasin de configuration utilise le chiffrement à connaissance nulle. Même le serveur de synchronisation ne peut pas lire les données. |
+| Droit de refus (1798.120) | Ne pas vendre ni partager les informations personnelles | Les données des dépôts restent sur vos serveurs. Rediacc ne les reçoit que sous forme de sauvegardes chiffrées, si vous utilisez son stockage de sauvegarde hébergé, et sous la forme de ce que lisent le service de commandes hébergé et le chat IA, si vous les utilisez. Rediacc ne vend pas d'informations personnelles. Le magasin de configuration est chiffré côté client ; son serveur ne peut donc pas le lire. |
 | Sécurité des données (1798.150) | Mettre en place des mesures de sécurité raisonnables | Chiffrement AES-256 au repos par dépôt, isolation réseau, accès SSH uniquement, Docker daemons isolés, journalisation d'audit. Le magasin de configuration est chiffré côté client. |
 
 ## Statut de fournisseur de services
 
-Rediacc en tant que logiciel n'accède pas aux données des consommateurs, ne les traite pas et ne les stocke pas. Votre équipe informatique exploite Rediacc sur votre propre infrastructure. Aucune donnée ne transite vers l'entreprise Rediacc. Les implications :
+Rediacc n'a pas accès aux données des consommateurs contenues dans vos dépôts, à l'exception de ce que lisent [le service de commandes hébergé](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et le chat IA lorsque vous les utilisez. Votre équipe informatique exploite Rediacc sur votre propre infrastructure. L'entreprise Rediacc reçoit toutefois des données de compte, des données de licence et de la télémétrie, comme l'indique la [Politique de confidentialité](/fr/privacy-policy), ainsi que des configurations et sauvegardes chiffrées si vous utilisez son stockage hébergé. Les implications :
 
-- Rediacc n'est pas un "fournisseur de services" au sens du CCPA (il ne traite pas de données en votre nom)
-- Aucun accord de traitement des données n'est requis avec Rediacc pour le produit auto-hébergé
+- Sans le service de commandes hébergé et le chat IA, Rediacc ne traite pas les données des dépôts qui se trouvent sur les machines du client
+- Pour les services hébergés, comme le stockage de configuration et de sauvegarde, le service de commandes hébergé et le chat IA, l'[Accord de traitement des données](/fr/data-processing-agreement) s'applique
 - Vos obligations CCPA se situent entre votre organisation et vos consommateurs
 
 ## Inventaire des données

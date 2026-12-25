@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ar
-sourceHash: "8ba1dbd9450b38c4"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3b0f343f7b49071d"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # الشبكات
@@ -29,11 +29,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 يلتقط وكيل Traefik العكسي على كل جهاز الحاويات العاملة من جميع المستودعات خلال ثوانٍ، ويقرأ تسمياتها ويطبّق النتيجة: توجيه HTTP/HTTPS وإنهاء TLS وتحويل TCP/UDP.
 
-تصبح الحاوية التي تبدأ بـ `renet compose` قابلة للتوجيه دون ضبط يدوي للوكيل. تحديث وكيل Rediacc على جهاز لا يقطع الترافيك: يواصل الوكيل العكسي خدمة آخر إعداد معروف ولا تُمسّ حاويات التطبيقات.
+تصبح الحاوية التي تحمل تسمية `rediacc.service_port` وتبدأ بـ `renet compose` قابلة للتوجيه دون ضبط يدوي للوكيل. تحديث وكيل Rediacc على جهاز لا يقطع الترافيك: يواصل الوكيل العكسي خدمة آخر إعداد معروف ولا تُمسّ حاويات التطبيقات.
 
 تتحكم في التوجيه طبقتان من التسميات:
 
-- **تسميات `rediacc.*`** تُحقن تلقائياً. الحاوية التي لا تحمل سواها تحصل على مسار تلقائي، `{service}.{repo}.{machine}.{baseDomain}`. وتحصل النسخة المتفرعة على `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` تحت شهادة النطاق العام للأصل، فلا تحتاج إلى شهادة جديدة.
+- **تسميات `rediacc.*`** تُحقن تلقائياً. الخدمة التي تضبط أيضاً `rediacc.service_port` تحصل على مسار تلقائي، `{service}.{repo}.{machine}.{baseDomain}`. وتحصل النسخة المتفرعة على `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` تحت شهادة النطاق العام للأصل، فلا تحتاج إلى شهادة جديدة.
 - **تسميات `traefik.*`** تُكتب في ملف compose للنطاقات المخصصة وTLS ونقاط الدخول.
 
 راجع [تسميات التوجيه](/ar/docs/networking-labels) للطبقتين.
@@ -77,7 +77,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## استكشاف الأخطاء
 
-شغّل الفحوص على الجهاز بـ `renet proxy status` و`renet proxy routes` و`renet proxy health`.
+يُبلغ وكيل Rediacc على الجهاز عن حالة الوكيل العكسي ومساراته وصحتها. من محطة العمل:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | المشكلة | السبب | الحل |
 |---|---|---|

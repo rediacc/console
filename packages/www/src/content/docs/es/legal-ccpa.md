@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: es
-sourceHash: "0e64daefe379629d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7b8ccd6f83ee5671"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 La Ley de Privacidad del Consumidor de California (CCPA) es una ley estatal que otorga a los consumidores de California derechos sobre su información personal, incluyendo el derecho a saber qué datos se recopilan, el derecho a eliminarlos y el derecho a optar por no participar en su venta.
@@ -23,15 +23,15 @@ CCPA se centra en los derechos del consumidor relacionados con la información p
 |-------------|-----------|---------------------|
 | Derecho a saber (1798.100) | Divulgar categorías y propósitos de los datos recopilados | Los registros de auditoría rastrean todas las operaciones de datos. Autoalojado: tu organización mantiene visibilidad completa sobre los datos existentes en cada repositorio. |
 | Derecho a eliminar (1798.105) | Eliminar la información personal del consumidor a solicitud | `rdc repo delete` borra criptográficamente el repositorio cifrado. La eliminación de forks elimina las copias clonadas. |
-| Derecho a optar por no participar (1798.120) | No vender ni compartir información personal | Arquitectura autoalojada: no se transfieren datos a Rediacc ni a terceros. Los datos permanecen en tus servidores. La sincronización del almacén de configuración utiliza cifrado de conocimiento cero. Ni siquiera el servidor de sincronización puede leer los datos. |
+| Derecho a optar por no participar (1798.120) | No vender ni compartir información personal | Los datos de los repositorios permanecen en tus servidores. Rediacc solo los recibe como copias de seguridad cifradas, si usas su almacenamiento de copias alojado, y como lo que leen el servicio de comandos alojado y el chat de IA, si los usas. Rediacc no vende información personal. El almacén de configuración se cifra en el cliente, así que su servidor no puede leerlo. |
 | Seguridad de datos (1798.150) | Implementar medidas de seguridad razonables | Cifrado AES-256 en reposo por repositorio, aislamiento de red, acceso solo por SSH, Docker daemons aislados, registro de auditoría. El almacén de configuración se cifra en el cliente. |
 
 ## Estado como proveedor de servicios
 
-Rediacc como software no accede, procesa ni almacena datos del consumidor. Tu equipo de TI opera Rediacc en tu propia infraestructura. No fluyen datos hacia la empresa Rediacc. Las implicaciones:
+Rediacc no tiene acceso a los datos de consumidores de tus repositorios, salvo lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA cuando los usas. Tu equipo de TI opera Rediacc en tu propia infraestructura. La empresa Rediacc sí recibe datos de cuenta, datos de licencias y telemetría, como indica la [Política de privacidad](/es/privacy-policy), y configuraciones y copias cifradas si usas su almacenamiento alojado. Las implicaciones:
 
-- Rediacc no es un "proveedor de servicios" bajo CCPA (no procesa datos en tu nombre)
-- No se requiere un acuerdo de procesamiento de datos con Rediacc para el producto autoalojado
+- Sin el servicio de comandos alojado y el chat de IA, Rediacc no trata los datos de los repositorios que están en las máquinas del cliente
+- Para los servicios alojados, como el almacenamiento de configuración y de copias, el servicio de comandos alojado y el chat de IA, se aplica el [Acuerdo de encargo de tratamiento de datos](/es/data-processing-agreement)
 - Tus obligaciones bajo CCPA son entre tu organización y tus consumidores
 
 ## Inventario de datos

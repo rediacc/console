@@ -8,7 +8,7 @@ tags:
 subcategory: platform
 order: 2
 language: it
-sourceHash: "7ab1a52cd5b96acd"
+sourceHash: "ae269d80d87b7991"
 sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
@@ -50,9 +50,9 @@ rdc update --channel stable
 
 L'amministratore root di una distribuzione imposta su **/account/admin/version-policy** le versioni client più vecchie che il servizio accetta, così una release può essere ritirata senza attendere che ogni installazione si aggiorni. Ogni tipo di client (CLI, desktop e web) ha una propria riga.
 
-1. **Add policy** crea la riga per un tipo di client che non ne ha.
+1. **Aggiungi** con il nome del tipo di client, accanto a **Aggiungi policy per:**, apre una nuova riga per un tipo di client che non ne ha.
 2. **Edit** imposta la **Min Version**, sotto la quale il servizio rifiuta il client, e la **Warn Version**, sotto la quale al client viene chiesto di aggiornarsi.
-3. **Save** registra la modifica con l'ora e l'amministratore che l'ha fatta.
+3. **Salva**, oppure **Aggiungi** in una riga nuova, registra la modifica con l'ora e l'amministratore che l'ha fatta.
 
 ## Correlati
 

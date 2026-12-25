@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 8
 language: es
-sourceHash: "01805ba2d7597c07"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fbe464b8e6b4c99c"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 NIS2 y DORA establecen requisitos de ciberseguridad y de resiliencia operativa para los sectores críticos y el sector financiero de la UE. Rediacc aporta controles técnicos y pruebas de incidentes. La clasificación como entidad esencial, las evaluaciones de riesgos y las notificaciones siguen siendo responsabilidad de la organización.
@@ -22,7 +22,7 @@ La [Directiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) ab
 | Gestión de riesgos (art. 21) | Cifrado en reposo por repositorio, aislamiento por repositorio, acceso a las máquinas solo por SSH, registro de auditoría. |
 | Gestión de incidentes (art. 21(2)(b)) | En los planes de pago, registros de flujos de red por repositorio con un nivel elegido para cada uno, y una línea de tiempo de investigación. Los registros de flujos muestran volumen y destino, no contenido. |
 | Continuidad de la actividad (art. 21(2)(c)) | `rdc repo push` y `rdc repo pull` a destinos de copia de seguridad cifrados, y forks para revertir. |
-| Cadena de suministro (art. 21(2)(d)) | Los datos de los repositorios permanecen en las máquinas del cliente. Las copias de seguridad alojadas se guardan cifradas en Cloudflare, una empresa estadounidense. El servicio de cuentas de Rediacc sigue siendo un proveedor, salvo que lo ejecute el cliente. |
+| Cadena de suministro (art. 21(2)(d)) | Los datos de los repositorios permanecen en las máquinas del cliente, salvo las copias de seguridad alojadas y lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA. Las copias de seguridad alojadas se guardan cifradas en Cloudflare, una empresa estadounidense. El servicio de cuentas de Rediacc sigue siendo un proveedor, salvo que lo ejecute el cliente. Con Rediacc AI, Anthropic es un proveedor más de la cadena. |
 | Seguridad de la red (art. 21(2)(e)) | Un daemon de Docker y una red por repositorio. |
 | Cifrado (art. 21(2)(h)) | Cada repositorio cifrado en reposo con su propia clave. Almacén de configuración cifrado en el cliente. |
 | Control de acceso (art. 21(2)(i)) | Claves SSH, tokens de API con ámbito y vinculación a IP, verificación en dos pasos opcional. |
@@ -44,7 +44,7 @@ El [Reglamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) a
 | Protección (art. 9) | Cifrado en reposo por repositorio, aislamiento por repositorio, acceso solo por SSH. |
 | Detección (art. 10) | Los detectores de anomalías emiten un aviso de seguridad por tráfico inusual frente a una línea base aprendida por repositorio. No prueban una brecha y cubren solo los repositorios con captura de flujos en un plan de pago. El registro de auditoría permite la revisión por usuario y por equipo. |
 | Respuesta y recuperación (art. 11) | Forks para la reversión y las pruebas de recuperación, además de copia de seguridad con varios destinos. |
-| Riesgo de terceros de TIC (art. 28-30) | Los datos de los repositorios permanecen en la infraestructura de la entidad. Las copias de seguridad alojadas se guardan cifradas en Cloudflare, una empresa estadounidense. Puede que el uso del servicio de cuentas de Rediacc deba registrarse igualmente como servicio de TIC. |
+| Riesgo de terceros de TIC (art. 28-30) | Los datos de los repositorios permanecen en la infraestructura de la entidad, salvo las copias de seguridad alojadas y lo que leen el servicio de comandos alojado y el chat de IA. Las copias de seguridad alojadas se guardan cifradas en Cloudflare, una empresa estadounidense. Puede que el uso del servicio de cuentas de Rediacc deba registrarse igualmente como servicio de TIC. |
 | Pruebas de resiliencia (art. 24-27) | Prueba sobre un fork en lugar de sobre producción. |
 
 ### Pruebas sobre un fork

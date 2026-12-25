@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: zh
-sourceHash: "b5c39205902f909a"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "b0b74e40330a4376"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 迁移 Compose 文件
 
-每个仓库都运行自己的 Docker 守护进程，它的每个服务都有自己的地址。为普通 Docker 编写的 compose 文件，需要删除几处内容才能在 `renet compose` 下运行。不需要添加任何东西。
+每个仓库都运行自己的 Docker 守护进程，它的每个服务都有自己的地址。为普通 Docker 编写的 compose 文件，需要删除几处内容才能在 `renet compose`（Rediacc 代理用来启动服务的命令）下运行。不需要添加任何东西。
 
 `rdc repo import-check` 会按照仓库实施的规则进行检查，列出 compose 文件需要做的改动。参见[先检查应用](/zh/docs/migration#check-the-app-first)。
 

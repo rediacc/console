@@ -18,9 +18,9 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 스토리지
 
-각 리포지토리의 영구 볼륨은 다른 리포지토리와 독립적으로 포크되며, 포크는 바뀌지 않은 데이터를 원본과 공유하므로 몇 초 만에 준비됩니다. 백엔드는 두 가지입니다.
+각 리포지터리의 영구 볼륨은 다른 리포지터리와 독립적으로 포크되며, 포크는 바뀌지 않은 데이터를 원본과 공유하므로 몇 초 만에 준비됩니다. 백엔드는 두 가지입니다.
 
-- **Ceph.** 볼륨은 Ceph 블록 이미지입니다. Rediacc가 Kubernetes 밖에서 Ceph 풀을 프로비저닝하며, 격리를 위해 클러스터와 포크마다 자체 네임스페이스를 갖습니다. Ceph는 일반 Docker 리포지토리도 뒷받침합니다.
+- **Ceph.** 볼륨은 Ceph 블록 이미지입니다. Rediacc가 Kubernetes 밖에서 Ceph 풀을 프로비저닝하며, 격리를 위해 클러스터와 포크마다 자체 네임스페이스를 갖습니다. Ceph는 일반 Docker 리포지터리도 뒷받침합니다.
 - **로컬.** Ceph가 없으면 각 볼륨은 머신의 데이터스토어에 있습니다.
 
 데이터스토어 명령은 [서버 레퍼런스](/en/docs/server-reference-storage)를 참고하세요.
@@ -40,7 +40,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 서비스 URL
 
-Kubernetes 리포지토리 URL은 가장 왼쪽 레이블에 네임스페이스를, 두 번째에 클러스터를 둡니다.
+Kubernetes 리포지터리 URL은 가장 왼쪽 레이블에 네임스페이스를, 두 번째에 클러스터를 둡니다.
 
 ```
 {service}--{repo}.{cluster}.{machine}.{base}          repository

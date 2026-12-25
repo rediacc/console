@@ -1,7 +1,7 @@
 ---
 title: Yapay Zekâ Ajanı Güvenliği ve Koruma Önlemleri
 description: >-
-  Rediacc'ın yapay zeka kodlama asistanlarının gizli değerleri sızdırmasını,
+  Rediacc'ın yapay zekâ kodlama asistanlarının gizli değerleri sızdırmasını,
   kimlik bilgilerinin üzerine yazmasını veya yetki yükseltmesini nasıl
   önlediği: her yüzey için tek karar, izin ve politika tavanı, ayrıca karma
   zincirli bir denetim günlüğü.
@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "e5add4fdb5e633df"
-sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
+sourceHash: "dbfb19471b54e633"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 Claude Code, Cursor, Gemini CLI, Copilot CLI veya benzer bir asistan `rdc`'yi kullandığında CLI bunu algılar ve klavye başındaki bir insana göre daha katı bir kural kümesi uygular. Ajan kendini kurtarmak için ikna etmeye çalışsa bile korumalar geçerli kalır.
@@ -22,10 +22,10 @@ Claude Code, Cursor, Gemini CLI, Copilot CLI veya benzer bir asistan `rdc`'yi ku
 
 - **İzin verilen:** gizli değerleri maskelenmiş olarak yapılandırmayı okumak (`config show`, `config field get`) ve yalnızca herkese açık alanlar değiştiğinde ya da doğru `--current` ile birlikte verildiğinde `config field set`.
 - **Reddedilen, insan için bir alternatifle:** her `--reveal` (bunun yerine `--digest` kullanın) ve depo vermeden `term connect <machine>` (bir deponun fork'unu alın ve fork'a bağlanın).
-- **Reddedilen, geçersiz kılma yok:** her biçimiyle `config edit`, `config field rotate`, bir yapılandırmanın yedeğini geri yüklemek ve `vault disable`. Yapılandırmadaki politikayı, hesap sunucusunu, yapılandırma deposuna bağlantıyı, bir yapay zeka sağlayıcısının adresini, bir bulut sağlayıcı modülünün kaynağını veya rdc'nin makinelere kurduğu programın yolunu değiştirmek de böyledir. Bunları insan bir terminalde yapar.
+- **Reddedilen, geçersiz kılma yok:** her biçimiyle `config edit`, `config field rotate`, bir yapılandırmanın yedeğini geri yüklemek ve `vault disable`. Yapılandırmadaki politikayı, hesap sunucusunu, yapılandırma deposuna bağlantıyı, bir yapay zekâ sağlayıcısının adresini, bir bulut sağlayıcı modülünün kaynağını veya rdc'nin makinelere kurduğu programın yolunu değiştirmek de böyledir. Bunları insan bir terminalde yapar.
 - **İzin olmadan reddedilen:** grand (üretim) bir depoyu değiştirmek, bir makinede kimin oturum açabileceğini değiştirmek (`config access`, `machine access`) ve küme veya veri deposu yaşam döngüsü işlemleri.
 
-Her ret [denetim günlüğüne](/tr/docs/ai-agents-safety-audit) yazılır. Yapılandırmanın tamamını düzenlemenin ajan için bir yolu yoktur; çünkü yapılandırma her deponun şifreleme kimlik bilgisini taşır.
+Her ret [denetim günlüğüne](/tr/docs/ai-agents-safety-audit) yazılır. Yapılandırmanın tamamını düzenlemenin ajan için bir yolu yoktur; çünkü yapılandırma her deponun disk anahtarını taşır.
 
 ## Ajanlar nasıl algılanır
 
@@ -35,7 +35,7 @@ CLI, `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI` veya `COPILOT_CLI` değişkenle
 
 CLI, her iki MCP sunucusu, `rdc --proxy` ve web konsolu tek bir kararı paylaşır; bu yüzden aynı şeyleri reddeder ve aynı şeylere izin verir. Bir ajan yalnızca iki koşulun da sağlandığı yerde eylemde bulunur.
 
-1. **Politika tavanı.** Ekip politikasıyla daraltılmış organizasyon politikası, bir çağıranın hangi komutları, makineleri ve depoları kullanabileceğine ve grand depo değişikliklerine ile küme işlemlerine hiç izin verilip verilmediğine karar verir. Politika kaydı yoksa sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz. Saklanan bir yapılandırmanın politikasını yalnızca sahipler ve yöneticiler yazar; yerel bir yapılandırma dosyası ise kendi politikasını taşıyabilir ve `rdc` bunu yalnızca bir insanın değiştirmesine izin verir ([Güvenlik modeli](/tr/docs/security-model#policy)).
+1. **Politika tavanı.** Ekip politikasıyla daraltılmış kuruluş politikası, bir çağıranın hangi komutları, makineleri ve depoları kullanabileceğine ve grand depo değişikliklerine ile küme işlemlerine hiç izin verilip verilmediğine karar verir. Politika kaydı yoksa sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz. Saklanan bir yapılandırmanın kuruluş politikasını yalnızca sahipler ve yöneticiler yazar; bir ekip yöneticisi de o ekibin politikasını yazabilir ve yerel bir yapılandırma dosyası kendi politikasını taşıyabilir; `rdc` bu politikayı yalnızca bir insanın değiştirmesine izin verir ([Güvenlik modeli](/tr/docs/security-model#policy)).
 2. **İnsanın izni.** Tavanın içinde bir insan, ajanın değiştirebileceği grand depoyu veya kümeyi adlandırır.
    - **Yerel ajanlar:** terminalde `REDIACC_ALLOW_GRAND_REPO` (depo adları veya `*`) ya da `REDIACC_ALLOW_CLUSTER_OPS` (küme adları veya `*`) değişkenini dışa aktarın, ardından ajanı başlatın. Ajanın oturum ortasında ayarladığı bir değişken sayılmaz.
    - **Uzak ajanlar:** izinler grant'in parçasıdır ([Uzak MCP sunucusu](/tr/docs/ai-agents-mcp-remote)).

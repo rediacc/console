@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ja
-sourceHash: "fac0d7d523070cd5"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # TLS証明書
@@ -55,7 +55,7 @@ volumes:
 
 1. ルーティングされるコンテナーに、`rediacc.cert_export=true`が付いている。
 2. ドメインが、そのTraefikの`Host`または`HostSNI`のルールのいずれかに含まれ、発行済みの証明書がある。
-3. エクスポートがインストールされている：マシン上で`sudo renet cert export-install`を実行します。
+3. エクスポートがインストールされている。`rdc machine infra push <machine>`が、プロキシと一緒にインストールします。不安な場合は、もう一度実行してください。
 
 ## クライアント側の証明書キャッシュ
 

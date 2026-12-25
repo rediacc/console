@@ -8,27 +8,27 @@ tags:
 subcategory: account
 order: 14.1
 language: it
-sourceHash: "e75f616249e22a30"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "93fc3e0f40f4d97b"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 # Modello di sicurezza: agenti e policy
 
-Un agente AI si collega a Rediacc tramite un URL MCP remoto. Questa pagina indica cosa può raggiungere quell'URL e quale policy lo limita. Il modello più ampio è in [Modello di sicurezza](/it/docs/security-model).
+Un agente IA si collega a Rediacc tramite un URL MCP remoto. Questa pagina indica cosa può raggiungere quell'URL e quale policy lo limita. Il modello più ampio è in [Modello di sicurezza](/it/docs/security-model).
 
 ## Agenti e MCP remoto
 
 ![Flusso MCP remoto](/img/security-remote-mcp-flow.svg)
 
-Un grant di agente è il detentore della chiave dietro un URL MCP remoto. Porta la chiave di una sola configurazione e le chiavi della policy, mai la chiave dell'organizzazione, quindi un agente legge esattamente ciò che legge la sua persona.
+Un grant di agente è il detentore della chiave dietro un URL MCP remoto. Apre una configurazione, o solo le macchine e i repository nominati dal grant, e non porta mai la chiave dell'organizzazione. Un agente legge al massimo ciò che legge la sua persona. Il servizio di comandi ospitato può tenere le parti aperte nella sua memoria di lavoro tra una chiamata e l'altra fino al termine del grant ([dettagli](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Durata.** Un URL vive 7 giorni per impostazione predefinita e al massimo 30, poi scade o viene revocato. Un client con un grant scaduto viene mandato ad autorizzare di nuovo.
 - **Ambito.** Un grant raggiunge una configurazione in una regione (eu, us o asia). Un URL presentato a un'altra regione viene rifiutato, indicando la regione giusta, e non viene mai inoltrato. Le installazioni on-premise sono una regione unica.
-- **Approvazione.** Un agente agisce solo dove un'abilitazione da parte di una persona e il tetto di policy lo consentono entrambi. Ogni comando pericoloso che propone attende l'approvazione di una persona.
+- **Approvazione.** Un agente agisce solo dove un'abilitazione da parte di una persona e il tetto di policy lo consentono entrambi. Alcuni passaggi attendono l'approvazione di una persona, e altri passaggi possono partire senza una domanda.
 - **Limiti.** Un agente non può modificare la policy, leggere i valori dei segreti né ampliare il proprio grant.
-- **Raggio d'azione.** Un URL trapelato agisce come quell'utente sulla sua unica configurazione finché non scade o viene revocato. Revocalo dal portale dell'account.
+- **Raggio d'azione.** L'URL da solo non apre nulla. Una credenziale trapelata agisce come quell'utente sulla sua unica configurazione finché il grant non scade o non viene revocato. Revoca il grant dal portale dell'account.
 
-L'output degli strumenti raggiunge il provider di modelli che l'utente collega, che Rediacc non sceglie. Vedi [Sicurezza degli AI Agent](/it/docs/ai-agents-safety).
+L'output degli strumenti raggiunge il provider di modelli che l'utente collega, che Rediacc non sceglie. Vedi [Sicurezza degli agenti IA](/it/docs/ai-agents-safety).
 
 ### On-premise
 
@@ -51,5 +51,5 @@ La policy è un record sigillato separato. Il server non può leggerla, e un rec
 ## Correlati
 
 - [Modello di sicurezza](/it/docs/security-model)
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)
 - [Modello di sicurezza: console e browser](/it/docs/security-model-console)

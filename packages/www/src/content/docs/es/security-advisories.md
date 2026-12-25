@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "d400c8474eb4189f"
+sourceHash: "07c071a3bfbb96a4"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -33,10 +33,10 @@ La tarjeta **Security advisories** de los ajustes define una gravedad mínima, l
 
 | Acción | Efecto |
 |---|---|
-| **Check now** | Ejecuta la comprobación de exposición |
-| **Fix with AI** | El clic de consentimiento que pone en marcha el modelo con el proveedor del propio miembro |
-| **Claim** | Marca al miembro como quien trabaja en ello; los demás ven quién lo tiene y se unen al chat |
-| **Skip with reason**, **Snooze** | Cierra el caso con un motivo, o lo oculta durante 1, 7 o 30 días |
+| **Comprobar ahora** | Ejecuta la comprobación de exposición |
+| **Corregir con IA** | El clic de consentimiento que pone en marcha el modelo con el proveedor del propio miembro |
+| **Asignarme** | Marca al miembro como quien trabaja en ello; los demás ven quién lo tiene y se unen al chat |
+| **Omitir**, **Posponer** | Cierra el caso con un motivo, o lo oculta durante 1, 7 o 30 días |
 
 ## Comprobación de exposición
 
@@ -62,7 +62,7 @@ La misma página aprueba los comandos generados por la CLI, con un código de co
 
 ## Selección (root)
 
-`/account/admin/advisories` es la página de redacción de la instalación root. Lista los registros de origen, edita los avisos seleccionados, los previsualiza con datos de prueba de las sondas y los publica o retira. **Draft with AI** usa créditos de Rediacc. Un indicador de difusión abre un caso para todos los equipos.
+`/account/admin/advisories` es la página de redacción de la instalación root. Lista los registros de origen, edita los avisos seleccionados, los previsualiza con datos de prueba de las sondas y los publica o retira. **Redactar con IA** usa créditos de Rediacc. Un indicador de difusión abre un caso para todos los equipos.
 
 ## Relacionado
 

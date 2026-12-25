@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: et
-sourceHash: "e6cad2b3d7f56ed3"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "75974b2e79e5b2be"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks `rdc` paigaldatud. Iga agent ühendub loa URL-iga `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Luba nimetab ühe seadistuse, aegumise ja ulatuse: kirjutuskaitse lipp, tööriistade lubatud loend ning masina- ja hoidlanimede mustrid. Tööriistakutsed töötavad organisatsiooni käitajal.
+Kaug-MCP server lubab agendil ühe seadistuseni jõuda ilma, et agendi masinas oleks `rdc` paigaldatud. Iga agent ühendub loa URL-iga `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Luba nimetab ühe seadistuse, aegumise ja ulatuse: kirjutuskaitse lipp, tööriistade lubatud loend ning masina- ja hoidlanimede mustrid. Tööriistakutsed töötavad organisatsiooni käitajal. Rediacci majutatud käitaja avab oma töömälus loa masinad ja hoidlad koos nende saladustega ning seadistuse SSH-võtme ja seaded. See võib hoida neid kutsete vahel avatuna, kuni luba lõpeb ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Agendi ühendamine
 

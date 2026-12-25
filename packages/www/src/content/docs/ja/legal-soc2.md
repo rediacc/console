@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ja
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 SOC 2は、AICPAによる保証の枠組みです。監査人は、組織の管理策が、5つのトラストサービス規準（セキュリティ、可用性、処理の完全性、機密性、プライバシー）に照らして機能しているかを検証します。参照：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -19,11 +19,11 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 
 | 規準 | Rediaccの機能 |
 |----------|--------------------|
-| セキュリティ（CC6） | リポジトリごとの保存時の暗号化、マシンへのSSHキーアクセス、リポジトリごとに1つのDockerデーモンとネットワーク。認証情報は、運用担当者のローカルのconfigにとどまります。 |
+| セキュリティ（CC6） | リポジトリごとの保存時の暗号化、マシンへのSSHキーアクセス、リポジトリごとに1つのDockerデーモンとネットワーク。認証情報は、お客様の設定に保管されます。 |
 | 可用性（A1） | `rdc repo push`と`rdc repo pull`による暗号化されたバックアップと、ロールバック用のフォーク。[バックアップ先](/ja/docs/backup-destinations)を参照してください。 |
 | 処理の完全性（PI1） | Rediaccfileの`up`と`down`のフックにより、デプロイを再現できます。`rdc repo admin validate`は、リポジトリの完全性を確認します。 |
 | 機密性（C1） | リポジトリごとの暗号化と分離。configストアはクライアント側で暗号化され、サーバーが保持するのは暗号文だけです。 |
-| プライバシー（P1〜P8） | リポジトリデータは、お客様のマシンにとどまります。暗号化の認証情報は、お客様が保持します。 |
+| プライバシー（P1〜P8） | リポジトリデータは、お客様のマシンにとどまります。ただし、暗号化されたホスト型バックアップと、[ホスト型コマンドサービス](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)とAIチャットが読み取るものは除きます。暗号化の認証情報は、お客様の設定に保管されます。 |
 
 ## 監査証跡
 
@@ -56,7 +56,7 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 
 ## 組織のセキュリティ設定
 
-オーナーと管理者は、ポータルの「組織のセキュリティ」ページで、組織全体に対してこれらの管理策を設定します。同じページのコンプライアンスエクスポートには、各設定の現在の値、セキュリティレベルごとの値、下表の規準が載るため、監査人はエクスポートからサンプルを取ってこの表と照合できます。[組織のセキュリティ](/ja/docs/organization-security)を参照してください。
+所有者と管理者は、ポータルの「組織のセキュリティ」ページで、組織全体に対してこれらの管理策を設定します。同じページのコンプライアンスエクスポートには、各設定の現在の値、セキュリティレベルごとの値、下表の規準が載るため、監査人はエクスポートからサンプルを取ってこの表と照合できます。[組織のセキュリティ](/ja/docs/organization-security)を参照してください。
 
 | 設定 | エクスポートのキー | SOC 2 の規準 |
 |---|---|---|
@@ -72,7 +72,7 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 | 招待ドメイン | `membership.inviteDomains` | CC6.2 |
 | ストレージのアイドルロック上限 (分) | `config.maxIdleLockMinutes` | CC6.1 |
 | 承認ウィンドウの上限 (分) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
-| 危険な許可 | `config.dangerousAllow` | CC6.3, CC8.1 |
+| 危険を承知で許可 | `config.dangerousAllow` | CC6.3, CC8.1 |
 | キー変更後に再招待 | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
 | 追加認証の最低レベル | `config.stepupMinimum` | CC6.1 |
 | AIモードを無効化 | `console.aiModesDisabled` | CC6.3, CC8.1 |

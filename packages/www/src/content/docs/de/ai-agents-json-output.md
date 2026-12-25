@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 51
 language: de
-sourceHash: "07a0ff5817d4e65a"
+sourceHash: "f2ea6e33683c8bb7"
 sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
 ---
 
@@ -67,7 +67,7 @@ Ein MCP-Tool-Ergebnis trägt denselben Fehlercode in `structuredContent.code`. Z
 | `REDIACC_KEY_ROTATED` | Der Konfigurationsschlüssel wurde seit dem Erstellen des Grants rotiert, daher muss der Grant neu autorisiert werden. |
 | `POLICY_DENIED` | Das Opt-in oder die Richtlinienobergrenze der Organisation erlaubt das Tool nicht. |
 | `NEEDS_CONFIRMATION` | Der Aufruf braucht die Bestätigung des Benutzers, bevor er ausgeführt wird. |
-| `REDIACC_RATE_LIMITED` | Mehr als 60 Aufrufe pro Minute oder 5 gleichzeitige Aufrufe für einen Grant. Die Meldung nennt die Wartezeit in Sekunden. |
+| `REDIACC_RATE_LIMITED` | Mehr als 60 Aufrufe pro Minute oder mehr als 5 gleichzeitige Aufrufe für einen Grant. Die Meldung nennt die Wartezeit in Sekunden. |
 
 Ein Executor, der einen Befehl mit Konfigurationsänderung ausführt, kann außerdem mit `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` oder `AUDIT_UNAVAILABLE` antworten, und eine Sitzung, die der Executor verloren hat, wird mit `EXECUTOR_SESSION_UNKNOWN` beantwortet. Siehe [Proxy & Executor](/de/docs/proxy-and-executor).
 

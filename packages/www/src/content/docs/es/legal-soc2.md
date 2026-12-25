@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: es
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 SOC 2 es un marco de atestación del AICPA. Un auditor comprueba si los controles de una organización funcionan frente a cinco Trust Services Criteria: seguridad, disponibilidad, integridad del procesamiento, confidencialidad y privacidad. Referencia: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,11 +19,11 @@ Rediacc no tiene un informe SOC 2 para las herramientas autoalojadas y no puede 
 
 | Criterio | Capacidad de Rediacc |
 |----------|--------------------|
-| Seguridad (CC6) | Cifrado en reposo por repositorio, acceso a las máquinas con claves SSH, un daemon de Docker y una red por repositorio. Las credenciales permanecen en la configuración local del operador. |
+| Seguridad (CC6) | Cifrado en reposo por repositorio, acceso a las máquinas con claves SSH, un daemon de Docker y una red por repositorio. Las credenciales se guardan en la configuración del cliente. |
 | Disponibilidad (A1) | Copias de seguridad cifradas con `rdc repo push` y `rdc repo pull`, y forks para revertir. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations). |
 | Integridad del procesamiento (PI1) | Los hooks `up` y `down` del Rediaccfile hacen repetibles los despliegues. `rdc repo admin validate` comprueba la integridad del repositorio. |
 | Confidencialidad (C1) | Cifrado y aislamiento por repositorio. El almacén de configuración se cifra en el cliente, y el servidor guarda solo texto cifrado. |
-| Privacidad (P1-P8) | Los datos de los repositorios permanecen en las máquinas del cliente. Las credenciales de cifrado permanecen en manos del cliente. |
+| Privacidad (P1-P8) | Los datos de los repositorios permanecen en las máquinas del cliente, salvo las copias de seguridad alojadas, que están cifradas, y lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA. Las credenciales de cifrado se guardan en la configuración del cliente. |
 
 ## Pista de auditoría
 
@@ -72,7 +72,7 @@ Los propietarios y administradores fijan estos controles para toda la organizaci
 | Dominios de invitación | `membership.inviteDomains` | CC6.2 |
 | Máximo del bloqueo por inactividad del almacén (minutos) | `config.maxIdleLockMinutes` | CC6.1 |
 | Máximo de la ventana de aprobación (minutos) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
-| Permiso peligroso | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Permitir con riesgo | `config.dangerousAllow` | CC6.3, CC8.1 |
 | Reinvitar tras un cambio de clave | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
 | Mínimo de verificación adicional | `config.stepupMinimum` | CC6.1 |
 | Modos de IA desactivados | `console.aiModesDisabled` | CC6.3, CC8.1 |

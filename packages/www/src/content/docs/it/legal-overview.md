@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 0
 language: it
-sourceHash: "20643cfc17a35b36"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8eba9cb43fcd79c9"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Rediacc gira sulle macchine del cliente. Ogni dato dei repository resta su quelle macchine durante fork, backup e distribuzioni, e il cliente ne è sia titolare sia responsabile del trattamento. Le pagine di questa sezione associano le funzionalità tecniche di Rediacc a normative specifiche, con link al testo ufficiale.
+Rediacc gira sulle macchine del cliente. Ogni dato dei repository resta su quelle macchine durante fork e distribuzioni, e il cliente ne è sia titolare sia responsabile del trattamento. Rediacc è il responsabile del trattamento di ciò che leggono [il servizio di comandi ospitato](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e la chat IA, quando il cliente li usa. I backup ospitati sono conservati cifrati, e le chiavi le detiene il cliente. Le pagine di questa sezione associano le funzionalità tecniche di Rediacc a normative specifiche, con link al testo ufficiale.
 
 Queste pagine descrivono come l'architettura supporta un requisito. Nessuna di esse è una consulenza legale né una certificazione. Policy, procedure, formazione e audit di terze parti restano a carico del cliente.
 
@@ -32,7 +32,7 @@ Queste pagine descrivono come l'architettura supporta un requisito. Nessuna di e
 
 Ogni pagina di framework rimanda alle stesse funzionalità.
 
-- **Cifratura a riposo.** Ogni repository è cifrato a riposo con una propria chiave. Le credenziali dei repository sono conservate nella configurazione locale dell'operatore.
+- **Cifratura a riposo.** Ogni repository è cifrato a riposo con una propria chiave. Le credenziali dei repository sono conservate nella configurazione del cliente.
 - **Isolamento.** Ogni repository gira nel proprio daemon Docker con la propria rete, quindi i container di repository diversi non comunicano.
 - **Fork locali.** `rdc repo fork` crea in pochi secondi una copia sulla stessa macchina, senza trasferimento di rete.
 - **Backup cifrato.** `rdc repo push` e `rdc repo pull` spostano volumi cifrati via SSH. Vedi [Destinazioni di backup](/it/docs/backup-destinations).
@@ -46,10 +46,10 @@ Il servizio account (portale, licenze, registro di audit, archivio di configuraz
 
 ## Accettazione dei Termini
 
-La pagina dei Termini su **/account/terms** registra che un membro ha accettato i Termini di servizio attuali. Compare quando entra in vigore una nuova versione. Un account che ha già accettato vede la versione accettata con un controllo **Continue**.
+La pagina Termini di servizio su **/account/terms** registra che un membro ha accettato i Termini di servizio attuali. Compare quando entra in vigore una nuova versione. Un account che ha già accettato vede la versione accettata con un controllo **Continua**.
 
-- **Accept and continue** salva l'accettazione della versione attuale e riporta alla pagina richiesta.
-- **Review** apre i Termini di servizio e l'Informativa sulla privacy pubblicati, dall'avviso di aggiornamento e dalla scheda Legal nelle impostazioni dell'account. La scheda elenca anche ogni versione pubblicata e la data di accettazione del membro.
+- **Accetta e continua** salva l'accettazione della versione attuale e riporta alla pagina richiesta.
+- **Consulta** apre i Termini di servizio e l'Informativa sulla privacy pubblicati, dall'avviso di aggiornamento e dalla scheda Legal nelle impostazioni dell'account. La scheda elenca anche ogni versione pubblicata e la data di accettazione del membro.
 
 ## Correlati
 

@@ -1,6 +1,6 @@
 ---
 title: "Turvamudel: kinnitused, võtmevahetus ja taaste"
-description: "Passkey rollid, kuidas ohtlikke käske kinnitatakse, mis juhtub organisatsiooni võtme muutumisel ja mis on taastatav."
+description: "Pääsuvõtmete rollid, kuidas ohtlikke käske kinnitatakse, mis juhtub organisatsiooni võtme muutumisel ja mis on taastatav."
 category: Guides
 tags:
   - security
@@ -8,28 +8,28 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "e7edd2c2420a3a13"
+sourceHash: "603ffb0913a8a92e"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Turvamudel: kinnitused, võtmevahetus ja taaste
 
-See leht katab passkey'd, mis avavad ja kinnitavad, ohtlike käskude kinnitusrežiimid, võtmevahetuse ja taaste. Laiem mudel on lehel [Turvamudel](/et/docs/security-model).
+See leht katab pääsuvõtmeid, mis avavad ja kinnitavad, ohtlike käskude kinnitusrežiimid, võtmevahetuse ja taaste. Laiem mudel on lehel [Turvamudel](/et/docs/security-model).
 
-## Passkey rollid
+## Pääsuvõtmete rollid
 
-| Roll | Passkey | Otstarve |
+| Roll | Pääsuvõti | Otstarve |
 |---|---|---|
-| Avamisvõti | Passkey koos PRF-iga: turvavõti, telefon, iCloud Keychain, Google Password Manager, 1Password | Avab konfiguratsiooni |
-| Kinnitusvõti | Mis tahes passkey, Bitwarden kaasa arvatud | Allkirjastab kinnitusi; ei ava kunagi konfiguratsiooni |
+| Avamisvõti | Pääsuvõti koos PRF-iga: turvavõti, telefon, iCloud Keychain, Google Password Manager, 1Password | Avab konfiguratsiooni |
+| Kinnitusvõti | Mis tahes pääsuvõti, Bitwarden kaasa arvatud | Allkirjastab kinnitusi; ei ava kunagi konfiguratsiooni |
 
-Üks passkey teeb vaikimisi mõlemat, kui see saab avada. Liige või organisatsioon võib nõuda eraldi kinnitusvõtit. Iga liige hoiab taastekoodi ja teist avamisvõtit.
+Üks pääsuvõti teeb vaikimisi mõlemat, kui see saab avada. Liige või organisatsioon võib nõuda eraldi kinnitusvõtit. Iga liige hoiab taastekoodi ja teist avamisvõtit.
 
 ## Kinnitused
 
 - **Ohutu režiim (vaikimisi).** Üks puudutus ohtliku käsu kohta. Iga kinnitus allkirjastab täpselt selle käsu ja kehtib üks kord.
-- **Dangerously allow.** Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks, sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub.
-- **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Dangerously allow on sisse lülitatud, ning Dangerously allow ei hõlma käske, mida AI pakub.
+- **Ohtlik lubamine.** Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks, sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub.
+- **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Ohtlik lubamine on sisse lülitatud, ning Ohtlik lubamine ei hõlma käske, mida AI pakub. Tehisintellekt küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata.
 - **Ajastatud rutiinid.** Turvakontrollid, varukoopiad ja tervisekontrollid rakendavad ainult parandusliike, mille administraator on eelnevalt heaks kiitnud, heakskiidetud masinatel ja hoidlatel. Kõik muu ootab inimest.
 
 ## Võtmevahetus
@@ -50,7 +50,7 @@ Kahte koodi võrreldakse telefonis või silmast silma: administraator sisestab i
 | Olukord | Taaste |
 |---|---|
 | Kaotatud seade | Ava teise avamisvõtmega ja lisa seejärel asendus |
-| Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus passkey |
+| Kaotatud avamisvõtmed | Ava taastekomplektiga ja registreeri seejärel uus pääsuvõti |
 | Kaotatud komplekt | Loo see uuesti töötavast avamisvõtmest; vana väljaprint lakkab töötamast |
 | Kõik kaotatud | Omanik või administraator lisab liikme uuesti |
 | Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse teist avamisvõtit ja teist võtmehoidjat |

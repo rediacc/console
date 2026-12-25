@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: pt
-sourceHash: "ca091fde68276390"
-sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
+sourceHash: "c3e4116e466a71cb"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O servidor remoto oferece todas as ferramentas, exceto as exclusivamente locais, e o servidor local oferece todas. Uma ferramenta destrutiva altera ou elimina dados. Num repositório grand, o servidor local pede primeiro a confirmação de uma pessoa. O servidor remoto pede a aprovação dessa pessoa no portal, onde a função estiver ativada, e caso contrário indica o comando que ela pode executar. Uma concessão só de leitura esconde por completo as ferramentas destrutivas.
@@ -27,14 +27,14 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | Ferramenta | Destrutiva | Descrição |
 |---|---|---|
 | `advisory_check` | não | Executa a sonda de um aviso em cada contentor em execução dos repositórios indicados (em todos os repositórios da configuração quando nenhum é indicado) e imprime um veredito por contentor: `exposed`, `vulnerable-unreachable`, `unaffected` ou `unknown`. |
-| `advisory_list` | não | Lista os avisos selecionados do feed assinado do servidor de contas e dos ficheiros de feed importados com rdc advisory import. |
+| `advisory_list` | não | Lista os avisos selecionados do feed assinado do servidor de conta e dos ficheiros de feed importados com rdc advisory import. |
 | `advisory_show` | não | Mostra um aviso selecionado: gravidade, a marca KEV, os ids de origem, os componentes, a especificação da sonda e a sua publicação. |
 | `backup_browse` | não | Lista os ficheiros que um repositório contém. |
 | `backup_cancel` | não | Cancela um backup em execução numa máquina remota. |
-| `backup_check` | não | Comprova que um snapshot armazenado abre com a frase-passe (passphrase), restaurando um ficheiro. |
+| `backup_check` | não | Comprova que o snapshot mais recente deste repositório proveniente da sua máquina abre com a frase-passe (passphrase), restaurando um ficheiro. |
 | `backup_immutability_show` | não | Mostra a janela de eliminação adiada em vigor. |
 | `backup_list` | não | Lista os artefactos de backup de uma máquina. |
-| `backup_manifests` | não | Lista os manifestos de snapshots de backup registados no servidor. |
+| `backup_manifests` | não | Lista os manifestos de snapshots de backup registados no servidor, cada um com o repositório e a máquina de onde veio. |
 | `backup_reconcile` | sim | Redefine o registo de bytes armazenados de um repositório para o que o armazenamento contém (nunca elimina dados de backup). |
 | `backup_repair` | sim | Reenvia, a partir da cópia desta máquina, os dados de backup que o armazenamento perdeu ou guarda com erro. |
 | `backup_restore` | sim | Transforma um artefacto de backup num repositório ativo. |
@@ -70,7 +70,7 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `job_status` | não | Mostra o estado de um job desanexado. |
 | `job_wait` | não | Aguarda até 50 s que um job termine. |
 | `legal_credits` | não | Mostra o saldo de créditos restante desta conta. |
-| `legal_terms` | não | Imprime os links dos documentos legais no idioma da CLI juntamente com os links vinculativos em inglês, a versão atual dos Termos de Serviço com checksum e URL do ficheiro, a aceitação registada (do servidor de contas quando há login, desta configuração no modo anónimo) e a entidade contratante. |
+| `legal_terms` | não | Imprime os links dos documentos legais no idioma dos textos de consentimento juntamente com os links vinculativos em inglês, a versão atual dos Termos de Serviço com checksum e URL do arquivo, a aceitação registada (do servidor de conta quando há login, desta configuração no modo anónimo) e a entidade contratante. |
 | `machine_access_show` | não | Mostra as chaves de acesso associadas a uma máquina e os intervalos que cada uma resolve nela. |
 | `machine_add` | não | Regista uma máquina existente acessível por SSH. |
 | `machine_containers` | não | Lista os contentores Docker de uma máquina. |
@@ -98,7 +98,7 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `repo_checkout` | sim | Clona instantaneamente um commit imutável (ou a ponta de um branch) num novo fork de trabalho gravável e aponta o HEAD para ele. |
 | `repo_commit` | sim | Congela um fork de trabalho montado num novo commit imutável (como no git). |
 | `repo_create` | sim | Cria um novo repositório. |
-| `repo_delete` | sim | Elimina um repositório e os respetivos dados. |
+| `repo_delete` | sim | Elimina um repositório e os respetivos dados: os contentores, os volumes e a imagem na máquina são destruídos. |
 | `repo_diff` | não | Diff ao nível do ficheiro no estilo git entre dois repositórios fork. |
 | `repo_down` | sim | Interrompe os contentores Docker de um repositório (executa Rediaccfile down). |
 | `repo_exec` | sim | Executa um comando dentro de um contentor de um repositório. |
@@ -121,7 +121,7 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `repo_secret_list` | não | Lista as chaves e os modos dos segredos (nunca valores, nunca digests). |
 | `repo_status` | não | Obtém o estado de um repositório (estado da montagem, daemon do Docker em execução, número de contentores, utilização de disco). |
 | `repo_trim` | não | Recupera espaço do pool do datastore a partir de repositórios montados (online, sem indisponibilidade). |
-| `repo_up` | sim | Implementa ou atualiza um repositório (executa os passos up() do Rediaccfile e inicia os contentores). |
+| `repo_up` | sim | Implementa ou atualiza um repositório (executa os passos up() do Rediaccfile e inicia o que não está em execução). |
 
 <!-- <<< translated-table -->
 
@@ -140,7 +140,7 @@ Estas ferramentas leem o disco de quem chama, pelo que só o `rdc mcp serve` as 
 | `forensics_verify` | não | Recalcula a cadeia de hashes dos ficheiros diários de auditoria e as cadeias de lotes forenses assinados de um diretório de evidências (um diretório de exportação do rdc incident) e lista cada lacuna e cada edição. |
 | `incident_export` | não | Grava a janela do incidente num diretório: o registo do incidente com os seus relógios, a cronologia combinada, os agregados de bytes enviados, o manifesto bruto da cadeia e os ficheiros brutos que este lista, sob as chaves do manifesto. |
 | `server_status` | não | Mostra o estado, o nível, o certificado e a imagem de um servidor instalado. |
-| `version` | não | Imprime a versão da CLI, a plataforma, o canal de atualização e a licença ativa: o plano quando há login, "anonymous (FREE per repository)" sem login e "unknown (server unreachable)" quando o servidor de contas está inacessível. |
+| `version` | não | Imprime a versão da CLI, a plataforma, o canal de atualização e a licença ativa: o plano quando há login, "anonymous (FREE per repository)" sem login e "unknown (server unreachable)" quando o servidor de conta está inacessível. |
 
 <!-- <<< translated-table -->
 

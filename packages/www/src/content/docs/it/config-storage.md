@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "daf20c1e0a4bccaf"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "1ee5ff3f323743c4"
+sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
 ---
 
 # Archivio di configurazione
@@ -18,8 +18,8 @@ L'archivio di configurazione mantiene sincronizzate le configurazioni della CLI 
 
 ## Come funziona
 
-- **Chiave dell'organizzazione.** Un'unica chiave cifra le configurazioni di ogni team. Ogni membro ne conserva una copia sigillata.
-- **Chiavi di sblocco.** Una passkey PRF o il codice di ripristino. Una qualsiasi apre la configurazione.
+- **Chiave dell'organizzazione.** Per impostazione predefinita, un'unica chiave cifra le configurazioni di ogni team. Ogni membro ne conserva una copia sigillata.
+- **Modi per sbloccare.** Una chiave di sblocco, cioè una passkey che apre la cassaforte, oppure il codice di ripristino. Ciascuno dei due apre la configurazione.
 - **Chiavi di approvazione.** Qualsiasi passkey. Firma i comandi pericolosi e non apre mai la configurazione.
 
 Lo sblocco è per dispositivo. Dopo uno sblocco, il lavoro quotidiano con la CLI non richiede alcun tocco della passkey.
@@ -28,8 +28,8 @@ Lo sblocco è per dispositivo. Dopo uno sblocco, il lavoro quotidiano con la CLI
 
 Prerequisiti: autenticazione a due fattori sull'account, un provider di passkey con supporto PRF (o un telefono tramite QR) e Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+.
 
-1. Apri **Config Storage** nella barra laterale del portale e fai clic su **Set Up Config Storage**.
-2. Registra una chiave di sblocco e fai clic su **Create config store**.
+1. Apri **Cassaforte** nelle impostazioni del portale e fai clic su **Configura la cassaforte**.
+2. Registra una chiave di sblocco e fai clic su **Crea archivio di configurazione**.
 3. Salva il **kit di ripristino**. La configurazione non si completa senza di esso.
 4. Aggiungi una seconda chiave di sblocco, così perdere un dispositivo non provoca un blocco.
 5. Collega la CLI:
@@ -49,21 +49,21 @@ Per impostazione predefinita una passkey svolge entrambi i compiti quando può s
 Un comando pericoloso modifica o elimina dati su una macchina o su un repository.
 
 - **Safe mode (predefinita).** Ogni comando pericoloso chiede un tocco della chiave di approvazione, valido una sola volta per quel comando.
-- **Dangerously allow.** Disattivata per impostazione predefinita. Un proprietario o admin la abilita per l'organizzazione, poi un membro la attiva per un periodo da 15 minuti a 8 ore. Un banner resta visibile fino al termine.
-- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Dangerously allow è attiva, e Dangerously allow non copre i comandi che un'AI propone.
+- **Consenti a proprio rischio.** Disattivato per impostazione predefinita. Un proprietario o admin lo abilita per l'organizzazione, poi un membro lo attiva per un periodo da 15 minuti a 8 ore. Un banner resta visibile fino al termine.
+- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda.
 
 ## Configurazioni per team
 
-Un'impostazione dell'organizzazione decide quante configurazioni può avere un team. Un proprietario o admin la modifica dalla pagina Config Storage dopo aver confermato la propria identità.
+Un'impostazione dell'organizzazione decide quante configurazioni può avere un team. Un proprietario o admin la modifica dalla pagina Cassaforte dopo aver confermato la propria identità.
 
 | Impostazione | Comportamento |
 |---|---|
-| **One** (predefinita) | Ogni team ha una sola configurazione. |
-| **Several** | Un team può averne più di una. |
+| **Una** (predefinita) | Ogni team ha una sola configurazione. |
+| **Più di una** | Un team può averne più di una. |
 
-- Le organizzazioni che avevano già più configurazioni per un team partono con **Several**. Tornare a **One** viene rifiutato finché un team ne ha più di una.
+- Le organizzazioni che avevano già più configurazioni per un team partono con **Più di una**. Tornare a **Una** viene rifiutato finché un team ne ha più di una.
 - La prima configurazione di un team è la sua **predefinita**, e la console apre quella. Eliminando quella predefinita, viene promossa la più vecchia tra le configurazioni rimaste del team.
-- Con **One**, `rdc vault enable` su un team che ha già una configurazione propone di collegarsi a essa. Senza un terminale termina con un errore che indica l'id della configurazione. Riesegui con `--config-id <id>` per collegarti.
+- Con **Una**, `rdc vault enable` su un team che ha già una configurazione propone di collegarsi a essa. Senza un terminale termina con un errore che indica l'id della configurazione. Riesegui con `--config-id <id>` per collegarti.
 
 ## Dare un nome alle configurazioni
 
@@ -78,7 +78,7 @@ rdc vault enable --name prod-eu
 - **Nome già in uso.** Il comando termina e indica l'id della configurazione esistente. Scegli un altro nome, oppure passa `--config-id <id>` per collegarti.
 - **Predefinito.** Senza `--name` si usa il nome della configurazione locale.
 
-Nel portale, **Name it** dà un nome a una configurazione che non ne ha, e una rinomina lo cambia. Un cambio di chiave cifra di nuovo ogni nome.
+Nel portale, **Assegna un nome** dà un nome a una configurazione che non ne ha, e una rinomina lo cambia. Un cambio di chiave cifra di nuovo ogni nome.
 
 ## Modifiche di altri membri
 
@@ -90,6 +90,8 @@ Quando un altro membro fa un push, il portale viene a sapere della nuova version
 - **CLI.** `rdc vault status` mostra la versione in cache e quella del server, con chi l'ha scritta e quando. Offline stampa `serverVersion: unknown`. Un push che dopo tre tentativi è ancora in conflitto indica la versione del server e l'autore e rimanda a `rdc vault refresh`.
 
 ## Isolamento dei team
+
+Il passaggio a una cassaforte per team non è disponibile in questa versione.
 
 Un proprietario dell'organizzazione può assegnare a ogni team il proprio store di configurazioni e la propria chiave. Il proprietario conferma con una passkey e tiene aperta la pagina mentre il browser sposta ogni versione salvata delle configurazioni di ciascun team sotto la nuova chiave di quel team. Alla fine viene mostrato una sola volta un kit di ripristino che apre ogni nuovo store. Chi possedeva la chiave dell'organizzazione prima della modifica la conserva, quindi ciò che ha già acquisito resta leggibile; l'isolamento protegge ciò che viene scritto dopo.
 

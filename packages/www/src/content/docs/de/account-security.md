@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "070b305892d68abd"
+sourceHash: "a28aac8898e51ee2"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -20,14 +20,14 @@ Rediacc authentifiziert Personen im Portal, Skripte und Agenten über API-Token 
 
 ![Auth Flow](/img/account-auth-flow.svg)
 
-- **Password.** E-Mail und Passwort.
+- **Passwort.** E-Mail und Passwort.
 - **Magic link.** Ein passwortloser Link per E-Mail, 15 Minuten gültig.
-- **Two-factor authentication.** Eine Authenticator-App (TOTP) mit Backup-Codes. Bei aktiver 2FA braucht die Anmeldung das Passwort oder den Magic Link sowie einen 6-stelligen Code.
+- **Zwei-Faktor-Authentifizierung.** Eine Authenticator-App (TOTP) mit Backup-Codes. Bei aktiver 2FA braucht die Anmeldung das Passwort oder den Magic Link sowie einen 6-stelligen Code.
 - **Verknüpfte Konten.** Ein unter **Einstellungen** verknüpftes Google-, GitHub-, Microsoft- oder GitLab-Konto meldet ohne Passwort an. Eine so gestartete Sitzung muss einen lokalen Faktor nachweisen, etwa einen Authenticator-Code, bevor sie Zugangsdaten ändert. Siehe [Single Sign-On und verknüpfte Konten](/de/docs/single-sign-on).
 
 Profil, Passwort und 2FA verwalten Sie unter [Aktivität, Sitzungen und Einstellungen](/de/docs/account-security-activity).
 
-Nachdem die 2FA-Einrichtung die Backup-Codes anzeigt, hält die Schaltfläche Codes gespeichert fest, dass sie aufbewahrt wurden. Beim erneuten Erzeugen der Codes entfällt die Bestätigung, und die Zeile Backup-Codes sind gespeichert in der Sicherheits-Checkliste folgt ihr. Inhaber und Admins einer Organisation sehen den Zwei-Faktor-Status der Mitglieder unter [Organisationssicherheit](/de/docs/organization-security).
+Nachdem die 2FA-Einrichtung die Backup-Codes anzeigt, hält die Schaltfläche `Ich habe meine Codes gespeichert` fest, dass sie aufbewahrt wurden. Die Schaltfläche **Backup-Codes bestätigen** in den Kontoeinstellungen tut dasselbe auch später. Beim erneuten Erzeugen der Codes entfällt die Bestätigung, und die Zeile Backup-Codes sind gespeichert in der Sicherheits-Checkliste folgt ihr. Inhaber und Admins einer Organisation sehen den Zwei-Faktor-Status der Mitglieder unter [Organisationssicherheit](/de/docs/organization-security).
 
 ## API-Token
 
@@ -35,7 +35,7 @@ API-Token authentifizieren Maschine-zu-Maschine-Vorgänge wie Lizenzaktivierung 
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-1. Öffnen Sie im Portal **API Tokens** und wählen Sie **Create**.
+1. Öffnen Sie im Portal **Token** und wählen Sie **+ Token erstellen**.
 2. Wählen Sie die Scopes und optional ein Team.
 3. Kopieren Sie das Token. Der Wert wird nur einmal angezeigt.
 

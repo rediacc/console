@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ar
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # بنية الإعدادات
@@ -38,7 +38,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `defaults` | قيم افتراضية غير حساسة مثل `machine` و`language` و`universalUser` |
 | `credentials` | زوج مفاتيح SSH والمضيفون المعروفون ورمز DNS API |
 | `resources.machines` | تفاصيل اتصال SSH لكل جهاز |
-| `resources.repositories` | معرّف GUID لكل مستودع وبيانات اعتماد تشفيره |
+| `resources.repositories` | معرّف GUID لكل مستودع ومفتاح القرص الخاص به |
 | `resources.backupStrategies` | الجدول والوضع والاحتفاظ والوجهات |
 | `infra` | إعدادات الشهادات وDNS |
 | `encryption.mode` | `plaintext` (الافتراضي) أو `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - يفتح `config edit` محرراً معتّم القيم للبشر. ويطبع `--dump` نسخة للقراءة فقط آمنة للسكربتات والوكلاء.
 - يسرد `config audit` كل تغيير ورفض وكشف.
 
-يحتوي الملف على مفاتيح SSH وبيانات اعتماد المستودعات والرموز، لذلك يُكتب بصلاحيات `0600`. لا تشاركه ولا تضعه في نظام إدارة الإصدارات. تُعتَّم الحقول الحساسة [افتراضياً](/ar/docs/ai-agents-safety) ولا تظهر نصاً صريحاً إلا مع `--reveal` في طرفية تفاعلية.
+يحتوي الملف على مفاتيح SSH ومفاتيح أقراص المستودعات والرموز، لذلك يُكتب بصلاحيات `0600`. لا تشاركه ولا تضعه في نظام إدارة الإصدارات. تُعتَّم الحقول الحساسة [افتراضياً](/ar/docs/ai-agents-safety) ولا تظهر نصاً صريحاً إلا مع `--reveal` في طرفية تفاعلية.
 
 ## الإعدادات المتزامنة
 

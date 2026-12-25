@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: zh
-sourceHash: "1421e5583a666d9d"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "34c86df1d8a0ed66"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Rediaccfile 生命周期
@@ -45,7 +45,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 ## 超时
 
-`up()` 和 `down()` 各有 10 分钟。可以用 `--up-timeout` 和 `--down-timeout` 更改，或在机器上用 `RENET_UP_TIMEOUT`、`RENET_DOWN_TIMEOUT`、`RENET_HEALTH_TIMEOUT` 和 `RENET_REPAIR_TIMEOUT` 更改。Rediaccfile 可以用注释行提高限制：
+`up()` 和 `down()` 各有 10 分钟。Rediaccfile 可以用注释行提高限制：
 
 ```bash
 # rediacc:timeout up=20m down=15m backup=120s health=60s repair=10m

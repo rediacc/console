@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.2
 language: zh
-sourceHash: "3f094d0af9f90c95"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "baaa161ad9ff5978"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 故障排除：Docker
@@ -35,7 +35,7 @@ docker run --rm --network host -it ubuntu bash
 
 对于生产服务，请使用 Rediaccfile（[服务](/zh/docs/services)）。
 
-## renet 升级之后守护进程失败
+## Rediacc 代理升级之后守护进程失败
 
 仓库的 Docker 配置会在每次启动时重建，所以无需迁移。请把仓库守护进程逐个重启到已安装的版本，这会重启每个仓库的容器：
 

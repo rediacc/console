@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.1
 language: ja
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 監視：修復
@@ -43,7 +43,7 @@ rdc machine repair server-1 --code cert.expiry.near
 |---|---|
 | `datastore.usage.high`、`repo.disk.high` | トリムを実行し、停止したコンテナー、不要なボリューム、未使用のイメージをプルーニングします |
 | `container.unhealthy`、`container.restart-loop` | コンテナーを再起動します |
-| `renet.binary.replaced` | 影響を受けるリポジトリのサービスを再起動します（メンテナンスウィンドウのみ） |
+| Rediaccのサービスが、置き換え前のバージョンのまま動作している（コードの末尾が`.binary.replaced`） | 影響を受けるリポジトリのサービスを再起動します（メンテナンスウィンドウのみ） |
 | `cert.expiry.near` | プロキシを再起動して、更新を再試行させます |
 | `acme.challenge.cname-shared` | ACMEアンカーレコードを追加します（下記） |
 | `repo.health.warning`、`repo.health.error` | リポジトリの`repair()`を実行します |

@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.3
 language: tr
-sourceHash: "12b0797642388fb0"
-sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
+sourceHash: "895d77c23b59d58b"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Kontrol noktaları ve geçmiş
 
-**Kontrol noktası**, bir deponun tamamının kaydedilmiş durumudur: uygulama, veritabanı ve dosyaları bir arada. `rdc repo commit`, depo boyutu ne olursa olsun bir kontrol noktasını bir anda alır; çünkü kontrol noktası değişmemiş tüm veriyi çalışma kopyasıyla paylaşır. Kontrol noktaları bir operatöre veya onun için çalışan bir yapay zeka ajanına okunabilir bir geçmiş, neyin değiştiğini görmenin bir yolunu ve güvenli bir geri dönüş yolu sunar.
+**Kontrol noktası**, bir deponun tamamının kaydedilmiş durumudur: uygulama, veritabanı ve dosyaları bir arada. `rdc repo commit`, depo boyutu ne olursa olsun bir kontrol noktasını bir anda alır; çünkü kontrol noktası değişmemiş tüm veriyi çalışma kopyasıyla paylaşır. Kontrol noktaları bir operatöre veya onun için çalışan bir yapay zekâ ajanına okunabilir bir geçmiş, neyin değiştiğini görmenin bir yolunu ve güvenli bir geri dönüş yolu sunar.
 
 ## Kontrol noktası nedir
 
@@ -73,7 +73,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Hiçbir şey otomatik olarak silinmez: saklama politikası yoktur. Bir kontrol noktası yalnızca kendisinden sonra değişen veri için disk kullanır, ancak bu birikir; bu yüzden `gc` çalışana kadar depolama her kontrol noktasıyla büyür. `gc`, hiçbir dal adının ve hiçbir `HEAD`'in ulaşmadığı kontrol noktalarını siler ve bunu yalnızca `--apply` ile yapar.
+Hiçbir şey otomatik olarak silinmez: saklama politikası yoktur. Bir kontrol noktası yalnızca kendisinden sonra değişen veri için disk kullanır, ancak bu birikir; bu yüzden `gc` çalışana kadar depolama her kontrol noktasıyla büyür. `gc`, hiçbir dal adının ve hiçbir `HEAD`'in ulaşmadığı kontrol noktalarını siler ve bunu yalnızca `--apply` ile yapar. Bir promote işleminin yerine yenisini koyduğu verilere, yani `pre-promote-` etiketli girdilere dokunmaz.
 
 ## Dal adları
 
@@ -83,9 +83,9 @@ rdc repo branch my-app:work --branch before-migration
 
 Dal adı, bir çalışma kopyasının en son kontrol noktasını gösterir; böylece `checkout` GUID yerine bu adı kullanabilir. Dal adları, `HEAD` ve geçmiş konumların kaydı makinede değil, yerel CLI yapılandırmasında yaşar; bu, git'in nesneler ile referanslar arasında yaptığı ayrımın aynısıdır. Bir kontrol noktasını başka bir makineye push etmek kontrol noktasını gönderir, dal adlarını göndermez.
 
-## Yapay zeka ajanları için
+## Yapay zekâ ajanları için
 
-[MCP sunucusu](/en/docs/ai-agents-mcp) aynı işlemleri araç olarak sunar: `repo_commit`, `repo_log`, `repo_diff` ve `repo_checkout`. Bir ajan riskli bir adımdan önce kontrol noktası alabilir, çalışmasının neyi değiştirdiğini okuyabilir ve üretime dokunmadan yeni bir kopyada bir kontrol noktasından yeniden başlayabilir. Bir üretim deposunu değiştirmek, bir insan buna izin vermedikçe reddedilmeye devam eder; bkz. [Yapay zeka ajanı güvenliği](/en/docs/ai-agents-safety).
+[MCP sunucusu](/en/docs/ai-agents-mcp) aynı işlemleri araç olarak sunar: `repo_commit`, `repo_log`, `repo_diff` ve `repo_checkout`. Bir ajan riskli bir adımdan önce kontrol noktası alabilir, çalışmasının neyi değiştirdiğini okuyabilir ve üretime dokunmadan yeni bir kopyada bir kontrol noktasından yeniden başlayabilir. Bir üretim deposunu değiştirmek, bir insan buna izin vermedikçe reddedilmeye devam eder; bkz. [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety).
 
 ## Bir kontrol noktası neye mal olur
 
@@ -97,4 +97,4 @@ Her kontrol noktası kendi lisansı olan yeni bir depodur; her checkout da öyle
 
 Daha fazla kontrol noktası, ücretli bir plana geçmek için bir nedendir: daha büyük kurulum hakkı, örneğin her ajan çalıştırmasından önce bir tane olmak üzere sık alınan kontrol noktalarını karşılar.
 
-**İlgili:** [Git benzeri dallanma](/en/docs/repo-branching), [rdc repo diff](/en/docs/repo-diff), [Dallanma eğitimi](/en/docs/tutorial-branching), [Yapay zeka ajanı güvenliği](/en/docs/ai-agents-safety).
+**İlgili:** [Git benzeri dallanma](/en/docs/repo-branching), [rdc repo diff](/en/docs/repo-diff), [Dallanma eğitimi](/en/docs/tutorial-branching), [Yapay zekâ ajanı güvenliği](/en/docs/ai-agents-safety).

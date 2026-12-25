@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.1
 language: et
-sourceHash: "2712f21cf0a059ec"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "825a40ffd0b50bf9"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Sissekannete liitmine ja puhastamine
@@ -46,7 +46,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Sissekanne on kättesaadav, kui haru ots või `HEAD` viib selleni läbi vanemaahela. `gc` loetleb masinas sissekanded, milleni ükski viide ei jõua, ja kustutab need ainult lipuga `--apply`. Haagitud sissekannet või töötavat hargnemist ei koguta kunagi.
+Sissekanne on kättesaadav, kui haru ots või `HEAD` viib selleni läbi vanemaahela. `gc` loetleb masinas sissekanded, milleni ükski viide ei jõua, ja kustutab need ainult lipuga `--apply`. Haagitud sissekannet või töötavat hargnemist ei koguta kunagi. Samuti ei koguta andmeid, mille promote on asendanud: `gc` loetleb need `pre-promote-` kirjed eraldi ja `rdc repo delete <name>:pre-promote-<date>` kustutab kirje, mida enam ei vajata. Kirjuta alati ka koolonile järgnev osa: ilma selleta tähendab nimi rakendust ennast. Käsk lükatakse siis tagasi seni, kuni konfiguratsioonis on rakenduse hargnemine, vastasel juhul kustutab see rakenduse.
 
 ## Viidete kontrollimine
 
@@ -54,7 +54,7 @@ Sissekanne on kättesaadav, kui haru ots või `HEAD` viib selleni läbi vanemaah
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` on ainult lugemiseks. See raporteerib rippuvad viited (haru või `HEAD`, mis osutab sissekandele, mida masinas pole) ja orvusissekanded (sissekanded, milleni ükski viide ei jõua). Orvud saab tagasi nõuda käsuga `rdc repo gc --apply`.
+`fsck` on ainult lugemiseks. See raporteerib rippuvad viited (haru või `HEAD`, mis osutab sissekandele, mida masinas pole) ja orvusissekanded (sissekanded, milleni ükski viide ei jõua). Orvusissekannete kustutamiseks vaata kõigepealt käsu `rdc repo gc -m server-1` eelvaadet ja alles siis lisa `--apply`.
 
 ## Seotud
 

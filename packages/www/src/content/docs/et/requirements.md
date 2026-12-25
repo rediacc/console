@@ -7,8 +7,8 @@ tags:
 subcategory: setup
 order: 0
 language: et
-sourceHash: "006f9a7beb79fe0d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Nõuded
@@ -27,7 +27,7 @@ Töökoht vajab ka SSH-võtmepaari ja võrguligipääsu iga serveri SSH-pordile 
 
 ## Server
 
-Server käitab Rediacci agenti juurena. See hoiab iga hoidla krüpteerituna ja annab igaühele oma eraldatud Dockeri deemoni. Selle kohta, milline tööriist kus töötab, vaata [CLI ja serveriagent](/et/docs/rdc-vs-renet).
+Server käitab Rediacci agenti juurena. See hoiab iga hoidla krüpteerituna ja annab igaühele oma eraldatud Dockeri deemoni. Selle kohta, milline tööriist kus töötab, vaata [CLI ja serveriagent](/et/docs/cli-and-server-agent).
 
 ### Toetatud operatsioonisüsteemid
 
@@ -71,7 +71,7 @@ Seadistus ei paigalda kohandatud SELinuxi poliitikat ega AppArmori profiili. Hoi
 **Rohkem kui üks masin.** Alustamiseks piisab ühest serverist. Sellest kaugemale kasvamine võtab kuni neli sammu, kõik valikulised:
 
 1. **Üks server.** `rdc machine setup` loob kohaliku andmehoidla serveri enda kettale. Vaata [Andmehoidlad](/et/docs/setup-datastore).
-2. **Mitu serverit.** `rdc repo push <repo> --to <machine>` kopeerib hoidla teise serverisse ja `rdc repo migrate <repo> --to <machine>` viib selle sinna, samal ajal kui see töötab edasi. Vaata [Masinatevahelised koopiad](/et/docs/backup-restore-machine-copy) ja [Hoidla migreerimine](/et/docs/repositories-migrate).
+2. **Mitu serverit.** `rdc repo push <repo> --to <machine>` kopeerib hoidla teise serverisse ja `rdc repo migrate <repo> --to <machine>` viib selle sinna vaid lühikese peatusega. Vaata [Masinatevahelised koopiad](/et/docs/backup-restore-machine-copy) ja [Hoidla migreerimine](/et/docs/repositories-migrate).
 3. **Jagatud salvestus.** Välise Cephi klastri andmehoidla jaotab oma andmed paljude ketaste ja masinate vahel. Seda hoiab korraga üks masin ning `rdc datastore attach <datastore> --to <machine>` viib selle teisele, nii et rikkis masina salvestuse saab üle võtta (`--force` blokeerib hoidja, kes seda puhtalt ei loovutanud). Vaata [Cephi kasutamine jagatud salvestuseks](/et/docs/setup-datastore#cephi-kasutamine-jagatud-salvestuseks).
 4. **Klastrid.** `rdc cluster create` ehitab Kubernetese (k3s) klastri. Kui selle köited on Cephis, kopeerivad `rdc cluster fork` ja `rdc cluster migrate` terve töötava klastri teistele samas Cephi salvestuses olevatele masinatele või viivad selle sinna. Vaata [Kubernetes](/et/docs/kubernetes) ja [Kubernetese klastrid](/et/docs/kubernetes-clusters).
 
@@ -86,4 +86,4 @@ Juurutuste kohalik testimine käsuga `rdc ops` vajab KVM-i Linuxis või QEMU-d m
 - [Installimine](/et/docs/installation)
 - [Masina ülesseadmine](/et/docs/setup)
 - [Kiirjuhend](/et/docs/quick-start)
-- [Piirangud ja kvoodid](/et/docs/limits) ja [Tellimus ja litsentsid](/et/docs/subscription-licensing) plaani masinapiirangute jaoks
+- [Piirangud ja kvoodid](/et/docs/limits) ja [Tellimus ja litsentsid](/et/docs/subscription-licensing) paketi masinapiirangute jaoks

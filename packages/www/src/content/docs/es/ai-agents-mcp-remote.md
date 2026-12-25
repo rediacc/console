@@ -8,11 +8,11 @@ tags:
 subcategory: ai-agents
 order: 34
 language: es
-sourceHash: "e6cad2b3d7f56ed3"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "75974b2e79e5b2be"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-El servidor MCP remoto permite que un agente acceda a una configuración sin tener `rdc` instalado en su máquina. Cada agente se conecta a la URL de una concesión (grant), `https://mcp.<region>.rediacc.cloud/g/<grantId>`. La concesión nombra una configuración, un vencimiento y un ámbito: un indicador de solo lectura, una lista de herramientas permitidas y patrones de nombres de máquinas y repositorios. Las llamadas a herramientas se ejecutan en el ejecutor de la organización.
+El servidor MCP remoto permite que un agente acceda a una configuración sin tener `rdc` instalado en su máquina. Cada agente se conecta a la URL de una concesión (grant), `https://mcp.<region>.rediacc.cloud/g/<grantId>`. La concesión nombra una configuración, un vencimiento y un ámbito: un indicador de solo lectura, una lista de herramientas permitidas y patrones de nombres de máquinas y repositorios. Las llamadas a herramientas se ejecutan en el ejecutor de la organización. El ejecutor que aloja Rediacc abre en su memoria de trabajo las máquinas y los repositorios de la concesión con sus secretos, así como la clave SSH y los ajustes de la configuración. Puede conservarlos abiertos entre llamadas hasta que termine la concesión ([detalles](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Conectar un agente
 

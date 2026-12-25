@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Migratsioonijuhend
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-Kasuta `renet compose --`, mitte kunagi `docker compose` ega `sudo docker`. Ümbris lisab hostivõrgu, teenusepõhised aadressid ja teenuste avastamise, millele hoidlad toetuvad, ning paljas `docker compose` lükatakse valideerimisel tagasi. `sudo` kaotab ka `DOCKER_HOST`, mis saadab konteinerid süsteemi deemonile. Elutsükli üksikasjad on lehel [Teenused](/et/docs/services).
+Kasuta käsku `renet compose --`, mis on masinas töötava Rediacci agendi käsk, mitte kunagi `docker compose` ega `sudo docker`. Ümbris lisab hostivõrgu, teenusepõhised aadressid ja teenuste avastamise, millele hoidlad toetuvad, ning paljas `docker compose` lükatakse valideerimisel tagasi. `sudo` kaotab ka `DOCKER_HOST`, mis saadab konteinerid süsteemi deemonile. Elutsükli üksikasjad on lehel [Teenused](/et/docs/services).
 
 ## 5. Compose-faili kohandamine
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` haagib hoidla, käivitab selle Dockeri deemoni ja täidab Rediaccfile'ide `up()`. Teenuste automaatseks käivitamiseks pärast serveri taaskäivitust käivita `rdc repo admin autostart enable my-project`, mis salvestab serverisse võtme, nii et igaüks, kellel on juurõigused, saab hoidla haakida. Vaata [Teenused](/et/docs/services-autostart).
+`repo up` haagib hoidla, käivitab selle Dockeri deemoni ja täidab Rediaccfile'ide `up()`. Teenuste automaatseks käivitamiseks pärast serveri taaskäivitust käivita `rdc repo admin autostart enable my-project`, mis salvestab serverisse võtme, nii et igaüks, kellel on juurõigused, saab hoidla haakida. Vaata [Automaatkäivitus alglaadimisel](/et/docs/services-autostart).
 
 ## Andmebaasid ja sõltuvused
 

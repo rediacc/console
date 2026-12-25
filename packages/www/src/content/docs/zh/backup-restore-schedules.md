@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: zh
-sourceHash: "627a588de12e6a1c"
-sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
+sourceHash: "1d6e369348a29fb0"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 计划备份
@@ -33,7 +33,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`、`--read-bwlimit`、`--cpu-limit` | 上传、磁盘读取和 CPU 的上限。`none` 会清除后两项 |
 | `--include <repos>`、`--exclude <repos>` | 以逗号分隔的过滤条件。设置其中一个会清除另一个，`none` 会清除过滤条件 |
 | `--include-forks`、`--no-include-forks` | 同时备份策略涵盖的每个仓库的分叉。默认关闭 |
-| `--retention <spec>` | 例如 `last=7,daily=7,weekly=4,monthly=6`。`none` 会移除它 |
+| `--retention <spec>` | 例如 `last=7,daily=7,weekly=4,monthly=6`。`none` 会移除它。它作用于哪些应用，参见[声明策略](/zh/docs/backup-restore-retention#declare-a-policy) |
 | `--rpo`、`--repo-rpo`、`--repo-cell-size` | 参见[关键级备份](/zh/docs/backup-restore-critical) |
 | `--enable`、`--disable` | 开启或关闭策略 |
 
@@ -71,6 +71,9 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 3. 部署：`rdc backup schedule -m server-1`。每次更改策略或绑定后都要重新运行。在最后一个策略被停用或解除绑定之后，该命令会从机器上移除定时器。在此之前，定时器会继续运行。该命令会先询问确认，因为这会停止该机器上所有的定时备份，而另一个配置的定时器看起来可能一样。脚本使用 `--adopt-origin` 进行确认。
 
 部署只会改动内容发生变化的计划，所以重复执行不会产生任何影响。如果某个即将更改的策略有备份正在运行，部署会停止，并提示取消它或传入 `--force`，后者会在下一个周期应用更改，而不会终止正在运行的任务。`--reset-failed` 会在部署成功后清除机器上之前失败运行的记录，默认关闭，以便之前的失败仍能被告警看到。
+
+部署时会把新的定时器与机器上的定时器进行比较。它会列出每一个备份频率将降低的原始仓库，并给出更改前后的最长间隔或每周备份次数。一小时内的多次备份按一次计。对人会予以告知，部署继续进行；AI 代理则会被拒绝。在机器上直接用 `systemctl edit` 设置的时间保持有效，不参与比较。
+
 
 ## 运行、检查与取消
 

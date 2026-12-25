@@ -29,7 +29,7 @@ Geri bildirim `rdc feedback` komutundan gelir.
 | Sayfa | Yol | Kullanım |
 |---|---|---|
 | Overview | `/account/admin/feedback` | Ayrı parmak izleri ve toplam görülme sayısı; raporlara bağlantı ile birlikte |
-| Reports | `/account/admin/feedback/reports` | Parmak izine göre gruplanmış raporlar: komut, hata, görülme sayısı, bildirenler, organizasyonlar, sürümler, ilk ve son görülme. Bir grubun durumunu buradan değiştirin. Düzeltilmiş bir grup, düzelten sürümü kaydeder |
+| Reports | `/account/admin/feedback/reports` | Parmak izine göre gruplanmış raporlar: komut, hata, görülme sayısı, bildirenler, kuruluşlar, sürümler, ilk ve son görülme. Bir grubun durumunu buradan değiştirin. Düzeltilmiş bir grup, düzelten sürümü kaydeder |
 
 ## Bülten
 

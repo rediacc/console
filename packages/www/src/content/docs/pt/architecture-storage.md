@@ -1,6 +1,6 @@
 ---
 title: Armazenamento e Encriptação
-description: Como os repositórios são encriptados em repouso com uma chave que fica com o cliente, os dois backends de datastore e os repositórios Kubernetes
+description: Como os repositórios são encriptados em repouso com uma chave guardada na configuração do cliente, os dois backends de datastore e os repositórios Kubernetes
 category: Concepts
 tags:
   - repositories
@@ -8,21 +8,21 @@ tags:
 subcategory: architecture
 order: 0.1
 language: pt
-sourceHash: "508e4c9bdf9494f7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "391171aa807ad2e8"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Armazenamento e encriptação
 
-Em ambos os backends de armazenamento, cada repositório é encriptado em repouso com a sua própria chave, e a chave fica com o cliente. Os repositórios vivem num datastore por máquina. Esta página trata do que a encriptação protege, dos dois backends de datastore e dos repositórios Kubernetes. Para a conceção geral, consulte [Arquitetura](/pt/docs/architecture).
+Em ambos os backends de armazenamento, cada repositório é encriptado em repouso com a sua própria chave, e a chave é guardada na configuração do cliente. Os repositórios vivem num datastore por máquina. Esta página trata do que a encriptação protege, dos dois backends de datastore e dos repositórios Kubernetes. Para a conceção geral, consulte [Arquitetura](/pt/docs/architecture).
 
 Os repositórios são guardados no datastore do servidor (por omissão `/mnt/rediacc`). Cada repositório:
 
-1. Tem uma frase-passe de encriptação gerada aleatoriamente, chamada credencial.
+1. Tem uma frase-passe gerada aleatoriamente, chamada chave de disco.
 2. É encriptado por inteiro: dados das aplicações, imagens Docker e volumes, sem exceção.
-3. Só é desbloqueado enquanto está montado, e apenas com a sua credencial.
+3. Só é desbloqueado enquanto está montado, e apenas com a sua chave de disco.
 
-A credencial é guardada na configuração da CLI e **nunca** no servidor, pelo que, sem ela, os dados não podem ser lidos, nem sequer por alguém com root no servidor ou com uma cópia dos seus discos. Com o arranque automático ativado, fica no servidor uma chave secundária, para que o repositório seja montado no arranque. Consulte [Arranque automático](/pt/docs/services-autostart).
+A chave de disco é guardada na configuração da CLI e **nunca** no servidor, pelo que, sem ela, os dados não podem ser lidos, nem sequer por alguém com root no servidor ou com uma cópia dos seus discos. Com o arranque automático ativado, fica no servidor uma chave secundária, para que o repositório seja montado no arranque. Consulte [Arranque automático](/pt/docs/services-autostart).
 
 ## Backends de armazenamento
 

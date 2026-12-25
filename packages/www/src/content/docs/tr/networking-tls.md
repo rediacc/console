@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: tr
-sourceHash: "fac0d7d523070cd5"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # TLS Sertifikaları
@@ -55,7 +55,7 @@ volumes:
 
 1. Yönlendirilen konteyner `rediacc.cert_export=true` taşıyor mu.
 2. Alan adı Traefik `Host` veya `HostSNI` kurallarından birinde geçiyor mu ve düzenlenmiş bir sertifikası var mı.
-3. Dışa aktarma kurulu mu: makinede `sudo renet cert export-install` çalıştırın.
+3. Dışa aktarma kurulu. `rdc machine infra push <machine>` onu vekil sunucuyla birlikte kurar; şüpheniz varsa komutu yeniden çalıştırın.
 
 ## İstemci tarafı sertifika önbelleği
 

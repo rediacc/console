@@ -18,7 +18,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## Ne zaman kullanılır
 
-- Değişikliği geri birleştirmeden önce, üretimin bir fork'unda bir yapay zeka ajanının hangi dosyalara dokunduğunu görün.
+- Değişikliği geri birleştirmeden önce, üretimin bir fork'unda bir yapay zekâ ajanının hangi dosyalara dokunduğunu görün.
 - Bir geri yüklemeden sonra beklenen dosya kümesinin geldiğini ve başka hiçbir şeyin kaymadığını doğrulayın.
 - Uzun ömürlü bir fork'un biriken sapmasını inceleyin.
 

@@ -7,11 +7,11 @@ tags:
 subcategory: foundations
 order: 0
 language: de
-sourceHash: "20643cfc17a35b36"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8eba9cb43fcd79c9"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-Rediacc läuft auf den eigenen Maschinen des Kunden. Repository-Daten bleiben bei Forks, Backups und Deployments auf diesen Maschinen, und der Kunde ist dafür zugleich Verantwortlicher und Auftragsverarbeiter. Die Seiten in diesem Abschnitt ordnen die technischen Fähigkeiten von Rediacc bestimmten Vorschriften zu, mit Links zum offiziellen Text.
+Rediacc läuft auf den eigenen Maschinen des Kunden. Repository-Daten bleiben bei Forks und Deployments auf diesen Maschinen, und der Kunde ist dafür zugleich Verantwortlicher und Auftragsverarbeiter. Für das, was [der gehostete Befehlsdienst](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und der KI-Chat lesen, wenn der Kunde sie nutzt, ist Rediacc der Auftragsverarbeiter. Gehostete Backups werden verschlüsselt gespeichert, und die Schlüssel hält der Kunde. Die Seiten in diesem Abschnitt ordnen die technischen Fähigkeiten von Rediacc bestimmten Vorschriften zu, mit Links zum offiziellen Text.
 
 Diese Seiten beschreiben, wie die Architektur eine Anforderung unterstützt. Keine davon ist Rechtsberatung oder eine Zertifizierung. Richtlinien, Verfahren, Schulungen und Audits durch Dritte bleiben die Arbeit des Kunden.
 
@@ -32,13 +32,13 @@ Diese Seiten beschreiben, wie die Architektur eine Anforderung unterstützt. Kei
 
 Jede Seite zu einem Rahmenwerk verweist auf dieselben Fähigkeiten zurück.
 
-- **Verschlüsselung im Ruhezustand.** Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. Repository-Credentials liegen in der lokalen Config des Operators.
+- **Verschlüsselung im Ruhezustand.** Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. Repository-Credentials werden in der Config des Kunden aufbewahrt.
 - **Isolation.** Jedes Repository läuft in einem eigenen Docker-Daemon mit eigenem Netzwerk, sodass Container verschiedener Repositories nicht miteinander kommunizieren.
 - **Lokale Forks.** `rdc repo fork` erstellt in Sekunden eine Kopie auf derselben Maschine, ohne Netzwerkübertragung.
 - **Verschlüsseltes Backup.** `rdc repo push` und `rdc repo pull` bewegen verschlüsselte Volumes über SSH. Siehe [Backup-Ziele](/de/docs/backup-destinations).
 - **Audit-Log.** Authentifizierung, API-Token, Config-Store-Vorgänge, Lizenzierung und CLI-Maschinenvorgänge werden festgehalten. Organisations-Admins lesen sie auf der Aktivitätsseite des Portals; ein Export wird auf Anfrage über den Support bereitgestellt.
 - **Optionaler Config-Store.** Configs werden vor dem Upload auf dem Client verschlüsselt, und der Server hält nur Chiffretext. Siehe [Config Storage](/de/docs/config-storage).
-- **Vorfallbeweise.** Kostenpflichtige Pläne ergänzen Netzwerk-Flow-Datensätze pro Repository, eine Untersuchungs-Zeitleiste und Vorfall-Uhren. Siehe [Reaktion auf Vorfälle](/de/docs/incident-response).
+- **Vorfallbeweise.** Kostenpflichtige Tarife ergänzen Netzwerk-Flow-Datensätze pro Repository, eine Untersuchungs-Zeitleiste und Vorfall-Uhren. Siehe [Reaktion auf Vorfälle](/de/docs/incident-response).
 
 ## Was nicht abgedeckt ist
 
@@ -46,10 +46,10 @@ Der Account-Dienst (Portal, Lizenzierung, Audit-Log, Config-Store) wird von Redi
 
 ## Annahme der Bedingungen
 
-Die Seite Terms unter **/account/terms** hält fest, dass ein Mitglied die aktuellen Nutzungsbedingungen akzeptiert hat. Sie erscheint, wenn eine neue Version in Kraft tritt. Ein Konto, das bereits akzeptiert hat, sieht die akzeptierte Version mit dem Bedienelement **Continue**.
+Die Seite Nutzungsbedingungen unter **/account/terms** hält fest, dass ein Mitglied die aktuellen Nutzungsbedingungen akzeptiert hat. Sie erscheint, wenn eine neue Version in Kraft tritt. Ein Konto, das bereits akzeptiert hat, sieht die akzeptierte Version mit dem Bedienelement **Weiter**.
 
-- **Accept and continue** speichert die Annahme der aktuellen Version und kehrt zur angeforderten Seite zurück.
-- **Review** öffnet die veröffentlichten Nutzungsbedingungen und die Datenschutzerklärung, aus dem Update-Hinweis und von der Karte Legal in den Kontoeinstellungen. Die Karte listet außerdem jede veröffentlichte Version und das Datum der Annahme durch das Mitglied auf.
+- **Akzeptieren und fortfahren** speichert die Annahme der aktuellen Version und kehrt zur angeforderten Seite zurück.
+- **Ansehen** öffnet die veröffentlichten Nutzungsbedingungen und die Datenschutzerklärung, aus dem Update-Hinweis und von der Karte Legal in den Kontoeinstellungen. Die Karte listet außerdem jede veröffentlichte Version und das Datum der Annahme durch das Mitglied auf.
 
 ## Verwandte Themen
 

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: et
-sourceHash: "b5c39205902f909a"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "b0b74e40330a4376"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Compose-failide migreerimine
 
-Iga hoidla käitab oma Dockeri deemonit ja iga selle teenus saab oma aadressi. Tavalise Dockeri jaoks kirjutatud compose-fail vajab enne käsuga `renet compose` käivitamist mõnda kustutust. Midagi lisada pole vaja.
+Iga hoidla käitab oma Dockeri deemonit ja iga selle teenus saab oma aadressi. Tavalise Dockeri jaoks kirjutatud compose-fail vajab mõnda kustutust, enne kui see töötab käsuga `renet compose`, Rediacci agendi käsuga, mis käivitab teenused. Midagi lisada pole vaja.
 
 `rdc repo import-check` loetleb muudatused, mida compose-fail vajab, kontrollituna hoidla rakendatavate reeglite järgi. Vaata [Kontrolli kõigepealt rakendust](/et/docs/migration#check-the-app-first).
 

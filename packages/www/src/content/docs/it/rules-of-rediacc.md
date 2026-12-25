@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: it
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Regole di Rediacc
@@ -45,10 +45,11 @@ down() {
 
 ## Compose
 
-- **Usa `renet compose`, mai `docker compose`.** Applica isolamento di rete, rete host, indirizzi per servizio ed etichette dei servizi.
+- **Usa `renet compose`, mai `docker compose`.** È il comando dell'agente Rediacc sulla macchina e applica isolamento di rete, rete host, indirizzi per servizio ed etichette dei servizi.
 - **Non impostare `network_mode`.** La rete host è imposta su ogni servizio.
 - **Non impostare etichette `rediacc.*`** diverse da quelle di porta qui sotto. Le altre vengono iniettate.
 - **Le mappature `ports:` vengono ignorate.** Aggiungi `rediacc.service_port` per una route HTTP (un servizio che non la ha non ne ottiene alcuna), e `rediacc.tcp_ports` o `rediacc.udp_ports` per inoltrare altre porte.
+- **Non avviare servizi con un semplice `docker run`.** Un container di questo tipo viene rimosso quando la macchina si riavvia o il repository viene fermato, con tutto ciò che ha scritto fuori da un volume. I servizi Compose avviati da `up()` vengono creati di nuovo all'avvio successivo.
 - **Le policy di riavvio sono sicure.** Vengono gestite automaticamente, e i container fermi vengono recuperati.
 - **Le impostazioni pericolose vengono rifiutate.** `privileged: true`, `pid: host`, `ipc: host` e i bind mount dell'host su percorsi di sistema falliscono, sia in compose sia sull'API Docker.
 

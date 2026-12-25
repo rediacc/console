@@ -12,7 +12,7 @@ sourceHash: "3202010b720b586d"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Code는 `rdc` CLI를 통해 Rediacc와 함께 동작합니다. 프로젝트 파일 하나로 명령과 규칙을 한 번에 알려 주며, CLI는 Claude Code를 에이전트로 인식해 [에이전트 보호 장치](/en/docs/ai-agents-safety)를 적용합니다. 민감한 변경에는 `--current`가 필요하고, `rdc config edit`는 거부되며, 그랜드 리포지토리는 사람이 허용하지 않는 한 닫혀 있습니다.
+Claude Code는 `rdc` CLI를 통해 Rediacc와 함께 동작합니다. 프로젝트 파일 하나로 명령과 규칙을 한 번에 알려 주며, CLI는 Claude Code를 에이전트로 인식해 [에이전트 보호 장치](/en/docs/ai-agents-safety)를 적용합니다. 민감한 변경에는 `--current`가 필요하고, `rdc config edit`는 거부되며, 그랜드 리포지터리는 사람이 허용하지 않는 한 닫혀 있습니다.
 
 ## 설정
 
@@ -50,9 +50,9 @@ Claude Code는 `rdc`를 실행하기 전에 권한을 묻습니다. 읽기 전�
 
 ## 작업 예시
 
-머신 점검: `prod-1`의 상태를 물어봅니다. Claude Code가 `rdc machine status prod-1 -o json`을 실행해 머신, 리포지토리, 컨테이너, 서비스를 읽습니다.
+머신 점검: `prod-1`의 상태를 물어봅니다. Claude Code가 `rdc machine status prod-1 -o json`을 실행해 머신, 리포지터리, 컨테이너, 서비스를 읽습니다.
 
-리포지토리 배포:
+리포지터리 배포:
 
 1. `mail`을 `prod-1`에 배포해 달라고 요청합니다.
 2. Claude Code가 `rdc repo up mail@prod-1 --dry-run -o json`으로 미리 확인합니다.

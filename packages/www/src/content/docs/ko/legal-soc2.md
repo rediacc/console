@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ko
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 SOC 2는 AICPA의 인증(attestation) 프레임워크입니다. 감사인은 조직의 통제가 다섯 가지 신뢰 서비스 기준(보안, 가용성, 처리 무결성, 기밀성, 개인정보 보호)에 비추어 작동하는지 시험합니다. 참고: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,11 +19,11 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 
 | 기준 | Rediacc 기능 |
 |----------|--------------------|
-| 보안(CC6) | 리포지토리별 저장 시 암호화, 머신에 대한 SSH 키 접근, 리포지토리마다 Docker 데몬과 네트워크 하나. 자격 증명은 운영자의 로컬 구성에 남습니다. |
+| 보안(CC6) | 리포지터리별 저장 시 암호화, 머신에 대한 SSH 키 접근, 리포지터리마다 Docker 데몬과 네트워크 하나. 자격 증명은 고객의 구성에 보관됩니다. |
 | 가용성(A1) | `rdc repo push`와 `rdc repo pull`을 통한 암호화된 백업, 롤백용 포크. [백업 대상](/ko/docs/backup-destinations)을 참고하세요. |
-| 처리 무결성(PI1) | Rediaccfile의 `up`과 `down` 훅으로 배포를 반복 가능하게 합니다. `rdc repo admin validate`가 리포지토리 무결성을 검사합니다. |
-| 기밀성(C1) | 리포지토리별 암호화와 격리. 구성 저장소는 클라이언트에서 암호화되며 서버는 암호문만 보관합니다. |
-| 개인정보 보호(P1-P8) | 리포지토리 데이터는 고객의 머신에 남습니다. 암호화 자격 증명은 고객이 보관합니다. |
+| 처리 무결성(PI1) | Rediaccfile의 `up`과 `down` 훅으로 배포를 반복 가능하게 합니다. `rdc repo admin validate`가 리포지터리 무결성을 검사합니다. |
+| 기밀성(C1) | 리포지터리별 암호화와 격리. 구성 저장소는 클라이언트에서 암호화되며 서버는 암호문만 보관합니다. |
+| 개인정보 보호(P1-P8) | 리포지터리 데이터는 고객의 머신에 남습니다. 단, 암호화되는 호스팅 백업과 [호스팅 명령 서비스](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) 및 AI 채팅이 읽는 내용은 예외입니다. 암호화 자격 증명은 고객의 구성에 보관됩니다. |
 
 ## 감사 추적
 
@@ -33,7 +33,7 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 - **권한 부여.** API 토큰 생성과 폐기, 역할 변경, 팀 구성원.
 - **구성.** 구성 저장소 푸시와 풀, 구성원 관리, 접근 실패.
 - **라이선스.** 라이선스 발급과 구독 변경.
-- **머신 작업.** 리포지토리 생성, 시작, 중지, 삭제, 포크, 백업 푸시와 풀, 파일 동기화, 터미널 세션.
+- **머신 작업.** 리포지터리 생성, 시작, 중지, 삭제, 포크, 백업 푸시와 풀, 파일 동기화, 터미널 세션.
 
 조직 관리자는 포털 활동 페이지에서 유형과 날짜로 필터링하고 자체 도구용으로 JSON을 내보낼 수 있습니다. [계정 보안](/ko/docs/account-security)을 참고하세요.
 
@@ -41,7 +41,7 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 
 포크는 프로덕션 상태에서 출발하는 검토 가능한 변경 경로를 제공합니다.
 
-1. `rdc repo fork`로 프로덕션 리포지토리를 포크합니다.
+1. `rdc repo fork`로 프로덕션 리포지터리를 포크합니다.
 2. 포크에 변경을 적용하고 테스트합니다.
 3. `rdc repo promote`로 포크를 승격합니다.
 
@@ -51,7 +51,7 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 
 - **머신.** SSH 키 인증.
 - **API 토큰.** 범위가 지정된 권한과 선택적 IP 바인딩. 구성원이 팀을 떠나면 토큰이 폐기됩니다.
-- **리포지토리.** 리포지토리 하나에 대한 접근이 같은 머신의 다른 리포지토리에 대한 접근을 부여하지 않습니다.
+- **리포지터리.** 리포지터리 하나에 대한 접근이 같은 머신의 다른 리포지터리에 대한 접근을 부여하지 않습니다.
 - **구성 저장소.** 순환하는 토큰과 즉각적인 구성원 접근 폐기. [구성 스토리지](/ko/docs/config-storage)를 참고하세요.
 
 ## 조직 보안 설정
@@ -72,7 +72,7 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 | 초대 도메인 | `membership.inviteDomains` | CC6.2 |
 | 저장소 유휴 잠금 최대 시간(분) | `config.maxIdleLockMinutes` | CC6.1 |
 | 승인 창 최대 시간(분) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
-| 위험한 허용 | `config.dangerousAllow` | CC6.3, CC8.1 |
+| 위험 허용 | `config.dangerousAllow` | CC6.3, CC8.1 |
 | 키 변경 후 다시 초대 | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
 | 추가 인증 최소 수준 | `config.stepupMinimum` | CC6.1 |
 | AI 모드 비활성화 | `console.aiModesDisabled` | CC6.3, CC8.1 |
@@ -85,4 +85,4 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 
 - [규정 준수 개요](/ko/docs/legal-overview)
 - [보안 모델](/ko/docs/security-model)
-- [리포지토리](/ko/docs/repositories)
+- [리포지터리](/ko/docs/repositories)

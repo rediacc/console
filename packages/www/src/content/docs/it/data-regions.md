@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: it
-sourceHash: "3c3607151debb636"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 # Regioni dei dati
@@ -53,7 +53,7 @@ Nella regione EU, lo storage per configurazioni, backup e registro di audit è v
 
 Cloudflare resta un'azienda statunitense soggetta al diritto statunitense. Ogni piano con un account può anche eseguire il servizio account sul proprio server: vedi [Installazione on-premise](/it/docs/on-premise).
 
-Ogni regione ha il proprio database e il proprio storage, e non esistono query tra regioni. Due flussi di dati le attraversano: le email per l'Asia Pacifico partono dall'endpoint UE, e la telemetria di tutte le regioni va a un endpoint nell'UE.
+Ogni regione ha il proprio database e il proprio storage, e non esistono query tra regioni. Tre flussi di dati le attraversano. Le email per l'Asia Pacifico partono dall'endpoint UE. La telemetria di tutte le regioni va a un endpoint nell'UE. Se un'organizzazione ha accettato il testo su Rediacc AI, le sue chat passano attraverso la rete mondiale di Cloudflare fino ad Anthropic. Anthropic può trattarle negli Stati Uniti, in Europa, in Asia e in Australia, e archivia i dati negli Stati Uniti. L'[Accordo sul trattamento dei dati](/it/data-processing-agreement) riporta i dettagli.
 
 ## Cifratura della configurazione
 
@@ -63,7 +63,7 @@ Ogni blob di configurazione è cifrato sul client prima del caricamento, quindi 
 
 - Un account utente esiste in una sola regione.
 - Ogni regione ha il proprio database e il proprio bucket di storage.
-- Le chiavi di cifratura della configurazione non lasciano mai il dispositivo client.
+- Rediacc conserva la chiave dell'organizzazione solo in forma sigillata e non può aprirla. Il servizio di comandi ospitato riceve le chiavi delle parti della configurazione che apre ([quali parti, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Correlati
 

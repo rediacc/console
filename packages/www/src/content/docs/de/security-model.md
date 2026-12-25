@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "638ac64c9e89f4d0"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5053819b3db92c32"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Sicherheitsmodell
@@ -18,7 +18,7 @@ Diese Seite legt dar, was Config Storage schützt, welcher Schlüssel was öffne
 
 ## Die Regel
 
-Ein Organisationsschlüssel verschlüsselt die Configs aller Teams. Der Server speichert nur Chiffretext. Er hält nie den Organisationsschlüssel, das Entsperr-Secret eines Mitglieds oder den privaten Schlüssel eines Mitglieds, sodass er keine Config entschlüsseln kann.
+Ein Organisationsschlüssel verschlüsselt die Configs aller Teams. Der Server speichert nur Chiffretext. Er hält nie den Organisationsschlüssel, das Entsperr-Secret eines Mitglieds oder den privaten Schlüssel eines Mitglieds, sodass er keine Config entschlüsseln kann. Der gehostete Befehlsdienst öffnet Teile einer Config in seinem Arbeitsspeicher, während er arbeitet. Beim KI-Chat ist das die gesamte Config, von den Schlüsseln der KI-Anbieter aber nur der gerade verwendete. [Was er öffnet, und für wie lange](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Wer was sehen kann
 
@@ -30,18 +30,18 @@ Ein Organisationsschlüssel verschlüsselt die Configs aller Teams. Der Server s
 |---|---|---|
 | Nur eine Datenbankkopie | Nein | Config-Daten werden nicht in der Datenbank gespeichert |
 | Die Datenbank und den Objektspeicher | Nein | Die eigenen Schichten des Servers genügen ohne den Entsperrschlüssel eines Mitglieds nicht |
-| Eine vollständige Kompromittierung des Servers | Nein | Auf dem Server liegen weder Organisationsschlüssel noch Entsperr-Secret noch privater Schlüssel |
+| Eine vollständige Kompromittierung des Servers | Aus den gespeicherten Daten nicht | Auf dem Server liegen weder Organisationsschlüssel noch Entsperr-Secret noch privater Schlüssel. Ein Server, der eine veränderte Web-App ausliefert, kann den Schlüssel verwenden, während eine Config entsperrt ist ([Was kein Entwurf verhindern kann](/de/docs/security-model-console#what-no-design-can-stop)) |
 | Das Gerät eines entfernten Mitglieds | Was bereits abgerufen wurde | Der nächste Schlüsselwechsel gibt ihm nichts mehr |
-| Eine geleakte Agenten-URL | Eine Config, als dieser Benutzer | Siehe [Sicherheitsmodell: Agenten und Richtlinie](/de/docs/security-model-agents) |
+| Ein geleakter Agenten-Zugangsnachweis | Höchstens eine Config, als dieser Benutzer | Siehe [Sicherheitsmodell: Agenten und Richtlinie](/de/docs/security-model-agents) |
 
-Der Server sieht weiterhin Metadaten (Config-IDs, Teams, Versionen, Zeitstempel, Größen) und kann Anfragen ablehnen, verzögern oder löschen. Jeder gespeicherte Blob ist an seinen Store, seine Config, sein Team und seine Version gebunden, sodass der Server keinen unbemerkt austauschen oder bearbeiten kann, und die CLI lehnt eine Version ab, die älter ist als eine, die sie schon gesehen hat.
+Der Server sieht weiterhin Metadaten (Config-IDs, Teams, Versionen, Zeitstempel, Größen) und kann Anfragen ablehnen oder verzögern und Configs löschen. Jeder gespeicherte Blob ist an seinen Store, seine Config, sein Team und seine Version gebunden, sodass der Server keinen unbemerkt austauschen oder bearbeiten kann, und die CLI lehnt eine Version ab, die älter ist als eine, die sie schon gesehen hat.
 
 ## Schlüsselbereich
 
 ![Schlüsselbereich](/img/security-key-scope.svg)
 
-- Ein Config-Store und ein Organisationsschlüssel pro Organisation. Teams sind serverseitige Zugriffskontrolle, keine getrennten Schlüssel.
-- Jedes Mitglied hat einen persönlichen Schlüssel, der Zugang zum Organisationsschlüssel gibt, und jeder Entsperrschlüssel des Mitglieds (Passkeys und der Recovery-Code) öffnet ihn.
+- Ein Config-Store und ein Organisationsschlüssel pro Organisation als Standard. Teams sind dann serverseitige Zugriffskontrolle, keine getrennten Schlüssel. Mit der [Teamisolierung](/de/docs/config-storage#team-isolation) hat jedes Team seinen eigenen Store und Schlüssel.
+- Jedes Mitglied hat einen persönlichen Schlüssel, der Zugang zum Organisationsschlüssel gibt, und jede Möglichkeit des Mitglieds zum Entsperren, ein Entsperrschlüssel oder der Recovery-Code, öffnet ihn.
 - Jede Config hat einen eigenen Inhaltsschlüssel, sodass ein Grant für eine Config keine andere öffnet.
 - Ein Maschinen-Secret registriert eine Maschine ohne Bildschirm und handelt als das Mitglied, das es erzeugt hat.
 
@@ -55,7 +55,7 @@ Eine Organisationsrichtlinie, eingeengt durch eine Teamrichtlinie, ist die Oberg
 
 ## Agenten und Remote-MCP
 
-Eine Remote-MCP-URL trägt den Schlüssel einer Config und läuft standardmäßig nach 7 Tagen ab. Eine geleakte URL handelt als dieser Benutzer auf dieser einen Config, bis sie abläuft oder widerrufen wird. Einzelheiten stehen unter [Sicherheitsmodell: Agenten und Richtlinie](/de/docs/security-model-agents#agents-and-remote-mcp).
+Eine Remote-MCP-URL nennt einen Grant und enthält keinen Schlüssel. Der Zugangsnachweis wird in einem Header übertragen, und ein Zugangsnachweis in der URL wird abgelehnt. Ein Grant läuft standardmäßig nach 7 Tagen ab. Ein geleakter Zugangsnachweis handelt als dieser Benutzer auf dieser einen Config, bis der Grant abläuft oder widerrufen wird. Einzelheiten stehen unter [Sicherheitsmodell: Agenten und Richtlinie](/de/docs/security-model-agents#agents-and-remote-mcp).
 
 ## Schlüsselwechsel
 

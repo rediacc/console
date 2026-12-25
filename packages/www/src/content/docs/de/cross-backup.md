@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 5
 language: de
-sourceHash: "0ae4e8eea8cdeccd"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
@@ -20,11 +20,11 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Das Problem
 
-Backups nur auf der gleichen Maschine wie die zu schützenden Daten zu speichern, ist keine richtige Strategie. Hier ist, was dieser Fehler offenbart:
+Das einzige Backup auf derselben Maschine wie die zu schützenden Daten zu speichern, ist keine Strategie. Ein einziges Ereignis kann beides zerstören:
 * Hardwarefehler
 * Cyberangriffe
 * Physische Katastrophen wie Krieg, Erdbeben, Feuer, Überschwemmung
-* Unzureichender Schutz vor Datenverlust
+* Ein Fehler, der die ganze Maschine löscht
 
 **Nach einer Lösung suchen:**
 * Man entschließt sich, 20 TB Daten auf **einen Remote-Server** zu sichern.
@@ -50,7 +50,7 @@ Nach einem Kundenanruf:
 * Die erste Übertragung von 20 TB Daten auf einen Remote-Server dauert 2 Wochen
 
 ### 2. **Stündliche Cross-Backups**
-* Stündlich wird eine vollständige Backup-Abbildung erstellt, es werden jedoch **nur geänderte Daten** übertragen
+* Stündlich wird die Kopie auf der anderen Maschine **auf den aktuellen Stand** gebracht, es werden jedoch **nur geänderte Daten** übertragen
 
 ### 3. **Vorbereitung auf Katastrophenszenarien**
 * Daten können sogar auf **interkontinentalen** Servern gesichert werden

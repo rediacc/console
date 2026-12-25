@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: et
-sourceHash: "24cad36a27a041db"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "ed4ff540bf5ed343"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
 SOC 2 on AICPA kinnitusraamistik. Audiitor testib, kas organisatsiooni kontrollid toimivad viie usaldusteenuste kriteeriumi vastu: turvalisus, saadavus, töötlemise terviklikkus, konfidentsiaalsus ja privaatsus. Viide: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -19,11 +19,11 @@ Rediaccil pole isehostitud tööriistale SOC 2 aruannet ja see ei saa organisats
 
 | Kriteeriumid | Rediacci võimekus |
 |----------|--------------------|
-| Turvalisus (CC6) | Hoidlapõhine krüptimine puhkeolekus, SSH-võtmega ligipääs masinatele, üks Dockeri deemon ja võrk hoidla kohta. Mandaadid jäävad operaatori kohalikku konfiguratsiooni. |
+| Turvalisus (CC6) | Hoidlapõhine krüptimine puhkeolekus, SSH-võtmega ligipääs masinatele, üks Dockeri deemon ja võrk hoidla kohta. Mandaate hoitakse kliendi konfiguratsioonis. |
 | Saadavus (A1) | Krüptitud varukoopiad käskudega `rdc repo push` ja `rdc repo pull` ning hargnemised tagasipööramiseks. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations). |
 | Töötlemise terviklikkus (PI1) | Rediaccfile'i konksud `up` ja `down` teevad juurutused korratavaks. `rdc repo admin validate` kontrollib hoidla terviklikkust. |
 | Konfidentsiaalsus (C1) | Hoidlapõhine krüptimine ja eraldatus. Konfiguratsioonisalv on kliendis krüptitud ja server hoiab ainult šifritesti. |
-| Privaatsus (P1-P8) | Hoidla andmed jäävad kliendi masinatesse. Krüptimismandaadid jäävad kliendile. |
+| Privaatsus (P1-P8) | Hoidla andmed jäävad kliendi masinatesse, välja arvatud majutatud varukoopiad, mis on krüptitud, ja see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad. Krüptimismandaate hoitakse kliendi konfiguratsioonis. |
 
 ## Auditijälg
 

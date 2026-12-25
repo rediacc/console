@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: de
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # Vorfallberichte
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | Ein Bundle von Indikatoren für Threat-Intelligence-Werkzeuge |
 | PDF | Ein lesbares Dokument mit dem Haftungsausschluss, einem QR-Code und dem Berichts-Hash in jeder Fußzeile |
 
-PDF-Berichte unterstützen lateinischen, kyrillischen, türkischen und arabischen Text. Japanische, koreanische und chinesische Berichte werden abgelehnt.
+PDF-Berichte gibt es in allen Sprachen der Website.
 
 ## Einen Bericht überprüfen
 
@@ -61,7 +61,7 @@ Jeder Bericht ist signiert, sodass jede Änderung nach der Signatur erkannt wird
   ```
 
   Der Befehl endet mit `1`, wenn Inhalt oder Signatur nicht übereinstimmen.
-- **Beweisstempel.** In jedem Bericht das Ergebnis von **Verify evidence** für das Zeitfenster.
+- **Beweisstempel.** In jedem Bericht das Ergebnis von **Nachweise prüfen** für das Zeitfenster.
 
 ## Feldzuordnung
 

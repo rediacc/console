@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: ja
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `rediacc.repo_name` | リポジトリ名 |
 | `rediacc.tcp_ports`、`rediacc.udp_ports` | サービスがリッスンしているポート |
 
-これらのラベルだけを持つコンテナーには、自動のルートが割り当てられます。データベースやキャッシュなどの内部サービスは、この状態のままにしてください。
+これらのラベルだけを持つコンテナーには、インターネットからのルートは割り当てられません。データベースやキャッシュなどの内部サービスは、この状態のままにしてください。サービスに自動のHTTPSルートを割り当てるには、そのHTTPポートを指定した`rediacc.service_port`ラベルを追加します。
 
 ## 1つのラベルでカスタムドメイン
 

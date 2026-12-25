@@ -1,6 +1,6 @@
 ---
 title: "머신 설정"
-description: "구성을 만들고, 서버를 등록하고, 암호화된 리포지토리를 위해 프로비저닝합니다."
+description: "구성을 만들고, 서버를 등록하고, 암호화된 리포지터리를 위해 프로비저닝합니다."
 category: "Guides"
 tags:
   - getting-started
@@ -8,23 +8,23 @@ tags:
 subcategory: setup
 order: 3
 language: ko
-sourceHash: "cf6f7b06bc6e5393"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "af09c2e52c2868a8"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 머신 설정
 
-머신은 리포지토리를 호스팅하는 서버입니다. 설정은 명령 세 개로 끝납니다. 구성을 만들고, 서버를 등록하고, 프로비저닝합니다. 공개 트래픽, 스토리지 백엔드, 클라우드 프로비저닝은 선택 사항이며 각각 자체 페이지에서 다룹니다.
+머신은 리포지터리를 호스팅하는 서버입니다. 설정은 명령 세 개로 끝납니다. 구성을 만들고, 서버를 등록하고, 프로비저닝합니다. 공개 트래픽, 스토리지 백엔드, 클라우드 프로비저닝은 선택 사항이며 각각 자체 페이지에서 다룹니다.
 
 ## 구성 만들기
 
-구성은 SSH 설정, 머신, 리포지토리 매핑을 담은 이름 있는 파일입니다. `~/.config/rediacc/<name>.json`에 저장되며, 기본 구성은 `rediacc.json`이고 처음 사용할 때 자동으로 만들어집니다.
+구성은 SSH 설정, 머신, 리포지터리 매핑을 담은 이름 있는 파일입니다. `~/.config/rediacc/<name>.json`에 저장되며, 기본 구성은 `rediacc.json`이고 처음 사용할 때 자동으로 만들어집니다.
 
 ```bash
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>`는 원격 머신에서 Rediacc 에이전트가 있는 위치를 재정의합니다. 나중에 키를 바꾸려면 `rdc config ssh set --key <path>`를 실행하세요.
+나중에 키를 바꾸려면 `rdc config ssh set --key <path>`를 실행하세요.
 
 ## 머신 추가
 
@@ -46,14 +46,14 @@ rdc machine add server-1 --ip 203.0.113.50 --user deploy
 rdc machine setup server-1
 ```
 
-이 명령은 맞는 버전의 Rediacc 에이전트, Docker, containerd, 디스크 암호화 도구를 설치하고, `rediacc` 시스템 사용자를 만들고, 암호화된 리포지토리를 담는 데이터스토어를 준비합니다. 다시 실행해도 안전합니다.
+이 명령은 맞는 버전의 Rediacc 에이전트, Docker, containerd, 디스크 암호화 도구를 설치하고, `rediacc` 시스템 사용자를 만들고, 암호화된 리포지터리를 담는 데이터스토어를 준비합니다. 다시 실행해도 안전합니다.
 
 | 옵션 | 설명 |
 |--------|-------------|
 | `--datastore-path <path>` | 서버의 데이터스토어 디렉터리, 기본값 `/mnt/rediacc` |
 | `--datastore-size <size>` | 할당할 디스크 비율, 기본값 `95%`. `50G`나 `1T`도 허용 |
 | `--offline` | 에어갭 설정: 패키지 관리자를 호출하지 않으므로 Docker와 도구가 이미 설치되어 있어야 함 |
-| `--no-converge` | 이전 런타임 레이아웃을 쓰는 리포지토리 데몬의 재시작을 건너뜀 |
+| `--no-converge` | 이전 런타임 레이아웃을 쓰는 리포지터리 데몬의 재시작을 건너뜀 |
 | `--debug` | 자세한 출력 |
 
 데이터스토어 백엔드와 크기 조정은 [데이터스토어](/en/docs/setup-datastore)에 있습니다.
@@ -91,4 +91,4 @@ rdc config show
 - 도메인, TLS, DNS는 [공개 트래픽 설정](/en/docs/setup-infrastructure)
 - 공급자에서 서버를 만들려면 [클라우드 프로비저닝](/en/docs/setup-cloud-provisioning)
 - 지원되는 서버 운영 체제는 [요구 사항](/en/docs/requirements)
-- 다음 단계는 [리포지토리](/en/docs/repositories)
+- 다음 단계는 [리포지터리](/en/docs/repositories)

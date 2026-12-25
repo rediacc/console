@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: ko
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,11 +24,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 |---|---|
 | `rediacc.service_name` | 서비스 ID |
 | `rediacc.service_ip` | 할당된 서비스 주소 |
-| `rediacc.network_id` | 리포지토리 환경의 식별자 |
-| `rediacc.repo_name` | 리포지토리 이름 |
+| `rediacc.network_id` | 리포지터리 환경의 식별자 |
+| `rediacc.repo_name` | 리포지터리 이름 |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | 서비스가 수신하는 포트 |
 
-이 레이블만 있는 컨테이너는 자동 라우트를 받습니다. 데이터베이스와 캐시 같은 내부 서비스는 이 상태로 두어야 합니다.
+이 레이블만 있는 컨테이너는 인터넷에서 들어오는 라우트를 받지 않습니다. 데이터베이스와 캐시 같은 내부 서비스는 이 상태로 두어야 합니다. 서비스에 자동 HTTPS 라우트를 부여하려면 HTTP 포트를 지정한 `rediacc.service_port` 레이블을 추가하세요.
 
 ## 레이블 하나로 사용자 정의 도메인
 

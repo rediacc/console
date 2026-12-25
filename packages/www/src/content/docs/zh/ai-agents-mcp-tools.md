@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "ca091fde68276390"
-sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
+sourceHash: "c3e4116e466a71cb"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据。对于 grand 仓库，本地服务器会先请求人工确认；远程服务器在此功能开启时会在门户中请求人工批准，否则会给出可由人工执行的命令。只读授权会完全隐藏破坏性工具。
@@ -32,10 +32,10 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `advisory_show` | 否 | 显示一条精选公告：严重程度、KEV 标记、来源 ID、组件、探测规格及其发布信息。 |
 | `backup_browse` | 否 | 列出仓库包含的文件。 |
 | `backup_cancel` | 否 | 取消远程机器上正在运行的备份。 |
-| `backup_check` | 否 | 通过恢复一个文件，验证已存储的快照能否用口令打开。 |
+| `backup_check` | 否 | 通过恢复一个文件，验证此仓库在其机器上的最新快照能否用口令打开。 |
 | `backup_immutability_show` | 否 | 显示当前生效的延迟删除窗口。 |
 | `backup_list` | 否 | 列出机器上的备份产物。 |
-| `backup_manifests` | 否 | 列出服务器上记录的备份快照清单。 |
+| `backup_manifests` | 否 | 列出服务器上记录的备份快照清单，每项都附有其来源仓库和机器。 |
 | `backup_reconcile` | 是 | 将仓库的已存储字节账本重置为存储所持有的数据量（绝不删除备份数据）。 |
 | `backup_repair` | 是 | 从本机的副本重新上传存储丢失或保存有误的备份数据。 |
 | `backup_restore` | 是 | 将备份产物转换为可用的仓库。 |
@@ -71,7 +71,7 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `job_status` | 否 | 显示分离作业的状态。 |
 | `job_wait` | 否 | 最多等待 50 秒，直到作业完成。 |
 | `legal_credits` | 否 | 显示此账户剩余的额度余额。 |
-| `legal_terms` | 否 | 输出以 CLI 语言显示的法律文件链接及具有约束力的英文链接、当前服务条款版本及其校验和与归档 URL、已记录的接受情况（登录时来自账户服务器，匿名时来自此配置）以及签约主体。 |
+| `legal_terms` | 否 | 输出以同意文本所用语言显示的法律文件链接及具有约束力的英文链接、当前服务条款版本及其校验和与归档 URL、已记录的接受情况（登录时来自账户服务器，匿名时来自此配置）以及签约主体。 |
 | `machine_access_show` | 否 | 显示绑定到某台机器的访问密钥，以及每个密钥在该机器上解析出的范围。 |
 | `machine_add` | 否 | 注册一台可通过 SSH 访问的现有机器。 |
 | `machine_containers` | 否 | 列出机器上的 Docker 容器。 |
@@ -99,7 +99,7 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `repo_checkout` | 是 | 将不可变提交（或分支末端）即时克隆为新的可写工作分叉，并让 HEAD 指向它。 |
 | `repo_commit` | 是 | 将已挂载的工作分叉冻结为新的不可变提交（类似 git）。 |
 | `repo_create` | 是 | 创建新仓库。 |
-| `repo_delete` | 是 | 删除仓库及其数据。 |
+| `repo_delete` | 是 | 删除仓库及其数据：其在机器上的容器、卷和仓库镜像都会被销毁。 |
 | `repo_diff` | 否 | 在两个分叉仓库之间，输出 git 风格的文件级差异。 |
 | `repo_down` | 是 | 停止仓库的 Docker 容器（运行 Rediaccfile 的 down）。 |
 | `repo_exec` | 是 | 在仓库容器内运行命令。 |
@@ -122,7 +122,7 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `repo_secret_list` | 否 | 列出密钥的键名和模式（绝不显示值，也不显示摘要）。 |
 | `repo_status` | 否 | 获取仓库状态（挂载状态、Docker 守护进程是否运行、容器数量、磁盘用量）。 |
 | `repo_trim` | 否 | 从已挂载的仓库回收数据存储池空间（在线进行，零停机）。 |
-| `repo_up` | 是 | 部署或更新仓库（运行 Rediaccfile 的 up() 步骤，并启动容器）。 |
+| `repo_up` | 是 | 部署或更新仓库（运行 Rediaccfile 的 up() 步骤，启动尚未运行的部分）。 |
 
 <!-- <<< translated-table -->
 
@@ -142,7 +142,7 @@ sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
 | `forensics_verify` | 否 | 重新计算证据目录(rdc incident 导出目录)中审计按日文件的哈希链和已签名的取证批次链,并列出每一处缺口和每一处改动。 |
 | `incident_export` | 否 | 将事件的时间窗口写入一个目录:带有各时钟信息的事件记录、合并后的时间线、出站字节汇总、原始链清单,以及清单中列出的原始文件(按清单键存放)。 |
 | `server_status` | 否 | 显示已安装服务器的健康状况、层级、证书和镜像。 |
-| `version` | 否 | 输出 CLI 版本、平台、更新通道和当前许可证：登录时显示套餐，未登录时显示 "anonymous (FREE per repository)"，无法连接账户服务器时显示 "unknown (server unreachable)"。 |
+| `version` | 否 | 输出 CLI 版本、平台、更新通道和当前许可证：登录时显示方案，未登录时显示 "anonymous (FREE per repository)"，无法连接账户服务器时显示 "unknown (server unreachable)"。 |
 
 <!-- <<< translated-table -->
 

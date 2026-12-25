@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ar
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # استكشاف الأخطاء: التوزيعات
@@ -44,13 +44,9 @@ sudo aa-status
 | Fedora وOracle Linux | `nothing provides rediacc-cli` | بيانات المستودع الوصفية قديمة. شغّل `sudo dnf clean all && sudo dnf makecache` |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | شغّل `sudo zypper refresh rediacc` مرة |
 
-## الوحدة btrfs غير موجودة
+## وحدة من وحدات النواة مفقودة
 
-على RHEL 10 وRocky Linux 10 وAlmaLinux 10، يفشل `rdc machine setup` بالرسالة:
-
-```
-Module btrfs not found
-```
+على RHEL 10 وRocky Linux 10 وAlmaLinux 10، يتوقف `rdc machine setup` برسالة تحتوي على `failed to load` و`module`. إنها وحدة نواة مفقودة يحتاج إليها Rediacc للتخزين.
 
 تُشحن نواة RHEL 10 الأصلية بدون هذه الوحدة، وهذا قرار توزيعة لا خطأ من Rediacc. استخدم Oracle Linux 10 بدلاً من ذلك: تتضمنها نواته الافتراضية Unbreakable Enterprise Kernel. راجع [المتطلبات](/ar/docs/requirements).
 

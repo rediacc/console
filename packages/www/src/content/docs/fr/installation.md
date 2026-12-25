@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 1
 language: fr
-sourceHash: "0ec3bc74ac89589d"
+sourceHash: "9f70969f6bd1600f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -121,6 +121,47 @@ Une CLI installée depuis un site de prévisualisation de pull request est confi
 Les commandes qui modifient une machine, comme les déploiements, les sauvegardes et `rdc machine setup`, y installent d'abord l'agent Rediacc correspondant. La mise à jour n'interrompt pas le trafic : les routes continuent de servir avec leur dernière configuration, les connexions existantes ne sont pas affectées et les conteneurs applicatifs ne sont pas touchés. Les commandes en lecture seule ne remplacent jamais l'agent et affichent un avertissement lorsque les versions diffèrent.
 
 Évitez l'actualisation des routes du proxy après une mise à jour avec `--skip-router-restart` ou `REDIACC_SKIP_ROUTER_RESTART=1`.
+
+## Données d'utilisation
+
+`rdc` n'envoie des données d'utilisation, par exemple la commande exécutée, sa durée et son éventuel échec, qu'après l'accord d'une personne. La question est posée une fois dans un terminal, pendant `rdc auth login` ou `rdc config init`. La [Politique de télémétrie](/fr/telemetry-policy) énumère tout. La réponse peut être changée à tout moment :
+
+| Tâche | Commande |
+|------|---------|
+| Dire non | `rdc telemetry off` |
+| Revoir la question et y répondre | `rdc telemetry on` |
+| Afficher l'état et sa raison | `rdc telemetry status` |
+
+La réponse vaut pour chaque configuration et chaque commande `rdc` du même compte utilisateur. Elle est enregistrée uniquement sur l'appareil et n'est jamais synchronisée. Une absence de réponse, ou une réponse illisible, compte comme un non : `rdc` n'ouvre alors aucune connexion pour les données d'utilisation. Un script, une tâche CI ou un agent IA n'est jamais interrogé, et `rdc telemetry on` les refuse. Les variables d'environnement `REDIACC_TELEMETRY_DISABLED=1` et `CI` maintiennent les données d'utilisation désactivées même après un oui.
+
+L'agent Rediacc d'un serveur n'envoie des données d'utilisation que si le propriétaire de l'organisation l'a autorisé dans les paramètres de l'organisation du portail. Lorsque `rdc` démarre l'agent, la réponse sur l'appareil doit aussi être oui. La même page désactive les données d'utilisation de tous les ordinateurs de l'organisation et les statistiques de la console hébergée.
+
+L'interrupteur d'un appareil n'agit pas sur :
+
+- Les autres personnes, les autres comptes utilisateur et les autres appareils. Chacun a sa propre réponse.
+- Les commandes exécutées dans la console hébergée ou par un proxy. La Politique de télémétrie indique ce qui y est enregistré.
+- Le travail déjà en cours. Une tâche sur une machine garde le réglage avec lequel elle a démarré, et une commande en cours peut encore envoyer son dernier profil de performance.
+
+Les sauvegardes planifiées et les autres minuteries d'une machine fonctionnent sans `rdc` et n'envoient aucune donnée d'utilisation.
+
+## Pays fermés
+
+Le droit de l'Union européenne ferme la Russie, la Biélorussie et la Corée du Nord à ce logiciel. Le contrôle porte sur le pays de l'adresse réseau à ce moment-là. Personne n'est interrogé sur sa nationalité et aucun VPN ni Tor n'est recherché.
+
+| Territoire | Téléchargement et mises à jour | Nouveau compte | Licence gratuite | Commande payante |
+|------|------|------|------|------|
+| Russie, Biélorussie, Corée du Nord | Non | Non | Non | Non |
+| Iran, Syrie, Cuba, parties occupées de l'Ukraine | Oui | Oui | Oui | Non |
+
+Un accès fermé répond avec le statut HTTP 451 et un court texte. La documentation et le code source public restent ouverts partout.
+
+Pour un client qui voyage en Russie, en Biélorussie ou en Corée du Nord :
+
+- Les applications en cours continuent. Les licences installées restent valables jusqu'à leur propre date de fin, et les serveurs situés dans d'autres pays renouvellent les leurs comme d'habitude.
+- La connexion à un compte existant fonctionne.
+- `rdc update` et une licence nouvelle ou renouvelée sont refusés avec un message qui en donne la raison.
+
+Après un refus par erreur, par exemple à cause d'une adresse réseau incorrecte, écrivez à contact@rediacc.com.
 
 ## Voir aussi
 

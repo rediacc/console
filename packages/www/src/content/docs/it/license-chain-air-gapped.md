@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8.2
 language: it
-sourceHash: "a7904568d5665bf8"
+sourceHash: "e0bfa479a963d287"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
 # Rinnovo air-gapped e audit
 
-Un'installazione on-premise senza accesso HTTPS in uscita rinnova il proprio certificato di delega tramite un file firmato spostato a mano. Gli stessi controlli della catena permettono a Rediacc di accorgersi quando un certificato è stato condiviso.
+Un'installazione on-premise senza accesso HTTPS in uscita rinnova il proprio certificato di delega tramite un file firmato spostato a mano.
 
 ## Rinnovare un certificato offline
 
@@ -30,11 +30,11 @@ L'installazione continua a emettere licenze mentre il file è in transito. Quand
 
 ## Rilevamento dei fork
 
-Condividere un certificato, o eseguire due server con lo stesso, fa divergere le loro catene. Al rinnovo l'upstream confronta la posizione riportata nella catena con il proprio registro. Una discrepanza viene rifiutata con `CHAIN_FORK_DETECTED` e la sequenza in cui le catene divergono. Il certificato rinnovato prosegue dalla catena legittima, quindi le macchine su una copia divergente rifiutano le nuove licenze.
+Due server che usano lo stesso certificato costruiscono due catene diverse. Un certificato rinnovato indica la posizione nella catena del server che lo ha richiesto, e un server la cui catena non corrisponde a quella posizione lo rifiuta con `chain-ahead` o `chain-fork`. L'upstream rifiuta un rinnovo con `CHAIN_FORK_DETECTED` quando la posizione riportata contraddice una licenza che ha emesso esso stesso per l'abbonamento. Non vede le licenze emesse da un server on-premise, quindi non si accorge di ogni certificato condiviso.
 
-## Audit periodico
+## Audit su richiesta
 
-Un server on-premise può verificare l'integrità della catena senza rinnovare. L'upstream risponde valida, oppure indica la prima sequenza in cui le catene differiscono. Per impostazione predefinita l'audit è settimanale, e si configura con l'indirizzo di audit dell'upstream nell'ambiente on-premise.
+Tra un rinnovo e l'altro non c'è alcun audit automatico. In caso di dubbi su una catena, il supporto di Rediacc può confrontare le posizioni che invii con il proprio registro. La risposta è valida, oppure indica la prima sequenza in cui le due differiscono.
 
 ## Trasporto email
 

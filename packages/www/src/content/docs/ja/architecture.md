@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0
 language: ja
-sourceHash: "0b228020d30a317e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "0044f3aacab2aaa9"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # アーキテクチャ
@@ -22,7 +22,7 @@ Rediaccは、SSHで通信する2つの部分で構成されます。運用担当
 
 - **専用のDockerデーモン。** コンテナー、イメージ、ネットワーク、ボリュームは、1つのリポジトリに属します。
 - **専用のプライベートネットワーク範囲。** 各サービスは専用のアドレスを持ち、別のリポジトリのコンテナー同士は互いに到達できません。
-- **専用の暗号化鍵。** リポジトリは保存時に暗号化され、その鍵は顧客の手元に残ります。
+- **専用の暗号化鍵。** リポジトリは保存時に暗号化され、その鍵は顧客の設定に保管されます。
 
 リバースプロキシ（Traefik）は、すべてのリポジトリで稼働中のコンテナーを検出し、公開トラフィックをそこへ振り分けます。プロキシを手動で設定する必要はありません。[ネットワーク](/ja/docs/networking)を参照してください。
 
@@ -31,7 +31,7 @@ Rediaccは、SSHで通信する2つの部分で構成されます。運用担当
 - **rdc**は、macOS、Linux、Windowsで動作します。ローカルのconfigを読み取り、SSHでサーバーに接続して、Rediaccエージェントを操作します。
 - **Rediaccエージェント**は、サーバー上でroot権限で動作します。暗号化されたリポジトリ、そのDockerデーモン、サービスのオーケストレーション、リバースプロキシを管理します。`rdc`がエージェントをインストールし、最新の状態に保ちます。
 
-`rdc`のコマンドはすべてSSH経由で処理を行うため、手動でSSHログインする必要はありません。2つの部分の使い分けの目安は、[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)を参照してください。ローカルのテスト用クラスターについては、[実験的なVM](/ja/docs/experimental-vms)を参照してください。
+`rdc`のコマンドはすべてSSH経由で処理を行うため、手動でSSHログインする必要はありません。2つの部分の使い分けの目安は、[CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)を参照してください。ローカルのテスト用クラスターについては、[実験的なVM](/ja/docs/experimental-vms)を参照してください。
 
 ## rediaccユーザー
 
@@ -55,7 +55,7 @@ AIエージェントが`rdc term connect <repo>`でリポジトリに入る場�
 
 ## 設定の構造
 
-CLIの状態はすべて、`~/.config/rediacc/`にある1つのJSONファイル（`rediacc.json`など）に保存されます。既定のconfigは初回の利用時に作成され、`rdc config init <name>`で名前付きのconfigを作成できます。直接のSSH接続に、外部サービスは不要です。オプションの[暗号化されたconfig同期](/ja/docs/config-storage)は、同じファイルをチームごとに保存します。フィールド、バケット、安全な編集方法は、[設定ファイルの構造](/ja/docs/architecture-config)にあります。
+CLIの状態はすべて、`~/.config/rediacc/`にある1つのJSONファイル（`rediacc.json`など）に保存されます。既定のconfigは初回の利用時に作成され、`rdc config init <name>`で名前付きのconfigを作成できます。直接のSSH接続に、外部サービスは不要です。オプションの[暗号化されたconfig同期](/ja/docs/config-storage)は、同じファイルをチームごとに保存します。各セクションと安全な編集方法は、[設定ファイルの構造](/ja/docs/architecture-config)にあります。
 
 ## さらに詳しく
 
@@ -64,6 +64,6 @@ CLIの状態はすべて、`~/.config/rediacc/`にある1つのJSONファイル�
 
 ## 関連ページ
 
-- [CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)
+- [CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)
 - [サーバーリファレンス](/ja/docs/server-reference)
 - [セキュリティモデル](/ja/docs/security-model)

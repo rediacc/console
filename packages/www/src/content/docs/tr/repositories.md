@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: tr
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Depolar
 
-Depo, uzak bir makinede bulunan, anahtarı müşteride kalan şifreli ve yalıtılmış bir birimdir. Bağlandığında uygulama verisi için yalıtılmış bir dosya sistemi, ana makinenin daemon'undan ayrı özel bir Docker daemon'u ve her servis için ayrı bir adres içeren özel bir ağ aralığı sağlar.
+Depo, uzak bir makinede bulunan, müşterinin yapılandırmasında tutulan kendi anahtarına sahip, şifreli ve yalıtılmış bir birimdir. Bağlandığında uygulama verisi için yalıtılmış bir dosya sistemi, ana makinenin daemon'undan ayrı özel bir Docker daemon'u ve her servis için ayrı bir adres içeren özel bir ağ aralığı sağlar.
 
 ## Depo oluşturma
 
@@ -22,12 +22,12 @@ Depo, uzak bir makinede bulunan, anahtarı müşteride kalan şifreli ve yalıt�
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine` ve `--size` (örneğin `5G` veya `50G`) zorunludur. Komut üretilen değerleri yazdırır; bunlar arasında şunlar vardır:
+`-m, --machine` ve `--size` (örneğin `5G` veya `50G`) zorunludur. Komut deponun değerlerini üretir; bunlar arasında şunlar vardır:
 
 - **Depo GUID'i**: makinedeki depoyu tanımlar.
-- **Kimlik bilgisi**: deponun kilidini açan parola. Yerel CLI yapılandırmasında saklanır ve makinede saklanmaz.
+- **Disk anahtarı**: deponun diskini ve yedeklerini açan parola. Müşterinin yapılandırmasında, `credential` alanında saklanır ve makinede saklanmaz.
 
-> **Kimlik bilgisini güvenle saklayın.** Kaybolan bir kimlik bilgisi, verinin kurtarılamayacağı anlamına gelir.
+> **Disk anahtarını güvenle saklayın.** Kaybolan bir disk anahtarı, verinin kurtarılamayacağı anlamına gelir.
 
 ## Bağlama ve bağlantıyı kesme
 
@@ -55,7 +55,7 @@ Liste bir `Type` sütunu gösterir:
 | `fork` | Başka bir deponun fork'u |
 | `unknown` | CLI deponun türünü belirleyemiyor; genellikle yarıda kalan bir işlemin kalıntısı |
 
-Bilinmeyen girdileri [`rdc machine prune --prune-unknown`](/en/docs/pruning#phase-3---prune-unknown-surgical) ile temizleyin.
+Bilinmeyen girdileri [`rdc machine prune --prune-unknown`](/tr/docs/pruning#delete-unknown-images-with---prune-unknown) ile temizleyin.
 
 ## Fork
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- Bir fork, dosyalarda saklanan kimlik bilgileri dahil, üst deponun kimlik bilgisi ve verisiyle başlar. Bkz. [Rediacc'ın yalıtmadıkları](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- Bir fork, dosyalarda saklanan kimlik bilgileri dahil, üst deponun disk anahtarı ve verisiyle başlar. Bkz. [Rediacc'ın yalıtmadıkları](/tr/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Gizli değerler, GPU izinleri ve ayrıcalık izinleri kopyalanmaz. Fork onlarsız başlar. Bkz. [Gizli değerler](/en/docs/repositories-secrets).
 - `--no-wait`, konteynerler başladıktan sonra döner. İlerlemeyi `rdc machine status <machine> --containers` ile izleyin.
 
@@ -98,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Silme, depoyu ve verisini yok eder ve geri alınamaz. Bir fork'un yapılandırma girdisi arşivlenir ve `rdc repo admin archive restore` ile geri yüklenebilir. Grand bir depo için `--archive-config` girdiyi de arşivler. Önizlemek için `--dry-run` ekleyin ya da bulut yedeklerinin süresinin dolmasını beklemek yerine hemen silmek için `--purge-backups` ekleyin.
+Silme, depoyu ve verisini yok eder ve geri alınamaz. Bir fork'un yapılandırma girdisi arşivlenir ve `rdc repo admin archive restore` ile geri yüklenebilir. Grand bir depo için `--archive-config` girdiyi de arşivler. Önizlemek için `--dry-run` ekleyin ya da bulut yedeklerinin süresinin dolmasını beklemek yerine, varsayılan olarak 7 gün olan [silme gecikmesinden](/tr/docs/backup-restore-retention#delayed-destruction) sonra silinmeleri için `--purge-backups` ekleyin.
 
 ## İlgili sayfalar
 

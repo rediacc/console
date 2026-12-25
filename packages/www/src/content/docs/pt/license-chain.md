@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "e9354eecfbdf3bc5"
+sourceHash: "b022967ff67ec012"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Cadeia de Licenças e Delegação
 
-Cada licença emitida por um servidor de contas fica registada num livro de registo apenas de acréscimo, e cada entrada está ligada criptograficamente à anterior. A adulteração, os replays e a partilha de licenças tornam-se detetáveis na própria máquina. As implementações on-premise estendem isto com um certificado de delegação, que permite a um servidor local assinar licenças dentro dos limites de uma subscrição.
+Cada licença emitida por um servidor de conta fica registada num livro de registo apenas de acréscimo, e cada entrada está ligada criptograficamente à anterior. A adulteração, os replays e a partilha de licenças tornam-se detetáveis na própria máquina. As implementações on-premise estendem isto com um certificado de delegação, que permite a um servidor local assinar licenças dentro dos limites de uma subscrição.
 
 ## Contra o que a cadeia protege
 
@@ -37,7 +37,7 @@ Só as operações que validam ao nível completo leem ou fazem avançar o estad
 
 ## Como uma licença é emitida e renovada
 
-A estação de trabalho pede uma licença enquanto está autenticada, e o servidor assina-a com o número de sequência seguinte. A renovação corre a partir da máquina, que não tem credenciais de conta: a própria licença instalada é a prova de direito. Uma renovação mantém a identidade do repositório e obtém novas janelas de validade. Uma renovação nunca é recusada por causa do número de máquinas. Consulte [Renovação de licenças nas máquinas](/pt/docs/subscription-licensing-renewal).
+A estação de trabalho pede uma licença enquanto está autenticada, e o servidor assina-a com o número de sequência seguinte. A renovação corre a partir da máquina, que não tem credenciais de conta: a própria licença instalada é a prova de direito. Uma renovação mantém a identidade do repositório e obtém novas janelas de validade. Uma renovação nunca é recusada por causa do número de máquinas, ao passo que uma nova licença pode ser. Consulte [Renovação de licenças nas máquinas](/pt/docs/subscription-licensing-renewal).
 
 Uma renovação pode ser recusada com um destes códigos. Uma recusa deixa a licença instalada intacta.
 
@@ -47,13 +47,14 @@ Uma renovação pode ser recusada com um destes códigos. Uma recusa deixa a lic
 | `INVALID_LICENSE_PAYLOAD` | A licença está malformada |
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | O certificado de delegação anexado falhou, expirou ou foi revogado |
 | `LICENSE_IDENTITY_MISMATCH` | A máquina não é a licenciada e o período de tolerância de 40 dias já passou |
-| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | A subscrição precisa de atenção |
+| `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED` | A subscrição precisa de atenção |
+| `MACHINE_REMOVED` | A máquina foi removida da conta. Consulte [Porque é que uma renovação é recusada](/pt/docs/subscription-licensing-renewal#porque-é-que-uma-renovação-é-recusada) |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | O repositório pertence a uma subscrição diferente |
 | `LICENSE_RENEWAL_FAILED` | Qualquer outra falha |
 
 ## Delegação para on-premise
 
-Um servidor on-premise assina licenças com a sua própria chave, autorizada por um certificado de delegação do servidor de contas a montante. O agente Rediacc verifica os dois níveis: o certificado face ao Rediacc e depois a licença face ao certificado. O servidor on-premise não pode assinar fora dos limites do seu plano, não pode exceder o total de emissões do certificado e não pode continuar a assinar depois da sua validade. Cada subscrição tem um certificado ativo, e os clientes gerem-no no portal em **/account/delegation-certs**.
+Um servidor on-premise assina licenças com a sua própria chave, autorizada por um certificado de delegação do servidor de conta a montante. O agente Rediacc verifica os dois níveis: o certificado face ao Rediacc e depois a licença face ao certificado. Uma máquina rejeita uma licença que exceda o plano, o tamanho do repositório ou o total de emissões do certificado, ou que seja usada depois de o certificado caducar. É o próprio servidor on-premise que conta as máquinas e as emissões mensais. Cada subscrição tem um certificado ativo, e os clientes gerem-no no portal em **/account/delegation-certs**.
 
 A validade, os valores predefinidos por plano, a imposição de um único certificado ativo e o fluxo no portal estão em [Certificados de delegação](/pt/docs/license-chain-delegation). A renovação offline, a deteção de forks e as auditorias estão em [Renovação e auditoria em ambiente isolado](/pt/docs/license-chain-air-gapped).
 

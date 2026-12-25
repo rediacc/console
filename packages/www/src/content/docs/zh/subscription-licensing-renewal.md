@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: zh
-sourceHash: "c2581a9faa92b437"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "eae778938efb6be3"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 机器上的许可证续期
@@ -19,11 +19,13 @@ sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 
 每份许可证都记录了为其签名的账户服务器的地址。机器向该服务器出示其已安装的许可证，服务器验证自己的签名，并返回一份有效期全新的许可证。机器安装并重新验证它。为两个账户服务器服务的机器会分别向每个服务器续期。在虚拟机迁移之后，续期还会把许可证重新绑定到机器上。
 
-每次计划备份都会先尝试续期。这次尝试是尽力而为的，所以拒绝、网络问题或较旧的 Rediacc 代理都不会阻止备份本身。也可以在机器上手动运行续期：
+每次计划备份都会先尝试续期。这次尝试是尽力而为的，所以拒绝、网络问题或较旧的 Rediacc 代理都不会阻止备份本身。也可以在工作站上手动刷新许可证：
 
 ```bash
-sudo renet license renew
+rdc plan refresh -m <machine>
 ```
+
+在已登录状态下，该命令会从账户重新获取这台机器的许可证。未登录时，机器会像备份之前那样续期自己到期应续的许可证。
 
 一个已失效的仓库不会阻碍同一台机器上的其他仓库。
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: et
-sourceHash: "0e64daefe379629d"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7b8ccd6f83ee5671"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 California tarbijate privaatsusseadus (CCPA) on osariigi seadus, mis annab California tarbijatele õigused nende isikuandmete üle, sealhulgas õiguse teada, milliseid andmeid kogutakse, õiguse need kustutada ning õiguse keelduda nende müümisest.
@@ -23,15 +23,15 @@ CCPA keskendub isikuandmetega seotud tarbija õigustele. Rediacc on ise majutatu
 |-----------|-------------|-------------------|
 | Teabeõigus (1798.100) | Avalikustada kogutavate andmete kategooriad ja eesmärgid | Auditlogi jälgib kõiki andmeoperatsioone. Ise majutatud: teie organisatsioon säilitab täieliku ülevaate sellest, millised andmed igas hoidlas asuvad. |
 | Kustutamisõigus (1798.105) | Kustutada tarbija isikuandmed taotluse alusel | `rdc repo delete` kustutab krüptitud hoidla krüptograafiliselt. Hargi kustutamine eemaldab kloonitud koopiad. |
-| Loobumisõigus (1798.120) | Mitte müüa ega jagada isikuandmeid | Ise majutatud arhitektuur: andmeid ei edastata Rediacc'ile ega ühelegi kolmandale osapoolele. Andmed jäävad teie serveritesse. Konfiguratsioonihoidla sünkroonimine kasutab null-teadmise krüptimist. Isegi sünkroonimisserver ei saa andmeid lugeda. |
+| Loobumisõigus (1798.120) | Mitte müüa ega jagada isikuandmeid | Hoidlate andmed jäävad teie serveritesse. Rediacc saab neid ainult krüptitud varukoopiatena, kui kasutate selle majutatud varukoopiaruumi, ning sellena, mida majutatud käsuteenus ja AI-vestlus loevad, kui neid kasutate. Rediacc ei müü isikuandmeid. Konfiguratsioonihoidla krüptitakse kliendis, seega ei saa selle server seda lugeda. |
 | Andmeturve (1798.150) | Rakendada mõistlikke turvameetmeid | Hoidlapõhine AES-256 krüptimine puhkeolekus, võrgueraldus, ainult SSH-põhine juurdepääs, eraldatud Docker-deemonid, auditeerimine. Konfiguratsioonihoidla on kliendis krüptitud. |
 
 ## Teenusepakkuja staatus
 
-Rediacc tarkvarana ei liigu tarbijate andmetele ligi, ei töötle ega salvesta neid. Teie IT-meeskond käitab Rediacc'i teie enda infrastruktuuril. Andmed ei voogla Rediacc'i ettevõttele. Tagajärjed:
+Rediaccil ei ole ligipääsu teie hoidlates olevatele tarbijate andmetele, välja arvatud see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad, kui neid kasutate. Teie IT-meeskond käitab Rediacci teie enda infrastruktuuril. Ettevõte Rediacc saab siiski kontoandmeid, litsentsiandmeid ja telemeetriat, nagu on kirjas [privaatsuspoliitikas](/et/privacy-policy), ning krüptitud konfiguratsioone ja varukoopiaid, kui kasutate selle majutatud salvestusruumi. Tagajärjed:
 
-- Rediacc ei ole CCPA tähenduses "teenusepakkuja" (ta ei töötle andmeid teie nimel)
-- Rediacc'iga ei ole vaja sõlmida andmetöötluslepingut ise majutatud toote puhul
+- Ilma majutatud käsuteenuse ja AI-vestluseta ei töötle Rediacc kliendi masinates olevaid hoidla andmeid
+- Majutatud teenustele, nagu konfiguratsiooni- ja varukoopiaruum, majutatud käsuteenus ja AI-vestlus, kehtib [andmetöötlusleping](/et/data-processing-agreement)
 - Teie CCPA kohustused on teie organisatsiooni ja teie tarbijate vahel
 
 ## Andmete inventuur

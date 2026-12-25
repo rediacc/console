@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: et
-sourceHash: "e75f616249e22a30"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "93fc3e0f40f4d97b"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 # Turvamudel: agendid ja poliitika
@@ -20,13 +20,13 @@ AI agent ühendub Rediacciga kaug-MCP URL-i kaudu. See leht kirjeldab, milleni s
 
 ![Kaug-MCP voog](/img/security-remote-mcp-flow.svg)
 
-Agendi luba on kaug-MCP URL-i taga olev võtmehoidja. See kannab ühe seadistuse võtit ja poliitikavõtmeid, mitte kunagi organisatsiooni võtit, nii et agent loeb täpselt seda, mida tema inimene loeb.
+Agendi luba on kaug-MCP URL-i taga olev võtmehoidja. See avab ühe konfiguratsiooni või ainult need masinad ja hoidlad, mida luba nimetab, ega kanna kunagi organisatsiooni võtit. Agent loeb kõige rohkem seda, mida loeb tema inimene. Majutatud käsuteenus võib hoida avatud osi oma töömälus kutsete vahel, kuni luba lõpeb ([üksikasjad](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Eluiga.** URL kehtib vaikimisi 7 päeva ja kõige rohkem 30 päeva, seejärel aegub või tühistatakse. Aegunud lubaga klient suunatakse uuesti autoriseerima.
 - **Ulatus.** Luba ulatub ühe seadistuseni ühes regioonis (eu, us või asia). Teisele regioonile esitatud URL lükatakse tagasi, nimetades õige regiooni, ning seda ei edastata kunagi. Kohapealsed paigaldused on üks regioon.
-- **Kinnitus.** Agent tegutseb ainult seal, kus inimese nõusolek ja poliitika lagi mõlemad seda lubavad. Iga ohtlik käsk, mida ta pakub, ootab inimese kinnitust.
+- **Kinnitus.** Agent tegutseb ainult seal, kus inimese nõusolek ja poliitika lagi mõlemad seda lubavad. Mõned sammud ootavad inimese kinnitust, teised sammud võivad käivituda ilma küsimata.
 - **Piirangud.** Agent ei saa poliitikat muuta, saladuste väärtusi lugeda ega oma luba laiendada.
-- **Kahju ulatus.** Lekkinud URL tegutseb selle kasutajana oma ühel seadistusel, kuni see aegub või tühistatakse. Tühista see konto portaalist.
+- **Kahju ulatus.** URL üksi ei ava midagi. Lekkinud juurdepääsumandaat tegutseb selle kasutajana oma ühel konfiguratsioonil, kuni luba aegub või tühistatakse. Tühista luba konto portaalist.
 
 Tööriista väljund jõuab mudelipakkujani, kelle kasutaja ühendab ja keda Rediacc ei vali. Vaata [AI agendi ohutus](/et/docs/ai-agents-safety).
 

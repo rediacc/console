@@ -1,6 +1,6 @@
 ---
 title: "Rediacc의 규칙"
-description: "애플리케이션이 Rediacc 리포지토리에서 실행되기 위해 따라야 하는 규칙: Rediaccfile, compose, 배포, 흔한 실수."
+description: "애플리케이션이 Rediacc 리포지터리에서 실행되기 위해 따라야 하는 규칙: Rediaccfile, compose, 배포, 흔한 실수."
 category: "Guides"
 tags:
   - containers
@@ -8,25 +8,25 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "ba9e962483efc2d7"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "da5fb5fdfe72b423"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediacc의 규칙
 
-모든 리포지토리는 자체 Docker 데몬, 암호화된 볼륨, 전용 주소 범위를 가진 격리된 환경에서 실행됩니다. 이 페이지의 규칙을 따르는 애플리케이션은 그곳에서 그대로 동작합니다. 네트워킹, 스토리지, 라이브 마이그레이션, 보안은 각각 자체 페이지가 있습니다.
+모든 리포지터리는 자체 Docker 데몬, 암호화된 볼륨, 전용 주소 범위를 가진 격리된 환경에서 실행됩니다. 이 페이지의 규칙을 따르는 애플리케이션은 그곳에서 그대로 동작합니다. 네트워킹, 스토리지, 라이브 마이그레이션, 보안은 각각 자체 페이지가 있습니다.
 
 ## Rediaccfile
 
-- 모든 리포지토리에는 수명 주기 함수가 있는 bash 스크립트 `Rediaccfile`이 필요합니다.
+- 모든 리포지터리에는 수명 주기 함수가 있는 bash 스크립트 `Rediaccfile`이 필요합니다.
 - `up()`은 서비스를 시작하고 `down()`은 멈춥니다. `info()`는 선택 사항이며 상태를 보고합니다.
 - 파일은 source되므로 환경 변수뿐 아니라 셸 변수도 쓸 수 있습니다.
 
 | 변수 | 설명 |
 |----------|-------------|
-| `REDIACC_WORKING_DIR` | 마운트된 리포지토리의 루트 |
-| `REDIACC_NETWORK_ID` | 리포지토리의 격리된 환경 식별자 |
-| `REDIACC_REPOSITORY` | 리포지토리 GUID |
+| `REDIACC_WORKING_DIR` | 마운트된 리포지터리의 루트 |
+| `REDIACC_NETWORK_ID` | 리포지터리의 격리된 환경 식별자 |
+| `REDIACC_REPOSITORY` | 리포지터리 GUID |
 | `{SVCNAME}_IP` | 서비스의 주소. 서비스 이름은 대문자 |
 
 최소 예시:
@@ -45,14 +45,15 @@ down() {
 
 ## Compose
 
-- **`docker compose`가 아니라 `renet compose`를 사용하세요.** 네트워크 격리, 호스트 네트워킹, 서비스별 주소, 서비스 레이블이 적용됩니다.
+- **`docker compose`가 아니라 `renet compose`를 사용하세요.** 머신의 Rediacc 에이전트 명령이며, 네트워크 격리, 호스트 네트워킹, 서비스별 주소, 서비스 레이블을 적용합니다.
 - **`network_mode`를 설정하지 마세요.** 모든 서비스에 호스트 네트워킹이 강제됩니다.
 - 아래의 포트 레이블 외에는 **`rediacc.*` 레이블을 설정하지 마세요.** 나머지는 주입됩니다.
 - **`ports:` 매핑은 무시됩니다.** HTTP 라우트에는 `rediacc.service_port`를 추가하고(없는 서비스는 라우트를 받지 못함), 다른 포트를 포워딩하려면 `rediacc.tcp_ports`나 `rediacc.udp_ports`를 추가하세요.
+- **평범한 `docker run`으로 서비스를 시작하지 마세요.** 그런 컨테이너는 머신이 다시 시작되거나 리포지터리가 중지되면 Docker 볼륨 밖에 기록한 모든 내용과 함께 제거됩니다. `up()`이 시작하는 Compose 서비스는 다음 시작 때 다시 생성됩니다.
 - **재시작 정책은 안전합니다.** 자동으로 관리되며 중지된 컨테이너는 복구됩니다.
 - **위험한 설정은 거부됩니다.** `privileged: true`, `pid: host`, `ipc: host`, 시스템 경로에 대한 호스트 바인드 마운트는 compose와 Docker API 모두에서 실패합니다.
 
-모든 컨테이너 안에서 `SERVICE_IP`는 자신의 주소를, `REDIACC_NETWORK_ID`는 리포지토리 환경의 식별자를 담고 있습니다.
+모든 컨테이너 안에서 `SERVICE_IP`는 자신의 주소를, `REDIACC_NETWORK_ID`는 리포지터리 환경의 식별자를 담고 있습니다.
 
 ## 배포
 

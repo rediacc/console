@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "e5add4fdb5e633df"
-sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
+sourceHash: "dbfb19471b54e633"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 Quando Claude Code, Cursor, Gemini CLI, Copilot CLI o un assistente simile pilota `rdc`, la CLI lo rileva e applica regole più severe rispetto a una persona alla tastiera. Le protezioni reggono anche quando l'agente prova a convincere la CLI a ignorarle.
@@ -21,7 +21,7 @@ Quando Claude Code, Cursor, Gemini CLI, Copilot CLI o un assistente simile pilot
 - **Rifiutato, senza deroghe:** `config edit` in qualsiasi forma, `config field rotate`, il ripristino del backup di una configurazione e `vault disable`. Lo stesso vale per la modifica della policy, del server account, del collegamento all'archivio di configurazione, dell'indirizzo di un provider di IA, della sorgente di un modulo di provider cloud o del percorso del programma che rdc installa sulle macchine. Queste operazioni le esegue una persona da un terminale.
 - **Rifiutato senza un'abilitazione esplicita:** modificare un repository grand (di produzione), modificare chi può accedere a una macchina (`config access`, `machine access`) e le operazioni sul ciclo di vita di cluster o datastore.
 
-Ogni rifiuto viene scritto nel [registro di audit](/it/docs/ai-agents-safety-audit). Le modifiche alla configurazione dell'intero documento non hanno alcun percorso per gli agenti, perché la configurazione contiene la credenziale di cifratura di ogni repository.
+Ogni rifiuto viene scritto nel [registro di audit](/it/docs/ai-agents-safety-audit). Le modifiche alla configurazione dell'intero documento non hanno alcun percorso per gli agenti, perché la configurazione contiene la chiave del disco di ogni repository.
 
 ## Come vengono rilevati gli agenti
 
@@ -31,7 +31,7 @@ La CLI considera un processo un agente quando `REDIACC_AGENT`, `CLAUDECODE`, `GE
 
 La CLI, entrambi i server MCP, `rdc --proxy` e la console web condividono una sola decisione, quindi rifiutano e consentono le stesse cose. Un agente agisce solo dove valgono entrambe le condizioni.
 
-1. **Il tetto di policy.** La policy dell'organizzazione, ristretta da quella del team, decide quali comandi, macchine e repository può usare chi chiama, e se le modifiche ai repository grand e le operazioni sui cluster siano consentite. Senza un record di policy, proprietari e admin possono agire e i membri no. Solo proprietari e admin scrivono la policy di una configurazione archiviata, e un file di configurazione locale può avere una propria policy, che `rdc` consente di modificare solo a una persona ([Modello di sicurezza](/it/docs/security-model#policy)).
+1. **Il tetto di policy.** La policy dell'organizzazione, ristretta da quella del team, decide quali comandi, macchine e repository può usare chi chiama, e se le modifiche ai repository grand e le operazioni sui cluster siano consentite. Senza un record di policy, proprietari e admin possono agire e i membri no. Solo proprietari e admin scrivono la policy dell'organizzazione di una configurazione memorizzata, un admin di team può scrivere anche la policy di quel team, e un file di configurazione locale può avere una propria policy, che `rdc` consente di modificare solo a una persona ([Modello di sicurezza](/it/docs/security-model#policy)).
 2. **L'abilitazione da parte di una persona.** All'interno del tetto, una persona indica il repository grand o il cluster che l'agente può modificare.
    - **Agenti locali:** esporta `REDIACC_ALLOW_GRAND_REPO` (nomi dei repository, oppure `*`) o `REDIACC_ALLOW_CLUSTER_OPS` (nomi dei cluster, oppure `*`) nel terminale, poi avvia l'agente. Una variabile impostata dall'agente a sessione in corso non vale.
    - **Agenti remoti:** le abilitazioni fanno parte del grant ([Server MCP remoto](/it/docs/ai-agents-mcp-remote)).

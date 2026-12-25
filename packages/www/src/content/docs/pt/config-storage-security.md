@@ -8,19 +8,19 @@ tags:
 subcategory: account
 order: 8.3
 language: pt
-sourceHash: "5831d529a4d2e4d1"
-sourceCommit: "dd4fc43f7bc08d2afabac363921035b799d801f2"
+sourceHash: "d8dc7947390ae38a"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
-# Segurança
+# Segurança do armazenamento de configuração
 
-O armazenamento de configuração foi concebido para que o comprometimento do armazenamento ou do código do servidor não exponha uma configuração. Esta página indica o que está protegido, o que nenhuma conceção consegue impedir e como resolver erros comuns.
+O armazenamento de configuração foi concebido para que o comprometimento dos dados armazenados no servidor não exponha uma configuração. Um servidor que sirva uma aplicação web alterada é um caso diferente. Esta página indica o que está protegido, o que nenhuma conceção consegue impedir e como resolver erros comuns.
 
 ## O que está protegido
 
 As configurações guardadas continuam confidenciais perante um comprometimento do servidor: este não tem nenhuma chave da organização, nenhum segredo de desbloqueio e nenhuma chave privada. Cada configuração está ligada ao seu armazenamento, equipa e versão, pelo que o servidor não a pode trocar nem alterar sem ser detetado.
 
-As equipas são separadas por **controlo de acesso do lado do servidor, não por isolamento criptográfico**: uma chave da organização encripta as configurações de todas as equipas, e o servidor impõe quais as equipas que um membro pode ler.
+Por predefinição, as equipas são separadas por **controlo de acesso do lado do servidor, não por isolamento criptográfico**: uma chave da organização encripta as configurações de todas as equipas, e o servidor impõe quais as equipas que um membro pode ler. O [isolamento de equipas](/pt/docs/config-storage#team-isolation) dá a cada equipa a sua própria chave.
 
 ## O que nenhuma conceção consegue impedir
 
@@ -31,6 +31,7 @@ As ferramentas de programador no navegador desbloqueado da própria pessoa, um s
 | O servidor pode | O servidor não pode |
 |---|---|
 | Ver os ids das configurações, as equipas, os números de versão, as datas, os tamanhos dos blobs, o número e o tipo dos campos e os endereços IP dos clientes | Ver os nomes de máquinas, repositórios ou armazenamentos (estão cegados) nem qualquer valor de configuração |
+| Ver o número de partes seladas de uma configuração (cada máquina, repositório e fornecedor de IA é uma parte própria, tal como as definições e as chaves) e, assim, ver que uma parte foi acrescentada ou removida | Ver o nome de uma parte |
 | Recusar, atrasar ou eliminar configurações e o seu histórico | Servir o conteúdo de uma configuração como se fosse de outra, nem editá-lo, sem que o dispositivo o detete |
 | Servir uma versão antiga a um dispositivo que nunca viu uma mais recente | Servir à CLI uma versão mais antiga do que uma que ela já viu |
 
@@ -38,12 +39,12 @@ As ferramentas de programador no navegador desbloqueado da própria pessoa, um s
 
 - A chave da organização fica dentro de um worker em segundo plano do navegador e não pode ser exportada. Um desbloqueio serve todos os separadores abertos.
 - Os segredos aparecem mascarados, e um valor de cada vez é revelado durante 2 minutos.
-- A configuração bloqueia a pedido, ao terminar a sessão ou após o tempo de inatividade que o membro escolher (5 minutos a 4 horas, 30 por omissão), limitado pela organização. Um bloqueio termina também as sessões de comandos e o Dangerously allow.
+- A configuração bloqueia a pedido, ao terminar a sessão ou após o tempo de inatividade que o membro escolher (5 minutos a 4 horas, 30 minutos por omissão), limitado pela organização. Um bloqueio termina também as sessões de comandos e o modo Permitir por sua conta e risco.
 
 ## Outras salvaguardas
 
 - **Eliminar exige conhecimento.** Remover um valor guardado exige provar que o valor era conhecido, pelo que um agente com acesso parcial não consegue largar campos em silêncio.
-- **Tokens rotativos.** Os tokens de configuração rodam a cada pedido, ficam ligados ao endereço IP da primeira utilização e expiram ao fim de 7 dias.
+- **Tokens rotativos.** Os tokens de configuração rodam a cada pedido, ficam ligados ao endereço IP da primeira utilização e expiram ao fim de 7 dias sem utilização.
 - **Selado em repouso.** a cache local e os ficheiros de token guardam os segredos apenas como texto cifrado com uma chave do chaveiro do sistema operativo, pelo que um ficheiro de configuração ou uma cópia de segurança copiados não os expõem enquanto o selo estiver ativo (`rdc config seal off` e `REDIACC_SECRET_STORE=file` desativam-no; consulte [Sincronização do armazenamento de configuração](/pt/docs/config-storage-sync)).
 - **Revogação.** Remover um membro elimina de imediato as suas chaves e tokens. O que já obteve fica no seu dispositivo, e a mudança de chave seguinte impede que a sua chave antiga abra versões posteriores.
 

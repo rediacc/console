@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: pt
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 As alterações sensíveis seguem a regra do `passwd(1)`: para mudar um segredo, é preciso provar que se conhece o valor atual. As pessoas e os agentes passam pela mesma barreira, sem atalho pelo teclado. Os segredos são também ocultados na leitura, para que um agente possa acompanhar um valor sem o ver.
@@ -53,7 +53,7 @@ Uma segunda verificação examina todo o prompt de saída em busca de valores co
 
 Quem lê o chat continua a ver a saída real. Cada valor oculto é apresentado como um chip com o texto "Oculto da IA: " seguido do rótulo do segredo. Ao clicar no chip, o valor aparece nesse lugar. O valor vem da cópia da saída que a página já possui, e não é feito nenhum pedido para o obter.
 
-O próprio chat declara o limite: os segredos conhecidos são ocultados da IA, e isso não é uma promessa de que todos os segredos o sejam. Um segredo para o qual o redator não tem valor nem padrão chega ao modelo como texto simples, por isso convém manter as credenciais fora de ficheiros e da saída de comandos sempre que possível ([segredos por repositório](/pt/docs/repositories-secrets)).
+O próprio chat declara o limite: os segredos conhecidos são ocultados da IA, e isso não é uma promessa de que todos os segredos o sejam. Um segredo para o qual o redator não tem valor nem padrão chega ao modelo como texto simples, por isso convém manter as credenciais fora de ficheiros e da saída de comandos sempre que possível ([segredos por repositório](/pt/docs/repositories-secrets)). Os segredos com menos de seis caracteres nem sempre são ocultados.
 
 ## O que o Rediacc não isola
 

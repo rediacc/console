@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: zh
-sourceHash: "e7edd2c2420a3a13"
+sourceHash: "603ffb0913a8a92e"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,8 +28,8 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ## 审批
 
 - **安全模式（默认）。** 每条危险命令点按一次。每次审批只为这一条命令签名，且只有效一次。
-- **Dangerously allow。** 由组织启用（默认关闭）。成员可将其开启 15 分钟到 8 小时，开启期间会显示横幅，配置锁定时它就会结束。
-- **不在涵盖范围内。** grand 仓库和整个仓库的删除在 Dangerously allow 开启期间也会询问，Dangerously allow 不涵盖 AI 提出的命令。
+- **危险放行。** 由组织启用（默认关闭）。成员可将其开启 15 分钟到 8 小时，开启期间会显示横幅，配置锁定时它就会结束。
+- **不在涵盖范围内。** grand 仓库和整个仓库的删除在“危险放行”开启期间也会询问，“危险放行”不涵盖 AI 提出的命令。AI 会在某些步骤之前询问你，其他步骤可能不经询问就执行。
 - **计划例程。** 安全检查、备份和健康检查只应用管理员预先批准的修复类型，且只针对已批准的机器和仓库。其他任何事情都会等待人来处理。
 
 ## 密钥更换

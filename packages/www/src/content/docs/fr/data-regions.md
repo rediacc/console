@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: fr
-sourceHash: "3c3607151debb636"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 # Régions de données
@@ -31,7 +31,7 @@ Le produit fonctionne sur les domaines `rediacc.cloud`. La documentation et le s
 ## Ce qui reste dans la région
 
 - **Données de compte :** e-mail, nom, organisation, appartenances aux équipes, noms de machines et le journal d'audit. Elles sont lisibles chez Cloudflare.
-- **Enregistrements de facturation et d'abonnement :** offre, activations et émissions de licences.
+- **Enregistrements de facturation et d'abonnement :** forfait, activations et émissions de licences.
 - **Blobs de configuration chiffrés :** chiffrés côté client, illisibles pour le serveur.
 - **Sauvegardes hébergées :** chiffrées avant l'envoi avec des clés détenues par le client.
 - **E-mails transactionnels :** réinitialisations de mot de passe, liens magiques et notifications, envoyés depuis un point de terminaison régional. L'Asie-Pacifique utilise le point de terminaison de l'UE.
@@ -53,7 +53,7 @@ Dans la région UE, le stockage des configurations, des sauvegardes et du journa
 
 Cloudflare reste une entreprise américaine soumise au droit américain. Tous les forfaits avec un compte peuvent aussi exploiter le service de comptes sur leur propre serveur : voir [Installation sur site](/fr/docs/on-premise).
 
-Chaque région a sa propre base de données et son propre stockage, sans requêtes entre régions. Deux flux de données les traversent : les e-mails pour l'Asie-Pacifique partent du point de terminaison de l'UE, et la télémétrie de toutes les régions va vers un point de terminaison dans l'UE.
+Chaque région a sa propre base de données et son propre stockage, sans requêtes entre régions. Trois flux de données les traversent. Les e-mails pour l'Asie-Pacifique partent du point de terminaison de l'UE. La télémétrie de toutes les régions va vers un point de terminaison dans l'UE. Si une organisation a accepté le texte sur Rediacc AI, ses conversations passent par le réseau mondial de Cloudflare jusqu'à Anthropic. Anthropic peut les traiter aux États-Unis, en Europe, en Asie et en Australie, et stocke les données aux États-Unis. L'[Accord de traitement des données](/fr/data-processing-agreement) donne les détails.
 
 ## Chiffrement de la configuration
 
@@ -63,7 +63,7 @@ Les blobs de configuration sont chiffrés côté client avant l'envoi : le serve
 
 - Un compte d'utilisateur existe dans une seule région.
 - Chaque région a sa propre base de données et son propre bucket de stockage.
-- Les clés de chiffrement de la configuration ne quittent jamais l'appareil du client.
+- Rediacc ne stocke la clé d'organisation que sous forme scellée et ne peut pas l'ouvrir. Le service de commandes hébergé reçoit les clés des parties de la configuration qu'il ouvre ([quelles parties, et pendant combien de temps](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Voir aussi
 

@@ -65,7 +65,7 @@ curl -fsSL https://accounts.example.com/install.sh | \
 
 ## Usar vários servidores
 
-As configurações com nome mantêm os ambientes separados. Cada uma guarda o seu próprio URL do servidor de contas e token de API, pelo que mudar de configuração muda todo o contexto.
+As configurações com nome mantêm os ambientes separados. Cada uma guarda o seu próprio URL do servidor de conta e token de API, pelo que mudar de configuração muda todo o contexto.
 
 ```bash
 rdc config init myserver --server https://accounts.example.com
@@ -77,10 +77,10 @@ rdc --config myserver machine status prod-1
 
 | Variável | Usada por | Finalidade |
 |---|---|---|
-| `REDIACC_SERVER_URL` | Script de instalação | URL do servidor de contas |
+| `REDIACC_SERVER_URL` | Script de instalação | URL do servidor de conta |
 | `REDIACC_RELEASES_URL` | Script de instalação, atualizador | Endpoint de versões. Predefinido: `https://releases.rediacc.com` |
 | `REDIACC_CHANNEL` | Script de instalação | Substitui o canal de atualização detetado a partir do servidor |
-| `REDIACC_ACCOUNT_SERVER` | CLI | Substitui o servidor de contas em todos os comandos |
+| `REDIACC_ACCOUNT_SERVER` | CLI | Substitui o servidor de conta em todos os comandos |
 | `REDIACC_UPDATE_CHANNEL` | CLI | Substitui o canal do `rdc update` |
 
 A CLI obtém do próprio servidor a chave pública de encriptação do servidor, a versão mínima suportada da CLI e o canal de atualização, pelo que só é preciso o URL do servidor.

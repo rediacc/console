@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.1
 language: pt
-sourceHash: "60c686ab124a4dff"
+sourceHash: "9f0afa574613391c"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -28,7 +28,7 @@ O `renet compose` injeta estas etiquetas. Nunca são escritas à mão.
 | `rediacc.repo_name` | Nome do repositório |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Portas em que o serviço escuta |
 
-Um contentor só com estas etiquetas recebe uma rota automática. Os serviços internos, como as bases de dados e as caches, devem ficar neste estado.
+Um contentor só com estas etiquetas não recebe nenhuma rota a partir da internet. Os serviços internos, como as bases de dados e as caches, devem ficar neste estado. Para dar a um serviço uma rota HTTPS automática, adicione a etiqueta `rediacc.service_port` com a respetiva porta HTTP.
 
 ## Domínio personalizado com uma etiqueta
 

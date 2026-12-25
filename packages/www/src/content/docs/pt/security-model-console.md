@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.2
 language: pt
-sourceHash: "af1132aef1930d98"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "ab04de7fc37e300f"
+sourceCommit: "3239d9767982bcb1014df861bd393c436978091f"
 ---
 
 # Modelo de segurança: consola, máquinas e navegador
@@ -23,10 +23,43 @@ O serviço de comandos executa comandos para a [consola web](/pt/docs/web-consol
 - O navegador verifica a chave assinada do serviço, fixada na aplicação web e na CLI, antes de lhe selar o que quer que seja.
 - O que o navegador sela fica associado à sessão, à organização e ao alvo.
 - As sessões terminam após 30 minutos de inatividade e 8 horas no máximo.
-- Cada comando e o seu resultado são selados de ponta a ponta. O serviço recebe apenas o que cada comando precisa, e o trabalho autónomo recebe apenas as máquinas e os repositórios aprovados para ele.
+- Cada comando e o seu resultado viajam selados entre o navegador e o serviço de comandos, pelo que o servidor de conta entre eles transporta apenas texto cifrado.
+- [A secção seguinte](#what-the-hosted-command-service-opens-and-for-how-long) diz o que o serviço de comandos alojado abre.
 - Uma máquina sem identidade de anfitrião registada é recusada até um administrador a registar uma vez: analisar e depois confirmar.
 
-O serviço alojado vê apenas o que um comando precisa, durante minutos. Um serviço autoalojado e a CLI correm nos anfitriões da própria organização, pelo que nenhum sistema do Rediacc vê o segredo.
+## O que o serviço de comandos alojado abre e durante quanto tempo
+
+Uma configuração é armazenada encriptada, em partes separadas. O navegador ou o `rdc` dá ao serviço de comandos alojado as chaves das partes que uma operação abre, seladas para esse serviço. O serviço abre essas partes na própria memória de trabalho. Enquanto estão abertas, são legíveis dentro do serviço. O serviço de comandos alojado nunca recebe a chave da organização.
+
+| Operação | O que o serviço abre | Até quando |
+|---|---|---|
+| Comando numa máquina ou num repositório | Essa máquina ou esse repositório e aquilo de que depende, com as credenciais e os segredos dos repositórios que aí se incluam. Sempre também as partes de base: a entrada da conta, as predefinições, a chave SSH da configuração, as definições de infraestrutura e a parte de estado (ids de rede, e pode conter dados de certificados) | O comando terminou, e também qualquer trabalho cujo progresso ele acompanhe |
+| Comando que não indica nenhuma máquina nem repositório, como `repo list` em todas as máquinas | Todas as máquinas, todos os repositórios com os seus segredos, datastores, clusters, planos de backup, tokens de fornecedores de nuvem e as partes de base. Não o token DNS da Cloudflare e não as chaves dos fornecedores de IA | Como acima |
+| Comando sobre a própria configuração, como `config show` ou `config set` | A configuração inteira, incluindo as chaves de todos os fornecedores de IA. Uns poucos destes comandos abrem menos | Como acima |
+| Chat com IA | Toda a configuração com que o chat trabalha: chaves SSH, credenciais e segredos de todos os repositórios, tokens de fornecedores de nuvem, o token DNS da Cloudflare e os repositórios eliminados que ainda são conservados. Das chaves dos fornecedores de IA, apenas a que está em uso, e nenhuma com um modelo que a Rediacc fornece | A resposta terminou, e todos os trabalhos e tarefas em segundo plano que ela iniciou terminaram |
+| Teste, lista de modelos e entrada de voz de um fornecedor de IA | Apenas esse fornecedor: a sua chave, o endereço e as definições | A resposta terminou |
+| Execução agendada, janela sem supervisão ou chave de máquina | As máquinas e os repositórios aprovados e as partes de base. Nenhum token de fornecedor de nuvem e nenhuma chave de fornecedores de IA | A execução terminou. Uma tarefa em curso pode continuar depois de uma janela se a pessoa que abriu a janela o escolher, mas nunca depois de a aprovação ter expirado |
+| IA ligada através de MCP remoto | As máquinas e os repositórios da concessão com os seus segredos (todos, se a concessão não definir um limite) e as partes de base. Nenhum token de fornecedor de nuvem e nenhuma chave de fornecedores de IA | A concessão terminou, uma versão mais recente substituiu-a ou o serviço entrou em repouso. As partes ficam abertas entre chamadas |
+| Serviço de comandos autoalojado, ou `rdc` sem `--proxy` | O serviço de comandos alojado não é usado e não abre nada. A Rediacc não recebe chaves nem segredos legíveis da configuração | Não se aplica |
+
+- Alguns comandos abrem mais do que a máquina, o datastore ou o cluster que indicam, porque o comparam com o resto da configuração:
+  - Todos os repositórios com os seus segredos: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`
+  - Os repositórios eliminados que ainda são conservados: `machine prune`
+  - Todas as máquinas: `cluster create`, `cluster scale`, `cluster destroy`
+  - Todos os datastores: `datastore delete`, `config reconcile`, `cluster destroy`
+  - O token DNS da Cloudflare: `cluster create`, `cluster destroy`, `machine infra push`
+- O serviço recebe também chaves que abrem a política da configuração e a da organização, e uma que verifica que passo foi aprovado. Nenhuma delas abre outra parte da configuração.
+- O serviço não detém nenhuma chave que possa guardar uma configuração. Devolve cada alteração, e o navegador ou o `rdc` verifica-a e guarda-a. Uma alteração através de MCP remoto aguarda, selada, até uma pessoa a aprovar no navegador.
+- Um repositório criado através do serviço de comandos alojado recebe aí a sua chave; o serviço devolve-a selada e não armazena nenhuma cópia.
+- Um chat com IA que aguarda uma aprovação não detém nada, a menos que um trabalho que tenha iniciado ainda esteja em execução. Uma tarefa em segundo plano que aguarda detém a configuração até terminar.
+- O chat de uma equipa não abre a configuração partilhada da organização, exceto o único fornecedor de IA que o chat usa a partir dela.
+- Depois do momento indicado na tabela, já nada usa as partes abertas. A memória não é sobrescrita nesse momento.
+- Alguns comandos escrevem uma chave SSH num ficheiro temporário enquanto se ligam e eliminam o ficheiro depois.
+- Nenhum contentor serve duas organizações.
+- A aprovação de uma execução agendada fica selada no servidor de conta até expirar.
+- Com `--proxy`, o `rdc` trabalha através do serviço de comandos para o qual é apontado, alojado ou autoalojado.
+
+Esta secção trata da configuração. A [Política de Privacidade](/pt/privacy-policy) indica que chats, resultados de comandos e relatórios de atividade a Rediacc trata.
 
 ## Acesso às máquinas
 

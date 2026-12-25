@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: pt
-sourceHash: "6abd17898dd3e378"
-sourceCommit: "32c22c8c3aa38817b0c06f7b5eba4297dd2eb890"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Guia de Migração
@@ -97,7 +97,7 @@ down() {
 }
 ```
 
-Use `renet compose --`, nunca `docker compose` nem `sudo docker`. O wrapper acrescenta a rede do anfitrião, os endereços por serviço e a descoberta de serviços de que os repositórios dependem, e um `docker compose` simples é rejeitado na validação. O `sudo` também descarta o `DOCKER_HOST`, o que envia os contentores para o daemon do sistema. Os detalhes do ciclo de vida estão em [Serviços](/pt/docs/services).
+Use `renet compose --`, o comando do agente Rediacc na máquina, nunca `docker compose` nem `sudo docker`. O wrapper acrescenta a rede do anfitrião, os endereços por serviço e a descoberta de serviços de que os repositórios dependem, e um `docker compose` simples é rejeitado na validação. O `sudo` também descarta o `DOCKER_HOST`, o que envia os contentores para o daemon do sistema. Os detalhes do ciclo de vida estão em [Serviços](/pt/docs/services).
 
 ## 5. Adaptar o ficheiro compose
 
@@ -110,7 +110,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-O `repo up` monta o repositório, inicia o seu daemon Docker e executa o `up()` dos Rediaccfiles. Para iniciar os serviços automaticamente depois de um reinício do servidor, execute `rdc repo admin autostart enable my-project`, que guarda uma chave no servidor, pelo que qualquer pessoa com root pode montar o repositório. Consulte [Serviços](/pt/docs/services-autostart).
+O `repo up` monta o repositório, inicia o seu daemon Docker e executa o `up()` dos Rediaccfiles. Para iniciar os serviços automaticamente depois de um reinício do servidor, execute `rdc repo admin autostart enable my-project`, que guarda uma chave no servidor, pelo que qualquer pessoa com root pode montar o repositório. Consulte [Arranque automático no boot](/pt/docs/services-autostart).
 
 ## Bases de dados e dependências
 

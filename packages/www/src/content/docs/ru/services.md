@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5
 language: ru
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Сервисы
 
-Сервисы это контейнеры, которые запускает репозиторий. **Rediaccfile**, Bash-скрипт внутри репозитория, определяет, как они запускаются и останавливаются, а `renet compose` запускает их на собственном Docker daemon репозитория.
+Сервисы это контейнеры, которые запускает репозиторий. **Rediaccfile**, Bash-скрипт внутри репозитория, определяет, как они запускаются и останавливаются, а `renet compose`, команда агента Rediacc на машине, запускает их на собственном Docker daemon репозитория.
 
 ## Rediaccfile
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [Привилегии и capabilities](/ru/docs/services-privileges)
 - [Сеть сервисов](/ru/docs/services-networking)
 - [Автозапуск при загрузке](/ru/docs/services-autostart)
-- [Сеть](/ru/docs/networking) и [CLI и серверный агент](/ru/docs/rdc-vs-renet)
+- [Сеть](/ru/docs/networking) и [CLI и серверный агент](/ru/docs/cli-and-server-agent)

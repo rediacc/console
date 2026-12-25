@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 7
 language: zh
-sourceHash: "70cf6bc2e8755039"
-sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
+sourceHash: "0d2da61a5cca09fd"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 备份与恢复
 
-Rediacc 备份加密仓库，并可在同一台机器或另一台机器上恢复。离开机器的是密文，恢复时需要配置中该仓库的凭证。
+Rediacc 备份加密仓库，并可在同一台机器或另一台机器上恢复。离开机器的是密文，恢复时需要配置中该仓库的磁盘密钥。
 
 存在两条相互独立的路径。以一种方式备份的仓库，并不等于也以另一种方式备份了。
 
@@ -37,6 +37,8 @@ rdc backup usage
 
 `rdc backup restore` 会把备份变成运行中的仓库。无论是数据块存储，还是推送留在机器上的副本，用的都是同一条命令。
 
+**恢复的第一条规则：** 切勿在客户的唯一副本上操作。请先制作副本，再恢复到新的位置。
+
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
@@ -47,7 +49,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. 用 `--as` 为结果命名。以新名称恢复不会覆盖任何内容，已存在的名称会被拒绝。
 4. 添加 `--up` 可在传输后部署仓库。
 
-在放置任何内容之前，恢复会用配置中的口令对组装好的镜像做一次试打开。失败时不会放置任何内容，已下载的数据会保留以供重试。`--allow-unopenable` 会放置口令更改之前的镜像。
+在放置任何内容之前，恢复会用配置中的磁盘密钥对组装好的镜像做一次试打开。失败时不会放置任何内容，已下载的数据会保留以供重试。`--allow-unopenable` 会放置磁盘密钥更改之前的镜像。
 
 存储在 Rediacc 中的密钥不会随恢复一起回来：恢复时不要加 `--up`，先用 `rdc repo secret set <repo> --key <KEY> --value - --current ""` 重新设置，再用 `rdc repo up <repo>` 启动仓库。参见[仓库密钥](/zh/docs/repositories-secrets)。
 
@@ -60,9 +62,9 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 | `--no-seed` | 从存储获取每个数据块，以此证明存储可读 |
 | `--salvage` | 与 `--as` 一起使用，跳过丢失的数据块继续进行。参见[验证与修复](/zh/docs/backup-restore-verify) |
 
-[配置存储](/zh/docs/config-storage)可以在全新的机器上找回凭证。
+[配置存储](/zh/docs/config-storage)可以在全新的机器上找回磁盘密钥。
 
-备份只能用其仓库的磁盘口令打开，账户从不以可读形式持有它。口令保存在创建该仓库的工作站的配置中。
+备份只能用其仓库的磁盘密钥打开，账户从不以可读形式持有它。磁盘密钥保存在创建该仓库的工作站的配置中。
 
 - **有配置存储时。** 运行 `rdc auth login`，再运行 `rdc vault enable`，添加新机器，然后恢复。解锁密钥或恢复码可以打开该存储。
 - **没有配置存储时。** 把旧工作站的配置文件，或该文件的备份，复制到配置目录，并用 `--config <name>` 指定它。如果没有任何副本留下，就没有人能打开这些备份。只要在丢失之前运行过 `rdc vault enable`，就可以避免这种情况。
@@ -81,7 +83,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 - [冷快照](/zh/docs/backup-restore-cold)：应用一致性运行。
 - [机器间复制](/zh/docs/backup-restore-machine-copy)：推送、拉取和迁移。
 - [保留与存储](/zh/docs/backup-restore-retention)：策略、延迟删除、用量。
-- [验证与修复](/zh/docs/backup-restore-verify)：验证层级、口令检查、抢救。
+- [验证与修复](/zh/docs/backup-restore-verify)：验证层级、磁盘密钥检查、抢救。
 - [关键级备份](/zh/docs/backup-restore-critical)：目标、钩子、单元大小。
 - [计划备份](/zh/docs/backup-restore-schedules)：策略与定时器。
 

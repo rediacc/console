@@ -8,15 +8,15 @@ tags:
 subcategory: account
 order: 7.4
 language: zh
-sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
+sourceHash: "631e4f2935303e6f"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 离开 Rediacc
 
 以下步骤把应用迁移到没有 Rediacc 的 Linux 服务器。在此期间，应用会在原来的机器上继续运行。请在付费方案结束之前完成第 1 步和第 2 步。这些步骤适用于默认本地存储上的 Docker 仓库，不适用于 Kubernetes 仓库或 Ceph。你自己存储桶中的快照只有未关闭的 Rediacc 账户才能读取，因此请先下载。
 
-- 新服务器需要带 Compose 的 Docker 和 `cryptsetup`。把硬盘接到该服务器，或用 `rsync --sparse` 复制镜像。
+- 新服务器需要带 Compose 的 Docker 和 `cryptsetup`。用外置硬盘把镜像带到该服务器，或用 `rsync --sparse` 复制。
 - 硬盘需要有存放镜像的空间，镜像可能达到仓库的完整大小。新服务器还需要存放解出文件的空间。
 - 这些命令使用标签 `latest` 和配置 `rediacc`。如果是其他标签，请替换指针和文件名中的 `latest`。如果是其他配置，请加上 `--config <name>`；其文件为 `<name>.json`。
 
@@ -29,8 +29,8 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 ```
 
 1. `rdc vault disable` 会获取最新配置并保留在本设备上。如果配置从未放入[配置存储](/zh/docs/config-storage)，请跳过此命令。
-2. 把 `~/.config/rediacc/rediacc.json` 复制到安全的地方。该文件以明文保存 SSH 密钥、每个仓库的凭证以及已存储的机密。
-3. 另外两条命令会显示某个仓库的凭证（用于打开其磁盘）及其机密。请把两者保存在密码管理器中。它们需要交互式终端。
+2. 把 `~/.config/rediacc/rediacc.json` 复制到安全的地方。该文件以明文保存 SSH 密钥、每个仓库的磁盘密钥以及已存储的机密。
+3. 另外两条命令会显示某个仓库的磁盘密钥（即 `credential` 字段）及其机密。请把两者保存在密码管理器中。它们需要交互式终端。
 4. 如果设置了主密码，文件中的机密仍保持加密，上面的命令会要求输入主密码。`rdc config master-password remove` 会把文件转为明文。
 
 ## 2. 复制应用及其数据
@@ -57,7 +57,7 @@ rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 
 ## 3. 不用 Rediacc 打开副本
 
-镜像是标准的加密 Linux 磁盘。在任意装有 `cryptsetup` 的 Linux 服务器上打开最新的文件，并输入第 1 步中的凭证：
+镜像是标准的加密 Linux 磁盘。在任意装有 `cryptsetup` 的 Linux 服务器上打开最新的文件，并输入第 1 步中的磁盘密钥：
 
 ```bash
 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app

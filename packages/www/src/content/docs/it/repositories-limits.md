@@ -43,7 +43,7 @@ rdc repo policy set my-app --clear-limits
 
 ## Chi può cambiare i limiti
 
-Né i container del repository, né il suo Rediaccfile, né le sue sessioni di terminale possono leggere o modificare i limiti. Un agente AI che modifica i limiti di un repository grand richiede `REDIACC_ALLOW_GRAND_REPO`, come per una concessione di percorso. Per un fork non serve nulla.
+Né i container del repository, né il suo Rediaccfile, né le sue sessioni di terminale possono leggere o modificare i limiti. Un agente IA che modifica i limiti di un repository grand richiede `REDIACC_ALLOW_GRAND_REPO`, come per una concessione di percorso. Per un fork non serve nulla.
 
 Un fork eredita i limiti e il volume in RAM del genitore, quindi il fork di un repository con limiti non gira mai senza limiti.
 

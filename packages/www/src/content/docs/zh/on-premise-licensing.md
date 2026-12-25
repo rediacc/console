@@ -8,13 +8,13 @@ tags:
 subcategory: setup
 order: 5.1
 language: zh
-sourceHash: "96f35a9e6d25421a"
+sourceHash: "1b2e28f4417b433d"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
 # 本地部署许可
 
-本地部署服务器在上游签名的委托证书之下，在本地签发许可证。该证书授权服务器自己的签名密钥，并使其保持在订阅的套餐限额之内。密码学设计见[许可链与委托](/zh/docs/license-chain)。本页介绍具体操作。
+本地部署服务器在上游签名的委托证书之下，在本地签发许可证。该证书授权服务器自己的签名密钥，并使其保持在订阅的方案限额之内。密码学设计见[许可链与委托](/zh/docs/license-chain)。本页介绍具体操作。
 
 ## 一个订阅，一个部署
 
@@ -22,7 +22,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 ## 证书如何到达
 
-部署在机器上生成签名密钥，已登录的账户为这一个密钥颁发证书。部署需要一个能够颁发委托证书的登录。较旧的登录，或没有该范围的成员，会被告知以所有者或管理员身份并通过 2FA 重新运行 `rdc auth login`。也可以在门户的 **Delegation certs** 下创建证书。对于无法连接账户服务器的机器，参见[本地部署离线与 CLI](/zh/docs/on-premise-offline)。
+部署在机器上生成签名密钥，已登录的账户为这一个密钥颁发证书。部署需要一个能够颁发委托证书的登录。较旧的登录，或没有该范围的成员，会被告知以所有者或管理员身份并通过 2FA 重新运行 `rdc auth login`。也可以在门户的**证书**下创建证书。对于无法连接账户服务器的机器，参见[本地部署离线与 CLI](/zh/docs/on-premise-offline)。
 
 ## 更换或续期证书
 
@@ -36,7 +36,9 @@ rdc server status accounts.example.com                           # confirm the n
 
 ## 证书被拒绝时
 
-启动时被服务器拒绝的证书不会使其停止。服务器会以免费层级启动，许可证签发不可用，`rdc server status` 会显示 `cert REFUSED (reason)`。请用有效的证书运行 `rdc server cert apply` 来修复。已过期的证书同样会使服务器降级到免费层级，运行中的服务继续工作。
+服务器启动时会拒绝格式错误、为其他密钥签发或未经 Rediacc 签名的证书。服务器会将其搁置，继续运行，但不签发任何许可证：对许可证请求返回 503 `DELEGATION_CERT_REFUSED`，`rdc server status` 会显示 `cert REFUSED (reason)`。状态中也会显示免费层级，但在这种状态下，服务器只能把免费许可证的请求转发给 Rediacc，这需要互联网连接。请用有效的证书运行 `rdc server cert apply` 来修复。
+
+过期的证书则不同：它仍保持加载状态，但此时服务器同样不签发任何许可证：对许可证请求返回 503 `DELEGATION_CERT_EXPIRED`。机器也会拒绝此前用同一证书签发的许可证。`repo create`, `repo fork`, `repo commit`, `repo merge`, `repo promote`, `repo resize`, `repo expand`, `repo push`, `repo pull`, `repo migrate`以及定时备份会停止，直到应用有效的证书并续期许可证。`repo up`, `repo exec`, `repo down` 以及重启后的自动启动仍可使用，运行中的服务继续工作。
 
 | 原因 | 成因 |
 |---|---|
@@ -51,7 +53,7 @@ rdc server status accounts.example.com                           # confirm the n
 
 ## 安全属性
 
-委托模型可防御伪造的许可证（服务器只在套餐限额之内签发）、跨部署共享证书（续期时会检测到链的分歧）、多个部署绕过配额（每个订阅一份证书）以及链的回滚。续期令牌只授予续期权限。
+委托模型可防御伪造的许可证（服务器只在方案限额之内签发）、跨部署共享证书（续期后的证书只适合请求它的服务器的链）、多个部署绕过配额（每个订阅一份证书）以及链的回滚。续期令牌只授予续期权限。
 
 它无法防御本地部署私钥的泄露，泄露的私钥在证书到期之前都可以签发许可证。请吊销该证书，为新的密钥签发新证书，并把由旧密钥签发的许可证视为可疑。上游主密钥是信任的根。
 

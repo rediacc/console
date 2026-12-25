@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "ca091fde68276390"
-sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
+sourceHash: "c3e4116e466a71cb"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il server remoto offre tutti gli strumenti tranne quelli solo locali, mentre il server locale li offre tutti. Uno strumento distruttivo modifica o elimina dati. Per un repository grand, il server locale chiede prima conferma alla persona. Il server remoto ne chiede l'approvazione nel portale, dove la funzione è attiva, e altrimenti indica il comando che la persona può eseguire. Un grant di sola lettura nasconde del tutto gli strumenti distruttivi.
@@ -32,10 +32,10 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `advisory_show` | no | Mostra un avviso curato: gravità, il flag KEV, gli id delle fonti, i componenti, la specifica della sonda e la sua pubblicazione. |
 | `backup_browse` | no | Elenca i file contenuti in un repository. |
 | `backup_cancel` | no | Annulla un backup in esecuzione su una macchina remota. |
-| `backup_check` | no | Verifica che uno snapshot archiviato si apra con la passphrase, ripristinando un file. |
+| `backup_check` | no | Verifica che lo snapshot più recente di questo repository proveniente dalla sua macchina si apra con la passphrase, ripristinando un file. |
 | `backup_immutability_show` | no | Mostra la finestra di eliminazione ritardata in vigore. |
 | `backup_list` | no | Elenca gli artefatti di backup di una macchina. |
-| `backup_manifests` | no | Elenca i manifest degli snapshot di backup registrati sul server. |
+| `backup_manifests` | no | Elenca i manifest degli snapshot di backup registrati sul server, ciascuno con il repository e la macchina da cui proviene. |
 | `backup_reconcile` | sì | Riporta il registro dei byte archiviati di un repository a ciò che l'archivio contiene (non elimina mai dati di backup). |
 | `backup_repair` | sì | Ricarica, dalla copia di questa macchina, i dati di backup che l'archivio ha perso o conserva in modo errato. |
 | `backup_restore` | sì | Trasforma un artefatto di backup in un repository attivo. |
@@ -71,7 +71,7 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `job_status` | no | Mostra lo stato di un job scollegato. |
 | `job_wait` | no | Attende fino a 50 s che un job termini. |
 | `legal_credits` | no | Mostra il saldo dei crediti residuo di questo account. |
-| `legal_terms` | no | Stampa i link ai documenti legali nella lingua della CLI con i link in inglese vincolanti, la versione corrente dei Termini di servizio con checksum e URL dell'archivio, l'accettazione registrata (dal server degli account dopo l'accesso, da questa configurazione in modalità anonima) e l'entità contraente. |
+| `legal_terms` | no | Stampa i link ai documenti legali nella lingua dei testi di consenso con i link in inglese vincolanti, la versione corrente dei Termini di servizio con checksum e URL dell'archivio, l'accettazione registrata (dal server degli account dopo l'accesso, da questa configurazione in modalità anonima) e l'entità contraente. |
 | `machine_access_show` | no | Mostra le chiavi di accesso associate a una macchina e gli intervalli che ciascuna vi risolve. |
 | `machine_add` | no | Registra una macchina esistente raggiungibile via SSH. |
 | `machine_containers` | no | Elenca i container Docker di una macchina. |
@@ -99,7 +99,7 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `repo_checkout` | sì | Clona istantaneamente un commit immutabile (o la punta di un branch) in un nuovo fork di lavoro scrivibile e punta HEAD su di esso. |
 | `repo_commit` | sì | Congela un fork di lavoro montato in un nuovo commit immutabile (come in git). |
 | `repo_create` | sì | Crea un nuovo repository. |
-| `repo_delete` | sì | Elimina un repository e i suoi dati. |
+| `repo_delete` | sì | Elimina un repository e i suoi dati: i suoi container, i suoi volumi e la sua immagine sulla macchina vengono distrutti. |
 | `repo_diff` | no | Diff a livello di file in stile git tra due repository fork. |
 | `repo_down` | sì | Arresta i container Docker di un repository (esegue Rediaccfile down). |
 | `repo_exec` | sì | Esegue un comando all'interno di un container di un repository. |
@@ -122,7 +122,7 @@ Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il serve
 | `repo_secret_list` | no | Elenca chiavi e modalità dei segreti (mai i valori, mai i digest). |
 | `repo_status` | no | Ottiene lo stato di un repository (stato del mount, daemon Docker in esecuzione, numero di container, uso del disco). |
 | `repo_trim` | no | Recupera spazio dal pool del datastore dai repository montati (online, senza interruzioni). |
-| `repo_up` | sì | Distribuisce o aggiorna un repository (esegue i passaggi up() del Rediaccfile, avvia i container). |
+| `repo_up` | sì | Distribuisce o aggiorna un repository (esegue i passaggi up() del Rediaccfile, avvia ciò che non è in esecuzione). |
 
 <!-- <<< translated-table -->
 
@@ -150,4 +150,4 @@ Questi strumenti leggono il disco di chi li chiama, quindi solo `rdc mcp serve` 
 
 - [Configurazione del server MCP](/it/docs/ai-agents-mcp)
 - [Server MCP remoto](/it/docs/ai-agents-mcp-remote)
-- [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)

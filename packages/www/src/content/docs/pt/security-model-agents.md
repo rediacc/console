@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: pt
-sourceHash: "e75f616249e22a30"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "93fc3e0f40f4d97b"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 # Modelo de segurança: agentes e política
@@ -20,13 +20,13 @@ Um agente de IA liga-se ao Rediacc através de um URL MCP remoto. Esta página i
 
 ![Fluxo do MCP remoto](/img/security-remote-mcp-flow.svg)
 
-Uma concessão de agente é o titular da chave por trás de um URL MCP remoto. Leva a chave de uma configuração e as chaves de política, nunca a chave da organização, pelo que um agente lê exatamente o que a sua pessoa lê.
+Uma concessão de agente é o titular da chave por trás de um URL MCP remoto. Abre uma configuração, ou apenas as máquinas e os repositórios que a concessão indica, e nunca leva a chave da organização. Um agente lê, no máximo, o que a sua pessoa lê. O serviço de comandos alojado pode manter as partes abertas na própria memória de trabalho entre chamadas até a concessão terminar ([detalhes](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 - **Duração.** Um URL vive 7 dias por omissão e 30 dias no máximo, e depois expira ou é revogado. Um cliente com uma concessão expirada é enviado para autorizar de novo.
 - **Âmbito.** Uma concessão alcança uma configuração numa região (eu, us ou asia). Um URL apresentado a outra região é recusado, com a região certa indicada, e nunca é reencaminhado. As instalações on-premise são uma única região.
-- **Aprovação.** Um agente só atua onde uma autorização humana e o teto de política o permitem. Cada comando perigoso que propõe aguarda a aprovação de uma pessoa.
+- **Aprovação.** Um agente só atua onde uma autorização humana e o teto de política o permitem. Alguns passos aguardam a aprovação de uma pessoa, e outros passos podem correr sem uma pergunta.
 - **Limites.** Um agente não pode editar a política, ler valores secretos nem alargar a sua própria concessão.
-- **Raio de impacto.** Um URL divulgado atua como esse utilizador na sua única configuração até expirar ou ser revogado. Revogue-o no portal da conta.
+- **Raio de impacto.** O URL sozinho não abre nada. Uma credencial divulgada atua como esse utilizador na sua única configuração até a concessão expirar ou ser revogada. Revogue a concessão no portal da conta.
 
 O resultado das ferramentas chega ao fornecedor de modelos que o utilizador liga, o qual o Rediacc não escolhe. Consulte [Segurança dos agentes de IA](/pt/docs/ai-agents-safety).
 

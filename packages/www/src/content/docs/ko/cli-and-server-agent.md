@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 1
 language: ko
-sourceHash: "4e82ae560a28f94a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "fc35718b4066450d"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # CLI와 서버 에이전트
@@ -79,6 +79,6 @@ rdc ops down               # 클러스터 삭제
 
 ## Rediaccfile 참고 사항
 
-`Rediaccfile`은 `renet compose -- ...`로 서비스를 시작하고 중지합니다. Rediaccfile 함수는 이 명령이 이미 설치된 서버에서 실행되므로, 같은 파일이 모든 머신에서 동작합니다.
+`Rediaccfile`은 Rediacc 에이전트 명령인 `renet compose -- ...`로 서비스를 시작하고 중지합니다. Rediaccfile 함수는 에이전트가 이미 설치된 서버에서 실행되므로, 같은 파일이 모든 머신에서 동작합니다.
 
 워크스테이션에서는 `rdc repo up` 및 `rdc repo down`으로 워크로드를 시작하고 중지합니다.

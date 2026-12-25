@@ -1,6 +1,6 @@
 ---
-title: Yapay Zeka Ajanları için Gizli Değerler, Maskeleme ve Fork'lar
-description: --current ön koşulu, maskeleme taslakları ve depo başına gizli değerler, bir yapay zeka ajanının kimlik bilgilerini okumasını veya değiştirmesini nasıl engeller ve bir fork'un yine de neyi devraldığı.
+title: Yapay Zekâ Ajanları için Gizli Değerler, Maskeleme ve Fork'lar
+description: --current ön koşulu, maskeleme taslakları ve depo başına gizli değerler, bir yapay zekâ ajanının kimlik bilgilerini okumasını veya değiştirmesini nasıl engeller ve bir fork'un yine de neyi devraldığı.
 category: Concepts
 tags:
   - ai-agents
@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "35bae2a95c1a320b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "2b5eaaa54ec669bc"
+sourceCommit: "fd069c1ee8abd0c1732eda48503a622a7097b914"
 ---
 
 Hassas değişiklikler `passwd(1)` kuralını izler: bir gizli değeri değiştirmek için mevcut değeri bildiğinizi kanıtlayın. İnsanlar ve ajanlar aynı kapıdan geçer, klavye için bir atlama yolu yoktur. Gizli değerler okunurken de maskelenir; böylece bir ajan bir değeri görmeden takip edebilir.
@@ -53,7 +53,7 @@ Başarısız bir ön koşul, JSON zarfında bir `errors[].next` nesnesi döndür
 
 Sohbeti okuyan kişi gerçek çıktıyı görmeye devam eder. Maskelenen her değer, "Yapay zekâdan gizlendi: " ifadesi ve ardından gizli değerin etiketiyle bir çip olarak gösterilir. Çipe tıklamak değeri o noktada gösterir. Değer, sayfanın zaten elinde bulunan çıktı kopyasından gelir ve değeri getirmek için herhangi bir istek yapılmaz.
 
-Sohbet sınırı kendisi belirtir: bilinen gizli değerler yapay zekâdan gizlenir, ancak her gizli değerin gizlendiği anlamına gelmez. Redactor'ın değerini veya kalıbını bilmediği bir gizli değer modele düz metin olarak ulaşır; bu yüzden kimlik bilgilerini mümkün olduğunca dosyaların ve komut çıktısının dışında tutun ([depo başına gizli değerler](/tr/docs/repositories-secrets)).
+Sohbet sınırı kendisi belirtir: bilinen gizli değerler yapay zekâdan gizlenir, ancak her gizli değerin gizlendiği anlamına gelmez. Redactor'ın değerini veya kalıbını bilmediği bir gizli değer modele düz metin olarak ulaşır; bu yüzden kimlik bilgilerini mümkün olduğunca dosyaların ve komut çıktısının dışında tutun ([depo başına gizli değerler](/tr/docs/repositories-secrets)). Altı karakterden kısa gizli değerler her zaman maskelenmeyebilir.
 
 ## Rediacc'ın yalıtmadıkları
 
@@ -73,6 +73,6 @@ Kalan boşlukları iki uygulama kapatır:
 
 ## İlgili sayfalar
 
-- [Yapay Zeka Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
 - [Denetim günlüğü](/tr/docs/ai-agents-safety-audit)
 - [Şifreli yapılandırma deposu](/tr/docs/config-storage)

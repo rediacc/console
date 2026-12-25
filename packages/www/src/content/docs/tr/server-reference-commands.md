@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: tr
-sourceHash: "c6982185704fbcb9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "3fbcc84a4125f968"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 
@@ -32,7 +32,7 @@ Her sunucu görevi için iş istasyonundan çalışan, kimlik bilgilerini yönet
 
 ## Compose ve Docker
 
-Bir Rediaccfile içinde `up()` ve `down()`, servisleri sunucuda çalışan `renet compose` ile başlatır ve durdurur:
+Bir Rediaccfile içinde `up()` ve `down()`, servisleri sunucudaki Rediacc ajanının bir komutu olan `renet compose` ile başlatır ve durdurur:
 
 ```bash
 renet compose -- up -d
@@ -73,7 +73,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-Sunucuda `renet proxy status`, `renet proxy routes` ve `renet proxy health` vekil sunucuyu, rotalarını ve bunların sağlığını bildirir. Rotalar konteyner etiketlerinden gelir. Bkz. [Ağ İletişimi](/en/docs/networking).
+Sunucuda `sudo renet proxy status`, `sudo renet proxy routes` ve `sudo renet proxy health` vekil sunucuyu, rotalarını ve bunların sağlığını bildirir. Rotalar konteyner etiketlerinden gelir. Bkz. [Ağ İletişimi](/en/docs/networking).
 
 ## Kontrol noktaları
 
@@ -112,4 +112,4 @@ Bir depoya `rdc term connect my-app` veya `rdc vscode connect my-app` ile açıl
 
 - [Sunucu Başvurusu](/en/docs/server-reference)
 - [Sunucu Başvurusu: depolama](/en/docs/server-reference-storage)
-- [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)
+- [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)

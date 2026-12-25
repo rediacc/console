@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 3
 language: fr
-sourceHash: "f172e9770cdb71aa"
+sourceHash: "7665e7b18145d8a4"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
 > **Votre base de données héritée vous retient. Libérez-vous sans le casser.**
 
-**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** démontrant comment Rediacc peut résoudre ce problème. En tant que startup, ces scénarios représentent des applications potentielles plutôt que des études de cas réalisées.
+**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** démontrant comment Rediacc peut résoudre ce problème. Rediacc est une startup, et ces scénarios sont des applications potentielles, pas des études de cas réalisées.
 
 **Scénario de crise :** Malgré la mise à l'échelle des serveurs 10 fois avec Kubernetes, les performances ne se sont améliorées que 2 fois. Les clients se plaignaient de la lenteur des requêtes, de l'augmentation des coûts sans résultats satisfaisants et de la réputation menacée.
 
@@ -40,7 +40,7 @@ Les services de l'entreprise dans l'environnement cloud avaient **du mal à rép
 
 ## Solution de rediacc
 
-L'ingénieur système Yüksel, utilisant la fonctionnalité de sauvegarde croisée de Rediacc :
+L'ingénieur système Yüksel utilise la fonctionnalité de sauvegarde croisée de Rediacc :
 
 ![Mise à l'échelle de la base de données héritée](/img/legacy-scaling.svg)
 
@@ -52,7 +52,7 @@ L'ingénieur système Yüksel, utilisant la fonctionnalité de sauvegarde crois�
 * Les requêtes de lecture ont été **distribuées sur plusieurs machines** 
 * Les opérations d'écriture ont été conservées **dans la base de données principale** pour assurer la cohérence
 
-### 3. **Mise à l'échelle gratuite** 
+### 3. **Mise à l'échelle à faible coût** 
 * L'ancien système a été pris en charge avec des serveurs supplémentaires **sans être modifié** 
 * Pas besoin d'acquisition de nouveau matériel → **Les serveurs cloud ont été loués à l'heure** pour optimiser les coûts
 
@@ -63,7 +63,7 @@ L'ingénieur système Yüksel, utilisant la fonctionnalité de sauvegarde crois�
 * D'autres serveurs pour les requêtes de lecture peuvent être ajoutés au besoin
 
 **Contrôle des coûts :** 
-* Économies liées à la réécriture du système existant → **Les ressources financières ont été préservées**
+* Le système existant n'a pas eu besoin d'être réécrit → **Les ressources financières ont été préservées**
 
 **Gain de temps :** 
 * Ni réécriture ni passage à une autre base de données ne sont nécessaires

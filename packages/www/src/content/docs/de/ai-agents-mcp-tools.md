@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "ca091fde68276390"
-sourceCommit: "e559ddf915dd0eb36629186214122d3e12fd39c4"
+sourceHash: "c3e4116e466a71cb"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
 Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-Server bietet jedes Tool außer den rein lokalen an, der lokale Server bietet alle an. Ein destruktives Tool ändert oder löscht Daten. Bei einem Grand-Repository bittet der lokale Server zuerst den Menschen um Bestätigung. Der Remote-Server holt die Freigabe des Menschen im Portal ein, wo das eingeschaltet ist, und nennt sonst den Befehl, den der Mensch ausführen kann. Ein Nur-Lesen-Grant blendet destruktive Tools vollständig aus.
@@ -32,10 +32,10 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `advisory_show` | nein | Einen kuratierten Hinweis anzeigen: Schweregrad, KEV-Kennzeichen, Quell-IDs, Komponenten, die Sondenspezifikation und ihre Veröffentlichung. |
 | `backup_browse` | nein | Die Dateien auflisten, die ein Repository enthält. |
 | `backup_cancel` | nein | Ein laufendes Backup auf einer Remote-Maschine abbrechen. |
-| `backup_check` | nein | Prüfen, dass sich ein gespeicherter Snapshot mit der Passphrase öffnen lässt, indem eine Datei wiederhergestellt wird. |
+| `backup_check` | nein | Prüfen, dass sich der neueste Snapshot dieses Repositorys von seiner Maschine mit der Passphrase öffnen lässt, indem eine Datei wiederhergestellt wird. |
 | `backup_immutability_show` | nein | Das geltende Zeitfenster für verzögertes Löschen anzeigen. |
 | `backup_list` | nein | Backup-Artefakte auf einer Maschine auflisten. |
-| `backup_manifests` | nein | Die auf dem Server erfassten Backup-Snapshot-Manifeste auflisten. |
+| `backup_manifests` | nein | Die auf dem Server erfassten Backup-Snapshot-Manifeste auflisten, jedes mit dem Repository und der Maschine, von denen es stammt. |
 | `backup_reconcile` | ja | Das Ledger der gespeicherten Bytes eines Repositorys auf den Stand des Speichers zurücksetzen (löscht nie Backup-Daten). |
 | `backup_repair` | ja | Backup-Daten, die der Speicher verloren hat oder fehlerhaft vorhält, von der Kopie dieser Maschine aus neu hochladen. |
 | `backup_restore` | ja | Ein Backup-Artefakt in ein aktives Repository umwandeln. |
@@ -71,7 +71,7 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `job_status` | nein | Den Status eines losgelösten Jobs anzeigen. |
 | `job_wait` | nein | Bis zu 50 s auf das Ende eines Jobs warten. |
 | `legal_credits` | nein | Das verbleibende Guthaben dieses Kontos anzeigen. |
-| `legal_terms` | nein | Die Links zu den Rechtsdokumenten in der CLI-Sprache samt verbindlichen englischen Links ausgeben, dazu die aktuelle Version der Nutzungsbedingungen mit Prüfsumme und Archiv-URL, die hinterlegte Zustimmung (vom Account-Server bei Anmeldung, aus dieser Konfiguration anonym) und die Vertragspartei. |
+| `legal_terms` | nein | Die Links zu den Rechtsdokumenten in der Sprache der Zustimmungstexte samt den verbindlichen englischen Links ausgeben, dazu die aktuelle Version der Nutzungsbedingungen mit Prüfsumme und Archiv-URL, die hinterlegte Annahme (vom Kontoserver bei Anmeldung, anonym aus dieser Konfiguration) und die Vertragspartei. |
 | `machine_access_show` | nein | Die an eine Maschine gebundenen Zugriffsschlüssel und die dort jeweils aufgelösten Bereiche anzeigen. |
 | `machine_add` | nein | Eine vorhandene Maschine registrieren, die sich per SSH erreichen lässt. |
 | `machine_containers` | nein | Docker-Container auf einer Maschine auflisten. |
@@ -99,7 +99,7 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `repo_checkout` | ja | Einen unveränderlichen Commit (oder Branch-Spitze) sofort in einen frischen beschreibbaren Arbeits-Fork klonen und HEAD darauf setzen. |
 | `repo_commit` | ja | Einen eingebundenen Arbeits-Fork in einen neuen unveränderlichen Commit einfrieren (wie bei Git). |
 | `repo_create` | ja | Ein neues Repository erstellen. |
-| `repo_delete` | ja | Ein Repository samt Daten löschen. |
+| `repo_delete` | ja | Ein Repository samt Daten löschen: Seine Container, Volumes und sein Image auf der Maschine werden vernichtet. |
 | `repo_diff` | nein | Datei-Diff im Git-Stil zwischen zwei Fork-Repositories. |
 | `repo_down` | ja | Die Docker-Container eines Repositorys stoppen (führt Rediaccfile down aus). |
 | `repo_exec` | ja | Einen Befehl in einem Repository-Container ausführen. |
@@ -122,7 +122,7 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `repo_secret_list` | nein | Secret-Schlüssel und -Modi auflisten (nie Werte, nie Digests). |
 | `repo_status` | nein | Repository-Status abrufen (Mount-Zustand, Docker-Daemon läuft, Container-Anzahl, Festplattennutzung). |
 | `repo_trim` | nein | Speicherplatz des Datastore-Pools aus eingebundenen Repositories freigeben (online, ohne Ausfallzeit). |
-| `repo_up` | ja | Ein Repository bereitstellen oder aktualisieren (führt die up()-Schritte des Rediaccfile aus, startet Container). |
+| `repo_up` | ja | Ein Repository bereitstellen oder aktualisieren (führt die up()-Schritte des Rediaccfile aus und startet, was nicht läuft). |
 
 <!-- <<< translated-table -->
 

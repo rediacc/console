@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15.3
 language: it
-sourceHash: "6ac3ff514d0cba57"
-sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
+sourceHash: "b631255504a41703"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Dettagli dell'esecuzione nel portale
@@ -17,7 +17,7 @@ Ogni esecuzione salvata ha una pagina all'indirizzo **/account/console/runs/:run
 
 ## Configurazione bloccata
 
-L'output di un'esecuzione è sigillato con la chiave di configurazione dell'organizzazione. Finché la configurazione è bloccata, la pagina mostra solo un lucchetto e **Sblocca per vedere questa esecuzione**, con la richiesta di sblocco. Dell'esecuzione non viene letto né disegnato nulla prima dello sblocco, perché già comando e stato rivelerebbero che cosa è stato eseguito.
+L'output di un'esecuzione è cifrato con la chiave di configurazione dell'organizzazione. Finché la configurazione è bloccata, la pagina mostra solo un lucchetto e **Sblocca per vedere questa esecuzione**, con la richiesta di sblocco. Dell'esecuzione non viene letto né disegnato nulla prima dello sblocco, perché già comando e stato rivelerebbero che cosa è stato eseguito.
 
 ## Dati e passaggi
 

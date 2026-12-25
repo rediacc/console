@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ar
-sourceHash: "fac0d7d523070cd5"
-sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # شهادات TLS
@@ -55,7 +55,7 @@ volumes:
 
 1. تحمل الحاوية الموجَّهة `rediacc.cert_export=true`.
 2. يظهر النطاق في إحدى قواعد Traefik `Host` أو `HostSNI` لديها، وله شهادة صادرة.
-3. التصدير مثبّت: شغّل `sudo renet cert export-install` على الجهاز.
+3. التصدير مثبّت. يثبّته `rdc machine infra push <machine>` مع الوكيل العكسي؛ وأعد تشغيل الأمر عند الشك.
 
 ## ذاكرة الشهادات المؤقتة لدى العميل
 

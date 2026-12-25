@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.1
 language: es
-sourceHash: "7a5df4b7ac2b7b6b"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "c839e2225723c3cc"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Monitorización: reparación
@@ -43,7 +43,7 @@ Todo lo que elimina datos con nombre o gasta dinero es `operator-only`.
 |---|---|
 | `datastore.usage.high`, `repo.disk.high` | Trim, y después poda de contenedores detenidos, volúmenes huérfanos e imágenes sin usar |
 | `container.unhealthy`, `container.restart-loop` | Reinicia el contenedor |
-| `renet.binary.replaced` | Reinicia los servicios del repositorio afectado (solo en la ventana de mantenimiento) |
+| Un servicio de Rediacc sigue ejecutando una versión sustituida (el código termina en `.binary.replaced`) | Reinicia los servicios del repositorio afectado (solo en la ventana de mantenimiento) |
 | `cert.expiry.near` | Reinicia el proxy para que reintente la renovación |
 | `acme.challenge.cname-shared` | Añade un registro ancla ACME (más abajo) |
 | `repo.health.warning`, `repo.health.error` | Ejecuta el `repair()` del repositorio |

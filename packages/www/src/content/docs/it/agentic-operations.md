@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: it
-sourceHash: "fef15bb49eb3ca86"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "65ce84b8bfcd76de"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Le operazioni agentiche trasformano i problemi sulle macchine di un team in lavoro che il team può vedere e affrontare. Ogni problema trovato dai controlli, come un container fermo o un backup in ritardo, apre una chat condivisa. Un advisory di sicurezza apre invece un caso, e la sua chat parte quando un membro seleziona **Fix with AI**. I controlli che trovano i problemi sono deterministici e non chiamano alcun modello. Un modello entra in funzione solo dopo il clic di una persona.
+Le operazioni agentiche trasformano i problemi sulle macchine di un team in lavoro che il team può vedere e affrontare. Ogni problema trovato dai controlli, come un container fermo o un backup in ritardo, apre una chat condivisa. Un advisory di sicurezza apre invece un caso, e la sua chat parte quando un membro seleziona **Risolvi con l'IA**. I controlli che trovano i problemi sono deterministici e non chiamano alcun modello. Un modello entra in funzione solo dopo il clic di una persona.
 
 ## Finding
 
@@ -36,9 +36,9 @@ Il server conserva solo codici, gravità, stati e soggetti sottoposti a hash. I 
 I controlli girano nel browser di un membro del team che ha la console aperta e sbloccata, e senza un membro di questo tipo non viene eseguito nulla. Con un intervallo di 1 ora, un container fermato alle 09:10 apre una chat entro le 10:10. Solo una sessione sbloccata alla volta esegue i controlli.
 ## Chat automatiche
 
-Ogni finding aperto, nuovo o modificato, apre o aggiorna una chat, che inizia con un testo deterministico come il container, il codice di uscita e le ultime righe di log. Le chat automatiche sono condivise con il team ed elencate nella sezione **Automated** della cronologia delle chat, sopra Pinned.
+Ogni finding aperto, nuovo o modificato, apre o aggiorna una chat, che inizia con un testo deterministico come il container, il codice di uscita e le ultime righe di log. Le chat automatiche sono condivise con il team ed elencate nella sezione **Automatico** della cronologia delle chat, sopra Pinned.
 
-Una risposta è il clic di consenso che avvia il modello sul provider AI del membro stesso. Per una correzione auto-safe, **Fix** segna il finding come in corso di correzione per tutto il team e ne apre la chat. L'assistente chiede prima di ogni comando che modifica o elimina dati ([Chat dell'assistente](/it/docs/ai-console#assistant-chat)).
+Una risposta è il clic di consenso che avvia il modello sul provider IA in uso. Per una correzione auto-safe, **Correggi** segna il finding come in corso di correzione per tutto il team e ne apre la chat. L'assistente ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda ([Chat dell'assistente](/it/docs/ai-console#assistant-chat)).
 
 ## Etichette dello stack
 
@@ -50,7 +50,7 @@ Le etichette dello stack indicano i componenti che un repository esegue, come ng
 
 ## Share Feedback
 
-**Share feedback** si trova nel menu con il segno più del campo di scrittura. Dopo un arresto anomalo dell'executor, un turno fallito o un errore di pagina, la chat mostra anche una scheda che lo propone, e non avviene alcuna chiamata al modello finché la scheda non viene cliccata. L'agente pone alcune domande, poi prepara una bozza di segnalazione con i dettagli sensibili rimossi. Non viene inviato nulla finché la bozza non è approvata.
+**Condividi un feedback** si trova nel menu con il segno più del campo di scrittura. Dopo un arresto anomalo dell'executor, un turno fallito o un errore di pagina, la chat mostra anche una scheda che lo propone, e non avviene alcuna chiamata al modello finché la scheda non viene cliccata. L'agente pone alcune domande, poi prepara una bozza di segnalazione con i dettagli sensibili rimossi. Non viene inviato nulla finché la bozza non è approvata.
 
 Una riga sotto la barra della chat riporta "Rediacc uses AI and can make mistakes." e rimanda a questa pagina.
 
@@ -58,4 +58,4 @@ Una riga sotto la barra della chat riporta "Rediacc uses AI and can make mistake
 
 - [Finestra senza presidio e chiave della macchina](/it/docs/agentic-operations-unattended)
 - [Avvisi di sicurezza](/it/docs/security-advisories)
-- [L'AI nel portale web](/it/docs/ai-console)
+- [L'IA nel portale web](/it/docs/ai-console)

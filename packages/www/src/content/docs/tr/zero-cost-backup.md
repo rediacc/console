@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 7
 language: tr
-sourceHash: "4a3b4ac019298e45"
+sourceHash: "ad928d3d26d04dfc"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
@@ -39,7 +39,7 @@ Mehmet Rediacc'ı buldu. Bununla:
 ![Yedekleme Şeması](/img/backup-optimization.svg)
 
 ### Akıllı Yedekleme Teknolojisi 
-* **Tam yedeklemeler alınmış gibi görünüyor**, ancak yalnızca **değiştirilen veriler** fiziksel olarak depolanıyor 
+* Her yedek **tam yedek** gibi geri yüklenebilir, ancak fiziksel olarak yalnızca **değişen veriler** depolanır
 * Örneğin, 10 TB'lik bir veritabanında **ortalama günlük 100 GB** değişiklik varsa, sistem **yalnızca bu 100 GB'ı kaydeder** 
 * Her anlık görüntü, artımlı yedek zinciri olmadan **doğrudan geri yüklenir**. Rediacc'te saklanan gizli değerler onunla geri gelmez ve `rdc repo secret set` ile yeniden ayarlanır
 
@@ -49,7 +49,7 @@ Mehmet Rediacc'ı buldu. Bununla:
 * Günde **100 GB** değişiklikle, bir aylık günlük yedekler ilk 10 TB'a **yaklaşık 3 TB** ekler; günlük tam kopyalar ise **300 TB** tutardı
 
 **2. Her Teknoloji Yığınıyla Çalışır**
-* Rediacc SQL Server ile sınırlı değildir. **MySQL, PostgreSQL, MongoDB** ve diğer tüm veritabanlarıyla uyumlu şekilde çalışır
+* Rediacc bir deponun tüm diskini yedekler, bu yüzden orada çalışan her veritabanıyla uyumludur, örneğin **MySQL, PostgreSQL, MongoDB** veya SQL Server
 * Farklı sistemler için **ayrı teknik bilgiye** gerek yok
 
 **3. Daha Hızlı Döngüler, Daha Az Donanım**

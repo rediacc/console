@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0
 language: tr
-sourceHash: "0b228020d30a317e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "0044f3aacab2aaa9"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Mimari
@@ -22,7 +22,7 @@ Trafik internetten bir ters vekil sunucu üzerinden bir sunucudaki depolara akar
 
 - **Kendi Docker daemon'u.** Konteynerler, imajlar, ağlar ve birimler tek bir depoya aittir.
 - **Kendi özel ağ aralığı.** Her servis kendi adresini alır ve farklı depoların konteynerleri birbirine erişemez.
-- **Kendi şifreleme anahtarı.** Depo, bekleyen veri olarak şifrelenir ve anahtar müşteride kalır.
+- **Kendi şifreleme anahtarı.** Depo, bekleyen veri olarak şifrelenir ve anahtar müşterinin yapılandırmasında tutulur.
 
 Ters vekil sunucu (Traefik), tüm depolardaki çalışan konteynerleri keşfeder ve genel trafiği elle vekil sunucu yapılandırması gerekmeden onlara yönlendirir. Bkz. [Ağ](/en/docs/networking).
 
@@ -31,7 +31,7 @@ Ters vekil sunucu (Traefik), tüm depolardaki çalışan konteynerleri keşfeder
 - **rdc** macOS, Linux veya Windows üzerinde çalışır. Yerel yapılandırmayı okur, sunuculara SSH ile bağlanır ve Rediacc ajanını yönetir.
 - **Rediacc ajanı** sunucuda root yetkisiyle çalışır. Şifreli depoları, bunların Docker daemon'larını, servis orkestrasyonunu ve ters vekil sunucuyu yönetir. `rdc` onu kurar ve güncel tutar.
 
-Her `rdc` komutu işini SSH üzerinden yapar; bu yüzden elle SSH ile bağlanmaya gerek yoktur. İki parçaya dair pratik kural için bkz. [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet). Yerel bir test kümesi için bkz. [Deneysel VM'ler](/en/docs/experimental-vms).
+Her `rdc` komutu işini SSH üzerinden yapar; bu yüzden elle SSH ile bağlanmaya gerek yoktur. İki parçaya dair pratik kural için bkz. [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent). Yerel bir test kümesi için bkz. [Deneysel VM'ler](/en/docs/experimental-vms).
 
 ## rediacc kullanıcısı
 
@@ -51,11 +51,11 @@ Bir depo başlatıldığında ona özel bir Docker daemon'u verilir:
 
 Rediaccfile işlevleri ve depo kabukları, `DOCKER_HOST` önceden ayarlanmış olarak doğru daemon'a otomatik olarak ulaşır. Daemon'un verisi şifreli deponun içinde durur; bu yüzden ana makineden ve diğer depolardan yalıtılmıştır.
 
-`rdc term connect <repo>` ile bir depoya giren yapay zeka ajanı aynı yalıtımı alır: o depoyla ve onun tek daemon'uyla sınırlı, ayrıcalıksız bir `rediacc` oturumu. Önce fork iş akışı her göreve kendi fork'unu verir; böylece ajan grand (üretim) bir depoya hiç dokunmaz. Bkz. [Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri](/en/docs/ai-agents-safety).
+`rdc term connect <repo>` ile bir depoya giren yapay zekâ ajanı aynı yalıtımı alır: o depoyla ve onun tek daemon'uyla sınırlı, ayrıcalıksız bir `rediacc` oturumu. Önce fork iş akışı her göreve kendi fork'unu verir; böylece ajan grand (üretim) bir depoya hiç dokunmaz. Bkz. [Yapay Zekâ Ajanı Güvenliği ve Koruma Önlemleri](/en/docs/ai-agents-safety).
 
 ## Yapılandırma yapısı
 
-Tüm CLI durumu, `~/.config/rediacc/` altında `rediacc.json` gibi tek bir JSON dosyasıdır. Varsayılan yapılandırma ilk kullanımda oluşturulur ve `rdc config init <name>` adlandırılmış bir yapılandırma oluşturur. Doğrudan SSH, harici bir servis gerektirmez. İsteğe bağlı [şifreli yapılandırma eşitlemesi](/en/docs/config-storage) aynı dosyayı ekip başına saklar. Alanlar, bölümler ve güvenli düzenleme [Yapılandırma yapısı](/en/docs/architecture-config) sayfasındadır.
+Tüm CLI durumu, `~/.config/rediacc/` altında `rediacc.json` gibi tek bir JSON dosyasıdır. Varsayılan yapılandırma ilk kullanımda oluşturulur ve `rdc config init <name>` adlandırılmış bir yapılandırma oluşturur. Doğrudan SSH, harici bir servis gerektirmez. İsteğe bağlı [şifreli yapılandırma eşitlemesi](/tr/docs/config-storage) aynı dosyayı ekip başına saklar. Dosyanın bölümleri ve güvenli düzenleme [Yapılandırma yapısı](/tr/docs/architecture-config) sayfasındadır.
 
 ## Daha fazla ayrıntı
 
@@ -64,6 +64,6 @@ Tüm CLI durumu, `~/.config/rediacc/` altında `rediacc.json` gibi tek bir JSON 
 
 ## İlgili sayfalar
 
-- [CLI ve sunucu ajanı](/en/docs/rdc-vs-renet)
+- [CLI ve sunucu ajanı](/en/docs/cli-and-server-agent)
 - [Sunucu Başvurusu](/en/docs/server-reference)
 - [Güvenlik Modeli](/en/docs/security-model)

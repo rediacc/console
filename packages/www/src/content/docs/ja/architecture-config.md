@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: ja
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 設定ファイルの構造
@@ -38,7 +38,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `defaults` | `machine`、`language`、`universalUser`などの、機密性のない既定値 |
 | `credentials` | SSHキーペアとknown hosts、DNS APIトークン |
 | `resources.machines` | マシンごとのSSH接続情報 |
-| `resources.repositories` | 各リポジトリのGUIDと暗号化の認証情報 |
+| `resources.repositories` | 各リポジトリのGUIDとディスク鍵 |
 | `resources.backupStrategies` | スケジュール、モード、保持期間、バックアップ先 |
 | `infra` | 証明書とDNSの設定 |
 | `encryption.mode` | `plaintext`（既定）または`master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - `config edit`は、人向けに、マスキングされたエディターを開きます。`--dump`は、読み取り専用のコピーを出力します。スクリプトやエージェントでも安全に使えます。
 - `config audit`は、すべての変更、拒否、公開を一覧表示します。
 
-このファイルにはSSHキー、リポジトリの認証情報、トークンが含まれるため、`0600`のパーミッションで書き込まれます。共有したり、コミットしたりしないでください。機密フィールドは[既定でマスキング](/ja/docs/ai-agents-safety)され、対話型ターミナルで`--reveal`を付けたときだけ平文で表示されます。
+このファイルにはSSHキー、ディスク鍵、トークンが含まれるため、`0600`のパーミッションで書き込まれます。共有したり、コミットしたりしないでください。機密フィールドは[既定でマスキング](/ja/docs/ai-agents-safety)され、対話型ターミナルで`--reveal`を付けたときだけ平文で表示されます。
 
 ## 同期されたconfig
 

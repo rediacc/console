@@ -8,15 +8,15 @@ tags:
 subcategory: account
 order: 7.4
 language: ja
-sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
+sourceHash: "631e4f2935303e6f"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediaccの利用をやめる
 
 この手順では、アプリケーションをRediaccのないLinuxサーバーへ移します。その間も、アプリケーションは元のマシンで動き続けます。手順1と2は有料プランが終わる前に行ってください。対象は既定のローカルストレージ上のDockerリポジトリで、KubernetesリポジトリとCephは対象外です。お客様自身のバケットにあるスナップショットは、開いているRediaccアカウントでしか読み取れないため、先にダウンロードしてください。
 
-- 新しいサーバーには、Composeを含むDockerと`cryptsetup`が必要です。ドライブをそこに接続するか、`rsync --sparse`でイメージをコピーします。
+- 新しいサーバーには、Composeを含むDockerと`cryptsetup`が必要です。外付けドライブでイメージを持ち込むか、`rsync --sparse`でコピーします。
 - ドライブにはイメージの空き容量が必要で、リポジトリの最大サイズに達することがあります。新しいサーバーには、取り出したファイルの空き容量も必要です。
 - コマンドはタグ`latest`とconfig`rediacc`を使います。別のタグの場合は、ポインターとファイル名の`latest`を置き換えます。別のconfigの場合は`--config <name>`を追加します。そのファイルは`<name>.json`です。
 
@@ -29,8 +29,8 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 ```
 
 1. `rdc vault disable`は最新のconfigを取得し、このデバイスに残します。configを[Config Storage](/ja/docs/config-storage)に置いたことがなければ省略します。
-2. `~/.config/rediacc/rediacc.json`を安全な場所にコピーします。このファイルには、SSH鍵、各リポジトリの認証情報、保存されたシークレットが平文で入っています。
-3. 残りの2つのコマンドは、リポジトリのディスクを開く認証情報と、そのシークレットを表示します。どちらもパスワードマネージャーに保管してください。対話型の端末が必要です。
+2. `~/.config/rediacc/rediacc.json`を安全な場所にコピーします。このファイルには、SSH鍵、各リポジトリのディスク鍵、保存されたシークレットが平文で入っています。
+3. 残りの2つのコマンドは、1つのリポジトリのディスク鍵（`credential`フィールド）と、そのシークレットを表示します。どちらもパスワードマネージャーに保管してください。対話型の端末が必要です。
 4. マスターパスワードがある場合、ファイル内のシークレットは暗号化されたままで、上のコマンドがパスワードを尋ねます。`rdc config master-password remove`でファイルは平文になります。
 
 ## 2. アプリケーションとデータをコピーする
@@ -57,7 +57,7 @@ rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 
 ## 3. Rediaccなしでコピーを開く
 
-イメージは、標準的な暗号化Linuxディスクです。`cryptsetup`のある任意のLinuxサーバーで最新のファイルを開き、手順1の認証情報を入力します。
+イメージは、標準的な暗号化Linuxディスクです。`cryptsetup`のある任意のLinuxサーバーで最新のファイルを開き、手順1のディスク鍵を入力します。
 
 ```bash
 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app

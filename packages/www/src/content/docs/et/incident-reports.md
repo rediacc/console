@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "1fb6b66e0ce1254a"
-sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
+sourceHash: "f5faa4112d01ef98"
+sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
 ---
 
 # Intsidendiaruanded
@@ -47,7 +47,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | Näitajate komplekt ohuteabe tööriistadele |
 | PDF | Loetav dokument, mille igas jaluses on lahtiütlus, QR-kood ja aruande räsi |
 
-PDF-aruanded toetavad ladina, kirillitsa, türgi ja araabia teksti. Jaapani, korea ja hiina aruannetest keeldutakse.
+PDF-aruanded on saadaval kõigis veebisaidi keeltes.
 
 ## Aruande kontrollimine
 
@@ -61,7 +61,7 @@ Iga aruanne on allkirjastatud, seega tuvastatakse mis tahes muudatus pärast all
   ```
 
   Käsk väljub koodiga `1`, kui sisu või allkiri ei ühti.
-- **Tõendi tempel.** Iga aruande sees on akna **Verify evidence** tulemus.
+- **Tõendi tempel.** Iga aruande sees on akna **Kontrolli tõendeid** tulemus.
 
 ## Väljade vastendus
 

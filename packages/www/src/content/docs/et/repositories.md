@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4
 language: et
-sourceHash: "638549f464dcc243"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "25834c9293c1dd8c"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Repositooriumid
 
-Hoidla on krüptitud, eraldatud üksus kaugmasinas, millel on oma võti, mis jääb kliendi kätte. Haagituna pakub see eraldatud failisüsteemi rakenduse andmetele, hostist eraldi pühendatud Dockeri deemoni ja privaatset võrguvahemikku, kus igal teenusel on oma aadress.
+Hoidla on krüptitud, eraldatud üksus kaugmasinas, millel on oma võti, mida hoitakse kliendi konfiguratsioonis. Haagituna pakub see eraldatud failisüsteemi rakenduse andmetele, hostist eraldi pühendatud Dockeri deemoni ja privaatset võrguvahemikku, kus igal teenusel on oma aadress.
 
 ## Hoidla loomine
 
@@ -22,12 +22,12 @@ Hoidla on krüptitud, eraldatud üksus kaugmasinas, millel on oma võti, mis jä
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine` ja `--size` (näiteks `5G` või `50G`) on nõutavad. Käsk prindib genereeritud väärtused, sealhulgas:
+`-m, --machine` ja `--size` (näiteks `5G` või `50G`) on nõutavad. Käsk genereerib hoidla väärtused, sealhulgas:
 
 - **Hoidla GUID**: tuvastab hoidla masinas.
-- **Mandaat**: salafraas, mis hoidla avab. See hoitakse kohalikus CLI konfiguratsioonis ja seda masinas ei salvestata.
+- **Kettavõti**: salafraas, mis avab hoidla ketta ja selle varukoopiad. Seda hoitakse kliendi konfiguratsioonis väljal `credential` ja masinas seda ei salvestata.
 
-> **Salvesta mandaat turvaliselt.** Kaotatud mandaat tähendab, et andmeid ei saa taastada.
+> **Salvesta kettavõti turvaliselt.** Kaotatud kettavõti tähendab, et andmeid ei saa taastada.
 
 ## Haakimine ja lahtihaakimine
 
@@ -55,7 +55,7 @@ Loend näitab veergu `Type`:
 | `fork` | Teise hoidla hargnemine |
 | `unknown` | CLI ei suuda hoidlat klassifitseerida, tavaliselt katkenud toimingu jäägi |
 
-Puhasta tundmatud kirjed käsuga [`rdc machine prune --prune-unknown`](/et/docs/pruning#phase-3---prune-unknown-surgical).
+Puhasta tundmatud kirjed käsuga [`rdc machine prune --prune-unknown`](/et/docs/pruning#delete-unknown-images-with---prune-unknown).
 
 ## Hargnemine
 
@@ -67,7 +67,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- Hargnemine algab lähtehoidla mandaadi ja andmetega, failidesse salvestatud mandaadid kaasa arvatud. Vaata [Mida Rediacc ei eralda](/et/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- Hargnemine algab lähtehoidla kettavõtme ja andmetega, failidesse salvestatud mandaadid kaasa arvatud. Vaata [Mida Rediacc ei eralda](/et/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Saladusi, GPU-lube ja õigusi ei kopeerita. Hargnemine algab ilma nendeta. Vaata [Saladused](/et/docs/repositories-secrets).
 - `--no-wait` tagastab, kui konteinerid on käivitunud. Jälgi edenemist käsuga `rdc machine status <machine> --containers`.
 
@@ -98,7 +98,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Kustutamine hävitab hoidla ja selle andmed ning seda ei saa tagasi võtta. Hargnemise konfiguratsioonikirje arhiveeritakse ja selle saab taastada käsuga `rdc repo admin archive restore`. Grand-hoidla puhul arhiveerib `--archive-config` ka kirje. Lisa `--dry-run` eelvaateks või `--purge-backups`, et selle pilvevarukoopiad kohe kustutada, selle asemel et lasta neil aeguda.
+Kustutamine hävitab hoidla ja selle andmed ning seda ei saa tagasi võtta. Hargnemise konfiguratsioonikirje arhiveeritakse ja selle saab taastada käsuga `rdc repo admin archive restore`. Grand-hoidla puhul arhiveerib `--archive-config` ka kirje. Lisa `--dry-run` eelvaateks või `--purge-backups`, et selle pilvevarukoopiad kustutataks pärast [kustutamise viivitust](/et/docs/backup-restore-retention#delayed-destruction) (vaikimisi 7 päeva), selle asemel et lasta neil aeguda.
 
 ## Seotud
 

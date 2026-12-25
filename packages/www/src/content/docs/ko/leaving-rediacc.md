@@ -8,15 +8,15 @@ tags:
 subcategory: account
 order: 7.4
 language: ko
-sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
+sourceHash: "631e4f2935303e6f"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Rediacc 떠나기
 
 이 단계는 애플리케이션을 Rediacc가 없는 Linux 서버로 옮깁니다. 그동안 애플리케이션은 원래 머신에서 계속 실행됩니다. 1단계와 2단계는 유료 플랜이 끝나기 전에 하세요. 기본 로컬 스토리지의 Docker 리포지터리에 해당하며, Kubernetes 리포지터리와 Ceph에는 해당하지 않습니다. 직접 소유한 버킷의 스냅샷은 열려 있는 Rediacc 계정으로만 읽을 수 있으므로 먼저 다운로드하세요.
 
-- 새 서버에는 Compose가 포함된 Docker와 `cryptsetup`이 필요합니다. 드라이브를 그 서버에 연결하거나 `rsync --sparse`로 이미지를 복사합니다.
+- 새 서버에는 Compose가 포함된 Docker와 `cryptsetup`이 필요합니다. 외장 드라이브로 이미지를 그 서버에 옮기거나 `rsync --sparse`로 복사합니다.
 - 드라이브에는 이미지를 담을 공간이 필요하며, 이미지는 리포지터리의 전체 크기까지 커질 수 있습니다. 새 서버에는 꺼낸 파일을 위한 공간도 필요합니다.
 - 명령은 태그 `latest`와 구성 `rediacc`를 사용합니다. 다른 태그라면 포인터와 파일 이름의 `latest`를 바꿉니다. 다른 구성이라면 `--config <name>`을 추가합니다. 그 파일은 `<name>.json`입니다.
 
@@ -29,8 +29,8 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 ```
 
 1. `rdc vault disable`은 최신 구성을 가져와 이 기기에 남깁니다. 구성을 [구성 스토리지](/ko/docs/config-storage)에 둔 적이 없으면 건너뜁니다.
-2. `~/.config/rediacc/rediacc.json`을 안전한 곳에 복사합니다. 이 파일에는 SSH 키, 모든 리포지터리의 자격 증명, 저장된 시크릿이 평문으로 들어 있습니다.
-3. 나머지 두 명령은 리포지터리의 디스크를 여는 자격 증명과 시크릿을 보여 줍니다. 둘 다 비밀번호 관리자에 보관하세요. 대화형 터미널이 필요합니다.
+2. `~/.config/rediacc/rediacc.json`을 안전한 곳에 복사합니다. 이 파일에는 SSH 키, 모든 리포지터리의 디스크 키, 저장된 시크릿이 평문으로 들어 있습니다.
+3. 나머지 두 명령은 리포지터리 하나의 디스크 키(`credential` 필드)와 시크릿을 보여 줍니다. 둘 다 비밀번호 관리자에 보관하세요. 대화형 터미널이 필요합니다.
 4. 마스터 비밀번호가 있으면 파일의 시크릿은 암호화된 상태로 남고, 위의 명령이 비밀번호를 묻습니다. `rdc config master-password remove`를 실행하면 파일이 평문이 됩니다.
 
 ## 2. 애플리케이션과 데이터 복사
@@ -57,7 +57,7 @@ rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 
 ## 3. Rediacc 없이 사본 열기
 
-이미지는 표준 암호화 Linux 디스크입니다. `cryptsetup`이 있는 아무 Linux 서버에서나 가장 최근 파일을 열고 1단계의 자격 증명을 입력합니다.
+이미지는 표준 암호화 Linux 디스크입니다. `cryptsetup`이 있는 아무 Linux 서버에서나 가장 최근 파일을 열고 1단계의 디스크 키를 입력합니다.
 
 ```bash
 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app

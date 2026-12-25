@@ -8,11 +8,11 @@ tags:
 subcategory: platform
 order: 2
 language: fr
-sourceHash: "7ab1a52cd5b96acd"
+sourceHash: "ae269d80d87b7991"
 sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc distribue les mises à jour de la CLI par deux canaux, **Stable** et **Edge**. Les deux se connectent au même produit : un compte, son offre et ses limites sont donc identiques sur l'un comme sur l'autre. Les canaux ne diffèrent que par la rapidité avec laquelle une publication atteint une installation.
+Rediacc distribue les mises à jour de la CLI par deux canaux, **Stable** et **Edge**. Les deux se connectent au même produit : un compte, son forfait et ses limites sont donc identiques sur l'un comme sur l'autre. Les canaux ne diffèrent que par la rapidité avec laquelle une publication atteint une installation.
 
 ## Comparer les canaux
 
@@ -21,7 +21,7 @@ Rediacc distribue les mises à jour de la CLI par deux canaux, **Stable** et **E
 | **Cadence de déploiement** | Après 7 jours de maturation sur Edge | À chaque fusion dans main |
 | **Idéal pour** | La production et les charges payantes | L'accès anticipé et l'évaluation |
 | **Compromis** | Les nouvelles fonctionnalités arrivent jusqu'à 7 jours plus tard | Code plus récent, moins éprouvé |
-| **Offres, limites, compte et données** | Identiques | Identiques |
+| **Forfaits, limites, compte et données** | Identiques | Identiques |
 
 Edge est le canal par défaut : les scripts d'installation et `rdc update` l'utilisent sauf si un canal est choisi ou déjà enregistré dans la configuration. La production et les charges payantes choisissent Stable. Les correctifs critiques peuvent être publiés sur Stable sans attendre la maturation.
 
@@ -50,9 +50,9 @@ rdc update --channel stable
 
 L'administrateur root d'un déploiement définit les plus anciennes versions de client que le service accepte à **/account/admin/version-policy** : une publication peut ainsi être retirée sans attendre que chaque installation se mette à jour. Chaque type de client (CLI, bureau et web) a sa propre ligne.
 
-1. **Ajouter une politique** crée la ligne pour un type de client qui n'en a pas.
+1. **Ajouter** avec le nom du type de client, à côté de **Ajouter une politique pour :**, ouvre une nouvelle ligne pour un type de client qui n'en a pas.
 2. **Modifier** définit la **Version minimale**, en dessous de laquelle le service refuse le client, et la **Version d'avertissement**, en dessous de laquelle le client est invité à se mettre à jour.
-3. **Enregistrer** consigne la modification avec l'heure et l'administrateur qui l'a faite.
+3. **Enregistrer**, ou **Ajouter** dans une nouvelle ligne, consigne la modification avec l'heure et l'administrateur qui l'a faite.
 
 ## Voir aussi
 

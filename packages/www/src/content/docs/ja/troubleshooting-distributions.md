@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10.1
 language: ja
-sourceHash: "5316d00ba4ff2e70"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "e515b837e4077ee5"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # トラブルシューティング：ディストリビューション
@@ -44,13 +44,9 @@ sudo aa-status
 | Fedora、Oracle Linux | `nothing provides rediacc-cli` | リポジトリのメタデータが古くなっています。`sudo dnf clean all && sudo dnf makecache`を実行します |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | `sudo zypper refresh rediacc`を一度実行します |
 
-## Module btrfs not found
+## カーネルモジュールが不足している
 
-RHEL 10、Rocky Linux 10、AlmaLinux 10では、`rdc machine setup`が次のエラーで失敗します。
-
-```
-Module btrfs not found
-```
+RHEL 10、Rocky Linux 10、AlmaLinux 10では、`rdc machine setup`が`failed to load`と`module`を含むメッセージを出して停止します。Rediaccがストレージに必要とするカーネルモジュールがありません。
 
 標準のRHEL 10のカーネルには、このモジュールが含まれていません。これはディストリビューションの判断であり、Rediaccの不具合ではありません。代わりにOracle Linux 10を使ってください。既定のUnbreakable Enterprise Kernelには、このモジュールが含まれています。[要件](/ja/docs/requirements)を参照してください。
 

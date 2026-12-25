@@ -8,7 +8,7 @@ tags:
 subcategory: operations
 order: 15
 language: it
-sourceHash: "1c4f84349bd88ca4"
+sourceHash: "5dfa78d5ae8a4ca6"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -81,7 +81,7 @@ La pipeline di audit è un input per i controlli di registrazione degli accessi 
 **/account/console/audit** è la vista nel portale delle azioni compiute tramite la console web, per proprietari e admin. Risponde a chi ha eseguito cosa, ed è il controllo più rapido prima di collegare un SIEM.
 
 1. Leggi i record: esecuzioni di comandi, salvataggi di configurazione e policy, step-up e rivelazioni, dal più recente, con ora, tipo, attore, destinazione e dettaglio. Gli attori agente e supporto sono contrassegnati.
-2. Filtra per tipo di evento o ID utente dell'attore, e seleziona **Load more** per i record più vecchi.
+2. Filtra per tipo di evento o ID utente dell'attore, e seleziona **Carica altro** per i record più vecchi.
 3. Controlla la catena di hash. Ogni giorno risulta integro, rotto o non ancora compattato, e i record illeggibili vengono contati.
 
 Un'organizzazione su un piano senza audit vede un'anteprima dei conteggi giornalieri dei record e un link alla pagina dell'abbonamento.

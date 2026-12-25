@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: es
-sourceHash: "56c06a26fc47d2f6"
+sourceHash: "e627d20115d988d3"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Cuando otros pierden datos para siempre, tú puedes viajar en el tiempo.**
 
-**Nota:** Este es un **ejemplo de caso de uso** que muestra cómo Rediacc maneja este tipo de problema. Somos una startup. Son escenarios realistas para los que el producto fue diseñado, no estudios de caso de clientes que ya hayamos entregado.
+**Nota:** Este es un **ejemplo de caso de uso** que muestra cómo Rediacc maneja este tipo de problema. Rediacc es una startup. Son escenarios realistas para los que el producto fue diseñado, no estudios de caso completos.
 
 **Escenario de crisis:** Un empleado recién contratado **borró accidentalmente** filas críticas de la base de datos en producción hace 3 semanas. El sistema de respaldo solo conserva 2 semanas de historial. Con una configuración normal, esos datos se pierden para siempre.
 
@@ -26,12 +26,12 @@ Mehmet gestiona la base de datos de una gran plataforma de comercio electrónico
 * Las copias de seguridad completas se realizan una vez por semana
 * **Las copias de seguridad incrementales** se registran diariamente
 
-**El dilema:** la eliminación ocurrió **antes de la fecha de las copias de seguridad completas**, por lo que los datos perdidos no están en ningún archivo de copia de seguridad. Las copias de seguridad diarias **solo registran los datos más recientes**, por lo que **los elementos eliminados no se pueden recuperar**.
+**El dilema:** la eliminación ocurrió **antes de la copia de seguridad más antigua que se conserva**, por lo que los datos perdidos no están en ningún archivo de copia de seguridad. Las copias de seguridad diarias contienen **solo los cambios de las últimas 2 semanas**, por lo que **las filas eliminadas no se pueden recuperar**.
 
 ## Impacto de la crisis
 
 Debido a la pérdida de datos:
-* Los clientes **no pueden procesar solicitudes de reembolso**
+* La empresa **no puede procesar las solicitudes de reembolso** de sus clientes
 * Se producen inconsistencias en el sistema de pago
 * Las quejas se difunden rápidamente en las redes sociales
 
@@ -51,7 +51,7 @@ Esta es la configuración de máquina del tiempo que Mehmet construye con Rediac
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
 ### 1. **Instantáneas**
-* Rediacc toma automáticamente instantáneas del sistema cada hora
+* Una estrategia de copia de seguridad toma una instantánea del repositorio cada hora, y una política de retención conserva las instantáneas durante más de 3 semanas
 * Estas instantáneas también cubren los momentos justo antes de que se eliminaran los datos
 
 ### 2. **Regresando en el tiempo**

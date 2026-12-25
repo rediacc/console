@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.2
 language: es
-sourceHash: "b93a538922a4ffca"
+sourceHash: "41c233d3f61b1471"
 sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
 ---
 
@@ -19,7 +19,7 @@ Ejecuciones es el historial de comandos que se encuentra en **/account/console/r
 
 Cuatro chips acotan la lista. Siempre hay uno activo, y al cambiarlo la lista vuelve a empezar por la ejecución más reciente:
 
-- El primer chip muestra las ejecuciones que ha iniciado el usuario con la sesión abierta. Está seleccionado al entrar.
+- `Mías` muestra las ejecuciones que ha iniciado el usuario con la sesión abierta. Está seleccionado al entrar.
 - **Equipo** muestra las ejecuciones del equipo del usuario.
 - **En curso** muestra las ejecuciones que siguen en marcha.
 - **Fallidas** muestra las ejecuciones que acabaron en error.

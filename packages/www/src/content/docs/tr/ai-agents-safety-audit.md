@@ -1,5 +1,5 @@
 ---
-title: Yapay Zeka Ajanı Eylemleri için Denetim Günlüğü
+title: Yapay Zekâ Ajanı Eylemleri için Denetim Günlüğü
 description: rdc üzerinden yapılan her yapılandırma değişikliğini, reddi ve açığa çıkarmayı kaydeden, kurcalamaya karşı korumalı yerel denetim günlüğünü okuyun ve doğrulayın.
 category: Concepts
 tags:
@@ -22,7 +22,7 @@ Her satır; zamanı, eylemi yapanı (`human` veya onu tanımlayan sinyallerle bi
 {"ts":"2026-04-21T10:02:51.114Z","actor":{"kind":"agent","agentSignals":["CLAUDECODE"]},"command":"config edit","paths":[],"outcome":"refused","reason":"agent environment","prevHash":"sha256:abc1..."}
 ```
 
-Günlük, kullanıcının Rediacc yapılandırma dizininde durur, yalnızca o kullanıcı tarafından okunabilir ve 10 MB'ta döndürülür. Şifreli yapılandırma deposunu kullanan organizasyonlar için sunucu, organizasyon ve gün başına ikinci bir zincir tutar.
+Günlük, kullanıcının Rediacc yapılandırma dizininde durur, yalnızca o kullanıcı tarafından okunabilir ve 10 MB'ta döndürülür. Şifreli yapılandırma deposunu kullanan kuruluşlar için sunucu, kuruluş ve gün başına ikinci bir zincir tutar.
 
 ## Günlüğü okuma
 
@@ -42,6 +42,6 @@ Günlük, kullanıcının Rediacc yapılandırma dizininde durur, yalnızca o ku
 
 ## İlgili sayfalar
 
-- [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
+- [Yapay Zekâ Ajanı Güvenliği](/en/docs/ai-agents-safety)
 - [Gizli değerler, maskeleme ve fork'lar](/en/docs/ai-agents-safety-secrets)
 - [Güvenlik modeli](/en/docs/security-model)

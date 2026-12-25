@@ -20,7 +20,7 @@ Commit'leri makine tutar. Dal adlarını, `HEAD`'i ve reflog'u yerel CLI yapıla
 
 ## Ne zaman kullanılır
 
-- Saklamaya değer bir fork'u dondurun ve adlandırın; örneğin üretimin bir fork'unda çalışan yapay zeka ajanının sonucu.
+- Saklamaya değer bir fork'u dondurun ve adlandırın; örneğin üretimin bir fork'unda çalışan yapay zekâ ajanının sonucu.
 - Riskli bir taşımadan önce değişemeyen bir geri alma noktası için commit yapın.
 - Herhangi iki commit'i [`rdc repo diff`](/en/docs/repo-diff) ile karşılaştırın.
 - İncelenmiş bir çalışma çizgisini [`rdc repo merge`](/en/docs/repo-branching-merge) ile geri birleştirin.

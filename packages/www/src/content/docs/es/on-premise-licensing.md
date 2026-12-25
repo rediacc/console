@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5.1
 language: es
-sourceHash: "96f35a9e6d25421a"
+sourceHash: "1b2e28f4417b433d"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -22,7 +22,7 @@ Una suscripción tiene como máximo un certificado de delegación activo. Cada i
 
 ## Cómo llega el certificado
 
-La instalación genera en la máquina las claves de firma, y la cuenta con la sesión iniciada emite un certificado para esa clave concreta. La instalación necesita un inicio de sesión que pueda emitir certificados de delegación. A un inicio de sesión antiguo o a un miembro sin ese ámbito se le indica que ejecute de nuevo `rdc auth login` como propietario o administrador con verificación en dos pasos. Los certificados también se pueden crear en el portal, en **Delegation certs**. Para las máquinas sin ruta hasta el servidor de cuentas, consulta [On-premise sin conexión y CLI](/es/docs/on-premise-offline).
+La instalación genera en la máquina las claves de firma, y la cuenta con la sesión iniciada emite un certificado para esa clave concreta. La instalación necesita un inicio de sesión que pueda emitir certificados de delegación. A un inicio de sesión antiguo o a un miembro sin ese ámbito se le indica que ejecute de nuevo `rdc auth login` como propietario o administrador con verificación en dos pasos. Los certificados también se pueden crear en el portal, en **Certificados**. Para las máquinas sin ruta hasta el servidor de cuentas, consulta [On-premise sin conexión y CLI](/es/docs/on-premise-offline).
 
 ## Sustituir o renovar un certificado
 
@@ -36,7 +36,9 @@ El comando entrega el certificado al servidor en ejecución, que lo verifica y r
 
 ## Cuando se rechaza un certificado
 
-Un certificado que el servidor rechaza al arrancar no lo detiene. El servidor arranca en el nivel gratuito, la firma de licencias no está disponible y `rdc server status` muestra `cert REFUSED (reason)`. Ejecuta `rdc server cert apply` con un certificado válido para repararlo. Un certificado caducado degrada el servidor al nivel gratuito del mismo modo, y los servicios en ejecución siguen funcionando.
+El servidor rechaza al arrancar un certificado mal formado, emitido para otra clave o no firmado por Rediacc. Entonces lo aparta, sigue funcionando y no firma licencias: una solicitud de licencia recibe la respuesta 503 `DELEGATION_CERT_REFUSED`, y `rdc server status` muestra `cert REFUSED (reason)`. El estado muestra también el nivel gratuito, pero en esa situación el servidor solo puede pasar a Rediacc solicitudes de licencias gratuitas, para lo que necesita conexión a internet. Ejecuta `rdc server cert apply` con un certificado válido para repararlo.
+
+Un certificado caducado sigue cargado, pero el servidor no firma licencias con él. Una solicitud de licencia recibe la respuesta 503 `DELEGATION_CERT_EXPIRED`. Las máquinas rechazan también las licencias emitidas antes con el mismo certificado. `repo create`, `repo fork`, `repo commit`, `repo merge`, `repo promote`, `repo resize`, `repo expand`, `repo push`, `repo pull`, `repo migrate` y las copias de seguridad programadas se detienen hasta que se aplique un certificado válido y se renueven las licencias. `repo up`, `repo exec`, `repo down` y el inicio automático tras un reinicio siguen funcionando, y los servicios en ejecución continúan.
 
 | Motivo | Causa |
 |---|---|
@@ -51,7 +53,7 @@ Un certificado que el servidor rechaza al arrancar no lo detiene. El servidor ar
 
 ## Propiedades de seguridad
 
-El modelo de delegación defiende frente a licencias falsificadas (el servidor firma solo dentro de los límites del plan), al uso compartido de certificados entre despliegues (la divergencia de cadenas se detecta en la renovación), a la evasión de cuota con varias instalaciones (un certificado por suscripción) y al retroceso de la cadena. El token de renovación concede solo la renovación.
+El modelo de delegación defiende frente a licencias falsificadas (el servidor firma solo dentro de los límites del plan), al uso compartido de certificados entre despliegues (un certificado renovado solo encaja en la cadena del servidor que lo pidió), a la evasión de cuota con varias instalaciones (un certificado por suscripción) y al retroceso de la cadena. El token de renovación concede solo la renovación.
 
 No defiende frente a una clave privada on-premise filtrada, que puede firmar licencias hasta que caduque el certificado. Revoca el certificado, emite uno nuevo para una clave nueva y trata como sospechosas las licencias firmadas con la clave antigua. La clave maestra de origen es la raíz de confianza.
 

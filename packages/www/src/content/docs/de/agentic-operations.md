@@ -8,11 +8,11 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "fef15bb49eb3ca86"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "65ce84b8bfcd76de"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Agentische Operationen machen aus Problemen auf den Maschinen eines Teams Aufgaben, die das Team sehen und angehen kann. Jedes Problem, das die Prüfungen finden, etwa ein gestoppter Container oder ein überfälliges Backup, öffnet einen gemeinsamen Chat. Ein Sicherheitshinweis eröffnet stattdessen einen Fall, und dessen Chat beginnt, wenn ein Mitglied **Fix with AI** wählt. Die Prüfungen, die Probleme finden, sind deterministisch und rufen kein Modell auf. Ein Modell läuft erst nach dem Klick einer Person.
+Agentische Operationen machen aus Problemen auf den Maschinen eines Teams Aufgaben, die das Team sehen und angehen kann. Jedes Problem, das die Prüfungen finden, etwa ein gestoppter Container oder ein überfälliges Backup, öffnet einen gemeinsamen Chat. Ein Sicherheitshinweis eröffnet stattdessen einen Fall, und dessen Chat beginnt, wenn ein Mitglied **Mit KI beheben** wählt. Die Prüfungen, die Probleme finden, sind deterministisch und rufen kein Modell auf. Ein Modell läuft erst nach dem Klick einer Person.
 
 ## Findings
 
@@ -37,9 +37,9 @@ Die Prüfungen laufen im Browser eines Teammitglieds, das die Konsole geöffnet 
 
 ## Automatisierte Chats
 
-Jedes neue oder geänderte offene Finding öffnet oder aktualisiert einen Chat, der mit deterministischem Text beginnt, etwa Container, Exit-Code und letzte Logzeilen. Automatisierte Chats werden mit dem Team geteilt und im Chatverlauf im Abschnitt **Automated** über den angehefteten Chats aufgeführt.
+Jedes neue oder geänderte offene Finding öffnet oder aktualisiert einen Chat, der mit deterministischem Text beginnt, etwa Container, Exit-Code und letzte Logzeilen. Automatisierte Chats werden mit dem Team geteilt und im Chatverlauf im Abschnitt **Automatisiert** über den angehefteten Chats aufgeführt.
 
-Eine Antwort ist der Zustimmungsklick, der das Modell beim eigenen KI-Anbieter dieses Mitglieds startet. Bei einem Auto-safe-Fix markiert **Fix** das Finding für das ganze Team als in Bearbeitung und öffnet seinen Chat. Der Assistent fragt vor jedem Befehl, der Daten ändert oder löscht ([Assistant Chat](/de/docs/ai-console#assistant-chat)).
+Eine Antwort ist der Zustimmungsklick, der das Modell beim jeweils genutzten KI-Anbieter startet. Bei einem Auto-safe-Fix markiert **Beheben** das Finding für das ganze Team als in Bearbeitung und öffnet seinen Chat. Der Assistent fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen ([Assistant Chat](/de/docs/ai-console#assistant-chat)).
 
 ## Stack-Labels
 
@@ -51,7 +51,7 @@ Stack-Labels benennen die Komponenten, die ein Repository betreibt, etwa nginx, 
 
 ## Feedback teilen
 
-**Share feedback** steht im Plus-Menü des Eingabefelds. Nach einem Absturz des Executors, einer fehlgeschlagenen Runde oder einem Seitenfehler zeigt der Chat zusätzlich eine Karte, die es anbietet, und bis zum Klick auf die Karte erfolgt kein Modellaufruf. Der Agent stellt ein paar Fragen und entwirft dann einen Bericht, in dem sensible Details bereinigt sind. Gesendet wird erst, wenn der Entwurf freigegeben ist.
+**Feedback teilen** steht im Plus-Menü des Eingabefelds. Nach einem Absturz des Executors, einer fehlgeschlagenen Runde oder einem Seitenfehler zeigt der Chat zusätzlich eine Karte, die es anbietet, und bis zum Klick auf die Karte erfolgt kein Modellaufruf. Der Agent stellt ein paar Fragen und entwirft dann einen Bericht, in dem sensible Details bereinigt sind. Gesendet wird erst, wenn der Entwurf freigegeben ist.
 
 Eine Zeile unter der Chatleiste lautet „Rediacc uses AI and can make mistakes.“ und verlinkt auf diese Seite.
 

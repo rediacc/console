@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 14.3
 language: et
-sourceHash: "f3e9734bfa9047cf"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "8ae9c34690d36135"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Hubi tegevus
@@ -50,14 +50,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-Igapäevaseks käivitamiseks ajasta teine käsk hosti ajastajaga, näiteks cron.
+Igapäevaseks käivitamiseks ajasta teine käsk hosti ajastajaga, näiteks cron. `--max-age` võtab tunde, päevi või nädalaid, näiteks `12h`, `30d` või `2w`, kuid mitte `0`.
 
 ## Kasutaja keskkonna peatamine
 
+[Töölaual](#dashboard) on igal keskkonnal nupp **Stop**. Kasutajad peatavad oma keskkonna. Administraator näeb kõiki keskkondi ja saab peatada igaühe. Peatamine lõpetab töötavad protsessid. Tööruum ja kodukaust jäävad alles, välja arvatud [ajutises režiimis](/et/docs/hub-configuration#ephemeral-mode).
+
+Administraatorite määramiseks pane muutujasse `HUB_ADMIN_USERS` failis `hub/.env` nende kasutajanimed, komadega eraldatud, ja taaskäivita Hub masinas:
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+Taaskäivitus keskkondi ei peata ja kasutajad jäävad sisselogituks.
+
+Root saab töötada ka Hubi masinas, ilma sisselogimiseta. Kui Hub kuulab muul pordil kui 7112, lisa `--port <port>`:
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+Kasutaja eemaldamine pakkuja juures hakkab kehtima järgmisel sisselogimisel. `signout` lõpetab ligipääsu kohe ja sulgeb avatud terminalid, kuid keskkond töötab edasi kuni käsuni `stop` või jõudeoleku ajalõpuni. Logi kasutaja enne peatamist välja, sest sisselogitud kasutaja järgmine päring käivitab keskkonna uuesti.
+
+`HUB_ADMIN_USERS`, need kolm käsku ja `--max-age` päevades või nädalates vajavad Rediacci agenti, mis on uuem kui 4.0.1. `rdc machine setup <machine>` uuendab seda.
 
 ## Seotud
 

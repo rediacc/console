@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 5
 language: tr
-sourceHash: "ada42c952fc3dc07"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # Otomatik Başlatma ve Kurtarma
@@ -18,9 +18,9 @@ Otomatik başlatması etkin olan depolar açılışta kendiliğinden ayağa kalk
 
 ## Otomatik başlatma nasıl çalışır
 
-Otomatik başlatmayı etkinleştirmek, deponun şifreli biriminde ikinci bir kilit açma yöntemi olarak rastgele bir anahtar dosyası ekler; böylece makine onu parola olmadan bağlar. Parola değişmeden çalışmaya devam eder. Açılışta `rediacc-autostart.service` birimi her otomatik başlatma deposunu bağlar, Docker daemon'unu başlatır ve Rediaccfile `up()` kancasını çalıştırır. Kapanışta `down()` çalıştırır, Docker'ı durdurur ve birimleri kapatır.
+Otomatik başlatmayı etkinleştirmek, deponun şifreli biriminde ikinci bir kilit açma yöntemi olarak rastgele bir anahtar dosyası ekler; böylece makine onu disk anahtarı olmadan bağlar. Disk anahtarı değişmeden çalışmaya devam eder. Açılışta `rediacc-autostart.service` birimi her otomatik başlatma deposunu bağlar, Docker daemon'unu başlatır ve Rediaccfile `up()` kancasını çalıştırır. Kapanışta `down()` çalıştırır, Docker'ı durdurur ve birimleri kapatır.
 
-> **Güvenlik notu:** anahtar dosyası depoyu parola olmadan açar. Makinede root yetkisi olan herkes otomatik başlatma depolarını bağlayabilir. Hassas depolarda otomatik başlatmayı etkinleştirmeden önce bunu tehdit modelinizle tartın.
+> **Güvenlik notu:** anahtar dosyası depoyu disk anahtarı olmadan açar. Makinede root yetkisi olan herkes otomatik başlatma depolarını bağlayabilir. Hassas depolarda otomatik başlatmayı etkinleştirmeden önce bunu tehdit modelinizle tartın.
 
 Hızlı anahtar dosyası ile kilit açma özelliğinden önce oluşturulan depolar, her bağlamada birkaç saniyelik bir anahtar türetme bedeli öder. Bunları dönüştürmek, depo bağlı değilken makinede yapılan bir operatör işidir.
 
@@ -49,14 +49,15 @@ Kurtarılamayan bir depo, giderek uzayan gecikmelerle yeniden denenir.
 | 2 | 2 dakika |
 | 3 | 5 dakika |
 | 4 | 15 dakika |
-| 5 ve sonrası | 30 dakika, ardından 60 dakika |
+| 5 | 30 dakika |
+| 6 ve sonrası | 60 dakika |
 
-Art arda 5 hatadan sonra uzlaştırıcı bir işaret dosyası yazar ve bir hata kaydeder. İşaret, günlük döndürmeden etkilenmez ve deponun operatör ilgisine ihtiyaç duyduğu anlamına gelir. İşaret temizlenene kadar o depo için otomatik kurtarma durur.
+Art arda 5 hatadan sonra uzlaştırıcı bir işaret dosyası yazar ve bir hata kaydeder. İşaret, günlük döndürmeden etkilenmez ve deponun operatör ilgisine ihtiyaç duyduğu anlamına gelir. Otomatik kurtarma, 60 dakikada bir denemeyle devam eder. Başarılı bir kurtarma işareti kaldırır.
 
 Yaygın nedenler:
 
 - Güvenilmeyen veya süresi dolmuş bir depo lisansı.
-- Silinmiş bir anahtar dosyası; bu, paroladan başka bağlama yolu bırakmaz.
+- Silinmiş bir anahtar dosyası; bu, disk anahtarından başka bağlama yolu bırakmaz.
 - Sözdizimi hatası ya da her zaman başarısız olan bir `up()` gibi bozuk bir Rediaccfile.
 
 ## Kurtarmayı inceleme
@@ -67,10 +68,10 @@ journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Her işaret dosyası bir depo GUID'inin adını taşır. Bir adla eşleştirmek için `rdc repo list` kullanın. Nedeni giderdikten sonra işareti silin; bir sonraki zamanlayıcı tetiklenmesinde yeniden denenir:
+Her işaret dosyası bir depo GUID'inin adını taşır. Bir adla eşleştirmek için `rdc repo list` kullanın. Neden giderildikten sonra bir sonraki deneme 60 dakika içinde gelir. Bir sonraki zamanlayıcı tetiklenmesinde yeniden denemek için işareti ve kaydedilmiş bekleme süresini silin:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/<guid>
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
 ## İlgili sayfalar

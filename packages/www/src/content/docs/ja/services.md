@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "f40d575c4e96116c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ee71dee22ddce784"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # サービス
 
-サービスは、リポジトリが実行するコンテナーです。リポジトリ内のBashスクリプトである**Rediaccfile**が、その起動と停止の方法を定義し、`renet compose`が、リポジトリ専用のDockerデーモンで実行します。
+サービスは、リポジトリが実行するコンテナーです。リポジトリ内のBashスクリプトである**Rediaccfile**が、その起動と停止の方法を定義し、マシン上のRediaccエージェントのコマンドである`renet compose`が、リポジトリ専用のDockerデーモンで実行します。
 
 ## Rediaccfile
 
@@ -101,4 +101,4 @@ rdc repo down --all -m server-1
 - [権限とケーパビリティ](/ja/docs/services-privileges)
 - [サービスのネットワーク](/ja/docs/services-networking)
 - [起動時の自動起動](/ja/docs/services-autostart)
-- [ネットワーク](/ja/docs/networking)と[CLIとサーバーエージェント](/ja/docs/rdc-vs-renet)
+- [ネットワーク](/ja/docs/networking)と[CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)

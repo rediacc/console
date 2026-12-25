@@ -8,13 +8,13 @@ tags:
 subcategory: cli-tools
 order: 9
 language: ru
-sourceHash: "bb3fdb758215a1a5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Инструменты
 
-Четыре команды охватывают повседневную работу с машинами и репозиториями: `repo sync` переносит файлы, `term` открывает оболочки, `repo logs` и `repo exec` обращаются к контейнерам, а `vscode` открывает редактор. Все они работают по SSH и не требуют агента на сервере. Самообновление CLI описано в разделе [Установка](/ru/docs/installation).
+Эти команды охватывают повседневную работу с машинами и репозиториями: `repo sync` переносит файлы, `term` открывает оболочки, `repo logs` и `repo exec` обращаются к контейнерам, а `vscode` открывает редактор. Все они работают по SSH. Самообновление CLI описано в разделе [Установка](/ru/docs/installation).
 
 ## Синхронизация файлов
 
@@ -104,6 +104,6 @@ rdc vscode connect my-app --browser
 ## Связанные материалы
 
 - [Репозитории](/ru/docs/repositories)
-- [CLI и серверный агент](/ru/docs/rdc-vs-renet)
+- [CLI и серверный агент](/ru/docs/cli-and-server-agent)
 - [Шпаргалка](/ru/docs/rdc-cheat-sheet)
 - [Устранение неполадок](/ru/docs/troubleshooting)

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: tr
-sourceHash: "3c3607151debb636"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 # Veri Bölgeleri
@@ -30,7 +30,7 @@ Konum bir Cloudflare bölgesidir, veri merkezi şehri değildir ve bir ABD şirk
 
 ## Bölgede kalanlar
 
-- **Hesap verileri:** e-posta, ad, organizasyon, ekip üyelikleri, makine adları ve denetim günlüğü. Cloudflare'de okunabilir.
+- **Hesap verileri:** e-posta, ad, kuruluş, ekip üyelikleri, makine adları ve denetim günlüğü. Cloudflare'de okunabilir.
 - **Faturalandırma ve abonelik kayıtları:** plan, etkinleştirmeler ve lisans düzenlemeleri.
 - **Şifreli yapılandırma blobları:** istemcide şifrelenir, sunucu tarafından okunamaz.
 - **Barındırılan yedekler:** yüklenmeden önce müşterinin tuttuğu anahtarlarla şifrelenir.
@@ -53,17 +53,17 @@ EU bölgesinde yapılandırmaların, yedeklerin ve denetim günlüğünün depol
 
 Cloudflare ABD yasalarına tabi bir ABD şirketi olarak kalır. Hesabı olan her plan, hesap servisini kendi sunucusunda da çalıştırabilir: bkz. [Şirket İçi Kurulum](/tr/docs/on-premise).
 
-Her bölgenin kendi veritabanı ve kendi depolaması vardır ve bölgeler arası sorgu yoktur. İki veri akışı bölgeleri aşar: Asya Pasifik e-postaları AB uç noktasından çıkar ve tüm bölgelerin telemetrisi AB'deki tek bir uç noktaya gider.
+Her bölgenin kendi veritabanı ve kendi depolaması vardır ve bölgeler arası sorgu yoktur. Üç veri akışı bölgeleri aşar. Asya Pasifik e-postaları AB uç noktasından çıkar. Tüm bölgelerin telemetrisi AB'deki tek bir uç noktaya gider. Bir kuruluş Rediacc AI hakkındaki metni kabul ettiyse sohbetleri Cloudflare'in dünya çapındaki ağı üzerinden Anthropic'e gider. Anthropic bunları Amerika Birleşik Devletleri, Avrupa, Asya ve Avustralya'da işleyebilir ve verileri Amerika Birleşik Devletleri'nde saklar. Ayrıntılar [Veri İşleme Sözleşmesi](/tr/data-processing-agreement)'ndedir.
 
 ## Yapılandırmanın şifrelenmesi
 
-Yapılandırma blobları yüklenmeden önce istemcide şifrelenir; bu yüzden sunucu yalnızca şifreli veri tutar. Tek bir organizasyon anahtarı her yapılandırmayı şifreler ve her üye onu bir passkey veya kurtarma koduyla açar. Sunucu bu anahtarı asla tutmaz. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).
+Yapılandırma blobları yüklenmeden önce istemcide şifrelenir; bu yüzden sunucu yalnızca şifreli veri tutar. Tek bir kuruluş anahtarı her yapılandırmayı şifreler ve her üye onu bir passkey veya kurtarma koduyla açar. Sunucu bu anahtarı asla tutmaz. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).
 
 ## Uyumluluk incelemesi için
 
 - Bir kullanıcı hesabı tam olarak bir bölgede bulunur.
 - Her bölgenin kendi veritabanı ve depolama kovası vardır.
-- Yapılandırma için şifreleme anahtarları istemci cihazdan asla çıkmaz.
+- Rediacc kuruluş anahtarını yalnızca mühürlü biçimde saklar ve onu açamaz. Barındırılan komut hizmeti, açtığı yapılandırma bölümlerinin anahtarlarını alır ([hangi bölümler ve ne kadar süreyle](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## İlgili sayfalar
 

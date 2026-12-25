@@ -7,8 +7,8 @@ tags:
 subcategory: architecture
 order: 0.2
 language: zh
-sourceHash: "8a92796f860b2bb5"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d0aa9bef5d891c13"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
 # 配置结构
@@ -38,7 +38,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `defaults` | 非敏感的默认值，例如 `machine`、`language` 和 `universalUser` |
 | `credentials` | SSH 密钥对和 known hosts，以及 DNS API 令牌 |
 | `resources.machines` | 每台机器的 SSH 连接详情 |
-| `resources.repositories` | 每个仓库的 GUID 和加密凭证 |
+| `resources.repositories` | 每个仓库的 GUID 和磁盘密钥 |
 | `resources.backupStrategies` | 计划、模式、保留策略和目标位置 |
 | `infra` | 证书和 DNS 设置 |
 | `encryption.mode` | `plaintext`（默认）或 `master-password` |
@@ -63,7 +63,7 @@ rdc config audit verify
 - `config edit` 为人工打开一个已脱敏的编辑器。`--dump` 会打印一份只读副本，供脚本和代理安全使用。
 - `config audit` 列出每一次更改、拒绝和显示明文。
 
-该文件包含 SSH 密钥、仓库凭证和令牌，因此以 `0600` 权限写入。切勿分享或提交它。敏感字段[默认会被脱敏](/zh/docs/ai-agents-safety)，只有在交互式终端上使用 `--reveal` 才会以明文显示。
+该文件包含 SSH 密钥、磁盘密钥和令牌，因此以 `0600` 权限写入。切勿分享或提交它。敏感字段[默认会被脱敏](/zh/docs/ai-agents-safety)，只有在交互式终端上使用 `--reveal` 才会以明文显示。
 
 ## 已同步的配置
 

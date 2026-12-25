@@ -8,11 +8,11 @@ tags:
 subcategory: regulations
 order: 3
 language: et
-sourceHash: "a1ff1efe4a4013c1"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7629cdf19d597bc2"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Health Insurance Portability and Accountability Act (HIPAA) seab USA standardid patsientide terviseandmete (PHI) kaitseks, mida hoiavad hõlmatud üksused ja nende ärikaaslased. Täistekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
+Health Insurance Portability and Accountability Act (HIPAA) seab USA standardid kaitstud terviseandmete (PHI) kaitsmiseks, mida hoiavad hõlmatud üksused ja nende ärikaaslased. Täistekst: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
 Rediacc pakub tehnilisi kaitsemeetmeid. HIPAA vastavus vajab ka poliitikaid, riskianalüüsi, koolitust ja lepinguid, mida ükski tarkvara ei paku.
 
@@ -31,15 +31,15 @@ Rediacc pakub tehnilisi kaitsemeetmeid. HIPAA vastavus vajab ka poliitikaid, ris
 | Nõue | Rediacci võimekus |
 |-------------|--------------------|
 | Töötajate ligipääs | Ulatatud API tokenid ja meeskonnapõhine ligipääs, tokenid tühistatakse meeskonnast eemaldamisel. |
-| Turvaintsidendid | Auditilogi salvestab, kes mida tegi, hõlmatud toimingute puhul. Tasulistel plaanidel lisavad voogkirjed ja uurimise ajajoon tõendeid, näidates mahtu ja sihtkohta, mitte sisu. HIPAA-spetsiifilist aruannet ei genereerita. |
+| Turvaintsidendid | Auditilogi salvestab, kes mida tegi, hõlmatud toimingute puhul. Tasulistel pakettidel lisavad voogkirjed ja uurimise ajajoon tõendeid, näidates mahtu ja sihtkohta, mitte sisu. HIPAA-spetsiifilist aruannet ei genereerita. |
 | Tegevuse jätkuvuse planeerimine | Krüptitud mitme sihtkohaga varukoopia käskudega `rdc repo push` ja `rdc repo pull` ning hargnemised taastamiseks. |
 | Rajatise ja seadmete turvalisus | Masinaid kontrollib klient. Lahtihaagitud hoidla on krüptitud köide, mis on ilma mandaatideta loetamatu. |
 
 ## Ärikaaslase lepingud
 
-Rediacci tarkvara töötab kliendi infrastruktuuril ja hoidla andmed ei läbi Rediacci süsteeme. BAA on tavaliselt vajalik infrastruktuuripakkujaga, näiteks pilve- või kolokatsioonihostiga.
+Rediacci tarkvara töötab kliendi infrastruktuuril ja hoidla andmed ei läbi Rediacci süsteeme, välja arvatud majutatud varukoopiad, mis on krüptitud kliendi käes olevate võtmetega, ning see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad, kui klient neid kasutab. Rediacc ise ei paku BAA-d. Rediacc AI-d ei tohi kasutada terviseandmetega. BAA on tavaliselt vajalik infrastruktuuripakkujaga, näiteks pilve- või kolokatsioonihostiga.
 
-Valikuline konfiguratsioonisalv sünkroonib kliendis krüptitud konfiguratsioone Rediacci serverite kaudu, mis ei saa neid dekrüptida. See, kas Rediacci kontoteenus vajab BAA-d, sõltub sellest, mida organisatsioon seal hoiab. Hoia PHI konfiguratsioonikirjetest, hoidlate nimedest ja siltidest väljas ning kinnita seisukoht juristiga.
+Valikuline konfiguratsioonisalv sünkroonib kliendis krüptitud konfiguratsioone Rediacci kontoserveri kaudu, mis ei saa neid dekrüptida. See, kas Rediacci kontoteenus vajab BAA-d, sõltub sellest, mida organisatsioon seal hoiab. Hoia PHI konfiguratsioonikirjetest, hoidlate nimedest ja siltidest väljas ning kinnita seisukoht juristiga.
 
 ## Arenduskoopiad
 

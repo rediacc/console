@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 9.2
 language: ar
-sourceHash: "759590de9675d4dd"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "11b9b44331887555"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # المراقبة: صحة التخزين والتنظيف الدوري
@@ -63,8 +63,10 @@ rdc machine status server-1 --storage-health
 بعد انقطاع الطاقة أو ترحيل قرص:
 
 ```bash
-rdc term connect server-1 -c "sudo renet maintenance scrub --datastore /mnt/rediacc"
+rdc term connect server-1 -c "sudo systemctl start rediacc-scrub.service"
 ```
+
+ينتهي الأمر عند اكتمال فحص scrub ولا يطبع أي نتيجة. اقرأ النتيجة في `scrub_status`.
 
 ## ذات صلة
 

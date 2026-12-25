@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.2
 language: de
-sourceHash: "b93a538922a4ffca"
+sourceHash: "41c233d3f61b1471"
 sourceCommit: "d86b56316d33410a7b2c8044bcf09199594ab3aa"
 ---
 
@@ -19,7 +19,7 @@ Unter **/account/console/runs** steht der Verlauf aller Befehle. Jeder Befehl, d
 
 Vier Chips grenzen die Liste ein. Es ist immer genau einer aktiv, und ein Wechsel beginnt die Liste wieder bei der neuesten Ausführung:
 
-- Der erste Chip zeigt die Ausführungen, die der angemeldete Benutzer gestartet hat. Er ist beim Öffnen ausgewählt.
+- `Meine` zeigt die Ausführungen, die der angemeldete Benutzer gestartet hat. Er ist beim Öffnen ausgewählt.
 - **Team** zeigt die Ausführungen des Teams des Benutzers.
 - **Laufend** zeigt die Ausführungen, die noch in Arbeit sind.
 - **Fehlgeschlagen** zeigt die Ausführungen, die mit einem Fehler endeten.

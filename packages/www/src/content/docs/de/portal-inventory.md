@@ -7,20 +7,20 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "a7724d3e8b454838"
+sourceHash: "3308d220a8f2548e"
 sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
 # Portal-Inventar
 
-Das Inventar ist die Startseite des Portals unter **/account/dashboard**. Es beantwortet auf einen Blick zwei Fragen: wie viel vom Plan genutzt wird und ob jede Maschine gesund ist.
+Das Inventar ist die Startseite des Portals unter **/account/dashboard**. Es beantwortet auf einen Blick zwei Fragen: wie viel vom Tarif genutzt wird und ob jede Maschine gesund ist.
 
 ## Nutzungsleiste
 
 Die Leiste über den Karten enthält drei Kacheln in dieser Reihenfolge:
 
-- **Backup-Speicher** zeigt den belegten Backup-Speicherplatz im Verhältnis zum Kontingent des Plans. Melden Maschinen in den letzten 24 Stunden fehlgeschlagene Backups, ergänzt die Kachel die Anzahl und wie viele Maschinen geantwortet haben.
-- **Maschinen** zeigt die genutzten Maschinen im Verhältnis zur Zahl des Tarifs und wie viele davon neu sind.
+- **Backup-Speicher** zeigt den belegten Backup-Speicherplatz im Verhältnis zum Kontingent des Tarifs. Melden Maschinen in den letzten 24 Stunden fehlgeschlagene Backups, ergänzt die Kachel die Anzahl und wie viele Maschinen geantwortet haben.
+- **Maschinen** zeigt die Maschinen, die zählen, im Verhältnis zur Zahl, die der Tarif abdeckt, und wie viele neu sind. Eine neue Maschine zählt nach 7 Tagen.
 - **KI-Guthaben** zeigt das verbleibende Guthaben oder `Mit eigenem Anbieter`, wenn die Organisation einen eigenen Modellanbieter nutzt.
 
 Jede Kachel füllt sich, sobald ihre Antwort eintrifft, sodass eine langsame Antwort die anderen nie blockiert.
@@ -37,7 +37,7 @@ Unter der Leiste erhält jede Maschine der entsperrten Konfiguration eine eigene
 
 Eine Maschine, die nicht antwortet, erscheint als Karte „Nicht erreichbar“ mit dem Hinweis, zu prüfen, ob sie eingeschaltet und erreichbar ist. Die Aktualisieren-Schaltfläche einer Karte liest nur diese Maschine neu ein. **Maschine ansehen** öffnet die eigene Seite der Maschine.
 
-Die Karten setzen eine entsperrte Konfiguration voraus. Solange sie gesperrt ist, zeigt die Seite stattdessen den Sperrhinweis. Enthält der Plan die Web-Konsole nicht, zeigt die Seite einen Link zum Plan, und enthält die entsperrte Konfiguration keine Maschine, steht dort ein entsprechender Hinweis.
+Die Karten setzen eine entsperrte Konfiguration voraus. Solange sie gesperrt ist, zeigt die Seite stattdessen den Sperrhinweis. Enthält der Tarif die Web-Konsole nicht, zeigt die Seite einen Link zum Tarif, und enthält die entsperrte Konfiguration keine Maschine, steht dort ein entsprechender Hinweis.
 
 ## Mehr anfordern
 

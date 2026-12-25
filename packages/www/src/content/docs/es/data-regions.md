@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: es
-sourceHash: "3c3607151debb636"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
 # Regiones de datos
@@ -53,7 +53,7 @@ En la región EU, el almacenamiento de configuraciones, copias de seguridad y re
 
 Cloudflare sigue siendo una empresa estadounidense sometida al derecho estadounidense. Todos los planes con cuenta pueden además ejecutar el servicio de cuentas en su propio servidor: consulta [Instalación on-premise](/es/docs/on-premise).
 
-Cada región tiene su propia base de datos y su propio almacenamiento, y no hay consultas entre regiones. Dos flujos de datos las cruzan: el correo de Asia-Pacífico sale del endpoint de la UE, y la telemetría de todas las regiones va a un endpoint en la UE.
+Cada región tiene su propia base de datos y su propio almacenamiento, y no hay consultas entre regiones. Tres flujos de datos las cruzan. El correo de Asia-Pacífico sale del endpoint de la UE. La telemetría de todas las regiones va a un endpoint en la UE. Si una organización ha aceptado el texto sobre Rediacc AI, sus chats van a través de la red mundial de Cloudflare a Anthropic. Anthropic puede tratarlos en Estados Unidos, Europa, Asia y Australia, y almacena datos en Estados Unidos. El [Acuerdo de encargo de tratamiento de datos](/es/data-processing-agreement) contiene los detalles.
 
 ## Cifrado de la configuración
 
@@ -63,7 +63,7 @@ Los blobs de configuración se cifran en el cliente antes de subirse, de modo qu
 
 - Una cuenta de usuario existe en exactamente una región.
 - Cada región tiene su propia base de datos y su propio bucket de almacenamiento.
-- Las claves de cifrado de la configuración nunca salen del dispositivo del cliente.
+- Rediacc guarda la clave de la organización solo en forma sellada y no puede abrirla. El servicio de comandos alojado recibe las claves de las partes de la configuración que abre ([qué partes, y durante cuánto tiempo](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Relacionado
 

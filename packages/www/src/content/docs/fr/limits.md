@@ -14,7 +14,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 # Limites et quotas
 
-Cette page rassemble les limites qui façonnent un déploiement. Trois sont strictes et ne bougent pas avec le matériel : 61 services par dépôt, un noyau Linux 6.1 minimum et le plafond de Let's Encrypt sur les certificats par domaine. Tout le reste est souple et grandit avec la machine. Les valeurs qui dépendent de l'offre (taille des dépôts, utilisateurs, dépôts, stockage de sauvegarde hébergé) figurent sur la [page des tarifs](/fr/pricing).
+Cette page rassemble les limites qui façonnent un déploiement. Trois sont strictes et ne bougent pas avec le matériel : 61 services par dépôt, un noyau Linux 6.1 minimum et le plafond de Let's Encrypt sur les certificats par domaine. Tout le reste est souple et grandit avec la machine. Les valeurs qui dépendent du forfait (taille des dépôts, utilisateurs, dépôts, stockage de sauvegarde hébergé) figurent sur la [page des tarifs](/fr/pricing).
 
 ## Services par dépôt
 

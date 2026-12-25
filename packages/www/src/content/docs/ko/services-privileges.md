@@ -14,7 +14,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 # 권한과 capability
 
-`up()`과 `down()`은 root가 아니라 범용 사용자(`rediacc`)로, 읽고 쓸 수 있는 위치를 제한하는 샌드박스 안에서 실행됩니다. 환경은 함수를 위해 만들어집니다. [서비스](/en/docs/services)에 나열된 변수, 리포지토리의 `REDIACC_SECRET_*` 값, 최소한의 `PATH`입니다. 어떤 경우에도 `sudo`는 사용할 수 없습니다. 커널에 샌드박스가 없는 머신은 `up()`과 `down()`을 제한 없이 실행하지 않고 거부합니다.
+`up()`과 `down()`은 root가 아니라 범용 사용자(`rediacc`)로, 읽고 쓸 수 있는 위치를 제한하는 샌드박스 안에서 실행됩니다. 환경은 함수를 위해 만들어집니다. [서비스](/en/docs/services)에 나열된 변수, 리포지터리의 `REDIACC_SECRET_*` 값, 최소한의 `PATH`입니다. 어떤 경우에도 `sudo`는 사용할 수 없습니다. 커널에 샌드박스가 없는 머신은 `up()`과 `down()`을 제한 없이 실행하지 않고 거부합니다.
 
 ## 실패하는 것과 해결 방법
 
@@ -32,7 +32,7 @@ sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 
 ## 더 많은 접근 권한 부여
 
-접근 권한은 운영자만 리포지토리 밖에서 부여합니다.
+접근 권한은 운영자만 리포지터리 밖에서 부여합니다.
 
 ```bash
 rdc repo privilege grant my-app --path /srv/data:rw
@@ -41,8 +41,8 @@ rdc repo privilege show my-app
 rdc repo privilege revoke my-app --path /srv/data
 ```
 
-- `--path`는 경로 하나를 추가하며, `:rw`를 주지 않으면 읽기 전용입니다. 머신은 다른 리포지토리, 데이터스토어, Rediacc 자체 구성에 닿는 경로를 거부합니다.
-- `--root`는 권한을 낮추지 않고 함수를 root로 실행합니다. 콜드 백업은 이런 리포지토리를 거부합니다.
+- `--path`는 경로 하나를 추가하며, `:rw`를 주지 않으면 읽기 전용입니다. 머신은 다른 리포지터리, 데이터스토어, Rediacc 자체 구성에 닿는 경로를 거부합니다.
+- `--root`는 권한을 낮추지 않고 함수를 root로 실행합니다. 콜드 백업은 이런 리포지터리를 거부합니다.
 - 운영자가 에이전트를 시작하기 전에 `REDIACC_ALLOW_GRAND_REPO`를 설정하지 않았다면 에이전트는 `--root`를 부여할 수 없습니다.
 - 포크는 권한 부여 없이 시작합니다.
 
@@ -56,7 +56,7 @@ rdc repo privilege revoke my-app --path /srv/data
 # rediacc:needs device=nvidia.com/gpu=all
 ```
 
-`up()`은 선언을 부여된 권한과 비교합니다. 부족한 것이 있으면 어떤 줄도 실행되기 전에 `up()`이 거부되고, 메시지가 정확한 부여 명령을 출력합니다. `down()`은 이를 검사하지 않으므로 편집된 주석이 운영자의 `repo down`을 막을 수 없습니다. `machine converge`는 이런 리포지토리를 `needs_lifecycle_grant`로 건너뜁니다.
+`up()`은 선언을 부여된 권한과 비교합니다. 부족한 것이 있으면 어떤 줄도 실행되기 전에 `up()`이 거부되고, 메시지가 정확한 부여 명령을 출력합니다. `down()`은 이를 검사하지 않으므로 편집된 주석이 운영자의 `repo down`을 막을 수 없습니다. `machine converge`는 이런 리포지터리를 `needs_lifecycle_grant`로 건너뜁니다.
 
 ## capability 레이블
 
@@ -75,7 +75,7 @@ services:
       - "rediacc.wireguard=true"
 ```
 
-모든 서비스는 호스트 네트워킹을 사용하므로, WireGuard 터널이 호스트의 라우팅을 바꾸지 않도록 컨테이너 안의 네트워크 네임스페이스로 한정하세요. `privileged: true`, `pid: host`, `ipc: host` 같은 옵션은 레이블과 상관없이 거부되며, 리포지토리의 Docker 데몬이 `403`으로 응답합니다.
+모든 서비스는 호스트 네트워킹을 사용하므로, WireGuard 터널이 호스트의 라우팅을 바꾸지 않도록 컨테이너 안의 네트워크 네임스페이스로 한정하세요. `privileged: true`, `pid: host`, `ipc: host` 같은 옵션은 레이블과 상관없이 거부되며, 리포지터리의 Docker 데몬이 `403`으로 응답합니다.
 
 ## 관련 문서
 
