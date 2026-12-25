@@ -80,6 +80,15 @@
       "dependents": []
     },
     {
+      "glob": "pkg/ageflag/**",
+      "packages": [
+        "pkg/ageflag"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
       "glob": "pkg/apply/kube/**",
       "packages": [
         "pkg/apply/kube"
@@ -1119,6 +1128,7 @@
         "cmd/detectwasm",
         "cmd/modelsign",
         "cmd/renet",
+        "pkg/ageflag",
         "pkg/apply/kube",
         "pkg/approval",
         "pkg/atomicjson",
@@ -1243,6 +1253,8 @@
         "pkg/infra/aptsources",
         "pkg/infra/bridgesvc",
         "pkg/infra/docker",
+        "pkg/infra/hostcmd",
+        "pkg/infra/hostcmd/hosttest",
         "pkg/infra/image",
         "pkg/infra/opsconfig",
         "pkg/infra/pkgset",
@@ -1253,9 +1265,18 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/approval",
+        "pkg/backuphook",
+        "pkg/certexport",
+        "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
+        "pkg/datastore",
         "pkg/functions",
         "pkg/functions/commands",
         "pkg/functions/compatibility",
+        "pkg/hub",
         "pkg/infra/ceph",
         "pkg/infra/mesh",
         "pkg/infra/vm",
@@ -1264,7 +1285,38 @@
         "pkg/infra/vm/qemu",
         "pkg/infra/vm/terraform",
         "pkg/infra/vm/windows",
-        "pkg/ssh"
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kube/registry",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/nodeteardown",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/rbd",
+        "pkg/recipe",
+        "pkg/repodiff",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/router",
+        "pkg/schedule",
+        "pkg/ssh",
+        "pkg/sshca",
+        "pkg/systemctl",
+        "pkg/thinpool",
+        "pkg/toolexec",
+        "pkg/toolexec/ceph",
+        "pkg/toolexec/devicemapper",
+        "pkg/trim"
       ]
     },
     {
