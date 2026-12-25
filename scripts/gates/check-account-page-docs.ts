@@ -59,6 +59,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { localesOn } from '@rediacc/locales';
+import { helpStaysEnglish } from '../../packages/www/scripts/lib/english-help.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
@@ -895,9 +897,15 @@ async function main(): Promise<void> {
   };
   const locales = fs
     .readdirSync(content)
-    .filter((d) => /^[a-z]{2}$/.test(d) && fs.statSync(path.join(content, d)).isDirectory())
+    .filter(
+      (d) =>
+        (localesOn('docs') as readonly string[]).includes(d) &&
+        fs.statSync(path.join(content, d)).isDirectory()
+    )
     .sort();
-  const docExists = (l: string, d: string) =>
+  // A page that a language shows in English on purpose stands at its address all the same.
+  const docExists = (l: string, d: string): boolean =>
+    (l !== 'en' && helpStaysEnglish(d, l) && docExists('en', d)) ||
     fs.existsSync(path.join(content, l, `${d}.md`)) ||
     fs.existsSync(path.join(content, l, `${d}.mdx`));
   const anchorsOf = (d: string): string[] | null => {

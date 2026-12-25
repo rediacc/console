@@ -4,6 +4,8 @@ Self-hosted infrastructure platform. Each machine runs Docker-based repositories
 
 For what the platform does, see [rediacc.com](https://www.rediacc.com). For how the codebase is organised and how to work in it, see `CLAUDE.md`.
 
+This software contains encryption. European Union law forbids its supply to, and its use in, Russia, Belarus and North Korea. Licenses are not issued there.
+
 ## Clone it blobless
 
 ```bash

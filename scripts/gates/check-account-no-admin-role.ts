@@ -18,7 +18,7 @@
  * nothing checked.
  *
  * A list IMPORTED from `@rediacc/shared/<sub>` resolves too: the `export const NAME = [...]` of that
- * module's directory (`packages/shared/src/<sub>/`) is read, so a shared list holding `admin` beside
+ * module (`packages/shared/src/<sub>.ts`, or the directory `<sub>/`) is read, so a shared list holding `admin` beside
  * `customer` or `root` is policed like a same-file one. A name that resolves nowhere is still refused.
  *
  * ---- gate ----
@@ -124,22 +124,42 @@ export function enumArrays(
 }
 
 /**
- * The string-literal lists a file imports from `@rediacc/shared/<sub>`: every `const NAME = [...]` of the .ts files
- * (tests aside) in `packages/shared/src/<sub>/`, kept for the names the file imports.
+ * The string-literal lists a file imports from `@rediacc/shared/<sub>`: every `const NAME = [...]` of
+ * `packages/shared/src/<sub>.ts`, or of the .ts files (tests aside) in the directory `<sub>/`, kept for the names the file
+ * imports.
  */
-export function importedLists(src: string, sharedRoot: string): Map<string, string[]> {
+export function importedLists(
+  src: string,
+  sharedRoot: string,
+  ownDir?: string
+): Map<string, string[]> {
   const out = new Map<string, string[]>();
+  if (ownDir) {
+    const own = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'(\.{1,2}\/[\w./-]+)\.js'/g;
+    for (const [, names = '', target = ''] of src.matchAll(own)) {
+      const file = path.join(ownDir, `${target}.ts`);
+      if (!fs.existsSync(file)) continue;
+      const lists = constArrays(fs.readFileSync(file, 'utf-8'), new Map(), true);
+      for (const name of names.split(',').map((n) => n.replace(/^\s*type\s+/, '').trim())) {
+        const values = lists.get(name);
+        if (values) out.set(name, values);
+      }
+    }
+  }
   const importRe = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'@rediacc\/shared\/([\w/-]+)'/g;
   for (let m = importRe.exec(src); m; m = importRe.exec(src)) {
-    const dir = path.join(sharedRoot, m[2] as string);
-    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
+    const target = path.join(sharedRoot, m[2] as string);
+    const isDir = fs.existsSync(target) && fs.statSync(target).isDirectory();
+    const files = isDir
+      ? fs.readdirSync(target).map((file) => path.join(target, file))
+      : [`${target}.ts`].filter((file) => fs.existsSync(file));
     const names = (m[1] ?? '')
       .split(',')
       .map((n) => n.replace(/^\s*type\s+/, '').trim())
       .filter((n) => n !== '');
-    for (const file of fs.readdirSync(dir)) {
+    for (const file of files) {
       if (!file.endsWith('.ts') || file.endsWith('.test.ts') || file.endsWith('.d.ts')) continue;
-      const lists = constArrays(fs.readFileSync(path.join(dir, file), 'utf-8'), new Map(), true);
+      const lists = constArrays(fs.readFileSync(file, 'utf-8'), new Map(), true);
       for (const name of names) {
         const values = lists.get(name);
         if (values) out.set(name, values);
@@ -231,6 +251,10 @@ function selftest(): void {
   if (judge(`${imp}z.enum(OTHER_ROLES);`, lists).unresolved.length !== 1)
     fail('an imported name that resolves nowhere was read as resolved');
   console.log('  PASS  an imported name the shared module does not define stays unresolved');
+  const oneFile = "import { SHARED_ROLES } from '@rediacc/shared/roles/index';\n";
+  if (judge(`${oneFile}z.enum(SHARED_ROLES);`, importedLists(oneFile, sharedDir)).bad.length !== 1)
+    fail('a list imported from one file of the shared code was not resolved and policed');
+  console.log('  PASS  a list imported from one shared file is resolved, and its admin is caught');
   // A shared list the module keeps private is not what an import names (review d025e58a.1): its twin below holds admin, and must stay unread.
   fs.writeFileSync(
     path.join(sharedDir, 'roles', 'private.ts'),
@@ -265,7 +289,7 @@ function selftest(): void {
 }
 
 function main(): void {
-  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (15 controls)')) return;
+  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (16 controls)')) return;
   let checked = 0;
   let failed = false;
   for (const rel of TARGETS) {
@@ -278,7 +302,10 @@ function main(): void {
       continue;
     }
     const text = fs.readFileSync(p, 'utf-8');
-    const v = judge(text, importedLists(text, path.join(ROOT, 'packages', 'shared', 'src')));
+    const v = judge(
+      text,
+      importedLists(text, path.join(ROOT, 'packages', 'shared', 'src'), path.dirname(p))
+    );
     if (v.userEnums === 0) {
       console.error(
         `✗ ${rel} holds no enum containing 'customer' or 'root'; the user-role enum moved or was renamed, so this gate sees nothing. Update TARGETS.`

@@ -156,6 +156,31 @@ def test_delta_terms_acceptance_row_names_the_version_in_force() -> None:
     assert on_the_day["sha256"] in sql
 
 
+def test_a_terms_version_without_a_release_day_is_not_in_force() -> None:
+    def version(name: str, material: bool, release: str | None = None) -> dict[str, typing.Any]:
+        day = {} if release is None else {"releaseDay": release}
+        return {"version": name, "effective": name, "material": material, **day}
+
+    versions = [
+        version("2026-01-01", True, "2026-01-01"),
+        version("2026-02-01", False),
+        version("2026-03-01", True),
+        version("2026-04-01", False),
+        version("2026-05-01", True, "2026-06-01"),
+    ]
+    picked = {
+        day: seed_smoke.terms_in_force(day, versions)["version"]
+        for day in ("2026-01-15", "2026-02-15", "2026-05-15", "2026-06-01")
+    }
+    # The server serves a correction with its text, and a change only from its release day on.
+    assert picked == {
+        "2026-01-15": "2026-01-01",
+        "2026-02-15": "2026-02-01",
+        "2026-05-15": "2026-02-01",
+        "2026-06-01": "2026-05-01",
+    }
+
+
 def test_delta_port_seeds_terms_after_the_twins_batch(tmp_path: pathlib.Path) -> None:
     (tmp_path / "py").mkdir()
     env = ts.py_env(

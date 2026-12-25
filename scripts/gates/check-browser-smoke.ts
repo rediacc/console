@@ -163,6 +163,12 @@ const CONTRAST_PHONE_ROUTES = [
  */
 const KNOWN_WEAK_TEXT: Record<string, string> = {};
 
+/** The menu "Location and language" in the header bar (packages/www/src/components/PlaceMenu.tsx). */
+const PLACE_TRIGGER = '.place-menu--bar button.place-trigger';
+const LANGUAGE_FIELD = '.place-menu--bar [data-field="language"] [role="combobox"]';
+const LANGUAGE_OPTION = '.place-menu--bar [data-field="language"] [role="option"]';
+const OTHER_LANGUAGE = `${LANGUAGE_OPTION}[aria-selected="false"]`;
+
 /**
  * Open the language menu and wait for its options, instead of counting once.
  *
@@ -172,7 +178,9 @@ async function openLangMenu(
   page: import('playwright').Page,
   waitMs = 5_000,
   triggerSel = '.language-trigger-icon',
-  optionSel = '.language-option'
+  optionSel = '.language-option',
+  /** The field in the opened panel that holds the options; none when the trigger opens them itself. */
+  fieldSel?: string
 ): Promise<number> {
   const count = () => page.locator(optionSel).count();
   const poll = async (): Promise<number> => {
@@ -184,10 +192,20 @@ async function openLangMenu(
     }
     return n;
   };
-  await page.locator(triggerSel).first().click();
+  const open = async () => {
+    await page.locator(triggerSel).first().click();
+    // A panel that did not open has no field: the options are then missing below, and reported.
+    if (fieldSel)
+      await page
+        .locator(fieldSel)
+        .first()
+        .click({ timeout: waitMs })
+        .catch(() => {});
+  };
+  await open();
   let n = await poll();
   if (n < 2) {
-    await page.locator(triggerSel).first().click();
+    await open();
     n = Math.max(n, await poll());
   }
   return n;
@@ -464,13 +482,13 @@ interface Finding {
  * roots. Any other console error, and any other 404, still fails. The selftest below plants
  * a non-media 404 to prove that is true.
  *
- * The same holds for the two endpoints a static `dist/` server cannot answer: Cloudflare's
- * `/cdn-cgi/trace` (the pricing page's VAT toggle reads the visitor's country from it) and
+ * The same holds for the two endpoints a static `dist/` server cannot answer: the www Worker's
+ * `/api/geo` (the menu "Location and language" reads the visitor's country from it) and
  * the account server's `/account/api/` (the pricing calculator estimates on load). Both exist
  * only at the edge, in front of the same pages, so a 404 for them here says nothing about
  * what a visitor sees.
  */
-const ABSENT_BY_DESIGN = /\/assets\/(videos|tutorials)\/|\/cdn-cgi\/trace$|\/account\/api\//;
+const ABSENT_BY_DESIGN = /\/assets\/(videos|tutorials)\/|\/api\/geo$|\/account\/api\//;
 
 /** The console text Chromium emits for a failed subresource. It carries no URL. */
 const GENERIC_RESOURCE_ERROR = /Failed to load resource/i;
@@ -590,9 +608,15 @@ async function main(): Promise<void> {
         findings.push({ route, kind: 'a11y', detail });
 
       // The language switcher is an island: if it fails to hydrate, the trigger is inert and the visitor is stranded in one locale. Assert the whole path, not its markup.
-      const hasTrigger = await page.locator('.language-trigger-icon').count();
+      const hasTrigger = await page.locator(PLACE_TRIGGER).count();
       if (hasTrigger > 0) {
-        const opts = await openLangMenu(page);
+        const opts = await openLangMenu(
+          page,
+          5_000,
+          PLACE_TRIGGER,
+          LANGUAGE_OPTION,
+          LANGUAGE_FIELD
+        );
         if (opts < 2) {
           findings.push({
             route,
@@ -601,7 +625,7 @@ async function main(): Promise<void> {
           });
         } else {
           const before = page.url();
-          await page.locator('.language-option').first().click();
+          await page.locator(OTHER_LANGUAGE).first().click();
           await page.waitForTimeout(1200);
           if (page.url() === before) {
             findings.push({
@@ -723,10 +747,10 @@ async function main(): Promise<void> {
 
     if (selftest) {
       const scopeOk =
-        isAbsentByDesign('http://x/cdn-cgi/trace') &&
+        isAbsentByDesign('http://x/api/geo') &&
         isAbsentByDesign('http://x/account/api/v1/pricing/estimate') &&
         !isAbsentByDesign('http://x/assets/app.js') &&
-        !isAbsentByDesign('http://x/en/cdn-cgi/trace/other.js');
+        !isAbsentByDesign('http://x/api/geo/other.js');
       console.log(
         `  ${scopeOk ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: only edge-only endpoints and absent media are excused, an ordinary asset 404 is not`
       );

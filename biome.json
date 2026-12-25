@@ -386,6 +386,16 @@
       }
     },
     {
+      "includes": ["private/account/web/src/pages/join/SignStep.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/cli/src/services/__tests__/persist-unification.test.ts"],
       "assist": {
         "actions": {

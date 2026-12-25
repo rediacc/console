@@ -13,7 +13,9 @@ from typing import Any
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.ops import deploy_bench
+from rediacc_ci.deploy import set_account_worker_secrets
+from rediacc_ci.legal.entity import OPTIONAL_VAULT_NAMES, UNBOUND_VAULT_NAMES
+from rediacc_ci.ops import deploy_bench, login_bench
 from rediacc_ci.proof import live_tier
 from rediacc_ci.tests.test_proof_surfaces import World, _write
 from rediacc_ci.well_known import BENCH_ORIGIN, CONTACT_EMAIL, NOTIFY_NOREPLY_EMAIL
@@ -768,7 +770,9 @@ def test_the_payload_carries_the_cloudflare_account_id(monkeypatch):
 
 def _legal_entity_names() -> set[str]:
     supply = json.loads(paths.from_root(".ci", "config", "secret-supply.json").read_text("utf-8"))
-    return set(supply["consumers"]["legal-entity"]["required"])
+    # An optional value of the record is optional in the profile and still belongs to the contracting party.
+    bound = set(OPTIONAL_VAULT_NAMES) - set(UNBOUND_VAULT_NAMES)
+    return set(supply["consumers"]["legal-entity"]["required"]) | bound
 
 
 # The bank transfer details and the invoice foot line (operator decision 2026-12-17).
@@ -1054,6 +1058,59 @@ def test_the_payload_carries_the_ai_gateway_logs_token(monkeypatch):
     _bench_env(monkeypatch, AI_GATEWAY_LOGS_TOKEN="")
     with pytest.raises(deploy_bench.DeployError, match="AI_GATEWAY_LOGS_TOKEN"):
         deploy_bench.secrets_payload()
+
+
+def test_the_payload_carries_the_interview_and_chat_settings_that_are_set(monkeypatch):
+    """Optional on every Worker: a set value is pushed, a missing, blank or placeholder one is left out and refuses nothing."""
+    names = set_account_worker_secrets.PARTNER_PROGRAM_KEYS
+    for name in names:
+        monkeypatch.delenv(name, raising=False)
+    _bench_env(monkeypatch)
+    assert not set(names) & set(deploy_bench.secrets_payload())
+    _bench_env(
+        monkeypatch,
+        INTERVIEW_SORT_URL="https://sort.example.invalid",
+        INTERVIEW_SORT_KEY=login_bench.PLACEHOLDER,
+        INTERVIEW_VOICE_KEY_EU="  ",
+        PARTNER_CHAT_KEY="chat",
+        PARTNER_CHAT_REGION="us",
+    )
+    payload = deploy_bench.secrets_payload()
+    assert {k: payload[k] for k in names if k in payload} == {
+        "INTERVIEW_SORT_URL": "https://sort.example.invalid",
+        "PARTNER_CHAT_KEY": "chat",
+        "PARTNER_CHAT_REGION": "us",
+    }
+
+
+def test_the_payload_carries_the_shop_day_and_the_phone_of_the_seller_only_when_set(monkeypatch):
+    names = set_account_worker_secrets.SELLER_OPTIONAL_KEYS
+    assert names == ("SELLER_OSS_FROM", "SELLER_PHONE")
+    for name in names:
+        monkeypatch.delenv(name, raising=False)
+    _bench_env(monkeypatch)
+    assert not set(names) & set(deploy_bench.secrets_payload())
+    _bench_env(monkeypatch, SELLER_OSS_FROM="2027-01-01", SELLER_PHONE="+000 000 0000")
+    payload = deploy_bench.secrets_payload()
+    assert [payload[name] for name in names] == ["2027-01-01", "+000 000 0000"]
+
+
+def test_the_optional_seller_names_live_in_openbao_only():
+    config = paths.from_root(".ci", "config")
+    names = list(set_account_worker_secrets.SELLER_OPTIONAL_KEYS)
+    supply = json.loads((config / "secret-supply.json").read_text("utf-8"))
+    bao = json.loads((config / "bao-secret-map.json").read_text("utf-8"))
+    bws = json.loads((config / "bws-secret-map.json").read_text("utf-8"))
+    assert supply["consumers"]["seller-optional"]["optional"] == names
+    assert [bao["secrets"].get(name) for name in names] == ["admin/%s" % name for name in names]
+    assert not set(names) & set(bws["secrets"])
+
+
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_the_bench_sorting_key_comes_from_the_existing_bench_entry_and_is_optional(region):
+    supply = json.loads(paths.from_root(".ci", "config", "secret-supply.json").read_text("utf-8"))
+    profile = supply["consumers"]["deploy-bench-%s" % region]
+    assert "ANTHROPIC_API_KEY_BENCH > INTERVIEW_SORT_KEY" in profile["optional"]
 
 
 def test_the_rotation_check_runs_directly_off_the_rotation_profile(monkeypatch, tmp_path):

@@ -79,6 +79,12 @@ def root(tmp_path: pathlib.Path) -> pathlib.Path:
             "\u200b", "\\u200b"
         )
         put("%s/%s.json" % (legal_dates.TRANSLATIONS_REL, language), text + "\n")
+    # A language without legal texts of its own: its readers get the English ones.
+    put(legal_dates.TRANSLATIONS_REL + "/pl.json", '{\n  "pages": {}\n}\n')
+    put(
+        legal_dates.LEGAL_TEXTS_REL,
+        json.dumps({"texts": [{"id": d, "languages": ["de", "ja"]} for d in DOCUMENTS]}),
+    )
     put(legal_dates.TRANSLATIONS_REL + "/.translation-hashes.json", "{}")
     put(legal_dates.DORMANT_REL, "// before\n" + FLOOR + "// after\n")
     for document, (_, versions) in DOCUMENTS.items():
@@ -172,6 +178,27 @@ def test_only_the_date_changes_in_each_language(root) -> None:
             want = want.replace(label % old, label % new[language])
         assert files[rel] == want
         assert "\\u200b" in want
+    # No text of its own, so no date and no edit.
+    assert legal_dates.TRANSLATIONS_REL + "/pl.json" not in files
+
+
+def test_the_country_and_the_languages_of_the_newest_version_go_on(root) -> None:
+    file = root / ".ci/config/legal-documents.json"
+    manifest = json.loads(file.read_text(encoding="utf-8"))
+    newest = manifest["documents"]["terms-of-service"]["versions"][-1]
+    newest |= {"seller": "XX", "translations": {"de": "x"}}
+    file.write_text(json.dumps(manifest), encoding="utf-8")
+    german = legal_dates.archive_rel("terms-of-service", "2026-12-18", "de")
+    (root / german).write_text("text")
+    planned = _plan(root, Targets())
+    terms = next(m for m in planned.merges if m.document == "terms-of-service")
+    assert terms.version["seller"] == "XX"
+    assert terms.version["translations"] == {"de": ""}
+    assert german in planned.unused
+    # A German archive of the release day that git knows is as fixed as the English one.
+    (root / legal_dates.archive_rel("terms-of-service", "2027-01-05", "de")).write_text("other")
+    with pytest.raises(legal_dates.RefusedError, match=r"2027-01-05\.de\.txt exists already"):
+        _plan(root, Targets())
 
 
 def test_the_dormancy_floor_moves_along(root) -> None:
@@ -343,6 +370,31 @@ def test_a_draft_that_has_the_dates_already_gets_the_release_day_and_keeps_its_a
     ]
 
 
+def test_the_archived_translations_are_held_as_the_english_archive_is(root) -> None:
+    """The release day is added beside them: their hashes stay. One that is missing is restored first."""
+    file = root / ".ci/config/legal-documents.json"
+    manifest = json.loads(file.read_text(encoding="utf-8"))
+    terms = manifest["documents"]["terms-of-service"]["versions"]
+    terms[1:] = [_v("2027-01-05", COMMON, material=True) | {"translations": {"de": "of the file"}}]
+    file.write_text(json.dumps(manifest), encoding="utf-8")
+    for language in ("en", "de"):
+        rel = legal_dates.archive_rel("terms-of-service", "2027-01-05", language)
+        (root / rel).write_text("text")
+    for heroes in ("en", "de", "ja"):
+        catalog = root / legal_dates.TRANSLATIONS_REL / (heroes + ".json")
+        dates = legal_dates.long_dates([heroes], ["2027-01-17", COMMON])[heroes]
+        text = catalog.read_text(encoding="utf-8")
+        catalog.write_text(text.replace(dates["2027-01-17"], dates[COMMON]), encoding="utf-8")
+    planned = _plan(root, Targets())
+    dated = next(m for m in planned.merges if m.document == "terms-of-service")
+    assert dated.version == {**terms[1], "releaseDay": "2027-01-05"}
+    assert planned.redone == []
+    assert not [rel for rel in planned.unused if "terms-of-service" in rel and "2027" in rel]
+    (root / rel).unlink()
+    with pytest.raises(legal_dates.RefusedError, match=r"05\.de\.txt is missing here"):
+        _plan(root, Targets())
+
+
 def test_a_known_archive_that_is_missing_on_disk_is_restored_and_not_rendered_again(root) -> None:
     _dated_and_committed(root)
     (root / legal_dates.archive_rel("terms-of-service", "2027-01-05")).unlink()
@@ -383,6 +435,9 @@ def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
 
     assert legal_dates.write(root, planned, run) is None
     assert ran == legal_dates.commands(planned)
+    records = [c for c in ran if "scripts/gen/legal-translations.ts" in c]
+    assert [c[c.index("--text") + 1] for c in records] == [m.document for m in planned.merges]
+    assert ran[: len(records)] == records
     stamp = next(c for c in ran if "scripts/gen/i18n-stamp-keys.ts" in c)
     # The two changed date lines and nothing else: a wider prefix would hide other stale translations.
     assert [c for c in stamp if c.startswith("pages.")] == [
@@ -411,7 +466,8 @@ def test_the_plan_writes_nothing_and_the_write_deletes_nothing(root) -> None:
 
 def test_a_failed_generator_is_reported(root) -> None:
     said = legal_dates.write(root, _plan(root, Targets()), lambda _r, _c: 1)
-    assert "gen-legal.ts --write` ended with 1" in (said or "")
+    assert "legal-translations.ts record --text terms-of-service" in (said or "")
+    assert "ended with 1" in (said or "")
 
 
 def test_the_common_date_keeps_the_promised_notice(root) -> None:
@@ -438,5 +494,7 @@ def test_the_real_texts_and_the_real_floor_can_be_dated() -> None:
     day = datetime.date(2099, 1, 1)
     planned = legal_dates.plan(root, day, day, only_the_first)
     assert {m.document for m in planned.merges} == set(manifest["documents"])
-    assert len([f for f in planned.files if f.startswith(legal_dates.TRANSLATIONS_REL)]) == 13
+    assert len([f for f in planned.files if f.startswith(legal_dates.TRANSLATIONS_REL)]) == len(
+        set().union(*legal_dates.written_languages(root).values())
+    )
     assert "'2099-02-05T00:00:00.000Z'" in planned.files[legal_dates.DORMANT_REL]

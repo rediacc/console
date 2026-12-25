@@ -32,6 +32,7 @@ if typing.TYPE_CHECKING:
 COMMON_DAYS = 35
 TRANSLATIONS_REL = "packages/www/src/i18n/translations"
 ARCHIVE_REL = "packages/www/public/legal/archive"
+LEGAL_TEXTS_REL = ".ci/config/legal-texts.json"
 DORMANT_REL = "private/account/src/services/account-lifecycle/dormant.service.ts"
 FLOOR_RE = re.compile(r"(export const DORMANT_NOTICE_FLOOR = ')[^']+(';)")
 # The two texts that carry the dormancy clauses.
@@ -39,7 +40,7 @@ FLOOR_DOCUMENTS = ("terms-of-service", "privacy-policy")
 # The long date of each language, as the heroes write it: {language: {day: text}}.
 DATES_JS = """
 const [languages, days] = JSON.parse(process.argv[1]);
-const text = (l, d) => new Intl.DateTimeFormat(`${l}-u-nu-latn`, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+const text = (l, d) => new Intl.DateTimeFormat(`${l}-u-ca-gregory-nu-latn`, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 console.log(JSON.stringify(Object.fromEntries(languages.map((l) => [l, Object.fromEntries(days.map((d) => [d, text(l, d)]))]))));
 """
 
@@ -103,6 +104,12 @@ def merge_document(
         "material": any(v["material"] for v in replaced),
         "releaseDay": day.isoformat(),
     }
+    # The newest text goes on: the country it is written for, and the languages an order can rest on. The generator archives those again and fills the hashes.
+    newest = replaced[-1]
+    if "seller" in newest:
+        version["seller"] = newest["seller"]
+    if newest.get("translations"):
+        version["translations"] = dict.fromkeys(newest["translations"], "")
     if published and version["version"] <= versions[published - 1]["version"]:
         raise RefusedError(
             "%s: the release day %s does not follow the public version %s"
@@ -163,8 +170,21 @@ def with_hero_date(text: str, catalog_key: str, old: str, new: str, where: str) 
     return out
 
 
-def archive_rel(document: str, version: str) -> str:
-    return "%s/%s-%s.txt" % (ARCHIVE_REL, document, version)
+def archive_rel(document: str, version: str, language: str = "en") -> str:
+    suffix = "" if language == "en" else ".%s" % language
+    return "%s/%s-%s%s.txt" % (ARCHIVE_REL, document, version, suffix)
+
+
+def archive_rels(document: str, version: dict[str, typing.Any]) -> list[str]:
+    """The archived text of a version and those of its translations."""
+    languages = ["en", *version.get("translations", {})]
+    return [archive_rel(document, version["version"], language) for language in languages]
+
+
+def written_languages(root: pathlib.Path) -> dict[str, set[str]]:
+    """Which languages have a text of their own, per document. A language that a document does not name shows the English one and has no date line."""
+    listed = json.loads((root / LEGAL_TEXTS_REL).read_text(encoding="utf-8"))["texts"]
+    return {text["id"]: {"en", *text["languages"]} for text in listed}
 
 
 def settle_archives(
@@ -177,30 +197,34 @@ def settle_archives(
     left: list[Merge] = []
     redone: list[str] = []
     for m in merges:
-        rel = archive_rel(m.document, m.version["version"])
+        rels = archive_rels(m.document, m.version)
         old = m.replaced[0]
-        wanted = {k: v for k, v in m.version.items() if k != "releaseDay"}
-        # The archive shows the version and its date and not the release day, which can be added beside it.
+        # The archive shows the version and its date and not the release day, which can be added beside it. The hashes of the translations are the generator's.
+        wanted = {k: v for k, v in m.version.items() if k not in ("releaseDay", "translations")}
         dated = len(m.replaced) == 1 and wanted.items() <= old.items()
-        version = legal_notice.Version(m.document, m.version["version"], m.version["effective"])
-        if (root / rel).exists():
-            if not known(root, rel) and not is_public(version):
-                redone.append(rel)
-            elif dated and old.get("releaseDay") == m.version["releaseDay"]:
-                continue
-            elif dated:
-                left.append(m._replace(version={**old, **m.version}))
-                continue
-            else:
-                raise RefusedError(
-                    "%s exists already with another text or date, and git knows it or a target serves it. An archive is never rewritten: take another release day"
-                    % rel
-                )
-        elif dated and (known(root, rel) or is_public(version)):
+        public = is_public(
+            legal_notice.Version(m.document, m.version["version"], m.version["effective"])
+        )
+        there = [rel for rel in rels if (root / rel).exists()]
+        kept = [rel for rel in rels if public or known(root, rel)]
+        lost = [rel for rel in kept if rel not in there]
+        if dated and lost:
             raise RefusedError(
                 "%s is missing here, and git knows it or a target serves it. An archive is never rewritten: restore the file first"
-                % rel
+                % lost[0]
             )
+        if there and not kept:
+            redone += there
+        elif there and not dated:
+            raise RefusedError(
+                "%s exists already with another text or date, and git knows it or a target serves it. An archive is never rewritten: take another release day"
+                % next((rel for rel in there if rel in kept), kept[0])
+            )
+        elif there:
+            if old.get("releaseDay") != m.version["releaseDay"]:
+                hashes = {k: old[k] for k in ("translations",) if k in old}
+                left.append(m._replace(version={**old, **m.version, **hashes}))
+            continue
         left.append(m)
     return left, redone
 
@@ -254,15 +278,19 @@ def plan(
         raise RefusedError("%s has no en.json" % TRANSLATIONS_REL)
     days = {m.version["effective"] for m in merges} | {m.replaced[-1]["effective"] for m in merges}
     dates = long_dates(list(catalogs), sorted(days))
+    written = written_languages(root)
     for language, file in catalogs.items():
         rel = "%s/%s" % (TRANSLATIONS_REL, file.name)
         with file.open(encoding="utf-8", newline="") as handle:
             text = handle.read()
         for m in merges:
+            if language not in written[m.document]:
+                continue
             old = dates[language][m.replaced[-1]["effective"]]
             new = dates[language][m.version["effective"]]
             text = with_hero_date(text, m.catalog_key, old, new, rel)
-        files[rel] = text
+        if any(language in written[m.document] for m in merges):
+            files[rel] = text
 
     floor = [m for m in merges if m.document in FLOOR_DOCUMENTS]
     if floor:
@@ -283,22 +311,29 @@ def plan(
         rel
         for m in merges
         for v in m.replaced
-        if v["version"] != m.version["version"]
-        and (root / (rel := archive_rel(m.document, v["version"]))).exists()
+        for rel in archive_rels(m.document, v)
+        if rel not in archive_rels(m.document, m.version)
         and rel not in redone
+        and (root / rel).exists()
     ]
     return Plan(merges, files, unused, redone)
 
 
 def commands(planned: Plan) -> list[tuple[str, ...]]:
-    """The generators and the gate that follow the edit. The stamp says that each language's new date was written with the English one, and only for the date lines this run changed."""
+    """The generators and the gates that follow the edit. The record and the stamp say that each language's new date was written with the English one, and only for the documents and date lines this run changed. The record comes first: without it the translations count as out of date, and the generator would leave them out."""
     keys = ["pages.%s.hero.effectiveDate" % m.catalog_key for m in planned.merges]
     stamp = [part for key in keys for part in ("--prefix", key)]
+    record = ("npx", "tsx", "scripts/gen/legal-translations.ts", "record")
     return [
+        *(
+            (*record, "--text", m.document, "--reader", "rediacc_ci.release.legal_dates")
+            for m in planned.merges
+        ),
         ("npx", "tsx", "scripts/gen/gen-legal.ts", "--write"),
         ("npx", "tsx", "scripts/gen/generate-translation-hashes.ts"),
         ("npx", "tsx", "scripts/gen/i18n-stamp-keys.ts", *stamp, "--restamp", "--write"),
         ("npx", "tsx", "scripts/gates/check-terms-version.ts"),
+        ("npx", "tsx", "scripts/gates/check-legal-translations.ts"),
     ]
 
 

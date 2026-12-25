@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
-  "of": 4,
-  "generatedAt": "2026-12-24T10:49:19.250Z",
+  "of": 5,
+  "generatedAt": "2026-12-25T22:06:36.127Z",
   "legs": [
     {
       "index": 1,
@@ -145,6 +145,21 @@
         "account-e2e:05-settings/05-03-axe.test.ts",
         "account-e2e:18-notifications/18-02-popups-clear-of-controls.test.ts",
         "account-e2e:05-settings/05-02-layout.test.ts"
+      ]
+    },
+    {
+      "index": 5,
+      "ids": [
+        "account-e2e:20-config-storage/20-17-first-config.test.ts",
+        "account-e2e:27-partner-program/27-01-switches-off.test.ts",
+        "account-e2e:27-partner-program/27-02-operator-opens.test.ts",
+        "account-e2e:27-partner-program/27-03-introduction-to-payout.test.ts",
+        "account-e2e:27-partner-program/27-04-late-code.test.ts",
+        "account-e2e:27-partner-program/27-05-doubtful-business.test.ts",
+        "account-e2e:27-partner-program/27-06-refer-and-earn.test.ts",
+        "account-e2e:27-partner-program/27-07-phone-and-rtl.test.ts",
+        "account-e2e:27-partner-program/27-08-suspend-and-end.test.ts",
+        "account-e2e:27-partner-program/27-09-joining-by-country.test.ts"
       ]
     }
   ]

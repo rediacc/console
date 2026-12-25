@@ -145,7 +145,8 @@ function keysOf(file: string, text: string): string[] {
 
 /** `  KEY: z.` or `  KEY: boolFromEnv` — a declared schema key. */
 // `z$` matters: prettier wraps a long chain, leaving `MIN_CLI_VERSION: z` with the `.string()` on the NEXT line. Requiring `z.` on one line silently dropped that key, so the gate extracted 84 of 85 and the `size < 40` floor is far too low to notice. A one-key loss here is a latent FALSE POSITIVE: the day a builder pushes that name, the gate calls a correct push line undeclared.
-const SCHEMA_KEY = /^\s{2}([A-Z][A-Z0-9_]*):\s*(?:z\.|z$|boolFromEnv)/gm;
+const SCHEMA_KEY =
+  /^\s{2}([A-Z][A-Z0-9_]*):\s*(?:z\.|z$|boolFromEnv|optional(?:Url|Text)Field\b)/gm;
 
 /**
  * Every two-space UPPERCASE key in the schema file, whatever its value looks like.

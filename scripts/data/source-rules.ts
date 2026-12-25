@@ -32,8 +32,11 @@
  * after it.
  */
 
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import path from 'node:path';
+import { localeStage, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { minimatch } from 'minimatch';
+import { OPERATOR_FILES } from '../lib/english-for-now.ts';
+import { readGlossary } from '../lib/glossary.ts';
 
 export interface RuleInstance {
   /** `<namespace>/<rule-name>`, exactly as ESLint reports it in `message.ruleId`. */
@@ -143,6 +146,14 @@ export function isGloballyIgnored(posixPath: string): boolean {
 }
 
 const CLI_EN_LOCALE_DIR = 'packages/cli/src/i18n/locales/en';
+const ACCOUNT_WEB_LOCALES = 'private/account/web/src/i18n/locales';
+/** The files of the operator in the languages that leave them to English (scripts/lib/english-for-now.ts). */
+const OPERATOR_FILES_IN_ENGLISH = Object.fromEntries(
+  NON_ENGLISH_LOCALES.filter((lang) => localeStage(lang, 'operator') !== 'open').map((lang) => [
+    lang,
+    [...OPERATOR_FILES],
+  ])
+);
 const ACCOUNT_WEB_EN_LOCALE_DIR = 'private/account/web/src/i18n/locales/en';
 
 /** Verbatim from `eslint.config/i18n.js`'s `UNTRANSLATED_BASE_PATTERNS`: shared across every locale tree, before each tree's own `extraUntranslatedPatterns`. */
@@ -207,19 +218,52 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
 
 /** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
 export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
-  it: ['^(Job|Account|Home)$'], // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
-  de: ['^(Terminal|Repositories)$'], // the same words in German (the console terminal pill; the plural German uses for repositories, statements.metric.repositories)
-  es: ['^Terminal$'], // the same word in Spanish (the console terminal pill)
-  et: ['^Terminal$'], // the same word in Estonian (the console terminal pill)
-  fr: ['^Terminal$'], // the same word in French (the console terminal pill)
-  pt: ['^Terminal$'], // the same word in Portuguese (the console terminal pill)
-  tr: ['^Terminal$'], // the same word in Turkish (the console terminal pill)
+  de: [
+    '^(Terminal|Repositories)$', // the same words in German (the console terminal pill; the plural German uses for repositories, statements.metric.repositories)
+    '^(Version|Website|Bank|Partner|Bonus)$', // ordinary German words, spelled as in English
+    '^BIC \\(optional\\)$', // the bank code and the German word for "optional" (earnings tax.bic)
+    '^(Tallinn|Berlin)$', // names of cities in German (offers.hours)
+  ],
+  es: [
+    '^Terminal$', // the same word in Spanish (the console terminal pill)
+    '^Partners?$', // the loanword the Spanish portal uses for our partners in every text
+    '^Asia$', // the Spanish name of the continent
+  ],
+  et: [
+    '^Terminal$', // the same word in Estonian (the console terminal pill)
+    '^(Number|Agent|Partner)$', // ordinary Estonian words, spelled as in English
+    '^Tallinn$', // the Estonian name of the city
+  ],
+  fr: [
+    '^Terminal$', // the same word in French (the console terminal pill)
+    '^(Agents|Note|Version|Corrections?|Net|Document|Direct|Conversation|Sources|Bonus)$', // ordinary French words, spelled as in English
+    '^(Europe|Tallinn|Berlin)$', // the continent and names of cities in French
+  ],
+  it: [
+    '^(Job|Account|Home)$', // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
+    '^(Email|Partner|Bonus)$', // the loanwords the Italian portal uses in every text
+    '^(Asia|Tallinn)$', // the Italian names of the continent and the city
+  ],
+  pt: [
+    '^Terminal$', // the same word in Portuguese (the console terminal pill)
+    '^Tallinn$', // the name of the city in the Portuguese portal
+  ],
+  tr: [
+    '^Terminal$', // the same word in Turkish (the console terminal pill)
+    '^(Net|Bonus)$', // ordinary Turkish words, spelled as in English
+    '^(Tallinn|Berlin)$', // names of cities in Turkish
+  ],
 };
 
 /** Same-as-English values one locale of the account server's email catalog shares with English (the account server's counterpart of ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS). */
 const ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
-  it: ['^Account$'], // the loanword Italian uses for an account (security.newDeviceLogin.labels.account)
-  de: ['^(Bank|Repositories)$'], // the German word for the bank in the payment details (billingNotice.payment.bank), and the plural German uses for repositories (valueStatement.repositories)
+  // 'Partner' is the word these languages use too; it is the name a partner without a shown name has on the leaderboard (partnerProgram.standings_announced.partner).
+  it: ['^(Account|Partner)$'], // 'Account' is the loanword Italian uses for an account (security.newDeviceLogin.labels.account)
+  es: ['^(Partner|Plan)$'], // 'Plan' is the Spanish word too (orderConfirmation.plan, offerRequest.labels.plan)
+  fr: ['^Contact$'], // the French word for a contact (offerRequest.labels.contact)
+  tr: ['^Plan$'], // the Turkish word for a plan (orderConfirmation.plan, offerRequest.labels.plan)
+  et: ['^Partner$'],
+  de: ['^(Bank|Partner|Repositories)$'], // the German word for the bank in the payment details (billingNotice.payment.bank), and the plural German uses for repositories (valueStatement.repositories)
 };
 
 const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
@@ -688,7 +732,14 @@ export function i18nJsonInstances(cfg: {
       modulePath: 'eslint-rules/i18n/translation-coverage.js',
       exportName: 'translationCoverage',
       files: [`${cfg.localesDir}/en/**/*.json`],
-      options: [{ localesDir: localesDirAbs, sourceLanguage: 'en', minimumCoverage: 100 }],
+      options: [
+        {
+          localesDir: localesDirAbs,
+          sourceLanguage: 'en',
+          minimumCoverage: 100,
+          englishForNow: cfg.localesDir === ACCOUNT_WEB_LOCALES ? OPERATOR_FILES_IN_ENGLISH : {},
+        },
+      ],
     },
     {
       ruleId: 'i18n/no-untranslated-values',
@@ -777,18 +828,27 @@ const CLI_JSON: RuleInstance[] = [
     options: [{ exemptFlags: [], exemptKeyPrefixes: [], foreignCommands: ['sudo virsh'] }],
   },
 ];
+/** The languages with a word list name their own texts that read as in English and are right (docs/i18n/glossary). */
+const LISTED_PATTERNS: Record<string, string[]> = Object.fromEntries(
+  NON_ENGLISH_LOCALES.flatMap((lang) => {
+    const same = readGlossary(path.join(import.meta.dirname, '../..'), lang)?.sameInEnglish;
+    return same
+      ? [[lang, same.map((text) => `^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)]]
+      : [];
+  })
+);
 const ACCOUNT_WEB_JSON = i18nJsonInstances({
   localesDir: 'private/account/web/src/i18n/locales',
   cliSyntax: { exemptCommandPrefixes: ACCOUNT_WEB_EXEMPT_PREFIXES },
   // commandTexts.json holds the command summaries of the console, and other pages quote rdc commands.
   cliFlags: true,
   extraUntranslatedPatterns: ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS,
-  localeUntranslatedPatterns: ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS,
+  localeUntranslatedPatterns: { ...LISTED_PATTERNS, ...ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS },
 });
 const ACCOUNT_JSON = i18nJsonInstances({
   localesDir: 'private/account/src/i18n/locales',
   extraUntranslatedPatterns: ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS,
-  localeUntranslatedPatterns: ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS,
+  localeUntranslatedPatterns: { ...LISTED_PATTERNS, ...ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS },
 });
 
 /** packages.js:186-233's www translation and tutorial-transcript SEO checks. */

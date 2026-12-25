@@ -410,7 +410,7 @@ def _accept_terms(d: Deps, jar: str) -> str:
     _, state = d.call("GET", API + "/portal/terms", None, {}, jar)
     if state.get("satisfied") is True:
         return "already"
-    manifest = ftr.terms_manifest()
+    manifest = ftr.offered_terms(state)
     status, _ = d.call(
         "POST",
         API + "/portal/terms/accept",

@@ -117,7 +117,7 @@ export function collectPairs(
       const enHash = app
         ? (src.ledgers.app[st.surface as AppSurface]?.[flatKey] ?? 'none')
         : (src.ledgers.www[flatKey] ?? 'none');
-      for (const locale of app ? appLocales(st.surface as AppSurface) : RULE_LOCALES) {
+      for (const locale of app ? appLocales(st.surface as AppSurface, st.key) : RULE_LOCALES) {
         if (locale === 'en') continue;
         const translation = resolveKey(catalogs[locale] ?? {}, flatKey);
         if (translation === undefined) continue;

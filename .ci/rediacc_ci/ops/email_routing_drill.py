@@ -437,8 +437,8 @@ def _digest_run(d: Deps, jar: str) -> tuple[int, int | None]:
     status, answer = d.call("POST", path, {}, {}, jar)
     code = answer.get("code") if isinstance(answer, dict) else None
     if status == 403 and code == ftr.TERMS_REQUIRED:
-        manifest = ftr.terms_manifest()
         _, state = d.call("GET", API + "/portal/terms", None, {}, jar)
+        manifest = ftr.offered_terms(state)
         d.call(
             "POST",
             API + "/portal/terms/accept",

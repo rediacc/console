@@ -221,6 +221,7 @@ KEPT_SCHEDULED_STEMS = {
     "ops-d1-size-report",
     # The weekly advisory check that every licensing-rule translation says the same rule as its English (Mondays 04:23 UTC).
     "ops-rule-registry-semantic",
+    "ops-guide-links",
     "tofu-provider-refresh",
 }
 
@@ -231,7 +232,7 @@ def test_discovery_pins_this_repos_scheduled_workflows():
     stems = {w["stem"] for w in SR.scheduled_workflows(root)}
     # Exact, no subtraction (review d9f8a401.1): box S1 of PLAN-retire-nightlies-and-mentions deleted ci-drift.yml and cd-release-stable.yml's schedule, so either one coming back is a new scheduled workflow this pin must name.
     assert stems == KEPT_SCHEDULED_STEMS
-    assert len(KEPT_SCHEDULED_STEMS) == 12
+    assert len(KEPT_SCHEDULED_STEMS) == 13
 
 
 # --------------------------------------------------------------------------- the verdict

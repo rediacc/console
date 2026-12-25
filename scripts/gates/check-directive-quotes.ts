@@ -119,7 +119,7 @@ const ANNEX_REF = /\bAnnex\s+(I|II|III)\b/i;
 const QUOTE_MARKER = /<!--\s*nis2-quote:\s*([^-][^>]*?)\s*-->/i;
 const SKIP_MARKER = /<!--\s*nis2-quote-skip:\s*([^>]*?)\s*-->/i;
 // Override the snapshot the next quote is verified against. Used in non-EU language files (ja/ar/ru/tr/zh/ko) when the directive quote is rendered in English with surrounding prose explaining why.
-const QUOTE_LANG_MARKER = /<!--\s*nis2-quote-lang:\s*([a-z]{2})\s*-->/i;
+const QUOTE_LANG_MARKER = /<!--\s*nis2-quote-lang:\s*([a-z]{2}(?:-[A-Z][a-z]{3})?)\s*-->/i;
 
 // Quote payload patterns.
 const BLOCKQUOTE_PAT = /^>\s*"([^"]+)"\s*$/;
@@ -272,13 +272,17 @@ function nearestSubstring(source: string, frag: string): string | undefined {
 function detectFileLang(filePath: string): ContentLang {
   const rel = path.relative(repoRoot, filePath).replace(/\\/g, '/');
   // packages/www/src/content/{blog,docs}/<lang>/... -> <lang>
-  const wwwMatch = rel.match(/^packages\/www\/src\/content\/(?:blog|docs)\/([a-z]{2})\//);
+  const wwwMatch = rel.match(
+    /^packages\/www\/src\/content\/(?:blog|docs)\/([a-z]{2}(?:-[A-Z][a-z]{3})?)\//
+  );
   if (wwwMatch) {
     const lang = wwwMatch[1] as ContentLang;
     if ((ALL_CONTENT_LANGS as readonly string[]).includes(lang)) return lang;
   }
   // private/growth/dist/nis2-directive-summary-<lang>-a4/... -> <lang>
-  const distMatch = rel.match(/^private\/growth\/dist\/nis2-directive-summary-([a-z]{2})-a4\//);
+  const distMatch = rel.match(
+    /^private\/growth\/dist\/nis2-directive-summary-([a-z]{2}(?:-[A-Z][a-z]{3})?)-a4\//
+  );
   if (distMatch) {
     const lang = distMatch[1] as ContentLang;
     if ((ALL_CONTENT_LANGS as readonly string[]).includes(lang)) return lang;

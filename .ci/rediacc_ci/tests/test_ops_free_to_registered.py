@@ -16,7 +16,7 @@ NOW = datetime(2026, 11, 11, 10, 30, 0, tzinfo=UTC)
 FREE_GUID = "44444444-4444-4444-8444-444444444444"
 FREE_SUBJECT = "free:" + "ab" * 16
 ISSUED_AT = "2026-11-11T10:30:05.123Z"
-MANIFEST = ftr.terms_manifest()
+MANIFEST = {"version": "2026-11-11", "sha256": "a" * 64}
 USER = "11111111-1111-4111-8111-111111111111"
 ORG = "22222222-2222-4222-8222-222222222222"
 SUB = "33333333-3333-4333-8333-333333333333"
@@ -202,10 +202,17 @@ class Fake:
             assert jar
             return 200, {}
         if tail == "/portal/terms":
-            return 200, {"satisfied": self.terms_accepted, "consentVariant": "US"}
+            return 200, {
+                "satisfied": self.terms_accepted,
+                "consentVariant": "US",
+                "latest": MANIFEST,
+            }
+        if tail == "/legal/terms":
+            return 200, {"terms": {"latest": MANIFEST}}
         if tail == "/portal/subscription":
             return self.gate_status, {"error": {"code": "TERMS_ACCEPTANCE_REQUIRED"}}
         if tail == "/portal/terms/accept":
+            assert (body["version"], body["sha256"]) == (MANIFEST["version"], MANIFEST["sha256"])
             assert (
                 body["shownNoticeSha256"]
                 == "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4"
@@ -313,6 +320,7 @@ def test_happy_path_order_and_evidence(capsys):
         "allowlist",
         "config-init",
         "status",
+        "GET /legal/terms",
         "POST /licenses/free",
         "POST /licenses/free",
         "register",

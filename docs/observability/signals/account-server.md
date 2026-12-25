@@ -133,5 +133,5 @@ Span name is `{METHOD} {routePath}`. Full OTel SDK initialized in `private/accou
 - `private/account/src/middleware/tracing.ts` — Hono tracing middleware
 - `private/account/src/middleware/error-handler.ts` — error handling and span status logic
 - `private/account/src/utils/record-error.ts` — `recordNonCriticalError()` helper
-- `private/account/src/utils/safe-error.ts` — what an error or a request path may say in traces and logs
-- `private/account/src/utils/console-guard.ts` — applies it to every console line of a deployed entry
+- `private/account/src/utils/safe-error.ts`: what an error or a request path may say in traces and logs
+- `private/account/src/utils/console-guard.ts`: applies it to every console line of a deployed entry

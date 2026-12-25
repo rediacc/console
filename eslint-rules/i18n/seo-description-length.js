@@ -1,4 +1,5 @@
 import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
+import { readingWidth } from './shared/reading-width.js';
 
 /**
  * ESLint rule to enforce SEO-friendly meta description lengths in translation JSON files.
@@ -31,7 +32,8 @@ function checkValue(env, value, fullPath) {
   const rendered = str.replaceAll(/\{\{[^}]+\}\}/g, 'placeholder');
   const len = rendered.length;
 
-  if (len < minLength) {
+  // Too short is a question of what the text says, so wide letters count twice there.
+  if (readingWidth(rendered) < minLength) {
     context.report({
       node: value,
       messageId: 'tooShort',

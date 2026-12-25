@@ -68,6 +68,9 @@ PORT_REL = ".ci/rediacc_ci/ops/build_server.py"
 
 # Everything the port imports, transitively. It imports nothing from `rediacc_ci` itself, so only the package markers travel; they are still needed for the module to be addressable in the copied tree.
 VENDORED = (
+    ".ci/rediacc_ci/build/__init__.py",
+    ".ci/rediacc_ci/build/cli_license.py",
+    "LICENSE",
     ".ci/rediacc_ci/__init__.py",
     ".ci/rediacc_ci/ops/__init__.py",
 )

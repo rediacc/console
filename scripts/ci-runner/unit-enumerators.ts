@@ -133,7 +133,7 @@ export async function opsTutorialUnits(repoRoot: string): Promise<Unit[]> {
   return pairs.map(({ slug }) => ({ id: `tutorial:${slug}` }));
 }
 
-/** The portal crawl, which runs in legs of its own (the `crawl-*` entries of test-account-e2e's matrix in ct-tests.yml, one per role) and so is no unit of the four legs. */
+/** The portal crawl, which runs in legs of its own (the `crawl-*` entries of test-account-e2e's matrix in ct-tests.yml, one per role) and so is no unit of the shard legs. */
 export const ACCOUNT_CRAWL_SPEC = '30-crawl/30-01-crawl.test.ts';
 
 /**

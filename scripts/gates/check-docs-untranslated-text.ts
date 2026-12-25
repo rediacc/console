@@ -45,7 +45,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { DEFAULT_LOCALE, localesOn } from '@rediacc/locales';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
 import {
   contentWords,
@@ -64,7 +64,7 @@ const DOCS_DIR = path.join(__dirname, '../../packages/www/src/content/docs');
 const REPO_ROOT = path.join(__dirname, '../..');
 
 // Languages to check (excluding English)
-const NON_ENGLISH_LANGS = NON_ENGLISH_LOCALES;
+const NON_ENGLISH_LANGS = localesOn('docs').filter((lang) => lang !== DEFAULT_LOCALE);
 
 // =============================================================================
 // PATTERN-BASED DETECTION (Layer 1)
@@ -80,8 +80,9 @@ const ENGLISH_PATTERNS = [
 
   // Common instruction patterns
   /\b(Click|Select|Enter|Choose|Pick|Use|Find|See|Watch|Review|Check)\s+the\s+\*\*/i,
-  // NOTE: "option"/"section" dropped — cross-language cognates (FR/ES/IT/DE "Option", "section"/"sezione") false-positived on correctly-translated non-English docs.
-  /\*\*\s*(button|field|menu|tab|link|icon|checkbox|dropdown|list|panel|window|dialog|modal|form|input|label|setting|configuration)\b/i,
+  // NOTE: "option"/"section"/"configuration" dropped — cross-language cognates (FR/ES/IT/DE "Option", "section"/"sezione") false-positived on correctly-translated non-English docs.
+  // The word behind a bold name ("**Save** button"). At the start of a bold text it may be a word of the language: Polish "Link", Danish "tab" (loss).
+  /[^\s*.:!?]\*\*\s+(button|field|menu|tab|link|icon|checkbox|dropdown|list|panel|window|dialog|modal|form|input|label|setting)\b/i,
 
   // Instruction endings
   /\b(button|option|field|section|window|dialog|form|panel|tab|menu)\s*\.$/i,

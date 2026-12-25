@@ -1,8 +1,10 @@
 /**
  * A proof ref (PLAN-ui-findings-docs-proof.md D2): a repository-relative path, then one of
- *   `#Symbol` or `#A.b.c`     a declaration, or a member path into one (preferred),
+ *   `#Symbol` or `#A.b.c`     a declaration, or a member path into one (preferred); in a JSON file, the path of a key,
  *   `#region:<name>`          the lines between `docs-proof: <name>` and `docs-proof-end: <name>` markers,
  *   `:<start>-<end>`          an inclusive 1-based line range (the fallback, reported as fragile).
+ * `agent:<file>` stands for a file in the folder of the server agent's commands (AGENT_DIR). The front matter of a help
+ * page is published text, and the folder's name is an internal one that check:ci-disclosure refuses there.
  * An absolute path or one that climbs out of the tree is refused here; a symlink inside the tree that points outside it
  * is refused by `readerAt` (resolve.ts), which checks each real path against the root's. Together no resolver reads
  * outside the root.
@@ -15,6 +17,14 @@ export type ParsedRef =
 export const REGION_NAME = /^[a-z0-9][a-z0-9-]*$/;
 const IDENT = /^[A-Za-z_$#][\w$]*$/;
 
+/** The folder that the prefix `agent:` stands for. */
+export const AGENT_DIR = 'private/renet/cmd/renet';
+const AGENT_PREFIX = 'agent:';
+
+/** The ref with `agent:` written out as its folder; every other ref as it is. */
+export const expandRef = (ref: string): string =>
+  ref.startsWith(AGENT_PREFIX) ? `${AGENT_DIR}/${ref.slice(AGENT_PREFIX.length)}` : ref;
+
 function badPath(file: string): string | undefined {
   if (!file) return 'the ref names no file';
   if (file.startsWith('/') || /^[A-Za-z]:/.test(file))
@@ -25,7 +35,8 @@ function badPath(file: string): string | undefined {
   return undefined;
 }
 
-export function parseRef(ref: string): ParsedRef | { error: string } {
+export function parseRef(raw: string): ParsedRef | { error: string } {
+  const ref = expandRef(raw);
   const hash = ref.indexOf('#');
   if (hash >= 0) {
     const file = ref.slice(0, hash);
@@ -54,5 +65,5 @@ export function parseRef(ref: string): ParsedRef | { error: string } {
       return { error: `line range ${start}-${end} is empty or inverted` };
     return { file, kind: 'range', start, end };
   }
-  return { error: `ref ${JSON.stringify(ref)} names no #symbol, #region:<name> or :<start>-<end>` };
+  return { error: `ref ${JSON.stringify(raw)} names no #symbol, #region:<name> or :<start>-<end>` };
 }

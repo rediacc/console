@@ -31,25 +31,23 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { equalityRecorder, summarizeControls } from '../lib/controls.js';
+import {
+  type LocaleList,
+  listProblems,
+  missingTexts,
+  readLocaleList,
+  WRITTEN_FILES,
+  writtenFiles,
+} from '../lib/locale-list.js';
 import { excludeArgs } from '../lib/record-dirs.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const SITE_CODES = new Set([
-  'en',
-  'de',
-  'es',
-  'fr',
-  'ja',
-  'ar',
-  'ru',
-  'tr',
-  'zh',
-  'et',
-  'ko',
-  'pt',
-  'it',
-]);
+/** Every language of the list: a copied list of hidden languages is as stray as one of open ones. */
+const SITE_CODES = new Set(readLocaleList(REPO_ROOT).languages.map((l) => l.code));
+
+/** A quoted language code, with its script where it has one (`zh-Hant`). */
+const CODE_LITERAL = /['"]([a-z]{2}(?:-[A-Z][a-z]{3})?)['"]/g;
 
 /** An array of at least this many locale codes is a locale LIST, not a coincidence. */
 const MIN_CODES = 5;
@@ -69,11 +67,6 @@ const ALLOWED: Array<{ file: string; reason: string }> = [
     reason:
       'the ONE deliberate copy: private/account/Dockerfile compiles this package in isolation ' +
       'with no workspace context, so it cannot depend on an unpublished workspace package',
-  },
-  {
-    file: 'packages/www/src/i18n/types.ts',
-    reason:
-      'LANGUAGES is a presentation ORDER, not a set; a compile-time assertion proves it is a permutation',
   },
   {
     file: 'scripts/gates/check-locale-sources.ts',
@@ -108,7 +101,7 @@ export function findStrayLocaleLists(root: string, files: string[]): Finding[] {
     if (!text.includes("'en'") && !text.includes('"en"')) continue; // cheap pre-filter
 
     for (const m of text.matchAll(arrayRe)) {
-      const codes = [...m[0].matchAll(/['"]([a-z]{2})['"]/g)].map((x) => x[1]);
+      const codes = [...m[0].matchAll(CODE_LITERAL)].map((x) => x[1]);
       const uniq = [...new Set(codes)];
       if (uniq.length < MIN_CODES) continue;
       if (!uniq.every((c) => SITE_CODES.has(c))) continue;
@@ -148,7 +141,7 @@ function checkDeclarationMatchesSource(root: string): string[] {
   const grab = (p: string) => {
     const t = fs.readFileSync(p, 'utf-8');
     const m = t.match(/SITE_LOCALES[^[]*\[([^\]]*)\]/);
-    return m ? [...m[1].matchAll(/['"]([a-z]{2})['"]/g)].map((x) => x[1]) : [];
+    return m ? [...m[1].matchAll(CODE_LITERAL)].map((x) => x[1]) : [];
   };
   const a = grab(js);
   const b = grab(dts);
@@ -187,6 +180,24 @@ function checkDeclarationMatchesSource(root: string): string[] {
     );
   }
   return problems;
+}
+
+/** The list, every place written from it, and the texts of each open language. */
+function checkListIsFollowed(root: string): string[] {
+  const list = readLocaleList(root);
+  const { files, problems } = writtenFiles(root, list);
+  return [
+    ...listProblems(list).map((p) => `packages/locales/site-locales.json: ${p}`),
+    ...problems,
+    ...files
+      .filter((f) => f.current !== f.expected)
+      .map(
+        (f) =>
+          `${f.file} does not follow packages/locales/site-locales.json. ` +
+          'Run: npx tsx scripts/gen/gen-locale-list.ts'
+      ),
+    ...missingTexts(root, list).map((f) => `${f} is missing, and its language is open`),
+  ];
 }
 
 function trackedFiles(root: string): string[] {
@@ -355,6 +366,88 @@ function selftest(): void {
     /defaultLocale is "de"/
   );
 
+  // ---- a planted language, on a copy of the files that are written from the list ----
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-plant-'));
+  const put = (rel: string, body: string) => {
+    fs.mkdirSync(path.join(copy, path.dirname(rel)), { recursive: true });
+    fs.writeFileSync(path.join(copy, rel), body);
+  };
+  const real = readLocaleList(REPO_ROOT);
+  // The planted languages start hidden, also in a tree where they are open already.
+  const PLANTED = ['pl', 'zh-Hant'];
+  for (const entry of real.languages) if (PLANTED.includes(entry.code)) entry.stage = 'hidden';
+  const written = WRITTEN_FILES.filter((f) => fs.existsSync(path.join(REPO_ROOT, f)));
+  for (const f of written) put(f, fs.readFileSync(path.join(REPO_ROOT, f), 'utf-8'));
+  put('packages/locales/site-locales.json', JSON.stringify(real, null, 2));
+  for (const f of writtenFiles(copy, real).files) put(f.file, f.expected);
+  // One entry is the folder of another, so each is written only while it is still missing.
+  const putTexts = (list: LocaleList) => {
+    for (const f of missingTexts(copy, list))
+      if (missingTexts(copy, list).includes(f)) put(f, '{}');
+  };
+  putTexts(real);
+  const plant = (change: (list: LocaleList) => void) => {
+    const list = structuredClone(real);
+    change(list);
+    put('packages/locales/site-locales.json', JSON.stringify(list, null, 2));
+  };
+  const open = (code: string, englishForNow: string[]) => (list: LocaleList) => {
+    const entry = list.languages.find((l) => l.code === code);
+    Object.assign(entry ?? {}, { stage: 'open', englishForNow });
+  };
+  check('the unchanged list reports nothing (control)', checkListIsFollowed(copy), []);
+
+  for (const code of PLANTED) {
+    plant(open(code, []));
+    const list = readLocaleList(copy);
+    check(
+      `${code} opened by its entry alone makes every written file stale`,
+      written.filter((f) => !checkListIsFollowed(copy).some((p) => p.startsWith(`${f} does not`))),
+      []
+    );
+    check(
+      `${code} opened without its texts names each missing one`,
+      missingTexts(copy, list).length > 0 &&
+        missingTexts(copy, list).every((f) => f.includes(code)),
+      true
+    );
+    for (const f of writtenFiles(copy, list).files) put(f.file, f.expected);
+    putTexts(list);
+    check(`${code} is open everywhere after one run of the writer`, checkListIsFollowed(copy), []);
+    check(
+      `${code} stands in every written file`,
+      written.filter(
+        (f) => !new RegExp(`\\b${code}\\b`).test(fs.readFileSync(path.join(copy, f), 'utf-8'))
+      ),
+      []
+    );
+  }
+
+  const cliLocales = (list: LocaleList) =>
+    writtenFiles(copy, list)
+      .files.find((f) => f.file === 'packages/locales/index.d.ts')
+      ?.expected.split('const CLI_LOCALES')[1]
+      .split(';')[0];
+  plant(open('pl', ['docs', 'cli']));
+  check(
+    'a language whose command reference is English for now stays out of its languages',
+    cliLocales(readLocaleList(copy)),
+    cliLocales(real)
+  );
+  plant((list) => Object.assign(list.languages[1], { englishForNow: ['mails'] }));
+  check(
+    'a mail cannot stay English while the website is open',
+    listProblems(readLocaleList(copy)).length,
+    1
+  );
+  plant((list) => list.menuOrder.pop());
+  check(
+    'a language without a place in the menu is caught',
+    listProblems(readLocaleList(copy)).length,
+    1
+  );
+  fs.rmSync(copy, { recursive: true, force: true });
+
   fs.rmSync(root, { recursive: true, force: true });
   if (summarizeControls(cases) !== 0) process.exit(1);
 }
@@ -373,12 +466,12 @@ function main(): void {
   }
 
   const findings = findStrayLocaleLists(root, files);
-  const mismatches = checkDeclarationMatchesSource(root);
+  const mismatches = [...checkDeclarationMatchesSource(root), ...checkListIsFollowed(root)];
 
   if (findings.length === 0 && mismatches.length === 0) {
     console.log(
       `✓ No stray locale lists across ${files.length} file(s); index.js, index.d.ts and ` +
-        `site-locales.json all agree.`
+        `site-locales.json all agree, and every place written from the list follows it.`
     );
     return;
   }

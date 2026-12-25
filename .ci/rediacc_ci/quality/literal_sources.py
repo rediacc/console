@@ -1302,7 +1302,8 @@ def entity_needles(entity: dict[str, Any], policy: EntityPolicy) -> list[EntityN
         )
     rows: list[tuple[str, str]] = []
     for field, value in sorted(entity.items()):
-        if field in policy.skip_fields:
+        # An absent optional value is null, and `facts` (rediacc_ci.legal.entity) holds what texts name about a seller, such as a city: no evidence of a copy.
+        if field in policy.skip_fields or value is None or field == "facts":
             continue
         if not isinstance(value, str):
             raise RefusalError("%s field %s is not a string" % (policy.source, field))

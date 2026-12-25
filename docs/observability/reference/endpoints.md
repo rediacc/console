@@ -19,18 +19,17 @@ The OTLP and Pyroscope ingest endpoints use basic auth against a Traefik middlew
 
 | Component | Credential Source |
 |-----------|------------------|
-| CLI | Fetched at runtime from the unauthenticated `GET /account/api/v1/telemetry/config` endpoint. Cached in memory for the CLI process lifetime; never persisted to disk. |
-| Renet | Received via `REDIACC_OTLP_USER` / `REDIACC_OTLP_PASS` env vars, injected by the CLI when spawning `renet execute` via SSH. Renet never contacts the account server itself. |
+| CLI | Asked only while usage data is on ([signals/cli.md](../signals/cli.md)): `GET /account/api/v1/telemetry/device` with the login of a signed-in device, which also says whether the owner allows the servers, else the open `GET /account/api/v1/telemetry/login`. `GET /account/api/v1/telemetry/config`, which versions before the question ask, always answers `{otlp: null}`. Cached in memory for the CLI process lifetime; never persisted to disk. |
+| Renet | Received as `REDIACC_OTLP_CONSENT_USER` / `_PASS` / `_ORG` env vars, passed by the CLI or the hosted console only after the yes of the organization's owner ([signals/renet.md](../signals/renet.md)). Renet never contacts the account server itself. |
 | Account Server | Read from the `OTLP_CLIENT_CREDENTIALS` Cloudflare Worker secret on each regional deployment. |
 
 Previously (before renet#51), credentials were baked into the CLI bundle via esbuild `define` and into the renet binary via Go `-ldflags -X`. Both paths leaked the credentials: esbuild `define` inlines the value as a JS string literal, and Go records the full ldflags line in `.go.buildinfo` (recoverable via `go version -m` or `strings`). The runtime-fetch model fixes both leaks and
 enables per-region credentials that rotate without rebuilds.
 
-**Default-deny and opt-out.** Telemetry is disabled (no requests sent) when any of these is true:
+**Default-deny.** Telemetry is disabled (no requests sent) when any of these is true:
 - The account server returns `{otlp: null}` for this region (bench, on-premise, or intentionally disabled).
 - The fetch fails (network error, account server unreachable).
-- The user has opted out via `REDIACC_TELEMETRY_DISABLED=1` or the CLI is running in CI (any truthy `CI` env var).
-
-When the user opts out via env var, the CLI skips the credential fetch AND injects `REDIACC_TELEMETRY_DISABLED=1` into the remote renet environment via SSH, so the remote renet process also takes its default-deny branch. Setting `REDIACC_TELEMETRY_DISABLED=1` on the workstation produces zero outbound telemetry from any process involved.
+- On a device: its user has not said yes, or said no, or `REDIACC_TELEMETRY_DISABLED=1` or a truthy `CI` is set.
+- For renet: the owner of the organization has not said yes. It then gets `REDIACC_TELEMETRY_DISABLED=1` and no login.
 
 Internal endpoints (Prometheus, Tempo, Loki, Pyroscope UI, Alloy) require no authentication. They are bound to loopback addresses and are only accessible from the host machine.

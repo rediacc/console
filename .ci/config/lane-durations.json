@@ -100,7 +100,7 @@
     "'Report schedule' (ci.yml report-schedule, 2026-11-07) is SEEDED 1.0, not measured: it runs only on the weekly schedule event, so no sampled pull_request run holds it, and it has never run. It is two steps (a secrets fetch and one ingest POST of at most 3 attempts at 20 s) under timeout-minutes 5. Replace the seed with the p90 of the first scheduled run when a refresh that samples the schedule class has one.",
     "'Build (Renet) / Proxy Wrangler Dev' (ci-build-renet.yml proxy-wrangler-dev, 2026-11-23) is SEEDED 4.0, not measured: the job landed after the last sampled green run and has never completed in a sample. It does the work of its sibling 'Proxy image smoke' (measured 1.8) plus a CLI bundle build and one wrangler dev start bounded by the gate's own ready wait, under timeout-minutes 15. Replace the seed with its p90 when a refresh samples a run that holds it.",
     "'OPS Tests / On-premise lane' (ci-ops-test.yml onprem-lane, 2026-11-24) is SEEDED 10.0, not measured: the job has never run in CI. It is the sum of its steps' local costs (the on-premise server image build, the stack start and enrollment, the smoke suite and teardown, each timed on the author's machine at under 4 minutes) plus the runner setup of its sibling OPS jobs, under timeout-minutes 15. Replace the seed with its p90 when a refresh samples a run that holds it.",
-    "'Tests + Infra / Account E2E (crawl-customer/4)', '(crawl-admin/4)' and '(crawl-partner/4)' (ct-tests.yml test-account-e2e, 2026-12-24) are measured on the workstation on 2026-12-24 in the CI image, container start and set-up included: customer 549 s (60 pages), admin 446 s (37), partner 130 s (13), plus 2.5 minutes of job set-up. The machine was under load 50 to 62, so the numbers are high rather than low. A run on GitHub replaces them. 'E2E Full Integration (ubuntu-24.04, 3/4)' 9.0 and '(4/4)' 11.1 are derived, not measured: run 51546866952 took 5.8 and 13.6 minutes, and the 2.5 minutes of the push test (its step log) moved from leg 4 to leg 3 as suite 23d, with 0.7 for its own set-up there."
+    "'Tests + Infra / Account E2E (crawl-customer/5)', '(crawl-admin/5)' and '(crawl-partner/5)' (ct-tests.yml test-account-e2e, 2026-12-24) are measured on the workstation on 2026-12-24 in the CI image, container start and set-up included: customer 549 s (60 pages), admin 446 s (37), partner 130 s (13), plus 2.5 minutes of job set-up. The machine was under load 50 to 62, so the numbers are high rather than low. A run on GitHub replaces them. 'E2E Full Integration (ubuntu-24.04, 3/4)' 9.0 and '(4/4)' 11.1 are derived, not measured: run 51546866952 took 5.8 and 13.6 minutes, and the 2.5 minutes of the push test (its step log) moved from leg 4 to leg 3 as suite 23d, with 0.7 for its own set-up there."
   ],
   "refreshed_at": "2026-12-25T10:53:53Z",
   "latest_pr_full_run_at": "2026-12-25T07:34:08Z",
@@ -2105,15 +2105,15 @@
     "Tests + Infra / Renet (integration, 3/3)": 6.0,
     "Tests + Infra / Renet (integration, 1/3)": 7.0,
     "Tests + Infra / E2E K8s Ceph": 14.8,
-    "Tests + Infra / Account E2E (crawl-customer/4)": 11.7,
-    "Tests + Infra / Account E2E (crawl-admin/4)": 9.9,
-    "Tests + Infra / Account E2E (crawl-partner/4)": 4.7,
-    "Tests + Infra / Account E2E (1/4)": 7.5,
+    "Tests + Infra / Account E2E (crawl-customer/5)": 11.7,
+    "Tests + Infra / Account E2E (crawl-admin/5)": 9.9,
+    "Tests + Infra / Account E2E (crawl-partner/5)": 4.7,
+    "Tests + Infra / Account E2E (1/5)": 7.5,
     "Tests + Infra / Renet (integration, 2/3)": 4.6,
     "Tests + Infra / Renet (go, 1/2)": 7.4,
-    "Tests + Infra / Account E2E (4/4)": 6.7,
-    "Tests + Infra / Account E2E (3/4)": 8.6,
-    "Tests + Infra / Account E2E (2/4)": 8.9,
+    "Tests + Infra / Account E2E (4/5)": 6.7,
+    "Tests + Infra / Account E2E (3/5)": 8.6,
+    "Tests + Infra / Account E2E (2/5)": 8.9,
     "OPS Tests / OPS Provision (linux-amd64, 4/4)": 13.1,
     "OPS Tests / OPS Check (linux-arm64)": 1.5,
     "OPS Tests / OPS Check (windows-amd64)": 3.4,
@@ -2347,16 +2347,16 @@
     "Quality / i18n": [
       "d4fba0692294e037"
     ],
-    "Tests + Infra / Account E2E (1/4)": [
+    "Tests + Infra / Account E2E (1/5)": [
       "d3fbc8e3774349c9"
     ],
-    "Tests + Infra / Account E2E (2/4)": [
+    "Tests + Infra / Account E2E (2/5)": [
       "32ed6e48bc8876fd"
     ],
-    "Tests + Infra / Account E2E (3/4)": [
+    "Tests + Infra / Account E2E (3/5)": [
       "b454a909fff7f4cd"
     ],
-    "Tests + Infra / Account E2E (4/4)": [
+    "Tests + Infra / Account E2E (4/5)": [
       "4c70ef7bd08bff4e"
     ],
     "Tests + Infra / E2E Workers (debian-13, 1/11)": [

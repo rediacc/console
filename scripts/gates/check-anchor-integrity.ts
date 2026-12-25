@@ -327,12 +327,12 @@ function selftest(): boolean {
     throwsWith(() => assertLocaleCoverage(dist)) === null
   );
 
-  fs.mkdirSync(path.join(dist, 'nl'));
+  fs.mkdirSync(path.join(dist, 'xx'));
   check(
     'PLANT 3: an unknown locale directory in the build output is a hard error',
     throwsWith(() => assertLocaleCoverage(dist)) instanceof Error
   );
-  fs.rmSync(path.join(dist, 'nl'), { recursive: true });
+  fs.rmSync(path.join(dist, 'xx'), { recursive: true });
 
   fs.rmSync(path.join(dist, 'ko'), { recursive: true });
   const missing = throwsWith(() => assertLocaleCoverage(dist));

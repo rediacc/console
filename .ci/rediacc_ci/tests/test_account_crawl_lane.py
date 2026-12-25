@@ -1,7 +1,9 @@
-"""The crawl legs of test-account-e2e run every local crawl and every test of the session judge, each in one leg, and the four shard legs run none of them."""
+"""The crawl legs of test-account-e2e run every local crawl and every test of the session judge, each in one leg, and the shard legs run none of them."""
 
 import json
 import re
+import shutil
+import subprocess
 
 import yaml
 
@@ -55,3 +57,29 @@ def test_no_shard_leg_runs_the_crawl_spec():
         "the shard file names its specs another way"
     )
     assert "account-e2e:30-crawl/%s" % SPEC.name not in ids
+
+
+def test_greenlight_asks_for_every_leg_of_the_job():
+    """greenlight.cjs may skip the suite only when every leg was green, so a leg that its list does not name could be red."""
+    job = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["test-account-e2e"]
+    matrix = job["strategy"]["matrix"]
+    legs = [str(leg) for leg in (*matrix["shard"], *(i["shard"] for i in matrix["include"]))]
+    place = "${{ matrix.shard }}"
+    assert place in job["name"]
+    node = shutil.which("node")
+    assert node, "node is needed to read greenlight.cjs"
+    module = paths.repo_root() / ".ci/scripts/ci/greenlight.cjs"
+    done = subprocess.run(
+        [
+            node,
+            "-e",
+            "console.log(JSON.stringify(require(process.argv[1]).CLOSURES.account_e2e.jobNames))",
+            str(module),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert sorted(json.loads(done.stdout)) == sorted(
+        job["name"].replace(place, leg) for leg in legs
+    )

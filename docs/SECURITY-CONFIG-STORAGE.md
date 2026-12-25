@@ -13,8 +13,8 @@ One organization key, the CEK, encrypts every team's configs. The server stores 
 | CEK (organization key) | Every config's content key and policy key | Each current member, sealed to their personal key pair; never the server |
 | Per-config content key | One config | Wrapped under the CEK inside that config's envelope |
 | Leaf key | One leaf of one config (one machine, one repository) | Derived from the content key; travels only inside a sealed slice |
-| Personal key pair (X25519) | The member's sealed copy of the CEK | The member; the private key is wrapped by each of the member's unlock keys |
-| Unlock key | The member's personal private key | A passkey that produces a PRF secret, or the recovery code |
+| Personal key pair (X25519) | The member's sealed copy of the CEK | The member; the private key is wrapped by each of the member's unlock keys and by the recovery code |
+| Unlock key or recovery code | The member's personal private key | A passkey that produces a PRF secret, or the recovery code |
 | Approval key | Nothing; it signs approvals | Any passkey |
 | Server secret | Half of every machine-secret wrap | The server, served only to current members |
 | SDK key and org passphrase | The two server-side layers around the CEK layer | The server |
@@ -30,7 +30,7 @@ A person holds two kinds of passkey, and one passkey can fill both roles.
 
 By default the unlock key also serves as the approval key. A person, or the organization for everyone, can require a separate approval key, so a stolen unlocked laptop cannot approve anything without a second device. A passkey approves once the person holds an unlock method on some store: one added while accepting an invite raises no session and approves no action until the invite is accepted.
 
-Every member holds a recovery code (`RC1-`, 160 random bits) as an unlock key, and is asked to add a second unlock key, so losing one device never locks anyone out. The server refuses a removal that would leave the store with fewer than two key holders and no recovery code.
+Every member holds a recovery code (`RC1-`, 160 random bits), which also opens the config, and is asked to add a second unlock key, so losing one device never locks anyone out. The server refuses a removal that would leave the store with fewer than two key holders and no recovery code.
 
 A change to these keys takes a passkey tap over exactly that change, on top of the session. That covers adding, replacing or removing an unlock method, adding or removing a separate approval key, binding or clearing a passkey, registering or replacing the member's personal key, and turning on or off either policy of the store, the passkey requirement and the separate approval key. The tap for a policy names the policy and its new value, and turning the approval-key policy off takes an approval key. Three flows need no tap, because the person holds no unlock method on the store's current key yet or changes none: a first-time member accepting an invite, a member re-invited after a key change, and a slot catching up after a key change under the secret it already has. A membership is accepted once, and the accept stores every unlock method in one step or none, so an accept that stopped halfway is simply repeated. A new unlock method is stored together with the member's personal private key wrapped under it, or not at all.
 
@@ -68,7 +68,7 @@ The command service (the executor) runs CLI commands for the web console. It is 
 - **Proven identity.** Each session starts with an offer the service signs with its identity key. The browser and the CLI verify it against the keys pinned in their own code, and check the session, organization, target and expiry before sealing anything to it. A refusal carries a stable code (`EXECUTOR_IDENTITY_BAD_SIGNATURE`, `EXECUTOR_IDENTITY_UNKNOWN_KEY`, `EXECUTOR_IDENTITY_WRONG_TARGET` and the like).
 - **Bound sessions.** What the browser seals is bound to the session, the organization and the target, and opens nowhere else. A session ends after 30 minutes idle and after 8 hours at most.
 - **Sealed end to end.** Every command and its output travel sealed between the browser and the service, so the account server and the edge relay only ciphertext.
-- **Only what a command needs.** The hosted service receives, per command, only the secrets that command needs (one machine's address and key, one repository's credential), and drops them when the command ends. Unattended work receives only the machines and repositories approved for it.
+- **Only what a command needs.** The hosted service receives, per command, only the secrets that command needs (one machine's address and key, one repository's credential), and drops them when the command ends. An AI chat turn is the exception: it carries the whole config, held until the answer and every job or background task it started have ended. Unattended work receives only the machines and repositories approved for it.
 - **Known machines only.** The service refuses a machine with no recorded host identity (`SSH_HOST_KEY_UNPINNED`). An admin records it once: the console scans the machine's host key and the admin confirms the fingerprint.
 
 ## The claim
@@ -76,7 +76,7 @@ The command service (the executor) runs CLI commands for the web console. It is 
 The claim has two tiers, and the console states both (`TrustClaim.tsx`, on the Permissions page and the console landing):
 
 1. **Storage and relay.** Rediacc servers and Cloudflare store and relay only sealed data and cannot read configs.
-2. **The hosted command service.** A hosted command service sees only the slice of config one command needs, for that command. A self-hosted service and the CLI run on the organization's own hosts, so no Rediacc system sees a config there.
+2. **The hosted command service.** A hosted command service opens only the part of the config that a command needs, for that command. For the AI chat it opens the whole config, the keys of the AI providers included, while it works on an answer or on a task that the answer started. A self-hosted service and the CLI run on the organization's own hosts, so no Rediacc system sees a config there.
 
 What the claim does not cover:
 

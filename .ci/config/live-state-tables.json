@@ -94,6 +94,18 @@
       "kind": "human",
       "boundedBy": "expires_at",
       "reason": "BLOCKER: a repository transfer request waits on the bound org's owner or root approving or rejecting it, or on the requesting org cancelling it; RepositoryBindingService.expireDue turns a pending row past expires_at into expired before every request, cancel and listing, so no writer holds the row and nothing shows it as working"
+    },
+    {
+      "table": "program_partners",
+      "column": "email_check",
+      "kind": "human",
+      "reason": "BLOCKER: pending from the start of an application until the applicant proves an address of the company; no writer holds the row and nothing shows it as working, each visit of the applicant and the daily run (PartnerJoinService.retryWaiting) judge it again"
+    },
+    {
+      "table": "program_partners",
+      "column": "company_check",
+      "kind": "human",
+      "reason": "BLOCKER: pending from the start of an application until the applicant signs it; when the VAT service does not answer then, the daily run (PartnerJoinService.retryWaiting) and each visit of the applicant ask again, and with any doubt a person decides the review case, so no writer holds the row and nothing shows it as working"
     }
   ]
 }

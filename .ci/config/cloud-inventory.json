@@ -1316,6 +1316,22 @@
       }
     },
     {
+      "id": "cron:.github/workflows/ops-guide-links.yml#20 4 * * 2",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-guide-links.yml",
+        "cron": "20 4 * * 2"
+      },
+      "owner": ".github/workflows/ops-guide-links.yml",
+      "purpose": "the weekly check of the official links and the age of the small business guide",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "8d"
+        }
+      }
+    },
+    {
       "id": "cron:.github/workflows/ops-housekeeping.yml#0 3 * * *",
       "kind": "cron",
       "ref": {
@@ -1758,6 +1774,27 @@
       "name": "account-asia_FreeBudget",
       "reason": "the Durable Object of the free daily AI budget per customer key; the first production release of the asia account Worker from branch 1121-1 brings it",
       "added_at": "2026-12-24T18:44:06Z",
+      "expires_at": "2027-02-07T18:44:06Z"
+    },
+    {
+      "kind": "do",
+      "name": "account-eu_InterviewSession",
+      "reason": "the Durable Object that holds one interview of a training or an application; the first production release of the eu account Worker from branch 1121-1 brings it",
+      "added_at": "2026-12-25T23:00:00Z",
+      "expires_at": "2027-02-07T18:44:06Z"
+    },
+    {
+      "kind": "do",
+      "name": "account-us_InterviewSession",
+      "reason": "the Durable Object that holds one interview of a training or an application; the first production release of the us account Worker from branch 1121-1 brings it",
+      "added_at": "2026-12-25T23:00:00Z",
+      "expires_at": "2027-02-07T18:44:06Z"
+    },
+    {
+      "kind": "do",
+      "name": "account-asia_InterviewSession",
+      "reason": "the Durable Object that holds one interview of a training or an application; the first production release of the asia account Worker from branch 1121-1 brings it",
+      "added_at": "2026-12-25T23:00:00Z",
       "expires_at": "2027-02-07T18:44:06Z"
     }
   ]

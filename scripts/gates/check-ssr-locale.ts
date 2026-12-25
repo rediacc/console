@@ -4,7 +4,7 @@
  *
  * WHY THIS EXISTS. The whole top navigation and footer server-rendered in ENGLISH on all
  * twelve non-English locales, sitewide, for as long as anyone had looked.
- * `src/hooks/useLanguage.ts` reads `window.location.pathname` and there is no `window`
+ * A hook of its own, `useLanguage`, read `window.location.pathname` and there is no `window`
  * during SSR, so it returned 'en' for every locale, and `BaseLayout` mounted the islands
  * with no `lang` prop to say otherwise. Crawlers and no-JS visitors got an English nav;
  * everyone else got a flash of English until hydration corrected it.
@@ -33,6 +33,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { SITE_LOCALES } from '@rediacc/locales';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, runControls, summarizeControls } from '../lib/controls.js';
 import { refuseFindings } from '../lib/findings-report.js';
@@ -75,7 +76,11 @@ function selftest(): ControlCase[] {
   check('a dotted path resolves', at({ a: { b: 'x' } }, 'a.b') === 'x');
   check('a missing path is undefined', at({ a: {} }, 'a.b') === undefined);
   check('a non-string leaf is undefined', at({ a: { b: 1 } }, 'a.b') === undefined);
-  check('the locale set comes from @rediacc/locales, not a literal', locales().length === 13);
+  check(
+    'the locale set comes from @rediacc/locales, not a literal',
+    SITE_LOCALES.every((code) => locales().includes(code)) &&
+      locales().length === SITE_LOCALES.length
+  );
   check(
     'CONTROL: a translated value absent from html is detected',
     !'<p>Get Started</p>'.includes('Jetzt starten')
@@ -145,8 +150,8 @@ function main(): void {
       items: findings,
       limit: 20,
       remedy: [
-        '\nAn island that calls useLanguage() renders English on the server, because there',
-        'is no window. Pass `lang` down from BaseLayout and prefer it over the hook.',
+        '\nAn island that reads its locale from the address renders English on the server, because there',
+        'is no window. Pass `lang` down from BaseLayout.',
       ],
     });
   }

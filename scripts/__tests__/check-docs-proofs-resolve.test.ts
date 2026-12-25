@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { checkProofDoc } from '../docs-proof/check.ts';
 import { parseProofDoc } from '../docs-proof/doc.ts';
 import { HASH_LENGTH, hash12 } from '../docs-proof/normalize.ts';
-import { parseRef } from '../docs-proof/ref.ts';
+import { AGENT_DIR, parseRef } from '../docs-proof/ref.ts';
 import { type Resolution, readerAt, resolveProof } from '../docs-proof/resolve.ts';
 import { loadParser } from '../gates/check-docs-frontmatter.ts';
 
@@ -224,6 +224,31 @@ stability('ts range 3-6', 'src/a.ts', 'src/a.ts:3-6', {
   );
 }
 
+// ---- JSON ---------------------------------------------------------------------------------------------------------
+
+{
+  const text = (law: string, before = '') =>
+    `{\n  "pages": {${before}\n    "law": {\n      "title": "${law}"\n    }\n  }\n}\n`;
+  const at = (src: string) => hashOf('en.json', src, 'en.json#pages.law');
+  const base = at(text('Estonian law'));
+  check('json: a key path resolves to its value', !base.startsWith('unresolved'), base);
+  check(
+    'json: lines added before the key leave the hash alone',
+    at(text('Estonian law', '\n    "blog": "x",\n    "home": "y",')) === base
+  );
+  check(
+    'json: another layout leaves the hash alone',
+    at(JSON.stringify(JSON.parse(text('Estonian law')))) === base
+  );
+  check('json: another text moves the hash', at(text('German law')) !== base);
+  const r = resolveIn('en.json', text('Estonian law'), 'en.json#pages.law');
+  check(
+    'json: a key path is not fragile and names its lines (3-5)',
+    r.status === 'ok' && !r.fragile && r.spans[0]?.startLine === 3 && r.spans[0].endLine === 5,
+    JSON.stringify(r.status === 'ok' ? r.spans : r)
+  );
+}
+
 // ---- Go -----------------------------------------------------------------------------------------------------------
 
 const GO = fixture('sample.go.txt');
@@ -411,11 +436,13 @@ missing('a missing go method', 'svc/a.go', GO, 'svc/a.go#Store.Drain', 'symbol')
 missing('a missing python def', 'tool/a.py', PY, 'tool/a.py#Store.drain', 'symbol');
 missing(
   'a symbol in a file with no symbol resolver',
-  'conf/a.json',
-  '{"a": 1}\n',
-  'conf/a.json#a',
+  'conf/a.yml',
+  'a: 1\n',
+  'conf/a.yml#a',
   'unsupported'
 );
+missing('a missing json key', 'conf/a.json', '{"a": 1}\n', 'conf/a.json#a.b', 'symbol');
+missing('an unparseable json file', 'conf/a.json', '{"a": \n', 'conf/a.json#a', 'parse');
 missing(
   'an unparseable TypeScript file',
   'src/b.ts',
@@ -474,6 +501,31 @@ check(
 check(
   'ref: range',
   same(parseRef('a/b.ts:383-388'), { file: 'a/b.ts', kind: 'range', start: 383, end: 388 })
+);
+check(
+  'ref: agent: stands for the folder of the server agent',
+  same(parseRef('agent:x.go#run'), { file: `${AGENT_DIR}/x.go`, kind: 'symbol', path: ['run'] }) &&
+    same(parseRef('agent:x.go:3-4'), {
+      file: `${AGENT_DIR}/x.go`,
+      kind: 'range',
+      start: 3,
+      end: 4,
+    })
+);
+check(
+  'ref: agent: cannot leave its folder',
+  'error' in parseRef('agent:../x.go#run') && 'error' in parseRef('agent:/etc/passwd#x')
+);
+check('ref: agent: only counts at the start', 'error' in parseRef('x/agent:x.go'));
+check(
+  'ref: agent: and the written-out path hash the same',
+  (() => {
+    const read = (f: string): string | undefined =>
+      f === `${AGENT_DIR}/x.go` ? 'package m\n\nfunc run() { a() }\n' : undefined;
+    const short = resolveProof('agent:x.go#run', read);
+    const long = resolveProof(`${AGENT_DIR}/x.go#run`, read);
+    return short.status === 'ok' && long.status === 'ok' && short.hash === long.hash;
+  })()
 );
 check('ref: a bare path is refused', 'error' in parseRef('a/b.ts'));
 check('ref: an inverted range is refused', 'error' in parseRef('a/b.ts:9-3'));

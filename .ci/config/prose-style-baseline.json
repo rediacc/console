@@ -15,15 +15,15 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2059,
- "files": 565,
+ "count": 2054,
+ "files": 563,
  "by_rule": {
-  "R1": 921,
+  "R1": 917,
   "R11": 96,
   "R18": 1,
   "R19": 21,
   "R2": 627,
-  "R7": 393
+  "R7": 392
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -4183,19 +4183,11 @@
     "551a870276e0a0b3"
    ]
   },
-  "packages/www/src/content/docs/en/cross-backup.md": {
-   "R1": [
-    "7ff5338c95a360f8"
-   ]
-  },
   "packages/www/src/content/docs/en/legal-ccpa.md": {
    "R1": [
     "0edadd9f6dc70465",
     "1c766663f862dc6b",
     "4a553eeed5bb804a",
-    "802462b3871d17fc",
-    "80f4956c4b5e799b",
-    "9bcc4ddeec16d9d9",
     "e6fb7f4c79b8a37a",
     "fefa43142649d4ec"
    ]
@@ -4687,11 +4679,6 @@
    "R7": [
     "566271994b77bafa",
     "c4a401bd4baf2ce5"
-   ]
-  },
-  "scripts/gates/check-locale-de-contamination.ts": {
-   "R7": [
-    "71cbff3c0c2bc7e7"
    ]
   },
   "scripts/gates/check-merge-method-prose.ts": {

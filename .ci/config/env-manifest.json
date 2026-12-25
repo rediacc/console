@@ -1174,6 +1174,7 @@
       "WK_DOCKER_INSTALL_DOCS",
       "WK_ELITE_REPO",
       "WK_ETC_DIR",
+      "WK_EUR_LEX_HTML_BASE",
       "WK_EU_PUBLIC_HOLIDAYS_URL",
       "WK_GH_API_BASE",
       "WK_GH_ORIGIN",
@@ -1213,6 +1214,7 @@
       "WK_RUNTIME_DIR",
       "WK_SANDBOX_ORIGIN",
       "WK_SITE_ORIGIN",
+      "WK_SOPHOS_RANSOMWARE_REPORT_URL",
       "WK_SUPPORT_EMAIL",
       "WK_UBUNTU_ARCHIVE",
       "WK_UBUNTU_AZURE_MIRROR",
@@ -1296,6 +1298,7 @@
       "OPS_RESET_TIMEOUT_MS",
       "POSTGRES_DB",
       "POSTGRES_USER",
+      "PUBLIC_CAREERS_ENABLED",
       "PUBLIC_SITE_URL",
       "PUBLIC_TURNSTILE_SITE_KEY",
       "PUBLIC_VIDEO_CDN_BASE_URL",
@@ -1319,6 +1322,7 @@
       "REDIACC_DEFAULT_OUTPUT",
       "REDIACC_DISABLE_AUTOUPDATE",
       "REDIACC_DOCKER_GROUP_REEXEC",
+      "REDIACC_EXECUTOR_TARGET",
       "REDIACC_FEEDBACK_HINT",
       "REDIACC_IP_REBIND_CODE",
       "REDIACC_IP_REBIND_CODE_COMMAND",
@@ -2847,6 +2851,9 @@
         "BENCH_ROOT_TOTP_SEED",
         "REDIACC_BWS_PROFILES",
         "XDG_CONFIG_HOME"
+      ],
+      ".ci/rediacc_ci/ops/guide_links.py": [
+        "GITHUB_STEP_SUMMARY"
       ],
       ".ci/rediacc_ci/ops/licence_expiry_drill.py": [
         "REDIACC_BWS_PROFILES",

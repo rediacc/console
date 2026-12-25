@@ -229,7 +229,41 @@ export function runControls(rules: Rule[] = RULES): string[] {
     rulesFor(RULES, locale).some((r) => r.id === 'pt-register');
   if (!scoped('pt') || scoped('de'))
     bad.push('pt-register: read for a language other than Portuguese, or not for Portuguese');
+  const plural = { day_one: 'Once a day', day_other: 'Every {{count}} days' };
+  const holds = (locale: string, text: string) =>
+    RULES[0].judge(placeholderSource(plural, 'day_one', locale, text), text).length === 0;
+  if (!holds('ru', 'Раз в {{count}} день'))
+    bad.push('placeholders: 21 in the form for one is refused');
+  if (holds('de', 'Alle {{count}} Tage'))
+    bad.push('placeholders: a number in a form for 1 alone passes');
+  if (!holds('de', 'Einmal am Tag')) bad.push('placeholders: a form for 1 alone has to name it');
   return bad;
+}
+
+const ONE_OF_MANY = new Map<string, boolean>();
+/** Whether the form for one also stands for 21 or 101 in a language, as in Russian and Latvian. */
+function oneHoldsMore(locale: string): boolean {
+  let more = ONE_OF_MANY.get(locale);
+  if (more === undefined) {
+    const rules = new Intl.PluralRules(locale);
+    more = [21, 101].some((n) => rules.select(n) === 'one');
+    ONE_OF_MANY.set(locale, more);
+  }
+  return more;
+}
+
+/**
+ * The English text that the placeholders of a translation follow. English may say "once a day" for one; a language whose
+ * form for one also stands for 21 names the number there, so that form may follow the plural one.
+ */
+export function placeholderSource(
+  english: Readonly<Record<string, string>>,
+  key: string,
+  locale: string,
+  text: string
+): string {
+  const other = key.endsWith('_one') ? english[key.replace(/_one$/, '_other')] : undefined;
+  return other && text.includes('{{count}}') && oneHoldsMore(locale) ? other : english[key];
 }
 
 function scan(): number {
@@ -264,7 +298,10 @@ function scan(): number {
         const en = english[key];
         if (en === undefined) continue;
         for (const r of rulesFor(rules, locale))
-          for (const f of r.judge(en, value)) {
+          for (const f of r.judge(
+            r.id === 'placeholders' ? placeholderSource(english, key, locale, value) : en,
+            value
+          )) {
             const k = r.id;
             findings.set(k, [
               ...(findings.get(k) ?? []),

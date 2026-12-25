@@ -221,7 +221,7 @@ A service holding a slice cannot push. A command that changes config (for exampl
 
 ### Unattended slices
 
-Work that runs while nobody watches (an unattended window, a routine, a permanent machine key) runs only on a slice a person approved for it (`packages/shared/src/config-crypto/unattended-slice.ts`).
+Work that runs while nobody watches (an unattended window, a routine, a machine key) runs only on a slice a person approved for it (`packages/shared/src/config-crypto/unattended-slice.ts`).
 
 - **The payload.** Per config, the leaf keys of the approved machines and repositories and of the base leaves a machine command reads, the policy keys of the config's records, the version it was cut from, and an expiry of at most 30 days. Never the CEK or a content key.
 - **The recipient.** The payload is sealed to an X25519 key: the service's encryption key, which the browser accepts only from a statement the service's pinned identity key signed (`executor-enc-key.ts`; a company service's statement carries its regional certificate), or a machine key's own public key. The seal binds the slice id, org, kind, recipient fingerprint and expiry, so a slice moved or relabelled does not open.

@@ -184,7 +184,7 @@ try {
   if (probe(wordHref.stamp.map(([k]) => k).join() !== 'p.other.methodologyHref'))
     fail('a lowercase slug path under methodologyHref was refused');
 
-  // A word that is the same in one language is stamped there and refused in every other language, and only under its own key.
+  // A word that is the same in one language is stamped there and refused in every other language.
   const sameWord = (key: string, lang: string) =>
     planStamps({
       enValues: { [key]: 'Note' },
@@ -198,8 +198,15 @@ try {
     fail('the French word that equals English was refused');
   if (probe(sameWord('cliReference.admonitions.note', 'de').refused.length !== 1))
     fail('an untranslated German word was stamped');
-  if (probe(sameWord('cliReference.admonitions.other', 'fr').refused.length !== 1))
-    fail('an untranslated French word under another key was stamped');
+  // What the check of completeness accepts (a name, a source) and what the word list of a language names is right as well.
+  if (probe(!identicalAllowed('market.items.pro', 'Business', 'de')))
+    fail('a name that every language keeps was refused');
+  if (
+    probe(
+      !identicalAllowed('p.value', 'Bonus', 'pl') === !identicalAllowed('p.value', 'Bonus', 'da')
+    )
+  )
+    fail('the word list of one language decided for another');
 
   // A typed `rdc` command under a `.command` key stays byte-identical; a sentence there, or one about rdc elsewhere, is prose.
   const cmdValues = {
@@ -293,7 +300,16 @@ try {
     const afterPlain = read2();
     const reRc = run(['--prefix', 'r', '--lang', 'de', '--restamp', '--write'], root2, head);
     const afterRe = read2();
+    const stillStale = fs.readFileSync(ledger2, 'utf8');
+    const confirm = ['--lang', 'de', '--restamp', '--confirm', '--write'];
+    run(['--prefix', 'r', ...confirm], root2, head);
+    const afterGroup = read2()['r.b'];
+    run(['--prefix', 'r.b', ...confirm], root2, head);
+    const afterConfirm = read2()['r.b'];
+    fs.writeFileSync(ledger2, stillStale);
     unmute();
+    if (probe(afterGroup !== 'deadbeef')) fail('--confirm took a whole group');
+    if (probe(afterConfirm !== hR['r.b'])) fail('a confirmed translation was not restamped');
     if (probe(plainRc !== 0 || JSON.stringify(afterPlain) !== JSON.stringify(stale))) {
       fail('without --restamp a stale entry was rewritten');
     }

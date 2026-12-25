@@ -23,6 +23,7 @@ import string
 import subprocess
 import sys
 import tempfile
+import typing
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import wrangler
@@ -106,13 +107,30 @@ VALUES ('${terms_id}', 'user', '${user_id}', 'terms-of-service', '${terms_versio
 )
 
 
-def terms_in_force(today: str) -> dict[str, str]:
-    """The Terms version in force on `today` (YYYY-MM-DD), as the Worker's `termsAt` picks it (packages/shared/src/legal/index.ts:63): the newest version whose effective date has passed, else the oldest."""
+def published(versions: list[dict[str, typing.Any]], today: str) -> list[dict[str, typing.Any]]:
+    """The versions that the server serves on `today`, by the rule of `publicVersions` (packages/shared/src/legal/index.ts): the first version and each change need a release day that has come, and a correction without one goes with the text it corrects."""
+    out: list[dict[str, typing.Any]] = []
+    is_open = False
+    for i, v in enumerate(versions):
+        released = bool(v.get("releaseDay")) and v["releaseDay"] <= today
+        if i == 0 or v["material"]:
+            is_open = released
+        elif "releaseDay" in v:
+            is_open = is_open and released
+        if is_open:
+            out.append(v)
+    return out
+
+
+def terms_in_force(
+    today: str, versions: list[dict[str, typing.Any]] | None = None
+) -> dict[str, typing.Any]:
+    """The Terms version in force on `today` (YYYY-MM-DD), as the Worker's `termsAt` picks it (packages/shared/src/legal/index.ts): the newest published version whose effective date has passed, else the oldest."""
     manifest = paths.repo_root() / ".ci" / "config" / "legal-documents.json"
-    versions = json.loads(manifest.read_text(encoding="utf-8"))["documents"]["terms-of-service"][
-        "versions"
-    ]
-    in_force = [v for v in versions if v["effective"] <= today]
+    if versions is None:
+        documents = json.loads(manifest.read_text(encoding="utf-8"))["documents"]
+        versions = documents["terms-of-service"]["versions"]
+    in_force = [v for v in published(versions, today) if v["effective"] <= today]
     return in_force[-1] if in_force else versions[0]
 
 

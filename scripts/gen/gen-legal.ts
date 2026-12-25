@@ -18,6 +18,8 @@
  * OUTPUTS (--write)
  *   packages/www/public/legal/archive/<doc>-<version>.txt
  *       the canonical English text of a version, written once, never rewritten
+ *   packages/www/public/legal/archive/<doc>-<version>.<lang>.txt
+ *       its translation, where the version declares one (see below)
  *   packages/shared/src/legal/documents.generated.ts
  *   packages/shared/src/legal/consent.generated.ts
  *   packages/shared/src/legal/subprocessors.generated.ts
@@ -31,6 +33,16 @@
  * (`{{legalName}}` ...) are substituted from the projection; tags are reduced to text and a link
  * keeps its target as `text <url>`; LF line endings, UTF-8. An unknown `{{token}}` refuses the
  * render rather than archiving a placeholder.
+ *
+ * THE COUNTRY OF THE COMPANY RECORD (packages/www/src/lib/seller-texts.ts). en.json holds texts written
+ * for one country. If the record names a country with texts of its own, every document renders from
+ * packages/www/src/i18n/seller-texts/<country>/<key>.en.json instead, and the newest version must
+ * carry `"seller": "<country>"`.
+ *
+ * A TRANSLATION THAT CAN COUNT. Where the law of a country asks for its own language, an order rests on the archived text in
+ * that language (packages/shared/src/locale/legal-language.ts). `"translations": {"fr": ""}` in the newest version archives
+ * the French text and fills the hash. It is refused while the register of translations calls that text out of date, and
+ * from then on a change of the French words needs a new version, as a change of the English ones does.
  *
  * THE CONSENT NOTICES (agent/plans/PLAN-terms-region-notice.md Design 1 and 2). Every notice is
  * stored as the same `toText` render, so a link keeps its target as `text <url>`. The web checkbox
@@ -56,12 +68,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
-import { SITE_LOCALES } from '@rediacc/locales';
+import { SITE_LOCALES, type SiteLocale } from '@rediacc/locales';
 
+import {
+  type LegalTranslationState,
+  statedInForce,
+} from '../../packages/shared/src/locale/legal-translations.ts';
+import {
+  activeSellerText,
+  type SellerTextDocument,
+  sellerTextCountry,
+} from '../../packages/www/src/lib/seller-texts.ts';
 import { orderedKeys } from '../../packages/www/src/utils/legal-order.ts';
+import { sellerTokens } from '../../packages/www/src/utils/seller-tokens.ts';
 
 export const MANIFEST_REL = '.ci/config/legal-documents.json';
+export const TRANSLATION_STATE_REL = 'packages/shared/src/legal/legal-translations.generated.json';
 export const TRANSLATIONS_REL = 'packages/www/src/i18n/translations';
+export const SELLER_TEXTS_REL = 'packages/www/src/i18n/seller-texts';
 export const ENTITY_REL = 'packages/shared/src/legal/entity.generated.json';
 export const ARCHIVE_REL = 'packages/www/public/legal/archive';
 export const DOCUMENTS_TS_REL = 'packages/shared/src/legal/documents.generated.ts';
@@ -71,6 +95,23 @@ export const WELL_KNOWN_REL = 'packages/shared/src/config/well-known.generated.t
 
 /** The site locales, from the single source in packages/locales. */
 export const LOCALES = SITE_LOCALES;
+
+/** The languages with legal texts of their own; every other reader gets the English ones (.ci/config/legal-texts.json). */
+export function legalLocales(root: string): readonly SiteLocale[] {
+  const { texts } = readJson<{ texts: { id: string; languages: string[] }[] }>(
+    path.join(root, '.ci/config/legal-texts.json')
+  );
+  const terms = texts.find((text) => text.id === 'terms-of-service');
+  if (!terms) throw new LegalError('.ci/config/legal-texts.json has no terms-of-service');
+  return LOCALES.filter((locale) => locale === 'en' || terms.languages.includes(locale));
+}
+
+/** Those of `locales` with legal texts of their own; all of them in a fixture without the list of legal texts. */
+export function withLegalTexts(root: string, locales: readonly string[]): readonly string[] {
+  if (!fs.existsSync(path.join(root, '.ci/config/legal-texts.json'))) return locales;
+  const legal: readonly string[] = legalLocales(root);
+  return locales.filter((locale) => legal.includes(locale));
+}
 
 /** Acceptance method -> its notice key under `legal.consent` of every catalog. The unattended flag's notice is the refusal text that names the flag. */
 export const CONSENT_KEYS = {
@@ -91,6 +132,14 @@ export const CLI_CONSENT_TEXT_NAMES = [
   'cliContactNotice',
   'cliContactQuestion',
   'cliContactDeclined',
+  'cliPlaceStatement',
+  'cliClosedPlace',
+  'cliUpdateClosedPlace',
+  'cliDownloadRefused',
+  'cliUsageQuestion',
+  'cliUsagePrompt',
+  'cliUsageSavedOn',
+  'cliUsageSavedOff',
 ] as const;
 export type CliConsentTextName = (typeof CLI_CONSENT_TEXT_NAMES)[number];
 
@@ -106,8 +155,15 @@ export const US_ARBITRATION_SECTION = {
   id: 'us-arbitration',
   number: '26.',
 } as const;
+/** A code as a key of a generated record: `zh-Hant` needs quotes. */
+const codeKey = (locale: string): string => (/^\w+$/.test(locale) ? locale : `'${locale}'`);
 /** The sentence break placed before the opt-out sentence; a locale not listed uses `. `. */
-const SENTENCE_BREAK: Readonly<Record<string, string>> = { ja: '。', zh: '。' };
+const SENTENCE_BREAK: Readonly<Record<string, string>> = {
+  ja: '。',
+  zh: '。',
+  'zh-Hant': '。',
+  th: ' ',
+};
 
 export interface ManifestVersion {
   version: string;
@@ -115,7 +171,11 @@ export interface ManifestVersion {
   material: boolean;
   /** The day of the release that publishes it; a draft has none. */
   releaseDay?: string;
+  /** The seller country whose own text this version is (seller-texts.ts); absent for the catalog text. */
+  seller?: string;
   sha256?: string;
+  /** Language -> hash of its archived translation; '' until --write archives it. */
+  translations?: Record<string, string>;
 }
 export interface ManifestDocument {
   page: string;
@@ -141,7 +201,12 @@ export interface Sources {
   catalogs: Record<string, Record<string, unknown>>;
   entity: Record<string, string>;
   siteOrigin: string;
+  contactEmail: string;
   locales: readonly string[];
+  /** Locales whose consent notices are out of date (`npm run legal:translations`): their readers get the English ones. */
+  staleConsents: readonly string[];
+  /** What the register says about every translation; empty in a tree without one. */
+  translationState: LegalTranslationState;
 }
 
 export class LegalError extends Error {}
@@ -154,11 +219,15 @@ function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 }
 
-export function readSiteOrigin(root: string): string {
+function readWellKnown(root: string, name: 'WK_SITE_ORIGIN' | 'WK_CONTACT_EMAIL'): string {
   const text = fs.readFileSync(path.join(root, WELL_KNOWN_REL), 'utf8');
-  const m = /export const WK_SITE_ORIGIN = '([^']+)';/.exec(text);
-  if (!m) throw new LegalError(`${WELL_KNOWN_REL} declares no WK_SITE_ORIGIN`);
+  const m = new RegExp(`export const ${name} = '([^']+)';`).exec(text);
+  if (!m) throw new LegalError(`${WELL_KNOWN_REL} declares no ${name}`);
   return m[1];
+}
+
+export function readSiteOrigin(root: string): string {
+  return readWellKnown(root, 'WK_SITE_ORIGIN');
 }
 
 export function loadSources(
@@ -185,8 +254,28 @@ export function loadSources(
     catalogs,
     entity: readJson<Record<string, string>>(path.join(root, ENTITY_REL)),
     siteOrigin: readSiteOrigin(root),
+    contactEmail: readWellKnown(root, 'WK_CONTACT_EMAIL'),
     locales,
+    staleConsents: staleConsentsIn(root, locales),
+    translationState: translationStateIn(root),
   };
+}
+
+/**
+ * Nobody accepts a notice that says something else than the English one, which counts. A locale that the state does not
+ * name has no notice of its own yet.
+ */
+function staleConsentsIn(root: string, locales: readonly string[]): string[] {
+  const consent = translationStateIn(root)['terms-consent'] as
+    | LegalTranslationState[string]
+    | undefined;
+  if (!consent) return [];
+  return locales.filter((locale) => locale !== 'en' && !consent.languages[locale]);
+}
+
+function translationStateIn(root: string): LegalTranslationState {
+  const file = path.join(root, TRANSLATION_STATE_REL);
+  return fs.existsSync(file) ? readJson<LegalTranslationState>(file) : {};
 }
 
 function get(obj: unknown, dotted: string): unknown {
@@ -207,6 +296,7 @@ export function entityTokens(
   locale: string
 ): Record<string, string> {
   return {
+    ...sellerTokens(entity, locale),
     legalName: entity.legalName,
     registryCode: entity.registryCode,
     registerName: entity.registerName,
@@ -279,17 +369,26 @@ function strings(value: unknown, where: string): string[] {
   return value as string[];
 }
 
-/** The canonical English text of one document. */
+/** A translation: its language, and the English catalog, which gives the order of the sections. */
+export interface TranslationOf {
+  locale: string;
+  en: Record<string, unknown>;
+}
+
+/** The canonical text of one document: English, or the translation that `of` names. */
 export function renderDocument(
-  en: Record<string, unknown>,
+  catalog: Record<string, unknown>,
   catalogKey: string,
   entity: Record<string, string>,
-  pageUrl: string
+  pageUrl: string,
+  extraTokens: Record<string, string> = {},
+  of?: TranslationOf
 ): string {
   const base = `pages.${catalogKey}`;
-  const doc = get(en, base) as Record<string, unknown> | undefined;
-  if (!doc || typeof doc !== 'object') throw new LegalError(`en.json has no ${base}`);
-  const tokens = entityTokens(entity, 'en');
+  const locale = of?.locale ?? 'en';
+  const doc = get(catalog, base) as Record<string, unknown> | undefined;
+  if (!doc || typeof doc !== 'object') throw new LegalError(`${locale}.json has no ${base}`);
+  const tokens = { ...entityTokens(entity, locale), ...extraTokens };
   const lines: string[] = [];
   const text = (s: unknown, where: string): string => {
     if (typeof s !== 'string') throw new LegalError(`${where} is not a string`);
@@ -322,10 +421,11 @@ export function renderDocument(
   if (effective !== undefined) lines.push(text(effective, `${base}.hero.effectiveDate`));
   lines.push('');
   const sections = (doc.sections ?? {}) as Record<string, Block>;
-  for (const key of orderedKeys(sections)) {
+  const original = of && (get(of.en, `${base}.sections`) as Record<string, Block> | undefined);
+  for (const key of orderedKeys(sections, original)) {
     const where = `${base}.sections.${key}`;
     lines.push(text(sections[key].title, `${where}.title`), '');
-    block(sections[key], where, sections[key]);
+    block(sections[key], where, (original ?? sections)[key]);
   }
   const contactTitle = get(doc, 'contact.title');
   if (contactTitle !== undefined) {
@@ -337,17 +437,25 @@ export function renderDocument(
   return `${lines.join('\n')}\n`;
 }
 
-/** The English page a document is published at; relative links in its text resolve against it. */
-export function documentPageUrl(siteOrigin: string, page: string): string {
-  return `${siteOrigin}/en/${page}`;
+/** The page a document is published at in one language; relative links in its text resolve against it. */
+export function documentPageUrl(siteOrigin: string, page: string, locale = 'en'): string {
+  return `${siteOrigin}/${locale}/${page}`;
 }
 
-export function archiveRel(doc: string, version: string): string {
-  return `${ARCHIVE_REL}/${doc}-${version}.txt`;
+const archiveName = (doc: string, version: string, locale: string): string =>
+  `${doc}-${version}${locale === 'en' ? '' : `.${locale}`}.txt`;
+
+export function archiveRel(doc: string, version: string, locale = 'en'): string {
+  return `${ARCHIVE_REL}/${archiveName(doc, version, locale)}`;
 }
 
-export function archiveUrl(siteOrigin: string, doc: string, version: string): string {
-  return `${siteOrigin}/legal/archive/${doc}-${version}.txt`;
+export function archiveUrl(
+  siteOrigin: string,
+  doc: string,
+  version: string,
+  locale = 'en'
+): string {
+  return `${siteOrigin}/legal/archive/${archiveName(doc, version, locale)}`;
 }
 
 const BANNER = (source: string) =>
@@ -356,6 +464,17 @@ const BANNER = (source: string) =>
 function tsString(value: string): string {
   if (value.includes("'") && !value.includes('"')) return JSON.stringify(value);
   return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`;
+}
+
+function translationsTs(id: string, v: ManifestVersion): string {
+  const entries = Object.entries(v.translations ?? {});
+  if (entries.length === 0) return '';
+  const lines = entries.map(
+    ([locale, hash]) =>
+      `          ${codeKey(locale)}: {\n            sha256: '${hash}',\n` +
+      `            archiveUrl: \`\${WK_SITE_ORIGIN}${archiveUrl('', id, v.version, locale)}\`,\n          },\n`
+  );
+  return `        translations: {\n${lines.join('')}        },\n`;
 }
 
 export function renderDocumentsTs(manifest: Manifest, _siteOrigin: string): string {
@@ -370,8 +489,10 @@ export function renderDocumentsTs(manifest: Manifest, _siteOrigin: string): stri
         `        effective: '${v.effective}',\n` +
         `        material: ${v.material},\n` +
         (v.releaseDay ? `        releaseDay: '${v.releaseDay}',\n` : '') +
+        (v.seller ? `        seller: '${v.seller}',\n` : '') +
         `        sha256: '${v.sha256 ?? ''}',\n` +
         `        archiveUrl: \`\${WK_SITE_ORIGIN}${archiveUrl('', id, v.version)}\`,\n` +
+        translationsTs(id, v) +
         '      },\n';
     }
     body += '    ],\n  },\n';
@@ -465,6 +586,7 @@ export function consentNotices(src: Sources): Record<string, LocaleConsent> {
       ),
     };
   }
+  for (const locale of src.staleConsents) if (locale in out && out.en) out[locale] = out.en;
   return out;
 }
 
@@ -480,14 +602,18 @@ const ENTITY_SOURCE_FIELDS = [
 /** Literal value -> the source expression that yields it, longest value first so no value is cut inside a longer one. */
 export function noticeSubstitutions(
   siteOrigin: string,
+  contactEmail: string,
   entity: Record<string, string>
 ): [string, string][] {
-  if (!siteOrigin) {
+  if (!siteOrigin || !contactEmail) {
     throw new LegalError(
-      'the site origin is empty: every notice would be split between its characters'
+      'the site origin or the contact address is empty: every notice would be split between its characters'
     );
   }
-  const subs: [string, string][] = [[siteOrigin, 'WK_SITE_ORIGIN']];
+  const subs: [string, string][] = [
+    [siteOrigin, 'WK_SITE_ORIGIN'],
+    [contactEmail, 'WK_CONTACT_EMAIL'],
+  ];
   for (const field of ENTITY_SOURCE_FIELDS) {
     const value = entity[field];
     if (value) subs.push([value, `LEGAL_ENTITY.${field}`]);
@@ -496,8 +622,8 @@ export function noticeSubstitutions(
 }
 
 /**
- * A notice as source text: each exact occurrence of the site origin becomes WK_SITE_ORIGIN and
- * of an entity value its LEGAL_ENTITY field. A host spelled any other way (for example without
+ * A notice as source text: each exact occurrence of the site origin becomes WK_SITE_ORIGIN, of
+ * the contact address WK_CONTACT_EMAIL and of an entity value its LEGAL_ENTITY field. A host spelled any other way (for example without
  * `www`) is not an occurrence and stays literal.
  */
 export function tsNotice(value: string, subs: [string, string][]): string {
@@ -517,21 +643,22 @@ export function tsNotice(value: string, subs: [string, string][]): string {
 export function renderConsentTs(
   consent: Record<string, LocaleConsent>,
   siteOrigin: string,
+  contactEmail: string,
   entity: Record<string, string>
 ): string {
   const methods = Object.keys(CONSENT_KEYS) as AcceptanceMethod[];
-  const subs = noticeSubstitutions(siteOrigin, entity);
+  const subs = noticeSubstitutions(siteOrigin, contactEmail, entity);
   const entries = Object.entries(consent);
   const hash = (t: string) => `'${t ? sha256(t) : ''}'`;
   const perMethod = (fn: (text: string) => string) =>
     entries
       .map(
         ([locale, c]) =>
-          `  ${locale}: {\n${methods.map((m) => `    '${m}': ${fn(c.notices[m])},\n`).join('')}  },\n`
+          `  ${codeKey(locale)}: {\n${methods.map((m) => `    '${m}': ${fn(c.notices[m])},\n`).join('')}  },\n`
       )
       .join('');
   const perLocale = (fn: (c: LocaleConsent) => string) =>
-    entries.map(([locale, c]) => `  ${locale}: ${fn(c)},\n`).join('');
+    entries.map(([locale, c]) => `  ${codeKey(locale)}: ${fn(c)},\n`).join('');
   const notices = perMethod((t) => tsNotice(t, subs));
   const usNotices = perLocale((c) => tsNotice(c.usNotice, subs));
   const markup = perLocale(
@@ -542,16 +669,19 @@ export function renderConsentTs(
     (c) =>
       `{\n${CLI_CONSENT_TEXT_NAMES.map((n) => `    ${n}: ${tsNotice(c.cli[n], subs)},\n`).join('')}  }`
   );
-  const entityImport = [notices, usNotices, markup, cliTexts].some((t) =>
-    t.includes('${LEGAL_ENTITY.')
-  )
+  const uses = (name: string) =>
+    [notices, usNotices, markup, cliTexts].some((t) => t.includes(`\${${name}`));
+  const wellKnown = uses('WK_CONTACT_EMAIL')
+    ? 'WK_CONTACT_EMAIL, WK_SITE_ORIGIN'
+    : 'WK_SITE_ORIGIN';
+  const entityImport = uses('LEGAL_ENTITY.')
     ? "import { LEGAL_ENTITY } from './entity.generated.js';\n"
     : '';
   return (
     BANNER(
-      'the legal.consent.* keys of packages/www/src/i18n/translations/<locale>.json and consent.usOptOut of .ci/config/legal-documents.json; the site origin and entity tokens are emitted as references to WK_SITE_ORIGIN and LEGAL_ENTITY'
+      'the legal.consent.* keys of packages/www/src/i18n/translations/<locale>.json and consent.usOptOut of .ci/config/legal-documents.json; the site origin, the contact address and entity tokens are emitted as references to WK_SITE_ORIGIN, WK_CONTACT_EMAIL and LEGAL_ENTITY'
     ) +
-    "\nimport { WK_SITE_ORIGIN } from '../config/well-known.generated.js';\n" +
+    `\nimport { ${wellKnown} } from '../config/well-known.generated.js';\n` +
     entityImport +
     "import type {\n  CliConsentTexts,\n  ConsentMarkup,\n  ConsentNotices,\n  ConsentPerLocale,\n} from './types.js';\n\n" +
     '/** The canonical consent notice per locale and method (the DEFAULT variant for web-checkbox). An empty string is a notice no catalog carries yet. */\n' +
@@ -605,15 +735,23 @@ export function subprocessorsIn(text: string, where: string): string[] {
   return entries;
 }
 
-/** The newest list in every language: as many entries as in English, the same companies, and no open place. */
+/**
+ * The newest list in every language: as many entries as in English, the same companies, and no open place. A language
+ * without legal texts of its own gets the English list, as its readers get the English agreement.
+ */
 function subprocessorsPerLocale(src: Sources, english: string[]): Record<string, string[]> {
   const { catalogKey, page } = src.manifest.documents[DPA];
   const base = documentPageUrl(src.siteOrigin, page);
   const out: Record<string, string[]> = {};
+  const written = withLegalTexts(src.root, src.locales);
   for (const locale of src.locales) {
+    if (!written.includes(locale)) {
+      out[locale] = english;
+      continue;
+    }
     const key = `pages.${catalogKey}.sections.subprocessors.items`;
     const where = `${locale}.json ${key}`;
-    const items = strings(get(src.catalogs[locale], key), where);
+    const items = strings(get(documentSource(src, DPA, locale), key), where);
     if (items.length !== english.length) {
       throw new LegalError(`${where} has ${items.length} entries, English has ${english.length}`);
     }
@@ -640,7 +778,7 @@ export function renderSubprocessorsTs(src: Sources, archived: Map<string, string
     [...rows]
       .map(
         ([key, entries]) =>
-          `    ${quote ? `'${key}'` : key}: [\n${entries.map((e) => `      ${tsString(e)},\n`).join('')}    ],\n`
+          `    ${quote ? `'${key}'` : codeKey(key)}: [\n${entries.map((e) => `      ${tsString(e)},\n`).join('')}    ],\n`
       )
       .join('');
   return `${BANNER('Section 7 of the Data Processing Agreement, from its archives and packages/www/src/i18n/translations/<locale>.json')}
@@ -662,6 +800,87 @@ export interface Outputs {
   files: Map<string, string>;
   /** Per document, the render of the source text. */
   renders: Map<string, string>;
+  /** Per document, the renders of the translations that its newest version archives, by language. */
+  translations: Map<string, Record<string, string>>;
+}
+
+/**
+ * The catalog a document renders from: en.json, or the seller country's own English text when the
+ * company record names a country the catalog is not written for. The newest version must belong to
+ * the same country, so no archive or version carries a company its text was not written for.
+ */
+export function documentSource(src: Sources, id: string, locale = 'en'): Record<string, unknown> {
+  const doc = src.manifest.documents[id];
+  const country = sellerTextCountry(src.entity.countryCode);
+  const newest = doc.versions.at(-1);
+  if (newest && newest.seller !== country) {
+    throw new LegalError(
+      country
+        ? `${id}: the seller is in ${country} but version ${newest.version} is not marked for it; add a version entry with "seller": "${country}"`
+        : `${id}: version ${newest.version} is marked "seller": "${newest.seller}" but the company record names ${src.entity.countryCode}`
+    );
+  }
+  if (!country) return locale === 'en' ? src.en : src.catalogs[locale];
+  try {
+    const text = activeSellerText(
+      { countryCode: country },
+      doc.catalogKey as SellerTextDocument,
+      locale,
+      path.join(src.root, SELLER_TEXTS_REL)
+    );
+    return { pages: { [doc.catalogKey]: text } };
+  } catch (err) {
+    throw new LegalError(`${id}: ${(err as Error).message}`);
+  }
+}
+
+/** The text of a document in another language, as its page in that language reads. */
+function renderTranslation(src: Sources, id: string, locale: string): string {
+  const { page, catalogKey } = src.manifest.documents[id];
+  if (!src.locales.includes(locale) || locale === 'en') {
+    throw new LegalError(`${id}: ${locale} is no language of the website that has a translation`);
+  }
+  return renderDocument(
+    documentSource(src, id, locale),
+    catalogKey,
+    src.entity,
+    documentPageUrl(src.siteOrigin, page, locale),
+    {},
+    { locale, en: documentSource(src, id) }
+  );
+}
+
+/** Nobody may rest on a translation that says something else than its original. */
+function assertUpToDate(src: Sources, id: string, locale: string): void {
+  if (statedInForce(src.translationState, id, locale)) return;
+  throw new LegalError(
+    `${id}: the ${locale} text is out of date or unknown to the register; run npm run legal:translations first`
+  );
+}
+
+/** One text of a version: its hash, taken from the archive, or from the render where the archive has to be written. */
+function archivedHash(
+  src: Sources,
+  files: Map<string, string>,
+  text: { rel: string; label: string; declared?: string; isNewest: boolean; render: () => string }
+): string {
+  const { rel, label, declared, isNewest } = text;
+  const file = path.join(src.root, rel);
+  // An empty hash was never filled.
+  if (fs.existsSync(file)) return declared ? declared : sha256(fs.readFileSync(file, 'utf8'));
+  if (!isNewest) {
+    throw new LegalError(
+      `${label} has no archive and is not the newest version; render it with --from-ref <the ref it was published at>`
+    );
+  }
+  const render = text.render();
+  if (declared && declared !== sha256(render)) {
+    throw new LegalError(
+      `${label}: the manifest sha256 does not match the render of the text; the text changed after the version was declared`
+    );
+  }
+  files.set(rel, render);
+  return sha256(render);
 }
 
 /**
@@ -673,39 +892,49 @@ export function buildOutputs(src: Sources): Outputs {
   const manifest: Manifest = JSON.parse(JSON.stringify(src.manifest));
   const files = new Map<string, string>();
   const renders = new Map<string, string>();
+  const translations: Outputs['translations'] = new Map();
   for (const [id, doc] of Object.entries(manifest.documents)) {
     const render = renderDocument(
-      src.en,
+      documentSource(src, id),
       doc.catalogKey,
       src.entity,
       documentPageUrl(src.siteOrigin, doc.page)
     );
     renders.set(id, render);
-    doc.versions.forEach((v, i) => {
-      const rel = archiveRel(id, v.version);
-      const exists = fs.existsSync(path.join(src.root, rel));
-      const newest = i === doc.versions.length - 1;
-      if (!exists) {
-        if (!newest) {
-          throw new LegalError(
-            `${id} ${v.version} has no archive and is not the newest version; render it with --from-ref <the ref it was published at>`
-          );
-        }
-        if (v.sha256 && v.sha256 !== sha256(render)) {
-          throw new LegalError(
-            `${id} ${v.version}: the manifest sha256 does not match the render of the text; the text changed after the version was declared`
-          );
-        }
-        files.set(rel, render);
-        v.sha256 = sha256(render);
-      } else if (!v.sha256) {
-        v.sha256 = sha256(fs.readFileSync(path.join(src.root, rel), 'utf8'));
+    const newest = doc.versions.at(-1);
+    translations.set(
+      id,
+      Object.fromEntries(
+        Object.keys(newest?.translations ?? {}).map((l) => [l, renderTranslation(src, id, l)])
+      )
+    );
+    for (const v of doc.versions) {
+      const isNewest = v === newest;
+      v.sha256 = archivedHash(src, files, {
+        ...{ rel: archiveRel(id, v.version), label: `${id} ${v.version}` },
+        ...{ declared: v.sha256, isNewest, render: () => render },
+      });
+      for (const [locale, declared] of Object.entries(v.translations ?? {})) {
+        v.translations = {
+          ...v.translations,
+          [locale]: archivedHash(src, files, {
+            ...{ rel: archiveRel(id, v.version, locale), label: `${id} ${v.version} (${locale})` },
+            ...{ declared, isNewest },
+            render: () => {
+              assertUpToDate(src, id, locale);
+              return translations.get(id)?.[locale] ?? '';
+            },
+          }),
+        };
       }
-    });
+    }
   }
   files.set(MANIFEST_REL, `${JSON.stringify(manifest, null, 2)}\n`);
   files.set(DOCUMENTS_TS_REL, renderDocumentsTs(manifest, src.siteOrigin));
-  files.set(CONSENT_TS_REL, renderConsentTs(consentNotices(src), src.siteOrigin, src.entity));
+  files.set(
+    CONSENT_TS_REL,
+    renderConsentTs(consentNotices(src), src.siteOrigin, src.contactEmail, src.entity)
+  );
   const dpa = manifest.documents[DPA];
   if (dpa) {
     const texts = dpa.versions.map(({ version }): [string, string] => {
@@ -714,7 +943,7 @@ export function buildOutputs(src: Sources): Outputs {
     });
     files.set(SUBPROCESSORS_TS_REL, renderSubprocessorsTs(src, new Map(texts)));
   }
-  return { manifest, files, renders };
+  return { manifest, files, renders, translations };
 }
 
 function main(argv: string[]): number {

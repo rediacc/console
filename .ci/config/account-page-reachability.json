@@ -28,6 +28,21 @@
       "reason": "The emailed partner team invitation built in private/account/src/services/partner.service.ts; the invitee is not a partner member yet, so no portal menu can offer it."
     },
     {
+      "route": "/account/contract-notice",
+      "kind": "entry",
+      "reason": "The button in the mail about a cancellation or withdrawal, built in private/account/src/services/contract-notice.service.ts; the one-time token of the mail is the input, and the page works without a sign-in."
+    },
+    {
+      "route": "/account/partner-program/not-me",
+      "kind": "entry",
+      "reason": "The report button in the mail about a changed bank account, built in private/account/src/services/payout-account.service.ts; the signed key of the mail is the input, and the page works without a sign-in."
+    },
+    {
+      "route": "/account/partner/customer/accept",
+      "kind": "entry",
+      "reason": "The link a partner's customer gets by email, built in private/account/src/services/partner-customer.service.ts; the invite token is the input, and the customer has no menu for it before accepting."
+    },
+    {
       "route": "/account/confirm-email",
       "kind": "entry",
       "reason": "The emailed billing-address confirmation built in private/account/src/services/billing.service.ts (`/account/confirm-email?token=`); the token is the input."

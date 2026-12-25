@@ -108,7 +108,7 @@ function collect(): { used: Map<string, string>; styled: Set<string> } {
   const styled = new Set<string>();
   const sheets = [
     ...trackedGlob(`${WWW}/public/styles/**/*.css`, { root: ROOT }),
-    ...trackedGlob(`${WWW}/src/styles/**/*.css`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/src/**/*.css`, { root: ROOT }), // src/styles, and the sheet beside its component
     ...trackedGlob(`${WWW}/src/**/*.astro`, { root: ROOT }), // scoped <style> blocks live inline
   ];
   for (const file of sheets) {

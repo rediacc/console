@@ -54,6 +54,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALE_FORM, localesOn } from '@rediacc/locales';
 import {
   contentFileInfo,
   englishAnchorsFor,
@@ -140,12 +141,18 @@ interface LocalePage {
   abs: string;
 }
 
+/** A folder of a language that is hidden or English for now is a draft, and no page is built from it. */
+const OPEN_ON: Record<'docs' | 'blog', readonly string[]> = {
+  docs: localesOn('docs'),
+  blog: localesOn('blog'),
+};
+
 /** Every locale page of a collection, the way the plugin addresses them: `<collection>/<xx>/<file>.md(x)`. */
 export function localePages(collection: string): LocalePage[] {
   const dir = join(CONTENT, collection);
   const out: LocalePage[] = [];
   for (const locale of readdirSync(dir).sort()) {
-    if (locale === 'en' || !/^[a-z]{2}$/.test(locale)) continue;
+    if (locale === 'en' || !OPEN_ON[collection as 'docs' | 'blog'].includes(locale)) continue;
     for (const filename of readdirSync(join(dir, locale)).sort()) {
       if (!/\.mdx?$/.test(filename)) continue;
       out.push({ collection, locale, filename, abs: join(dir, locale, filename) });
@@ -347,7 +354,10 @@ function main(argv: string[]): number {
   if (headingFindings.length > 0) {
     const byDoc = new Map<string, HeadingFinding[]>();
     for (const f of headingFindings) {
-      const doc = f.page.replace(/^packages\/www\/src\/content\/(docs|blog)\/[a-z]{2}\//, '$1/en/');
+      const doc = f.page.replace(
+        new RegExp(`^packages/www/src/content/(docs|blog)/${LOCALE_FORM}/`),
+        '$1/en/'
+      );
       byDoc.set(doc, [...(byDoc.get(doc) ?? []), f]);
     }
     console.error(
@@ -359,7 +369,7 @@ function main(argv: string[]): number {
       console.error(`\n  ${doc}`);
       if (enSeq !== null) console.error(`    en: ${enSeq}`);
       for (const f of list) {
-        const loc = /\/([a-z]{2})\/[^/]+$/.exec(f.page)?.[1] ?? '??';
+        const loc = new RegExp(`/(${LOCALE_FORM})/[^/]+$`).exec(f.page)?.[1] ?? '??';
         console.error(
           f.en === null
             ? `    ${f.page}: ${f.message.split('\n')[0]}`

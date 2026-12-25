@@ -54,9 +54,10 @@ rdc vscode:     connect list cleanup check expose unexpose serve {status stop}
 rdc ops:        up down status ssh setup check
 rdc preview:    use leave status
 rdc auth:         login register logout status token
-rdc plan:         status refresh retire redeem upgrade    machines {list remove undo extra}
+rdc plan:         status refresh retire redeem upgrade  machines {list remove undo extra}
 rdc vault:        enable disable status refresh versions restore rotate-key
 rdc provider:     add remove list
+rdc telemetry:    on off status
 rdc job:        list status logs cancel gc wait dismiss   (see §9)
 rdc tools:      install list
 rdc feedback:   report list show
@@ -69,7 +70,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Fifty-six differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Fifty-seven differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
@@ -129,6 +130,8 @@ Fifty-six differences. The first thirteen are deliberate and each is traceable t
 | `repo` with no `route` | `repo route {switch reset}` | A blue-green switch: `switch` points a grand repository's public routes at the matching containers of one of its forks with no data swap, and `reset` points them back. Both repositories keep running on their own data. |
 | no `advisory` or `stack` noun | `advisory {list show check import}` + `stack propose` | The curated-advisory program: `advisory` lists, shows and imports the signed feed (every entry verified under the signing keys shipped with the CLI) and `check` runs an advisory's probe spec over a repository's running containers. `stack propose` reads a repository's containers and proposes the stack labels the evidence supports, calling no model and storing nothing. |
 | `repo` with no `import-check` | `repo import-check` | PLAN-comparison-import CM4: looks at an existing machine, source tree or this computer without changing it, says which applications can move into a repository, and prints the changes and commands in order. It lives under `repo` because that is where the result lands; `config import-machine` copies config records and is a different job. |
+| `plan` with no `machines` | `plan machines {list remove undo extra}` | PLAN-license-machines LM6: a license covers up to 5 machines at the same time, so the plan needs a view of them. `list` shows which machines are new, covered, over the plan or removed; `remove` frees a machine's place at once while what runs on it keeps running; `undo` takes a removal back for a short time; `extra` chooses which machine counts as the extra one while more run than the plan covers. |
+| no `telemetry` noun | `telemetry {on off status}` | Usage data leaves a device only after a yes, so the answer needs a command that gives it, takes it back and shows it. |
 
 Four families were built by operator commits AFTER this tree was drawn. They exist in the live CLI today, so P4 recontracts them; it does not invent them. **All four were ruled on 2026-07-13** (spec/03 §9) and are folded into the §1 tree above:
 

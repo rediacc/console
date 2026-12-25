@@ -61,6 +61,9 @@ import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
 import { equalityRecorder, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
+import { NATIVE_SCRIPT } from '../lib/language-detect.js';
+import { withLaterLanguages } from '../lib/language-samples.js';
+import { aHiddenLocale, isHiddenLocale } from '../lib/locale-list.js';
 import {
   baselineAdditions,
   renderRefusal,
@@ -78,6 +81,12 @@ const LOCALE_ROOTS: { root: string; layout: 'dir' | 'flat' }[] = [
   { root: 'private/account/web/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/src/i18n/locales', layout: 'dir' },
 ];
+
+/**
+ * This many other languages with the same value make it a value of no language. It was half of the first eleven, and stays
+ * a number: with a share, each new language would weaken the filter.
+ */
+const SHARED_BY_THE_CROWD = 5;
 
 const SOURCE_LOCALE = 'de';
 const ENGLISH_LOCALE = DEFAULT_LOCALE;
@@ -149,28 +158,6 @@ const GERMAN_FUNCTION_WORDS = new Set([
 
 /** German noun/verb endings. Long words only, so Romance cognates in -ion do not trip it. */
 const GERMAN_SUFFIX = /(ungen|ung|keit|heit|schaft|lich|ieren|iert|isch)$/i;
-
-/**
- * The writing system each non-Latin locale is supposed to use. A value in one of these
- * locales that contains none of its own script cannot be a translation into it.
- */
-const NATIVE_SCRIPT: Record<string, RegExp> = {
-  ar: /[؀-ۿݐ-ݿ]/,
-  ja: /[぀-ヿ一-鿿]/,
-  ko: /[가-힯ᄀ-ᇿ]/,
-  ru: /[Ѐ-ӿ]/,
-  zh: /[一-鿿]/,
-};
-
-// A typo here is silent otherwise: `NATIVE_SCRIPT.jp` would never match the `ja` file, so `ja` would fall to the German-marker path and lose its strongest signal. Checked at module load against the one declaration of the locale set.
-for (const key of Object.keys(NATIVE_SCRIPT)) {
-  if (!isSiteLocale(key)) {
-    throw new Error(
-      `NATIVE_SCRIPT names "${key}", which is not a site locale. ` +
-        `Known: ${SITE_LOCALES.join(', ')}.`
-    );
-  }
-}
 
 export type Finding = { root: string; locale: string; file: string; key: string; value: string };
 type LocaleData = Record<string, Record<string, string>>;
@@ -247,7 +234,8 @@ function readLocale(root: string, layout: 'dir' | 'flat', locale: string): Local
  * fourteenth locale added there turns every root that lacks it red immediately.
  */
 function listLocales(root: string, layout: 'dir' | 'flat'): string[] {
-  const found =
+  // A language of the list that is still hidden may have files already; its texts are judged once it opens.
+  const onDisk =
     layout === 'flat'
       ? fs
           .readdirSync(root)
@@ -260,12 +248,13 @@ function listLocales(root: string, layout: 'dir' | 'flat'): string[] {
           .readdirSync(root)
           .filter((d) => !d.startsWith('.') && fs.statSync(path.join(root, d)).isDirectory())
           .sort();
+  const found = onDisk.filter((code) => !isHiddenLocale(code));
 
   for (const locale of found) {
     if (!isSiteLocale(locale)) {
       throw new Error(
         `${root} holds "${locale}", which is not a site locale. ` +
-          `Known: ${SITE_LOCALES.join(', ')}. Declare it in packages/locales/index.js, ` +
+          `Known: ${SITE_LOCALES.join(', ')}. Declare it in packages/locales/site-locales.json, ` +
           `or remove it from the locale root.`
       );
     }
@@ -324,7 +313,7 @@ export function findGermanContamination(root: string, layout: 'dir' | 'flat'): F
           const shared = targets.filter(
             (o) => o !== locale && data[o]?.[fileIn(o, file)]?.[key] === value
           ).length;
-          if (shared * 2 >= targets.length - 1) continue;
+          if (shared >= SHARED_BY_THE_CROWD) continue;
         }
 
         const contaminated = native ? !native.test(value) : isGermanText;
@@ -364,12 +353,12 @@ function selftest(): boolean {
   const CITE = 'Veeam Trends Report 2021';
 
   /**
-   * All THIRTEEN site locales. The gate cross-checks each root against
+   * Every open site locale. The gate cross-checks each root against
    * `@rediacc/locales` now, so a fixture holding eight is a hard error rather than a
    * scan -- which is the property under test: a root missing a locale compares it
    * against nothing and reports no contamination, the same checkmark as finding none.
    */
-  const NATIVE: Record<string, string> = {
+  const NATIVE = withLaterLanguages('empty', {
     en: 'No activity found.',
     de: GERMAN,
     ar: 'لم يتم العثور على نشاط.',
@@ -383,7 +372,7 @@ function selftest(): boolean {
     it: 'Nessuna attività trovata.',
     tr: 'Etkinlik bulunamadı.',
     et: 'Tegevusi ei leitud.',
-  };
+  });
   const base: Record<string, Record<string, string>> = Object.fromEntries(
     Object.entries(NATIVE).map(([locale, empty]) => [
       locale,
@@ -398,7 +387,7 @@ function selftest(): boolean {
 
   reseed();
   check(
-    'a clean tree of all thirteen site locales reports nothing (control)',
+    'a clean tree of every site locale reports nothing (control)',
     findGermanContamination(root, 'dir').length,
     0
   );
@@ -456,13 +445,24 @@ function selftest(): boolean {
       return e;
     }
   };
-  write('nl', { empty: 'Geen activiteit gevonden.' });
+  write('xx', { empty: 'Geen activiteit gevonden.' });
   check(
     'a directory that is not a site locale is a hard error',
     String(throwsWith(() => findGermanContamination(root, 'dir'))).includes('not a site locale'),
     true
   );
-  fs.rmSync(path.join(root, 'nl'), { recursive: true, force: true });
+  fs.rmSync(path.join(root, 'xx'), { recursive: true, force: true });
+
+  const hidden = aHiddenLocale();
+  if (hidden) {
+    write(hidden, { empty: 'x' });
+    check(
+      'a hidden language of the list is not judged and not refused',
+      throwsWith(() => findGermanContamination(root, 'dir')),
+      null
+    );
+    fs.rmSync(path.join(root, hidden), { recursive: true, force: true });
+  }
 
   fs.rmSync(path.join(root, 'it'), { recursive: true, force: true });
   check(

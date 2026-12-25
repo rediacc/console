@@ -183,6 +183,7 @@ def fixture(where: pathlib.Path, name: str, subject: pathlib.PurePosixPath) -> p
     else:
         shutil.copy2(PORT, root / PORT_REL)
 
+    (root / "LICENSE").write_text("the licence\n", encoding="utf-8")
     cli = root / "packages" / "cli"
     cli.mkdir(parents=True)
     (cli / "package.json").write_text(

@@ -1025,12 +1025,17 @@ const PRODUCT_NAMES = [
   'renet',
   'Homebrew',
 ];
+/**
+ * Every name is written in Latin letters, so only a Latin letter, a digit, `_` or `-` beside it makes another word of it.
+ * Japanese, Chinese, Korean and Thai write a particle straight against the name ("Rediaccが"): with any letter as the
+ * border the name counted as dropped there, and a name that English does not carry was not seen.
+ */
 const PRODUCT_NAME_RES = PRODUCT_NAMES.map(
   (name) =>
     [
       name,
       new RegExp(
-        `(?<![\\p{L}\\p{N}_-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_-])`,
+        `(?<![\\p{Script=Latin}\\p{N}_-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{Script=Latin}\\p{N}_-])`,
         'u'
       ),
     ] as const
@@ -1399,6 +1404,27 @@ const FACT_CONTROLS: { name: string; key: string; was: string; now: string; pass
     key: 'pricing.multi',
     was: 'Licenças flutuantes multi-máquina',
     now: 'Licenças flutuantes multi-máquina, como na Veeam',
+    pass: false,
+  },
+  {
+    name: 'a Japanese rewording that keeps the product name against a particle passes',
+    key: 'pricing.price',
+    was: '月額$29から、Rediaccが請求します',
+    now: '月$29から、Rediaccが請求いたします',
+    pass: true,
+  },
+  {
+    name: 'CONTROL: a Japanese rewrite that drops the product name is RED',
+    key: 'pricing.price',
+    was: '月額$29から、Rediaccが請求します',
+    now: '月額$29から、当社が請求します',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a Japanese rewrite that adds a product name against a particle is RED',
+    key: 'pricing.multi',
+    was: '複数マシンのフローティングライセンス',
+    now: 'Veeamの複数マシンのフローティングライセンス',
     pass: false,
   },
   {

@@ -55,6 +55,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { localesOn } from '@rediacc/locales';
 import { MACHINE_ID_GRACE_PERIOD_DAYS } from '@rediacc/shared/subscription/constants';
 import { normalizeDigits, numberValues } from '@rediacc/shared/subscription/prose-numbers';
 import {
@@ -73,9 +74,12 @@ import {
   RULE_EXEMPT,
   type RuleStatement,
 } from '@rediacc/shared/subscription/rule-registry';
+import { LEGAL_BRANCHES } from '../../packages/www/src/i18n/legal-branches.js';
+import { legalLocales } from '../gen/gen-legal.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, controlRecorder, requireControls } from '../lib/controls.js';
 import { flattenAndHash } from '../lib/crc32.js';
+import { OPERATOR_FILES } from '../lib/english-for-now.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { reportFindings } from '../lib/findings-report.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
@@ -112,9 +116,13 @@ export const APP_SOURCES: Record<
 };
 const APP_SURFACES = Object.keys(APP_SOURCES) as AppSurface[];
 
-/** The languages an app surface is written in: all 13, or English alone. */
-export const appLocales = (surface: AppSurface): readonly RuleLocale[] =>
-  APP_SOURCES[surface].ledgerSurface === undefined ? ['en'] : RULE_LOCALES;
+/** The languages an app surface is written in: those of the website, or English alone. */
+export function appLocales(surface: AppSurface, key = ''): readonly RuleLocale[] {
+  if (APP_SOURCES[surface].ledgerSurface === undefined) return ['en'];
+  // The files of the operator stay English in some languages (scripts/lib/english-for-now.ts).
+  const isOperator = (OPERATOR_FILES as readonly string[]).includes(key.split(':')[0]);
+  return surface === 'portal' && isOperator ? localesOn('operator') : RULE_LOCALES;
+}
 const ACCOUNT_SUBSCRIPTION = 'private/account/src/services/subscription.service.ts';
 
 /**
@@ -464,6 +472,11 @@ function checkAppPresent(src: Sources): Findings {
   );
 }
 
+/** The languages whose own Terms state the rules; every other reader gets the English text. */
+const LEGAL_LOCALES = legalLocales(REPO_ROOT);
+const isLegalKey = (key: string): boolean =>
+  LEGAL_BRANCHES.some((branch) => key.startsWith(`${branch}.`));
+
 /** A for the CLI, portal and email statements. */
 function checkAppValues(src: Sources, reg: Registry): Findings {
   const out: Findings = [];
@@ -471,7 +484,7 @@ function checkAppValues(src: Sources, reg: Registry): Findings {
     for (const st of appStatements(rule)) {
       const catalogs = src.app[st.surface];
       if (!catalogs) continue;
-      for (const locale of appLocales(st.surface)) {
+      for (const locale of appLocales(st.surface, st.key)) {
         const where = `A ${rule.id} ${st.surface} ${locale} ${st.key}`;
         const text = resolveKey(catalogs[locale] ?? {}, appPath(st));
         if (text === undefined) {
@@ -501,7 +514,7 @@ function checkValues(src: Sources, reg: Registry): Findings {
       if (isApp(st)) continue;
       const mode = st.mode;
       const expect: readonly number[] | undefined = st.mode === 'literal' ? st.expect : undefined;
-      for (const locale of RULE_LOCALES) {
+      for (const locale of isLegalKey(st.key) ? LEGAL_LOCALES : RULE_LOCALES) {
         const text = resolveKey(src.catalogs[locale], st.key);
         const where = `A ${rule.id} ${locale}.json ${st.key}`;
         if (text === undefined) {
@@ -539,7 +552,7 @@ function checkDocsStatement(src: Sources, rule: LicensingRule, st: DocsStatement
   const index = enHeadings.findIndex((h) => h.text === st.anchor);
   if (index < 0) return [`A ${rule.id} docs/en/${st.file}: no heading "${st.anchor}"`];
   const want = [...st.expect].sort((a, b) => a - b);
-  for (const locale of RULE_LOCALES) {
+  for (const locale of localesOn('docs')) {
     const page = src.docs[locale][st.file];
     const where = `A ${rule.id} docs/${locale}/${st.file} #${index} (${st.anchor})`;
     if (page === undefined) {
@@ -720,7 +733,7 @@ function checkRetired(src: Sources, reg: Registry): Findings {
       for (const st of appStatements(rule)) {
         const catalogs = src.app[st.surface];
         if (!catalogs) continue;
-        for (const locale of appLocales(st.surface)) {
+        for (const locale of appLocales(st.surface, st.key)) {
           const text = resolveKey(catalogs[locale] ?? {}, appPath(st)) ?? '';
           if (numberValues(stripPlaceholders(text)).includes(r.number)) {
             out.push(
@@ -799,7 +812,7 @@ function checkLedgers(src: Sources, reg: Registry): Findings {
         );
         continue;
       }
-      for (const locale of RULE_LOCALES) {
+      for (const locale of isLegalKey(key) ? LEGAL_LOCALES : RULE_LOCALES) {
         if (locale === 'en') continue;
         const got = src.ledgers.naturalized[locale]?.[key];
         if (got !== recorded) {
@@ -1004,24 +1017,24 @@ interface Control {
 
 const CONTROLS: Control[] = [
   {
-    name: 'legal: a wrong digit in ja (五(6) for 五(5))',
-    expect: `A slot-hold-hours ja.json ${TERMS_65}.2`,
-    plant: (s) => setKey(s.catalogs.ja, `${TERMS_65}.2`, (t) => t.replace('五(5)', '五(6)')),
+    name: 'legal: a wrong digit in ja (七(8) for 七(7))',
+    expect: `A new-machine-free-days ja.json ${TERMS_65}.2`,
+    plant: (s) => setKey(s.catalogs.ja, `${TERMS_65}.2`, (t) => t.replace('七(7)', '七(8)')),
   },
   {
     name: 'legal: a wrong word in de (sechs (5) for fünf (5))',
-    expect: `A monthly-machines-per-license de.json ${TERMS_65}.4`,
-    plant: (s) => setKey(s.catalogs.de, `${TERMS_65}.4`, (t) => t.replace('fünf (5)', 'sechs (5)')),
+    expect: `A machines-per-license de.json ${TERMS_65}.1`,
+    plant: (s) => setKey(s.catalogs.de, `${TERMS_65}.1`, (t) => t.replace('fünf (5)', 'sechs (5)')),
   },
   {
     name: 'legal: the word beside another digit in en (five (6))',
-    expect: `A slot-hold-hours en.json ${TERMS_65}.2`,
-    plant: (s) => setKey(s.catalogs.en, `${TERMS_65}.2`, (t) => t.replace('five (5)', 'five (6)')),
+    expect: `A machines-per-license en.json ${TERMS_65}.1`,
+    plant: (s) => setKey(s.catalogs.en, `${TERMS_65}.1`, (t) => t.replace('five (5)', 'five (6)')),
   },
   {
-    name: 'legal: a digit without its word in zh (五(5) to (5))',
-    expect: `A slot-hold-hours zh.json ${TERMS_65}.2`,
-    plant: (s) => setKey(s.catalogs.zh, `${TERMS_65}.2`, (t) => t.replace('五(5)', '(5)')),
+    name: 'legal: a digit without its word in zh (一百(100) to (100))',
+    expect: `A new-machines-at-once zh.json ${TERMS_65}.2`,
+    plant: (s) => setKey(s.catalogs.zh, `${TERMS_65}.2`, (t) => t.replace('一百(100)', '(100)')),
   },
   {
     name: 'placeholder: a dropped {{newDays}} in ar (typed 7)',
@@ -1119,34 +1132,34 @@ const CONTROLS: Control[] = [
   {
     name: 'D: a retired figure in a locale of the rule (ja billing answer carries 15)',
     expect:
-      'D annual-saving-percent ja.json pages.pricing.faq.items.#billing.answer: carries the retired figure 15',
+      'D annual-free-months ja.json pages.pricing.faq.items.#billing.answer: carries the retired figure 15',
     plant: (s) =>
       setKey(s.catalogs.ja, 'pages.pricing.faq.items.#billing.answer', (t) => `${t} 15%`),
   },
   {
-    name: 'C: a new English FAQ answer states the annual saving off by one',
-    expect: 'C annual-saving-percent en.json pages.pricing.faq.items.',
+    name: 'C: a new English FAQ answer states the free months off by one',
+    expect: 'C annual-free-months en.json pages.pricing.faq.items.',
     plant: (s) => {
       const items = (s.catalogs.en.pages as { pricing: { faq: { items: unknown[] } } }).pricing.faq
         .items;
       items.push({
         question: 'Annual?',
-        answer: 'Paid plans bill monthly or annually. Annual saves 14%.',
+        answer: 'Paid plans bill monthly or annually. Three months are free.',
       });
     },
   },
   {
-    name: 'A: the billing answer drops {{percent}} for a typed saving',
+    name: 'A: the billing answer drops {{freeMonths}} for a typed figure',
     expect:
-      'A annual-saving-percent en.json pages.pricing.faq.items.#billing.answer: lost {{percent}}',
+      'A annual-free-months en.json pages.pricing.faq.items.#billing.answer: lost {{freeMonths}}',
     plant: (s) =>
       setKey(s.catalogs.en, 'pages.pricing.faq.items.#billing.answer', (t) =>
-        t.replace('{{percent}}', '13')
+        t.replace('{{freeMonths}}', '2')
       ),
   },
   {
     name: 'D: the retired monthly markup in an English FAQ answer',
-    expect: 'D annual-saving-percent en.json pages.pricing.faq.items.',
+    expect: 'D annual-free-months en.json pages.pricing.faq.items.',
     plant: (s) =>
       setKey(
         s.catalogs.en,
@@ -1351,7 +1364,7 @@ const APP_CONTROLS: Control[] = [
   {
     name: 'D portal: ko carries the retired 15 in the yearly switch button',
     expect:
-      'D annual-saving-percent portal ko billing:annualSwitchButton: carries the retired figure 15',
+      'D annual-free-months portal ko billing:annualSwitchButton: carries the retired figure 15',
     plant: (s) =>
       setKey(appCatalog(s, 'portal', 'ko'), 'billing.annualSwitchButton', (t) => `${t} 15%`),
   },
@@ -1381,14 +1394,14 @@ const APP_CONTROLS: Control[] = [
   },
   {
     name: 'L www: ja keeps a translation naturalized against the old English of Terms 6.5',
-    expect: `L slot-hold-hours www ja ${TERMS_65}.2: `,
+    expect: `L new-machine-free-days www ja ${TERMS_65}.2: `,
     plant: (s) => {
       s.ledgers.naturalized.ja = { ...s.ledgers.naturalized.ja, [`${TERMS_65}.2`]: '00000000' };
     },
   },
   {
     name: 'L www: et has no naturalization record for the billing answer',
-    expect: 'L annual-saving-percent www et pages.pricing.faq.items.#billing.answer: ',
+    expect: 'L annual-free-months www et pages.pricing.faq.items.#billing.answer: ',
     plant: (s) => {
       const key = concreteKey(s.catalogs.en, 'pages.pricing.faq.items.#billing.answer');
       if (!key) throw new Error('control: no billing answer');

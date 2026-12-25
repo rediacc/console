@@ -89,6 +89,14 @@
       "reason": "The verification reads the source and the target database at the same time, one thread each, so the fence on the source stands half as long; the width is the number of databases, not of local cores."
     },
     {
+      "file": ".ci/rediacc_ci/ops/guide_links.py",
+      "match": "ThreadPoolExecutor(SITES_AT_ONCE)",
+      "width": 4,
+      "kind": "io",
+      "limit": "government web sites named by the business guide, one request at a time for each site",
+      "reason": "Four sites are asked at a time in the weekly link check; the workers wait on slow public offices, so the width bounds how many of them are asked at once, not local cores."
+    },
+    {
       "file": ".ci/rediacc_ci/security/audit.py",
       "match": "FETCH_PARALLELISM = 8",
       "width": 8,

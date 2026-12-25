@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { isSiteLocale, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { REPO_ROOT } from './repo-root.js';
 import { submodulePath } from './submodule-presence.js';
 
@@ -78,6 +78,7 @@ export function translatedLocales(set: LocaleSet): string[] {
           .map((f) => f.slice(0, -5))
       : names.filter((n) => n !== SOURCE_LOCALE && fs.statSync(path.join(set.dir, n)).isDirectory())
   ).sort();
-  assertAllLanguages(set.name, locales.length);
+  // A hidden language may have files already: it is compared as well, and stands in for no open one.
+  assertAllLanguages(set.name, locales.filter(isSiteLocale).length);
   return locales;
 }

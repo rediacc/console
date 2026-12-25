@@ -250,6 +250,8 @@
         ".ci/config/legal-documents.json",
         "packages/www/src/i18n/translations/*.json",
         "packages/shared/src/legal/entity.generated.json",
+        "packages/www/src/lib/seller-texts.ts",
+        "packages/www/src/utils/seller-tokens.ts",
         "scripts/gen/gen-legal.ts"
       ],
       "generator": "npx tsx scripts/gen/gen-legal.ts --write",

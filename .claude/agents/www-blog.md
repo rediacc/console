@@ -44,6 +44,8 @@ The test is the customer's world against our implementation, not whether a term 
 
 When a customer must literally type or see a blocked word (an exact error message, a documented command or path), add an entry to `exceptions` in `.ci/config/disclosure-terms.json`: `{path, term, count, reason, reviewed}`. `reason` says what the customer types or sees, `reviewed` is the ISO date a human approved it, and `count` is a ceiling. Exceptions are added by hand in a reviewed change; an unused one fails as stale. Never add an occurrence to `file_baseline`: that list only shrinks.
 
+A command, option, variable or path that a customer types and that holds a blocked name goes through `command_exceptions`: one entry per form, `{term, command, pages, reason, reviewed}`. It counts only in a code span or a closed code block of a docs page, never in prose, headings, front matter or posts. `pages` holds the count of the English page, and no language may show the form more often.
+
 ## Before handing back
 
 - `npx tsx scripts/gates/check-disclosure.ts` (no new never-publish term; after removing occurrences, drain with `npx tsx scripts/gates/check-disclosure.ts --write-baseline`).

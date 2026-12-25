@@ -70,12 +70,13 @@ export function readerAt(root: string): Reader {
   };
 }
 
-type Lang = 'ts' | 'go' | 'python' | 'other';
+type Lang = 'ts' | 'go' | 'python' | 'json' | 'other';
 
 function langOf(file: string): Lang {
   if (/\.(?:[cm]?[jt]sx?)$/.test(file)) return 'ts';
   if (file.endsWith('.go')) return 'go';
   if (/\.pyi?$/.test(file)) return 'python';
+  if (file.endsWith('.json')) return 'json';
   return 'other';
 }
 
@@ -110,6 +111,19 @@ function regionSpan(src: string, name: string): Range | string {
   return { start: starts[o + 1] as number, end: starts[c] as number };
 }
 
+const JSON_NAME = 'json';
+const JSON_HEAD = `const ${JSON_NAME} =`;
+
+/** A JSON file is one object literal, so its keys are the members of a constant: `en.json#pages.terms.sections.law`. */
+function resolveJsonSymbol(file: string, src: string, keys: string[]): Range[] | string {
+  const parsed = parseTs(`${file}.ts`, JSON_HEAD + src);
+  if ('error' in parsed) return parsed.error;
+  return resolveTsSymbol(parsed.program, [JSON_NAME, ...keys]).map(({ start, end }) => ({
+    start: start - JSON_HEAD.length,
+    end: end - JSON_HEAD.length,
+  }));
+}
+
 export function resolveProof(ref: string, read: Reader): Resolution {
   const parsed = parseRef(ref);
   if ('error' in parsed) return missing('ref', parsed.error);
@@ -140,12 +154,19 @@ export function resolveProof(ref: string, read: Reader): Resolution {
         'unsupported',
         `${parsed.file} has no symbol resolver; bind it with #region:<name> or a line range`
       );
-    spans =
-      lang === 'ts'
-        ? resolveTsSymbol(program as NonNullable<typeof program>, parsed.path)
-        : lang === 'go'
-          ? resolveGoSymbol(src, lexed, parsed.path)
-          : resolvePythonSymbol(src, lexed, parsed.path);
+    if (lang === 'json') {
+      const found = resolveJsonSymbol(parsed.file, src, parsed.path);
+      if (typeof found === 'string')
+        return missing('parse', `${parsed.file} does not parse (${found})`);
+      spans = found;
+    } else {
+      spans =
+        lang === 'ts'
+          ? resolveTsSymbol(program as NonNullable<typeof program>, parsed.path)
+          : lang === 'go'
+            ? resolveGoSymbol(src, lexed, parsed.path)
+            : resolvePythonSymbol(src, lexed, parsed.path);
+    }
     if (spans.length === 0) return missing('symbol', `${parsed.file} declares no ${name}`);
   } else if (parsed.kind === 'region') {
     const r = regionSpan(src, parsed.name);

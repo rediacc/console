@@ -13,6 +13,8 @@
  *   1. a document's render differs from its newest archive: the text changed with no version
  *      entry ("add a version entry")
  *   2. an archive is missing, or its sha256 differs from the manifest (archives are immutable)
+ *      Both hold for each translation that a version archives as well (`translations` in the manifest): an order can rest
+ *      on that text, so its words change only with a version
  *   3. a generated module (documents.generated.ts, consent.generated.ts, subprocessors.generated.ts) or the manifest's filled
  *      hashes differ from their render
  *   4. version or effective dates are malformed, versions do not strictly increase, or effective
@@ -33,6 +35,13 @@
  *   10. the English `pages.termsOfService.sections.usArbitration` is not titled `26. ...` or its id
  *      is not `us-arbitration`: the US notice names the section by that number and anchor
  *   Check 3 covers the US entries and the markup of consent.generated.ts as well.
+ *
+ *  11. the legal texts by the country of the company record (scripts/lib/seller-texts-check.ts): this
+ *      repository holds texts of a country the record does not name, or lacks one the record needs;
+ *      and, where private/account is checked out, its source folder differs from English in keys,
+ *      tokens, links or section numbers, or stands in a file the website serves. Under CI those
+ *      findings are counted and not quoted, because the log is public. Without private/account that
+ *      half is NOT CHECKED locally and refused under CI (scripts/lib/submodule-presence.ts)
  *
  * Checks 5, 6, 8 and 10 turn on with the legal rewrite: they are INACTIVE while en.json carries no
  * `legal.consent` at all (the rewrite, boxes L1/L2, has not landed), and the run says so by name
@@ -72,18 +81,22 @@ import {
   CONSENT_KEYS,
   CONSENT_TS_REL,
   cliConsentTexts,
+  consentNotices,
   DOCUMENTS_TS_REL,
   ENTITY_REL,
   LegalError,
   LOCALES,
+  legalLocales,
   loadSources,
   MANIFEST_REL,
   type Manifest,
   noticeSubstitutions,
   OPT_OUT_TOKEN,
   renderConsentTs,
+  SELLER_TEXTS_REL,
   SUBPROCESSORS_TS_REL,
   sha256,
+  TRANSLATION_STATE_REL,
   TRANSLATIONS_REL,
   tokensIn,
   tsNotice,
@@ -91,9 +104,19 @@ import {
   US_NOTICE_KEY,
   US_OPT_OUT_KEY,
   WELL_KNOWN_REL,
+  withLegalTexts,
 } from '../gen/gen-legal.ts';
 import { type ControlCase, summarizeControls } from '../lib/controls.ts';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.ts';
+import {
+  countriesIn,
+  PRIVATE_SELLER_TEXTS_REL,
+  preparedLanguages,
+  type SellerRecord,
+  sellerTextFindings,
+} from '../lib/seller-texts-check.ts';
+import { FIXTURE_COUNTRY, FIXTURE_RECORD, writeFixtureTexts } from '../lib/seller-texts-fixture.ts';
+import { inCi, requireSubmodule, submodulePath } from '../lib/submodule-presence.ts';
 
 const NAME = 'check:ci-terms-version';
 export const TERMS_PAGE_REL = 'packages/www/src/pages/[lang]/terms-of-service.astro';
@@ -215,10 +238,13 @@ function consentOf(catalog: Record<string, unknown>): Record<string, unknown> | 
 export function check(
   root: string,
   locales: readonly string[] = LOCALES,
-  superseded: Readonly<Record<string, SupersededArchive>> = SUPERSEDED_ARCHIVES
+  superseded: Readonly<Record<string, SupersededArchive>> = SUPERSEDED_ARCHIVES,
+  sellerTexts?: { privateDir?: string }
 ): Verdict {
   const findings: string[] = [];
   const notes: string[] = [];
+  // A language without legal texts shows the English ones, so it has no notice to compare.
+  const written = withLegalTexts(root, locales);
   const manifest = JSON.parse(fs.readFileSync(path.join(root, MANIFEST_REL), 'utf8')) as Manifest;
   const docs = Object.entries(manifest.documents);
   let versions = 0;
@@ -317,38 +343,27 @@ export function check(
     for (const [id, doc] of docs) {
       // 2. archives
       for (const v of doc.versions) {
-        const rel = archiveRel(id, v.version);
-        const file = path.join(root, rel);
-        if (!fs.existsSync(file)) {
-          findings.push(
-            `2: ${id} ${v.version}: archive ${rel} is missing; run npx tsx scripts/gen/gen-legal.ts --write`
-          );
-        } else if (!v.sha256) {
-          findings.push(
-            `2: ${id} ${v.version}: the manifest carries no sha256; run npx tsx scripts/gen/gen-legal.ts --write`
-          );
-        } else if (sha256(fs.readFileSync(file, 'utf8')) !== v.sha256) {
-          findings.push(
-            `2: ${id} ${v.version}: archive ${rel} does not match its manifest sha256; archives are immutable, restore it`
-          );
+        const texts = [['en', v.sha256 ?? ''], ...Object.entries(v.translations ?? {})];
+        for (const [locale, hash] of texts) {
+          const finding = archiveFinding(root, archiveRel(id, v.version, locale), hash);
+          const label = `${id} ${v.version}${locale === 'en' ? '' : ` (${locale})`}`;
+          if (finding) findings.push(`2: ${label}: ${finding}`);
         }
       }
-      // 1. the text against its newest archive
+      // 1. each text of the newest version against its archive
       const newest = doc.versions[doc.versions.length - 1];
-      const newestRel = newest ? archiveRel(id, newest.version) : '';
-      if (newest && fs.existsSync(path.join(root, newestRel))) {
+      for (const locale of newest ? ['en', ...Object.keys(newest.translations ?? {})] : []) {
+        const rel = archiveRel(id, newest.version, locale);
+        if (!fs.existsSync(path.join(root, rel))) continue;
         let render: string | undefined;
         try {
-          render = buildRender(src, id);
+          render = buildRender(src, id, locale);
         } catch (err) {
           findings.push(`1: ${id}: the text does not render: ${(err as Error).message}`);
         }
-        if (
-          render !== undefined &&
-          render !== fs.readFileSync(path.join(root, newestRel), 'utf8')
-        ) {
+        if (render !== undefined && render !== fs.readFileSync(path.join(root, rel), 'utf8')) {
           findings.push(
-            `1: ${id}: pages.${doc.catalogKey} in en.json differs from its newest archive ${newestRel} (version ${newest.version}); add a version entry to ${MANIFEST_REL} and run npx tsx scripts/gen/gen-legal.ts --write`
+            `1: ${id}: pages.${doc.catalogKey} in ${locale}.json differs from its newest archive ${rel} (version ${newest.version}); add a version entry to ${MANIFEST_REL} and run npx tsx scripts/gen/gen-legal.ts --write`
           );
         }
       }
@@ -391,7 +406,7 @@ export function check(
           continue;
         }
         const want = [...tokensIn(enText)].sort((a, b) => a.localeCompare(b));
-        for (const locale of locales) {
+        for (const locale of written) {
           if (locale === 'en') continue;
           const text = consentOf(src.catalogs[locale])?.[key];
           if (typeof text !== 'string' || text.trim() === '') {
@@ -427,7 +442,7 @@ export function check(
           `8: en.json legal.consent.${US_NOTICE_KEY} carries no {{${OPT_OUT_TOKEN}}}, the slot the opt-out sentence fills`
         );
       }
-      for (const locale of locales) {
+      for (const locale of written) {
         if (locale === 'en' || !enUsOk) continue;
         const text = consentOf(src.catalogs[locale])?.[US_NOTICE_KEY];
         if (typeof text !== 'string' || text.trim() === '') {
@@ -445,7 +460,7 @@ export function check(
         const enText = enConsent[key];
         if (typeof enText !== 'string') continue; // checks 5 and 8 report a missing English key
         const want = hrefsIn(enText);
-        for (const locale of locales) {
+        for (const locale of written) {
           if (locale === 'en') continue;
           const text = consentOf(src.catalogs[locale])?.[key];
           if (typeof text !== 'string') continue;
@@ -487,9 +502,35 @@ export function check(
         );
       }
     }
+    // 11. the legal texts by the country of the company record
+    if (sellerTexts) {
+      const verdict = sellerTextFindings(root, {
+        locales: written,
+        open: locales,
+        entity: src.entity,
+        siteOrigin: src.siteOrigin,
+        privateDir: sellerTexts.privateDir,
+      });
+      findings.push(...verdict.findings, ...quotable(verdict.privateFindings));
+      notes.push(...verdict.notes);
+      const { privateDir } = sellerTexts;
+      const prepared = countriesIn(privateDir ?? '').flatMap((country) => {
+        const languages = preparedLanguages(privateDir ?? '', country);
+        return languages ? [languages] : [];
+      });
+      const unprepared = locales.filter(
+        (locale) =>
+          !written.includes(locale) || prepared.some((languages) => !languages.includes(locale))
+      );
+      if (unprepared.length > 0) {
+        notes.push(
+          `11: ${unprepared.join(', ')} have no texts for a country of its own; they are due before the company record asks for such texts`
+        );
+      }
+    }
     // 9. the opt-out sentence, in every locale, while the switch is on
     if (manifest.consent?.usOptOut === true) {
-      for (const locale of locales) {
+      for (const locale of written) {
         const text = consentOf(src.catalogs[locale])?.[US_OPT_OUT_KEY];
         if (typeof text !== 'string' || text.trim() === '') {
           findings.push(
@@ -500,6 +541,14 @@ export function check(
     }
   }
   return { findings, notes, documents: docs.length, versions };
+}
+
+/** Findings about private files as this log may print them: as they are, or under CI only their number. */
+export function quotable(privateFindings: readonly string[], ci = inCi()): readonly string[] {
+  if (!ci || privateFindings.length === 0) return privateFindings;
+  return [
+    `11: ${privateFindings.length} finding(s) in ${PRIVATE_SELLER_TEXTS_REL}; run npm run ${NAME} in a checkout with private/account to read them`,
+  ];
 }
 
 /** The sections of the English Terms, by key. */
@@ -540,12 +589,26 @@ export function verdictRc(v: Verdict): number {
   return v.findings.length > 0 ? 1 : 0;
 }
 
-function buildRender(src: ReturnType<typeof loadSources>, id: string): string {
+/** What is wrong with one archived text; undefined: nothing. */
+function archiveFinding(root: string, rel: string, hash: string): string | undefined {
+  const file = path.join(root, rel);
+  if (!fs.existsSync(file)) {
+    return `archive ${rel} is missing; run npx tsx scripts/gen/gen-legal.ts --write`;
+  }
+  if (!hash) {
+    return 'the manifest carries no sha256; run npx tsx scripts/gen/gen-legal.ts --write';
+  }
+  return sha256(fs.readFileSync(file, 'utf8')) === hash
+    ? undefined
+    : `archive ${rel} does not match its manifest sha256; archives are immutable, restore it`;
+}
+
+function buildRender(src: ReturnType<typeof loadSources>, id: string, locale: string): string {
   const out = buildOutputs({
     ...src,
     manifest: { documents: { [id]: src.manifest.documents[id] } },
   });
-  const render = out.renders.get(id);
+  const render = locale === 'en' ? out.renders.get(id) : out.translations.get(id)?.[locale];
   if (render === undefined) throw new LegalError(`${id} produced no render`);
   return render;
 }
@@ -694,7 +757,10 @@ function writeFixture(
       sourceSha256: '0'.repeat(64),
     })
   );
-  put(WELL_KNOWN_REL, "export const WK_SITE_ORIGIN = 'https://www.example.invalid';\n");
+  put(
+    WELL_KNOWN_REL,
+    "export const WK_SITE_ORIGIN = 'https://www.example.invalid';\nexport const WK_CONTACT_EMAIL = 'help@example.invalid';\n"
+  );
   put(
     TERMS_PAGE_REL,
     opts.page === 'comment-only'
@@ -775,6 +841,98 @@ function selftest(): number {
       rc === 1 && v.findings.some((f) => f.startsWith('5: de.json legal.consent.cliRefusal'))
   );
   run(
+    'a consent notice whose translation is out of date gives way to the English one',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      const languages = { de: false };
+      // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+      fs.writeFileSync(
+        path.join(d, TRANSLATION_STATE_REL),
+        JSON.stringify({ 'terms-consent': { title: 'Consent', languages } })
+      );
+      const { files } = buildOutputs(loadSources(d, { locales: FIXTURE_LOCALES }));
+      // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+      for (const [rel, content] of files) fs.writeFileSync(path.join(d, rel), content);
+    },
+    (_v, rc, d) => {
+      const { en, de } = consentNotices(loadSources(d, { locales: FIXTURE_LOCALES }));
+      return rc === 0 && de === en && en.notices['web-checkbox'] !== '';
+    }
+  );
+  const germanArchive = archiveRel('terms-of-service', '2026-01-01', 'de');
+  /** Declares the German text of the version for the archive, as an operator does, and writes the outputs. */
+  const archiveGerman = (d: string, state: string | boolean = 'digest') => {
+    writeFixture(d, { consent: false, page: false });
+    const languages = { de: state };
+    // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+    fs.writeFileSync(
+      path.join(d, TRANSLATION_STATE_REL),
+      JSON.stringify({ 'terms-of-service': { title: 'Terms', languages } })
+    );
+    edit(d, `${TRANSLATIONS_REL}/de.json`, (s) => s.replace('Agreement with', 'Vertrag mit'));
+    edit(d, MANIFEST_REL, (s) => {
+      const manifest = JSON.parse(s) as Manifest;
+      manifest.documents['terms-of-service'].versions[0].translations = { de: '' };
+      return JSON.stringify(manifest);
+    });
+    const { files } = buildOutputs(loadSources(d, { locales: FIXTURE_LOCALES }));
+    // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+    for (const [rel, content] of files) fs.writeFileSync(path.join(d, rel), content);
+  };
+  run(
+    'CONTROL: an archived translation is green, with a file and a hash of its own',
+    archiveGerman,
+    (_v, rc, d) => {
+      const text = fs.readFileSync(path.join(d, germanArchive), 'utf8');
+      const module = fs.readFileSync(path.join(d, DOCUMENTS_TS_REL), 'utf8');
+      return (
+        rc === 0 &&
+        text.includes('Vertrag mit Fixture OU (F-1), Estland.') &&
+        text.includes('/de/privacy-policy>') &&
+        !fs.readFileSync(path.join(d, archive), 'utf8').includes('Vertrag') &&
+        module.includes(sha256(text)) &&
+        module.includes('terms-of-service-2026-01-01.de.txt')
+      );
+    }
+  );
+  run(
+    'a translation that is out of date is not archived',
+    (d) => writeFixture(d, { consent: false, page: false }),
+    (_v, rc, d) => {
+      try {
+        archiveGerman(d, false);
+        return false;
+      } catch (err) {
+        return rc === 0 && err instanceof LegalError && err.message.includes('out of date');
+      }
+    }
+  );
+  run(
+    'an edited translation that is archived is red and asks for a version entry',
+    (d) => {
+      archiveGerman(d);
+      edit(d, `${TRANSLATIONS_REL}/de.json`, (s) => s.replace('Vertrag mit', 'Abkommen mit'));
+    },
+    (v, rc) => rc === 1 && v.findings.some((f) => f.startsWith('1:') && f.includes('de.json'))
+  );
+  run(
+    'an edited archive of a translation is red',
+    (d) => {
+      archiveGerman(d);
+      edit(d, germanArchive, (s) => s.replace('Vertrag', 'Vertrach'));
+    },
+    (v, rc) => rc === 1 && has(v, '2: terms-of-service 2026-01-01 (de)')
+  );
+  run(
+    'a missing archive of a translation is red',
+    (d) => {
+      archiveGerman(d);
+      // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+      fs.rmSync(path.join(d, germanArchive));
+    },
+    (v, rc) => rc === 1 && has(v, '2: terms-of-service 2026-01-01 (de)')
+  );
+  run(
     'a consent notice with a different token set is red',
     (d) => {
       writeFixture(d, { consent: true, page: true });
@@ -849,7 +1007,11 @@ function selftest(): number {
     (v, rc) => rc === 1 && has(v, '8: de.json legal.consent.webUsNotice is missing or empty')
   );
   /** Adds a Data Processing Agreement with one subprocessor to a fixture tree, before its outputs are rebuilt. */
-  const withDpa = (d: string, item: (locale: string) => string) => {
+  const withDpa = (
+    d: string,
+    item: (locale: string) => string,
+    written: readonly string[] = FIXTURE_LOCALES
+  ) => {
     edit(d, MANIFEST_REL, (s) => {
       const manifest = JSON.parse(s) as Manifest;
       manifest.documents['data-processing-agreement'] = {
@@ -859,7 +1021,7 @@ function selftest(): number {
       };
       return `${JSON.stringify(manifest, null, 2)}\n`;
     });
-    for (const locale of FIXTURE_LOCALES) {
+    for (const locale of written) {
       editCatalog(d, locale, (cat) => {
         (cat.pages as Record<string, unknown>).dataProcessingAgreement = {
           hero: { title: 'DPA', effectiveDate: heroLine('2026-01-01') },
@@ -883,6 +1045,21 @@ function selftest(): number {
     (_v, rc, d) =>
       rc === 0 &&
       fs.readFileSync(path.join(d, SUBPROCESSORS_TS_REL), 'utf8').includes("'Host (de): hosting'")
+  );
+  run(
+    'a language without legal texts gets the English subprocessor list',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      const texts = [{ id: 'terms-of-service', languages: [] }];
+      // tree-write: safe d is the fixture dir run() made with mkdtemp under os.tmpdir()
+      fs.writeFileSync(path.join(d, '.ci/config/legal-texts.json'), JSON.stringify({ texts }));
+      withDpa(d, hostEntry, ['en']);
+    },
+    (_v, rc, d) =>
+      rc === 0 &&
+      /latest: \{[^}]*de: \[\s*'Host \(en\): hosting'/.test(
+        fs.readFileSync(path.join(d, SUBPROCESSORS_TS_REL), 'utf8')
+      )
   );
   run(
     'an edited subprocessor list is red (check 3)',
@@ -1161,11 +1338,12 @@ function selftest(): number {
     (_v, rc) => rc === 77
   );
   const evalNotice = (src: string) =>
-    new Function('WK_SITE_ORIGIN', 'LEGAL_ENTITY', `return ${src};`)(
+    new Function('WK_SITE_ORIGIN', 'WK_CONTACT_EMAIL', 'LEGAL_ENTITY', `return ${src};`)(
       'https://www.example.invalid',
+      'help@example.invalid',
       { legalName: LEGAL_ENTITY.legalName }
     ) as string;
-  const subs = noticeSubstitutions('https://www.example.invalid', {
+  const subs = noticeSubstitutions('https://www.example.invalid', 'help@example.invalid', {
     legalName: LEGAL_ENTITY.legalName,
   });
   const tricky = `${LEGAL_ENTITY.legalName} at https://www.example.invalid/x \\ \`tick\` \${not} line\nnext`;
@@ -1174,13 +1352,19 @@ function selftest(): number {
     'a notice with backslash, backtick, ${ and a newline round-trips through tsNotice',
     evalNotice(trickySrc) === tricky && trickySrc.includes('${WK_SITE_ORIGIN}')
   );
+  const addressSrc = tsNotice('write to help@example.invalid.', subs);
+  control(
+    'the contact address is emitted as a WK_CONTACT_EMAIL reference',
+    evalNotice(addressSrc) === 'write to help@example.invalid.' &&
+      addressSrc.includes('${WK_CONTACT_EMAIL}')
+  );
   control(
     'a host spelled without www stays literal',
     tsNotice('see https://example.invalid/x', subs).includes('https://example.invalid/x')
   );
   let emptyOriginRefused = false;
   try {
-    noticeSubstitutions('', {});
+    noticeSubstitutions('', 'help@example.invalid', {});
   } catch {
     emptyOriginRefused = true;
   }
@@ -1199,12 +1383,235 @@ function selftest(): number {
       },
     },
     'https://www.example.invalid',
+    'help@example.invalid',
     { legalName: LEGAL_ENTITY.legalName }
   );
   control(
     'the entity is emitted as a LEGAL_ENTITY reference with its import',
     rendered.includes("import { LEGAL_ENTITY } from './entity.generated.js';") &&
       rendered.includes('${LEGAL_ENTITY.legalName}')
+  );
+  // Check 11 on invented texts of an invented seller, in every language of the website.
+  const root = path.resolve(import.meta.dirname, '..', '..');
+  /** The languages whose legal texts the real tree holds. */
+  const LEGAL = legalLocales(root);
+  const sellerCase = (
+    label: string,
+    plant: (dir: string, texts: string) => void,
+    expect: (v: ReturnType<typeof sellerTextFindings>) => boolean,
+    entity: SellerRecord = { countryCode: 'EE' },
+    withPrivate = true
+  ) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seller-texts-'));
+    try {
+      const copy = (rel: string) =>
+        fs.cpSync(path.join(root, rel), path.join(dir, rel), { recursive: true });
+      copy('packages/www/src/pages/[lang]');
+      for (const lang of LEGAL) {
+        copy(`${TRANSLATIONS_REL}/${lang}.json`);
+        copy(`packages/www/src/content/docs/${lang}/dora-provider-sheet.md`);
+      }
+      const privateDir = path.join(dir, 'private');
+      writeFixtureTexts(privateDir, dir, LEGAL);
+      plant(dir, path.join(privateDir, FIXTURE_COUNTRY));
+      const v = sellerTextFindings(dir, {
+        locales: LEGAL,
+        entity,
+        siteOrigin: 'https://www.example.invalid',
+        privateDir: withPrivate ? privateDir : undefined,
+      });
+      const all = [...v.findings, ...v.privateFindings, ...v.notes];
+      cases.push({ name: label, ok: expect(v), detail: JSON.stringify(all.slice(0, 5)) });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  type Tree = {
+    hero: { effectiveDate: string };
+    sections: Record<string, { id: string; content: string[] }>;
+  };
+  const editText = (texts: string, name: string, fn: (t: Tree) => void) =>
+    edit(texts, `${name}.json`, (s) => {
+      const tree = JSON.parse(s) as Tree;
+      fn(tree);
+      return JSON.stringify(tree);
+    });
+  const add = (words: string) => (t: Tree) => {
+    t.sections.introduction.content[0] += ` ${words}`;
+  };
+  const one = (part: string) => (v: ReturnType<typeof sellerTextFindings>) =>
+    v.findings.length === 0 &&
+    v.privateFindings.length === 1 &&
+    v.privateFindings[0].includes(part);
+  sellerCase(
+    'CONTROL: complete texts are clean in every language (check 11)',
+    () => {},
+    (v) => v.findings.length + v.privateFindings.length + v.notes.length === 0
+  );
+  // The list beside the folder names the languages of the texts; here all but Korean.
+  const withoutKorean = (dir: string, texts: string) => {
+    for (const name of fs.readdirSync(texts)) {
+      // tree-write: safe texts is in the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+      if (name.endsWith('.ko.json')) fs.rmSync(path.join(texts, name));
+    }
+    const listed = {
+      file: `docs/legal/seller-texts/${FIXTURE_COUNTRY}/termsOfService.{lang}.json`,
+      languages: LEGAL.filter((lang) => lang !== 'en' && lang !== 'ko'),
+    };
+    // tree-write: safe dir is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+    fs.writeFileSync(path.join(dir, 'legal-texts.json'), JSON.stringify({ texts: [listed] }));
+  };
+  sellerCase(
+    'a language that the list does not name may wait while no company asks for the texts (check 11)',
+    withoutKorean,
+    (v) => v.findings.length + v.privateFindings.length === 0
+  );
+  sellerCase(
+    'and is due as soon as the company record asks for them (check 11)',
+    withoutKorean,
+    (v) => v.privateFindings.some((x) => x.includes('termsOfService.ko.json is missing')),
+    FIXTURE_RECORD
+  );
+  sellerCase(
+    'without the private repository the run says that it did not check (check 11)',
+    (_d, texts) =>
+      // tree-write: safe texts is inside the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+      fs.rmSync(path.join(texts, 'cookiePolicy.ja.json')),
+    (v) =>
+      v.findings.length + v.privateFindings.length === 0 &&
+      v.notes.length === 1 &&
+      v.notes[0].includes('NOT CHECKED'),
+    undefined,
+    false
+  );
+  sellerCase(
+    'texts of a country the record does not name are red in this repository (check 11)',
+    (d, texts) =>
+      // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+      fs.cpSync(texts, path.join(d, SELLER_TEXTS_REL, FIXTURE_COUNTRY), { recursive: true }),
+    (v) => v.findings.length === 1 && v.findings[0].includes('only texts in force belong')
+  );
+  for (const [lang, city] of [
+    ['de', 'Tallinn'],
+    ['ja', 'タリン'],
+  ])
+    sellerCase(
+      `a text that names the city of the catalog texts is red in ${lang} (check 11)`,
+      (_d, texts) => editText(texts, `cookiePolicy.${lang}`, add(city)),
+      one('names the country of the catalog texts')
+    );
+  sellerCase(
+    'CONTROL: the Japanese word for clustering is no city (check 11)',
+    (_d, texts) => editText(texts, 'cookiePolicy.ja', add('クラスタリング')),
+    (v) => v.privateFindings.length === 0
+  );
+  sellerCase(
+    'a key that one language lacks is red (check 11)',
+    (_d, texts) =>
+      editText(texts, 'termsOfService.zh', (t) => {
+        delete t.sections.introduction;
+      }),
+    one('has other keys than English')
+  );
+  sellerCase(
+    'a token the company record has no value for is red in every language (check 11)',
+    (_d, texts) => {
+      for (const l of LEGAL) editText(texts, `cookiePolicy.${l}`, add('{{unknownFact}}'));
+    },
+    (v) =>
+      v.privateFindings.length === LEGAL.length &&
+      v.privateFindings.every((x) => x.includes('does not render'))
+  );
+  sellerCase(
+    'a reference to a section that does not exist is red (check 11)',
+    (_d, texts) => {
+      for (const l of LEGAL)
+        editText(texts, `cookiePolicy.${l}`, add('Section 77 of the Terms of Service.'));
+    },
+    one('points at section 77 of termsOfService')
+  );
+  sellerCase(
+    'a sentence that is not in force is red in a search index (check 11)',
+    (d, texts) => {
+      const terms = JSON.parse(
+        fs.readFileSync(path.join(texts, 'termsOfService.en.json'), 'utf8')
+      ) as Tree;
+      // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+      fs.mkdirSync(path.join(d, 'packages/www/public'), { recursive: true });
+      // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+      fs.writeFileSync(
+        path.join(d, 'packages/www/public/search-index-en.json'),
+        terms.sections.introduction.content.join('\n')
+      );
+    },
+    one('search-index-en.json carries text of')
+  );
+  // The waiting texts share a sentence with the version before the newest one, which the newest one no longer has.
+  const sentenceIn = (d: string, texts: string, version: string) => {
+    const terms = JSON.parse(
+      fs.readFileSync(path.join(texts, 'termsOfService.en.json'), 'utf8')
+    ) as Tree;
+    const dir = path.join(d, 'packages/www/public/legal/archive');
+    // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+    fs.mkdirSync(dir, { recursive: true });
+    // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+    fs.writeFileSync(
+      path.join(dir, `terms-of-service-${version}.txt`),
+      terms.sections.introduction.content.join('\n')
+    );
+  };
+  sellerCase(
+    'CONTROL: a sentence that an older version made public is no leak (check 11)',
+    (d, texts) => {
+      sentenceIn(d, texts, '1999-01-01');
+      // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+      fs.writeFileSync(
+        path.join(d, 'packages/www/public/legal/archive/terms-of-service-2999-01-01.txt'),
+        'Other words.'
+      );
+    },
+    (v) => v.privateFindings.length === 0
+  );
+  sellerCase(
+    'a sentence that is not in force is red in the newest archive (check 11)',
+    (d, texts) => sentenceIn(d, texts, '2999-01-01'),
+    one('terms-of-service-2999-01-01.txt carries text of')
+  );
+  sellerCase(
+    'a live sentence that changed under its replacement is red (check 11)',
+    (d) =>
+      edit(d, `${TRANSLATIONS_REL}/en.json`, (s) => {
+        const cat = JSON.parse(s);
+        cat.pages.pricing.ui.taxDisclaimer = 'Changed.';
+        return JSON.stringify(cat);
+      }),
+    one('example.tax: the live text changed')
+  );
+  sellerCase(
+    'a record of another country without its texts in this repository is red (check 11)',
+    () => {},
+    (v) =>
+      v.findings.some((x) => x.includes('termsOfService.ko.json is missing')) &&
+      v.privateFindings.some((x) => x.includes('still has the old text of example.tax')),
+    FIXTURE_RECORD
+  );
+  sellerCase(
+    'a text in force without its effective date is red (check 11)',
+    (d, texts) => {
+      for (const name of fs.readdirSync(texts)) {
+        if (/^(?:check|strings)\./.test(name)) continue;
+        // tree-write: safe d is the fixture dir sellerCase() made with mkdtemp under os.tmpdir()
+        fs.cpSync(path.join(texts, name), path.join(d, SELLER_TEXTS_REL, FIXTURE_COUNTRY, name));
+      }
+    },
+    (v) => v.findings.length > 0 && v.findings.every((x) => x.includes('has no effective date')),
+    FIXTURE_RECORD,
+    false
+  );
+  const hidden = quotable(['11: secret name'], true);
+  control(
+    'under CI a private finding is counted and not quoted (check 11)',
+    hidden.length === 1 && hidden[0].includes('1 finding(s)') && !hidden[0].includes('secret name')
   );
   return summarizeControls(cases);
 }
@@ -1215,7 +1622,12 @@ function main(argv: string[]): number {
     console.error(`${NAME}: unknown argument(s): ${argv.join(' ')}`);
     return 2;
   }
-  return report(check(path.resolve(import.meta.dirname, '..', '..')));
+  const marker = submodulePath('private/account/.git');
+  const privateDir = requireSubmodule('legal texts by the country of the company record', [marker])
+    ? submodulePath(PRIVATE_SELLER_TEXTS_REL)
+    : undefined;
+  const root = path.resolve(import.meta.dirname, '..', '..');
+  return report(check(root, LOCALES, SUPERSEDED_ARCHIVES, { privateDir }));
 }
 
 exitWithMainIfEntryPoint(import.meta.filename, main);

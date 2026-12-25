@@ -145,6 +145,7 @@ import subprocess
 import sys
 
 from rediacc_ci import log
+from rediacc_ci.build.cli_license import license_beside_manifest
 from rediacc_ci.core.common import RefusalError, require_cmd
 
 # The version the repository carries in git. Injecting it would be a no-op, and the twin skips the jq call entirely rather than rewriting the file with identical content, which also keeps a dev build from dirtying the tree.
@@ -258,14 +259,20 @@ def main() -> int:
         )
         return 1
 
-    # STEP 5: pack. Streams inherited, so npm's tarball-name line stays on the caller's stdout where the workflow's log shows it. Flushed first because this process has already written to stderr through `log` and a buffered parent interleaving with an unbuffered child is a difference the port would be introducing all by itself.
+    # STEP 5: pack, with the licence text the manifest points at (not in the twin; see cli_license.py). Streams inherited, so npm's tarball-name line stays on the caller's stdout where the workflow's log shows it. Flushed first because this process has already written to stderr through `log` and a buffered parent interleaving with an unbuffered child is a difference the port would be introducing all by itself.
     sys.stdout.flush()
     sys.stderr.flush()
     try:
-        completed = subprocess.run(
-            ["npm", "pack", "--pack-destination", out_dir],
-            check=False,
-        )
+        with license_beside_manifest(cli_dir):
+            completed = subprocess.run(
+                ["npm", "pack", "--pack-destination", out_dir],
+                check=False,
+            )
+    except FileNotFoundError as exc:
+        if exc.filename == "npm":
+            return 127  # bash's "command not found"
+        log.error("The CLI tarball needs the root LICENSE: %s" % exc)
+        return 1
     except PermissionError:
         return 126  # bash's "cannot execute"
     except OSError:

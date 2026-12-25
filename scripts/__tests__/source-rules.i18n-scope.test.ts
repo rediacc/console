@@ -123,6 +123,23 @@ assert.deepEqual(
   [[`${ACCOUNT_WEB_DIR}/**/*.json`]]
 );
 
+// (6) a word is accepted only where the language spells it like English, and only as the whole value
+const SAME_SPELLING: [dir: string, lang: string, word: string, other: string][] = [
+  [ACCOUNT_WEB_DIR, 'de', 'Version', 'es'],
+  [ACCOUNT_WEB_DIR, 'fr', 'Document', 'de'],
+  [ACCOUNT_WEB_DIR, 'et', 'Number', 'de'],
+  [ACCOUNT_WEB_DIR, 'es', 'Partners', 'de'],
+  [ACCOUNT_WEB_DIR, 'it', 'Asia', 'fr'],
+  [ACCOUNT_WEB_DIR, 'tr', 'Net', 'es'],
+  [ACCOUNT_DIR, 'tr', 'Plan', 'de'],
+  [ACCOUNT_DIR, 'fr', 'Contact', 'es'],
+];
+for (const [dir, lang, word, other] of SAME_SPELLING) {
+  assert.equal(allows(RULE_INSTANCES, lang, word, dir), true, `${lang} allows ${word}`);
+  assert.equal(allows(RULE_INSTANCES, other, word, dir), false, `${other} still flags ${word}`);
+  assert.equal(allows(RULE_INSTANCES, lang, `${word} list`, dir), false, `${lang} flags more text`);
+}
+
 // (7) flags of virsh pass inside a quoted `sudo virsh` command only
 function flagsReported(text: string): string[] {
   const rule = cliRules.find((r) => r.ruleId === 'i18n/no-undefined-cli-flags');

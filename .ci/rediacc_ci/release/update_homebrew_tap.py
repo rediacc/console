@@ -62,6 +62,9 @@ from rediacc_ci.well_known import RELEASES_ORIGIN
 # `.ci/config/constants.sh:288`, verbatim. Relative to the tap submodule root.
 HOMEBREW_FORMULA_PATH = "Formula/rediacc-cli.rb"
 
+# The formula said "MIT" for software under the Rediacc Source License. Homebrew's word for a licence that has no SPDX name; not in the twin.
+LICENSE_SED = "s/^( *)license .*$/\\1license :cannot_represent/"
+
 # `.ci/config/constants.sh:200`: `${RELEASES_BASE_URL:-https://releases.rediacc.com}`,
 # so the environment still wins.
 RELEASES_BASE_URL_DEFAULT = RELEASES_ORIGIN
@@ -415,7 +418,9 @@ def update_formula(
     for var, _filename, label in FORMULA_SLOTS:
         log.info("  %s %s" % (label, shas[var]))
 
-    rc = common.sed_in_place(["-E", 's/version "[^"]*"/version "%s"/' % version, str(formula)])
+    rc = common.sed_in_place(
+        ["-E", "-e", 's/version "[^"]*"/version "%s"/' % version, "-e", LICENSE_SED, str(formula)]
+    )
     if rc != 0:
         return rc
 

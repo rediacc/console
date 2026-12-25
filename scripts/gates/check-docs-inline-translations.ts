@@ -7,7 +7,7 @@
  * Checks:
  * 1. Key format is valid: {{t:namespace.key.path}}
  * 2. The namespace is one the site can fill (slotSource in packages/www/src/plugins/translation-keys.mjs)
- * 3. Every slot has a text for the page of EVERY site language, in the catalog the page itself reads:
+ * 3. Every slot has a text for the page of EVERY language with help pages, in the catalog the page itself reads:
  *    the frame of the command reference in each website catalog, a text of rdc in the English one
  * 4. Cross-MD consistency: All language versions of a doc have same keys
  * 5. Key count consistency: Same number of {{t:key}} in each language version
@@ -32,7 +32,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
+import { helpStaysEnglish } from '../../packages/www/scripts/lib/english-help.js';
 import { slotSource, slotText } from '../../packages/www/src/plugins/translation-keys.mjs';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { printTruncated } from '../lib/findings-report.js';
@@ -43,7 +44,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Configuration
 const DOCS_DIR = path.join(__dirname, '../../packages/www/src/content/docs');
 const REPO_ROOT = path.join(__dirname, '../..');
-const LANGUAGES = SITE_LOCALES;
+/** The languages with help pages of their own; an English page is read with the English texts. */
+const LANGUAGES = localesOn('docs');
 /** Any slot, a malformed one included, so that a key in a wrong form is reported and not overlooked. */
 const KEY_PATTERN = /\{\{t:([^{}]*)\}\}/g;
 
@@ -65,11 +67,15 @@ type DocGroup = Record<Language, LangVersionInfo>;
 /**
  * CHECKS 1-3: what is wrong with one slot on the page of each language, one line per catalog that lacks the text.
  *
- * `roots` points a test at fixture catalogs.
+ * `roots` points a test at fixture catalogs; `languages` are the ones that show the page in their own words.
  */
-export function slotProblems(slotKey: string, roots?: Parameters<typeof slotText>[2]): string[] {
+export function slotProblems(
+  slotKey: string,
+  roots?: Parameters<typeof slotText>[2],
+  languages: readonly Language[] = LANGUAGES
+): string[] {
   const problems = new Set<string>();
-  for (const lang of LANGUAGES) {
+  for (const lang of languages) {
     if (slotText(slotKey, lang, roots) !== null) continue;
     const source = slotSource(slotKey.split('.')[0], lang, roots);
     problems.add(
@@ -81,9 +87,12 @@ export function slotProblems(slotKey: string, roots?: Parameters<typeof slotText
   return [...problems];
 }
 
-/** The refusal of a run that read no slot for some language, or null. Every language has its command reference page, which is written in slots. */
+/** The refusal of a run that read no slot for some language, or null. Every language with help pages of its own has its command reference page, which is written in slots, unless the page stays English there. */
 export function emptySubject(slotsByLanguage: ReadonlyMap<string, number>): string | null {
-  const unread = LANGUAGES.filter((lang) => !slotsByLanguage.get(lang));
+  const unread = LANGUAGES.filter(
+    (lang) =>
+      !slotsByLanguage.get(lang) && (lang === 'en' || !helpStaysEnglish('cli-application', lang))
+  );
   return unread.length === 0
     ? null
     : `VACUOUS: no slot was read in the docs of these languages: ${unread.join(', ')}`;
@@ -298,8 +307,14 @@ function main(): void {
     const lang = relPath.split(path.sep)[0];
     slotsByLanguage.set(lang, (slotsByLanguage.get(lang) ?? 0) + keys.length);
 
+    // A language that shows this page in English reads the slots of the English page.
+    const readers = LANGUAGES.filter(
+      (l) => l === 'en' || !helpStaysEnglish(path.basename(file), l)
+    );
     for (const key of new Set(keys)) {
-      for (const problem of slotProblems(key)) errors.push(`${relPath}: ${problem}`);
+      for (const problem of slotProblems(key, undefined, readers)) {
+        errors.push(`${relPath}: ${problem}`);
+      }
     }
   }
 

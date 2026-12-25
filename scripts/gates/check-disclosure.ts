@@ -28,6 +28,15 @@
  *                  required, `reviewed` is the ISO date a human approved it. Added by hand in a
  *                  reviewed change, never by --write-baseline. An exception whose occurrences
  *                  are gone (count above the measured number) fails as stale, so none can creep.
+ *   command_exceptions  REVIEWED, one per command form: {term, command, pages, reason, reviewed}. For
+ *                  a command, option, variable or path that a customer types and that holds a
+ *                  blocked name. Four rules, each with a control that goes red without it:
+ *                  1. only the listed form counts (`renet compose`, not `renet backup`);
+ *                  2. only inside a code span or a closed code block of a docs page; the name in
+ *                     prose, in a heading, in the front matter or in a post always fails;
+ *                  3. `pages` holds the count of the English page, and that count is the ceiling
+ *                     of the page in every language; an English page with fewer is stale;
+ *                  4. a term with such an entry has no file_baseline line and no old exception.
  *   file_baseline  SHRINK-ONLY debt {path: {term: count}} seeded 2026-12-17 from the tree. Record<string, number>
  *                  above the exception ceiling are charged to it. Above its ceiling, or an
  *                  unlisted (path, term), is NEW and fails; below it is STALE and fails until
@@ -87,12 +96,23 @@ export interface Exception {
   reviewed: string;
 }
 
+export interface CommandException {
+  term: string;
+  /** The form a customer types, for example `renet compose`. It holds the term once, and more than the term. */
+  command: string;
+  /** Docs page (its path below the language directory) to the number of times the English page shows the form. */
+  pages: Record<string, number>;
+  reason: string;
+  reviewed: string;
+}
+
 export interface Config {
   _comment?: string[];
   scope: { dir: string; exts: string[]; min_files: number }[];
   terms: Term[];
   allow: string[];
   exceptions: Exception[];
+  command_exceptions: CommandException[];
   /** ISO date of the first seed. Once set, --first-seed does not reseed, even after a full drain. */
   baseline_seeded?: string;
   file_baseline: Record<string, Record<string, number>>;
@@ -126,6 +146,13 @@ export function readConfig(raw: string): Config {
       reason: x.reason ?? '',
       reviewed: x.reviewed ?? '',
     })),
+    command_exceptions: (c.command_exceptions ?? []).map((x: Partial<CommandException>) => ({
+      term: x.term ?? '',
+      command: x.command ?? '',
+      pages: x.pages ?? {},
+      reason: x.reason ?? '',
+      reviewed: x.reviewed ?? '',
+    })),
     file_baseline: c.file_baseline ?? {},
   };
 }
@@ -144,6 +171,187 @@ export function scanText(text: string, terms: readonly Term[]): Map<string, numb
     let n = 0;
     for (const line of text.split('\n')) n += line.match(re)?.length ?? 0;
     if (n > 0) out.set(t.id, n);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- commands in code
+
+const DOCS_DIR = 'packages/www/src/content/docs';
+const HEADING = /^\s*(?:>\s*)*#{1,6}(?:\s|$)|<h[1-6][\s>]/i;
+const SETEXT = /^\s{0,3}(?:=+|-+)\s*$/;
+
+/**
+ * The code of a page, as [from, to) columns per line: inline code spans, and the lines of a closed code block. Front
+ * matter, headings and a code block that is never closed hold none. In doubt a place is prose: after a backtick that
+ * closes nothing on its line, the rest of the paragraph has no spans, because its pairs cannot be told apart.
+ */
+export function codeRanges(text: string): [number, number][][] {
+  const lines = text.split('\n');
+  const out: [number, number][][] = lines.map(() => []);
+  let i = 0;
+  if (lines[0]?.trim() === '---') {
+    const end = lines.findIndex((l, k) => k > 0 && l.trim() === '---');
+    if (end < 0) return out;
+    i = end + 1;
+  }
+  let unpaired = false;
+  for (; i < lines.length; i++) {
+    const line = lines[i] as string;
+    if (line.trim() === '') unpaired = false;
+    const open = /^\s*(?:(`{3,})[^`]*|(~{3,}).*)$/.exec(line);
+    const fence = open?.[1] ?? open?.[2];
+    if (fence !== undefined) {
+      const isEnd = (l: string): boolean =>
+        l.trim().startsWith(fence) && new Set(l.trim()).size === 1;
+      const end = lines.findIndex((l, k) => k > i && isEnd(l));
+      if (end < 0) return out;
+      for (let k = i + 1; k < end; k++) out[k] = [[0, (lines[k] as string).length]];
+      i = end;
+      continue;
+    }
+    if (HEADING.test(line) || (line.trim() !== '' && SETEXT.test(lines[i + 1] ?? ''))) continue;
+    const spans = [...line.matchAll(/(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)/g)];
+    const rest = spans.reduceRight(
+      (l, m) => l.slice(0, m.index) + l.slice(m.index + m[0].length),
+      line
+    );
+    unpaired ||= /(?<!\\)`/.test(rest);
+    if (unpaired) continue;
+    out[i] = spans.map((m) => [m.index, m.index + m[0].length]);
+  }
+  return out;
+}
+
+const commandPattern = (command: string): RegExp =>
+  new RegExp(
+    `(?<![\\w/.~-])${command.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${/\w$/.test(command) ? '(?![\\w-])' : ''}`,
+    'g'
+  );
+
+/** Per line, how often one command form stands in code. */
+export function commandsInCode(text: string, command: string): number[] {
+  const ranges = codeRanges(text);
+  const re = commandPattern(command);
+  return text
+    .split('\n')
+    .map(
+      (line, i) =>
+        [...line.matchAll(re)].filter((m) =>
+          ranges[i]?.some(([a, b]) => a <= m.index && m.index + m[0].length <= b)
+        ).length
+    );
+}
+
+/** `packages/www/src/content/docs/de/hub.md` is the page `hub.md` in `de`; a post is no docs page. */
+function docsPage(file: string): { lang: string; page: string } | undefined {
+  const m = file.startsWith(`${DOCS_DIR}/`)
+    ? /^([^/]+)\/(.+)$/.exec(file.slice(DOCS_DIR.length + 1))
+    : null;
+  return m ? { lang: m[1] as string, page: m[2] as string } : undefined;
+}
+
+export interface CommandVerdict {
+  /** The occurrences of each term that no command form covers. */
+  left: Map<string, number>;
+  covered: number;
+  /** For each term in `left`: where to look. */
+  where: Map<string, string>;
+}
+
+/** Takes the reviewed commands in code off the counts of one file, up to the ceiling of its page. */
+export function coverCommands(
+  cfg: Config,
+  file: string,
+  text: string,
+  hits: ReadonlyMap<string, number>
+): CommandVerdict {
+  const left = new Map(hits);
+  const where = new Map<string, string>();
+  const page = docsPage(file)?.page;
+  let covered = 0;
+  for (const [term, n] of hits) {
+    const entries = cfg.command_exceptions.filter((x) => x.term === term);
+    const def = cfg.terms.find((t) => t.id === term);
+    if (entries.length === 0 || def === undefined) continue;
+    const seen: number[] = [];
+    let ok = 0;
+    for (const x of entries) {
+      const ceiling = page === undefined ? 0 : (x.pages[page] ?? 0);
+      const found = commandsInCode(text, x.command);
+      if (ceiling > 0)
+        found.forEach((k, i) => {
+          seen[i] = (seen[i] ?? 0) + k;
+        });
+      ok += Math.min(
+        found.reduce((a, b) => a + b, 0),
+        ceiling
+      );
+    }
+    covered += ok;
+    if (ok === n) {
+      left.delete(term);
+      continue;
+    }
+    left.set(term, n - ok);
+    const re = compile(def);
+    const open = text
+      .split('\n')
+      .flatMap((l, i) => ((l.match(re)?.length ?? 0) > (seen[i] ?? 0) ? [i + 1] : []));
+    where.set(
+      term,
+      open.length > 0
+        ? `line ${open.join(', ')}: not a reviewed command in code`
+        : 'more commands than the English page has'
+    );
+  }
+  return { left, covered, where };
+}
+
+/** Command entries whose English page shows the form less often than `pages` says, or is gone. */
+export function staleCommands(cfg: Config, english: ReadonlyMap<string, string>): string[] {
+  return cfg.command_exceptions.flatMap((x) =>
+    Object.entries(x.pages).flatMap(([page, count]) => {
+      const n = commandsInCode(english.get(page) ?? '', x.command).reduce((a, b) => a + b, 0);
+      return n < count
+        ? [
+            `command exception ${x.command} / ${page}: ${count} listed, ${n} on the English page; lower or remove it`,
+          ]
+        : [];
+    })
+  );
+}
+
+function commandProblems(cfg: Config, today: string): string[] {
+  const out: string[] = [];
+  const terms = new Map(cfg.terms.map((t) => [t.id, t]));
+  cfg.command_exceptions.forEach((x, i) => {
+    const where = `command exception ${x.command || `#${i + 1}`}`;
+    const term = terms.get(x.term);
+    if (!term) out.push(`${where}: unknown term id`);
+    else {
+      const hits = x.command.match(compile(term)) ?? [];
+      if (hits.length !== 1 || hits[0] === x.command)
+        out.push(`${where}: must hold the term ${x.term} once, and more than the bare name`);
+    }
+    if (cfg.command_exceptions.some((y, k) => k !== i && x.command.includes(y.command)))
+      out.push(`${where}: holds another listed form, so one place would count twice`);
+    if (Object.keys(x.pages).length === 0) out.push(`${where}: names no page`);
+    for (const [page, n] of Object.entries(x.pages))
+      if (!Number.isInteger(n) || n < 1)
+        out.push(`${where} / ${page}: count must be a positive integer`);
+    if (x.reason.trim().length < 20)
+      out.push(`${where}: reason must say what the customer types or sees (20+ characters)`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(x.reviewed) || x.reviewed > today)
+      out.push(`${where}: reviewed must be the ISO date of the human review, not in the future`);
+  });
+  for (const id of new Set(cfg.command_exceptions.map((x) => x.term))) {
+    for (const [file, debt] of Object.entries(cfg.file_baseline))
+      if (id in debt)
+        out.push(`file_baseline ${file} / ${id}: a term with command exceptions has no baseline`);
+    for (const x of cfg.exceptions)
+      if (x.term === id)
+        out.push(`exception ${x.path} / ${id}: a term with command exceptions takes no other`);
   }
   return out;
 }
@@ -191,6 +399,7 @@ export function configProblems(cfg: Config, today: string): string[] {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(x.reviewed) || x.reviewed > today)
       out.push(`${where}: reviewed must be the ISO date of the human review, not in the future`);
   }
+  out.push(...commandProblems(cfg, today));
   return out;
 }
 
@@ -256,12 +465,23 @@ function walk(dir: string, exts: readonly string[], acc: string[]): string[] {
   return acc;
 }
 
+export interface Measured {
+  /** Occurrences no reviewed command form covers. */
+  counts: Record<string, number>;
+  where: Record<string, string>;
+  /** Occurrences covered by a reviewed command form. */
+  covered: number;
+  staleCommands: string[];
+  files: number;
+  floor: string[];
+}
+
 /** Measures the tree. Returns the counts, or a refusal when a scope dir is under its floor. */
-export function measure(
-  root: string,
-  cfg: Config
-): { counts: Record<string, number>; files: number; floor: string[] } {
+export function measure(root: string, cfg: Config): Measured {
   const counts: Record<string, number> = {};
+  const where: Record<string, string> = {};
+  const english = new Map<string, string>();
+  let covered = 0;
   const floor: string[] = [];
   let files = 0;
   for (const s of cfg.scope) {
@@ -273,11 +493,16 @@ export function measure(
     files += found.length;
     for (const abs of found) {
       const rel = path.relative(root, abs).split(path.sep).join('/');
-      for (const [term, n] of scanText(readFileSync(abs, 'utf8'), cfg.terms))
-        counts[key(rel, term)] = n;
+      const text = readFileSync(abs, 'utf8');
+      const at = docsPage(rel);
+      if (at?.lang === 'en') english.set(at.page, text);
+      const v = coverCommands(cfg, rel, text, scanText(text, cfg.terms));
+      covered += v.covered;
+      for (const [term, n] of v.left) counts[key(rel, term)] = n;
+      for (const [term, hint] of v.where) where[key(rel, term)] = hint;
     }
   }
-  return { counts, files, floor };
+  return { counts, where, covered, staleCommands: staleCommands(cfg, english), files, floor };
 }
 
 export function toBaseline(counts: Record<string, number>): Record<string, Record<string, number>> {
@@ -305,6 +530,7 @@ function controls(cfg: Config): ControlCase[] {
   const probe: Config = {
     ...cfg,
     exceptions: [],
+    command_exceptions: [],
     file_baseline: { [f]: { btrfs: 2 } },
   };
   const counts = (text: string): Record<string, number> =>
@@ -377,6 +603,7 @@ function controls(cfg: Config): ControlCase[] {
   const badExc = configProblems(
     {
       ...cfg,
+      command_exceptions: [],
       exceptions: [{ path: f, term: 'renet', count: 1, reason: 'ok', reviewed: '2999-01-01' }],
     },
     today
@@ -392,8 +619,160 @@ function controls(cfg: Config): ControlCase[] {
       countAdditions({ a: 1 }, { a: 2 }).length === 1 &&
       countAdditions({ a: 2 }, { a: 1 }).length === 0,
   });
+  out.push(...commandControls(cfg, today));
   out.push(...sharedSelftestCases());
   return out;
+}
+
+/** The four rules of `command_exceptions`, each with the text that must fail beside the one that may pass. */
+function commandControls(cfg: Config, today: string): ControlCase[] {
+  const docs = (lang: string, page = 'x.md'): string => `${DOCS_DIR}/${lang}/${page}`;
+  const entry: CommandException = {
+    term: 'renet',
+    command: 'renet compose',
+    pages: { 'x.md': 1 },
+    reason: 'the customer types this command',
+    reviewed: '2026-12-25',
+  };
+  const only = (x: Partial<Config>): Config => ({
+    ...cfg,
+    exceptions: [],
+    file_baseline: {},
+    command_exceptions: [entry],
+    ...x,
+  });
+  const probe = only({});
+  const left = (text: string, file = docs('en'), c = probe): number =>
+    [...coverCommands(c, file, text, scanText(text, c.terms)).left.values()].reduce(
+      (a, b) => a + b,
+      0
+    );
+  const refused = (c: Config, part: string): boolean =>
+    configProblems(c, today).some((p) => p.includes(part));
+  const cmd = '`renet compose`';
+  const page = (text: string): string => `---\ntitle: T\n---\n\n${text}\n`;
+  const cases: [string, boolean][] = [
+    ['SILENT: a reviewed command in a code span passes', left(page(`Run ${cmd} there.`)) === 0],
+    [
+      'SILENT: a reviewed command in a closed code block passes',
+      left(page('```bash\n  renet compose -- up -d\n```')) === 0,
+    ],
+    [
+      'SILENT: a double backtick span passes',
+      left(page('Run ``renet compose -- `x` `` there.')) === 0,
+    ],
+    // Rule 1: only the listed form.
+    ['CONTROL rule 1: another command in code fails', left(page('Run `renet backup push`.')) === 1],
+    ['CONTROL rule 1: a longer word fails', left(page('Run `renet compose-check`.')) === 1],
+    [
+      'CONTROL rule 1: a path to the program fails',
+      left(page('Run `/usr/bin/renet compose`.')) === 1,
+    ],
+    ['CONTROL rule 1: the bare name in code fails', left(page('Run `renet`.')) === 1],
+    [
+      'CONTROL rule 1: the bare name beside a covered command fails',
+      left(page(`The renet program: ${cmd}.`)) === 1,
+    ],
+    // Rule 2: only in code of a docs page.
+    ['CONTROL rule 2: the command in prose fails', left(page('Run renet compose there.')) === 1],
+    ['CONTROL rule 2: a heading fails, even as code', left(page(`## Run ${cmd}`)) === 1],
+    ['CONTROL rule 2: an underlined heading fails', left(page(`Run ${cmd}\n---`)) === 1],
+    [
+      'CONTROL rule 2: front matter fails',
+      left(`---\ntitle: "Run ${cmd}"\nlanguage: en\n---\n\nText.\n`) === 1,
+    ],
+    [
+      'CONTROL rule 2: a code block that is never closed fails',
+      left(page('```bash\nrenet compose up')) === 1,
+    ],
+    [
+      'CONTROL rule 2: text between two spans is prose',
+      left(page('Set `a` renet compose `b`.')) === 1,
+    ],
+    [
+      'CONTROL rule 2: after an open backtick the paragraph has no code',
+      left(page('See `a\nb` renet compose `c`d`.')) === 1 &&
+        left(page('b` renet compose `c` d')) === 1,
+    ],
+    [
+      'CONTROL rule 2: an escaped backtick opens no code',
+      left(page('Run \\`renet compose\\`.')) === 1,
+    ],
+    [
+      'CONTROL rule 2: a post is never covered',
+      left(page(cmd), docs('en').replace('/docs/', '/blog/')) === 1,
+    ],
+    // Rule 3: the English count is the ceiling of every language.
+    ['SILENT: a translation with the English count passes', left(page(cmd), docs('de')) === 0],
+    [
+      'CONTROL rule 3: a translation with one more than the English fails',
+      left(page(`${cmd} ${cmd}`), docs('de')) === 1,
+    ],
+    ['CONTROL rule 3: an English page with one more fails', left(page(`${cmd} ${cmd}`)) === 1],
+    ['CONTROL rule 3: a page that is not listed fails', left(page(cmd), docs('en', 'y.md')) === 1],
+    [
+      'CONTROL rule 3: an English page with fewer, or none, is stale',
+      staleCommands(probe, new Map([['x.md', page('Text.')]])).length === 1 &&
+        staleCommands(probe, new Map()).length === 1 &&
+        staleCommands(probe, new Map([['x.md', page(cmd)]])).length === 0,
+    ],
+    // Rule 4: no baseline and no old exception beside it.
+    ['SILENT: the probe entry is a valid config', configProblems(probe, today).length === 0],
+    [
+      'CONTROL rule 4: a baseline line for the term is refused',
+      refused(only({ file_baseline: { [docs('en')]: { renet: 1 } } }), 'has no baseline'),
+    ],
+    [
+      'CONTROL rule 4: an old exception for the term is refused',
+      refused(
+        only({
+          exceptions: [
+            {
+              path: docs('en'),
+              term: 'renet',
+              count: 1,
+              reason: 'exact error text the CLI prints',
+              reviewed: '2026-12-25',
+            },
+          ],
+        }),
+        'takes no other'
+      ),
+    ],
+    // The shape of an entry.
+    [
+      'CONTROL: the bare name is no command form',
+      refused(only({ command_exceptions: [{ ...entry, command: 'renet' }] }), 'bare name'),
+    ],
+    [
+      'CONTROL: a form inside another one is refused',
+      refused(
+        only({ command_exceptions: [entry, { ...entry, command: 'renet compose up' }] }),
+        'count twice'
+      ),
+    ],
+    [
+      'CONTROL: no reason, no review date and a count of 0 are refused',
+      configProblems(
+        only({
+          command_exceptions: [{ ...entry, reason: '', reviewed: '', pages: { 'x.md': 0 } }],
+        }),
+        today
+      ).length === 3,
+    ],
+  ];
+  for (const x of cfg.command_exceptions) {
+    const [first] = Object.keys(x.pages);
+    if (first === undefined) continue;
+    const tail = /\w$/.test(x.command) ? '' : '7/file';
+    const file = docs('en', first);
+    cases.push([
+      `CONTROL: ${x.command} is covered in code and fails in prose`,
+      left(page(`\`${x.command}${tail}\``), file, cfg) === 0 &&
+        left(page(`${x.command}${tail}`), file, cfg) === 1,
+    ]);
+  }
+  return cases.map(([name, ok]) => ({ name, ok }));
 }
 
 // ---------------------------------------------------------------- main
@@ -412,7 +791,14 @@ export function runGate(opts: {
     console.error(`${RED}✗${NC} ${CONFIG_REL} is invalid:\n  ${problems.join('\n  ')}`);
     return 1;
   }
-  const { counts, files, floor } = measure(opts.root, cfg);
+  const {
+    counts,
+    where,
+    covered,
+    staleCommands: staleForms,
+    files,
+    floor,
+  } = measure(opts.root, cfg);
   if (floor.length > 0) {
     console.error(`${RED}✗${NC} cannot run:\n  ${floor.join('\n  ')}`);
     return 1;
@@ -453,7 +839,8 @@ export function runGate(opts: {
     return 0;
   }
   const v = judge(cfg, counts);
-  const summary = `${files} file(s) scanned, ${cfg.terms.length} terms, ${v.baselined} baselined, ${v.excepted} under reviewed exceptions`;
+  v.stale.push(...staleForms);
+  const summary = `${files} file(s) scanned, ${cfg.terms.length} terms, ${v.baselined} baselined, ${v.excepted} under reviewed exceptions, ${covered} reviewed commands in code`;
   if (v.fresh.length === 0 && v.stale.length === 0) {
     console.log(`${GREEN}✓${NC} no new never-publish term (${summary})`);
     return 0;
@@ -462,12 +849,13 @@ export function runGate(opts: {
   console.error(`\n${RED}✗${NC} ${v.fresh.length} new, ${v.stale.length} stale:\n`);
   for (const s of v.fresh) {
     const term = s.slice(s.lastIndexOf('::') + 2).split(':')[0];
-    console.error(`  NEW   ${s}\n        ${reasons.get(term) ?? ''}`);
+    const hint = where[s.slice(0, s.lastIndexOf(`::${term}`) + 2 + (term?.length ?? 0))];
+    console.error(`  NEW   ${s}${hint ? ` (${hint})` : ''}\n        ${reasons.get(term) ?? ''}`);
   }
   for (const s of v.stale) console.error(`  STALE ${s}`);
   console.error(`\n${summary}`);
   console.error(
-    'Rewrite the sentence from the reader side (what changes for them), not with a synonym of the mechanism. Do NOT add it to the baseline. A word a customer must literally type or see goes through a reviewed exception in the config.'
+    'Rewrite the sentence from the reader side (what changes for them), not with a synonym of the mechanism. Do NOT add it to the baseline. A word a customer must literally type or see goes through a reviewed exception in the config; a command goes through command_exceptions.'
   );
   return 1;
 }

@@ -30,6 +30,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { localesOn } from '@rediacc/locales';
+import { helpStaysEnglish } from '../../packages/www/scripts/lib/english-help.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { findRegions } from '../lib/doc-regions.js';
@@ -756,10 +758,13 @@ function readPages(root: string): { pages: PageInput[]; missing: string[] } {
   const missing: string[] = [];
   for (const lang of langs) {
     const has = (n: string): boolean => fs.existsSync(path.join(dir, lang, n));
-    const name = pageFor(has);
+    // The generated tables stay English in some languages, and their page with them; the hub page is judged all the same.
+    const isTablesEnglish =
+      (localesOn('docs') as readonly string[]).includes(lang) && helpStaysEnglish(TOOLS_PAGE, lang);
+    const name = isTablesEnglish ? TOOLS_PAGE : pageFor(has);
     const f = path.join(dir, lang, name);
     if (fs.existsSync(f)) pages.push({ lang, file: name, text: fs.readFileSync(f, 'utf-8') });
-    else missing.push(`${DOCS}/${lang}/${name}`);
+    else if (!isTablesEnglish) missing.push(`${DOCS}/${lang}/${name}`);
     if (name === TOOLS_PAGE && has(PAGE)) {
       const hub = path.join(dir, lang, PAGE);
       pages.push({

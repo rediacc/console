@@ -32,8 +32,11 @@
  * and left unstamped, and the run exits 1, mirroring the pipeline's --mark-done contract.
  * It refuses an empty prefix: there is no whole-catalog mode.
  *
+ * --confirm goes with --restamp and says that somebody read the unchanged translation and that it still says what the new
+ * English says, for example after a change of spelling. Every --prefix is then one whole key, never a group.
+ *
  * Usage:
- *   npx tsx scripts/gen/i18n-stamp-keys.ts --prefix <key-prefix> [--prefix ...] [--lang <l> ...] [--restamp [--since <rev>]] [--write]
+ *   npx tsx scripts/gen/i18n-stamp-keys.ts --prefix <key-prefix> [--prefix ...] [--lang <l> ...] [--restamp [--since <rev>] [--confirm]] [--write]
  *
  * Without --write it lists what would be stamped and writes nothing.
  *
@@ -46,8 +49,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isSiteLocale, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { CLI_CONTRACT } from '../../packages/shared/src/cli-contract/data/contract.generated.js';
+import { rightAsInEnglish } from '../gates/check-translation-completeness.js';
 import { flattenAndHash } from '../lib/crc32.js';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { type Glossary, readGlossary, sameWordsInBoth } from '../lib/glossary.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_TRANSLATIONS_DIR = path.join(HERE, '../../packages/www/src/i18n/translations');
@@ -135,16 +140,37 @@ function isCommandLine(value: string): boolean {
   return command.positionals.some((p) => p.variadic) || args <= command.positionals.length;
 }
 
-/** One-word texts whose translation is the English word itself, by key and language. */
-const SAME_WORD: Readonly<Record<string, readonly string[]>> = {
-  'cliReference.optionLabels.no': ['es', 'it'], // No
-  'cliReference.admonitions.note': ['fr'], // Note
-  'cliReference.tableHeaders.flag': ['it', 'pt'], // Flag
+/** Words that a language spells like English, each for that language alone. */
+const SAME_WORD: Readonly<Record<string, ReadonlySet<string>>> = {
+  de: new Set(['Blog', 'Gold', 'Name', 'Test']),
+  es: new Set(['Blog', 'Fork', 'No', 'Partners']),
+  et: new Set(['Test']),
+  fr: new Set(['Auto', 'Blog', 'Date', 'Note', 'Test']),
+  it: new Set(['Africa', 'Blog', 'Flag', 'Fork', 'Gold', 'Home', 'No', 'Test']),
+  // "Gold" is the name of a partner level.
+  ja: new Set(['Gold']),
+  pt: new Set(['Blog', 'Flag', 'Fork', 'Gold']),
+  ru: new Set(['Gold']),
+  tr: new Set(['Blog', 'Fork', 'Gold']),
+  zh: new Set(['Gold']),
 };
+
+const GLOSSARIES = new Map<string, Glossary | null>();
+/** The word list of a language: it names whole texts that read the same in both. */
+function glossaryOf(lang: string): Glossary | null {
+  if (!GLOSSARIES.has(lang)) GLOSSARIES.set(lang, readGlossary(path.join(HERE, '../..'), lang));
+  return GLOSSARIES.get(lang) ?? null;
+}
 
 /** A value byte-identical to English is acceptable only where translating it is wrong. */
 export function identicalAllowed(key: string, value: string, lang: string): boolean {
-  if (Object.hasOwn(SAME_WORD, key) && SAME_WORD[key].includes(lang)) return true;
+  if (SAME_WORD[lang]?.has(value)) return true;
+  // A text that names rdc may be prose; the rule for command lines below decides.
+  if (!/\brdc\b/.test(value) && rightAsInEnglish(value, key, lang)) return true;
+  const list = glossaryOf(lang);
+  if (list && sameWordsInBoth(list, value)) return true;
+  // Provinces of Canada and parts of Ukraine: a name is translated only where a language has its own.
+  if (/^pages\.availability\.areas\.[a-z-]+$/.test(key)) return true;
   if (/\.(id|slug)$/.test(key)) return true; // anchors and URL slugs stay byte-identical
   if (/\.legend\.\d+\.tone$/.test(key)) return true; // the colour role a diagram's legend reads, a name of the visual kit
   // A site path stays byte-identical, but only a value that is one: a lowercase slug path (`/blog/x`), never a sentence or a capitalised word like `/Methodology`.
@@ -181,6 +207,7 @@ export function planStamps(input: {
   langs: readonly string[];
   /** Flattened locale values at HEAD per language; its presence turns --restamp on. */
   headValues?: Record<string, Record<string, string>>;
+  confirm?: boolean;
 }): Record<string, LangPlan> {
   validatePrefixes(input.prefixes);
   const keys = Object.keys(input.enHashes).filter((k) => underPrefix(k, input.prefixes));
@@ -205,12 +232,13 @@ export function planStamps(input: {
           plan.alreadyStamped++;
           continue;
         }
-        if (Object.hasOwn(head, key) && head[key] === tr) {
+        const confirmed = input.confirm && input.prefixes.includes(key);
+        if (Object.hasOwn(head, key) && head[key] === tr && !confirmed) {
           plan.unchanged.push(key);
           continue;
         }
       }
-      if (typeof tr !== 'string' || !tr.trim()) {
+      if (typeof tr !== 'string' || (!tr.trim() && en.trim())) {
         plan.refused.push({ key, reason: 'locale value missing or empty' });
       } else if (tr === en && !identicalAllowed(key, tr, lang)) {
         plan.refused.push({ key, reason: `identical to English: ${JSON.stringify(en)}` });
@@ -256,14 +284,24 @@ interface Args {
   restamp: boolean;
   /** --restamp only: the revision the comparison base is read from; HEAD by default. */
   since: string | undefined;
+  /** --restamp only: the unchanged translations of the named keys were read and still fit. */
+  confirm: boolean;
 }
 
 export function parseArgs(argv: readonly string[]): Args {
-  const args: Args = { prefixes: [], langs: [], write: false, restamp: false, since: undefined };
+  const args: Args = {
+    prefixes: [],
+    langs: [],
+    write: false,
+    restamp: false,
+    since: undefined,
+    confirm: false,
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--write') args.write = true;
     else if (a === '--restamp') args.restamp = true;
+    else if (a === '--confirm') args.confirm = true;
     else if (a === '--since') {
       const v = argv[++i];
       if (v === undefined || v === '' || v.startsWith('-')) {
@@ -280,6 +318,7 @@ export function parseArgs(argv: readonly string[]): Args {
   if (args.since !== undefined && !args.restamp) {
     throw new Error('--since only applies with --restamp');
   }
+  if (args.confirm && !args.restamp) throw new Error('--confirm only applies with --restamp');
   for (const l of args.langs) {
     if (!isSiteLocale(l) || l === DEFAULT_LOCALE) {
       throw new Error(`--lang ${l} is not a non-English site locale (@rediacc/locales)`);
@@ -377,6 +416,7 @@ export function run(
     prefixes: args.prefixes,
     langs: args.langs,
     headValues,
+    confirm: args.confirm,
   });
   const matched = Object.keys(enHashes).filter((k) => underPrefix(k, args.prefixes)).length;
   if (matched === 0) {

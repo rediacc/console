@@ -194,6 +194,8 @@ agent/reggate/*.lock
 # a blanket sweep once committed one into an unrelated PR, review finding on #546).
 .backup-render-*/
 
+# The root LICENSE, beside the CLI manifest only while a tarball is packed (.ci/rediacc_ci/build/cli_license.py).
+packages/cli/LICENSE
 # Built by .ci/scripts/private/license-e2e.sh; an 11MB Go binary, never committed.
 .ci/scripts/private/license-mint/license-mint
 

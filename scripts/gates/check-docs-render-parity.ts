@@ -60,7 +60,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
 import { foldedControl } from './lib/run-control.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -370,7 +370,7 @@ function control(): void {
 
 function collectPairs(): Pair[] {
   const pairs: Pair[] = [];
-  for (const locale of SITE_LOCALES) {
+  for (const locale of localesOn('docs')) {
     const dir = path.join(SRC_DIR, locale);
     if (!existsSync(dir)) continue;
     for (const entry of readdirSync(dir).sort()) {
@@ -419,11 +419,11 @@ function main(): void {
     );
 
   const localesSeen = new Set(pairs.map((p) => p.locale));
-  const missingLocales = SITE_LOCALES.filter((l) => !localesSeen.has(l));
+  const missingLocales = localesOn('docs').filter((l) => !localesSeen.has(l));
   if (missingLocales.length > 0) {
     refuse(
       `no documents found for ${missingLocales.join(', ')}, so those locales are unchecked.`,
-      `The locale universe is @rediacc/locales (${SITE_LOCALES.length} codes); a missing directory is a content bug, not a reason to check less.`
+      `The locale universe is @rediacc/locales (${localesOn('docs').length} codes); a missing directory is a content bug, not a reason to check less.`
     );
   }
 

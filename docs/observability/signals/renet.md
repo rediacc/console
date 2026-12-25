@@ -10,6 +10,10 @@ exits.
 | `renet-execute` | Task execution (`renet execute`), run over SSH by the CLI for `rdc repo up`, forks, backups, etc. |
 | `renet-list`    | Machine status (`renet list all`), run over SSH for `rdc machine status` |
 
+## When anything is sent
+
+Renet collects on a server of the customer, so it sends only after the owner of the organization said yes in the portal (organization settings, `private/account/src/services/org-telemetry.service.ts`). Only then do `rdc` and the hosted console hand over the login, as `REDIACC_OTLP_CONSENT_USER`, `REDIACC_OTLP_CONSENT_PASS` and `REDIACC_OTLP_CONSENT_ORG`; otherwise they pass `REDIACC_TELEMETRY_DISABLED=1`. The names are new on purpose: a renet from before the question does not read them, and the login an older `rdc` passes under `REDIACC_OTLP_USER` is ignored. systemd timers never have a login.
+
 ## Resource Attributes
 
 | Attribute                | Value / Source                          |
@@ -17,7 +21,6 @@ exits.
 | `service.name`           | `renet-execute` or `renet-list`         |
 | `service.version`        | Injected at build time via ldflags      |
 | `deployment.environment` | Build-time                              |
-| `host.name`              | Machine hostname                        |
 | `host.arch`              | CPU architecture                        |
 | `os.type`                | Operating system                        |
 | `runtime.name`           | `go`                                    |
@@ -36,15 +39,9 @@ Spans are created with `Collector.StartSpan(ctx, name, kind)` and closed when th
 
 | Attribute                | Description                                   |
 |--------------------------|-----------------------------------------------|
-| `task.id`                | Unique task identifier                        |
-| `machine.name`           | Target machine                                |
-| `team.name`              | Team context                                  |
 | `function.name`          | Rediaccfile function being called             |
+| `user.organization`      | ID of the organization that agreed; on spans and log lines, never on metrics |
 | `executor.type`          | Executor that ran the task (`local`, `ssh`)   |
-| `repository.guid`        | Target repository GUID (repo-scoped tasks)    |
-| `subscription.id`        | Subscription identifier (from the repo license) |
-| `subscription.plan_code` | Plan code (from the repo license)             |
-| `subscription.status`    | Subscription status (from the repo license)   |
 
 ## Metrics
 

@@ -25,7 +25,7 @@
  * (ENTERPRISE_QUOTE_RAISABLE, operator decision 2026-12-17) reads `"Set in your quote (default N)"` with N its PLAN_LIMITS
  * value, and Enterprise repositories read "No limit" (the account server enforces no cap). The hero's "from" price and
  * every paid column's yearly price are {{price}} placeholders. The rule prose this gate used to judge, the annual saving
- * (`"Annual saves 13%"`) and the old one-machine phrasings, is registered in
+ * (`"2 months free"`) and the old one-machine phrasings, is registered in
  * packages/shared/src/subscription/rule-registry.ts and held by check-rule-registry in every language. Every run first
  * proves each rule can fail: the planted controls below mutate an in-memory copy of
  * the sources and each must produce a finding, or the gate itself fails.
@@ -161,7 +161,7 @@ function loadSources(): Sources {
   let en: Catalog | undefined;
   for (const name of fs
     .readdirSync(WWW_TRANSLATIONS_DIR)
-    .filter((f) => /^[a-z]{2}\.json$/.test(f))) {
+    .filter((f) => /^[a-z]{2}(?:-[A-Z][a-z]{3})?\.json$/.test(f))) {
     const parsed = JSON.parse(fs.readFileSync(path.join(WWW_TRANSLATIONS_DIR, name), 'utf8'));
     if (name === 'en.json') en = parsed;
     else locales[name] = parsed;
@@ -444,7 +444,7 @@ function allowedPriceDollars(): Set<number> {
   return out;
 }
 
-/** Dollar amounts followed by a billing period ("$49/month", "$599 per year", "$67 a month", "$550/yr"). */
+/** Dollar amounts followed by a billing period ("$49/month", "$599 per year", "$69 a month", "$550/yr"). */
 function recurringDollarAmounts(text: string): number[] {
   const out: number[] = [];
   const re =
@@ -601,7 +601,7 @@ function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
         );
       }
     };
-    expectText('Floating licences', docLicenceCell(code));
+    expectText('Licenses', docLicenceCell(code));
     expectText('Machines', machinesCell(entry));
     expectText('Repository size (GB)', String(entry.limits.maxRepositorySizeGb));
     expectText('Setups per month', String(entry.limits.maxRepoLicenseIssuancesPerMonth));
@@ -681,10 +681,10 @@ function checkLocaleDocDigits(src: Sources): Findings {
 }
 
 /**
- * The hero subtitle's "from" price is the {{price}} placeholder, and every paid column's yearly line ("or $550/yr (save
- * 13%)") carries its price as {{price}}, never a typed amount, both filled from PLAN_PRICING. The annual saving itself
- * (the {{percent}} beside it, the billing answer, the retired monthly markup) is a registered rule of
- * check-rule-registry (packages/shared/src/subscription/rule-registry.ts, annual-saving-percent).
+ * The hero subtitle's "from" price is the {{price}} placeholder, and every paid column's yearly line ("or $550/yr (2
+ * months free)") carries its price as {{price}}, never a typed amount, both filled from PLAN_PRICING. The free months
+ * themselves (the {{freeMonths}} beside it, the billing answer, the retired saving in percent) are a registered rule of
+ * check-rule-registry (packages/shared/src/subscription/rule-registry.ts, annual-free-months).
  */
 function checkTypedPrices(src: Sources): Findings {
   const out: Findings = [];
@@ -888,7 +888,12 @@ const ENTERPRISE_PRICE_PLACES = {
   },
   'Size it': {
     file: 'packages/www/src/components/pricing/PricingSizeIt.astro',
-    says: /enterprise\.rate', \{\s*price: fmt\.money\(PLAN_PRICING\.ENTERPRISE\.annualPriceCents/,
+    says: /enterprise\.rate', \{ price: '\{\{price\}\}' \}/,
+  },
+  'price in Size it': {
+    // The sentence is filled in the list of the location, so the amount stands where the words are made.
+    file: 'packages/www/src/components/pricing/size-it-words.ts',
+    says: /paidMoney\(model\.enterpriseCents,[^;]*;\s*const quoted = fill\(text\.quoted, \{ price \}\)/,
   },
   'quote form': {
     file: 'packages/www/src/components/pricing/PricingCalculator.astro',
@@ -900,11 +905,12 @@ const ENTERPRISE_PRICE_PLACES = {
   },
   'text for crawlers': {
     file: 'packages/www/src/components/LlmsInlineScript.astro',
-    says: /Enterprise: list price \$\{usd\(PLAN_PRICING\.ENTERPRISE\.annualPriceCents\)\}/,
+    says: /Enterprise: list price \$\{price\('ENTERPRISE', 'annual'\)\}/,
   },
   'quote PDF': {
     file: 'private/account/src/services/public-quote.service.ts',
-    says: /label: 'List price per license[^}]*PLAN_PRICING\.ENTERPRISE\.annualPriceCents/,
+    // In the currency of the answer, so from the estimate and not from the dollar constant.
+    says: /label: 'List price per license[^}]*enterpriseListPrice\(resolution\)/,
   },
 } as const;
 /** "Price on request" and "Custom price" in the site's languages, as they once stood on the page. */
@@ -1152,7 +1158,7 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     rule: 'hero subtitle typed price',
     plant: (s) => {
       (pricingCopy(s.en) as { hero?: { subtitle?: string } }).hero = {
-        subtitle: 'Two free tiers; paid plans from $53 a month.',
+        subtitle: 'Two free tiers; paid plans from $55 a month.',
       };
     },
   },
@@ -1162,7 +1168,7 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
       const copy = pricingCopy(s.en) as { ui?: { price?: Record<string, string> } };
       copy.ui = {
         ...copy.ui,
-        price: { ...copy.ui?.price, orYearlySave: 'or $550/yr (save {{percent}}%)' },
+        price: { ...copy.ui?.price, orYearlySave: 'or $550/yr ({{freeMonths}} months free)' },
       };
     },
   },
@@ -1261,8 +1267,8 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
 
 /** Silent controls: an on-plan price in each spacing must add no finding, so the spaced-form controls cannot pass by flagging every price. */
 const SILENT_CONTROLS: { rule: string; text: string }[] = [
-  { rule: 'on-plan price, spaced slash', text: 'Professional is $53 / month.' },
-  { rule: 'on-plan price, spaced per', text: 'Professional is $53 per  month.' },
+  { rule: 'on-plan price, spaced slash', text: 'Professional is $55 / month.' },
+  { rule: 'on-plan price, spaced per', text: 'Professional is $55 per  month.' },
 ];
 
 /** Runs every planted control against the real sources; returns the rules that stayed quiet (and the silent controls that fired). */

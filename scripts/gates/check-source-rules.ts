@@ -85,6 +85,8 @@ export function corpus(): string[] {
       const posix = rel.split(path.sep).join('/');
       if (!LINTABLE.has(path.extname(posix))) continue;
       if (isGloballyIgnored(posix)) continue;
+      // Deleted in the working tree and not committed yet: there is no code left to lint.
+      if (!fs.existsSync(path.join(REPO_ROOT, posix))) continue;
       seen.add(posix);
     }
   }

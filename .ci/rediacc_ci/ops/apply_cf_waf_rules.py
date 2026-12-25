@@ -1,4 +1,4 @@
-"""Apply the Cloudflare rate-limiting rules declared in `.ci/config/cf-waf-rules.json` to the account Workers' zones.
+"""Apply the Cloudflare rules declared in `.ci/config/cf-waf-rules.json`: the rate limits of the account Workers' zones, and the refusal of downloads in the places closed by law.
 
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.apply_cf_waf_rules [--dry-run]
 
@@ -10,6 +10,8 @@ WHAT IT DOES, per zone in the config:
   2. Reads the zone's `http_ratelimit` phase entrypoint ruleset and finds each rule by its `ref`.
   3. With `--dry-run`, prints one line per rule (`create`, `update` or `unchanged`) and the rule body, and writes nothing. Without credentials the dry run prints the planned rules alone and says that it compared nothing.
   4. Otherwise creates the entrypoint (PUT) when the zone has none, appends a missing rule (POST), and replaces a drifted one (PATCH). Rules it does not own (no matching `ref`) are left alone.
+
+THE CLOSED PLACES. `closedPlaces` becomes one rule of the apex zone for requests to the release host from a listed country, but for the open prefixes. Its `variant` says how it refuses: `redirect` sends them to the page of the website Worker that answers 451 (any plan), `block` is Cloudflare's plain 403 (any plan), `block-451` answers 451 with the text itself (Pro or higher). An unknown country and Tor are not in the list and pass. It is reconciled by `ref` like the rate rules.
 
 More than one rule carrying one `ref` is a failure, never a guess.
 
@@ -28,7 +30,7 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
 from rediacc_ci.core import curl_stdin
-from rediacc_ci.well_known import APEX_DOMAIN, CF_API_BASE, PRODUCT_DOMAIN
+from rediacc_ci.well_known import APEX_DOMAIN, CF_API_BASE, PRODUCT_DOMAIN, SITE_ORIGIN
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -36,8 +38,10 @@ if TYPE_CHECKING:
 CONFIG_REL = ".ci/config/cf-waf-rules.json"
 WRANGLER_GLOB = "wrangler.*.toml"
 PHASE = "http_ratelimit"
+CUSTOM_PHASE = "http_request_firewall_custom"
+REDIRECT_PHASE = "http_request_dynamic_redirect"
 
-HELP = """Apply the Cloudflare rate-limiting rules in .ci/config/cf-waf-rules.json.
+HELP = """Apply the Cloudflare rules in .ci/config/cf-waf-rules.json.
 
 Usage:
   apply_cf_waf_rules            create or update each rule
@@ -84,8 +88,8 @@ def account_hosts(root: Path) -> list[str]:
     return sorted(hosts)
 
 
-def rule_body(rule: dict, hosts: list[str]) -> dict:
-    """The Cloudflare rule object for one config entry."""
+def rule_body(rule: dict, hosts: list[str], plan: str | None = None) -> dict:
+    """The Cloudflare rule object for one config entry; a free zone knows the path alone in an expression."""
     host_set = " ".join('"%s"' % host for host in hosts)
     expression = (
         '(http.host in {%s} and http.request.method eq "%s" and http.request.uri.path eq "%s")'
@@ -95,9 +99,11 @@ def rule_body(rule: dict, hosts: list[str]) -> dict:
             rule["path"],
         )
     )
+    if plan == "free":
+        expression = '(http.request.uri.path eq "%s")' % rule["path"]
     return {
         "ref": rule["ref"],
-        "description": rule["description"],
+        "description": rule["description"] if plan != "free" else rule["ref"],
         "expression": expression,
         "action": rule["action"],
         "enabled": True,
@@ -110,13 +116,63 @@ def rule_body(rule: dict, hosts: list[str]) -> dict:
     }
 
 
+def closed_places_rule(rule: dict) -> tuple[str, dict]:
+    """The phase and the rule that refuse downloads from the places closed by law, by the config's `variant`."""
+    host = "%s.%s" % (rule["hostLabel"], zone_name(rule["zone"]))
+    countries = " ".join('"%s"' % country for country in rule["countries"])
+    parts = ['http.host eq "%s"' % host, "ip.src.country in {%s}" % countries]
+    parts += [
+        'not starts_with(http.request.uri.path, "%s")' % prefix for prefix in rule["openPrefixes"]
+    ]
+    body = {
+        "ref": rule["ref"],
+        "description": rule["description"],
+        "expression": "(%s)" % " and ".join(parts),
+        "enabled": True,
+    }
+    variant = rule["variant"]
+    if variant == "redirect":
+        target = {
+            "status_code": 302,
+            "preserve_query_string": False,
+            "target_url": {"value": SITE_ORIGIN + rule["redirectPath"]},
+        }
+        return REDIRECT_PHASE, {
+            **body,
+            "action": "redirect",
+            "action_parameters": {"from_value": target},
+        }
+    if variant == "block":
+        return CUSTOM_PHASE, {**body, "action": "block"}
+    if variant == "block-451":
+        response = {
+            "status_code": int(rule["status"]),
+            "content": rule["body"],
+            "content_type": "text/plain",
+        }
+        return CUSTOM_PHASE, {
+            **body,
+            "action": "block",
+            "action_parameters": {"response": response},
+        }
+    raise ApplyError("closedPlaces: unknown variant %r" % variant)
+
+
 # The fields this applier owns on a rule; Cloudflare adds id, version and
 # last_updated, which a comparison must ignore.
-OWNED_FIELDS = ("ref", "description", "expression", "action", "enabled", "ratelimit")
+OWNED_FIELDS = (
+    "ref",
+    "description",
+    "expression",
+    "action",
+    "action_parameters",
+    "enabled",
+    "ratelimit",
+)
 
 
 def drifted(current: dict, wanted: dict) -> bool:
-    return any(current.get(field) != wanted[field] for field in OWNED_FIELDS)
+    return any(current.get(field) != wanted[field] for field in OWNED_FIELDS if field in wanted)
 
 
 def curl_transport() -> Transport:
@@ -170,7 +226,11 @@ def _checked(method: str, url: str, status: int, body: dict) -> dict:
 
 
 def apply_zone(
-    zone: dict, wanted: list[dict], transport: Transport | None, dry_run: bool
+    zone: dict,
+    wanted: list[dict],
+    transport: Transport | None,
+    dry_run: bool,
+    phase: str = PHASE,
 ) -> list[str]:
     """Reconcile one zone; returns the printed lines."""
     name = zone_name(zone)
@@ -182,7 +242,7 @@ def apply_zone(
             lines.append("       " + json.dumps(rule, sort_keys=True))
         return lines
 
-    entry_url = "%s/phases/%s/entrypoint" % (base, PHASE)
+    entry_url = "%s/phases/%s/entrypoint" % (base, phase)
     status, body = transport("GET", entry_url, None)
     if status == 404:
         ruleset = None
@@ -192,7 +252,7 @@ def apply_zone(
     if ruleset is None:
         lines.extend(
             "[MISS] %s %s: no %s entrypoint, would create it with this rule"
-            % (name, rule["ref"], PHASE)
+            % (name, rule["ref"], phase)
             for rule in wanted
         )
         if dry_run:
@@ -270,12 +330,20 @@ def run(dry_run: bool, root: Path | None = None, transport: Transport | None = N
     hosts = account_hosts(root)
     for zone in config["zones"]:
         refuse_foreign_hosts(zone, hosts)
-    wanted = [rule_body(rule, hosts) for rule in config["rules"]]
     if transport is None and (not dry_run or has_credentials()):
         transport = curl_transport()
     print("account hosts: %s" % " ".join(hosts))
     for zone in config["zones"]:
+        plan = zone.get("plan")
+        if plan == "free" and len(config["rules"]) > 1:
+            raise ApplyError("zone %s is on the free plan: one rate rule only" % zone["zoneId"])
+        wanted = [rule_body(rule, hosts, plan) for rule in config["rules"]]
         for line in apply_zone(zone, wanted, transport, dry_run):
+            print(line)
+    closed = config.get("closedPlaces")
+    if closed:
+        phase, rule = closed_places_rule(closed)
+        for line in apply_zone(closed["zone"], [rule], transport, dry_run, phase):
             print(line)
     return 0
 

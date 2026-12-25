@@ -10,7 +10,13 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.ops import apply_cf_waf_rules as w
-from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, BENCH_ORIGIN, PRODUCT_DOMAIN
+from rediacc_ci.well_known import (
+    ACCOUNT_DEFAULT_ORIGIN,
+    APEX_DOMAIN,
+    BENCH_ORIGIN,
+    PRODUCT_DOMAIN,
+    SITE_ORIGIN,
+)
 
 if TYPE_CHECKING:
     import pathlib
@@ -39,13 +45,17 @@ class FakeCloudflare:
     def writes(self) -> list[tuple[str, str, dict | None]]:
         return [c for c in self.calls if c[0] != "GET"]
 
+    def rate_writes(self) -> list[tuple[str, str, dict | None]]:
+        """The writes of the rate rules; the closed places have their own zone and tests."""
+        return [c for c in self.writes() if ZONE["zoneId"] in c[1]]
+
 
 def wanted() -> dict:
-    return w.rule_body(CONFIG["rules"][0], w.account_hosts(ROOT))
+    return w.rule_body(CONFIG["rules"][0], w.account_hosts(ROOT), ZONE["plan"])
 
 
 def test_the_rule_holds_the_ruled_numbers() -> None:
-    rule = wanted()
+    rule = w.rule_body(CONFIG["rules"][0], w.account_hosts(ROOT))
     assert rule["ref"] == "free-license-rate"
     assert rule["action"] == "block"
     assert rule["ratelimit"] == {
@@ -66,7 +76,7 @@ def test_hosts_come_from_every_account_worker_config() -> None:
         assert host in hosts
     assert not [h for h in hosts if h.startswith("edge-")], "the edge hosts are gone"
     for host in hosts:
-        assert '"%s"' % host in wanted()["expression"]
+        assert '"%s"' % host in w.rule_body(CONFIG["rules"][0], hosts)["expression"]
 
 
 def test_the_route_path_is_the_one_the_cli_calls() -> None:
@@ -82,7 +92,8 @@ def test_dry_run_without_credentials_prints_one_plan_per_zone_and_rule(
     assert w.main(["--dry-run"]) == 0
     out = capsys.readouterr().out
     plans = [line for line in out.splitlines() if line.startswith("[PLAN]")]
-    assert len(plans) == len(CONFIG["zones"]) * len(CONFIG["rules"])
+    assert len(plans) == len(CONFIG["zones"]) * len(CONFIG["rules"]) + 1
+    assert "closed-places-download" in plans[-1]
     assert "free-license-rate" in plans[0]
 
 
@@ -98,13 +109,13 @@ def test_apply_without_credentials_is_refused(
 def test_a_zone_with_no_entrypoint_gets_one_holding_the_rule() -> None:
     fake = FakeCloudflare(None)
     assert w.run(False, ROOT, fake) == 0
-    assert fake.writes() == [("PUT", ENTRY, {"rules": [wanted()]})]
+    assert fake.rate_writes() == [("PUT", ENTRY, {"rules": [wanted()]})]
 
 
 def test_dry_run_against_a_zone_with_no_entrypoint_writes_nothing() -> None:
     fake = FakeCloudflare(None)
     assert w.run(True, ROOT, fake) == 0
-    assert fake.writes() == []
+    assert fake.rate_writes() == []
 
 
 def test_a_missing_rule_is_appended_and_foreign_rules_are_left_alone() -> None:
@@ -112,14 +123,14 @@ def test_a_missing_rule_is_appended_and_foreign_rules_are_left_alone() -> None:
     fake = FakeCloudflare({"id": "RS1", "rules": [foreign]})
     assert w.run(False, ROOT, fake) == 0
     rules_url = "/zones/%s/rulesets/RS1/rules" % ZONE["zoneId"]
-    assert fake.writes() == [("POST", rules_url, wanted())]
+    assert fake.rate_writes() == [("POST", rules_url, wanted())]
 
 
 def test_an_unchanged_rule_writes_nothing(capsys: pytest.CaptureFixture[str]) -> None:
     current = {**wanted(), "id": "r1", "version": "3", "last_updated": "2026-10-30T00:00:00Z"}
     fake = FakeCloudflare({"id": "RS1", "rules": [current]})
     assert w.run(False, ROOT, fake) == 0
-    assert fake.writes() == []
+    assert fake.rate_writes() == []
     assert "unchanged" in capsys.readouterr().out
 
 
@@ -130,14 +141,14 @@ def test_a_drifted_rule_is_patched_in_place() -> None:
     fake = FakeCloudflare({"id": "RS1", "rules": [current]})
     assert w.run(False, ROOT, fake) == 0
     url = "/zones/%s/rulesets/RS1/rules/r1" % ZONE["zoneId"]
-    assert fake.writes() == [("PATCH", url, wanted())]
+    assert fake.rate_writes() == [("PATCH", url, wanted())]
 
 
 def test_dry_run_reports_drift_without_writing(capsys: pytest.CaptureFixture[str]) -> None:
     current = {**wanted(), "id": "r1", "action": "log"}
     fake = FakeCloudflare({"id": "RS1", "rules": [current]})
     assert w.run(True, ROOT, fake) == 0
-    assert fake.writes() == []
+    assert fake.rate_writes() == []
     assert "[DIFF]" in capsys.readouterr().out
 
 
@@ -146,7 +157,7 @@ def test_two_rules_with_one_ref_are_refused() -> None:
     fake = FakeCloudflare({"id": "RS1", "rules": [dup, {**dup, "id": "r2"}]})
     with pytest.raises(w.ApplyError, match="2 rules carry ref free-license-rate"):
         w.run(False, ROOT, fake)
-    assert fake.writes() == []
+    assert fake.rate_writes() == []
 
 
 def test_a_cloudflare_refusal_shows_its_message() -> None:
@@ -187,3 +198,64 @@ def test_no_worker_config_is_refused(tmp_path: pathlib.Path) -> None:
     (tmp_path / "workers" / "account").mkdir(parents=True)
     with pytest.raises(w.ApplyError, match="no account hostnames"):
         w.account_hosts(tmp_path)
+
+
+# The places closed by law, in front of the release files.
+CLOSED = CONFIG["closedPlaces"]
+CLOSED_EXPRESSION = (
+    '(http.host eq "releases.%s" and ip.src.country in {"RU" "BY" "KP"}'
+    ' and not starts_with(http.request.uri.path, "/third-party-src/"))' % APEX_DOMAIN
+)
+
+
+def closed_rule(variant: str) -> tuple[str, dict]:
+    return w.closed_places_rule({**CLOSED, "variant": variant})
+
+
+def test_the_live_variant_works_on_the_free_plan() -> None:
+    assert CLOSED["variant"] == "redirect"
+    phase, rule = w.closed_places_rule(CLOSED)
+    assert phase == "http_request_dynamic_redirect"
+    assert rule["expression"] == CLOSED_EXPRESSION
+    target = rule["action_parameters"]["from_value"]
+    assert target["status_code"] == 302, "a permanent redirect would follow a traveller home"
+    assert target["target_url"] == {"value": SITE_ORIGIN + "/closed-country"}
+
+
+def test_the_plain_block_has_no_custom_answer_and_the_pro_variant_answers_451() -> None:
+    phase, plain = closed_rule("block")
+    assert phase == "http_request_firewall_custom"
+    assert (plain["action"], plain["expression"]) == ("block", CLOSED_EXPRESSION)
+    assert "action_parameters" not in plain
+    _, pro = closed_rule("block-451")
+    response = pro["action_parameters"]["response"]
+    assert (response["status_code"], response["content_type"]) == (451, "text/plain")
+    assert len(response["content"].encode()) <= 2048, "Cloudflare's limit for a custom answer"
+    with pytest.raises(w.ApplyError):
+        closed_rule("something")
+
+
+def test_the_closed_places_rule_goes_to_its_own_zone_and_phase() -> None:
+    fake = FakeCloudflare({"id": "RS1", "rules": []})
+    assert w.run(False, ROOT, fake) == 0
+    phase, rule = w.closed_places_rule(CLOSED)
+    entry = "/zones/%s/rulesets/phases/%s/entrypoint" % (CLOSED["zone"]["zoneId"], phase)
+    assert ("GET", entry, None) in fake.calls
+    url = "/zones/%s/rulesets/RS1/rules" % CLOSED["zone"]["zoneId"]
+    assert ("POST", url, rule) in fake.writes()
+
+
+def test_a_changed_country_list_is_drift() -> None:
+    _, wanted_rule = w.closed_places_rule(CLOSED)
+    assert not w.drifted({**wanted_rule, "id": "r1", "version": "2"}, wanted_rule)
+    _, fewer = w.closed_places_rule({**CLOSED, "countries": ["RU"]})
+    assert w.drifted(fewer, wanted_rule)
+
+
+def test_a_free_zone_gets_only_what_the_free_plan_allows() -> None:
+    body = w.rule_body(CONFIG["rules"][0], ["a.example"], "free")
+    assert body["expression"] == '(http.request.uri.path eq "/account/api/v1/licenses/free")'
+    full = w.rule_body(CONFIG["rules"][0], ["a.example"])
+    assert body["ratelimit"] == full["ratelimit"]
+    assert "a.example" in full["expression"]
+    assert "http.host in" in full["expression"]

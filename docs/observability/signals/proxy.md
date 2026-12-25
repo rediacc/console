@@ -44,7 +44,7 @@ A refusal records only a reason code. No token, org id or tenant key reaches a s
 
 ## rediacc-proxy-executor (container CLI)
 
-The container initialises telemetry once per process, with `deployment.environment` and `rediacc.region` from `REDIACC_REGION` and the environment the Worker's `executorEnvVars` hands it. Inside a request context an error never shuts telemetry down, and command context and readiness are per request. User attributes come from the introspected caller, not from the executor's own token. Profiling stays off in container mode.
+The container initialises telemetry once per process, with `deployment.environment` and `rediacc.region` from `REDIACC_REGION` and the environment the Worker's `executorEnvVars` hands it. Inside a request context an error never shuts telemetry down, and command context and readiness are per request. The one identifier is the ID of the organization, as the account server reports it with the token; nothing names the caller. The same answer says whether the owner allows usage data from the servers and the statistics (at most a minute old). Profiling stays off in container mode.
 
 The service name is distinct from `rediacc-cli` because the traffic is not laptop usage. A `renet-execute` span from the target machine appears in the same minute as the executor's command span.
 

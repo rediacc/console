@@ -81,7 +81,15 @@ const MIN_ROUTES = 500;
 const MIN_REQUESTS = 300;
 /** A dynamic part of a client path. */
 const DYN = '\u0000';
-const API_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete']);
+/** The members of the portal's `api` that send a request, with the method each sends. */
+const API_METHODS = new Map([
+  ['get', 'GET'],
+  ['post', 'POST'],
+  ['put', 'PUT'],
+  ['upload', 'PUT'],
+  ['patch', 'PATCH'],
+  ['delete', 'DELETE'],
+]);
 
 export interface ServerRoute {
   method: string;
@@ -279,7 +287,7 @@ export function scanSource(file: string, src: string): ClientRequest[] {
       nameOf(child(callee, 'object')) === 'api' &&
       API_METHODS.has(nameOf(child(callee, 'property')) ?? '')
     ) {
-      method = (nameOf(child(callee, 'property')) as string).toUpperCase();
+      method = API_METHODS.get(nameOf(child(callee, 'property')) as string) ?? null;
       prefix = API_PREFIX;
     } else if (nameOf(callee) === 'configFetch') {
       method = configMethod(args[1]);

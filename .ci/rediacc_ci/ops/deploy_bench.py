@@ -441,6 +441,8 @@ def secrets_payload(
         "OAUTH_GITLAB_CLIENT_SECRET": os.environ.get("OAUTH_GITLAB_CLIENT_SECRET") or "",
         "OAUTH_MICROSOFT_CLIENT_ID": os.environ.get("OAUTH_MICROSOFT_CLIENT_ID") or "",
         "OAUTH_MICROSOFT_CLIENT_SECRET": os.environ.get("OAUTH_MICROSOFT_CLIENT_SECRET") or "",
+        # The optional seller names, the interview and the chatbot settings: only the ones that hold a value.
+        **set_account_worker_secrets.optional_settings(os.environ),
     }
 
 

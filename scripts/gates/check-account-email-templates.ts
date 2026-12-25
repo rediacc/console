@@ -23,13 +23,24 @@ const TEMPLATE_FILES = [
   'mail.ts',
   'billing.ts',
   'contact.ts',
+  'contract-notice.ts',
+  'contract-transfer.ts',
+  'invoice-correction.ts',
+  'credit-note.ts',
+  'org-stop.ts',
+  'storage-ended.ts',
+  'service-credit.ts',
   'newsletter.ts',
+  'offer-request.ts',
   'organization.ts',
   'partner.ts',
   'partner-certification.ts',
   'partner-deals.ts',
   'partner-eval.ts',
   'partner-license.ts',
+  'write-off.ts',
+  'reseller-application.ts',
+  'reseller-order.ts',
   'security.ts',
   // Added 2026-09-07. Both were on disk and NOT in this list, so this gate was checking 11 of the 13 real templates and saying nothing about the other two.
   'delegation-cert-renewal-alert.ts',
@@ -57,7 +68,10 @@ const TEMPLATE_FILES = [
   // Added 2026-12-17 (operator decision 2026-12-17): the monthly value statement of the Free plan and free Professional.
   'statement.ts',
   // Added 2026-12-17 (operator decisions 2026-12-17): the dormant account notice, reminder and final notice.
+  // Added 2026-12-24 (data-copy-and-closing.md, Part B): the two mails about a closed account.
+  'account-closed.ts',
   'account-lifecycle.ts',
+  'data-copy.ts',
   // Added 2026-12-17 (operator decisions 2026-12-17): the repository transfer mails and the soft landing notices.
   'abuse.ts',
   'machines.ts',
@@ -67,6 +81,8 @@ const TEMPLATE_FILES = [
   'admin-alert.ts',
   // Added 2026-12-23 (operator ruling 2026-12-23): the mails about the admin role: given, waiting, cancelled, taken away.
   'org-admin-role.ts',
+  // Added 2026-12-22: the mails of the partner program, their texts in the catalogs.
+  'partner-program.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
@@ -171,6 +187,10 @@ const TEMPLATE_DIR_NON_TEMPLATES = new Set([
   'theme.ts',
   // The localized plan name the plan-naming templates interpolate (packages/shared planNameId to a literal `planNames.*` key); it renders no mail of its own.
   'plan-name.ts',
+  // The button to the payment page of an invoice, a block that other templates use.
+  'pay-page.ts',
+  // The line that says who gave us the data of a customer of a reseller, a block that its first mails use.
+  'data-source.ts',
 ]);
 
 /**
@@ -289,10 +309,14 @@ const MIN_SOURCE_FILES = 100;
  * outlive the pages.
  */
 const BROWSER_PAGES: Readonly<Record<string, string>> = {
-  'routes/account-closure.ts':
-    'the confirmation page of the dormant-account link, an HTML response to a browser',
+  'routes/lifecycle-page.ts':
+    'the page behind the link of a dormancy notice or a closing mail, an HTML response to a browser',
   'routes/statements.ts':
     'the one-click unsubscribe page of the value statement mail, an HTML response to a browser',
+  'services/data-copy/copy-page.ts':
+    'index.html inside the ZIP of a data copy (data-copy-and-closing.md, Part A), a file that a person opens in a browser',
+  'utils/public-page.ts':
+    'the one shell of the small pages behind a link in a mail (choice of a partner, transfer of a contract), an HTML response to a browser',
 };
 
 interface SourceFile {

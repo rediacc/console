@@ -78,8 +78,6 @@ VERIFY_URL = re.compile(r"https?://\S+" + re.escape(AUTHORIZE_PATH) + r"\S*")
 MAGIC_LINK = re.compile(r"magic-link/verify\?token=([A-Za-z0-9_\-]+)(?:&next=([^\s&]+))?")
 URL_WAIT_S = 90.0
 REGISTER_WAIT_S = 120.0
-LEGAL_MANIFEST_REL = (".ci", "config", "legal-documents.json")
-TERMS_DOCUMENT = "terms-of-service"
 TERMS_REQUIRED = "TERMS_ACCEPTANCE_REQUIRED"
 CLI_VERSION = "0.0.0-drill"
 FREE_SUBJECT = re.compile(r"^free:[0-9a-f]{32}$")
@@ -207,14 +205,12 @@ def community_limits(root=None) -> dict[str, int]:
     return out
 
 
-def terms_manifest(root=None) -> dict[str, str]:
-    """{version, sha256} of the newest terms-of-service version in .ci/config/legal-documents.json."""
-    path = (root or paths.repo_root()).joinpath(*LEGAL_MANIFEST_REL)
-    versions = json.loads(path.read_text(encoding="utf-8"))["documents"][TERMS_DOCUMENT]["versions"]
-    if not versions:
-        raise DrillError("no %s version in %s" % (TERMS_DOCUMENT, path))
-    newest = versions[-1]
-    return {"version": str(newest["version"]), "sha256": str(newest["sha256"])}
+def offered_terms(status: dict) -> dict[str, str]:
+    """{version, sha256} of the newest Terms the server offers, from the `latest` of its Terms status. The tree can declare a version before its release day, and the server refuses an acceptance of that one."""
+    latest = status.get("latest")
+    if not isinstance(latest, dict) or not latest.get("version") or not latest.get("sha256"):
+        raise DrillError("the Terms status names no latest version")
+    return {"version": str(latest["version"]), "sha256": str(latest["sha256"])}
 
 
 def extract_magic_token(body: str) -> str:
@@ -826,7 +822,7 @@ def _step_terms_gate(d: Deps, ev: Evidence, creds: tuple[str, str], stamp: str) 
             gcode = err.get("code") if isinstance(err, dict) else None
             if gstatus != 403 or gcode != TERMS_REQUIRED:
                 bad.append("gated read http=%d code=%r" % (gstatus, gcode))
-            manifest = terms_manifest()
+            manifest = offered_terms(state)
             astatus, _ = d.call(
                 "POST",
                 API + "/portal/terms/accept",
@@ -1031,7 +1027,7 @@ def _step_handoff(
         _, state = d.call("GET", API + "/portal/terms", None, {}, jar)
         accepted = "already"
         if state.get("satisfied") is not True:
-            manifest = terms_manifest()
+            manifest = offered_terms(state)
             astatus, _ = d.call(
                 "POST",
                 API + "/portal/terms/accept",
@@ -1114,7 +1110,8 @@ def run(dry_run: bool, deps: Deps | None = None, env: Mapping[str, str] | None =
             raise DrillError("config init failed")
 
         _step_anonymous(d, ev, base, config)
-        manifest = terms_manifest()
+        _, legal = d.call("GET", API + "/legal/terms", None, {}, None)
+        manifest = offered_terms(legal.get("terms") or {})
         # Set before the refusal step: a server that wrongly issues a licence in 3b leaves a row that cleanup_free must remove.
         free_started = True
         _step_free_refused(d, ev, free_item, stamp)

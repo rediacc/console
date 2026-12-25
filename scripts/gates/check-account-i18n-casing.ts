@@ -79,6 +79,7 @@ export const REMEDY: Record<Rule, string> = {
  * start of a label, and "Community" is retired as a public name (operator 2026-12-16).
  */
 export const PROPER_NOUNS = new Set([
+  'Germany',
   'GitHub',
   'GitLab',
   'Rediacc',
@@ -94,7 +95,7 @@ export const PROPER_NOUNS = new Set([
   'Enterprise',
 ]);
 /** Multi-word names, blanked before the words are read. */
-export const PROPER_PHRASES = ['VS Code'];
+export const PROPER_PHRASES = ['VS Code', 'AI Assistant'];
 
 /** The last camel word of a key segment that marks a heading, label, button or tab. */
 const ROLE_WORDS = new Set([

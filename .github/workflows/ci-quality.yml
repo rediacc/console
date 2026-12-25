@@ -1615,6 +1615,9 @@ jobs:
       - name: Blog posts carry the reader contract
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-blog-frontmatter.ts --selftest && npx tsx scripts/gates/check-blog-frontmatter.ts
+      - name: Brochures are sourced and current
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-brochures.ts --selftest && npx tsx scripts/gates/check-brochures.ts
       - name: Check content for AI slop patterns
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.content_quality
@@ -1662,6 +1665,9 @@ jobs:
       - name: Enabled lint rules can actually fire
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.lint_rule_liveness
+      - name: Every Astro file compiles
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-astro-compiles.ts --selftest && npx tsx scripts/gates/check-astro-compiles.ts
       - name: External dependency freshness
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && (inputs.external_quality != 'skip') }}
         run: npm run check:deps
@@ -2379,6 +2385,9 @@ jobs:
       - name: Em dash surfaces
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-em-dash-surfaces
+      - name: Glossary
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-glossary
       - name: i18n cross-locale
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-i18n-cross-locale-core
@@ -2391,6 +2400,9 @@ jobs:
       - name: i18n naturalization
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-i18n-naturalization
+      - name: Legal translations
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-legal-translations
       - name: Locale config divergence
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-locale-config-divergence.ts
@@ -2412,6 +2424,9 @@ jobs:
       - name: Search index
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-search-index
+      - name: Texts in code
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-texts-in-code
       - name: Translation completeness
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-i18n-completeness

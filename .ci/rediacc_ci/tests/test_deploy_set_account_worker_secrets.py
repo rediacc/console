@@ -29,6 +29,7 @@ from rediacc_ci.core import bws_env
 from rediacc_ci.deploy import set_account_worker_secrets as port
 from rediacc_ci.deploy import set_preview_worker_secrets as preview
 from rediacc_ci.deploy import set_www_worker_secrets as www
+from rediacc_ci.legal.entity import OPTIONAL_VAULT_NAMES, UNBOUND_VAULT_NAMES
 from rediacc_ci.tests import differential as diff
 from rediacc_ci.tests.ops_cf_harness import R2_ENDPOINT
 from rediacc_ci.tests.twin_names import as_twin
@@ -325,6 +326,69 @@ def document(calls: str) -> str:
     match = re.search(r"STDIN<<<(.*)>>>\n", calls, re.DOTALL)
     assert match is not None, f"no wrangler call was recorded in {calls!r}"
     return match.group(1)
+
+
+PARTNER_PROGRAM_NAMES = (
+    "INTERVIEW_VOICE_URL_EU",
+    "INTERVIEW_VOICE_URL_US",
+    "INTERVIEW_VOICE_KEY_EU",
+    "INTERVIEW_VOICE_KEY_US",
+    "INTERVIEW_VOICE_MODEL",
+    "INTERVIEW_TRANSCRIBE_MODEL",
+    "INTERVIEW_VOICE_NAME",
+    "INTERVIEW_SORT_URL",
+    "INTERVIEW_SORT_REGION",
+    "INTERVIEW_SORT_KEY",
+    "INTERVIEW_SORT_MODEL",
+    "PARTNER_CHAT_URL",
+    "PARTNER_CHAT_KEY",
+    "PARTNER_CHAT_MODEL",
+    "PARTNER_CHAT_REGION",
+)
+
+
+def test_the_interview_and_chat_settings_reach_the_worker_under_their_own_names(
+    tmp_path: pathlib.Path,
+) -> None:
+    values = {name: "v-%d" % i for i, name in enumerate(PARTNER_PROGRAM_NAMES)}
+    proc, calls = _run_env(PORT, tmp_path, "", (), values, translate=True)
+    assert proc.returncode == 0, proc.stderr
+    pushed = json.loads(document(calls))
+    assert {name: pushed.get(name) for name in PARTNER_PROGRAM_NAMES} == values
+
+
+@pytest.mark.parametrize("blank", ["", "   ", "\n"])
+def test_a_missing_or_blank_interview_setting_is_left_out_and_never_refuses(
+    tmp_path: pathlib.Path, blank: str
+) -> None:
+    """Left out, not pushed empty: a value the operator put on the Worker by hand survives the next deploy."""
+    proc, calls = _run_live(
+        PORT,
+        tmp_path,
+        INTERVIEW_VOICE_KEY_EU=blank,
+        INTERVIEW_SORT_KEY=blank,
+        PARTNER_CHAT_KEY="set",
+    )
+    assert proc.returncode == 0, proc.stderr
+    pushed = json.loads(document(calls))
+    assert set(PARTNER_PROGRAM_NAMES) & set(pushed) == {"PARTNER_CHAT_KEY"}
+
+
+@pytest.mark.parametrize("blank", ["", "   ", "PLACEHOLDER-operator-fills"])
+def test_the_shop_day_and_the_phone_of_the_seller_are_optional(
+    tmp_path: pathlib.Path, blank: str
+) -> None:
+    """Pushed under their own names when set. An unset one is left out, so a deploy from a shell without it never takes the registration day off a Worker that has it."""
+    proc, calls = _run_live(
+        PORT, tmp_path, SELLER_OSS_FROM="2027-01-01", SELLER_PHONE="+000 000 0000"
+    )
+    assert proc.returncode == 0, proc.stderr
+    pushed = json.loads(document(calls))
+    assert (pushed["SELLER_OSS_FROM"], pushed["SELLER_PHONE"]) == ("2027-01-01", "+000 000 0000")
+    (tmp_path / "blank").mkdir()
+    proc, calls = _run_live(PORT, tmp_path / "blank", SELLER_OSS_FROM=blank, SELLER_PHONE=blank)
+    assert proc.returncode == 0, proc.stderr
+    assert not {"SELLER_OSS_FROM", "SELLER_PHONE"} & set(json.loads(document(calls)))
 
 
 def test_the_bulk_call_and_its_document_are_pinned_in_full(tmp_path: pathlib.Path) -> None:
@@ -1233,7 +1297,11 @@ def test_wrangler_starts_in_the_worker_directory(monkeypatch: pytest.MonkeyPatch
 def test_the_seller_map_is_the_whole_legal_entity() -> None:
     """PLAN-terms-acceptance E2: the regional pusher sends every one of the ten separate SELLER_* entries the `legal-entity` profile requires, and each regional profile requires all ten, so an account Worker never renders a partial contracting party. A map or profile one name short is red here, by that name."""
     supply = json.loads((ROOT / ".ci" / "config" / "secret-supply.json").read_text("utf-8"))
-    entity = set(supply["consumers"]["legal-entity"]["required"])
+    # An optional value of the record is optional in the profile and still belongs to the contracting party.
+    # A name no vault entry carries yet cannot stand in a profile (legal/entity.py).
+    bound = set(OPTIONAL_VAULT_NAMES) - set(UNBOUND_VAULT_NAMES)
+    entity = set(supply["consumers"]["legal-entity"]["required"]) | bound
+    assert bound <= set(supply["consumers"]["legal-entity"]["optional"])
     assert len(entity) == 10
     assert "SELLER_REGISTER_NAME" in entity
     # The bank and invoice-footer keys are SELLER_* by name but not the contracting party: optional, outside the entity.

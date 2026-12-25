@@ -165,6 +165,8 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.retention_hold_at': 'a root (operator) switch, not an org-set value',
   'organizations.retention_hold_by': 'a root (operator) switch, not an org-set value',
   'organizations.retention_hold_reason': 'a root (operator) switch, not an org-set value',
+  'organizations.security_hold_until':
+    'a wait that the server sets after "This was not me" and that ends by itself, not an org-set value',
   'organizations.ever_paid_at': 'billing bookkeeping: when the org first paid',
   'organizations.paid_ended_at':
     'billing bookkeeping: when the org last returned from a paid plan to a no-charge one',
@@ -222,27 +224,52 @@ export const DERIVED_COLUMN_WRITERS: Readonly<
   },
   'organizations.retention_hold_at': {
     keys: ['retentionHoldAt'],
-    writers: ['src/services/account-lifecycle/lifecycle.service.ts'],
+    writers: [
+      'src/services/account-lifecycle/lifecycle.service.ts',
+      'src/services/account-lifecycle/retention-hold.ts',
+    ],
   },
   'organizations.retention_hold_by': {
     keys: ['retentionHoldBy'],
-    writers: ['src/services/account-lifecycle/lifecycle.service.ts'],
+    writers: [
+      'src/services/account-lifecycle/lifecycle.service.ts',
+      'src/services/account-lifecycle/retention-hold.ts',
+    ],
   },
   'organizations.retention_hold_reason': {
     keys: ['retentionHoldReason'],
-    writers: ['src/services/account-lifecycle/lifecycle.service.ts'],
+    writers: [
+      'src/services/account-lifecycle/lifecycle.service.ts',
+      'src/services/account-lifecycle/retention-hold.ts',
+    ],
+  },
+  'organizations.security_hold_until': {
+    keys: ['securityHoldUntil'],
+    writers: ['src/services/account-lifecycle/security-wait.ts'],
   },
   'organizations.free_limits_suspended_at': {
     keys: ['freeLimitsSuspendedAt'],
-    writers: ['src/services/abuse/abuse-admin.service.ts', 'src/routes/root-abuse.ts'],
+    // The end of a stop of the free licenses, which root or a payment causes, clears the three columns.
+    writers: [
+      'src/services/abuse/abuse-admin.service.ts',
+      'src/routes/root-abuse.ts',
+      'src/services/stops/org-stop.service.ts',
+    ],
   },
   'organizations.free_limits_suspended_by': {
     keys: ['freeLimitsSuspendedBy'],
-    writers: ['src/services/abuse/abuse-admin.service.ts'],
+    writers: [
+      'src/services/abuse/abuse-admin.service.ts',
+      'src/services/stops/org-stop.service.ts',
+    ],
   },
   'organizations.abuse_pool_id': {
     keys: ['abusePoolId'],
-    writers: ['src/services/abuse/abuse-admin.service.ts', 'src/routes/root-abuse.ts'],
+    writers: [
+      'src/services/abuse/abuse-admin.service.ts',
+      'src/routes/root-abuse.ts',
+      'src/services/stops/org-stop.service.ts',
+    ],
   },
   'org_security_settings.two_factor_deadline': {
     keys: ['twoFactorDeadline'],

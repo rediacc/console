@@ -111,6 +111,7 @@ from rediacc_ci.core import common, wrangler
 
 if TYPE_CHECKING:
     import pathlib
+    from collections.abc import Iterable, Mapping
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
 SELF = "rediacc_ci.deploy.set_account_worker_secrets"
@@ -161,6 +162,31 @@ SELLER_BANK_KEYS: tuple[str, ...] = (
     "SELLER_BIC",
     "SELLER_INVOICE_FOOTER",
 )
+
+# The first day of the One Stop Shop registration (YYYY-MM-DD) and the phone number of the withdrawal notice. Optional, and LEFT OUT while empty like `PARTNER_PROGRAM_KEYS`: a deploy from a shell without them must not end the registration on a Worker that has it. They live in OpenBao only (profile `seller-optional`), so no Bitwarden profile binds them; wrap the push: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env exec --profile seller-optional -- <deploy command>`.
+SELLER_OPTIONAL_KEYS: tuple[str, ...] = ("SELLER_OSS_FROM", "SELLER_PHONE")
+
+# The agent interview and the partner chatbot (PLAN-partner-interview IV8, ruling D19: neutral names). Every one is optional and pushed under its own name to every region: without them the Worker starts and refuses only that feature. They are not in `KEYS`, because a missing one is LEFT OUT of the document rather than pushed empty, so a value set on the Worker by hand survives the next deploy. No vault entry carries these names yet, so no profile binds them and cd-deploy-account.yml cannot request them (an unmapped name fails the whole fetch).
+PARTNER_PROGRAM_KEYS: tuple[str, ...] = (
+    "INTERVIEW_VOICE_URL_EU",
+    "INTERVIEW_VOICE_URL_US",
+    "INTERVIEW_VOICE_KEY_EU",
+    "INTERVIEW_VOICE_KEY_US",
+    "INTERVIEW_VOICE_MODEL",
+    "INTERVIEW_TRANSCRIBE_MODEL",
+    "INTERVIEW_VOICE_NAME",
+    "INTERVIEW_SORT_URL",
+    "INTERVIEW_SORT_REGION",
+    "INTERVIEW_SORT_KEY",
+    "INTERVIEW_SORT_MODEL",
+    "PARTNER_CHAT_URL",
+    "PARTNER_CHAT_KEY",
+    "PARTNER_CHAT_MODEL",
+    "PARTNER_CHAT_REGION",
+)
+
+# What a store entry holds before the operator pastes the real value (login_bench.PLACEHOLDER, and the one ANTHROPIC_API_KEY_BENCH was created with): the same as no value.
+PLACEHOLDERS = frozenset({"PLACEHOLDER-operator-fills", "PASTE-ANTHROPIC-API-KEY-HERE"})
 
 # Every social sign-in client name, in the order of the last entries of `KEYS`.
 OAUTH_KEYS: tuple[str, ...] = (*SUFFIXED_PREFIXES[5:], *OAUTH_OPTIONAL_PREFIXES)
@@ -382,6 +408,12 @@ class GuardError(ScriptRefusalError):
         super().__init__(*lines)
 
 
+def optional_settings(env: Mapping[str, str]) -> dict[str, str]:
+    """The `SELLER_OPTIONAL_KEYS` and `PARTNER_PROGRAM_KEYS` of ENV that hold a value. Unset, blank and placeholder are all missing."""
+    values = {name: env.get(name, "") for name in (*SELLER_OPTIONAL_KEYS, *PARTNER_PROGRAM_KEYS)}
+    return {k: v for k, v in values.items() if v.strip() and v.strip() not in PLACEHOLDERS}
+
+
 def read_env() -> dict[str, str]:
     """Every variable the twin reads, ONE EXPLICIT `os.environ.get` PER NAME.
 
@@ -455,6 +487,9 @@ def read_env() -> dict[str, str]:
     }
     # The bank transfer details and invoice foot line, read by name from `SELLER_BANK_KEYS` (see there for why not literally).
     for name in SELLER_BANK_KEYS:
+        env[name] = os.environ.get(name, "")
+    # The optional seller names and the interview and chatbot settings, read through their tuples for the same reason.
+    for name in (*SELLER_OPTIONAL_KEYS, *PARTNER_PROGRAM_KEYS):
         env[name] = os.environ.get(name, "")
     # THE FOUR REGION FAN-INS. The name is constructed, so the registry records
     # the EXPRESSION rather than a literal, exactly as the twin's `${!var}` is
@@ -676,23 +711,25 @@ def check_json_shape(values: dict[str, str], env: dict[str, str]) -> None:
         )
 
 
-def jq_filter() -> str:
+def jq_filter(optional: Iterable[str] = ()) -> str:
     """The object constructor (:248-277), rebuilt from `KEYS`, reading each value from the input object's field of the twin's jq variable name.
 
     Whitespace inside a jq program does not reach the output, so this is the twin's filter in meaning rather than in indentation. What MUST match is the key list and its order.
     """
-    body = ", ".join("%s: .%s" % (key, var) for key, var, _source in KEYS)
+    pairs = [(key, var) for key, var, _source in KEYS] + [(name, name) for name in optional]
+    body = ", ".join("%s: .%s" % pair for pair in pairs)
     return "{%s}" % body
 
 
-def jq_argv() -> list[str]:
+def jq_argv(optional: Iterable[str] = ()) -> list[str]:
     """`jq '{...}'` (:248-277) as an argv a test can pin. It carries the program only; the values are on stdin (`jq_input`)."""
-    return ["jq", jq_filter()]
+    return ["jq", jq_filter(optional)]
 
 
-def jq_input(values: dict[str, str]) -> str:
+def jq_input(values: dict[str, str], optional: Mapping[str, str] | None = None) -> str:
     """The values as one JSON object keyed by jq variable, in `KEYS` order, an absent one as the empty string. ASCII only (`ensure_ascii`), so a value the environment decoded with surrogate escapes still reaches jq."""
-    return json.dumps({var: values.get(var, "") for _key, var, _source in KEYS})
+    document = {var: values.get(var, "") for _key, var, _source in KEYS}
+    return json.dumps({**document, **(optional or {})})
 
 
 def _jq(argv: list[str], document: str) -> tuple[int, str]:
@@ -750,7 +787,8 @@ def main(argv: list[str]) -> int:
             print(line, file=sys.stderr)
         return exc.code
 
-    jq_status, payload = _jq(jq_argv(), jq_input(values))
+    optional = optional_settings(env)
+    jq_status, payload = _jq(jq_argv(optional), jq_input(values, optional))
     wrangler_status = _wrangler(wrangler_argv(env["WORKER_NAME"]), payload)
 
     # `set -o pipefail`: the rightmost non-zero status wins.

@@ -66,6 +66,7 @@ import {
   prose,
   unprovenH2,
 } from '../docs-proof/judge.ts';
+import { expandRef } from '../docs-proof/ref.ts';
 import { type Reader, readerAt, resolveProof } from '../docs-proof/resolve.ts';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
@@ -217,7 +218,7 @@ export function splitUnjudged(
     const { ref } = f;
     const submodule =
       f.kind === 'missing' && f.reason === 'file' && ref !== undefined
-        ? absent.find((sub) => ref.startsWith(`${sub}/`))
+        ? absent.find((sub) => expandRef(ref).startsWith(`${sub}/`))
         : undefined;
     if (submodule === undefined || ref === undefined) judged.push(f);
     else unjudged.push({ doc, proofId: f.proofId, ref, submodule, sections: f.sections ?? [] });
@@ -384,8 +385,9 @@ export async function scan(root: string, baseArg?: string, partial = false): Pro
           if (o.status === 'ok') code.old = o.normalized;
         }
       }
-      if (f.kind === 'missing' && f.ref?.startsWith('private/')) {
-        const sub = f.ref.split('/').slice(0, 2).join('/');
+      const file = f.ref === undefined ? '' : expandRef(f.ref);
+      if (f.kind === 'missing' && file.startsWith('private/')) {
+        const sub = file.split('/').slice(0, 2).join('/');
         const dir = path.join(root, sub);
         if (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0)
           f.fix = `${sub} is not checked out here: git submodule update --init ${sub}`;
@@ -593,6 +595,13 @@ async function selftest(): Promise<void> {
       ok: (() => {
         const r = splitUnjudged('d.md', [gone('private/a/x.ts#f')], ['private/a']);
         return r.judged.length === 0 && r.unjudged[0]?.ref === 'private/a/x.ts#f';
+      })(),
+    },
+    {
+      name: 'partial: a proof under the prefix agent: belongs to the submodule of the agent',
+      ok: (() => {
+        const r = splitUnjudged('d.md', [gone('agent:x.go#f')], ['private/renet']);
+        return r.judged.length === 0 && r.unjudged[0]?.ref === 'agent:x.go#f';
       })(),
     },
     {

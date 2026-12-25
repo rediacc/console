@@ -6159,6 +6159,10 @@
           "reason": "Its only agent path is PLAN_FILES (.ci/rediacc_ci/quality/deploy_inventory.py:445), the one plan agent/plans/PLAN-cloud-inventory.md and its _done twin; the joined `agent` segment matches this glob's prefix, but no STATE.md is opened."
         },
         {
+          "id": "check:ci-docs-proofs",
+          "reason": "The citation is the prefix `agent:` of a proof (scripts/docs-proof/ref.ts:22), which stands for the folder of the server agent's commands, not for the agent/ directory. The gate opens the help pages and the source files that their proofs name, and no STATE.md."
+        },
+        {
           "id": "check:ci-env-file-adoption",
           "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
         },
@@ -6221,6 +6225,34 @@
         {
           "id": "check:ci-pricing-consistency",
           "reason": "The derivation reads the word `agent` at private/account/src/db/config-schema.ts:466, a column value of the account database, as the root of this glob. The gate compares plan numbers of @rediacc/shared with the pricing pages and docs and opens no file under agent/."
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate lists the tree without the record directories (excludeArgs and underRecordDir of scripts/lib/record-dirs.ts) and opens code files only, so no STATE.md is opened."
+        },
+        {
+          "id": "check:ci-glossary",
+          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate opens the word list and the text catalogs and no STATE.md."
+        },
+        {
+          "id": "check:ci-i18n-completeness",
+          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate opens the text catalogs and no STATE.md."
+        },
+        {
+          "id": "check:ci-i18n-cross-locale-core",
+          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate opens the text catalogs and compares the languages and no STATE.md."
+        },
+        {
+          "id": "check:ci-i18n-ledger-growth",
+          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate opens the catalogs and the ledger of naturalized texts and no STATE.md."
+        },
+        {
+          "id": "check:ci-locale-de-contamination",
+          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate opens the text catalogs of the website, the portal and the account server and no STATE.md."
+        },
+        {
+          "id": "check:ci-rule-registry",
+          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate opens the registry of rules, the catalogs and the pages that state the rules and no STATE.md."
         }
       ]
     }

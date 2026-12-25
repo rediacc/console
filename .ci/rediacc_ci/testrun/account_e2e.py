@@ -444,6 +444,14 @@ class Run:
             "TERMS_GATE": "false",
             # Off, as in onprem_stack.py: outside CI the server pulls the advisory feed of the hosted production server at start, and no spec may depend on that server.
             "ADVISORY_TICK_MS": "0",
+            # The contracting company of the partner agreements and statements (private/account 27-partner-program): an invented one, whatever the shell holds.
+            "SELLER_NAME": "Example Seller OU",
+            "SELLER_COUNTRY": "EE",
+            "SELLER_REGISTRATION_NUMBER": "12345678",
+            "SELLER_VAT_NUMBER": "EE123456789",
+            "SELLER_ADDRESS_LINE1": "Example 1",
+            "SELLER_CITY": "Tallinn",
+            "SELLER_POSTAL_CODE": "10111",
         }
         self.backend = subprocess.Popen(
             ["npx", "--no-install", "tsx", "src/entry/node.ts"],

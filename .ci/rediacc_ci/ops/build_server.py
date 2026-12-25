@@ -36,6 +36,8 @@ import shutil
 import subprocess
 import sys
 
+from rediacc_ci.build.cli_license import license_beside_manifest
+
 # `scripts/ops/build-server.sh` derived the console root from `BASH_SOURCE[0]`; this derives it from `__file__` at the same relative depth, so a copy of this file in a throwaway tree resolves against that tree.
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent.parent.parent
 
@@ -142,11 +144,12 @@ def pack_cli() -> int:
     cli_npm = ROOT_DIR / "cli-npm"
     shutil.rmtree(cli_npm, ignore_errors=True)
     cli_npm.mkdir(parents=True, exist_ok=True)
-    rc = _run(
-        ["npm", "pack", "--pack-destination", str(cli_npm)],
-        cwd="packages/cli",
-        quiet=True,
-    )
+    with license_beside_manifest(ROOT_DIR / "packages" / "cli"):
+        rc = _run(
+            ["npm", "pack", "--pack-destination", str(cli_npm)],
+            cwd="packages/cli",
+            quiet=True,
+        )
     if rc != 0:
         return rc
     # The twin's `shopt -s nullglob` plus `sort -V | tail -n 1`: npm pack always produces exactly one tarball matching the glob, and the version sort is what decides when a stale one is lying beside it.

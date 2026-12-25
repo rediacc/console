@@ -10,12 +10,14 @@
     "(8 new FREE licences per IP key per 72 h) is the real bound, and this rule stops a",
     "flood before it reaches D1.",
     "A zone is named by its zoneId; its display name is the apex domain (WK_APEX_DOMAIN) unless `domain` says `product` (WK_PRODUCT_DOMAIN) or a `name` is given. The applier refuses a zone whose name does not cover every account host: the account routes moved to the product zone in the product-domain rename.",
-    "The product zone's Cloudflare plan allows a period of 10 seconds only (measured 2026-11-08 and 2026-12-23), so this rule stops a fast flood and nothing slower; Cloudflare counts per IP and per location of its network; the server's own limits stay the bound (operator ruling ASKED:2026-12-24T09:47Z)."
+    "The product zone's Cloudflare plan allows a period of 10 seconds only (measured 2026-11-08 and 2026-12-23), so this rule stops a fast flood and nothing slower; Cloudflare counts per IP and per location of its network; the server's own limits stay the bound (operator ruling ASKED:2026-12-24T09:47Z).",
+    "closedPlaces is the rule in front of the release files: storage serves releases.<apex> without a Worker, so only a rule can refuse. `variant` picks one of three. `redirect` (any plan, one of the 10 redirect rules of Free): 302 to a page of the website Worker, which answers 451 with the text. `block` (any plan, one of the 5 custom rules of Free): Cloudflare's own 403 page. `block-451` (Pro or higher): 451 with the text, straight from the rule. Remove the old rule by hand after a change of the variant. The countries, the status and the text equal packages/shared/src/legal/closed-places.ts (workers/www/src/__tests__/closed-places.test.ts holds them together). third-party-src/ stays open: it is the open source we owe to everybody who has a binary."
   ],
   "zones": [
     {
       "zoneId": "30f0c9cf60109cd4e10eb2d0a285b0db",
-      "domain": "product"
+      "domain": "product",
+      "plan": "free"
     }
   ],
   "rules": [
@@ -29,5 +31,26 @@
       "mitigationTimeoutSeconds": 10,
       "action": "block"
     }
-  ]
+  ],
+  "closedPlaces": {
+    "ref": "closed-places-download",
+    "description": "No download of our software in Russia, Belarus and North Korea (EU 833/2014, 765/2006, 2017/1509)",
+    "variant": "redirect",
+    "zone": {
+      "zoneId": "9e802649c143c9cefd811d8fd671d31c",
+      "domain": "apex"
+    },
+    "hostLabel": "releases",
+    "openPrefixes": [
+      "/third-party-src/"
+    ],
+    "countries": [
+      "RU",
+      "BY",
+      "KP"
+    ],
+    "redirectPath": "/closed-country",
+    "status": 451,
+    "body": "# We cannot offer downloads, accounts or licenses in this country. European Union law (Regulations 833/2014, 765/2006, 2017/1509) forbids it.\n# This is not about a person or a nationality. Anybody outside Russia, Belarus and North Korea can write to contact@rediacc.com.\n#\n# In Ihrem Land können wir keine Downloads, Konten und Lizenzen anbieten. Das Recht der Europäischen Union (Verordnungen 833/2014, 765/2006, 2017/1509) verbietet es.\n# Es geht nicht um Sie oder Ihre Staatsangehörigkeit. Wenn Sie sich nicht in Russland, Belarus oder Nordkorea befinden, schreiben Sie an contact@rediacc.com.\n"
+  }
 }

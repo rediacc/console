@@ -18,6 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { LOCALE_HREFLANGS } from '@rediacc/locales';
 import { globSync } from 'glob';
 // Shared with the ESLint rule; see eslint-rules/seo-no-trailing-slash-internal-link.js.
 import { EXEMPT_PREFIXES as SEO_EXEMPT_PREFIXES } from '../../eslint-rules/seo-no-trailing-slash-internal-link.js';
@@ -64,16 +65,10 @@ function isInternalPathWithTrailingSlash(raw: string): boolean {
 }
 
 let errors = 0;
-let warnings = 0;
 
 function error(file: string, message: string) {
   console.error(`  ERROR: ${file}: ${message}`);
   errors++;
-}
-
-function warn(file: string, message: string) {
-  console.warn(`  WARN:  ${file}: ${message}`);
-  warnings++;
 }
 
 // ────────────────────────────────────────────────────────────────────────────── 1. Astro.redirect() must specify 301 status ──────────────────────────────────────────────────────────────────────────────
@@ -151,20 +146,14 @@ function checkHreflangConsistency() {
   const configPath = path.join(WWW_ROOT, 'astro.config.mjs');
   const configContent = fs.readFileSync(configPath, 'utf-8');
 
-  // Extract locale codes from sitemap i18n config
-  const localeMatch = configContent.match(/locales:\s*\{([^}]+)\}/s);
-  if (!localeMatch) {
-    warn(configPath, 'Could not parse sitemap i18n locales config.');
-    return;
+  // The sitemap and getHreflang read one map of the list of languages; a map of its own could drift from the pages.
+  if (!/\blocales:\s*LOCALE_HREFLANGS\b/.test(configContent)) {
+    error(
+      configPath,
+      'The sitemap must take its locales from LOCALE_HREFLANGS of @rediacc/locales.'
+    );
   }
-
-  // Parse locale mappings (e.g., "de: 'de-DE'")
-  const sitemapLocales = new Map<string, string>();
-  const localeRegex = /(\w+):\s*['"]([^'"]+)['"]/g;
-  let match;
-  while ((match = localeRegex.exec(localeMatch[1])) !== null) {
-    sitemapLocales.set(match[1], match[2]);
-  }
+  const sitemapLocales = new Map(Object.entries(LOCALE_HREFLANGS));
 
   // Check BaseLayout hreflang implementation
   const layoutPath = path.join(WWW_SRC, 'layouts', 'BaseLayout.astro');
@@ -191,9 +180,10 @@ function checkHreflangConsistency() {
 // 5. Page files should include an H1 (directly or via known hero components)
 // ──────────────────────────────────────────────────────────────────────────────
 
-// Components that render the page's <h1> themselves, directly or via SPHero. `SPHomeHero` is the homepage's own hero, split out of the shared `SPHero` so the homepage could drop `min-height: 100dvh`; `SPWhyNow` is a section that became its own route and whose title is that route's subject. `LegalDocument` renders the h1 for every legal page.
+// Components that render the page's <h1> themselves, directly or via SPHero. `SPHomeHero` is the homepage's own hero, split out of the shared `SPHero` so the homepage could drop `min-height: 100dvh`; `SPWhyNow` is a section that became its own route and whose title is that route's subject. `LegalDocument` renders the h1 for every legal page, `RoleListing` the one of a role under /work-with-us.
 const H1_COMPONENTS = [
   'SPHero',
+  'RoleListing',
   'SPHomeHero',
   'SPHomePage',
   'SolutionPage',
@@ -206,6 +196,7 @@ const H1_COMPONENTS = [
   'ResourceBriefPage',
   'SPWhyNow',
   'LegalDocument',
+  'ContractNoticePage',
 ];
 
 /** Source with HTML comments, block comments and whole-line `//` comments removed, so a commented-out <h1> or component does not count. */
@@ -450,7 +441,7 @@ checkH1Presence();
 checkTrailingSlashLinks();
 checkBuiltHtmlInternalLinks();
 
-console.log(`\nSEO check complete: ${errors} error(s), ${warnings} warning(s)`);
+console.log(`\nSEO check complete: ${errors} error(s)`);
 
 if (errors > 0) {
   process.exit(1);

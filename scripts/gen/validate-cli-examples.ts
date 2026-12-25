@@ -167,6 +167,8 @@ const EXCLUDED_FILES = new Set<string>([
   'agent/plans/PLAN-lint-rule-matrix-probe.md',
   'agent/plans/PLAN-agent-hints-implementation.md',
   'agent/plans/PLAN-agent-hints-in-stop-hook.md',
+  // The consent texts in every language, written from the website catalogs: a sentence such as "sendet uns rdc von diesem Computer" names no command. check:cli-docs holds the rdc commands of those catalogs to their English.
+  'packages/shared/src/legal/consent.generated.ts',
 ]);
 
 /**

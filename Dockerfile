@@ -173,7 +173,7 @@ ENTRYPOINT ["/docker-entrypoint.sh"]
 FROM runtime-base AS onprem
 LABEL com.rediacc.variant=onprem
 LABEL org.opencontainers.image.title="Rediacc Server (Self-Hosted)"
-LABEL org.opencontainers.image.description="Self-hosted Rediacc server - marketing site, account API/portal, CLI, and renet binaries"
+LABEL org.opencontainers.image.description="Self-hosted Rediacc server - marketing site, account API/portal, CLI, and renet binaries. This software contains encryption. European Union law forbids its supply to, and its use in, Russia, Belarus and North Korea. Licenses are not issued there."
 LABEL org.opencontainers.image.source="https://github.com/rediacc/console"
 LABEL org.opencontainers.image.version="${VITE_APP_VERSION}"
 

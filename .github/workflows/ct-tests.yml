@@ -3463,7 +3463,7 @@ jobs:
   # Spins up account server + RustFS via Docker, runs Playwright tests
   # ============================================================================
   test-account-e2e:
-    name: Account E2E (${{ matrix.shard }}/4)
+    name: Account E2E (${{ matrix.shard }}/5)
     # Checkout, with the private submodules on the readonly-preset App token.
     # No registry, no GitHub API.
     permissions:
@@ -3474,7 +3474,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # T2.13 (PLAN-ci-time-budget): 4 legs from the committed
+        # T2.13 (PLAN-ci-time-budget): 5 legs from the committed
         # .ci/config/shards/test-account-e2e.json. Leg 2 carries
         # the @webauthn coverage-floor bundle; rediacc_ci.testrun.account_e2e derives it
         # from the leg's actual file list rather than trusting these numbers,
@@ -3482,12 +3482,14 @@ jobs:
         # The leg holding the @real-provider spec (the pinned Bitwarden extension
         # against a throwaway Vaultwarden vault) is derived the same way, and
         # that leg fails unless the spec ran: none skipped, none retried.
-        shard: [1, 2, 3, 4]
+        # Leg 5 holds the partner program (27-partner-program), which put three of
+        # four legs over their 12 minutes.
+        shard: [1, 2, 3, 4, 5]
         # THE PORTAL CRAWL (30-crawl/30-01-crawl.test.ts), one leg per role beside
-        # the four. The three crawls took about 19 minutes together under load, so
+        # these. The three crawls took about 19 minutes together under load, so
         # leg 4, which held them, was stopped at the limit (run 51546866952). They
         # share nothing: each logs its own role in against the backend its own leg
-        # starts. unit-enumerators.ts leaves the spec out of the four legs, and
+        # starts. unit-enumerators.ts leaves the spec out of the shard legs, and
         # test_account_crawl_lane.py holds these titles to the tests it declares.
         # Legs of this job and not a job of their own: check:ci-bws-pr-path lets no
         # new job fetch this job's release-only secrets on a pull request.
@@ -3536,14 +3538,14 @@ jobs:
       # T2.13 cache half (PLAN-ci-time-budget): setup-workspace's own cache-root/
       # cache-account steps already cover the three `npm ci` trees this job needs
       # (root, private/account, private/account/web, private/account/e2e) --
-      # that mechanism predates this box. What was still uncached, and paid four
-      # times over (once per shard), is Playwright's own browser download:
+      # that mechanism predates this box. What was still uncached, and paid
+      # again by every leg, is Playwright's own browser download:
       # rediacc_ci.testrun.account_e2e's `npx playwright install "$browser"` writes into
       # `~/.cache/ms-playwright` and re-downloads it from scratch on every leg
       # with no cache. Keyed on the e2e lockfile, which is what pins
       # `@playwright/test` (and so the browser build playwright installs) --
       # a version bump there changes the hash and forces a fresh download,
-      # exactly as intended. All four shards share one key: a Playwright
+      # exactly as intended. All legs share one key: a Playwright
       # version does not vary by shard, matching this file's own
       # renet-embed-assets cache, which is likewise shared across several
       # concurrent jobs.
@@ -3576,7 +3578,7 @@ jobs:
           if [[ -n "$CRAWL_TITLES" ]]; then
             PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --grep "$CRAWL_TITLES"
           else
-            PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --shard-manifest .ci/config/shards/test-account-e2e.json --shard "${{ matrix.shard }}/4"
+            PYTHONPATH=.ci python3 -m rediacc_ci.testrun.account_e2e --shard-manifest .ci/config/shards/test-account-e2e.json --shard "${{ matrix.shard }}/5"
           fi
         env:
           CRAWL_TITLES: ${{ matrix.titles }}

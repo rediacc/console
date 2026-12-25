@@ -334,8 +334,17 @@ const CLOSURES = {
   // ct-tests.yml:1636 `test-account-e2e`, gate at :1638.
   account_e2e: {
     // Live run shows "Tests + Infra / Account E2E".
-    // PLAN-ci-time-budget T2.13 shards Account E2E four ways (ct-tests.yml `Account E2E (<i>/4)`).
-    jobNames: ['Account E2E (1/4)', 'Account E2E (2/4)', 'Account E2E (3/4)', 'Account E2E (4/4)'],
+    // PLAN-ci-time-budget T2.13: ct-tests.yml runs `Account E2E (<leg>/5)`, five shards and one leg for each portal crawl. test_account_crawl_lane.py holds this list to that matrix.
+    jobNames: [
+      'Account E2E (1/5)',
+      'Account E2E (2/5)',
+      'Account E2E (3/5)',
+      'Account E2E (4/5)',
+      'Account E2E (5/5)',
+      'Account E2E (crawl-customer/5)',
+      'Account E2E (crawl-admin/5)',
+      'Account E2E (crawl-partner/5)',
+    ],
     submodules: ['private/account'],
     // Steps: setup-workspace with account: 'true', `npm run build:packages`, and `python3 -m rediacc_ci.testrun.account_e2e` (the port of run-account-e2e.sh, which no job invokes any more).
     //
@@ -345,7 +354,7 @@ const CLOSURES = {
       '.github/actions/bws-secrets',
       // The runner, `python3 -m rediacc_ci.testrun.account_e2e`, and everything it imports. The package is declared whole because its imports are not derivable from workflow text.
       '.ci/rediacc_ci',
-      // 348e25fcb (spec W T2.13) shards this job four ways off this manifest (ct-tests.yml:1965). Found by test_gate_greenlight_closure_trace.py.
+      // 348e25fcb (spec W T2.13) shards this job off this manifest (ct-tests.yml:1965). Found by test_gate_greenlight_closure_trace.py.
       '.ci/config/shards/test-account-e2e.json',
       // The composite action that restores node_modules and runs rediacc_ci.setup.install_deps (the Python port of the retired install-deps.sh).
       '.github/actions/setup-workspace',
