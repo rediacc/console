@@ -44,6 +44,9 @@ PORT_REL = pathlib.PurePosixPath(".ci/rediacc_ci/private/license_e2e.py")
 
 _SERIAL = itertools.count()
 
+# One run starts some 500 fakes, so each starts lean: by its real path, without `env`, site packages or the environment's Python settings (-IS). They use the standard library alone.
+FAKE_PYTHON = str(pathlib.Path(sys.executable).resolve())
+
 HOST_LICENSE_ROOT = pathlib.Path("/var/lib/rediacc/license")
 
 pytestmark = pytest.mark.skipif(
@@ -52,7 +55,19 @@ pytestmark = pytest.mark.skipif(
 
 # The shared body of every fake. A wrapper script sets ROLE, PARAMS and CFG_PATH, then execs this file's text.
 FAKES = r"""
-import json, os, pathlib, sys
+import json, os, sys
+
+
+# No pathlib: its import took half of the time a fake runs, and one test starts some 500 of them.
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
 
 CFG = json.load(open(CFG_PATH))
 SCRATCH = CFG["scratch"]
@@ -66,16 +81,17 @@ def log(*parts):
 
 
 def counter(name):
-    path = pathlib.Path(CFG["state_dir"]) / name
-    n = int(path.read_text()) if path.exists() else 0
-    path.write_text(str(n + 1))
+    path = os.path.join(CFG["state_dir"], name)
+    n = int(read(path)) if os.path.exists(path) else 0
+    write(path, str(n + 1))
     return n
 
 
 def write_wrapper(out, role, params):
-    pathlib.Path(out).write_text(
-        "#!/usr/bin/env python3\nROLE = %r\nPARAMS = %r\nCFG_PATH = %r\nexec(open(%r).read())\n"
-        % (role, params, CFG_PATH, FAKES_PATH)
+    write(
+        out,
+        "#!%s -IS\nROLE = %r\nPARAMS = %r\nCFG_PATH = %r\nFAKES_PATH = %r\nexec(open(FAKES_PATH).read())\n"
+        % (sys.executable, role, params, CFG_PATH, FAKES_PATH)
     )
     os.chmod(out, 0o755)
 
@@ -149,9 +165,9 @@ if ROLE == "mint":
         "master_pub": priv.replace("PRIV", "PUB"),
         "opts": opts,
     }
-    outdir = pathlib.Path(opts["-out-dir"])
-    outdir.mkdir(parents=True, exist_ok=True)
-    (outdir / (opts.get("-key-id", keyid) + ".json")).write_text(json.dumps(blob))
+    outdir = opts["-out-dir"]
+    os.makedirs(outdir, exist_ok=True)
+    write(os.path.join(outdir, opts.get("-key-id", keyid) + ".json"), json.dumps(blob))
     print(json.dumps({"publicKeyId": keyid}))
     sys.exit(0)
 
@@ -164,9 +180,9 @@ if ROLE == "renet":
         return args[args.index(name) + 1] if name in args else None
 
     def load(dirpath):
-        p = pathlib.Path(dirpath)
-        files = sorted(p.glob("*.json")) if p.is_dir() else []
-        return json.loads(files[0].read_text()) if files else None
+        names = os.listdir(dirpath) if os.path.isdir(dirpath) else []
+        files = sorted(n for n in names if n.endswith(".json"))
+        return json.loads(read(os.path.join(dirpath, files[0]))) if files else None
 
     def reason(blob, op, ds_id=None):
         o = blob["opts"]
@@ -239,14 +255,14 @@ if ROLE == "renet":
             o = blob["opts"]
             status = "valid"
             if "-chain-hash" in o:
-                state_path = pathlib.Path(LIC + "/chain-state.json")
-                state = json.loads(state_path.read_text()) if state_path.exists() else {}
+                state_path = LIC + "/chain-state.json"
+                state = json.loads(read(state_path)) if os.path.exists(state_path) else {}
                 seq = int(o.get("-sequence", 1))
                 if seq < state.get(guid, 0):
                     status = "sequence_regression"
                 else:
                     state[guid] = seq
-                    state_path.write_text(json.dumps(state, sort_keys=True))
+                    write(state_path, json.dumps(state, sort_keys=True))
         print(json.dumps([{"repositoryGuid": guid, "status": status}]))
         sys.exit(0)
     sys.exit(2)
@@ -353,9 +369,9 @@ def _binder(tmp_path: pathlib.Path, *, tools: tuple[str, ...] = NEEDED, go: bool
     names = ["sudo", "go"] if go else ["sudo"]
     for name in names:
         (binder / name).write_text(
-            "#!/usr/bin/env python3\nROLE = %r\nPARAMS = {}\nCFG_PATH = %r\nFAKES_PATH = %r\n"
+            "#!%s -IS\nROLE = %r\nPARAMS = {}\nCFG_PATH = %r\nFAKES_PATH = %r\n"
             "exec(open(FAKES_PATH).read())\n"
-            % (name, str(base / "fakes.json"), str(base / "fakes.py"))
+            % (FAKE_PYTHON, name, str(base / "fakes.json"), str(base / "fakes.py"))
         )
         (binder / name).chmod(0o755)
     assert shutil.which("bash", path=str(binder))

@@ -219,10 +219,6 @@
       "reason": "baseline 2026-11-17: 43.9 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_port_matches_the_twins_recorded_output[a-fixture-install-failing-before-the-battery-is-fatal]",
-      "reason": "2026-12-25: 10.2 s CPU on a quiet machine in a full run and 9.5 s alone, like its listed siblings: each runs the whole license battery once against fakes; drop the entry with theirs, once the battery runs under 8 s"
-    },
-    {
       "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_the_fakes_are_actually_reached",
       "reason": "baseline 2026-11-17: 44.5 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
