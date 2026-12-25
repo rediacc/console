@@ -19,9 +19,12 @@ import { SEARCH_TOOL } from './search/tool.js';
 /** Off until a paid exam has shown that Claude chooses as well as with the whole list, and the credits held count this. */
 export const DEFERS_TOOLS = false as boolean;
 
-/** Said behind the search tool's description, since the list no longer shows everything there is. */
-export const MORE_TOOLS_NOTE =
-  'Not every tool is listed: a hit marked run names one that can be called at once.';
+/**
+ * Said behind the search tool's description, since the list no longer shows everything there is. It names the tools: in the
+ * first exam the model did not search, but made do with what it saw, and once gave a wrong answer that way.
+ */
+export const moreToolsNote = (names: readonly string[]): string =>
+  `More tools exist than are shown with their fields: ${names.join(', ')}. When one of them fits better than a tool that is shown, search for it first instead of making do; a hit marked run can then be called at once.`;
 
 const ESSENTIAL: ReadonlySet<string> = new Set(ESSENTIAL_TOOLS);
 

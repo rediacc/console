@@ -35,7 +35,7 @@ import {
 } from 'ai';
 import { ContextBudget, type Fitted, outputCapOf } from './context-budget.js';
 import { clearConsumedToolResults } from './context-trim.js';
-import { type Deferral, deferralOf, MORE_TOOLS_NOTE, withReferences } from './defer-tools.js';
+import { type Deferral, deferralOf, moreToolsNote, withReferences } from './defer-tools.js';
 import { DocsLinks } from './docs-links.js';
 import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
 import {
@@ -112,8 +112,9 @@ export function turnTools(
   const last = names.findLast((name) => !deferred.has(name));
   if (last !== undefined) mark(last, PREFIX_CACHE_OPTIONS);
   const search = ordered[SEARCH_TOOL];
-  if (search && names.some((name) => deferred.has(name))) {
-    const description = `${search.description ?? ''} ${MORE_TOOLS_NOTE}`.trim();
+  const later = names.filter((name) => deferred.has(name));
+  if (search && later.length > 0) {
+    const description = `${search.description ?? ''} ${moreToolsNote(later)}`.trim();
     ordered[SEARCH_TOOL] = { ...search, description } as ToolSet[string];
   }
   return ordered;

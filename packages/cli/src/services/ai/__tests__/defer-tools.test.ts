@@ -12,7 +12,7 @@ import {
   DEFERS_TOOLS,
   deferrableTools,
   deferredFor,
-  MORE_TOOLS_NOTE,
+  moreToolsNote,
   takesDeferredTools,
 } from '../defer-tools.js';
 import { runAiTurn } from '../loop.js';
@@ -162,14 +162,16 @@ describe('deferred tools', () => {
     expect(deferred).toEqual(['repo_push', 'zz_rare']);
     const loaded = tools.filter((entry) => !entry.defer_loading);
     expect(tools.filter((entry) => entry.cache_control)).toEqual([loaded.at(-1)]);
-    expect(tools.find(({ name }) => name === 'search')?.description).toContain(MORE_TOOLS_NOTE);
+    expect(tools.find(({ name }) => name === 'search')?.description).toContain(
+      moreToolsNote(['repo_push', 'zz_rare'])
+    );
   });
 
   it('control: without a deferral the request is the one of today', async () => {
     const sent = await turn(['search'], { deferred: null });
     expect(JSON.stringify(sent)).not.toMatch(/defer_loading|tool_reference/);
     expect(sent[0].tools.at(-1)?.cache_control).toBeDefined();
-    expect(JSON.stringify(sent)).not.toContain(MORE_TOOLS_NOTE);
+    expect(JSON.stringify(sent)).not.toContain('More tools exist');
   });
 
   it('a search references what it found, alone in its result, with its words right behind', async () => {
