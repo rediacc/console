@@ -78,6 +78,12 @@ export type SliceRule =
        * new tag of a family the document holds may be added.
        */
       creates?: Readonly<Record<string, string>>;
+      /**
+       * Sections the run judges by what they do NOT hold. A slice carries their leaves or names the
+       * section absent, so one that leaves them out is refused before the run (`missingSlicePointers`)
+       * instead of reading as an empty section.
+       */
+      required?: readonly string[];
     };
 
 /** Section pointers, as the `leaves` of a rule name them. */
@@ -104,17 +110,23 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     resources: false,
     reason: 'Prints the sensitivity registry bundled with the CLI; reads nothing of the config.',
   },
+  'machine list': {
+    kind: 'leaves',
+    leaves: sections('machines'),
+    resources: false,
+    reason: 'Prints name, address, user, port and datastore path of the machine entries only.',
+  },
   'backup strategy list': {
     kind: 'leaves',
-    leaves: sections('backupStrategies'),
+    leaves: sections('backupStrategies', 'machines'),
     resources: false,
-    reason: 'Lists the backup strategies only.',
+    reason: 'Lists the backup strategies and the machines that bind each one.',
   },
   'backup strategy show': {
     kind: 'leaves',
-    leaves: sections('defaults'),
+    leaves: sections('defaults', 'machines'),
     resources: true,
-    reason: 'Shows one strategy and the resources it names.',
+    reason: 'Shows one strategy, the resources it names and the machines that bind it.',
   },
   'cluster status': {
     kind: 'leaves',
@@ -146,8 +158,9 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     kind: 'leaves',
     leaves: [...BASE_MACHINE, ...sections('repositories', 'deletedRepositories')],
     resources: true,
+    required: sections('repositories', 'deletedRepositories'),
     reason:
-      'Deletes the images no repository and no archive record in its grace window names, so a slice without them would call every image an orphan; expires archive records.',
+      'Tells the images of this config from the others by its repositories and its archive, and expires archive records.',
   },
   'machine deprovision': {
     kind: 'leaves',

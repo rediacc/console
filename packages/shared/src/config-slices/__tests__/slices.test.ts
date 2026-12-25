@@ -276,6 +276,81 @@ describe('write intents', () => {
     expect(applyWriteIntents(empty, intents)).toEqual(after);
   });
 
+  it('refuses an intent on a whole section that holds entries, or that is no leaf of its own', () => {
+    const none = new Set<string>();
+    const cut = { ...sections, clusters: {}, deletedRepositories: [{ name: 'gone' }] };
+    const refused = [
+      ...['/repositories', '/machines', '/ssh'].flatMap((pointer) => [
+        { op: 'delete' as const, pointer },
+        { op: 'set' as const, pointer, value: {} },
+        { op: 'set' as const, pointer, value: { mine: { ip: '10.6.6.6' } } },
+      ]),
+      // The entries of an empty or absent section come one by one, so the whole of it hides them.
+      { op: 'set' as const, pointer: '/clusters', value: { c1: {} } },
+      { op: 'set' as const, pointer: '/backupStrategies', value: { b1: {} } },
+      // A child of a section that is one leaf would replace the archive.
+      { op: 'set' as const, pointer: '/deletedRepositories/0', value: {} },
+      { op: 'delete' as const, pointer: '/deletedRepositories/0' },
+      { op: 'delete' as const, pointer: '/cfDnsApiToken/x' },
+    ];
+    for (const intent of refused) {
+      for (const slice of [none, new Set(['/repositories/fresh', '/machines/prod'])]) {
+        expect(() => checkWriteIntents([intent], slice, cut), JSON.stringify(intent)).toThrow(
+          WriteIntentRefusedError
+        );
+      }
+    }
+    // Controls: a first entry, an empty section set or removed, and a leaf of the slice.
+    checkWriteIntents(
+      [
+        { op: 'set', pointer: '/clusters/c1', value: {} },
+        { op: 'set', pointer: '/backupStrategies/b1', value: {} },
+        { op: 'set', pointer: '/repositories/fresh', value: {} },
+        { op: 'set', pointer: '/clusters', value: {} },
+        { op: 'delete', pointer: '/clusters' },
+      ],
+      none,
+      cut
+    );
+    checkWriteIntents(
+      [{ op: 'set', pointer: '/deletedRepositories', value: [] }],
+      new Set(['/deletedRepositories']),
+      cut
+    );
+  });
+
+  it('refuses another spelling of a leaf the run never saw', () => {
+    const cut = { machines: { 'a~b': { ip: '10.0.0.9' } } };
+    const none = new Set<string>();
+    const set = (pointer: string) => [{ op: 'set' as const, pointer, value: { ip: 'x' } }];
+    expect(() => checkWriteIntents(set('/machines/a~b'), none, cut)).toThrow(
+      WriteIntentRefusedError
+    );
+    // Control: the one spelling, carried by the slice.
+    checkWriteIntents(set('/machines/a~0b'), new Set(['/machines/a~0b']), cut);
+  });
+
+  it('keeps the entries a section got after the slice was cut', () => {
+    const newest = { clusters: { c1: { provider: 'x' } }, deletedRepositories: [{ name: 'gone' }] };
+    for (const intent of [
+      { op: 'delete' as const, pointer: '/clusters' },
+      { op: 'set' as const, pointer: '/clusters', value: {} },
+    ]) {
+      expect(applyWriteIntents(newest, [intent])).toEqual(newest);
+    }
+    for (const intent of [
+      { op: 'set' as const, pointer: '/clusters', value: { mine: {} } },
+      { op: 'set' as const, pointer: '/deletedRepositories/0', value: {} },
+      { op: 'delete' as const, pointer: '/deletedRepositories/0' },
+    ]) {
+      expect(() => applyWriteIntents(newest, [intent])).toThrow(WriteIntentRefusedError);
+    }
+    // Control: the section is still empty.
+    expect(applyWriteIntents({ clusters: {} }, [{ op: 'delete', pointer: '/clusters' }])).toEqual(
+      {}
+    );
+  });
+
   it('an empty section appearing or vanishing yields no intent, a non-empty one still does', () => {
     const withEmpty = { ...sections, state: {} };
     expect(diffSections(sections, withEmpty)).toEqual([]);
@@ -359,7 +434,7 @@ describe('cuttableLeaves', () => {
     expect(resolved.pointers).toContain('/repositories');
     const { leaves, absent } = cuttableLeaves(resolved.pointers, sections);
     expect(leaves).not.toContain('/repositories');
-    expect(absent).toEqual([]);
+    expect(absent).toEqual(['/repositories']);
     const opened = await open(leaves);
     expect(opened.machines).toEqual(doc.resources?.machines);
     // Control: the same pointers split against the bare leaf list cut a key for /repositories,
@@ -384,6 +459,36 @@ describe('cuttableLeaves', () => {
       leaves: ['/machines/prod'],
       absent: ['/machines/ghost'],
     });
+  });
+});
+
+describe('machine prune says what its config does not hold', () => {
+  const request = { pathKey: 'machine prune', params: {}, positionals: { name: 'prod' } };
+  const missingOf = (pointers: Iterable<string>) =>
+    missingSlicePointers(commandOf('machine prune'), request, pointers);
+
+  it.each([
+    ['holds neither', { ...wireSections(doc), repositories: undefined }],
+    ['holds an empty family', { ...wireSections(doc), repositories: {} }],
+  ])('a document that %s names both sections absent', (_label, sections) => {
+    const { pointers } = resolveSlice(commandOf('machine prune'), request, sections);
+    const { leaves, absent } = cuttableLeaves(pointers, sections);
+    expect(absent).toEqual(['/deletedRepositories', '/repositories']);
+    expect(missingOf([...leaves, ...absent])).toEqual([]);
+    // The executor sees the difference between nothing there and nothing said.
+    expect(missingOf(leaves)).toEqual(['/deletedRepositories', '/repositories']);
+  });
+
+  it('a slice that leaves out the archive or the repositories is refused', () => {
+    const sections = { ...wireSections(doc), deletedRepositories: [{ name: 'gone' }] };
+    const { pointers } = resolveSlice(commandOf('machine prune'), request, sections);
+    expect(missingOf(pointers)).toEqual([]);
+    expect(missingOf(pointers.filter((p) => p !== '/deletedRepositories'))).toEqual([
+      '/deletedRepositories',
+    ]);
+    expect(missingOf(pointers.filter((p) => !p.startsWith('/repositories/')))).toEqual([
+      '/repositories',
+    ]);
   });
 });
 

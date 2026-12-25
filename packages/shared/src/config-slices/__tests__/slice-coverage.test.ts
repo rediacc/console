@@ -240,7 +240,8 @@ const absentNames: Naming = (model) =>
 function expectedSlice(command: ContractCommand, named: readonly string[]): string[] {
   const rule = sliceRuleFor(command);
   if (rule.kind === 'whole') return ALL;
-  const fixed = rule.leaves.flatMap(under);
+  const undeclared = (rule.required ?? []).filter((section) => under(section).length === 0);
+  const fixed = [...rule.leaves.flatMap(under), ...undeclared];
   if (!rule.resources) return sorted(fixed);
   if (named.length === 0) {
     return sorted([...fixed, ...RESOURCE_SECTIONS.flatMap((section) => under(`/${section}`))]);

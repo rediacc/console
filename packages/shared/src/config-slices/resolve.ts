@@ -39,7 +39,8 @@ export interface ResolvedSlice {
    * `whole`), plus every resource the request names, present or not. A named resource's key is cut
    * even when it is absent (its leaf opens to nothing), so the executor tells a resource the config
    * does not have from one its slice does not carry (`missingSlicePointers`), and a run that creates
-   * it writes inside its slice.
+   * it writes inside its slice. A section the rule requires is named the same way when the document
+   * holds nothing of it.
    */
   pointers: string[];
 }
@@ -63,6 +64,11 @@ export function leafPointersOf(sections: Record<string, unknown>): string[] {
 /** The leaves under one fixed pointer of a rule: a section pointer covers each child. */
 function leavesUnder(pointer: string, all: readonly string[]): string[] {
   return all.filter((leaf) => leaf === pointer || leaf.startsWith(`${pointer}/`));
+}
+
+/** The required sections of a rule that no leaf of `leaves` belongs to. */
+function uncovered(required: readonly string[] | undefined, leaves: readonly string[]): string[] {
+  return (required ?? []).filter((section) => leavesUnder(section, leaves).length === 0);
 }
 
 function asNames(value: unknown): string[] {
@@ -228,6 +234,7 @@ export function resolveRule(
   const all = leafPointersOf(sections);
   if (rule.kind === 'whole') return { whole: true, pointers: all };
   const fixed = new Set(rule.leaves.flatMap((pointer) => leavesUnder(pointer, all)));
+  for (const pointer of uncovered(rule.required, all)) fixed.add(pointer);
   if (!rule.resources) return { whole: false, pointers: [...fixed].sort(byCodeUnit) };
 
   const seeds = seedPointers(rule, entry, request);
@@ -244,7 +251,7 @@ export function resolveRule(
 }
 
 /**
- * The resources a run names that its slice does not carry, checked where only the slice is open
+ * The resources a run names, and the sections its rule requires, that its slice does not carry, checked where only the slice is open
  * (the executor). A slice carries every resource its request names, present or not (see
  * ResolvedSlice), so a named resource missing from it means the slice was cut for another request
  * or by a client that skipped it: the run is refused before it starts, naming the pointers, instead
@@ -258,10 +265,14 @@ export function missingSlicePointers(
   slicePointers: Iterable<string>
 ): string[] {
   const rule = sliceRuleFor(entry);
-  if (rule.kind === 'whole' || !rule.resources) return [];
+  if (rule.kind === 'whole') return [];
   const carried = new Set(slicePointers);
-  const seeds = seedPointers(rule, entry, request);
-  return [...new Set(seeds)].filter((pointer) => !carried.has(pointer)).sort(byCodeUnit);
+  const seeds = rule.resources ? seedPointers(rule, entry, request) : [];
+  const missing = [
+    ...seeds.filter((pointer) => !carried.has(pointer)),
+    ...uncovered(rule.required, [...carried]),
+  ];
+  return [...new Set(missing)].sort(byCodeUnit);
 }
 
 /** The slice of one run: the command's rule resolved against the document's wire sections. */
@@ -277,11 +288,11 @@ export function resolveSlice(
  * Split a slice's pointers into the leaves to cut keys for and the resources to name absent, against
  * the wire sections of the document the slice is cut from.
  *
- * An empty section (`/repositories` as `{}`) is structure, not data (write-intents.ts), and is in
- * neither list: the document a pull rebuilds carries `machines: {}` and `repositories: {}` whether
+ * An empty section (`/repositories` as `{}`) is structure, not data (write-intents.ts), and is named
+ * absent: the document a pull rebuilds carries `machines: {}` and `repositories: {}` whether
  * the blob holds those leaves or not (config-schema/payload.ts `fromFullConfig`), and a key cut for
- * a leaf the blob lacks fails the executor's integrity check. Leaving it out loses nothing, since
- * the executor's rebuild restores the same empty family.
+ * a leaf the blob lacks fails the executor's integrity check. Not cutting it loses nothing, since the
+ * executor's rebuild restores the same empty family, and naming it says the slice did not skip it.
  */
 export function cuttableLeaves(
   pointers: Iterable<string>,
@@ -293,7 +304,7 @@ export function cuttableLeaves(
       .map(([section]) => leafPointer(section))
   );
   return splitAbsent(
-    [...pointers].filter((pointer) => !empty.has(pointer)),
-    leafPointersOf(sections)
+    pointers,
+    leafPointersOf(sections).filter((pointer) => !empty.has(pointer))
   );
 }

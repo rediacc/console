@@ -11,6 +11,8 @@
  * (`/repositories` as `{}`) is structure, not data, and may be replaced by its first child or come
  * back when the last child goes. Any other leaf is out of reach, and the browser refuses the whole
  * set: a compromised executor cannot rewrite a machine or a credential the run never read.
+ * A section that holds entries is no leaf, so an intent on the whole of it is refused, and so is a
+ * child of a section that is one leaf (the archive, a token): either would replace what is there.
  *
  * THE ARCHIVE. `/deletedRepositories` is one leaf holding the credentials of every deleted
  * repository, so no slice of a delete carries it, and a run that wrote it whole would replace every
@@ -20,7 +22,7 @@
  * supplies no content, learns none it was not given, and can name no repository outside its slice.
  */
 
-import { leafPointer } from '../config-crypto/leaf-keys.js';
+import { leafPointer, leafSegments } from '../config-crypto/leaf-keys.js';
 import type { ArchivedRepository } from '../config-schema/schemas.js';
 import { archivedRecordOf, archiveKeyOf, boundArchive } from './archive.js';
 import { leafPointersOf } from './resolve.js';
@@ -76,19 +78,11 @@ function byCodeUnit(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-function unescapeSegment(segment: string): string {
-  return segment.replace(/~1/g, '/').replace(/~0/g, '~');
-}
-
+/** A pointer's section and child. Another spelling of a leaf's pointer is refused: it would not be found among the leaves. */
 function segmentsOf(pointer: string): [string, string | undefined] {
-  const parts = pointer.slice(1).split('/');
-  if (!pointer.startsWith('/') || parts.length > 2 || parts[0] === '') {
-    throw new WriteIntentRefusedError(pointer);
-  }
-  return [
-    unescapeSegment(parts[0]),
-    parts[1] === undefined ? undefined : unescapeSegment(parts[1]),
-  ];
+  const segments = leafSegments(pointer);
+  if (!segments || leafPointer(...segments) !== pointer) throw new WriteIntentRefusedError(pointer);
+  return segments;
 }
 
 function valueAt(sections: Record<string, unknown>, pointer: string): unknown {
@@ -218,12 +212,32 @@ export function checkWriteIntents(
       intent.op === 'archive'
         ? slice.has(intent.pointer) && segmentsOf(intent.pointer)[0] === REPOSITORIES_SECTION
         : !isOtherAiForm(intent, intents, cut) &&
+          !coversOtherLeaves(intent, slice, cut) &&
           (slice.has(intent.pointer) || !present.has(intent.pointer) || isStructural(intent, cut));
     if (!admitted) throw new WriteIntentRefusedError(intent.pointer);
   }
 }
 
 const holdsEntries = (value: unknown): boolean => isPlainObject(value) && !isEmptyObject(value);
+
+/**
+ * Whether an intent names no leaf but reaches others: a whole section that holds entries (or a set
+ * that brings a section with its entries, which a run writes one by one), or a child of a section
+ * that is one leaf the slice does not carry. No such pointer is among the leaves of `cut`, so it
+ * would pass as an addition.
+ */
+function coversOtherLeaves(
+  intent: Exclude<WriteIntent, ArchiveIntent>,
+  slice: ReadonlySet<string>,
+  cut: Record<string, unknown>
+): boolean {
+  const [section, child] = segmentsOf(intent.pointer);
+  const held = cut[section];
+  if (child === undefined) {
+    return holdsEntries(held) || (intent.op === 'set' && holdsEntries(intent.value));
+  }
+  return held !== undefined && !isPlainObject(held) && !slice.has(leafPointer(section));
+}
 
 /**
  * Whether an intent names the AI providers by the other of their two stored forms (config-schema/payload.ts):
@@ -346,20 +360,44 @@ function putOrDelete(
   );
 }
 
-/** Apply one intent in place. A child delete that empties its section removes the section. */
+/**
+ * Apply one intent in place. A child delete that empties its section removes the section. The sections may
+ * be newer than the ones the intents were checked against: a section that has got entries since keeps them
+ * when the intent is about the empty one, and any other intent that would replace them, or the one leaf a
+ * section is, is refused.
+ */
 function applyOne(out: Record<string, unknown>, intent: WriteIntent): void {
   if (intent.op === 'archive') {
     applyArchive(out, intent);
     return;
   }
   const [section, child] = segmentsOf(intent.pointer);
-  if (child === undefined) {
-    if (intent.op === 'delete') delete out[section];
-    else out[section] = structuredClone(intent.value);
-    return;
+  if (child === undefined) applyToSection(out, section, intent);
+  else applyToChild(out, section, child, intent);
+}
+
+function applyToSection(
+  out: Record<string, unknown>,
+  section: string,
+  intent: Exclude<WriteIntent, ArchiveIntent>
+): void {
+  if (holdsEntries(out[section])) {
+    if (intent.op === 'delete' || isEmptyObject(intent.value)) return;
+    throw new WriteIntentRefusedError(intent.pointer);
   }
-  const current = out[section];
-  const parent: Record<string, unknown> = isPlainObject(current) ? { ...current } : {};
+  if (intent.op === 'delete') delete out[section];
+  else out[section] = structuredClone(intent.value);
+}
+
+function applyToChild(
+  out: Record<string, unknown>,
+  section: string,
+  child: string,
+  intent: Exclude<WriteIntent, ArchiveIntent>
+): void {
+  const current = out[section] ?? {};
+  if (!isPlainObject(current)) throw new WriteIntentRefusedError(intent.pointer);
+  const parent = { ...current };
   if (intent.op === 'set') {
     parent[child] = structuredClone(intent.value);
     out[section] = parent;
