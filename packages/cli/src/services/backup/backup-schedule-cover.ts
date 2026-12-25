@@ -1,75 +1,166 @@
 /**
- * Which originals a deploy takes the scheduled backup off. The cover of each original counts, not the number of timers:
- * a strategy that is unbound beside another one, a new exclusion or a destination that is switched off can each be the
- * end of an original's backups, while new times, destinations and names, or a fork that leaves, are not.
+ * What a deploy takes away from the scheduled backup of the originals. The cover of each original counts, not the number
+ * of timers: a strategy that is unbound beside another one, a new exclusion or a destination that is switched off can
+ * each be the end of an original's backups, while new destinations and names, or a fork that leaves, are not.
+ *
+ * A timer that hardly ever fires is as good as none, and the account server believes the time it is told, so the gap
+ * between two backups counts too: the longest one inside a schedule, and the shortest of those when several timers cover
+ * one original. Another hour with the same rhythm changes nothing.
  *
  * Everything short of proof counts against the deploy. A repository that this config does not know may be an original of
- * another config, and timers that cannot be read count as covering everything until now. A repository that was deleted
- * here, or that lives on another machine, has nothing left here to back up.
+ * another config, and so may one that it records as a fork without having the original here. Timers that cannot be read
+ * count as covering everything until now. A gap that they do not say counts as one day: a daily backup is no reason to
+ * hold a deploy up, and one that hardly ever runs is. A repository that was deleted here, that lives on another
+ * machine, or whose datastore the config records as away has nothing left here to back up.
  */
 
+import { RPO_MAX_SECONDS } from '@rediacc/shared/backup/duration';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { t } from '../../i18n/index.js';
+import { namedDatastoreMount } from '../cluster/cluster-target.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { formatSpan } from './backup-schedule-coverage.js';
 import {
   type DeployedSnapshot,
+  leavingForks,
   parseSnapshots,
   readDeployedSnapshots,
+  takesIn,
 } from './backup-schedule-deployed.js';
+import { promisedGapSeconds } from './backup-schedule-interval.js';
+import { isMadeByThisRun } from './backup-schedule-repo-change.js';
 import { assertMayStopBackups } from './backup-schedule-stop.js';
 import {
   coverageByGuid,
+  forksWithoutOriginal,
   originalsByDatastore,
   repoRefs,
   type ScheduleUnitSpec,
+  scheduleDatastoresFor,
 } from './backup-schedule-targets.js';
 
-/** What loses its scheduled backup, as a person reads it. `deployed` undefined: the timers could not be read. */
-function lostCover(
-  deployed: DeployedSnapshot[] | undefined,
-  specs: ScheduleUnitSpec[],
-  config: RdcConfig,
-  machineName: string
-): string[] {
-  // A unit without a destination that is on is not written (computeDesiredUnits).
-  const written = specs.filter((s) => s.strategy.destinations.some((d) => d.enabled !== false));
-  const covered = new Set(coverageByGuid(written, config, machineName).keys());
-  const refs = new Map(repoRefs(config).map(({ ref, guid }) => [guid, ref]));
-  const originals = originalsByDatastore(config, machineName);
+/** One deploy: the timers before it, and the config and units after it. */
+interface Deploy {
+  /** Undefined: the timers could not be read. */
+  deployed: DeployedSnapshot[] | undefined;
+  /** The units that are written, which are those with a destination that is on (computeDesiredUnits). */
+  written: ScheduleUnitSpec[];
+  /** The schedules that cover each repository after the deploy. */
+  covered: Map<string, string[]>;
+  config: RdcConfig;
+  machineName: string;
+}
 
+const unknownOn = (datastore: string): string =>
+  t('commands.backup.schedule.coverUnknown', { datastore });
+
+/** A repository as a person reads it. */
+function namesIn(config: RdcConfig): (guid: string) => string {
+  const refs = new Map(repoRefs(config).map(({ ref, guid }) => [guid, ref]));
+  return (guid) => `${refs.get(guid) ?? guid} (${guid})`;
+}
+
+/**
+ * Whether the config records that the named datastore mounted at `path` is not on the machine now: detached, or attached
+ * to another one. What the config does not know, or has no record of a place for, can still be here.
+ */
+function isRecordedAway(path: string, config: RdcConfig, machineName: string): boolean {
+  if (scheduleDatastoresFor(config, machineName).some((ds) => ds.path === path)) return false;
+  const known = config.resources?.datastores ?? {};
+  return Object.entries(config.state?.datastores ?? {}).some(
+    ([key, { attachedTo, lastHolder }]) =>
+      key in known &&
+      known[key].backend.kind !== 'local' &&
+      namedDatastoreMount(key) === path &&
+      attachedTo !== machineName &&
+      (attachedTo ?? lastHolder) !== undefined
+  );
+}
+
+/** What loses its scheduled backup. */
+function lostCover({ deployed, written, covered, config, machineName }: Deploy): string[] {
+  const originals = originalsByDatastore(config, machineName);
   const wasCovered = (path: string, guid: string): boolean =>
-    deployed?.some(({ datastore, include, exclude }) =>
-      include.size > 0 ? include.has(guid) : datastore === path && !exclude.has(guid)
-    ) ?? true;
+    deployed?.some((snapshot) => takesIn(snapshot, path, guid)) ?? true;
   const known = originals.flatMap(({ path, guids }) =>
     guids.filter((guid) => !covered.has(guid) && wasCovered(path, guid))
   );
 
-  const deleted = new Set(config.resources?.deletedRepositories?.map((r) => r.repositoryGuid));
+  const recorded = new Set([
+    ...repoRefs(config).map(({ guid }) => guid),
+    ...(config.resources?.deletedRepositories ?? []).map((r) => r.repositoryGuid),
+  ]);
   const strangers = (deployed ?? [])
     .flatMap(({ include }) => [...include])
-    .filter((guid) => !refs.has(guid) && !deleted.has(guid));
+    .filter((guid) => !recorded.has(guid));
 
   // Only a unit without a list covers what this config does not know.
   const wide = new Set(written.filter((s) => !s.scope.include).map((s) => s.datastore.path));
   const wereWide = deployed
-    ? deployed.filter(({ include }) => include.size === 0).map(({ datastore }) => datastore)
+    ? deployed.flatMap(({ include, datastore }) =>
+        include.size === 0 && datastore !== undefined ? [datastore] : []
+      )
     : originals.map(({ path }) => path);
-  const narrowed = wereWide.filter((path) => path !== undefined && !wide.has(path));
-
+  const narrowed = wereWide.filter(
+    (path) => !wide.has(path) && !isRecordedAway(path, config, machineName)
+  );
   return [
-    ...new Set(known.map((guid) => `${refs.get(guid) ?? guid} (${guid})`)),
+    ...new Set(known.map(namesIn(config))),
     ...new Set(strangers),
-    ...[...new Set(narrowed)].map((datastore) =>
-      t('commands.backup.schedule.coverUnknown', { datastore })
-    ),
+    ...[...new Set(narrowed)].map(unknownOn),
   ];
 }
 
+/** `name: old gap, new gap` when the gap gets longer. Nothing for what no timer covered. */
+function longerGap(
+  name: string,
+  before: DeployedSnapshot[] | undefined,
+  schedules: string[]
+): string[] {
+  if (before?.length === 0 || schedules.length === 0) return [];
+  const old = (before ?? [{ gapSeconds: undefined }]).map(({ gapSeconds }) => gapSeconds);
+  const was = Math.min(...old.map((gap) => gap ?? RPO_MAX_SECONDS));
+  const willBe = Math.min(...schedules.map(promisedGapSeconds));
+  if (willBe <= was) return [];
+  const span = (gap = Number.POSITIVE_INFINITY): string =>
+    Number.isFinite(gap) ? formatSpan(gap) : t('commands.backup.schedule.coverGapUnknown');
+  return [
+    t('commands.backup.schedule.coverGap', {
+      name,
+      before: span(old.some((gap) => gap !== undefined) ? was : undefined),
+      after: span(willBe),
+    }),
+  ];
+}
+
+/** What is backed up less often than until now. */
+function thinnedCover({ deployed, written, covered, config, machineName }: Deploy): string[] {
+  const nameOf = namesIn(config);
+  return originalsByDatastore(config, machineName).flatMap(({ path, guids }) => {
+    const known = guids.flatMap((guid) => {
+      const before = deployed?.filter((snapshot) => takesIn(snapshot, path, guid));
+      return longerGap(nameOf(guid), before, covered.get(guid) ?? []);
+    });
+    const wide = written.filter((s) => !s.scope.include && s.datastore.path === path);
+    const wereWide = deployed?.filter((s) => s.include.size === 0 && s.datastore === path);
+    const schedules = wide.map(({ schedule }) => schedule);
+    return [...known, ...longerGap(unknownOn(path), wereWide, schedules)];
+  });
+}
+
+/** The forks that the timers stop taking in although this config cannot tell whose original they are. */
+function doubtfulForks(answer: string, { covered, config, machineName }: Deploy): string[] {
+  const leaving = leavingForks(answer, new Set(covered.keys()), config, machineName)
+    .map(({ guid }) => guid)
+    .filter((guid) => !isMadeByThisRun(guid));
+  return [...forksWithoutOriginal(new Set(leaving), config, machineName)].map(namesIn(config));
+}
+
 /**
- * Before a deploy changes anything: an agent is refused when an original loses its last scheduled backup. A person is
- * not asked, and the result names what loses it. Warnings, so that a JSON answer has them.
+ * Before a deploy changes anything: an agent is refused when an original loses its last scheduled backup or gets it less
+ * often. A person is not asked, and the result names what it is. Warnings, so that a JSON answer has them. The forks have
+ * a warning of their own (warnOfForksLeftOut), so only the refusal names them here.
  */
 export async function guardOriginalsCover(
   machineName: string,
@@ -78,20 +169,41 @@ export async function guardOriginalsCover(
 ): Promise<void> {
   const config = await configService.getCurrent();
   if (!config) return;
-  const deployed = await readDeployedSnapshots(machineName).then(parseSnapshots, () => undefined);
-  const lost = lostCover(deployed, specs, config, machineName);
-  if (lost.length === 0) return;
-  const key = deployed ? 'coverEnds' : 'coverEndsUnread';
-  const stops = t(`commands.backup.schedule.${key}`, {
-    ...{ machine: machineName, repos: lost.join(', ') },
-  });
+  const answer = await readDeployedSnapshots(machineName).catch(() => undefined);
+  const written = specs.filter((s) => s.strategy.destinations.some((d) => d.enabled !== false));
+  const deploy: Deploy = {
+    deployed: answer === undefined ? undefined : parseSnapshots(answer),
+    ...{ written, covered: coverageByGuid(written, config, machineName), config, machineName },
+  };
+  type Loss = 'coverEnds' | 'coverEndsUnread' | 'coverThins' | 'coverThinsUnread' | 'coverForkEnds';
+  const say = (key: Loss, repos: string[]): string[] =>
+    repos.length === 0
+      ? []
+      : [
+          t(`commands.backup.schedule.${key}`, {
+            ...{ machine: machineName, repos: repos.join(', ') },
+          }),
+        ];
+  const isRead = answer !== undefined;
+  const ends = say(isRead ? 'coverEnds' : 'coverEndsUnread', lostCover(deploy));
+  const thins = say(isRead ? 'coverThins' : 'coverThinsUnread', thinnedCover(deploy));
+  const forks = say('coverForkEnds', isRead ? doubtfulForks(answer, deploy) : []);
+  const all = [...ends, ...thins, ...forks];
+  if (all.length === 0) return;
+
   const again = `rdc backup schedule -m ${machineName}`;
   if (!options.dryRun) {
     const more = [options.adoptOrigin && ' --adopt-origin', options.force && ' --force'];
     await assertMayStopBackups({
-      ...{ machineName, stops, command: again + more.filter(Boolean).join('') },
+      ...{ machineName, stops: all.join('. '), command: again + more.filter(Boolean).join('') },
       ...{ isSaid: false, personIsTold: true },
     });
   }
-  outputService.warn(t('commands.backup.schedule.coverEnded', { stops, command: again }));
+  const warn = (key: 'coverEnded' | 'coverThinned', [stops]: string[]): void => {
+    if (stops) {
+      outputService.warn(t(`commands.backup.schedule.${key}`, { stops, command: again }));
+    }
+  };
+  warn('coverEnded', ends);
+  warn('coverThinned', thins);
 }

@@ -232,6 +232,35 @@ export function originalsByDatastore(
 }
 
 /**
+ * The forks of `guids` whose original this config does not have on the machine. Another config can have such a repository
+ * as an original, and only a config that has both can tell. An app restored by an older rdc is fork-shaped, so a record
+ * of the same origin that counts as an original here is one too.
+ */
+export function forksWithoutOriginal(
+  guids: ReadonlySet<string>,
+  config: RdcConfig,
+  machineName: string
+): Set<string> {
+  const here = new Set(originalsByDatastore(config, machineName).flatMap((ds) => ds.guids));
+  const records = Object.values(config.resources?.repositories ?? {}).flatMap((family) =>
+    Object.values(family.tags)
+  );
+  const origins = new Set(
+    records
+      .filter(({ repositoryGuid }) => here.has(repositoryGuid))
+      .flatMap(({ repositoryGuid, grandGuid }) => [repositoryGuid, grandGuid ?? repositoryGuid])
+  );
+  const hasOriginal = new Set(
+    records
+      .filter(({ grandGuid, parentGuid }) =>
+        [grandGuid, parentGuid].some((guid) => guid !== undefined && origins.has(guid))
+      )
+      .map(({ repositoryGuid }) => repositoryGuid)
+  );
+  return new Set([...guids].filter((guid) => !hasOriginal.has(guid)));
+}
+
+/**
  * What a bare name takes: `originals` for a list that covers repositories, `exact` for one that singles a repository
  * out (an exclusion, a per-repo target), `family` when the strategy takes forks in.
  */

@@ -80,9 +80,12 @@ const strategy = (over: object = {}) => ({
   ...{ schedule: '0 3 * * *', destinations: [{ kind: 'hosted-service', name: 'store' }] },
   ...over,
 });
+/** A strategy beside another one. A destination name is used once. */
+const second = (over: object) =>
+  strategy({ destinations: [{ kind: 'hosted-service', name: 'second' }], ...over });
 
 /** The strategies bound to the machine, and what else the config holds. */
-function useConfig(strategies: Record<string, object>, resources: object = {}): void {
+function setConfig(strategies: Record<string, object>, resources: object = {}): void {
   mocks.config.current = {
     ...{ schemaVersion: 3, id: 'c1', version: 1 },
     resources: {
@@ -97,17 +100,23 @@ function useConfig(strategies: Record<string, object>, resources: object = {}): 
 }
 
 const list = (...guids: string[]) => guids.map((g) => `--repo ${g}`).join(' ');
-/** The scope of each unit's snapshot command, or undefined when the machine cannot be read. */
+/** The flags of each unit's snapshot command, or undefined when the machine cannot be read. It runs daily unless they say more. */
 let deployed: Record<string, string> | undefined;
+const every = (seconds: number): string => `--expected-interval ${seconds}s`;
+const HOUR = 3600;
+const DAY = 24 * HOUR;
 
 const deploy = (options: object = {}) => pushBackupSchedule('web', options);
 const warned = (): string => mocks.warn.mock.calls.map(([text]) => String(text)).join('\n');
 const LOST = /ends the scheduled backup/;
+const RARER = /makes the scheduled backup .* less frequent/;
 
 const snapshots = (): string =>
   Object.entries(deployed ?? {})
-    .map(([unit, scope]) => {
-      const command = `/r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} ${scope}`;
+    .map(([unit, flags]) => {
+      const store = flags.includes('--datastore ') ? '' : `--datastore ${WK_DATASTORE_PATH} `;
+      const rhythm = /--expected-interval |--target /.test(flags) ? '' : ` ${every(DAY)}`;
+      const command = `/r/renet backup snapshot ${store}${flags}${rhythm}`;
       return `/etc/systemd/system/rediacc-backup-${unit}.service:ExecStart=${command}\n`;
     })
     .join('');
@@ -134,12 +143,13 @@ beforeEach(() => {
 });
 
 /** An agent is refused, with the original and the command, before anything is written. */
-async function expectRefused(name: string, options: object = {}): Promise<void> {
+async function expectRefused(name: string, options: object = {}, why = LOST): Promise<void> {
+  mocks.runCommandJob.mockClear();
   const error = await deploy(options).then(
     () => 'deployed',
     (e: Error) => e.message
   );
-  expect(error).toMatch(LOST);
+  expect(error).toMatch(why);
   expect(error).toContain(name);
   expect(error).toContain('rdc backup schedule -m web');
   expect(mocks.runCommandJob).not.toHaveBeenCalled();
@@ -147,10 +157,10 @@ async function expectRefused(name: string, options: object = {}): Promise<void> 
 
 describe('an original loses its last scheduled backup', () => {
   it('its strategy is unbound or disabled while another one stays: an agent may not', async () => {
-    useConfig({ mail: strategy({ include: ['mail'] }) });
+    setConfig({ mail: strategy({ include: ['mail'] }) });
     await expectRefused(`shop (${SHOP})`);
     await expectRefused(`shop (${SHOP})`, { adoptOrigin: true, force: true });
-    useConfig({
+    setConfig({
       mail: strategy({ include: ['mail'] }),
       shop: strategy({ include: ['shop'], enabled: false }),
     });
@@ -159,11 +169,11 @@ describe('an original loses its last scheduled backup', () => {
 
   it('the strategy stays and leaves it out, or has no destination that is on', async () => {
     deployed = { all: '' };
-    useConfig({ all: strategy({ exclude: ['shop'] }) });
+    setConfig({ all: strategy({ exclude: ['shop'] }) });
     await expectRefused(`shop (${SHOP})`);
     const off = [{ kind: 'hosted-service', name: 'off', enabled: false }];
     deployed = { mail: list(MAIL), shop: list(SHOP) };
-    useConfig({
+    setConfig({
       mail: strategy({ include: ['mail'] }),
       shop: strategy({ include: ['shop'], destinations: off }),
     });
@@ -172,21 +182,21 @@ describe('an original loses its last scheduled backup', () => {
 
   it('a repository that this config does not know counts as an original', async () => {
     deployed = { mail: list(MAIL), theirs: list(STRANGER) };
-    useConfig({ mail: strategy({ include: ['mail'] }) });
+    setConfig({ mail: strategy({ include: ['mail'] }) });
     await expectRefused(STRANGER);
     deployed = { all: '' };
-    useConfig({ all: strategy({ include: ['mail', 'shop'] }) });
+    setConfig({ all: strategy({ include: ['mail', 'shop'] }) });
     await expectRefused(WK_DATASTORE_PATH);
   });
 
   it('timers that cannot be read count as covering everything until now', async () => {
     deployed = undefined;
-    useConfig({ all: strategy({ include: ['mail:*'] }) });
+    setConfig({ all: strategy({ include: ['mail:*'] }) });
     await expectRefused(`shop (${SHOP})`);
   });
 
   it('a person is asked nothing, and the result names it; --dry-run says it to everybody', async () => {
-    useConfig({ mail: strategy({ include: ['mail'] }) });
+    setConfig({ mail: strategy({ include: ['mail'] }) });
     await expect(deploy({ dryRun: true })).resolves.toBe('dry-run');
     expect(warned()).toMatch(LOST);
     mocks.warn.mockClear();
@@ -199,15 +209,16 @@ describe('an original loses its last scheduled backup', () => {
   });
 });
 
-describe('no original loses its backup, so an agent deploys', () => {
-  const goesOn = async () => {
-    await expect(deploy()).resolves.toBe('applied');
-    expect(warned()).not.toMatch(LOST);
-  };
+const goesOn = async () => {
+  await expect(deploy()).resolves.toBe('applied');
+  expect(warned()).not.toMatch(LOST);
+  expect(warned()).not.toMatch(RARER);
+};
 
+describe('no original loses its backup, so an agent deploys', () => {
   it('other times, destinations and names', async () => {
     const destinations = [{ kind: 'hosted-service', name: 'new' }];
-    useConfig({
+    setConfig({
       mail: strategy({ include: ['mail'], schedule: '0 5 * * *' }),
       renamed: strategy({ include: ['shop'], destinations }),
     });
@@ -215,13 +226,13 @@ describe('no original loses its backup, so an agent deploys', () => {
   });
 
   it('one strategy takes over from two', async () => {
-    useConfig({ all: strategy() });
+    setConfig({ all: strategy() });
     await goesOn();
   });
 
   it('a fork leaves', async () => {
     deployed = { all: '', trial: list(TRIAL) };
-    useConfig({ all: strategy() });
+    setConfig({ all: strategy() });
     await goesOn();
   });
 
@@ -229,7 +240,7 @@ describe('no original loses its backup, so an agent deploys', () => {
     deployed = { all: list(MAIL, SHOP, DELETED) };
     const gone = { name: 'old', tag: 'latest', repositoryGuid: DELETED, deletedAt: '2026-12-24' };
     const moved = { ...repositories, shop: family({ latest: { repositoryGuid: SHOP } }, 'other') };
-    useConfig(
+    setConfig(
       { all: strategy({ include: ['mail'] }) },
       { deletedRepositories: [gone], repositories: moved }
     );
@@ -238,14 +249,199 @@ describe('no original loses its backup, so an agent deploys', () => {
 
   it('there was no timer', async () => {
     deployed = {};
-    useConfig({ mail: strategy({ include: ['mail'] }) });
+    setConfig({ mail: strategy({ include: ['mail'] }) });
+    await goesOn();
+  });
+});
+
+describe('the gap between two backups of an original', () => {
+  const allOn = (schedule: string) => setConfig({ all: strategy({ schedule }) });
+
+  it('an agent may not make it longer, also with the flags of a script', async () => {
+    allOn('0 3 1 1 *');
+    await expectRefused(`mail (${MAIL})`, {}, RARER);
+    await expectRefused(`shop (${SHOP})`, { adoptOrigin: true, force: true }, RARER);
+  });
+
+  it('the longest gap inside a pattern counts, not the average', async () => {
+    deployed = { all: every(2 * DAY) };
+    allOn('0 3 * * 1-5');
+    await expectRefused(`mail (${MAIL})`, {}, RARER);
+    deployed = { all: every(3 * DAY) };
     await goesOn();
   });
 
-  it('the timers cannot be read, and the schedule covers everything', async () => {
-    deployed = undefined;
-    const { shop } = repositories;
-    useConfig({ all: strategy() }, { repositories: { shop } });
+  it('the same gap at another hour, or a shorter one, passes', async () => {
+    for (const schedule of ['0 3 * * *', '30 17 * * *', '0 */6 * * *']) {
+      allOn(schedule);
+      await goesOn();
+    }
+    // Each weekday, because a year does not end on the weekday it began on.
+    deployed = { all: every(7 * DAY) };
+    for (const day of [0, 1, 2, 3, 4, 5, 6]) {
+      allOn(`0 3 * * ${day}`);
+      await goesOn();
+    }
+  });
+
+  it('of several timers the shortest gap counts, before and after', async () => {
+    deployed = { all: '', often: `${list(MAIL)} ${every(HOUR)}` };
+    allOn('0 3 * * *');
+    await expectRefused(`mail (${MAIL})`, {}, RARER);
+    // Also beside one that does not say its own.
+    deployed = { all: every(0), often: `${list(MAIL)} ${every(HOUR)}` };
+    await expectRefused(`mail (${MAIL}): 1h until now`, {}, RARER);
+    deployed = { all: '' };
+    setConfig({ all: strategy(), weekly: second({ include: ['mail'], schedule: '0 4 * * 0' }) });
     await goesOn();
+  });
+
+  it('a declared target is a gap too', async () => {
+    deployed = { all: '--target 1h --deadline 2h' };
+    setConfig({ all: strategy({ rpo: '1h' }) });
+    await goesOn();
+    allOn('0 */2 * * *');
+    await expectRefused(`mail (${MAIL})`, {}, RARER);
+  });
+
+  it('a pattern that hardly ever fires or cannot be computed counts as longer', async () => {
+    deployed = { all: every(366 * DAY) };
+    allOn('0 3 1 1 *');
+    await goesOn();
+    for (const never of ['0 3 30 2 *', '0 3 29 2 *', '0 3 * * 9']) {
+      allOn(never);
+      await expectRefused(`mail (${MAIL})`, {}, RARER);
+    }
+  });
+
+  it('what this config does not know counts, although the known ones keep their gap', async () => {
+    deployed = { all: '' };
+    const own = second({ include: ['mail', 'shop'] });
+    setConfig({ all: strategy({ schedule: '0 3 * * 0' }), own });
+    await expectRefused(WK_DATASTORE_PATH, {}, RARER);
+  });
+
+  it('a gap that nobody can read counts as one day', async () => {
+    const { shop } = repositories;
+    const onlyShop = (schedule: string) =>
+      setConfig({ all: strategy({ schedule }) }, { repositories: { shop } });
+    for (const [flags, why] of [
+      [undefined, /could not be read/],
+      [{ all: every(0) }, RARER],
+    ] as const) {
+      deployed = flags;
+      onlyShop('0 3 * * *');
+      await goesOn();
+      onlyShop('0 3 * * 0');
+      await expectRefused(`shop (${SHOP}): an unknown time until now`, {}, why);
+    }
+  });
+
+  it('a person gets a warning with the old and the new gap', async () => {
+    mocks.agent = false;
+    allOn('0 3 * * 0');
+    await expect(deploy()).resolves.toBe('applied');
+    expect(warned()).toMatch(RARER);
+    expect(warned()).toContain(`mail (${MAIL}): 1d until now, 7d from now on`);
+    expect(warned()).not.toMatch(LOST);
+    expect(mocks.asked).not.toHaveBeenCalled();
+  });
+});
+
+describe('a datastore with a timer of its own', () => {
+  const PATH = '/mnt/rediacc-ds/data';
+  const datastores = { data: { backend: { kind: 'rbd', pool: 'p', image: 'i' }, size: '1G' } };
+  const setPlace = (state: object | undefined, known: object = datastores): void => {
+    setConfig({ all: strategy() }, { datastores: known });
+    Object.assign(mocks.config.current as object, {
+      state: state ? { datastores: { data: state } } : {},
+    });
+  };
+  beforeEach(() => {
+    deployed = { all: '', 'all.ds.data': `--datastore ${PATH}` };
+  });
+
+  it('was detached from here, or is attached elsewhere: an agent deploys', async () => {
+    for (const state of [{ lastHolder: 'web' }, { attachedTo: 'other', lastHolder: 'web' }]) {
+      setPlace(state);
+      await goesOn();
+    }
+  });
+
+  it('is unknown, still here, or has no record of where it is: it counts', async () => {
+    setPlace(undefined, {});
+    await expectRefused(PATH);
+    setPlace({ attachedTo: 'web' });
+    await expectRefused(PATH);
+    setPlace(undefined);
+    await expectRefused(PATH);
+  });
+});
+
+describe('a fork here that can be the original of another config', () => {
+  const OF_ANOTHER = /records them as forks/;
+  const fork = { repositoryGuid: TRIAL, grandGuid: MAIL, parentGuid: MAIL };
+  /** The original of the fork is on the machine named here. */
+  const setFork = (machine: string) =>
+    setConfig(
+      { all: strategy() },
+      {
+        repositories: {
+          shop: repositories.shop,
+          mail: family({ latest: { repositoryGuid: MAIL } }, machine),
+          copy: family({ latest: { repositoryGuid: DELETED }, trial: fork }),
+        },
+      }
+    );
+
+  it('an agent may not end its backup when its original is not here', async () => {
+    deployed = { all: '' };
+    setFork('other');
+    await expectRefused(`copy:trial (${TRIAL})`, {}, OF_ANOTHER);
+  });
+
+  it('it may when this config has the original here, or no timer covered the fork', async () => {
+    deployed = { all: '' };
+    setFork('web');
+    await goesOn();
+    deployed = { all: `--exclude-repo ${TRIAL}` };
+    setFork('other');
+    await goesOn();
+  });
+
+  it('a person is told by the warning about forks, and not twice', async () => {
+    mocks.agent = false;
+    deployed = { all: '' };
+    setFork('other');
+    await expect(deploy()).resolves.toBe('applied');
+    expect(warned().split(TRIAL)).toHaveLength(2);
+  });
+});
+
+describe('a repository was renamed between two deploys', () => {
+  const { mail, shop } = repositories;
+  const setNames = (include: string, families: object) =>
+    setConfig(
+      { mail: strategy({ include: [include] }), shop: second({ include: ['shop'] }) },
+      { repositories: { ...families, shop } }
+    );
+
+  it('its GUID stays, so nothing is lost and an agent deploys', async () => {
+    setNames('post', { post: mail });
+    await goesOn();
+    deployed = { all: '' };
+    setConfig({ all: strategy() }, { repositories: { post: mail, shop } });
+    await goesOn();
+  });
+
+  it('a strategy that still has the old name deploys nothing', async () => {
+    setNames('mail', { post: mail });
+    await expect(deploy()).rejects.toThrow(/"mail", which is not in the config/);
+    expect(mocks.runCommandJob).not.toHaveBeenCalled();
+  });
+
+  it('another repository took the old name: the renamed one is lost, under its new name', async () => {
+    setNames('mail', { mail: family({ latest: { repositoryGuid: DELETED } }), post: mail });
+    await expectRefused(`post (${MAIL})`);
   });
 });

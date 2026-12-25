@@ -7,6 +7,7 @@
  * `backup status` says both while the units stand, and a deploy names the forks that it is about to leave out.
  */
 
+import { parseDurationSeconds } from '@rediacc/shared/backup/duration';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { t } from '../../i18n/index.js';
 import { configService } from '../config/config-resources.js';
@@ -63,6 +64,26 @@ export interface DeployedSnapshot {
   datastore: string | undefined;
   include: Set<string>;
   exclude: Set<string>;
+  /** The longest time between two runs, as the command says it to the account server. Undefined: it does not say. */
+  gapSeconds: number | undefined;
+}
+
+/** Whether a deployed command takes in a repository that is on the datastore mounted at `path`. */
+export function takesIn(
+  { datastore, include, exclude }: DeployedSnapshot,
+  path: string,
+  guid: string
+): boolean {
+  return include.size > 0 ? include.has(guid) : datastore === path && !exclude.has(guid);
+}
+
+/** A target of a unit is its gap. Without one the unit has the longest gap of its cron. */
+function gapOf(command: string): number | undefined {
+  const [said] = [
+    ...flagValues(command, '--target'),
+    ...flagValues(command, '--expected-interval'),
+  ];
+  return said === undefined ? undefined : parseDurationSeconds(said);
 }
 
 /** Every value of one flag in a command. */
@@ -86,6 +107,7 @@ export function parseSnapshots(output: string): DeployedSnapshot[] {
         datastore: flagValues(command, '--datastore').at(0),
         include: new Set(flagValues(command, '--repo')),
         exclude: new Set(flagValues(command, '--exclude-repo')),
+        gapSeconds: gapOf(command),
       }));
   });
 }
@@ -108,9 +130,7 @@ export function leavingForks(
   const refs = new Map(repoRefs(config).map(({ ref, guid }) => [guid, ref]));
   return knownForksByDatastore(config, machineName).flatMap(({ path, guids }) =>
     guids.flatMap((guid) => {
-      const by = deployed.filter(({ datastore, include, exclude }) =>
-        include.size > 0 ? include.has(guid) : datastore === path && !exclude.has(guid)
-      );
+      const by = deployed.filter((snapshot) => takesIn(snapshot, path, guid));
       if (covered.has(guid) || by.length === 0) return [];
       return [{ ref: refs.get(guid) ?? guid, guid, units: [...new Set(by.map((d) => d.unit))] }];
     })

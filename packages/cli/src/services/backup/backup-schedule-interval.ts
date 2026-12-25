@@ -6,12 +6,14 @@
  * weekend, and a shorter figure would raise an alert every Saturday.
  *
  * Pure and clock-free: the result feeds the rendered unit text, which the reconciler diffs by hash, so it is computed
- * over a fixed reference year (2024, a leap year) and never reads the date.
+ * over fixed reference years and never reads the date: 2024, a leap year, with the ordinary years before and after it,
+ * so that the weekdays run on over the turn of a year.
  */
 
 const DAY = 86_400;
 const REFERENCE_START = Date.UTC(2024, 0, 1) / 1000;
 const REFERENCE_DAYS = 366;
+const ORDINARY_YEAR_DAYS = 365;
 
 const MONTH_NAMES = [
   'jan',
@@ -95,8 +97,8 @@ function dayMatches(date: Date, rule: DayRule): boolean {
   return rule.domRestricted && rule.dowRestricted ? byDom || byDow : byDom && byDow;
 }
 
-/** The sorted firing times (seconds from the reference start) of a 5-field cron over the reference year. */
-function cronFireTimes(cron: string): number[] {
+/** The sorted firing times (seconds from the reference start) of a 5-field cron, over the reference year unless other days are given. */
+function cronFireTimes(cron: string, firstDay = 0, endDay = REFERENCE_DAYS): number[] {
   const fields = cron.trim().split(/\s+/);
   if (fields.length !== 5)
     throw new Error(`Invalid cron expression: "${cron}" (expected 5 fields)`);
@@ -111,11 +113,29 @@ function cronFireTimes(cron: string): number[] {
     domRestricted: !domF.startsWith('*'),
     dowRestricted: !dowF.startsWith('*'),
   };
-  return fireTimes(rule, hours, minutes);
+  return fireTimes(rule, hours, minutes, firstDay, endDay);
 }
 
+/** The firing times over the reference year and the ordinary years on both sides of it. */
+const threeYears = (cron: string): number[] =>
+  cronFireTimes(cron, -ORDINARY_YEAR_DAYS, REFERENCE_DAYS + ORDINARY_YEAR_DAYS);
+
 export function cronMaxGapSeconds(cron: string): number {
-  return longestGap(cronFireTimes(cron));
+  return longestGap(threeYears(cron));
+}
+
+/**
+ * The longest gap as a promise about backups: infinite for a cron that cannot be computed, never fires (30 February), or
+ * fires in leap years only. {@link cronMaxGapSeconds} says one year for the last two, which is the shape of a unit text.
+ */
+export function promisedGapSeconds(cron: string): number {
+  try {
+    const times = threeYears(cron);
+    const isYearly = times.some((time) => time >= REFERENCE_DAYS * DAY);
+    return isYearly ? longestGap(times) : Number.POSITIVE_INFINITY;
+  } catch {
+    return Number.POSITIVE_INFINITY;
+  }
 }
 
 /**
@@ -131,10 +151,16 @@ export function cronMinGapSeconds(cron: string): number {
   return shortest;
 }
 
-/** Seconds from the reference start of every firing within the reference year. */
-function fireTimes(rule: DayRule, hours: number[], minutes: number[]): number[] {
+/** Seconds from the reference start of every firing from `firstDay` up to, and not on, `endDay`. */
+function fireTimes(
+  rule: DayRule,
+  hours: number[],
+  minutes: number[],
+  firstDay: number,
+  endDay: number
+): number[] {
   const times: number[] = [];
-  for (let d = 0; d < REFERENCE_DAYS; d++) {
+  for (let d = firstDay; d < endDay; d++) {
     if (!dayMatches(new Date((REFERENCE_START + d * DAY) * 1000), rule)) continue;
     for (const h of hours) for (const m of minutes) times.push(d * DAY + h * 3600 + m * 60);
   }
@@ -143,8 +169,7 @@ function fireTimes(rule: DayRule, hours: number[], minutes: number[]): number[] 
 
 function longestGap(times: number[]): number {
   if (times.length < 2) return REFERENCE_DAYS * DAY;
-  // The year repeats, so the last firing is followed by the first one of the next year.
-  let longest = times[0] + REFERENCE_DAYS * DAY - times[times.length - 1];
+  let longest = 0;
   for (let i = 1; i < times.length; i++) longest = Math.max(longest, times[i] - times[i - 1]);
   return longest;
 }
