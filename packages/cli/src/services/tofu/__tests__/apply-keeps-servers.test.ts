@@ -80,6 +80,18 @@ describe('judgePlan', () => {
     expect(judge('image_id')).toEqual({ ...nothing, lost: server('image_id') });
     expect(judge('ssh_keys')).toEqual({ ...nothing, lost: server('ssh_keys') });
     expect(judge('product_id')).toEqual({ ...nothing, asked: server('product_id') });
+    // The only change is a value nobody knows before the apply.
+    const later = (values: object, unknown: object) =>
+      judgePlan(
+        [change('contabo_instance', ['update'], { ...values }, { ...values }, { ...unknown })],
+        custom
+      );
+    expect(later({}, { boot_script_id: true })).toEqual({
+      ...nothing,
+      unknown: server('boot_script_id'),
+    });
+    expect(later({}, { image_id: true })).toEqual({ ...nothing, lost: server('image_id') });
+    expect(later({}, { ip_config: true })).toEqual(nothing);
     // Controls: a new name, another resource such as the firewall, and an addition.
     expect(judge('display_name')).toEqual(nothing);
     expect(judge('rules', 'acme_firewall')).toEqual(nothing);

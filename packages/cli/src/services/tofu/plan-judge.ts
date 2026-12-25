@@ -64,9 +64,12 @@ function judgeUpdate(
   const anew = [...known, ...later].filter((name) => reinstalling.includes(name));
   if (anew.length > 0) return { list: 'lost', attributes: anew };
   const harmless = [mapping.labelAttr, mapping.firewall?.linkAttr ?? ''].map(rootOf);
-  const attributes = known.filter((name) => !harmless.includes(name));
+  // Without a row for the provider, only the attributes its config names have a meaning. One whose new value is not
+  // known yet counts as changed there, except the addresses, which the provider computes.
+  const addresses = [mapping.ipv4Output, mapping.ipv6Output ?? ''].map(rootOf);
+  const hidden = rules ? [] : unknown.filter((name) => !addresses.includes(name));
+  const attributes = [...known, ...hidden].filter((name) => !harmless.includes(name));
   if (attributes.length === 0) return undefined;
-  // Without a row for the provider, only the attributes its config names have a meaning.
   const named = [mapping.sizeAttr, mapping.regionAttr].map(rootOf);
   const strange = rules ? [] : attributes.filter((name) => !named.includes(name));
   return strange.length > 0
