@@ -151,6 +151,59 @@ describe('a grant presented to the wrong region', () => {
   });
 });
 
+describe('what a connected AI can look up', () => {
+  it('help answers with the exact line from the index in the bundle, also under a grant that does not list it, and wakes no executor', async () => {
+    const eu = await workerOf('eu', WK_MCP_EU_HOST);
+    eu.env.GRANTS = {
+      resolveGrant: (grantId: string) =>
+        Promise.resolve({
+          grantId,
+          state: 'active',
+          orgId: 'org-1',
+          placement: 1,
+          tier: 'standard',
+          userId: 'user-1',
+          teamId: null,
+          configId: 'cfg-1',
+          region: 'eu',
+          scope: { readOnly: true, tools: ['repo_list'] },
+          expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+        }),
+    };
+    eu.env.RATE = {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: () => Promise.resolve(Response.json({ ok: true, slot: 'slot-1' })),
+      }),
+    };
+    const ask = async (method: string, params: Record<string, unknown>) => {
+      const answer = await eu.worker.fetch(
+        new Request(`https://${WK_MCP_EU_HOST}/g/eu_grant_1`, {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${bearerFor('eu_grant_1')}`,
+            'content-type': 'application/json',
+            accept: 'application/json, text/event-stream',
+          },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        }) as never,
+        eu.env as never,
+        ctx
+      );
+      expect(answer.status).toBe(200);
+      return answer.text();
+    };
+    const listed = await ask('tools/list', {});
+    expect(listed).toContain('"name":"help"');
+    expect(listed).toContain('"name":"repo_list"');
+    expect(listed).not.toContain('"name":"repo_delete"');
+    expect(
+      await ask('tools/call', { name: 'help', arguments: { query: 'fork a repository' } })
+    ).toContain('rdc repo fork');
+    expect(eu.executorCalls).toBe(0);
+  });
+});
+
 describe('the region in the OAuth documents', () => {
   let db: DatabaseSync;
   let env: OAuthEnv;

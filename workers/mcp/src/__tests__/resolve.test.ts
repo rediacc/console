@@ -185,6 +185,7 @@ describe('a revoked grant', () => {
   const deps: CallDeps = {
     executor: undefined,
     reauthUrl: (id) => `https://account.test/account/mcp/authorize?grant=${id}`,
+    connectionsUrl: 'https://account.test/account/agent-grants',
   };
 
   it('is still served from the cache until the purge, then refused on the next call', async () => {
