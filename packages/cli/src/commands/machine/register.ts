@@ -408,6 +408,7 @@ async function withSetupSession(
       remoteRenetPath: REMOTE_RENET_PATH,
       datastore: params.datastore,
       routerRefreshDue: params.routerRefreshDue,
+      host: `${lease.machine.ip}:${lease.machine.port ?? DEFAULTS.SSH.PORT}`,
     });
   } finally {
     lease.release();
@@ -482,7 +483,12 @@ function registerSetup(machine: Command): void {
           localConfig,
           machineObj,
           sshPrivateKey,
-          { debug: options.debug, deferRouterRefresh: true, explicitSetup: true }
+          {
+            debug: options.debug,
+            deferRouterRefresh: true,
+            explicitSetup: true,
+            machineName: name,
+          }
         );
 
         const datastoreSize =

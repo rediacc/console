@@ -20,6 +20,7 @@
  * today; only the execute() call at the seam crosses the socket.
  */
 
+import type { Notice } from '../../core/notices.js';
 import type { ExecuteOptions, ExecuteResult, RenetEvent } from '../types.js';
 
 /**
@@ -86,6 +87,13 @@ interface EventFrame {
   line?: number;
 }
 
+/** A line for the person at the client, which prints it (notices.ts). */
+interface NoticeFrame {
+  type: 'notice';
+  id: string;
+  notice: Notice;
+}
+
 /** A detached run's job id, relayed for onJobStarted. */
 interface JobStartedFrame {
   type: 'jobStarted';
@@ -134,6 +142,7 @@ interface StoppingFrame {
 export type ServerFrame =
   | AcceptedFrame
   | EventFrame
+  | NoticeFrame
   | JobStartedFrame
   | ResultFrame
   | ErrorFrame

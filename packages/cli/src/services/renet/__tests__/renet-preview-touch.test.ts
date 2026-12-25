@@ -450,7 +450,10 @@ describe('switchBackToPinnedSlot', () => {
     const mod = await import('../renet-provisioner.js');
     const exec = vi.fn((_command: string) => Promise.resolve(output));
     const refresh = vi.spyOn(mod.renetProvisioner, 'refreshRouter').mockResolvedValue(true);
-    const outcome = await mod.renetProvisioner.switchBackToPinnedSlot({ exec } as never, pinned);
+    const outcome = await mod.renetProvisioner.switchBackToPinnedSlot({ exec } as never, pinned, {
+      name: 'web',
+      host: 'h:22',
+    });
     return { outcome, exec, refresh };
   }
 

@@ -13,8 +13,10 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { notify, warnOnce } from '../../core/notices.js';
 import { outputService } from '../../core/output.js';
 import { setCurrentOutputFormat } from '../../core/output-format.js';
+import { reportDaemonUpgrade } from '../../renet/renet-daemons.js';
 import {
   createDaemonExecutor,
   type DaemonClientDeps,
@@ -406,6 +408,85 @@ suite('daemon-backed executor', () => {
     }
     // Control: a terminal still shows it.
     expect((await drawnSteps(OPTIONS, [], echo)).stdout).toBe('drill up done\n');
+  });
+
+  describe('a line that has to reach the person, said while the background process works', () => {
+    const LINE = 'rediacc-router on web still runs an older engine';
+    let runs = 0;
+
+    /** What the person reads when the work says the line twice, in the background process or without one. */
+    async function heard(
+      options: ExecuteOptions,
+      where: 'daemon' | 'direct',
+      say = () => {
+        for (let i = 0; i < 2; i += 1) warnOnce(LINE, `run ${runs}`);
+        notify({ level: 'info', text: 'Restarted rediacc-router on web' });
+      }
+    ) {
+      // The background process shares this test's process, and what it prints itself is lost.
+      const heardLines = { warned: [] as string[], told: [] as string[] };
+      let isLost = false;
+      runs += 1;
+      const execute = () => {
+        isLost = where === 'daemon';
+        say();
+        isLost = false;
+        const result = { success: true, exitCode: 0, durationMs: 1, stdout: '{"a":1}' };
+        return Promise.resolve(result as ExecuteResult);
+      };
+      const hear = (to: string[]) => (line: string) => void (isLost || to.push(line));
+      const info = vi.spyOn(outputService, 'info').mockImplementation(hear(heardLines.told));
+      const warn = vi.spyOn(outputService, 'warn').mockImplementation(hear(heardLines.warned));
+      try {
+        const socketPath = tmpSocket();
+        if (where === 'daemon') await startServer(socketPath, { execute });
+        else process.env.REDIACC_NO_DAEMON = '1';
+        const deps = { socketPath, identity: SERVER_IDENTITY, spawnDaemon: () => {} };
+        const { stdout } = await daemonClient({ execute }, deps).execute(options);
+        return { ...heardLines, stdout };
+      } finally {
+        info.mockRestore();
+        warn.mockRestore();
+      }
+    }
+    const once = { warned: [LINE], told: ['Restarted rediacc-router on web'], stdout: '{"a":1}' };
+
+    it('is printed once by the client, for each command, and never in its output', async () => {
+      expect(await heard(OPTIONS, 'daemon')).toEqual(once);
+      expect(await heard({ ...OPTIONS, captureOutput: true }, 'daemon')).toEqual(once);
+    });
+
+    it('has every line about a service that stays old or unhealthy, and why', async () => {
+      const at = (unit: string, error?: string) => ({
+        pid: 7,
+        unit,
+        exe: 'x',
+        ...(error && { error }),
+      });
+      const sick = { id: 'c', name: 'db', state: 'exited', health: 'none' };
+      const report = {
+        ran: true,
+        restarted: [at('rediacc-hub.service')],
+        failed: [at('rediacc-hub-2.service', 'no answer in 30s')],
+        stale: [at('rediacc-docker-64.service')],
+        repos: [
+          { unit: 'rediacc-docker-65.service', networkId: 65, healthy: false, containers: [sick] },
+        ],
+      };
+      const { warned, told } = await heard(OPTIONS, 'daemon', () => {
+        for (let i = 0; i < 2; i += 1) reportDaemonUpgrade(report);
+      });
+      expect(warned).toEqual([
+        expect.stringMatching(/restart failed: rediacc-hub-2.service .*no answer in 30s/),
+        expect.stringMatching(/not healthy .*rediacc-docker-65.service .*db exited/),
+        expect.stringMatching(/replaced binary: rediacc-docker-64.service .*restart-services/),
+      ]);
+      expect(told[0]).toMatch(/Restarted renet daemons .*rediacc-hub.service/);
+    });
+
+    it('is printed by the command itself where no background process runs', async () => {
+      expect(await heard(OPTIONS, 'direct')).toEqual(once);
+    });
   });
 
   it('draws no step line under --quiet, as the direct path draws none', async () => {

@@ -10,6 +10,7 @@ import { busy } from '../../utils/cli-exit-error.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import type { InstallResult } from './renet-provisioner-types.js';
 import { buildSlotPruneStep } from './renet-slot-prune.js';
+import { olderEngineCheck } from './router-engine.js';
 
 /** Root directory for versioned renet installs on remote machines */
 export const REMOTE_INSTALL_ROOT = '/usr/lib/rediacc/renet';
@@ -44,7 +45,7 @@ function parseInstallOutput(output: string): InstallResult {
   const binaryUpdated = statusTokens.has('UPDATED');
   const currentUpdated = statusTokens.has('CURRENT_UPDATED') || binaryUpdated;
   if (binaryUpdated || statusTokens.has('VERIFIED') || statusTokens.has('CURRENT_UPDATED')) {
-    return { binaryUpdated, currentUpdated };
+    return { binaryUpdated, currentUpdated, engines: statusTokens };
   }
   throw new Error(`Unexpected provisioning result: ${trimmed || '(empty output)'}`);
 }
@@ -134,6 +135,7 @@ export function buildLockedInstallCommand(
       sudo: 'sudo',
     })}) || true`,
     'if [ -z "$result" ]; then result=VERIFIED; fi',
+    olderEngineCheck(REMOTE_CURRENT_PATH, (word) => `result="$result ${word}"`),
     'echo "$result"',
   ].join('; ');
   const quotedBody = shellQuote(body);

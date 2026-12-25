@@ -774,6 +774,8 @@ describe('subscription command helpers', () => {
     await executeSubscriptionRefresh({ machine: 'hostinger' });
     expect(mockRefreshRepoLicensesBatch).toHaveBeenCalledTimes(1);
     expect(mockFetchLicenseReportOrThrow).not.toHaveBeenCalled();
+    // It can install a new engine, so the router has to follow it.
+    expect(mockAcquireRemoteRenet.mock.calls[0][4]).toEqual({ machineName: 'hostinger' });
     mockRefreshRepoLicensesBatch.mockClear();
     mockFetchLicenseReportOrThrow.mockResolvedValue({
       planCode: 'COMMUNITY',

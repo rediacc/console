@@ -169,6 +169,8 @@ export async function convergeAfterSetup(
     remoteRenetPath: string;
     datastore?: string;
     routerRefreshDue: boolean;
+    /** Its host and port. */
+    host: string;
   },
   options: { converge?: boolean; debug?: boolean }
 ): Promise<void> {
@@ -180,7 +182,10 @@ export async function convergeAfterSetup(
   const executorRefreshed = report !== null && countConvergeResults(report).converged > 0;
   const refresh = routerRefreshAfterPass({ due: session.routerRefreshDue, summary: null });
   if (refresh && !executorRefreshed) {
-    if (await renetProvisioner.refreshRouter(session.sftp, session.remoteRenetPath)) {
+    // The job of the setup can have restarted it already, in this process or in another.
+    const { sftp, remoteRenetPath, host } = session;
+    const named = { name: machineName, host };
+    if (await renetProvisioner.refreshRouter(sftp, remoteRenetPath, named, true)) {
       outputService.info(t('commands.machine.converge.routerRefreshed', { machine: machineName }));
     }
   }

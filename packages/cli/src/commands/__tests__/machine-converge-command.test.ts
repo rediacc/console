@@ -53,6 +53,7 @@ vi.mock('../../services/machine/machine-connection.js', () => {
   const lease = () =>
     Promise.resolve({
       release: vi.fn(),
+      machine: { ip: '192.0.2.1', user: 'u' },
       sftp: {
         exec: vi.fn((cmd: string) => {
           if (cmd.includes('runtime status')) {

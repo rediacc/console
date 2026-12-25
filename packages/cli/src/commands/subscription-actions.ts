@@ -78,7 +78,7 @@ async function resolveMachineContext(
     localConfig,
     machine,
     sshPrivateKey,
-    { skipRouterRestart: true, machineName }
+    { machineName }
   );
   return { machine, sshPrivateKey, remoteRenetPath };
 }

@@ -23,6 +23,7 @@ import * as path from 'node:path';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { configFileStorage } from '../../../adapters/config-file-storage.js';
 import { configService } from '../../config/config-resources.js';
+import { withNotices } from '../../core/notices.js';
 import { renetProvisioner } from '../../renet/renet-provisioner.js';
 import { localExecutorService } from '../local-executor.js';
 import type { Executor } from '../types.js';
@@ -253,16 +254,19 @@ function runExecute(
   send({ type: 'accepted', id });
   ctx.warmHosts.set(options.machineName, (ctx.warmHosts.get(options.machineName) ?? 0) + 1);
 
-  const promise = ctx.executor
-    .execute({
-      ...options,
-      // Force events mode: the daemon's own stdout is /dev/null, so output must travel as event frames the client re-renders. The events path already reconstructs result.stdout from the collector, so captured JSON commands still get their payload back in the result.
-      eventsMode: true,
-      // Silence the executor's own spinners: they would draw to the daemon's /dev/null stdout, and the CLI-side provision steps are recovered client side from result.cliSteps instead. Mirrors the serve/tap path.
-      quietSpinners: true,
-      onEvent: (event, line) => send({ type: 'event', id, event, line }),
-      onJobStarted: (jobId) => send({ type: 'jobStarted', id, jobId }),
-    })
+  const promise = withNotices(
+    (notice) => send({ type: 'notice', id, notice }),
+    () =>
+      ctx.executor.execute({
+        ...options,
+        // Force events mode: the daemon's own stdout is /dev/null, so output must travel as event frames the client re-renders. The events path already reconstructs result.stdout from the collector, so captured JSON commands still get their payload back in the result.
+        eventsMode: true,
+        // Silence the executor's own spinners: they would draw to the daemon's /dev/null stdout, and the CLI-side provision steps are recovered client side from result.cliSteps instead. Mirrors the serve/tap path.
+        quietSpinners: true,
+        onEvent: (event, line) => send({ type: 'event', id, event, line }),
+        onJobStarted: (jobId) => send({ type: 'jobStarted', id, jobId }),
+      })
+  )
     .then((result) => send({ type: 'result', id, result }))
     .catch((error: unknown) =>
       send({ type: 'error', id, message: error instanceof Error ? error.message : String(error) })

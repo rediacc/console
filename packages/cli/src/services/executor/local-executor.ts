@@ -20,6 +20,7 @@ import { withExpectedAccountServer } from '../backup/backup-store-universe.js';
 import { clusterKubeconfigRemotePath } from '../cluster/cluster-target.js';
 import { configService } from '../config/config-resources.js';
 import { auditService } from '../core/audit.js';
+import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { buildLocalVault, readOptionalSSHKey, readSSHKey } from '../renet/renet-execution.js';
@@ -410,13 +411,19 @@ class LocalExecutorService {
     );
     pushRenetRunStep(cliSteps, result, runStart);
     if (isConverge) {
+      const summary = parseConvergeReport(result.stdout)?.summary ?? null;
       const refresh = routerRefreshAfterPass({
         due: routerRefreshDue,
         dryRun: options.params?.dry_run === true,
-        summary: parseConvergeReport(result.stdout)?.summary ?? null,
+        summary,
         skipRouterRestart: options.skipRouterRestart,
       });
-      if (refresh) await deps.refreshRouter();
+      if (refresh && (await deps.refreshRouter((summary?.converged ?? 0) === 0))) {
+        const text = t('commands.machine.converge.routerRefreshed', {
+          machine: options.machineName,
+        });
+        notify({ level: 'info', text });
+      }
     }
     result.cliSteps = [...cliSteps];
     result.allSteps = [...cliSteps, ...(result.steps ?? [])];

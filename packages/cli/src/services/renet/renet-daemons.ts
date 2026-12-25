@@ -8,7 +8,7 @@
 
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
-import { outputService } from '../core/output.js';
+import { notify, warnOnce } from '../core/notices.js';
 
 /** A renet process and the binary it runs. */
 export interface RenetProcess {
@@ -181,7 +181,7 @@ function warnUnhealthyRepos(report: DaemonUpgradeReport): void {
     const said = report.failed.some((f) => f.unit === r.unit && f.error === r.error);
     const containers = r.containers.map((c) => `${c.name} ${c.state}/${c.health}`).join(', ');
     const error = r.error && !said ? `: ${r.error}` : '';
-    outputService.warn(
+    warnOnce(
       `Repository not healthy after the restart: ${r.unit}${error} (containers: ${containers || 'none'})`
     );
   }
@@ -190,9 +190,8 @@ function warnUnhealthyRepos(report: DaemonUpgradeReport): void {
 /** Say what a daemon upgrade restarted and what is still stale. */
 export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
   if (report.restarted.length > 0) {
-    outputService.info(
-      `Restarted renet daemons on the new binary: ${describeProcesses(report.restarted)}`
-    );
+    const text = `Restarted renet daemons on the new binary: ${describeProcesses(report.restarted)}`;
+    notify({ level: 'info', text });
   }
   const healthy = report.repos.filter((r) => r.healthy);
   if (healthy.length > 0) {
@@ -201,10 +200,13 @@ export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
         (r) => `${r.unit} (${r.containers.length} container${r.containers.length === 1 ? '' : 's'})`
       )
       .join(', ');
-    outputService.info(`Repositories running and healthy after the restart: ${repos}`);
+    notify({
+      level: 'info',
+      text: `Repositories running and healthy after the restart: ${repos}`,
+    });
   }
   for (const f of report.failed) {
-    outputService.warn(
+    warnOnce(
       `renet daemon restart failed: ${f.unit} (pid ${f.pid})${f.error ? `: ${f.error}` : ''}`
     );
   }
@@ -213,7 +215,7 @@ export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
     const how = report.ran
       ? 'Restart them with: rdc machine restart-services <machine> --include-docker'
       : 'This renet has no `daemons upgrade`; they keep the old binary until restarted';
-    outputService.warn(
+    warnOnce(
       `renet processes still running a replaced binary: ${describeProcesses(report.stale)}. ${how}`
     );
   }

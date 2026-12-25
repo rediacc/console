@@ -4,6 +4,7 @@
  * `licences.ts` take these as `deps`, so their tests drive the order of events without any of it.
  */
 import { spawn } from 'node:child_process';
+import { DEFAULTS } from '@rediacc/shared/config';
 import { UPDATE_DEFAULTS } from '@rediacc/shared/config/defaults';
 import { WK_RELEASES_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
@@ -20,6 +21,7 @@ import { writeStderr } from '../core/request-context.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { readSSHKey } from '../renet/renet-execution.js';
 import { REMOTE_RENET_PATH, renetProvisioner } from '../renet/renet-provisioner.js';
+import type { NamedMachine } from '../renet/renet-provisioner-types.js';
 import { getRemoteHashAndVersion } from '../renet/renet-remote-probe.js';
 import { previewChannelManifestUrl } from './build.js';
 import { installBinaryAtPath, keepCurrentBinary, restoreKeptBinary } from './install-binary.js';
@@ -105,12 +107,17 @@ function runCli(
 /** A machine's SSH context from the config, the way the subscription commands resolve it. */
 async function withMachineSftp<T>(
   machineName: string,
-  fn: (sftp: Parameters<typeof renetProvisioner.switchBackToPinnedSlot>[0]) => Promise<T>
+  fn: (
+    sftp: Parameters<typeof renetProvisioner.switchBackToPinnedSlot>[0],
+    machine: NamedMachine
+  ) => Promise<T>
 ): Promise<T> {
   const localConfig = await configService.getLocalConfig();
   const machine = await configService.getLocalMachine(machineName);
   const key = localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
-  return withSharedOrPooledSftp(undefined, sftpConfigForMachine(machine, key, machineName), fn);
+  const target = sftpConfigForMachine(machine, key, machineName);
+  const named = { name: machineName, host: `${target.host}:${target.port ?? DEFAULTS.SSH.PORT}` };
+  return withSharedOrPooledSftp(undefined, target, (sftp) => fn(sftp, named));
 }
 
 function licenceDeps(restoredCli: string, names: Map<string, string>): LicenceDeps {
@@ -157,8 +164,12 @@ async function switchBackServer(
 ): Promise<SwitchBackResult> {
   let outcome: SwitchBackOutcome;
   try {
-    outcome = await withMachineSftp(machine, (sftp) =>
-      renetProvisioner.switchBackToPinnedSlot(sftp, { slotDir: entry.slot, sha256: entry.sha256 })
+    outcome = await withMachineSftp(machine, (sftp, named) =>
+      renetProvisioner.switchBackToPinnedSlot(
+        sftp,
+        { slotDir: entry.slot, sha256: entry.sha256 },
+        named
+      )
     );
   } catch (error) {
     return {

@@ -18,6 +18,7 @@ import { askConfirm } from '../../utils/prompt.js';
 import { StatCheckedCache } from '../../utils/stat-checked-cache.js';
 import { reportStateWriteRefused } from '../config/state-write-failure.js';
 import { isSEA } from '../core/embedded-assets.js';
+import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
 import type { ExtraMachine } from '../executor/types.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
@@ -292,6 +293,7 @@ export async function acquireRemoteRenet(
       localBinaryPath: uploadPath,
       restartServices,
       deferRouterRefresh: options.deferRouterRefresh,
+      machineName,
       debug: options.debug,
       ...previewTouchOption(options.machineName),
       ...(selection?.guarded === true && {
@@ -317,11 +319,11 @@ export async function acquireRemoteRenet(
         `Uploaded renet built from committed HEAD ${selection.cleanCommit.slice(0, 12)}; ${selection.excludedPaths} uncommitted path(s) in the renet working tree were not included`
       );
     }
-    if (result.servicesRestarted) {
-      outputService.info(`Restarted rediacc-router on ${machine.ip}`);
-    }
   } else if (options.debug) {
     outputService.info(`Renet verified on ${machine.ip} (${elapsed}s)`);
+  }
+  if (result.servicesRestarted) {
+    notify({ level: 'info', text: `Restarted rediacc-router on ${machine.ip}` });
   }
 
   return {

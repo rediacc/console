@@ -13,7 +13,6 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import type { SFTPClient, SFTPClientConfig } from '../../remote/sftp/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
-import { shellQuote } from '../../utils/shell-quote.js';
 import { VERSION } from '../../version.js';
 import { reportStateWriteRefused } from '../config/state-write-failure.js';
 import { computeSha256, isSEA, type RenetArch } from '../core/embedded-assets.js';
@@ -33,7 +32,6 @@ import {
 } from './provision-state.js';
 import { resolveRenetBinary } from './renet-binary-source.js';
 import { stageRenetBinary } from './renet-binary-transfer.js';
-import { reportDaemonUpgrade, upgradeDaemons } from './renet-daemons.js';
 import {
   classifyInspect,
   matchedInspect,
@@ -45,6 +43,7 @@ import type {
   CacheEntry,
   InstallResult,
   LocalHashMemo,
+  NamedMachine,
   ProvisionContext,
   ProvisionOptions,
   ProvisionResult,
@@ -64,6 +63,12 @@ import {
   type RenetRefusalCode,
   readRenetBuild,
 } from './renet-replacement.js';
+import {
+  olderEngineCheck,
+  type RouterOutcome,
+  refreshServices,
+  settleServices,
+} from './router-engine.js';
 
 /** Default renet binary path on remote machines (for ad-hoc invocations). */
 export const REMOTE_RENET_PATH = REMOTE_CURRENT_PATH;
@@ -76,26 +81,10 @@ export const REMOTE_RENET_PATH = REMOTE_CURRENT_PATH;
  */
 export const REMOTE_INSTALL_PATH = `${REMOTE_INSTALL_ROOT}/${VERSION}/renet`;
 
+const REMOTE_PATHS = { slot: REMOTE_INSTALL_PATH, current: REMOTE_CURRENT_PATH };
+
 /** Cache TTL in milliseconds (1 hour) */
 const CACHE_TTL_MS = 60 * 60 * 1000;
-
-/** Systemd service name for the route server */
-const ROUTER_SERVICE = 'rediacc-router';
-
-/**
- * The remote command that refreshes an active router after a binary update. A router that is not active is left
- * alone (`is-active` short-circuits the chain, and `|| true` keeps the command from failing the provision). An
- * active one is re-installed with `renet proxy install` before the restart: the updated binary re-renders the
- * rediacc-router unit, whose text carries the Docker socket glob, so a restart alone would leave an upgraded router
- * scanning the old socket layout (agent/plans/PLAN-renet-cross-repo-isolation.md, D5).
- */
-export function buildRouterRefreshCommand(remoteRenetPath: string): string {
-  return (
-    `sudo systemctl is-active --quiet ${ROUTER_SERVICE}` +
-    ` && sudo ${shellQuote(remoteRenetPath)} proxy install >/dev/null 2>&1` +
-    ` && sudo systemctl restart ${ROUTER_SERVICE} && echo RESTARTED || true`
-  );
-}
 
 /** A provision's result; a refusal carries its code. */
 type GuardedProvisionResult = ProvisionResult & { code?: RenetRefusalCode };
@@ -151,8 +140,10 @@ class RenetProvisionerService {
     }
     const cacheKey = this.buildCacheKey(config);
     const verified = await this.lookupVerified(cacheKey, options?.localBinaryPath);
-    if (verified && (await this.remoteSlotStillCurrent(config, cacheKey, verified, sharedSftp))) {
-      return this.buildVerifiedResult(verified.arch, REMOTE_INSTALL_PATH);
+    const router =
+      verified && (await this.confirmRemoteSlot(config, cacheKey, verified, sharedSftp, options));
+    if (verified && router) {
+      return { ...this.buildVerifiedResult(verified.arch, REMOTE_INSTALL_PATH), ...router };
     }
 
     const inflight = this.inflight.get(cacheKey);
@@ -201,15 +192,17 @@ class RenetProvisionerService {
       const arch = await this.resolveArch(sftp, cacheKey);
       const { binary, sourcePath } = await resolveRenetBinary(arch, options?.localBinaryPath);
       const localHash = await this.computeLocalHash(arch, binary, sourcePath);
-      const paths = { slot: REMOTE_INSTALL_PATH, current: REMOTE_CURRENT_PATH };
       const { result, bothMatch } = classifyInspect(
         arch,
         localHash,
-        await probeRemoteSlots(sftp, paths),
-        paths
+        await probeRemoteSlots(sftp, REMOTE_PATHS),
+        REMOTE_PATHS
       );
-      if (bothMatch)
+      if (bothMatch) {
         await this.rememberVerified(cacheKey, localHash, arch, options?.localBinaryPath);
+        // Nobody has looked at the router here, so the next provision of this process does.
+        this.unprobed.add(cacheKey);
+      }
       return result;
     });
   }
@@ -245,28 +238,47 @@ class RenetProvisionerService {
    * config) saw. A mutating call confirms with one exec that the slot and
    * `current` still hold the recorded bytes; a replaced or moved slot drops
    * the entry so the full path runs. A probe that cannot run counts as
-   * not current. In-process entries were proven by this process and skip it.
+   * not current. In-process entries were proven by this process and skip it,
+   * unless it left an older router running. Returns what became of the router,
+   * or null when the slot is not current.
    */
-  private async remoteSlotStillCurrent(
+  private async confirmRemoteSlot(
     config: SFTPClientConfig,
     cacheKey: string,
     verified: { hash: string; fromDisk?: boolean },
-    sharedSftp: SFTPClient | undefined
-  ): Promise<boolean> {
-    if (verified.fromDisk !== true) return true;
-    const paths = { slot: REMOTE_INSTALL_PATH, current: REMOTE_CURRENT_PATH };
-    let current = false;
+    sharedSftp: SFTPClient | undefined,
+    options: ProvisionOptions | undefined
+  ): Promise<RouterOutcome | null> {
+    if (verified.fromDisk !== true) return {};
+    const look = olderEngineCheck(REMOTE_CURRENT_PATH, (word) => `echo ${word}`);
+    let router: RouterOutcome | null = null;
     try {
-      const probes = await withSharedOrPooledSftp(sharedSftp, config, (sftp) =>
-        probeRemoteSlots(sftp, paths)
-      );
-      current = probes.slot.hash === verified.hash && probes.current.hash === verified.hash;
+      router = await withSharedOrPooledSftp(sharedSftp, config, async (sftp) => {
+        const { slot, current, extra } = await probeRemoteSlots(sftp, REMOTE_PATHS, look);
+        if (slot.hash !== verified.hash || current.hash !== verified.hash) return null;
+        this.unprobed.delete(cacheKey);
+        return this.settle(sftp, config, { engines: extra, currentUpdated: false }, options);
+      });
     } catch {
-      current = false;
+      // Not proven current, as with another hash.
     }
-    if (current) this.unprobed.delete(cacheKey);
-    else await this.forgetHost(config);
-    return current;
+    if (router === null) await this.forgetHost(config);
+    return router;
+  }
+
+  /** Settle the router and the hub (router-engine.ts). This process looks again while one may be older. */
+  private async settle(
+    sftp: SFTPClient,
+    config: SFTPClientConfig,
+    seen: Pick<InstallResult, 'engines' | 'currentUpdated'>,
+    options: ProvisionOptions | undefined
+  ): Promise<RouterOutcome> {
+    const host = this.buildCacheKey(config);
+    const machine = { name: options?.machineName ?? config.host, host };
+    const outcome = await settleServices(sftp, REMOTE_PATHS, seen, machine, options);
+    const { lookAgain, ...router } = outcome;
+    if (lookAgain) this.unprobed.add(host);
+    return router;
   }
 
   /**
@@ -321,7 +333,8 @@ class RenetProvisionerService {
    */
   async switchBackToPinnedSlot(
     sftp: SFTPClient,
-    pinned: { slotDir: string; sha256: string }
+    pinned: { slotDir: string; sha256: string },
+    machine: NamedMachine
   ): Promise<SwitchBackOutcome> {
     const outcome = await runSwitchBack(sftp, pinned, {
       currentDir: REMOTE_CURRENT_DIR,
@@ -329,7 +342,7 @@ class RenetProvisionerService {
       lockPath: REMOTE_LOCK_PATH,
       flockTimeoutExit: REMOTE_FLOCK_TIMEOUT_EXIT,
     });
-    if (outcome === 'switched') await this.refreshRouter(sftp, `${pinned.slotDir}/renet`);
+    if (outcome === 'switched') await this.refreshRouter(sftp, `${pinned.slotDir}/renet`, machine);
     return outcome;
   }
 
@@ -400,14 +413,6 @@ class RenetProvisionerService {
     );
     this.logInstallResult(config.host, installResult, options?.debug === true);
 
-    // Best-effort: restart route server so it picks up the new binary, now or, when deferred, by the caller.
-    let servicesRestarted = false;
-    const routerRefreshOwed = options?.restartServices === true && installResult.currentUpdated;
-    const routerRefreshDue = routerRefreshOwed && options.deferRouterRefresh === true;
-    if (routerRefreshOwed && !routerRefreshDue) {
-      servicesRestarted = await this.refreshRouter(sftp, context.remoteInstallPath);
-    }
-
     // Remember the proven-current state so consecutive rdc commands skip the whole cold path.
     await this.rememberVerified(
       context.cacheKey,
@@ -415,12 +420,13 @@ class RenetProvisionerService {
       context.arch,
       options?.localBinaryPath
     );
+    const router = await this.settle(sftp, config, installResult, options);
     return {
       success: true,
       action: installResult.binaryUpdated ? 'uploaded' : 'verified',
       arch: context.arch,
-      servicesRestarted,
-      routerRefreshDue,
+      servicesRestarted: router.servicesRestarted === true,
+      routerRefreshDue: router.routerRefreshDue === true,
       remotePath: context.remoteInstallPath,
     };
   }
@@ -556,17 +562,18 @@ class RenetProvisionerService {
    * ({@link buildRouterRefreshCommand}), then move the other renet daemons onto
    * the new binary (`upgradeDaemons`, renet-daemons.ts). Both halves run after every binary
    * update, deferred or not, so no hub keeps running a deleted binary.
-   * Best-effort: returns true only when the router was restarted.
+   * Best-effort: returns true only when the router was restarted. One that could not be is a warning, and this process
+   * looks at its machines again.
    */
-  async refreshRouter(sftp: Pick<SFTPClient, 'exec'>, remoteInstallPath: string): Promise<boolean> {
-    let restarted = false;
-    try {
-      const output = await sftp.exec(buildRouterRefreshCommand(remoteInstallPath));
-      restarted = output.trim().includes('RESTARTED');
-    } catch {
-      restarted = false;
-    }
-    reportDaemonUpgrade(await upgradeDaemons(sftp, remoteInstallPath, REMOTE_CURRENT_PATH));
+  async refreshRouter(
+    sftp: Pick<SFTPClient, 'exec'>,
+    remoteInstallPath: string,
+    machine: NamedMachine,
+    onlyIfOlder = false
+  ): Promise<boolean> {
+    const paths = { ...REMOTE_PATHS, slot: remoteInstallPath };
+    const { restarted, staysOlder } = await refreshServices(sftp, paths, machine, onlyIfOlder);
+    if (staysOlder) for (const key of this.cache.keys()) this.unprobed.add(key);
     return restarted;
   }
 

@@ -163,7 +163,7 @@ export async function preDeployProvisioning(
     { renetPath: localConfig.renetPath },
     machine,
     sshPrivateKey,
-    { debug: options.debug }
+    { debug: options.debug, machineName }
   );
   const repoRefresh = await refreshRepoLicensesBatch(
     machineName,

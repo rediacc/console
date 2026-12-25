@@ -128,7 +128,7 @@ async function runBackupNow(
     { renetPath: localConfig.renetPath },
     machine,
     sshPrivateKey,
-    { debug }
+    { debug, machineName }
   );
 
   const lease = await machineConnections.acquireFor(machine, sshPrivateKey);

@@ -62,7 +62,7 @@ export async function bootstrapMachine(
     updatedConfig,
     machine,
     sshPrivateKey,
-    { debug: options.debug, explicitSetup: true }
+    { debug: options.debug, explicitSetup: true, machineName }
   );
 
   const lease = await machineConnections.acquireFor(machine, sshPrivateKey);

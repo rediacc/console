@@ -17,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import * as net from 'node:net';
 import { debugEnabled } from '../../../utils/debug.js';
 import { formatStepDuration, getDoneLine } from '../../../utils/timeline.js';
+import { hearNotice } from '../../core/notices.js';
 import { outputService } from '../../core/output.js';
 import { currentRequestContext, writeStderr } from '../../core/request-context.js';
 import { renderJobEvent, renderJobEventDebug } from '../job-remote.js';
@@ -282,6 +283,9 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
             }
             routeLogEvent(frame.event, rememberLog, shouldEchoRelayLive(options));
           }
+          return;
+        case 'notice':
+          hearNotice(frame.notice);
           return;
         case 'jobStarted':
           options.onJobStarted?.(frame.jobId);

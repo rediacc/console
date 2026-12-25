@@ -144,6 +144,7 @@ async function runProvisionSetupJob(
   await acquireRemoteRenet('provision', localConfig, machine, sshPrivateKey, {
     debug: options.debug,
     explicitSetup: true,
+    machineName,
   });
   return runCommandJob(
     'machine provision',
