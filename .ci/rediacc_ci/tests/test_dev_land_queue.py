@@ -1176,6 +1176,15 @@ def test_control_an_unreadable_log_after_a_red_batch_defers_with_its_own_rc(comm
     assert "exited 3" in why, why
 
 
+@pytest.fixture(autouse=True)
+def _no_git_identity_of_the_machine(tmp_path_factory, monkeypatch):
+    """A GitHub runner has no git identity, so a step that needs one and does not name it fails here too, on every machine."""
+    home = tmp_path_factory.mktemp("home")
+    (home / ".gitconfig").write_text("[user]\n\tuseConfigOnly = true\n", encoding="utf-8")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
+
+
 def _git(cwd, *args):
     return subprocess.run(
         ["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True
@@ -1317,7 +1326,12 @@ def test_a_path_a_landed_merge_changes_itself_is_warned(common, tmp_path):
     _git(main, "checkout", "-q", "-b", "side", base)
     _commit(main, "side edit", **{"x.txt": "side\n"})
     _git(main, "checkout", "-q", "1121-1")
-    _git(main, "merge", "-q", "--no-ff", "--no-commit", "side")
+    # git asks for an identity before any true merge, `--no-commit` included.
+    _git(
+        main,
+        *("-c", "user.name=t", "-c", "user.email=t@t"),
+        *("merge", "-q", "--no-ff", "--no-commit", "side"),
+    )
     _commit(main, "merge side", **{"b.txt": "merged\n"})
     _write_record(common, "L-1", {"path": str(leased), "base": {".": base}})
     assert lq.shared_path_warnings(common, ["L-1"], main) == [
