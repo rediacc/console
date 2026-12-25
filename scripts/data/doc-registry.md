@@ -133,7 +133,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-docs-browse-invariants | quality-content / Docs browse invariants | yes | no |
 | check:ci-docs-copy-units | quality-content / Docs code-block copy units | yes | no |
 | check:ci-docs-frontmatter | quality-content / Docs front matter matches the content schema | yes | no |
-| check:ci-docs-proofs | quality-content / Docs sections still match their code proofs | yes | no |
+| check:ci-docs-proofs | quality-content / Docs sections still match their code proofs | yes | yes |
 | check:ci-docs-render-parity | quality-www-build / Docs render parity | yes | yes |
 | check:ci-docs-structure-parity | quality-i18n / Docs structure parity | yes | no |
 | check:ci-docs-thumb-coverage | quality-content / Docs thumbnail coverage | yes | no |
@@ -1400,7 +1400,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/policy/.unverified-download-allowlist | 4 | # comment |
 | .ci/policy/cf-leftovers-baseline.json | 1 | JSON value |
 | .ci/policy/deploy-inventory-baseline.json | 1 | JSON value |
-| .ci/policy/gate-contract-baseline.json | 83 | JSON value |
+| .ci/policy/gate-contract-baseline.json | 80 | JSON value |
 | .ci/policy/hook-exec-baseline.json | 1 | JSON value |
 | .ci/policy/reggate-debt-legacy.json | 1 | JSON value |
 | .github/workflows/ci-quality.yml | 1 | prose only (no live entry) |

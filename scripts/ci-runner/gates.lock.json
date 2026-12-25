@@ -18724,6 +18724,8 @@
   {
     "id": "check:ci-docs-proofs",
     "run": "npm run check:ci-docs-proofs",
+    "slow": true,
+    "budgetS": 60,
     "gate": true,
     "paths": [
       ".ci/config/docs-proof-approvals.jsonl",
@@ -19358,7 +19360,7 @@
   {
     "id": "check:ci-gate-tree-writes",
     "slow": true,
-    "budgetS": 30,
+    "budgetS": 120,
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.gate_tree_writes",
     "gate": true,
     "paths": [
@@ -29249,7 +29251,7 @@
     "id": "check:ci-page-density",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.page_density",
     "slow": true,
-    "budgetS": 30,
+    "budgetS": 300,
     "needs": [
       "build:www"
     ],

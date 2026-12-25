@@ -18089,6 +18089,8 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-docs-proofs',
     run: 'npm run check:ci-docs-proofs',
+    slow: true, // 13.9s p90 as its CI step (2026-12-25)
+    budgetS: 60,
     gate: true,
     paths: [
       '.ci/config/docs-proof-approvals.jsonl',
@@ -18696,8 +18698,8 @@ export const GATES: readonly GateSpec[] = [
   {
     // The sibling of check:ci-pool-writer-safety: that gate holds GATE TESTS to "a real-tree writer holds an exclusive tree: claim"; this one holds the GATES themselves to it, through every Python/TS/JS/bash module their leaves reach (imports and cross-language spawns). agent/plans/PLAN-ci-gate-write-taint-scanners.md.
     id: 'check:ci-gate-tree-writes',
-    slow: true, // 15.7s in the idle pre-push pool, 4.4s alone; 2026-09-26
-    budgetS: 30,
+    slow: true, // 49.7s p90 as its CI step (2026-12-25)
+    budgetS: 120,
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.gate_tree_writes',
     gate: true,
     paths: [
@@ -28091,8 +28093,8 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-page-density',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.page_density',
-    slow: true, // drives 3 routes x 4 viewports in a container
-    budgetS: 30,
+    slow: true, // drives 3 routes x 4 viewports in a container; 83.7s p90 as its CI step, 145.8s in a loaded local run (2026-12-25)
+    budgetS: 300,
     // Reads packages/www/dist, which build:www rewrites under the www-dist mutex; without this edge a full local run scheduled it mid-build and it saw "zero routes" (2026-09-27). CI orders it after the build step in quality-www-build already.
     needs: ['build:www'],
     gate: true,

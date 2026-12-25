@@ -80,12 +80,9 @@
   },
   "overBudget": {
     "check:ci-account-raw-keys": "BLOCKER: CI step p90 10.1 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS",
-    "check:ci-changed-selection": "BLOCKER: CI step p90 12 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS",
     "check:ci-checkout-cone": "BLOCKER: CI step p90 11.7 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS",
     "check:ci-commit-citations": "BLOCKER: CI step p90 13 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS",
     "check:ci-lane-budget": "BLOCKER: CI step p90 13.4 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS",
-    "check:ci-python-lint": "BLOCKER: CI step p90 12.2 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS",
-    "check:ci-runner-selftest": "BLOCKER: CI step p90 14 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS",
-    "check:lint": "BLOCKER: CI step p90 16 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS"
+    "check:ci-python-lint": "BLOCKER: CI step p90 12.2 s over its 10 s budget when the contract was seeded on 2026-11-28 (check-gate-manifest's tier oracle tolerates up to twice the fast tier); make it faster or mark it slow with a budgetS"
   }
 }

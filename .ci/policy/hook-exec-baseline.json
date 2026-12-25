@@ -209,7 +209,7 @@
         "block_origin_clone": 22.6,
         "block_settled_questions": 19.1,
         "pytest:.claude/rediacc_hooks/tests/test_guards_differential.py": 423.6,
-        "pytest:.claude/rediacc_hooks/tests/test_hooks_delegates.py": 1369.2
+        "pytest:.claude/rediacc_hooks/tests/test_hooks_delegates.py": 672.9
       }
     },
     "stopP50Ms": {
