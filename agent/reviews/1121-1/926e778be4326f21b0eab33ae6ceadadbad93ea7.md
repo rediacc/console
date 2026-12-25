@@ -22,4 +22,4 @@ Body-Sig: e164e400efb52f83
 Anchor: in-diff
 Claim: The backup check card's sourcesHash is changed to e80d2013... while its review.sourceHash (line 163, still 8d3fc439...) is not restamped, so the check-ai-command-cards gate fails on this commit; the commit message itself says it is red (eleven backup cards need a new review).
 Class: other
-Resolution: open
+Resolution: fixed ee336bc426c463f9e97b7fb079a178eb20eac626 | d778be9d 2026-12-25T14:49:00Z
