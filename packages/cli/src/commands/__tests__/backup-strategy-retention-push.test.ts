@@ -15,9 +15,14 @@ vi.mock('../../utils/agent-guard.js', async (actual) => ({
 }));
 const guard = vi.hoisted(() => ({ ask: vi.fn() }));
 vi.mock('../../services/policy/lineage-owner.js', () => ({ assertAgentMayTakeBackups: guard.ask }));
-vi.mock('../../i18n/index.js', () => ({
-  t: (key: string) => key,
-}));
+// The sentences about a strategy with a rule are checked as a person reads them, the others by their key.
+vi.mock('../../i18n/index.js', async (original) => {
+  const { t } = await original<typeof import('../../i18n/index.js')>();
+  return {
+    t: (key: string, params?: Record<string, unknown>) =>
+      key.startsWith('commands.backup.strategy.guard.') ? t(key, params) : key,
+  };
+});
 const retention = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('../../services/backup/backup-retention.js', async (orig) => ({
   ...(await orig<object>()),

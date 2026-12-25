@@ -6,10 +6,16 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../i18n/index.js', () => ({
-  t: (key: string, params?: Record<string, unknown>) =>
-    params ? `${key} ${JSON.stringify(params)}` : key,
-}));
+// The sentences about a strategy with a rule are checked as a person reads them, the others by their key.
+vi.mock('../../i18n/index.js', async (original) => {
+  const { t } = await original<typeof import('../../i18n/index.js')>();
+  return {
+    t: (key: string, params?: Record<string, unknown>) => {
+      if (key.startsWith('commands.backup.strategy.guard.')) return t(key, params);
+      return params ? `${key} ${JSON.stringify(params)}` : key;
+    },
+  };
+});
 const store = vi.hoisted(() => ({
   strategy: undefined as Record<string, unknown> | undefined,
   set: vi.fn(),
