@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'a0f1e546cbd4fe5e';
+export const CLI_CONTRACT_VERSION = 'e2e3fa6fadfb7391';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "a0f1e546cbd4fe5e",
+  "version": "e2e3fa6fadfb7391",
   "languages": [
     "en"
   ],
@@ -6871,9 +6871,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "config",
       "descriptionKey": "commands.config.set.descriptionShort",
-      "label": "Set a default value (team, region, bridge)",
+      "label": "Set a default value (language, datastore-size, prune-grace-days)",
       "summaryKey": "commands.config.set.descriptionShort",
-      "summary": "Set a default value (team, region, bridge)",
+      "summary": "Set a default value (language, datastore-size, prune-grace-days)",
       "severity": "caution",
       "options": [],
       "positionals": [

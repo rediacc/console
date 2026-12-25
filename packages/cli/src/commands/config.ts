@@ -1,5 +1,6 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { Command } from 'commander';
+import { CONFIG_DEFAULT_KEYS, type ConfigDefaultField } from '../config/config-default-keys.js';
 import { t } from '../i18n/index.js';
 import { assertAgentKeepsServer } from '../services/account/server-change-guard.js';
 import { normalizeServerUrl } from '../services/account/subscription-auth.js';
@@ -211,27 +212,21 @@ export function mergeInitUpdates(
 }
 
 /**
- * The v3 `defaults` keys `config set`/`clear` accept (spec/03 §5.1). `team`,
+ * `config set`/`clear` accept CONFIG_DEFAULT_KEYS (spec/03 §5.1). `team`,
  * `region` and `machine` are DELETED keys (R2-F9 residue sweep): they get a
  * teaching error naming the valid keys, never a silent write.
  */
-const DEFAULT_KEYS: Record<string, 'language' | 'datastoreSize' | 'pruneGraceDays'> = {
-  language: 'language',
-  'datastore-size': 'datastoreSize',
-  'prune-grace-days': 'pruneGraceDays',
-};
 const RETIRED_KEYS = new Set(['team', 'region', 'machine']);
 
-function resolveDefaultKey(key: string): 'language' | 'datastoreSize' | 'pruneGraceDays' {
-  // hasOwn, not a truthiness check on the lookup: index access is typed as always present (no noUncheckedIndexedAccess), so `if (!DEFAULT_KEYS[key])` reads as dead code to the type system even though an unknown key is exactly what it catches.
-  if (!Object.hasOwn(DEFAULT_KEYS, key)) {
-    const valid = Object.keys(DEFAULT_KEYS).join(', ');
+function resolveDefaultKey(key: string): ConfigDefaultField {
+  if (!Object.hasOwn(CONFIG_DEFAULT_KEYS, key)) {
+    const valid = Object.keys(CONFIG_DEFAULT_KEYS).join(', ');
     if (RETIRED_KEYS.has(key)) {
       throw new ValidationError(t('errors.config.retiredKey', { key, keys: valid }));
     }
     throw new ValidationError(t('errors.invalidKey', { keys: valid }));
   }
-  return DEFAULT_KEYS[key];
+  return CONFIG_DEFAULT_KEYS[key as keyof typeof CONFIG_DEFAULT_KEYS];
 }
 
 /** Check whether the user passed any config-init flags beyond --name. */

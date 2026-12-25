@@ -2100,7 +2100,7 @@ Delete a config file
 
 ### rdc config set <key> <value>
 
-Set a default value (team, region, bridge)
+Set a default value (language, datastore-size, prune-grace-days)
 
 > MCP excluded: Config value mutation: use CLI directly
 

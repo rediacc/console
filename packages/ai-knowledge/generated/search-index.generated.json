@@ -1527,7 +1527,7 @@
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
-        "Set a default value (team, region, bridge)",
+        "Set a default value (language, datastore-size, prune-grace-days)",
         "set a default",
         "change the default datastore size",
         "set a default",

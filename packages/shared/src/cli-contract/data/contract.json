@@ -1,5 +1,5 @@
 {
-  "version": "a0f1e546cbd4fe5e",
+  "version": "e2e3fa6fadfb7391",
   "languages": [
     "en"
   ],
@@ -6863,9 +6863,9 @@
       "group": "TOOLS",
       "plane": "config",
       "descriptionKey": "commands.config.set.descriptionShort",
-      "label": "Set a default value (team, region, bridge)",
+      "label": "Set a default value (language, datastore-size, prune-grace-days)",
       "summaryKey": "commands.config.set.descriptionShort",
-      "summary": "Set a default value (team, region, bridge)",
+      "summary": "Set a default value (language, datastore-size, prune-grace-days)",
       "severity": "caution",
       "options": [],
       "positionals": [

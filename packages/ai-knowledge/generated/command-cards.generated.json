@@ -1080,7 +1080,7 @@
         "at": "2026-12-25",
         "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
       },
-      "sourcesHash": "5523030c7c88bbfe6760b8b9b568d389e705b615d63f201cea8da478d4be8ddf"
+      "sourcesHash": "2f2be2837c4b576122884fa188e9b256630fa9a187e758e61556bedfa7a857fc"
     },
     "config field list": {
       "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
@@ -1188,7 +1188,7 @@
         "at": "2026-12-25",
         "sourceHash": "f217e44b067cc30797fbb2f107706c488d2943d982022dd3384897b50dce87dc"
       },
-      "sourcesHash": "da51e7cd4515e5d7516969bd7b9ebf78a1ebeb206f6947ca2c1db5701df86b7b"
+      "sourcesHash": "689266d1ec9d8a944d915dcf9d8ae6d8400b22eada6d80e03ec8416a9de78703"
     },
     "config reconcile": {
       "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
@@ -1215,7 +1215,7 @@
         "at": "2026-12-25",
         "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
       },
-      "sourcesHash": "42cc7d17f360708a8f8f61b910b85b1c2577819f43bf72503f10f7a4b0791c30"
+      "sourcesHash": "75cc35bd73104021299f1b3ed7634edbc04994a42d3a6e5ad2c0c85580c10f7c"
     },
     "config set": {
       "purpose": "Sets a default value; the keys are language, datastore-size and prune-grace-days.",
@@ -1242,7 +1242,7 @@
         "at": "2026-12-25",
         "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
       },
-      "sourcesHash": "6529d547668651cae1b1fe4fcbfff9cd9b463a05a67f440cc6804d85b72257c0"
+      "sourcesHash": "e05e81d0a02fbec4aa8307db37e1e1dac1915e5a39228590eaf7b39c602ba144"
     },
     "config show": {
       "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
@@ -1269,7 +1269,7 @@
         "at": "2026-12-25",
         "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
       },
-      "sourcesHash": "a9a6f4d25fdf1fd74f8122355a26bbb1c6b7a2bddd1b1990a890bf8c5fd1f637"
+      "sourcesHash": "30682ffd7c7072694dbbe6d3604632be3a4582165afe8bd0d51fc0407241533d"
     },
     "datastore attach": {
       "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",

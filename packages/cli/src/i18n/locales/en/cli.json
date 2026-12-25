@@ -328,8 +328,8 @@
         "success": "Config \"{{name}}\" deleted"
       },
       "set": {
-        "descriptionShort": "Set a default value (team, region, bridge)",
-        "description": "Set a default value (team, region, bridge)",
+        "descriptionShort": "Set a default value (language, datastore-size, prune-grace-days)",
+        "description": "Set a default value (language, datastore-size, prune-grace-days)",
         "success": "Set \"{{key}}\" to \"{{value}}\""
       },
       "clear": {

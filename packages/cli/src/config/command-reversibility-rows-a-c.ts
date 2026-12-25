@@ -390,7 +390,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   'config set': row(
     'R local handoff',
     CLICK,
-    'Set a default value (team, region, bridge). Changes state that its inverse command restores.'
+    'Set a default value (language, datastore-size, prune-grace-days). Changes state that its inverse command restores.'
   ),
   'config show': row('R local tool', FREE, 'Show current config details. Reads only.'),
   'config ssh remove': row(
