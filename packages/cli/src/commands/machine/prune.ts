@@ -7,7 +7,7 @@ import {
 } from '../../remote/vscode/index.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
-import { currentRequestContext, setExitCode } from '../../services/core/request-context.js';
+import { setExitCode } from '../../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { requireStepOutput } from '../../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
@@ -202,11 +202,11 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
 
 /**
  * Phase 3 (opt-in): Delete repositories the renet `.interim/state` mirror
- * cannot classify, i.e. those that are NOT in the operator's local CLI
- * config AND have no fork-marked mirror. This is a strictly narrower set
+ * cannot classify, i.e. those that are in NO config this run can read AND
+ * have no fork-marked mirror. This is a strictly narrower set
  * than `--orphaned-repos`:
  *
- *   --orphaned-repos    deletes everything not in local config (includes
+ *   --orphaned-repos    deletes everything not in any config (includes
  *                       forks created by other tools, even when the renet
  *                       mirror correctly identifies them as forks).
  *
@@ -217,7 +217,8 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
  * Mount-safety preflight: unconditionally skip any repo that's currently
  * mounted on the machine (or has running Docker containers). The override
  * is `--force-delete-mounted`, distinct from `--force` (which controls the
- * archive grace period).
+ * archive grace period). No flag deletes an image another config names, and a
+ * config that cannot be read stops the phase (`judgeUnknown`).
  *
  * A hosted run cannot see the other configs of the machine, so of the unknown
  * images it deletes only those this config archived itself (`analyzePrune`).
@@ -246,13 +247,15 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
     configLookup.set(rc.config.repositoryGuid, { grandGuid: rc.config.grandGuid });
   }
 
-  const unknownAll = await onlyDeletable(
+  const judged = await judgeUnknown(
     repos.filter(
       (r) =>
         classifyRepoType({ is_fork: Boolean(r.is_fork) }, configLookup.get(r.name)) === 'unknown'
     ),
     options
   );
+  if (!judged) return;
+  const unknownAll = judged.orphans;
 
   if (unknownAll.length === 0) {
     outputService.success(t('commands.machine.prune.noUnknownRepos'));
@@ -269,7 +272,12 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
   );
 
   for (const r of deletable) {
-    outputService.info(`  ${r.name.slice(0, 8)}… (${r.size_human}, modified ${r.modified_human})`);
+    outputService.info(`  ${r.name} (${r.size_human}, modified ${r.modified_human})`);
+  }
+  if (deletable.length > 0) {
+    outputService.warn(
+      t('commands.machine.prune.unknownConfigsRead', { names: judged.configsRead.join(', ') })
+    );
   }
 
   if (options.dryRun) {
@@ -291,24 +299,35 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
   }
 }
 
-/** The unknown images this run may delete: all of them on a computer, only the config's own archived ones in a hosted run. */
-async function onlyDeletable<T extends { name: string }>(
+/**
+ * Judge the unknown images against every config this run can read (`analyzePrune`): an image another config names
+ * is kept, whatever flag is given. Names each kept image, or undefined when a config could not be read (warned).
+ */
+async function judgeUnknown<T extends { name: string }>(
   unknown: T[],
   options: PruneOptions
-): Promise<T[]> {
-  if (currentRequestContext() === undefined || unknown.length === 0) return unknown;
+): Promise<{ orphans: T[]; configsRead: string[] } | undefined> {
   const { analyzePrune } = await import('../../services/repo/prune.js');
   const analysis = await analyzePrune(
     unknown.map((r) => r.name),
-    { graceDays: options.graceDays, quietUnknown: options.orphanedRepos }
+    {
+      force: options.force,
+      graceDays: options.graceDays,
+      keepNamed: true,
+      quietUnknown: options.orphanedRepos,
+    }
   );
+  if (analysis.refused) return undefined;
   if (!options.orphanedRepos) {
-    for (const left of analysis.protected) {
-      outputService.info(`  ${left.guid.slice(0, 8)}…: ${left.reason}`);
+    for (const kept of analysis.protected) {
+      outputService.info(`  ${kept.guid.slice(0, 8)}…: ${kept.reason}`);
     }
   }
-  const deletable = new Set(analysis.orphaned.map((o) => o.guid));
-  return unknown.filter((r) => deletable.has(r.name));
+  const orphaned = new Set(analysis.orphaned.map((o) => o.guid));
+  return {
+    orphans: unknown.filter((r) => orphaned.has(r.name)),
+    configsRead: analysis.configsRead,
+  };
 }
 
 /** Phase 2: Prune orphaned repos not in any config. */

@@ -486,7 +486,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "7dc61cb949bba384fd43f19e9fd44ccc321a10ac4e5f02120c26c5afb11cb5e6"
+      "sourcesHash": "63c0d4742ae0eac6104c010e37edf20bc15a81a4c85fff43eb0994754ad1066d"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -513,7 +513,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "2f73a9f553b9da694335ad78ec6ac33db1459b9be76658f8d613b2a7ae69470b"
+      "sourcesHash": "53b7f579dcee6996a86855277931328f4b0d55ceccfb77185be6abc676403a46"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one of its destinations.",
@@ -540,7 +540,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "ff052bb1e876f93ba338565af5c956c20a89392b4280d30b211c2e266463a025"
+      "sourcesHash": "ddbf567015b5847908eb695ef08686a4fdf45c1bbbe02026a70c27c5ddbc631a"
     },
     "backup strategy set": {
       "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
@@ -567,7 +567,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "d203f6aeb52275cf9246cc2e721778fbc914645595d28fc8bf1f36926f275d14"
+      "sourcesHash": "a1f46bbbbc25dbf54a9ccb2517d3152829953bdcf35e17d6972577456dd681cf"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -594,7 +594,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "60927b7f429db9d0fb860b4bd44f519e67d2efbbd01dc62d5efc753406fa3fa1"
+      "sourcesHash": "2b6e35093ff750fcb2d648f2009ec488d98b3b1bfefa2c2f404009e1c02f2f4c"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
@@ -621,7 +621,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "0dd308879874cf011397ab57cce00b00ee8c21a083a0c7bb9f496957adfd32ee"
+      "sourcesHash": "8d625d655698050f5ebe48e2805753632fc1e1ff169f53981d652f47647d9754"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
@@ -2376,7 +2376,7 @@
         "at": "2026-12-07",
         "sourceHash": "589d2cac3a01da63ec66ac5410321e33bf42331eda6e88a10fcfea439c73cc09"
       },
-      "sourcesHash": "e4b7649148b6438b7ad08015e675779ec5daa8a030e62fad62ad0981672846af"
+      "sourcesHash": "dd0b363717ecd18246a553bf329bf7986f9401fe4cd2b27ef0b9ee21dc9656b0"
     },
     "machine remove": {
       "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",

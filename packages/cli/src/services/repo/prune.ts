@@ -28,6 +28,10 @@ export interface PruneAnalysis {
   orphaned: PruneCandidate[];
   /** GUIDs that are protected (in a config or within grace period) */
   protected: PruneCandidate[];
+  /** The configs the verdicts rest on, the current one first. */
+  configsRead: string[];
+  /** Nothing was judged: a config could not be read (warned). */
+  refused?: true;
 }
 
 interface AnalyzeOptions {
@@ -37,6 +41,11 @@ interface AnalyzeOptions {
   forceAvailable?: boolean;
   /** Skip the hosted run's sentence about images it left: the same run said it already. */
   quietUnknown?: boolean;
+  /**
+   * `--prune-unknown`: an image another config names stays whatever flag is given, so `force` ends the grace
+   * time only, and a config that cannot be read stops the run with it too.
+   */
+  keepNamed?: boolean;
 }
 
 interface ConfigScanResult {
@@ -44,6 +53,7 @@ interface ConfigScanResult {
   /** GUID -> most recent deletedAt across the deletedRepositories of every readable config */
   archived: Map<string, Date>;
   unreadableConfigs: string[];
+  configsRead: string[];
 }
 
 /**
@@ -147,13 +157,15 @@ async function collectAllConfigGuids(): Promise<ConfigScanResult> {
   await scanCurrentConfig(guidSources, currentConfigName);
 
   // Inside an executor request the session config is the caller's whole universe, and the other config files on the executor's disk belong to other callers: reading them would cross tenants. So an image this config does not know may belong to one of them, and analyzePrune leaves it (`hostedPrune`).
+  const configsRead = [currentConfigName];
   const configNames = currentRequestContext() ? [] : await configFileStorage.list();
   for (const name of configNames) {
     if (name === currentConfigName) continue;
     await scanOtherConfig(guidSources, unreadableConfigs, archived, name);
+    if (!unreadableConfigs.includes(name)) configsRead.push(name);
   }
 
-  return { guidSources, archived, unreadableConfigs };
+  return { guidSources, archived, unreadableConfigs, configsRead };
 }
 
 /**
@@ -189,7 +201,11 @@ function hostedPrune(
   cutoff: Date,
   graceDays: number
 ): PruneAnalysis {
-  const analysis: PruneAnalysis = { orphaned: [], protected: [] };
+  const analysis: PruneAnalysis = {
+    orphaned: [],
+    protected: [],
+    configsRead: scan.configsRead,
+  };
   let unknown = 0;
   for (const guid of remoteGuids) {
     if (!scan.guidSources.has(guid) && !scan.archived.has(guid)) {
@@ -216,6 +232,14 @@ function hostedPrune(
   return analysis;
 }
 
+/** The verdict on an image another config names. */
+function namedElsewhere(guid: string, sources: string[], canForce: boolean) {
+  const remedy = canForce
+    ? 'use --force to override'
+    : 'remove the entry from that config, then retry';
+  return { guid, reason: `exists in ${sources.join(', ')} (${remedy})`, isOrphaned: false };
+}
+
 /** Classify a single GUID as orphaned or protected. */
 function classifyGuid(
   guid: string,
@@ -225,7 +249,8 @@ function classifyGuid(
   cutoff: Date,
   graceDays: number,
   force: boolean,
-  forceAvailable: boolean
+  forceAvailable: boolean,
+  keepNamed = false
 ): PruneCandidate & { isOrphaned: boolean } {
   const sources = allConfigGuids.get(guid);
 
@@ -235,14 +260,8 @@ function classifyGuid(
   }
 
   // Check 2: In another config?
-  if (sources && sources.length > 0 && !force) {
-    return {
-      guid,
-      reason: forceAvailable
-        ? `exists in ${sources.join(', ')} (use --force to override)`
-        : `exists in ${sources.join(', ')} (remove the entry from that config, then retry)`,
-      isOrphaned: false,
-    };
+  if (sources && sources.length > 0 && (!force || keepNamed)) {
+    return namedElsewhere(guid, sources, forceAvailable && !keepNamed);
   }
 
   // Check 3: Recently archived (within grace period)?
@@ -266,6 +285,21 @@ function classifyGuid(
   };
 }
 
+/** Warn about the configs that could not be read. Whether that stops the run: always for `keepNamed`, else unless --force. */
+function stoppedByUnreadable(unreadable: string[], options: AnalyzeOptions): boolean {
+  if (unreadable.length === 0) return false;
+  outputService.warn(
+    t('services.prune.unreadableConfigs', {
+      count: unreadable.length,
+      names: unreadable.join(', '),
+    })
+  );
+  if (options.keepNamed) outputService.warn(t('services.prune.refusingUnknown'));
+  else if (options.force) return false;
+  else outputService.warn(t('services.prune.refusingPrune'));
+  return true;
+}
+
 /**
  * Analyze which remote GUIDs are orphaned vs protected.
  *
@@ -274,6 +308,8 @@ function classifyGuid(
  * 2. In another config's repos -> protected unless --force
  * 3. In any config's deletedRepositories within grace period -> protected unless --force
  * 4. Otherwise -> orphaned (delete)
+ *
+ * `--prune-unknown` asks with `keepNamed`: rule 2 then holds whatever flag is given.
  *
  * A hosted run follows `hostedPrune` instead. A current config that cannot be read is an error.
  */
@@ -289,20 +325,9 @@ export async function analyzePrune(
 
   const scan = await collectAllConfigGuids();
   if (hosted) return hostedPrune(remoteGuids, scan, options, cutoff, graceDays);
-  const { guidSources: allConfigGuids, archived: archivedGuids, unreadableConfigs } = scan;
-
-  // Warn about unreadable configs, block deletion unless --force
-  if (unreadableConfigs.length > 0) {
-    outputService.warn(
-      t('services.prune.unreadableConfigs', {
-        count: unreadableConfigs.length,
-        names: unreadableConfigs.join(', '),
-      })
-    );
-    if (!options.force) {
-      outputService.warn(t('services.prune.refusingPrune'));
-      return { orphaned: [], protected: [] };
-    }
+  const { configsRead } = scan;
+  if (stoppedByUnreadable(scan.unreadableConfigs, options)) {
+    return { orphaned: [], protected: [], configsRead, refused: true };
   }
 
   const orphaned: PruneCandidate[] = [];
@@ -311,13 +336,14 @@ export async function analyzePrune(
   for (const guid of remoteGuids) {
     const result = classifyGuid(
       guid,
-      allConfigGuids,
-      archivedGuids,
+      scan.guidSources,
+      scan.archived,
       currentConfigName,
       cutoff,
       graceDays,
       options.force ?? false,
-      options.forceAvailable ?? true
+      options.forceAvailable ?? true,
+      options.keepNamed
     );
     const { isOrphaned, ...candidate } = result;
     if (isOrphaned) {
@@ -327,7 +353,7 @@ export async function analyzePrune(
     }
   }
 
-  return { orphaned, protected: protectedItems };
+  return { orphaned, protected: protectedItems, configsRead };
 }
 
 /** Structured form of a prune analysis, folded into the single json/yaml document of `machine prune`. */
@@ -338,7 +364,10 @@ export interface PruneReport {
 }
 
 /** Build the structured report of an analysis. */
-export function buildPruneReport(analysis: PruneAnalysis, dryRun: boolean): PruneReport {
+export function buildPruneReport(
+  analysis: Pick<PruneAnalysis, 'orphaned' | 'protected'>,
+  dryRun: boolean
+): PruneReport {
   return {
     dry_run: dryRun,
     orphaned_repos: analysis.orphaned,

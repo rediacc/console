@@ -35,7 +35,9 @@ The base run cleans what deleted repositories leave behind: empty mount director
 Two opt-in flags also delete repository images. Both check first: a repository mounted or running on the machine is reported and skipped, and `--force-delete-mounted` overrides that.
 
 - `--orphaned-repos` is coarse. It deletes every image absent from all config files in `~/.config/rediacc/`, forks made by other tools included.
-- `--prune-unknown` is surgical, and the choice for routine cleanup. It deletes only images that are in no config and carry no fork mark in the machine's state mirror.
+- `--prune-unknown` is surgical, and the choice for routine cleanup. It deletes only images that are in none of those config files and carry no fork mark in the machine's state mirror.
+
+In the web console a run reads one config, so it deletes only images that config archived itself, past their grace period. The other images are listed and left.
 
 ### Phase 3: `--prune-unknown` (surgical)
 
@@ -45,6 +47,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 Repositories created before the state mirror existed and not remounted since show as `unknown` in `rdc repo list -m`, whatever they are. Review the dry run before deleting.
+
+The run lists the GUID, size and age of each image and the configs it read. Configs on other computers are not among them, so an image one of those uses can be on the list. An image another config on this computer names is kept whatever flag is given. A config that cannot be read stops the run, with `--force` too.
 
 ## Config prune
 
@@ -76,9 +80,9 @@ The mirror behind `--prune-unknown` is written at fork time and on every reposit
 
 ## Safety
 
-- **Several configs.** `--orphaned-repos` reads every config file, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.
+- **Several configs.** Both flags read every config file on the computer, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.
 - **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>` for 90 days, as long as its backups are kept. Then both prune commands delete the entry.
-- **Grace period for images.** `rdc machine prune --orphaned-repos` leaves the image of an archived repository on the machine for 7 days. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days.
+- **Grace period for images.** Both flags leave the image of an archived repository on the machine for 7 days, unless `--force` is given. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days.
 
 ## Related
 

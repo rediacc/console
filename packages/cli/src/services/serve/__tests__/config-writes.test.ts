@@ -624,9 +624,10 @@ describe('the delete of a fork', () => {
 describe('a deleting command sees what protects an image', () => {
   it('machine prune protects the live and the recently archived repositories', async () => {
     const { result } = await onSlice('machine prune', { positionals: { name: 'prod' } }, () =>
-      analyzePrune([guid(2), guid(3), guid(5), guid(6), guid(7), guid(30)], { graceDays: 30 })
+      analyzePrune([2, 3, 5, 6, 7, 8, 30].map(guid), { graceDays: 30 })
     );
-    expect(result.orphaned.map((item) => item.guid)).toEqual([guid(30)]);
+    // 8 was archived by this config more than 30 days ago; 30 is unknown to it and may be another config's.
+    expect(result.orphaned.map((item) => item.guid)).toEqual([guid(8)]);
   });
 
   it('datastore delete sees the repositories placed on the datastore', async () => {

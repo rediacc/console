@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '9e2a15f35506711a';
+export const CLI_CONTRACT_VERSION = '25b4f656eb45b955';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "9e2a15f35506711a",
+  "version": "25b4f656eb45b955",
   "languages": [
     "en"
   ],
@@ -11044,7 +11044,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.prune.description",
-      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
+      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
       "summaryKey": "commands.machine.prune.descriptionShort",
       "summary": "Prune orphaned resources and stale snapshots",
       "severity": "destructive",
@@ -11073,7 +11073,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.orphanedReposOption",
-          "label": "Delete every repo image on the machine that is not in the local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
+          "label": "Delete every repo image on the machine that no config file on this computer names. Coarse: it also removes forks created by other tools that have no config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
         },
         {
           "flags": "--prune-unknown",
@@ -11084,7 +11084,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.pruneUnknownOption",
-          "label": "Delete only repos the machine cannot classify (not in local config AND not recorded as a fork on the machine). Strictly narrower than --orphaned-repos: forks without a config entry are kept when the machine records them as forks. Legacy orphans and stale grands whose config entry was deleted both fall in this bucket."
+          "label": "Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read."
         },
         {
           "flags": "--force-delete-mounted",

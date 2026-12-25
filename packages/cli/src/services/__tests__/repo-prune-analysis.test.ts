@@ -100,7 +100,11 @@ describe('analyzePrune', () => {
 
   it('refuses to judge anything while a config is unreadable', async () => {
     mocks.others = { locked: { encryption: { mode: 'master-password' } } };
-    expect(await analyzePrune([ORPHAN])).toEqual({ orphaned: [], protected: [] });
+    expect(await analyzePrune([ORPHAN])).toMatchObject({
+      orphaned: [],
+      protected: [],
+      refused: true,
+    });
   });
 });
 
@@ -168,11 +172,12 @@ describe('inside an executor request (review 219d0972.4)', () => {
     expect((await analyzePrune([ORPHAN])).protected[0]?.reason).toContain('exists in rediacc');
   });
 
-  it('never loads or judges against the other config files on disk', async () => {
+  it('never loads the other config files on disk, and leaves an image it does not know', async () => {
     mocks.inRequest = true;
     mocks.others = otherConfig;
     const result = await analyzePrune([ORPHAN]);
-    expect(result.orphaned).toEqual([{ guid: ORPHAN, reason: 'not in any config' }]);
+    expect(result.orphaned).toEqual([]);
+    expect(result.protected).toEqual([{ guid: ORPHAN, reason: 'not known to this config' }]);
     expect(mocks.loaded).toEqual([]);
   });
 
@@ -180,8 +185,10 @@ describe('inside an executor request (review 219d0972.4)', () => {
     mocks.inRequest = true;
     mocks.others = otherConfig;
     const result = await analyzePrune([KNOWN, ORPHAN]);
-    expect(result.protected.map((p) => p.guid)).toEqual([KNOWN]);
-    expect(result.orphaned.map((o) => o.guid)).toEqual([ORPHAN]);
+    expect(result.protected).toEqual([
+      { guid: KNOWN, reason: 'active in dev' },
+      { guid: ORPHAN, reason: 'not known to this config' },
+    ]);
   });
 });
 
