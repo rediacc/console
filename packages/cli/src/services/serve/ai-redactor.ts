@@ -9,7 +9,7 @@
  * config slices open and is never narrowed. A failure inside the redactor throws a fixed message
  * with no cause, so no value rides an error.
  */
-import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { type RdcConfig, walkSensitive } from '@rediacc/shared/config-schema';
 import { stripFingerprintSuffix } from '../../schema/fingerprint.js';
 import { PlaceholderMap } from '../ai/secret-placeholders.js';
 import {
@@ -45,6 +45,30 @@ function pushKnown(into: KnownSecret[], label: string, value: string | undefined
   if (value !== undefined && value !== '') into.push(...keyValues(label, value));
 }
 
+/** The strings in a value of the config: itself, or every one inside it. */
+function stringsIn(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.values(value).flatMap(stringsIn);
+}
+
+/**
+ * Every value the sensitivity table (shared config-schema/sensitivity.ts) calls a secret or a credential and that
+ * `known` does not hold yet, labelled by its pointer. Read from the table, so a new secret field is masked from
+ * the day it is registered, and the schema check refuses a field with no entry.
+ */
+function restOfTable(config: RdcConfig, known: readonly KnownSecret[]): KnownSecret[] {
+  const seen = new Set(known.map(({ value }) => value));
+  const found: KnownSecret[] = [];
+  for (const { pointer: at, value, meta } of walkSensitive(config)) {
+    if (meta.kind !== 'secret' && meta.kind !== 'credential') continue;
+    for (const text of stringsIn(value)) {
+      if (!seen.has(text.trim())) pushKnown(found, at.slice(1), text);
+    }
+  }
+  return found;
+}
+
 /** Every secret value a decrypted config holds, each labelled by the config pointer it came from. */
 export function secretsOfConfig(config: RdcConfig): KnownSecret[] {
   const found: KnownSecret[] = [];
@@ -63,7 +87,7 @@ export function secretsOfConfig(config: RdcConfig): KnownSecret[] {
       }
     }
   }
-  return found;
+  return [...found, ...restOfTable(config, found)];
 }
 
 /** The names of every registered repo secret of a config. */
