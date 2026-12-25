@@ -2561,9 +2561,12 @@ jobs:
       # account submodule (imports above) and packages/www/dist/route-manifest.json,
       # which redirect-aliases.test.ts imports directly. workers/ops-health and
       # workers/mcp need neither; they ride along because check:test-workers runs
-      # all five suites in one script. workers/signer runs on the root install
-      # (vitest and its only dependency, zod), so it needs no npm ci of its own.
-      - name: Worker unit tests (workers/www, proxy, ops-health, mcp, signer)
+      # all six suites in one script. workers/signer and workers/account run on
+      # the installs of the setup step (vitest and zod; the account submodule's own
+      # tree), so they need no npm ci of their own. workers/account holds the credit
+      # ledger; its boot matrix is a gate of its own (check:ci-account-boot-matrix)
+      # and is left out here.
+      - name: Worker unit tests (workers/www, proxy, ops-health, mcp, account, signer)
         if: ${{ !cancelled() && steps.build-www.outcome == 'success' }}
         run: npm ci --prefix workers/www && npm ci --prefix workers/proxy && npm ci --prefix workers/ops-health && npm ci --prefix workers/mcp && npm run check:test-workers
 

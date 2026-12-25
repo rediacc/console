@@ -234,7 +234,7 @@
     "check:test-www": "npm run test:unit -w @rediacc/www",
     "check:test-shared": "npm run test -w @rediacc/shared",
     "check:test-shared-pq-node": "npm run test:pq-node -w @rediacc/shared",
-    "check:test-workers": "cd workers/www && npm run test:unit && cd ../proxy && npm run test:unit && cd ../ops-health && npm run test:unit && cd ../mcp && npm run test:unit && cd ../signer && npx --no-install vitest run",
+    "check:test-workers": "cd workers/www && npm run test:unit && cd ../proxy && npm run test:unit && cd ../ops-health && npm run test:unit && cd ../mcp && npm run test:unit && cd ../account && npx --no-install vitest run --exclude '**/boot-matrix*.test.ts' && cd ../signer && npx --no-install vitest run",
     "check:test:tutorial-player": "npm run test:tutorial-player -w @rediacc/www",
     "check:ci-shape-duplication": "tsx scripts/gates/check-shape-duplication.ts --selftest && tsx scripts/gates/check-shape-duplication.ts",
     "check:ci-typecheck-scope-coverage": "tsx scripts/gates/check-typecheck-scope-coverage.ts --selftest && tsx scripts/gates/check-typecheck-scope-coverage.ts",
