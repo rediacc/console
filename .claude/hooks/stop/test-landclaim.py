@@ -112,6 +112,11 @@ print(rid)
 """
 
 
+TEMPLATE_NAME = "_template"
+_TEMPLATE: list = []
+_TEMPLATE_LOCK = threading.Lock()
+
+
 class Fx:
     """One planted console: a submodule `private/sm`, lease trees under `.claude/worktrees/<id>` with their records, and a store of its own."""
 
@@ -128,7 +133,20 @@ class Fx:
             CLAUDE_PROJECT_DIR=str(self.root),
             WORKLIST_STORE_DIR=str(self.tmp / "store"),
         )
-        self._build()
+        self._plant()
+
+    def _plant(self):
+        """A copy of the one console `_build` made: `git submodule add` for each case took most of the suite's computing time. The copies share the submodule's URL and nothing else."""
+        if self.tmp.name == TEMPLATE_NAME:
+            self._build()
+            return
+        with _TEMPLATE_LOCK:
+            if not _TEMPLATE:
+                _TEMPLATE.append(Fx(TEMPLATE_NAME))
+        shutil.copytree(_TEMPLATE[0].origin, self.origin, symlinks=True)
+        shutil.copytree(_TEMPLATE[0].root, self.root, symlinks=True)
+        # A copied file has another inode, so the index is told once that nothing changed.
+        self.git(self.root, "update-index", "-q", "--refresh")
 
     def git(self, cwd, *args, ok=True):
         done = subprocess.run(
