@@ -409,7 +409,8 @@ check(
     'every www doc gate is registered with a run command and is floor-cheap, or slow with a budget of a minute at most',
     WWW_DOC_GATES.every((id) => {
       const g = lock.find((x) => x.id === id);
-      const brief = g?.slow === true && Number(g.budgetS) <= 60;
+      const brief =
+        id === 'check:ci-docs-proofs' && typeof g?.budgetS === 'number' && g.budgetS <= 60;
       return (
         g?.run !== undefined && costly.every((k) => g[k] === undefined || (k === 'slow' && brief))
       );
@@ -2212,11 +2213,16 @@ try {
       st.kind === 'gate' ? [st.run] : []
     );
   const planned = docGates(floorReadersFor(realLock, [DOC, THUMB], REPO_ROOT)).join(' ');
+  // The docs proofs are slow by their CI step, so only the list of docs gates plans them: read from the plan, not from the list.
+  const withDocs = planSteps([DOC], () => true, new Map(), undefined, new Map(), undefined, {
+    prose: () => false,
+    gates: docGateReaders(realLock),
+  })
+    .flatMap((st) => (st.kind === 'gate' ? [st.run] : []))
+    .join(' ');
   check(
     'the real lock plans the docs proofs and the thumbnail coverage gates for a docs page and a thumbnail',
-    (docGateReaders(realLock).get(WWW_DOCS_PREFIX) ?? []).some((run) =>
-      run.includes('check:ci-docs-proofs')
-    ) && planned.includes('check:ci-docs-thumb-coverage')
+    withDocs.includes('check:ci-docs-proofs') && planned.includes('check:ci-docs-thumb-coverage')
   );
 
   // The floor receipt (PLAN-land-queue-speed.md LS2): written only for a clean tree with a base, naming its HEAD tree and that base.

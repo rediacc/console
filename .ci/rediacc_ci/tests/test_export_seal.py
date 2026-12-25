@@ -21,7 +21,8 @@ from rediacc_ci.ops import backup_d1, export_seal
 
 ROOT = paths.repo_root()
 FIXTURE = ROOT / "packages/shared/src/backup/__tests__/fixtures/export-seal/vector.json"
-RECIPIENTS = ROOT / ".ci/config/d1-export-recipients.json"
+RECIPIENTS = ROOT / ".ci/rediacc_ci/tests/fixtures/export_seal/test-recipients.json"
+REAL_RECIPIENTS = ROOT / export_seal.RECIPIENTS_REL
 
 
 def _vector_key_pem(index: int) -> str:
@@ -30,7 +31,13 @@ def _vector_key_pem(index: int) -> str:
     return "-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----\n" % b64
 
 
-def test_committed_recipients_are_test_keys_and_check_clean() -> None:
+def test_the_committed_recipients_are_two_real_keys() -> None:
+    assert len(json.loads(REAL_RECIPIENTS.read_text())["recipients"]) >= 2
+    assert not export_seal.holds_test_keys(REAL_RECIPIENTS)
+    assert export_seal.main(["--check-recipients"]) == 0
+
+
+def test_the_test_recipients_are_marked_and_check_clean() -> None:
     doc = json.loads(RECIPIENTS.read_text())
     assert len(doc["recipients"]) >= 2
     assert all(r.get("test") is True for r in doc["recipients"])

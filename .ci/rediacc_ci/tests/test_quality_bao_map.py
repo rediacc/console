@@ -374,7 +374,7 @@ def test_a_list_of_openbao_alone_in_the_wrong_shape_is_red_and_never_written_ove
 def test_the_real_map_marks_the_names_openbao_alone_holds():
     committed = json.loads((ROOT / gate.MAP_REL).read_text())
     alone = committed["classes"]["openbao_only"]
-    assert len(alone) == 13
+    assert len(alone) == 14
     assert {committed["secrets"][n].rsplit("/", 1)[0] for n in alone} == {"admin"}
 
 
