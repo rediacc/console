@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: es
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # Copia de seguridad y restauración
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Lista los ids de instantánea completos con `rdc backup manifests my-app -o json`; la tabla muestra una forma abreviada. La lista incluye también las instantáneas de sus forks y de las máquinas en las que estuvo antes, cada una con su repositorio y su máquina.
-2. Elige el momento con `--at`, que acepta un id de instantánea o una hora RFC 3339. Una hora se resuelve a la instantánea más reciente de este repositorio en esta máquina igual o anterior a ella, y una hora sin instantánea anterior se rechaza. Antes de leer nada, la restauración dice de qué repositorio, máquina y momento es la instantánea. Si la instantánea es de otro repositorio, como un fork, primero pregunta, y sin terminal se detiene.
+1. Lista los ids de instantánea completos con `rdc backup manifests my-app -o json`; la tabla muestra una forma abreviada. La lista incluye también las instantáneas de los forks del repositorio y las de máquinas en las que estuvo antes, cada una con su repositorio y su máquina.
+2. Elige el momento con `--at`, que acepta un id de instantánea o una hora RFC 3339. Una hora se resuelve a la instantánea más reciente de este repositorio procedente de esta máquina, igual o anterior a esa hora, y una hora sin instantánea anterior se rechaza. Antes de leer nada, la restauración dice de qué repositorio, máquina y momento es la instantánea. Si la instantánea es de otro repositorio, como un fork, primero pregunta, y sin terminal se detiene.
 3. Da nombre al resultado con `--as`. Una restauración con un nombre nuevo no sobrescribe nada, y un nombre que ya existe se rechaza.
 4. Añade `--up` para desplegar el repositorio tras la transferencia.
 

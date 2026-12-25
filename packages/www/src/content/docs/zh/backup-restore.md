@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: zh
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # 备份与恢复
@@ -54,7 +54,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 | 参数 | 作用 |
 |------|--------|
 | `--from <storeId>` | 只读取指定的一个存储，没有回退。参见[备份目标位置](/zh/docs/backup-destinations) |
-| `--any-stream` | 与 `--at` 一起使用时，同时列出分叉和其他机器的备份，并询问使用哪一个。没有终端时，命令列出清单后停止；与快照 ID 一起使用时，该选项表示确认所指的是另一个仓库 |
+| `--any-stream` | 与 `--at` 一起使用时，同时列出分叉和其他机器的备份，并询问使用哪一个。没有终端时，命令列出清单后停止；与快照 ID 一起使用时，该参数表示确认所指的是另一个仓库 |
 | `--path <file-or-dir>` | 与 `--at` 一起使用，只恢复该路径 |
 | `--to <dir>` | 与 `--path` 一起使用，指定放置位置 |
 | `--no-seed` | 从存储获取每个数据块，以此证明存储可读 |
@@ -73,7 +73,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 
 ## 托管备份存储
 
-门户中 `/account/backup-storage` 的“存储”页面会显示托管备份的用量与套餐额度的对比，以及使用它的仓库。使用免费许可证的机器没有托管备份。超出额度后，已有的备份会保留，新的上传会被阻止，直到用量下降或套餐升级。
+门户中 `/account/backup-storage` 的“存储”页面会显示托管备份的用量与方案额度的对比，以及使用它的仓库。使用免费许可证的机器没有托管备份。超出额度后，已有的备份会保留，新的上传会被阻止，直到用量下降或方案升级。
 
 ## 本节内容
 

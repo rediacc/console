@@ -9,7 +9,7 @@ subcategory: ai-agents
 order: 35
 language: zh
 sourceHash: "2785faa0c49f636b"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
 当 Claude Code、Cursor、Gemini CLI、Copilot CLI 或类似助手驱动 `rdc` 时，CLI 会检测到它，并应用比键盘前的人更严格的规则集。即使代理试图用话术绕过，这些防护措施依然有效。

@@ -12,7 +12,7 @@ subcategory: ai-agents
 order: 35
 language: et
 sourceHash: "2785faa0c49f636b"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
 Kui Claude Code, Cursor, Gemini CLI, Copilot CLI või sarnane assistent juhib `rdc`, tuvastab CLI selle ja rakendab rangemat reeglistikku kui klaviatuuri taga oleva inimese puhul. Kaitsemeetmed peavad ka siis, kui agent üritab neist välja rääkida.

@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.5
 language: fr
 sourceHash: "95856f79d2165988"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Vérifier et réparer les sauvegardes
@@ -37,7 +37,7 @@ rdc backup check my-app
 - `--deep` recalcule le hachage de chaque cellule sur la machine.
 - `--store` demande au serveur de recalculer le hachage de chaque chunk stocké et de nommer ceux qui manquent ou sont corrompus. La vérification couvre le dépôt avec ses forks et ses copies sur d'autres machines, car ils partagent des chunks.
 - `--restore-test` restaure l'instantané de l'ancre sous un nom jetable depuis le magasin, le compare puis supprime la copie. `--restore-to <machine>` l'exécute ailleurs lorsque la source manque d'espace libre.
-- `rdc backup check` prend l'instantané le plus récent de ce dépôt sur sa machine, ouvre son listage avec la phrase secrète et restaure un fichier dans un répertoire temporaire. Vérifiez un fork sous la forme `name:tag`. `--path <file>` choisit le fichier. Un instantané sans listage stocké n'est pas `proven`.
+- `rdc backup check` prend l'instantané le plus récent de ce dépôt provenant de sa machine, ouvre son listage avec la phrase secrète et restaure un fichier dans un répertoire temporaire. Vérifiez un fork sous la forme `name:tag`. `--path <file>` choisit le fichier. Un instantané sans listage stocké n'est pas `proven`.
 
 Les trois premiers ne peuvent pas être combinés. Les unités planifiées ne détiennent aucune phrase secrète : `check` et `--restore-test` s'exécutent donc depuis la CLI. Une cadence mensuelle ou trimestrielle est raisonnable.
 

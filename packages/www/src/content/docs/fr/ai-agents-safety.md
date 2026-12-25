@@ -9,7 +9,7 @@ subcategory: ai-agents
 order: 35
 language: fr
 sourceHash: "2785faa0c49f636b"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
 Lorsque Claude Code, Cursor, Gemini CLI, Copilot CLI ou un assistant similaire pilote `rdc`, la CLI le détecte et applique des règles plus strictes que pour un humain devant son clavier. Les garde-fous tiennent même lorsque l'agent tente de les contourner par la persuasion.

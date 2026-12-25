@@ -8,15 +8,15 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: fr
-sourceHash: "9abc81b10c621981"
-sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
+sourceHash: "627a588de12e6a1c"
+sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
 ---
 
 # Sauvegardes planifiées
 
 Une stratégie est une planification nommée avec un mode de sauvegarde, une limite de bande passante facultative, des filtres de dépôts et une politique de rétention. Les stratégies sont liées à des machines, et un déploiement transforme celles qui sont liées en minuteurs planifiés sur la machine.
 
-Une configuration courante est une stratégie à chaud horaire pour chaque dépôt, plus une stratégie à froid hebdomadaire pour les dépôts qui ont besoin d'[instantanés cohérents au niveau applicatif](/fr/docs/backup-restore-cold). Les cellules partagées ne sont stockées qu'une fois.
+Une configuration courante est une stratégie à chaud horaire pour chaque dépôt original, plus une stratégie à froid hebdomadaire pour les dépôts qui ont besoin d'[instantanés cohérents au niveau applicatif](/fr/docs/backup-restore-cold). Les cellules partagées ne sont stockées qu'une fois.
 
 ## Définir une stratégie
 
@@ -32,13 +32,35 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--mode <hot\|cold>` | Mode de sauvegarde |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Plafonds d'envoi, de lecture disque et de CPU. `none` efface les deux derniers |
 | `--include <repos>`, `--exclude <repos>` | Filtres séparés par des virgules. En définir un efface l'autre, et `none` efface un filtre |
+| `--include-forks`, `--no-include-forks` | Sauvegarder aussi les forks de chaque dépôt couvert par la stratégie. Désactivé par défaut |
 | `--retention <spec>` | Par exemple `last=7,daily=7,weekly=4,monthly=6`. `none` la retire |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Voir [Sauvegardes de niveau critique](/fr/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Activer ou désactiver la stratégie |
 
-Sans `--include`, une stratégie couvre chaque dépôt du datastore. Un nom seul couvre le dépôt et ses forks, et `name:tag` un seul fork. Les noms inconnus sont refusés à l'enregistrement de la stratégie.
+Les noms inconnus sont refusés à l'enregistrement de la stratégie.
 
 Listez et inspectez avec `rdc backup strategy list` et `rdc backup strategy show <name>`. Supprimez avec `rdc backup strategy remove <name>`, ajoutez `--unbind` pour la retirer de toutes les machines, ou `--destination <name>` pour ne supprimer qu'une destination.
+
+## Originaux et forks
+
+Une stratégie sauvegarde les originaux. Un fork est une copie de travail, sa sauvegarde est donc facultative. Sans `--include`, une stratégie couvre tout ce qui se trouve sur le datastore, sauf les forks enregistrés dans la configuration. Un dépôt que la configuration ne connaît pas reste couvert.
+
+| À sauvegarder | Utilisez |
+|------------|-----|
+| Un original | `--include shop` |
+| Un fork | `--include shop:test` |
+| Un original et ses forks | `--include 'shop:*'` |
+| Tous les forks | `--include-forks` |
+
+`--include` limite une stratégie aux noms qu'elle liste. Pour ajouter un fork à une stratégie qui couvre tout, donnez au fork un objectif avec `--repo-rpo shop:test=24h`, ou utilisez une deuxième stratégie. `--exclude shop` écarte l'original, et `--exclude 'shop:*'` écarte aussi ses forks.
+
+Créer, supprimer ou promouvoir un fork avec rdc sur un ordinateur met à jour la planification déployée. Elle reste telle quelle quand la commande est passée par le service hébergé, quand une sauvegarde est en cours ou quand les minuteurs ne nomment aucun serveur de compte. rdc le signale alors, et `rdc backup schedule -m server-1` la met à jour. Après une promotion, l'original garde ses sauvegardes, désormais avec les données promues.
+
+Quand l'original est supprimé ou qu'un fork est renommé dans la configuration, le fork peut devenir un original que les minuteurs écartent encore. `rdc backup status` nomme une telle application et se termine avec 1.
+
+Une planification déployée avec rdc 4.0.1 sauvegarde aussi les forks. Lancez `rdc backup schedule -m server-1` une fois après la mise à jour, depuis la configuration qui l'a déployée. L'exécution affiche d'abord les originaux qui restent et les forks qui sont écartés, et `--dry-run` affiche la même chose sans rien modifier. Les forks sauvegardés jusque-là sont nommés dans un avertissement, avec leurs identifiants, car une autre configuration peut avoir l'un d'eux comme original. Les instantanés déjà stockés ne sont pas supprimés.
+
+Mettez rdc à jour sur chaque ordinateur qui partage la configuration avant d'utiliser `--include-forks` : rdc 4.0.1 perd ce réglage lorsqu'il enregistre la configuration.
 
 ## Lier et déployer
 
@@ -58,7 +80,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` lance une sauvegarde immédiatement, même si aucun minuteur n'est déployé. `status` affiche les minuteurs, les résultats récents et une ligne par destination, et nomme chaque dépôt dont la propre sauvegarde s'est arrêtée. Omettez le nom de la stratégie pour les traiter toutes.
+`run` lance une sauvegarde immédiatement, même si aucun minuteur n'est déployé. `status` affiche les minuteurs, les résultats récents et une ligne par destination, et nomme chaque dépôt dont la sauvegarde propre s'est arrêtée. Un fork qu'aucune planification ne couvre est listé comme facultatif et ne constitue pas un constat. Omettez le nom de la stratégie pour les traiter toutes.
 
 ## Garder les gros dépôts hors des stratégies fréquentes
 

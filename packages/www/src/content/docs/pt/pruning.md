@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 12
 language: pt
-sourceHash: "7c796148c7e3e6a2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7c2b30b2192c07b9"
+sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
 ---
 
 # Limpeza
 
-A limpeza remove o estado que já não corresponde a um recurso ativo. Dois comandos cobrem dois âmbitos, e cada um corre sem o outro. Ambos aplicam as alterações por omissão, por isso execute primeiro `--dry-run`.
+A limpeza remove o estado que já não corresponde a um recurso ativo. Dois comandos cobrem dois âmbitos, e cada um corre sem o outro. Ambos aplicam as alterações por omissão, por isso execute primeiro `--dry-run`. Uma simulação não escreve nada, nem na máquina nem na configuração.
 
 | Comando | Limpa |
 |---|---|
@@ -36,8 +36,14 @@ A execução base limpa o que os repositórios eliminados deixam para trás: dir
 
 Duas opções por adesão eliminam também imagens de repositórios. Ambas verificam primeiro: um repositório montado ou em execução na máquina é reportado e ignorado, e o `--force-delete-mounted` substitui isso.
 
-- O `--orphaned-repos` é grosseiro. Elimina todas as imagens ausentes de todos os ficheiros de configuração em `~/.config/rediacc/`, incluindo os forks feitos por outras ferramentas.
-- O `--prune-unknown` é cirúrgico, e a escolha para a limpeza de rotina. Elimina apenas as imagens que não estão em nenhuma configuração e não têm marca de fork no espelho de estado da máquina.
+- O `--orphaned-repos` é grosseiro. Elimina todas as imagens que nenhum ficheiro de configuração em `~/.config/rediacc/` indica, incluindo os forks feitos por outras ferramentas.
+- O `--prune-unknown` é cirúrgico, e a escolha para a limpeza de rotina. Elimina apenas as imagens que não estão em nenhum desses ficheiros de configuração e não têm marca de fork no espelho de estado da máquina.
+
+Uma imagem indicada por uma configuração nunca é eliminada, nem a imagem de que descende um fork configurado. Para remover uma imagem-mãe dessas, elimine primeiro os seus forks: a execução indica-os. O `--force` apenas termina o período de tolerância das imagens arquivadas. Não salta nenhuma pergunta. De uma configuração armazenada no servidor de contas são lidos tanto a cópia do servidor como o ficheiro local, pelo que uma alteração local ainda não enviada também conta. Uma configuração que não se consegue ler faz recusar a execução, mesmo com `--force`, e o comando termina com um código diferente de zero.
+
+Imediatamente antes de cada eliminação, a máquina e todas as configurações são lidas de novo. Uma imagem que entretanto tenha sido montada, restaurada ou registada é ignorada, e a execução diz porquê. Se a meio deixar de ser possível ler uma configuração, a execução para, reporta o que eliminou e o que deixou, também em JSON, e termina com o código 1.
+
+Na consola web, e através de `rdc serve`, uma execução lê uma só configuração. Lista as imagens que essa própria configuração arquivou e não elimina nenhuma. Para as eliminar, execute o comando com o `rdc` num computador.
 
 ### Fase 3: `--prune-unknown` (cirúrgico)
 
@@ -48,13 +54,15 @@ rdc machine prune server-1 --prune-unknown
 
 Os repositórios criados antes de existir o espelho de estado e não montados de novo desde então aparecem como `unknown` em `rdc repo list -m`, sejam eles o que forem. Reveja a simulação antes de eliminar.
 
+A execução lista o GUID, o tamanho e a idade de cada imagem, bem como as configurações que leu. As configurações noutros computadores não estão entre elas, por isso uma imagem usada por uma delas pode aparecer na lista.
+
 ## Limpeza da configuração
 
 O `rdc config prune` trabalha apenas sobre o ficheiro de configuração local, sem SSH. Limpa três grupos:
 
 1. **Entradas da cache de certificados** cujo repositório, máquina ou GUID já não está na configuração.
 2. **Repositórios arquivados expirados**, eliminados há mais de 90 dias. As entradas mais recentes são mantidas e reportadas com os dias restantes, porque cada uma contém a chave de disco que abre os backups do seu repositório.
-3. **Referências soltas**: uma máquina associada a uma estratégia que já não existe, e filtros de estratégias que indicam um repositório que já não existe.
+3. **Referências soltas**: uma máquina associada a uma estratégia que já não existe, e filtros de estratégias que indicam um repositório que já não existe. Um repositório na lista `--include` de uma estratégia de backup só é retirado quando foi eliminado, ou depois de uma pergunta, porque uma aplicação que mudou de nome perderia o seu backup. Quando o novo nome é certo, a lista acompanha-o. O último nome de uma lista fica sempre, porque uma lista vazia significa todos os originais.
 
 ```bash
 rdc config prune --dry-run
@@ -78,9 +86,10 @@ O espelho por trás do `--prune-unknown` é escrito no momento do fork e a cada 
 
 ## Segurança
 
-- **Várias configurações.** O `--orphaned-repos` lê todos os ficheiros de configuração, pelo que um repositório em `production.json` sobrevive a uma limpeza feita contra `staging.json`. Uma configuração desatualizada perde essa proteção.
+- **Várias configurações.** Ambas as opções leem todos os ficheiros de configuração do computador, pelo que um repositório em `production.json` sobrevive a uma limpeza feita contra `staging.json`. Uma configuração desatualizada perde essa proteção.
 - **Entradas arquivadas.** Um repositório removido com `--archive-config` pode ser restaurado com `rdc repo admin archive restore <guid>` durante 90 dias, o tempo em que os seus backups são mantidos. Depois, ambos os comandos de limpeza eliminam a entrada.
-- **Período de tolerância das imagens.** O `rdc machine prune --orphaned-repos` deixa a imagem de um repositório arquivado na máquina durante 7 dias. O `--grace-days` prevalece sobre `defaults.pruneGraceDays`, que prevalece sobre 7. Defina o valor predefinido com `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Isso não encurta os 90 dias.
+- **Período de tolerância das imagens.** Ambas as opções deixam a imagem de um repositório arquivado na máquina durante 7 dias, a menos que se passe `--force`. O `--grace-days` prevalece sobre `defaults.pruneGraceDays`, que prevalece sobre 7. Defina o valor predefinido com `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Isso não encurta os 90 dias. Quando os relógios do computador e da máquina diferem, conta o que marca a hora mais atrasada.
+- **Máquinas e datastores inteiros.** O `rdc machine deprovision` e o `rdc datastore delete` são recusados enquanto houver lá dentro uma imagem que a configuração atual não indica, ou quando não é possível listar as imagens. O `--force` não altera isso. Uma máquina que desapareceu ou já não responde remove-se da configuração com `rdc machine remove`, que não destrói nada.
 
 ## Relacionado
 

@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.5
 language: it
 sourceHash: "95856f79d2165988"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Verifica e riparazione dei backup
@@ -37,7 +37,7 @@ rdc backup check my-app
 - `--deep` ricalcola l'hash di ogni cella sulla macchina.
 - `--store` fa ricalcolare al server l'hash di ogni chunk memorizzato e nomina quelli mancanti o danneggiati. Riguarda il repository con i suoi fork e le sue copie su altre macchine, perché condividono i chunk.
 - `--restore-test` ripristina dallo store lo snapshot dell'anchor con un nome temporaneo, lo confronta ed elimina la copia. `--restore-to <machine>` lo esegue altrove quando la sorgente non ha spazio libero.
-- `rdc backup check` prende lo snapshot più recente di questo repository sulla sua macchina, ne apre l'elenco con la passphrase e ripristina un file in una directory temporanea. Controlla un fork come `name:tag`. `--path <file>` sceglie il file. Uno snapshot senza un elenco memorizzato non è `proven`.
+- `rdc backup check` prende lo snapshot più recente di questo repository proveniente dalla sua macchina, ne apre l'elenco con la passphrase e ripristina un file in una directory temporanea. Controlla un fork come `name:tag`. `--path <file>` sceglie il file. Uno snapshot senza un elenco memorizzato non è `proven`.
 
 Le prime tre opzioni non si possono combinare. Le unità pianificate non hanno alcuna passphrase, quindi `check` e `--restore-test` si eseguono dalla CLI. Una cadenza mensile o trimestrale è ragionevole.
 

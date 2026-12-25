@@ -1,6 +1,6 @@
 ---
-title: Sicurezza degli AI Agent e guardrail
-description: Come Rediacc impedisce agli assistenti AI di programmazione di far trapelare segreti, sovrascrivere credenziali o ottenere privilegi più alti, con una sola decisione per ogni superficie, un'abilitazione esplicita più un tetto di policy e un registro di audit a catena di hash.
+title: Sicurezza degli agenti IA e guardrail
+description: Come Rediacc impedisce agli assistenti IA di programmazione di far trapelare segreti, sovrascrivere credenziali o ottenere privilegi più alti, con una sola decisione per ogni superficie, un'abilitazione esplicita più un tetto di policy e un registro di audit a catena di hash.
 category: Concepts
 tags:
   - ai-agents
@@ -9,7 +9,7 @@ subcategory: ai-agents
 order: 35
 language: it
 sourceHash: "2785faa0c49f636b"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
 Quando Claude Code, Cursor, Gemini CLI, Copilot CLI o un assistente simile pilota `rdc`, la CLI lo rileva e applica regole più severe rispetto a una persona alla tastiera. Le protezioni reggono anche quando l'agente prova a convincere la CLI a ignorarle.

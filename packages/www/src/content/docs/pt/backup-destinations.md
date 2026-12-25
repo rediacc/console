@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: pt
 sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Destinos de Backup
@@ -55,7 +55,7 @@ Sem `--from`, o servidor da conta ordena os armazenamentos que contêm a linhage
 
 ## Estado por destino
 
-O `rdc backup status` imprime uma linha por destino: o armazenamento, a sua última execução e resultado, o snapshot mais recente, o resultado da última verificação e se a limpeza está ativada. O snapshot mais recente é o de um repositório qualquer da máquina, por isso há mais duas colunas que nomeiam repositórios concretos: `stopped` lista aqueles cujo próprio backup está em atraso, e `noBackup` os que não têm backup próprio. Um backup parado faz o comando terminar com o código de saída 1. Um backup em falta não, porque um agendamento pode deixar um repositório de fora de propósito. Um armazenamento sobre o qual a conta não consegue reportar mostra `-`, e a verificação de execuções em falta corre por armazenamento.
+O `rdc backup status` imprime uma linha por destino: o armazenamento, a sua última execução e resultado, o snapshot mais recente, o resultado da última verificação e se a limpeza está ativada. O snapshot mais recente é o de um repositório qualquer da máquina, por isso há mais duas colunas que nomeiam repositórios concretos: `stopped` lista aqueles cujo próprio backup está em atraso, e `noBackup` os que não têm backup próprio. Um backup parado faz o comando terminar com o código de saída 1. Um backup em falta não o faz, porque um agendamento pode deixar um repositório de fora de propósito. Um armazenamento sobre o qual a conta não consegue reportar mostra `-`, e a verificação de execuções em falta corre por armazenamento.
 
 ## Quota e limpeza
 

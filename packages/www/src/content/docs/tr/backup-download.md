@@ -9,12 +9,12 @@ subcategory: data-protection
 order: 8
 language: tr
 sourceHash: "aa3dcbd956800867"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
 ---
 
 # Yedek İndirme
 
-`rdc backup download`, bir deponun şifreli imajının bir kopyasını yerel bir dizinde veya harici bir sürücüde tutar. Kopya, makinede duran şifreli verinin aynısıdır ve onu açan kimlik bilgisi yapılandırmada kalır; bu yüzden onu güvende tutmanın yolu [yapılandırma depolama](/en/docs/config-storage) kaydıdır. Kimlik bilgisi olmadan imaj açılamaz.
+`rdc backup download`, bir deponun şifreli imajının bir kopyasını yerel bir dizinde veya harici bir sürücüde tutar. Kopya, makinede duran şifreli verinin aynısıdır ve onu açan kimlik bilgisi yapılandırmada kalır; bu yüzden onu güvende tutmanın yolu [yapılandırma depolama](/tr/docs/config-storage) kaydıdır. Kimlik bilgisi olmadan imaj açılamaz.
 
 ## Bir makineden indirme
 
@@ -46,10 +46,10 @@ rdc backup download mail --store --to /mnt/usb
 rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ```
 
-`--store`, hiçbir makine olmadan imajı parça deposundan yeniden oluşturur. Tam olarak bir yedek deposu adı alır ve yukarıdaki makine indirme bayraklarından hiçbirini almaz; çünkü yedek deposundan getirme her parçayı doğrular ve kendiliğinden devam eder.
+`--store`, hiçbir makine olmadan imajı parça deposundan yeniden oluşturur. Tam olarak bir depo adı alır ve yukarıdaki makine indirme bayraklarından hiçbirini almaz; çünkü yedek deposundan getirme her parçayı doğrular ve kendiliğinden devam eder.
 
-- **Token.** `REDIACC_TOKEN` için `backup:read` ve `backup:restore` kapsamları gerekir. CLI oturumu hiçbir zaman `backup:restore` taşımaz; bu yüzden token'ı portalın API Tokens sayfasında, bir ekipte, organizasyon sahibi veya yöneticisi olarak oluşturun.
-- **Anlık görüntü.** Adı verilen deponun en yenisi getirilir. Bir fork'un kendi anlık görüntüleri vardır, bu yüzden onu `name:tag` olarak adlandırın. `--at <time|snapshot>` başka birini seçer, `--from <storeId>` adı verilen bir [yedek deposunu](/en/docs/backup-destinations) okur.
+- **Token.** `REDIACC_TOKEN` için `backup:read` ve `backup:restore` kapsamları gerekir. CLI oturumu hiçbir zaman `backup:restore` taşımaz; bu yüzden token'ı portalın API Tokens sayfasında, bir ekipte, kuruluş sahibi veya yöneticisi olarak oluşturun.
+- **Anlık görüntü.** Adı verilen deponun en yeni anlık görüntüsü getirilir. Bir fork'un kendi anlık görüntüleri vardır, bu yüzden fork'u `name:tag` olarak adlandırın. `--at <time|snapshot>` başka birini seçer, `--from <storeId>` adı verilen bir [yedek deposunu](/tr/docs/backup-destinations) okur.
 - **Betik.** Deponun yedekleri iki makineden geliyorsa ve `rdc` hangisinin kastedildiğini anlayamıyorsa betik reddedilir. Makineyi bir kez `mail@<machine>` olarak adlandırın; aynı komut her gece çalışır. Yapılandırmada bulunmayan bir makine için ret mesajı, adı yerine kullanılacak bir kod yazdırır.
 - **Devam etme.** Yarıda kesilen bir getirme kısmi kopyayı korur ve aynı komut devam eder.
 
@@ -73,6 +73,6 @@ Ani sonlandırılan bir aktarım anlık görüntüsünü geride bırakabilir. `r
 
 ## İlgili sayfalar
 
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Makineden makineye kopyalar](/en/docs/backup-restore-machine-copy)
-- [Temizleme](/en/docs/pruning)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Makineden makineye kopyalar](/tr/docs/backup-restore-machine-copy)
+- [Temizleme](/tr/docs/pruning)

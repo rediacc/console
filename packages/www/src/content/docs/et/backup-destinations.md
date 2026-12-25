@@ -1,6 +1,6 @@
 ---
 title: "Varunduse sihtkohad"
-description: "Saada iga varundusstrateegia rohkem kui ühte varukoopiahoidlasse, taasta varukoopiahoidlast, mis hoiab parimat hetktõmmist, ja loe ühte olekurida sihtkoha kohta."
+description: "Saada iga varundusstrateegia rohkem kui ühte hoidlasse, taasta hoidlast, mis hoiab parimat hetktõmmist, ja loe ühte olekurida sihtkoha kohta."
 category: "Guides"
 tags:
   - backup
@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: et
 sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Varunduse sihtkohad
@@ -29,7 +29,7 @@ Registreerimine on konto API kutse, mitte `rdc` käsk: `POST /backups/stores` re
 
 Server kontrollib varukoopiahoidlat enne vastuvõtmist. Varukoopiahoidlad, mis kontrollsummasid ei jõusta, lükatakse tagasi, lõpp-punktid peavad olema HTTPS pordil 443 väljaspool sisevõrke ja varukoopiahoidla, mis kustutamisest keeldub, registreeritakse puhastus keelatuna. Olemasoleva ID registreerimine roteerib selle mandaadid. Varukoopiahoidlat ei saa kõrvaldada, kuni lubatud sihtkoht seda nimetab, ja `home` ei saa kõrvaldada.
 
-Plaan piirab varukoopiahoidlate arvu, `home` kaasa arvatud: Tasuta litsents 1, Tasuta 2, Professional 3, Business 5, Enterprise 10.
+Pakett piirab varukoopiahoidlate arvu, `home` kaasa arvatud: Tasuta litsents 1, Tasuta 2, Professional 3, Business 5, Enterprise 10.
 
 ## Sihtkoha varukoopiahoidla nimetamine
 
@@ -59,7 +59,7 @@ Ilma `--from` järjestab kontoserver põlvnemisliini hoidvad varukoopiahoidlad, 
 
 ## Kvoot ja puhastus
 
-Hostitud varukoopiahoidlad lähevad plaani kvooti füüsiliste unikaalsete salvestatud baitidena, mida näitab `rdc backup usage`. Kliendi ämbri baite ei loeta, kuid selle jaoks hoitavaid metaandmeid mõõdetakse nagu hostitud varukoopiahoidla omi.
+Hostitud varukoopiahoidlad lähevad paketi kvooti füüsiliste unikaalsete salvestatud baitidena, mida näitab `rdc backup usage`. Kliendi ämbri baite ei loeta, kuid selle jaoks hoitavaid metaandmeid mõõdetakse nagu hostitud varukoopiahoidla omi.
 
 Varukoopiahoidla, mille puhastus on keelatud, hoiab iga objekti. Aegunud hetktõmmiseid enam taastamiseks ei pakuta ja ämber kasvab, kuni sama ID registreeritakse uuesti võtmetega, mis tohivad kustutada.
 

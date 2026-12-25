@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.4
 language: ar
 sourceHash: "d9a509cf877e79ad"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # الاحتفاظ بالنسخ الاحتياطية والتخزين
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 تستطيع الاستراتيجية حمل السياسة لمستودعاتها: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`، ويزيلها `--retention none`. وتُحمى أيضاً اللقطات التي تجتاز فحوصها، راجع [التحقق والإصلاح](/ar/docs/backup-restore-verify).
 
-تُحذف لقطة واحدة بالأمر `rdc backup snapshots delete my-app <snapshot-id>`، وتُحرَّر البيانات التي لا يستخدمها غيرها في جمع المهملات التالي. وتُرفض لقطة نسخة متفرعة تحت اسم تطبيقها، لذا سمِّ النسخة المتفرعة، بصيغة `my-app:test`. وعندما لا يعود مستودع اللقطة موجوداً في الإعدادات، يحذفها إنسان في طرفية ويكتب معرّفها. وينطبق الأمر نفسه على `rdc backup purge --lineage <id>` عندما لا تبقى من التطبيق سوى نسخه المتفرعة.
+تُحذف لقطة واحدة بالأمر `rdc backup snapshots delete my-app <snapshot-id>`، وتُحرَّر البيانات التي لا يستخدمها غيرها في جمع المهملات التالي. ويُرفض حذف لقطة نسخة متفرعة تحت اسم تطبيقها، لذا سمِّ النسخة المتفرعة، بصيغة `my-app:test`. وعندما لا يعود مستودع اللقطة موجوداً في الإعدادات، يحذفها شخص في طرفية ويكتب معرّفها. وينطبق الأمر نفسه على `rdc backup purge --lineage <id>` عندما لا تبقى من التطبيق سوى نسخه المتفرعة.
 
 ## التدمير المؤجَّل
 

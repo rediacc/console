@@ -8,15 +8,15 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: et
-sourceHash: "9abc81b10c621981"
-sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
+sourceHash: "627a588de12e6a1c"
+sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
 ---
 
 # Ajastatud varukoopiad
 
 Strateegia on nimega ajakava koos varundusrežiimi, valikulise ribalaiuse piirangu, hoidlafiltrite ja säilituspoliitikaga. Strateegiad seotakse masinatega ning juurutamine muudab seotud strateegiad masinas ajastatud taimeriteks.
 
-Levinud seadistus on tunnipõhine kuum strateegia kõigile hoidlatele pluss nädalapõhine külm hoidlatele, mis vajavad [rakendusega ühtlaseid hetktõmmiseid](/et/docs/backup-restore-cold). Jagatud lahtrid salvestatakse ühe korra.
+Levinud seadistus on tunnipõhine kuum strateegia kõigile originaalhoidlatele pluss nädalapõhine külm hoidlatele, mis vajavad [rakendusega ühtlaseid hetktõmmiseid](/et/docs/backup-restore-cold). Jagatud lahtrid salvestatakse ühe korra.
 
 ## Strateegia määramine
 
@@ -32,13 +32,35 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--mode <hot\|cold>` | Varundusrežiim |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Üleslaadimise, kettalugemise ja protsessori ülempiirid. `none` kustutab kaks viimast |
 | `--include <repos>`, `--exclude <repos>` | Komadega eraldatud filtrid. Ühe seadmine kustutab teise ja `none` kustutab filtri |
+| `--include-forks`, `--no-include-forks` | Varunda ka kõigi strateegia kaetud hoidlate hargnemised. Vaikimisi väljas |
 | `--retention <spec>` | Näiteks `last=7,daily=7,weekly=4,monthly=6`. `none` eemaldab selle |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Vaata [Kriitilise taseme varukoopiad](/et/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Lülita strateegia sisse või välja |
 
-Ilma lipuga `--include` katab strateegia kõik andmehoidla hoidlad. Paljas nimi katab hoidla ja selle hargnemised ning `name:tag` ühe hargnemise. Tundmatud nimed lükatakse strateegia salvestamisel tagasi.
+Tundmatud nimed lükatakse strateegia salvestamisel tagasi.
 
 Loetle ja uuri käskudega `rdc backup strategy list` ja `rdc backup strategy show <name>`. Eemalda käsuga `rdc backup strategy remove <name>`, lisa `--unbind`, et see igast masinast lahti siduda, või `--destination <name>`, et eemaldada ainult üks sihtkoht.
+
+## Originaalid ja hargnemised
+
+Strateegia varundab originaale. Hargnemine on töötamiseks mõeldud koopia, seega on selle varundamine valikuline. Ilma lipuga `--include` katab strateegia kõik andmehoidlas oleva, välja arvatud konfiguratsiooni kirja pandud hargnemised. Hoidla, mida konfiguratsioon ei tunne, jääb kaetuks.
+
+| Mida varundada | Kasuta |
+|------------|-----|
+| Üks originaal | `--include shop` |
+| Üks hargnemine | `--include shop:test` |
+| Originaal ja selle hargnemised | `--include 'shop:*'` |
+| Kõik hargnemised | `--include-forks` |
+
+`--include` piirab strateegia nimedega, mida see loetleb. Et lisada üks hargnemine strateegiale, mis katab kõik, anna hargnemisele sihtmärk valikuga `--repo-rpo shop:test=24h` või kasuta teist strateegiat. `--exclude shop` jätab välja originaali ja `--exclude 'shop:*'` ka selle hargnemised.
+
+Hargnemise loomine, kustutamine või edendamine rdc-ga arvutis uuendab juurutatud ajakava. See jääb samaks, kui käsk jooksis hostitud teenuse kaudu, kui varukoopia parajasti töötab või kui taimerid ei nimeta ühtegi kontoserverit. rdc annab sellest siis teada ning `rdc backup schedule -m server-1` uuendab ajakava. Pärast edendamist jäävad originaalile tema varukoopiad, nüüd edendatud andmetega.
+
+Kui originaal kustutatakse või hargnemine konfiguratsioonis ümber nimetatakse, võib hargnemisest saada originaal, mille taimerid endiselt välja jätavad. `rdc backup status` nimetab sellise rakenduse ja lõpetab koodiga 1.
+
+rdc 4.0.1-ga juurutatud ajakava varundab ka hargnemisi. Pärast uuendamist käivita üks kord `rdc backup schedule -m server-1` sellest konfiguratsioonist, millega ajakava juurutati. Käivitus kuvab esmalt originaalid, mis jäävad, ja hargnemised, mis jäetakse välja, ning `--dry-run` kuvab sama ilma midagi muutmata. Seni varundatud hargnemised nimetatakse hoiatuses koos nende ID-dega, sest mõnes teises konfiguratsioonis võib neist mõni olla originaal. Juba salvestatud hetktõmmiseid ei kustutata.
+
+Enne `--include-forks` kasutamist uuenda rdc igas arvutis, mis konfiguratsiooni jagab: rdc 4.0.1 kaotab selle seade konfiguratsiooni salvestamisel.
 
 ## Sidumine ja juurutamine
 
@@ -58,7 +80,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` käivitab varukoopia kohe, ka siis, kui taimereid pole juurutatud. `status` näitab taimereid, hiljutisi tulemusi ja ühte rida sihtkoha kohta ning nimetab iga hoidla, mille oma varukoopia on seiskunud. Jäta strateegia nimi ära, et tegutseda kõigiga.
+`run` käivitab varukoopia kohe, ka siis, kui taimereid pole juurutatud. `status` näitab taimereid, hiljutisi tulemusi ja ühte rida sihtkoha kohta ning nimetab iga hoidla, mille oma varukoopia on seiskunud. Hargnemine, mida ükski ajakava ei kata, loetletakse valikulisena ega ole leid. Jäta strateegia nimi ära, et tegutseda kõigiga.
 
 ## Suured hoidlad sagedastest strateegiatest välja
 

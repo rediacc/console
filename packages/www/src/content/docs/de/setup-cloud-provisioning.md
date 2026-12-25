@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: de
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # Cloud-Bereitstellung
@@ -70,6 +70,8 @@ rdc machine deprovision prod-2
 ```
 
 Der Befehl zerstört die virtuelle Maschine und entfernt sie aus der Config. Er fragt nach einer Bestätigung, außer `--force` wird angegeben, und funktioniert nur für Maschinen, die mit `machine provision` angelegt wurden. `--archive-repos` archiviert die Config-Einträge der auf der Maschine platzierten Repositories, wobei die Zugangsdaten erhalten und wiederherstellbar bleiben.
+
+Der Befehl listet zuerst die Repositories auf der Maschine auf. Er wird abgelehnt, auch mit `--force`, wenn eines davon nicht von der aktuellen Config genannt wird oder wenn sich die Liste nicht lesen lässt, weil das Repository einer anderen Config verloren ginge. Eine Maschine, die nicht mehr existiert oder nicht mehr antwortet, entfernen Sie mit `rdc machine remove prod-2` aus der Config, was nichts zerstört. Existiert der Server noch, löschen Sie ihn danach beim Anbieter.
 
 ## Verwandte Themen
 

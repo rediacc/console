@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.4
 language: es
 sourceHash: "d9a509cf877e79ad"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # Retención y almacenamiento de copias de seguridad

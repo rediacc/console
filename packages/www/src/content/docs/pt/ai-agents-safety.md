@@ -13,7 +13,7 @@ subcategory: ai-agents
 order: 35
 language: pt
 sourceHash: "2785faa0c49f636b"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
 Quando o Claude Code, o Cursor, a Gemini CLI, a Copilot CLI ou um assistente semelhante conduz o `rdc`, a CLI deteta-o e aplica regras mais estritas do que para uma pessoa ao teclado. As salvaguardas mantêm-se mesmo que o agente tente argumentar para as contornar.

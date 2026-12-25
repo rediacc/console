@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: zh
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # 云置备
@@ -70,6 +70,8 @@ rdc machine deprovision prod-2
 ```
 
 该命令会销毁虚拟机并将其从配置中移除。除非给出 `--force`，否则它会要求确认，且只适用于用 `machine provision` 创建的机器。`--archive-repos` 会归档放置在该机器上的仓库的配置条目，凭证会被保留并可恢复。
+
+该命令会先列出机器上的仓库。当其中某个仓库未被当前配置提及，或无法读取该列表时，命令会被拒绝，即使带有 `--force` 也是如此，因为另一个配置的仓库会因此丢失。已经不存在或不再响应的机器，用 `rdc machine remove prod-2` 从配置中移除，该命令不会销毁任何东西。如果服务器仍然存在，之后请在提供商处删除它。
 
 ## 相关内容
 

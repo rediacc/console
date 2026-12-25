@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.5
 language: ru
 sourceHash: "95856f79d2165988"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Проверка и восстановление резервных копий

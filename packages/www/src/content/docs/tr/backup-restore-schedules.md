@@ -8,15 +8,15 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: tr
-sourceHash: "9abc81b10c621981"
-sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
+sourceHash: "627a588de12e6a1c"
+sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
 ---
 
 # Zamanlanmış Yedekler
 
 Strateji; bir yedekleme modu, isteğe bağlı bir bant genişliği sınırı, depo filtreleri ve bir saklama politikası içeren adlandırılmış bir zamanlamadır. Stratejiler makinelere bağlanır ve bir dağıtım, bağlı olanları makinede zamanlayıcılara dönüştürür.
 
-Yaygın bir kurulum, her depo için saatlik bir sıcak strateji ile [uygulama tutarlı anlık görüntüler](/en/docs/backup-restore-cold) gerektiren depolar için haftalık bir soğuk stratejidir. Ortak hücreler bir kez saklanır.
+Yaygın bir kurulum, her özgün depo için saatlik bir sıcak strateji ile [uygulama tutarlı anlık görüntüler](/tr/docs/backup-restore-cold) gerektiren depolar için haftalık bir soğuk stratejidir. Ortak hücreler bir kez saklanır.
 
 ## Strateji tanımlama
 
@@ -27,18 +27,40 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | Seçenek | Etki |
 |--------|--------|
-| `--destination <name>` | Hedef için bir etiket. Bir yedek deposu seçmek için `--target <storeId>` ekleyin, bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations) |
+| `--destination <name>` | Hedef için bir etiket. Bir yedek deposu seçmek için `--target <storeId>` ekleyin, bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations) |
 | `--cron <expression>` | `"0 2 * * *"` gibi zamanlama |
 | `--mode <hot\|cold>` | Yedekleme modu |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Yükleme, disk okuma ve CPU sınırları. `none` son ikisini temizler |
 | `--include <repos>`, `--exclude <repos>` | Virgülle ayrılmış filtreler. Birini ayarlamak diğerini temizler ve `none` bir filtreyi temizler |
+| `--include-forks`, `--no-include-forks` | Stratejinin kapsadığı her deponun fork'larını da yedekler. Varsayılan olarak kapalıdır |
 | `--retention <spec>` | Örneğin `last=7,daily=7,weekly=4,monthly=6`. `none` onu kaldırır |
-| `--rpo`, `--repo-rpo`, `--repo-cell-size` | Bkz. [Kritik seviye yedekler](/en/docs/backup-restore-critical) |
+| `--rpo`, `--repo-rpo`, `--repo-cell-size` | Bkz. [Kritik seviye yedekler](/tr/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Stratejiyi açar veya kapatır |
 
-`--include` olmadan bir strateji veri deposundaki her depoyu kapsar. Çıplak bir ad depoyu ve fork'larını, `name:tag` ise tek bir fork'u kapsar. Bilinmeyen adlar, strateji kaydedilirken reddedilir.
+Bilinmeyen adlar, strateji kaydedilirken reddedilir.
 
 Listelemek ve incelemek için `rdc backup strategy list` ve `rdc backup strategy show <name>` kullanın. Kaldırmak için `rdc backup strategy remove <name>` kullanın; her makineden çıkarmak için `--unbind`, yalnızca bir hedefi kaldırmak için `--destination <name>` ekleyin.
+
+## Özgün depolar ve fork'lar
+
+Bir strateji özgün depoları yedekler. Fork, üzerinde çalışmak için bir kopyadır; bu yüzden yedeklenmesi isteğe bağlıdır. `--include` olmadan bir strateji, yapılandırmada kayıtlı fork'lar dışında veri deposundaki her şeyi kapsar. Yapılandırmanın bilmediği bir depo kapsamda kalır.
+
+| Yedeklenecek | Kullanın |
+|------------|-----|
+| Bir özgün depo | `--include shop` |
+| Bir fork | `--include shop:test` |
+| Bir özgün depo ve fork'ları | `--include 'shop:*'` |
+| Tüm fork'lar | `--include-forks` |
+
+`--include`, bir stratejiyi listelediği adlarla sınırlar. Her şeyi kapsayan bir stratejiye tek bir fork eklemek için fork'a `--repo-rpo shop:test=24h` ile bir hedef verin ya da ikinci bir strateji kullanın. `--exclude shop` özgün depoyu, `--exclude 'shop:*'` ise fork'larını da dışarıda bırakır.
+
+Bir bilgisayarda rdc ile bir fork oluşturmak, silmek veya promote etmek, dağıtılmış zamanlamayı günceller. Barındırılan hizmet üzerinden çalışan bir komuttan sonra, bir yedekleme sürerken ve zamanlayıcılar hiçbir hesap sunucusu belirtmediğinde zamanlama olduğu gibi kalır. rdc bu durumda bunu söyler ve `rdc backup schedule -m server-1` zamanlamayı günceller. Promote işleminden sonra özgün depo yedeklerini korur; bundan sonra promote edilen veri yedeklenir.
+
+Yapılandırmada özgün depo silindiğinde ya da bir fork yeniden adlandırıldığında fork, zamanlayıcıların hâlâ dışarıda bıraktığı bir özgün depo haline gelebilir. `rdc backup status` böyle bir uygulamanın adını verir ve 1 koduyla çıkar.
+
+rdc 4.0.1 ile dağıtılmış bir zamanlama fork'ları da yedekler. Güncellemeden sonra `rdc backup schedule -m server-1` komutunu, zamanlamayı dağıtan yapılandırmadan bir kez çalıştırın. Çalıştırma önce kapsamda kalan özgün depoları ve dışarıda bırakılan fork'ları yazdırır; `--dry-run` aynısını hiçbir değişiklik yapmadan yazdırır. O zamana kadar yedeklenen fork'ların adları, kimlikleriyle birlikte bir uyarıda belirtilir, çünkü başka bir yapılandırmada bunlardan biri özgün depo olarak kayıtlı olabilir. Daha önce saklanmış anlık görüntüler silinmez.
+
+`--include-forks` kullanmadan önce, yapılandırmayı paylaşan her bilgisayarda rdc'yi güncelleyin: rdc 4.0.1 yapılandırmayı kaydederken bu ayarı atar.
 
 ## Bağlama ve dağıtma
 
@@ -58,18 +80,18 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run`, hiçbir zamanlayıcı dağıtılmamış olsa bile bir yedeği hemen başlatır. `status` zamanlayıcıları, son sonuçları ve hedef başına bir satırı gösterir, kendi yedeği durmuş olan her depoyu da adıyla belirtir. Hepsi üzerinde işlem yapmak için strateji adını atlayın.
+`run`, hiçbir zamanlayıcı dağıtılmamış olsa bile bir yedeği hemen başlatır. `status` zamanlayıcıları, son sonuçları ve hedef başına bir satırı gösterir, kendi yedeği durmuş olan her depoyu da adıyla belirtir. Hiçbir zamanlamanın kapsamadığı bir fork isteğe bağlı olarak listelenir ve bulgu sayılmaz. Hepsi üzerinde işlem yapmak için strateji adını atlayın.
 
 ## Büyük depoları sık stratejilerin dışında tutma
 
-Büyük, tamamen yeniden üretilebilir bir depo ya da yedeği aralıktan uzun sürecek bir depo, `--include` ile haftalık bir stratejiye aittir; çünkü bir taşma, sırasındaki her zamanlayıcı tetiklenmesini düşürür ([Soğuk anlık görüntüler](/en/docs/backup-restore-cold)). Yalnızca ham kaynakları yedeklemek çoğunlukla yeterlidir.
+Büyük, tamamen yeniden üretilebilir bir depo ya da yedeği aralıktan uzun sürecek bir depo, `--include` ile haftalık bir stratejiye aittir; çünkü bir taşma, sırasındaki her zamanlayıcı tetiklenmesini düşürür ([Soğuk anlık görüntüler](/tr/docs/backup-restore-cold)). Yalnızca ham kaynakları yedeklemek çoğunlukla yeterlidir.
 
 ## Havuz alanı ve kesintiler
 
-Her çalıştırma, anlıktaki bir veri deposu anlık görüntüsünden çalışır; böylece depolar yazmaya devam ederken veri tutarlıdır. Çalıştırma bitene kadar bu anlık görüntü paylaşılan blokları sabitler; bu yüzden silmeler ve [trim işlemleri](/en/docs/repositories-storage#reclaim-space-with-trim) daha az alan açar. [Depolama sağlığı raporu](/en/docs/monitoring#storage-health) ne kadarının sabitlendiğini gösterir. Bir durdurma veya yeniden başlatma aktarımı iptal eder ve sonraki çalıştırma zaten saklanmış hücrelerden devam eder.
+Her çalıştırma, anlıktaki bir veri deposu anlık görüntüsünden çalışır; böylece depolar yazmaya devam ederken veri tutarlıdır. Çalıştırma bitene kadar bu anlık görüntü paylaşılan blokları sabitler; bu yüzden silmeler ve [trim işlemleri](/tr/docs/repositories-storage#reclaim-space-with-trim) daha az alan açar. [Depolama sağlığı raporu](/tr/docs/monitoring#storage-health) ne kadarının sabitlendiğini gösterir. Bir durdurma veya yeniden başlatma aktarımı iptal eder ve sonraki çalıştırma zaten saklanmış hücrelerden devam eder.
 
 ## İlgili sayfalar
 
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Yedekleme Hedefleri](/en/docs/backup-destinations)
-- [Saklama ve depolama](/en/docs/backup-restore-retention)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Yedekleme Hedefleri](/tr/docs/backup-destinations)
+- [Saklama ve depolama](/tr/docs/backup-restore-retention)

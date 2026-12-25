@@ -13,7 +13,7 @@ subcategory: ai-agents
 order: 35
 language: de
 sourceHash: "2785faa0c49f636b"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
 Wenn Claude Code, Cursor, Gemini CLI, Copilot CLI oder ein ähnlicher Assistent `rdc` steuert, erkennt die CLI das und wendet strengere Regeln an als bei einem Menschen an der Tastatur. Die Schutzmaßnahmen halten auch dann, wenn der Agent versucht, sich herauszureden.
@@ -23,7 +23,7 @@ Wenn Claude Code, Cursor, Gemini CLI, Copilot CLI oder ein ähnlicher Assistent 
 - **Erlaubt:** Config mit geschwärzten Secrets lesen (`config show`, `config field get`) sowie `config field set`, wenn sich nur öffentliche Felder ändern oder das richtige `--current` mitgegeben wird.
 - **Abgelehnt, mit Alternative für den Menschen:** jedes `--reveal` (stattdessen `--digest`) und `term connect <machine>` ohne Repository (ein Repository forken und sich mit dem Fork verbinden).
 - **Abgelehnt, ohne Ausnahme:** `config edit` in jeder Form, `config field rotate`, das Wiederherstellen des Backups einer Config und `vault disable`. Ebenso das Ändern der Richtlinie, des Account-Servers, der Verknüpfung mit dem Config-Store, der Adresse eines KI-Anbieters, der Quelle eines Cloud-Provider-Moduls oder des renet-Pfads in der Config. Das erledigt ein Mensch an einem Terminal.
-- **Ohne Zustimmung abgelehnt:** die Änderung eines Grand-Repositorys (Produktion), die Änderung, wer sich an einer Maschine anmelden darf (`config access`, `machine access`), sowie Lifecycle-Operationen für Cluster oder Datastores.
+- **Ohne Zustimmung abgelehnt:** die Änderung eines Grand-Repositorys (Produktion), jede Änderung daran, wer sich an einer Maschine anmelden darf (`config access`, `machine access`), sowie Lifecycle-Operationen für Cluster oder Datastores.
 
 Jede Ablehnung wird ins [Audit-Log](/de/docs/ai-agents-safety-audit) geschrieben. Für das Bearbeiten der ganzen Config gibt es keinen Weg für Agenten, weil die Config die Verschlüsselungszugangsdaten jedes Repositorys enthält.
 

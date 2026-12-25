@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: pt
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # Cópia de Segurança e Restauro
@@ -31,7 +31,7 @@ rdc backup manifests my-app
 rdc backup usage
 ```
 
-A primeira execução envia todas as células escritas. As execuções seguintes enviam apenas as células que o armazenamento ainda não tem, e cada snapshot restaura diretamente, sem cadeia de incrementos. Os snapshots precisam de um servidor de contas acessível pela máquina e de um repositório licenciado; sem eles o comando é recusado, `--dry-run` incluído. Consulte [Snapshots](/pt/docs/backup-restore-snapshots).
+A primeira execução envia todas as células escritas. As execuções seguintes enviam apenas as células que o armazenamento ainda não tem, e cada snapshot restaura diretamente, sem cadeia de incrementos. Os snapshots precisam de um servidor de conta acessível pela máquina e de um repositório licenciado; sem eles o comando é recusado, `--dry-run` incluído. Consulte [Snapshots](/pt/docs/backup-restore-snapshots).
 
 ## Restaurar
 
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Liste os ids completos dos snapshots com `rdc backup manifests my-app -o json`; a tabela mostra uma forma abreviada. A lista inclui também os snapshots dos seus forks e das máquinas onde esteve antes, cada um com o seu repositório e a sua máquina.
-2. Escolha o ponto no tempo com `--at`, que aceita um id de snapshot ou uma hora RFC 3339. Uma hora resolve-se para o snapshot mais recente deste repositório nesta máquina igual ou anterior a ela, e uma hora sem snapshot anterior é recusada. Antes de ler o que quer que seja, o restauro diz de que repositório, máquina e momento é o snapshot. Se o snapshot for de outro repositório, como um fork, pergunta primeiro, e sem terminal para.
+1. Liste os ids completos dos snapshots com `rdc backup manifests my-app -o json`; a tabela mostra uma forma abreviada. A lista inclui também os snapshots dos forks do repositório e os de máquinas onde esteve antes, cada um com o seu repositório e a sua máquina.
+2. Escolha o ponto no tempo com `--at`, que aceita um id de snapshot ou uma hora RFC 3339. Uma hora resolve-se para o snapshot mais recente deste repositório proveniente desta máquina, igual ou anterior a essa hora, e uma hora sem snapshot anterior é recusada. Antes de ler o que quer que seja, o restauro diz de que repositório, máquina e momento é o snapshot. Se o snapshot for de outro repositório, como um fork, pergunta primeiro, e sem terminal interrompe-se.
 3. Dê nome ao resultado com `--as`. Um restauro com um novo nome não substitui nada, e um nome que já existe é recusado.
 4. Acrescente `--up` para implementar o repositório depois da transferência.
 
@@ -54,7 +54,7 @@ Os segredos guardados na Rediacc não voltam com um restauro: omita `--up`, volt
 | Opção | Efeito |
 |------|--------|
 | `--from <storeId>` | Lê um armazenamento indicado, sem alternativa. Consulte [Destinos de Backup](/pt/docs/backup-destinations) |
-| `--any-stream` | Com `--at`, lista também os backups de forks e de outras máquinas e pergunta qual usar. Sem terminal, o comando para com a lista, e com um id de snapshot a opção confirma que se pretende outro repositório |
+| `--any-stream` | Com `--at`, lista também os backups de forks e de outras máquinas e pergunta qual usar. Sem terminal, o comando termina mostrando a lista, e com um id de snapshot a opção confirma que se pretende outro repositório |
 | `--path <file-or-dir>` | Restaura apenas esse caminho, com `--at` |
 | `--to <dir>` | Com `--path`, onde o colocar |
 | `--no-seed` | Obtém todos os chunks do armazenamento, o que comprova que o armazenamento é legível |
@@ -64,7 +64,7 @@ O [armazenamento de configuração](/pt/docs/config-storage) devolve a credencia
 
 Um backup só abre com a frase-passe do disco do seu repositório, e a conta nunca a tem em forma legível. A frase-passe está na configuração da estação de trabalho que criou o repositório.
 
-- **Com o armazenamento de configuração.** Execute `rdc auth login`, depois `rdc vault enable`, adicione a máquina nova e restaure. Uma chave de desbloqueio ou o código de recuperação abre o armazenamento.
+- **Com o armazenamento de configuração.** Execute `rdc auth login`, depois `rdc vault enable`, adicione a máquina nova e restaure. Uma chave de desbloqueio ou o código de recuperação abre o armazenamento de configuração.
 - **Sem ele.** Copie o ficheiro de configuração da estação de trabalho antiga, ou uma cópia de segurança desse ficheiro, para o diretório de configuração e indique-o com `--config <name>`. Quando não resta nenhuma cópia, ninguém consegue abrir os backups. O `rdc vault enable` evita esta situação, desde que tenha sido executado antes da perda.
 
 ## Retenção

@@ -8,15 +8,15 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: es
-sourceHash: "9abc81b10c621981"
-sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
+sourceHash: "627a588de12e6a1c"
+sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
 ---
 
 # Copias de seguridad programadas
 
 Una estrategia es una programación con nombre, con un modo de copia, un límite de ancho de banda opcional, filtros de repositorios y una política de retención. Las estrategias se vinculan a máquinas, y un despliegue convierte las vinculadas en temporizadores programados en la máquina.
 
-Una configuración habitual es una estrategia en caliente cada hora para todos los repositorios, más una semanal en frío para los repositorios que necesitan [instantáneas coherentes con la aplicación](/es/docs/backup-restore-cold). Las celdas compartidas se guardan una sola vez.
+Una configuración habitual es una estrategia en caliente cada hora para todos los repositorios originales, más una semanal en frío para los repositorios que necesitan [instantáneas coherentes con la aplicación](/es/docs/backup-restore-cold). Las celdas compartidas se guardan una sola vez.
 
 ## Definir una estrategia
 
@@ -32,13 +32,35 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--mode <hot\|cold>` | Modo de copia |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Límites de subida, de lectura de disco y de CPU. `none` borra los dos últimos |
 | `--include <repos>`, `--exclude <repos>` | Filtros separados por comas. Definir uno borra el otro, y `none` borra un filtro |
+| `--include-forks`, `--no-include-forks` | Hacer también copias de seguridad de los forks de cada repositorio que cubre la estrategia. Desactivado por defecto |
 | `--retention <spec>` | Por ejemplo `last=7,daily=7,weekly=4,monthly=6`. `none` lo elimina |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Consulta [Copias de seguridad de nivel crítico](/es/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Activa o desactiva la estrategia |
 
-Sin `--include`, una estrategia cubre todos los repositorios del datastore. Un nombre solo cubre el repositorio y sus forks, y `name:tag` un único fork. Los nombres desconocidos se rechazan al guardar la estrategia.
+Los nombres desconocidos se rechazan al guardar la estrategia.
 
 Lista e inspecciona con `rdc backup strategy list` y `rdc backup strategy show <name>`. Elimina con `rdc backup strategy remove <name>`, añade `--unbind` para quitarla de todas las máquinas, o `--destination <name>` para eliminar solo un destino.
+
+## Originales y forks
+
+Una estrategia hace copias de seguridad de los originales. Un fork es una copia para trabajar, así que su copia de seguridad es opcional. Sin `--include`, una estrategia cubre todo lo que hay en el datastore excepto los forks registrados en la configuración. Un repositorio que la configuración no conoce sigue cubierto.
+
+| Para hacer copia de seguridad de | Usa |
+|------------|-----|
+| Un original | `--include shop` |
+| Un fork | `--include shop:test` |
+| Un original y sus forks | `--include 'shop:*'` |
+| Todos los forks | `--include-forks` |
+
+`--include` limita una estrategia a los nombres que lista. Para añadir un fork a una estrategia que lo cubre todo, dale al fork un objetivo con `--repo-rpo shop:test=24h`, o usa una segunda estrategia. `--exclude shop` deja fuera el original, y `--exclude 'shop:*'` también sus forks.
+
+Crear, eliminar o promover un fork con rdc en un ordenador actualiza la programación desplegada. Se queda como está cuando el comando se ejecutó a través del servicio alojado, cuando hay una copia de seguridad en ejecución o cuando los temporizadores no nombran ningún servidor de cuentas. rdc lo indica entonces, y `rdc backup schedule -m server-1` la actualiza. Después de promover un fork, el original conserva sus copias de seguridad, ahora con los datos promovidos.
+
+Cuando se elimina el original o se cambia el nombre de un fork en la configuración, el fork puede convertirse en un original que los temporizadores siguen dejando fuera. `rdc backup status` nombra esa aplicación y termina con 1.
+
+Una programación desplegada con rdc 4.0.1 también hace copias de seguridad de los forks. Ejecuta `rdc backup schedule -m server-1` una vez después de la actualización, desde la configuración que la desplegó. La ejecución muestra primero los originales que se mantienen y los forks que se dejan fuera, y `--dry-run` muestra lo mismo sin cambiar nada. Los forks de los que se hacían copias de seguridad hasta entonces se nombran en una advertencia, con sus ids, porque otra configuración puede tener uno de ellos como original. Las instantáneas ya almacenadas no se eliminan.
+
+Actualiza rdc en todos los ordenadores que comparten la configuración antes de usar `--include-forks`: rdc 4.0.1 descarta ese ajuste al guardar la configuración.
 
 ## Vincular y desplegar
 
@@ -58,7 +80,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` inicia una copia ahora, incluso cuando no hay temporizadores desplegados. `status` muestra los temporizadores, los resultados recientes y una fila por destino, y nombra cada repositorio cuya propia copia se ha detenido. Omite el nombre de la estrategia para actuar sobre todas.
+`run` inicia una copia ahora, incluso cuando no hay temporizadores desplegados. `status` muestra los temporizadores, los resultados recientes y una fila por destino, y nombra cada repositorio cuya propia copia se ha detenido. Un fork que ninguna programación cubre aparece como opcional y no es un hallazgo. Omite el nombre de la estrategia para actuar sobre todas.
 
 ## Mantener los repositorios grandes fuera de las estrategias frecuentes
 

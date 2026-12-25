@@ -9,12 +9,12 @@ subcategory: data-protection
 order: 7.4
 language: ko
 sourceHash: "d9a509cf877e79ad"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # 백업 보존과 스토리지
 
-서버가 청크 저장소에 대한 보존을 강제하므로 클라이언트 측 정리가 필요 없습니다. 정책은 리포지토리 계보에 속합니다. 리포지토리와 그 포크는 하나의 이력을 공유하며, 이름에 설정한 정책이 그 가족 전체를 다룹니다. 각 백업 스트림(머신 하나의 리포지토리 하나)도 개별적으로 보호되므로, 보존이 스트림의 최신 스냅샷이나 현재 앵커를 제거하는 일은 없으며, 이력을 정리하는 포크가 다른 스트림의 하한을 소모할 수도 없습니다.
+서버가 청크 저장소에 대한 보존을 강제하므로 클라이언트 측 정리가 필요 없습니다. 정책은 리포지터리 계보에 속합니다. 리포지터리와 그 포크는 하나의 이력을 공유하며, 이름에 설정한 정책이 그 가족 전체를 다룹니다. 각 백업 스트림(머신 하나의 리포지터리 하나)도 개별적으로 보호되므로, 보존이 스트림의 최신 스냅샷이나 현재 앵커를 제거하는 일은 없으며, 이력을 정리하는 포크가 다른 스트림의 하한을 소모할 수도 없습니다.
 
 선언된 정책이 없으면 서버나 요금제의 기본값이 적용됩니다.
 
@@ -40,9 +40,9 @@ rdc backup retention clear my-app
 | `--keep-within <duration>` | `24h`처럼 스트림의 최신 스냅샷으로부터 그 기간 안의 모든 스냅샷 |
 | `--stream <id>` | 정책을 스트림 하나에 적용 |
 
-전략은 자신의 리포지토리에 대한 정책을 가질 수 있습니다. `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`이며 `--retention none`은 이를 제거합니다. 검사를 통과한 스냅샷도 보호됩니다. [검증과 복구](/en/docs/backup-restore-verify)를 참고하세요.
+전략은 자신의 리포지터리에 대한 정책을 가질 수 있습니다. `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`이며 `--retention none`은 이를 제거합니다. 검사를 통과한 스냅샷도 보호됩니다. [검증과 복구](/ko/docs/backup-restore-verify)를 참고하세요.
 
-스냅샷 하나는 `rdc backup snapshots delete my-app <snapshot-id>`로 삭제하며, 그것만 사용하던 데이터는 다음 가비지 컬렉션이 비웁니다. 포크의 스냅샷은 해당 앱의 이름으로는 거부되므로, `my-app:test`처럼 포크를 지정합니다. 스냅샷의 리포지토리가 더 이상 구성에 없으면, 사람이 터미널에서 해당 id를 입력해 삭제합니다. 앱의 포크만 남은 경우의 `rdc backup purge --lineage <id>`도 마찬가지입니다.
+스냅샷 하나는 `rdc backup snapshots delete my-app <snapshot-id>`로 삭제하며, 그것만 사용하던 데이터는 다음 가비지 컬렉션이 비웁니다. 포크의 스냅샷은 해당 앱의 이름으로는 삭제가 거부되므로, `my-app:test`처럼 포크를 지정합니다. 스냅샷의 리포지터리가 더 이상 구성에 없으면, 사람이 터미널에서 해당 id를 입력해 삭제합니다. 앱의 포크만 남은 경우의 `rdc backup purge --lineage <id>`도 마찬가지입니다.
 
 ## 지연된 파기
 
@@ -52,7 +52,7 @@ rdc backup immutability set 7
 rdc backup undelete <snapshot-id>
 ```
 
-`D`일(0에서 30)의 기간이 있으면 스냅샷 삭제, 리포지토리 퍼지(`rdc backup purge`), 더 적게 보관하는 보존 변경은 모두 `D`일을 기다리며, 그때까지 `undelete`나 `purge --cancel`로 되돌릴 수 있습니다. 삭제된 스냅샷은 대기하는 동안에도 계속 복원되며, 소유자와 관리자에게 즉시 알림이 갑니다. 더 많이 보관하는 변경은 즉시 적용됩니다. 바이트는 요청 후 `D + 7`일에 제거됩니다.
+`D`일(0에서 30)의 기간이 있으면 스냅샷 삭제, 리포지터리 퍼지(`rdc backup purge`), 더 적게 보관하는 보존 변경은 모두 `D`일을 기다리며, 그때까지 `undelete`나 `purge --cancel`로 되돌릴 수 있습니다. 삭제된 스냅샷은 대기하는 동안에도 계속 복원되며, 소유자와 관리자에게 즉시 알림이 갑니다. 더 많이 보관하는 변경은 즉시 적용됩니다. 바이트는 요청 후 `D + 7`일에 제거됩니다.
 
 제한: 기간을 강제하는 것은 오브젝트 스토어가 아니라 계정 서버이므로 WORM 스토리지가 아닙니다. 이를 끝까지 기다리는 소유자나 관리자, 또는 대상이 하나뿐일 때 스토리지 자체의 손실로부터는 보호하지 않습니다.
 
@@ -64,6 +64,6 @@ rdc backup undelete <snapshot-id>
 
 ## 관련 문서
 
-- [백업 및 복원](/en/docs/backup-restore)
-- [정리](/en/docs/pruning)
-- [백업 대상](/en/docs/backup-destinations)
+- [백업 및 복원](/ko/docs/backup-restore)
+- [정리](/ko/docs/pruning)
+- [백업 대상](/ko/docs/backup-destinations)

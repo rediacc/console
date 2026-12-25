@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: it
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # Backup e ripristino
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Elenca gli id completi degli snapshot con `rdc backup manifests my-app -o json`; la tabella ne mostra una forma abbreviata. L'elenco comprende anche gli snapshot dei suoi fork e delle macchine su cui si trovava prima, ciascuno con il suo repository e la sua macchina.
-2. Scegli il punto nel tempo con `--at`, che accetta un id di snapshot o un orario RFC 3339. Un orario si risolve nello snapshot più recente di questo repository su questa macchina uguale o precedente, e un orario senza snapshot precedente viene rifiutato. Prima di leggere qualsiasi cosa, il ripristino dice di quale repository, macchina e momento è lo snapshot. Se lo snapshot è di un altro repository, per esempio un fork, prima chiede, e senza terminale si ferma.
+1. Elenca gli id completi degli snapshot con `rdc backup manifests my-app -o json`; la tabella ne mostra una forma abbreviata. L'elenco comprende anche gli snapshot dei fork del repository e quelli di macchine su cui si trovava prima, ciascuno con il suo repository e la sua macchina.
+2. Scegli il punto nel tempo con `--at`, che accetta un id di snapshot o un orario RFC 3339. Un orario si risolve nello snapshot più recente di questo repository proveniente da questa macchina, uguale o precedente a tale orario, e un orario senza snapshot precedente viene rifiutato. Prima di leggere qualsiasi cosa, il ripristino dice di quale repository, macchina e momento è lo snapshot. Se lo snapshot è di un altro repository, per esempio un fork, prima chiede, e senza terminale si ferma.
 3. Assegna il nome al risultato con `--as`. Un ripristino con un nuovo nome non sovrascrive nulla, e un nome già esistente viene rifiutato.
 4. Aggiungi `--up` per distribuire il repository dopo il trasferimento.
 
@@ -54,7 +54,7 @@ I segreti salvati in Rediacc non tornano con un ripristino: ometti `--up`, reimp
 | Flag | Effetto |
 |------|--------|
 | `--from <storeId>` | Legge un solo store indicato, senza ripiego. Vedi [Destinazioni di backup](/it/docs/backup-destinations) |
-| `--any-stream` | Con `--at`, elenca anche i backup dei fork e di altre macchine e chiede quale usare. Senza terminale il comando si ferma con l'elenco, e con un id di snapshot il flag conferma che si intende un altro repository |
+| `--any-stream` | Con `--at`, elenca anche i backup dei fork e di altre macchine e chiede quale usare. Senza terminale il comando si ferma mostrando l'elenco, e con un id di snapshot il flag conferma che si intende un altro repository |
 | `--path <file-or-dir>` | Ripristina solo quel percorso, con `--at` |
 | `--to <dir>` | Con `--path`, dove collocarlo |
 | `--no-seed` | Recupera ogni chunk dallo store, il che dimostra che lo store è leggibile |
@@ -65,7 +65,7 @@ L'[archivio di configurazione](/it/docs/config-storage) recupera la credenziale 
 Un backup si apre solo con la passphrase del disco del suo repository, e l'account non la possiede mai in forma leggibile. La passphrase si trova nella configurazione della workstation che ha creato il repository.
 
 - **Con l'archivio di configurazione.** Esegui `rdc auth login`, poi `rdc vault enable`, aggiungi la nuova macchina e ripristina. Una chiave di sblocco o il codice di ripristino apre l'archivio.
-- **Senza.** Copia il file di configurazione della vecchia workstation, o un backup di quel file, nella directory di configurazione e indicalo con `--config <name>`. Se non ne resta nessuna copia, nessuno può aprire i backup. `rdc vault enable` evita questa situazione, a condizione che sia stato eseguito prima della perdita.
+- **Senza archivio di configurazione.** Copia il file di configurazione della vecchia workstation, o un backup di quel file, nella directory di configurazione e indicalo con `--config <name>`. Se non ne resta nessuna copia, nessuno può aprire i backup. `rdc vault enable` evita questa situazione, a condizione che sia stato eseguito prima della perdita.
 
 ## Retention
 

@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.5
 language: et
 sourceHash: "95856f79d2165988"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Varukoopiate kontrollimine ja parandamine
@@ -37,7 +37,7 @@ rdc backup check my-app
 - `--deep` räsib uuesti iga lahtri masinas.
 - `--store` laseb serveril uuesti räsida iga salvestatud tükk ja nimetada iga puuduva või rikutud. See hõlmab hoidlat koos selle hargnemiste ja teistes masinates olevate koopiatega, sest neil on ühised tükid.
 - `--restore-test` taastab ankru hetktõmmise ajutise nime all varukoopiahoidlast, võrdleb seda ja kustutab koopia. `--restore-to <machine>` käivitab selle mujal, kui allikal pole vaba ruumi.
-- `rdc backup check` võtab selle hoidla uusima hetktõmmise selle masinast, avab selle loendi salafraasiga ja taastab ühe faili ajutisse kataloogi. Kontrolli hargnemist kujul `name:tag`. `--path <file>` valib faili. Hetktõmmis ilma salvestatud loendita pole `proven`.
+- `rdc backup check` võtab selle hoidla uusima hetktõmmise, mis pärineb selle masinast, avab selle loendi salafraasiga ja taastab ühe faili ajutisse kataloogi. Kontrolli hargnemist kujul `name:tag`. `--path <file>` valib faili. Hetktõmmis ilma salvestatud loendita pole `proven`.
 
 Esimest kolme ei saa kombineerida. Ajastatud üksused ei hoia salafraasi, seega `check` ja `--restore-test` käivituvad CLI-st. Kuine ja kvartaalne on mõistlik taktik.
 

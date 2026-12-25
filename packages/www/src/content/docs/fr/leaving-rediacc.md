@@ -9,12 +9,12 @@ subcategory: account
 order: 7.4
 language: fr
 sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # Quitter Rediacc
 
-Ces étapes déplacent une application vers un serveur Linux sans Rediacc. Pendant ce temps, les applications continuent de tourner sur leurs machines. Effectuez les étapes 1 et 2 avant la fin de l'offre payante. Elles concernent les dépôts Docker sur le stockage local par défaut, pas les dépôts Kubernetes ni Ceph. Les instantanés dans votre propre bucket ne se lisent qu'avec un compte Rediacc ouvert : téléchargez-les donc avant.
+Ces étapes déplacent une application vers un serveur Linux sans Rediacc. Pendant ce temps, les applications continuent de tourner sur leurs machines. Effectuez les étapes 1 et 2 avant la fin du forfait payant. Elles concernent les dépôts Docker sur le stockage local par défaut, pas les dépôts Kubernetes ni Ceph. Les instantanés dans votre propre bucket ne se lisent qu'avec un compte Rediacc ouvert : téléchargez-les donc avant.
 
 - Le nouveau serveur a besoin de Docker avec Compose et de `cryptsetup`. Branchez-y le disque ou copiez l'image avec `rsync --sparse`.
 - Le disque doit avoir assez de place pour l'image, qui peut atteindre la taille complète du dépôt. Le nouveau serveur doit aussi en avoir pour les fichiers extraits.
@@ -90,7 +90,7 @@ Lisez la sortie de `docker compose config` avant le démarrage. Elle signale cha
 
 Les noms de service continuent de fonctionner entre les conteneurs. Faites ensuite pointer le domaine vers le nouveau serveur, avec le proxy inverse de votre choix pour HTTPS.
 
-## Ce qui se passe après la fin de l'offre
+## Ce qui se passe après la fin du forfait
 
 | Quoi | Après la fin |
 |---|---|

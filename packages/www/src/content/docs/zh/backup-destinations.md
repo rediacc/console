@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: zh
 sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # 备份目标位置
@@ -29,7 +29,7 @@ sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
 
 服务器在接受存储之前会先检查它。不强制校验和的存储会被拒绝，端点必须是内部网络之外、443 端口上的 HTTPS，拒绝删除的存储会被注册为禁用清理。重复注册已有的 ID 会轮换其凭证。只要有已启用的目标位置指向某个存储，就不能停用它，`home` 也不能停用。
 
-套餐限制存储数量（含 `home`）：免费许可证 1、免费 2、Professional 3、Business 5、Enterprise 10。
+方案限制存储数量（含 `home`）：免费许可证 1、免费 2、Professional 3、Business 5、Enterprise 10。
 
 ## 为目标位置指定存储
 
@@ -59,7 +59,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-i
 
 ## 配额与清理
 
-托管存储按实际存储的唯一物理字节数计入套餐配额，可通过 `rdc backup usage` 查看。客户存储桶的字节数不计入，但为它保留的元数据与托管存储一样计量。
+托管存储按实际存储的唯一物理字节数计入方案配额，可通过 `rdc backup usage` 查看。客户存储桶的字节数不计入，但为它保留的元数据与托管存储一样计量。
 
 禁用清理的存储会保留每个对象。过期的快照不再提供恢复，存储桶会不断增长，直到用同一个 ID 重新注册，并换上具有删除权限的密钥。
 

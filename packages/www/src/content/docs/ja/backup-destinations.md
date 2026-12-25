@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: ja
 sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # バックアップ先
@@ -25,7 +25,7 @@ sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
 
 マシンがお客様のバケットのキーを保持することはなく、1つのストアに対する短期間有効なURLだけを使います。
 
-登録は、`rdc`のコマンドではなく、アカウントのAPI呼び出しで行います。`POST /backups/stores`で登録、`GET /backups/stores`で一覧表示、`DELETE /backups/stores/<id>`で廃止します。変更には、現在の組織のオーナーまたは管理者が作成した、`backup:manage`スコープのAPIトークンが必要です。一覧表示には`backup:read`が必要です。変更はすべて監査され、一覧にシークレットが表示されることはありません。
+登録は、`rdc`のコマンドではなく、アカウントのAPI呼び出しで行います。`POST /backups/stores`で登録、`GET /backups/stores`で一覧表示、`DELETE /backups/stores/<id>`で廃止します。変更には、現在の組織の所有者または管理者が作成した、`backup:manage`スコープのAPIトークンが必要です。一覧表示には`backup:read`が必要です。変更はすべて監査され、一覧にシークレットが表示されることはありません。
 
 サーバーは、ストアを受け入れる前に検証します。チェックサムを強制しないストアは拒否され、エンドポイントは内部ネットワークの外にある、443番ポートのHTTPSでなければなりません。削除を拒否するストアは、クリーンアップを無効にした状態で登録されます。既存のIDを登録し直すと、認証情報がローテーションされます。有効なバックアップ先が名前で指定しているストアは廃止できず、`home`も廃止できません。
 

@@ -8,15 +8,15 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: de
-sourceHash: "9abc81b10c621981"
-sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
+sourceHash: "627a588de12e6a1c"
+sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
 ---
 
 # Geplante Backups
 
 Eine Strategie ist ein benannter Zeitplan mit Backup-Modus, optionalem Bandbreitenlimit, Repository-Filtern und einer Aufbewahrungsrichtlinie. Strategien werden an Maschinen gebunden, und ein Deployment macht aus den gebundenen geplante Timer auf der Maschine.
 
-Ein verbreitetes Setup ist eine stündliche Hot-Strategie für jedes Repository plus eine wöchentliche Cold-Strategie für Repositories, die [anwendungskonsistente Snapshots](/de/docs/backup-restore-cold) brauchen. Gemeinsame Zellen werden einmal gespeichert.
+Ein verbreitetes Setup ist eine stündliche Hot-Strategie für jedes Original-Repository plus eine wöchentliche Cold-Strategie für Repositories, die [anwendungskonsistente Snapshots](/de/docs/backup-restore-cold) brauchen. Gemeinsame Zellen werden einmal gespeichert.
 
 ## Eine Strategie definieren
 
@@ -32,13 +32,35 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--mode <hot\|cold>` | Backup-Modus |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Limits für Upload, Lesen von der Platte und CPU. `none` löscht die letzten beiden |
 | `--include <repos>`, `--exclude <repos>` | Filter, durch Kommas getrennt. Das Setzen des einen löscht den anderen, und `none` löscht einen Filter |
+| `--include-forks`, `--no-include-forks` | Auch die Forks jedes Repositorys sichern, das die Strategie abdeckt. Standardmäßig aus |
 | `--retention <spec>` | Zum Beispiel `last=7,daily=7,weekly=4,monthly=6`. `none` entfernt sie |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | Siehe [Backups der kritischen Stufe](/de/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Die Strategie ein- oder ausschalten |
 
-Ohne `--include` deckt eine Strategie jedes Repository des Datastores ab. Ein bloßer Name deckt das Repository und seine Forks ab, `name:tag` einen Fork. Unbekannte Namen werden beim Speichern der Strategie abgelehnt.
+Unbekannte Namen werden beim Speichern der Strategie abgelehnt.
 
 Mit `rdc backup strategy list` und `rdc backup strategy show <name>` listen und prüfen Sie. Mit `rdc backup strategy remove <name>` entfernen Sie, mit `--unbind` zusätzlich von jeder Maschine, oder mit `--destination <name>` nur ein Ziel.
+
+## Originale und Forks
+
+Eine Strategie sichert Originale. Ein Fork ist eine Kopie zum Arbeiten, sein Backup ist daher optional. Ohne `--include` deckt eine Strategie alles auf dem Datastore ab, außer den in der Config erfassten Forks. Ein Repository, das die Config nicht kennt, bleibt abgedeckt.
+
+| Zu sichern | Verwenden Sie |
+|------------|-----|
+| Ein Original | `--include shop` |
+| Ein Fork | `--include shop:test` |
+| Ein Original und seine Forks | `--include 'shop:*'` |
+| Alle Forks | `--include-forks` |
+
+`--include` beschränkt eine Strategie auf die darin aufgeführten Namen. Um einer Strategie, die alles abdeckt, einen Fork hinzuzufügen, geben Sie dem Fork mit `--repo-rpo shop:test=24h` ein Ziel oder verwenden Sie eine zweite Strategie. `--exclude shop` schließt das Original aus, und `--exclude 'shop:*'` auch seine Forks.
+
+Das Erstellen, Löschen oder Promoten eines Forks mit rdc auf einem Computer aktualisiert den bereitgestellten Zeitplan. Er bleibt unverändert, wenn der Befehl über den gehosteten Dienst lief, wenn gerade ein Backup läuft oder wenn die Timer keinen Account-Server nennen. rdc weist dann darauf hin, und `rdc backup schedule -m server-1` aktualisiert ihn. Nach einem Promote behält das Original seine Backups, jetzt mit den promoteten Daten.
+
+Wird das Original gelöscht oder ein Fork in der Config umbenannt, kann der Fork zu einem Original werden, das die Timer weiterhin auslassen. `rdc backup status` nennt eine solche App und endet mit 1.
+
+Ein mit rdc 4.0.1 bereitgestellter Zeitplan sichert auch Forks. Führen Sie nach dem Update einmal `rdc backup schedule -m server-1` aus, mit der Config, die ihn bereitgestellt hat. Der Lauf gibt zuerst die Originale aus, die bleiben, und die Forks, die ausgelassen werden, und `--dry-run` gibt dasselbe aus, ohne etwas zu ändern. Forks, die bis dahin gesichert wurden, werden in einer Warnung mit ihren IDs genannt, weil eine andere Config einen davon als Original haben kann. Bereits gespeicherte Snapshots werden nicht gelöscht.
+
+Aktualisieren Sie rdc auf jedem Computer, der die Config mitnutzt, bevor Sie `--include-forks` verwenden: rdc 4.0.1 verwirft diese Einstellung beim Speichern der Config.
 
 ## Binden und bereitstellen
 
@@ -58,7 +80,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` startet ein Backup sofort, auch wenn keine Timer bereitgestellt sind. `status` zeigt Timer, jüngste Ergebnisse und eine Zeile pro Ziel und nennt jedes Repository, dessen eigenes Backup stehengeblieben ist. Ohne Strategienamen wirkt der Befehl auf alle.
+`run` startet ein Backup sofort, auch wenn keine Timer bereitgestellt sind. `status` zeigt Timer, jüngste Ergebnisse und eine Zeile pro Ziel und nennt jedes Repository, dessen eigenes Backup stehengeblieben ist. Ein Fork, den kein Zeitplan abdeckt, wird als optional aufgeführt und ist kein Befund. Ohne Strategienamen wirkt der Befehl auf alle.
 
 ## Große Repositories aus häufigen Strategien heraushalten
 

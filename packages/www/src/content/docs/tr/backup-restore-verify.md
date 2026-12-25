@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.5
 language: tr
 sourceHash: "95856f79d2165988"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Yedekleri Doğrulama ve Onarma
@@ -35,7 +35,7 @@ rdc backup check my-app
 ```
 
 - `--deep`, makinedeki her hücreyi yeniden özetler.
-- `--store`, sunucunun saklanan her parçayı yeniden özetlemesini sağlar ve eksik ya da bozuk olanları adlandırır. Chunk'ları paylaştıkları için depoyu fork'ları ve diğer makinelerdeki kopyalarıyla birlikte kapsar.
+- `--store`, sunucunun saklanan her parçayı yeniden özetlemesini sağlar ve eksik ya da bozuk olanları adlandırır. Parçaları paylaştıkları için depoyu fork'ları ve diğer makinelerdeki kopyalarıyla birlikte kapsar.
 - `--restore-test`, çapanın anlık görüntüsünü yedek deposundan geçici bir adla geri yükler, karşılaştırır ve kopyayı siler. Kaynakta boş alan yoksa `--restore-to <machine>` bunu başka yerde çalıştırır.
 - `rdc backup check`, bu deponun kendi makinesinden alınmış en yeni anlık görüntüsünü alır, listesini parolayla açar ve bir dosyayı geçici bir dizine geri yükler. Bir fork'u `name:tag` olarak denetleyin. `--path <file>` dosyayı seçer. Saklanan listesi olmayan bir anlık görüntü `proven` olmaz.
 
@@ -74,9 +74,9 @@ Anlık görüntü listeleri, zamanlama dağıtılırken CLI'ın kurduğu bir ort
 
 ## Hata uyarıları
 
-Başarısız bir anlık görüntü veya doğrulama ya da raporlamayı bırakan bir akış, abonelik başına günlük bir özet e-postası olarak hesaba ulaşır; bu, portalın Bildirimler sayfasındaki yedek sağlığı tercihiyle denetlenir. `rdc machine health` başarısız bir doğrulamayı gösterir ve sıfırdan farklı bir kodla çıkar. Hedefler kendi uyarılarını ekler, bkz. [Kritik seviye yedekler](/en/docs/backup-restore-critical).
+Başarısız bir anlık görüntü veya doğrulama ya da raporlamayı bırakan bir akış, abonelik başına günlük bir özet e-postası olarak hesaba ulaşır; bu, portalın Bildirimler sayfasındaki yedek sağlığı tercihiyle denetlenir. `rdc machine health` başarısız bir doğrulamayı gösterir ve sıfırdan farklı bir kodla çıkar. Hedefler kendi uyarılarını ekler, bkz. [Kritik seviye yedekler](/tr/docs/backup-restore-critical).
 
 ## İlgili sayfalar
 
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Yedek Anlık Görüntüleri](/en/docs/backup-restore-snapshots)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Yedek Anlık Görüntüleri](/tr/docs/backup-restore-snapshots)

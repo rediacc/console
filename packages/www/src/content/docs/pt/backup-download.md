@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: pt
 sourceHash: "aa3dcbd956800867"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
 ---
 
 # Transferência de Backups

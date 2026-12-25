@@ -10,12 +10,12 @@ order: 3.1
 cardGrid: true
 language: ko
 sourceHash: "2a9ba615da338cde"
-sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # 백업 치트 시트
 
-스냅샷, 복원, 보존, 일정, 머신 간 리포지토리 이동에 쓰는 명령입니다. 스냅샷은 청크 저장소로 가며, 계정 서버와 라이선스가 있는 리포지토리가 필요합니다. 모든 옵션은 명령에 `--help`를 붙여 확인하세요. 일반 명령은 [RDC CLI 치트 시트](/en/docs/rdc-cheat-sheet)에 있습니다.
+스냅샷, 복원, 보존, 일정, 머신 간 리포지터리 이동에 쓰는 명령입니다. 스냅샷은 청크 저장소로 가며, 계정 서버와 라이선스가 있는 리포지터리가 필요합니다. 모든 옵션은 명령에 `--help`를 붙여 확인하세요. 일반 명령은 [RDC CLI 치트 시트](/ko/docs/rdc-cheat-sheet)에 있습니다.
 
 ## 스냅샷과 복원
 
@@ -23,8 +23,8 @@ sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 |---------|-------------|
 | `rdc backup snapshot <repo>` | 스냅샷 업로드: 먼저 전체 목록, 이후에는 바뀐 데이터 |
 | `rdc backup snapshot <repo> --dry-run` | 업로드될 내용을 보고 |
-| `rdc backup manifests <repo>` | 저장된 스냅샷을 리포지토리, 머신과 함께 나열 |
-| `rdc backup browse <repo>` | 리포지토리에 들어 있는 파일 나열 |
+| `rdc backup manifests <repo>` | 저장된 스냅샷을 리포지터리, 머신과 함께 나열 |
+| `rdc backup browse <repo>` | 리포지터리에 들어 있는 파일 나열 |
 | `rdc backup verify <repo>` | 청크 저장소와 대조해 백업 검증 |
 | `rdc backup usage` | 할당량 대비 저장된 바이트 |
 | `rdc backup restore <repo>@<machine> --as <name> --at <snapshot-id> -m <machine> --up` | 스냅샷을 새 이름으로 복원하고 시작 |
@@ -34,7 +34,7 @@ sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 
 | 명령 | 설명 |
 |---------|-------------|
-| `rdc backup retention <repo>` | 리포지토리 계보에 적용되는 정책 표시 |
+| `rdc backup retention <repo>` | 리포지터리 계보에 적용되는 정책 표시 |
 | `rdc backup retention preview <repo>` | 다음 정리에서 삭제될 대상 표시 |
 | `rdc backup retention set <repo> --keep-daily 7` | 정책 선언. `--stream <id>`는 한 스트림으로 제한 |
 | `rdc backup retention clear <repo>` | 정책을 제거해 모든 스냅샷을 유지 |
@@ -49,16 +49,16 @@ sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 | `rdc backup strategy list`, `show <name>`, `remove <name>` | 전략 조회 또는 삭제 |
 | `rdc backup schedule -m <machine>` | 전략 배포. `--dry-run`은 타이머를 미리 보여 줌 |
 | `rdc backup run [<name>] -m <machine>` | 전략을 지금 실행 |
-| `rdc backup status [<name>] -m <machine>` | 타이머 상태, 최근 결과, 백업이 중단된 리포지토리 |
+| `rdc backup status [<name>] -m <machine>` | 타이머 상태, 최근 결과, 백업이 중단된 리포지터리 |
 | `rdc backup cancel [<name>] -m <machine>` | 실행 중인 백업 취소 |
 
-## 머신 간 리포지토리 이동
+## 머신 간 리포지터리 이동
 
 | 명령 | 설명 |
 |---------|-------------|
 | `rdc repo push <repo> --to <machine>` | 백업 산출물로 다른 머신에 복사 |
 | `rdc repo pull <repo>@<machine> --from <machine>` | 다른 머신에서 풀. `--up`은 시작까지 수행 |
-| `rdc repo migrate <repo> --to <machine>` | 리포지토리를 옮기고 DNS를 갱신 |
+| `rdc repo migrate <repo> --to <machine>` | 리포지터리를 옮기고 DNS를 갱신 |
 | `--checkpoint` | 푸시, 풀, 마이그레이션에서 프로세스 메모리 상태 유지 |
 | `--provision <provider>` | 클라우드 공급자에 대상을 생성 |
 | `--bwlimit <limit>` | `10M` 같은 전송 대역폭 제한 |
@@ -68,6 +68,6 @@ sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
 
 ## 관련 문서
 
-- [백업 및 복원](/en/docs/backup-restore)
-- [백업 대상](/en/docs/backup-destinations)
-- [RDC CLI 치트 시트](/en/docs/rdc-cheat-sheet)
+- [백업 및 복원](/ko/docs/backup-restore)
+- [백업 대상](/ko/docs/backup-destinations)
+- [RDC CLI 치트 시트](/ko/docs/rdc-cheat-sheet)

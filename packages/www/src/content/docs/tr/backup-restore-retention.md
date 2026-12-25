@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.4
 language: tr
 sourceHash: "d9a509cf877e79ad"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # Yedek Saklama ve Depolama
@@ -40,9 +40,9 @@ rdc backup retention clear my-app
 | `--keep-within <duration>` | Akışın en yenisinden başlayarak o süre içindeki her anlık görüntüyü, örneğin `24h` |
 | `--stream <id>` | Politikayı tek bir akışa uygular |
 
-Bir strateji, depoları için politikayı taşıyabilir: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`; `--retention none` onu kaldırır. Denetimlerini geçen anlık görüntüler de korunur, bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify).
+Bir strateji, depoları için politikayı taşıyabilir: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`; `--retention none` onu kaldırır. Denetimlerini geçen anlık görüntüler de korunur, bkz. [Doğrulama ve onarım](/tr/docs/backup-restore-verify).
 
-Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile silinir ve yalnızca onun kullandığı veriler bir sonraki çöp toplamayla serbest bırakılır. Bir fork'un anlık görüntüsü, uygulamasının adı altında reddedilir; bu yüzden fork'u `my-app:test` olarak adlandırın. Bir anlık görüntünün deposu artık yapılandırmada yoksa, onu bir insan terminalde kimliğini yazarak siler. Uygulamadan yalnızca fork'lar kaldığında `rdc backup purge --lineage <id>` için de aynısı geçerlidir.
+Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile silinir ve yalnızca onun kullandığı veriler bir sonraki çöp toplamayla serbest bırakılır. Bir fork'un anlık görüntüsünü uygulamasının adıyla silme isteği reddedilir; bu yüzden fork'u `my-app:test` olarak adlandırın. Bir anlık görüntünün deposu artık yapılandırmada yoksa, onu bir insan terminalde kimliğini yazarak siler. Uygulamadan yalnızca fork'lar kaldığında `rdc backup purge --lineage <id>` için de aynısı geçerlidir.
 
 ## Geciktirilmiş yok etme
 
@@ -64,6 +64,6 @@ Bekleyen depolama, plan kotasının iki katıyla sınırlıdır. Sınırın üze
 
 ## İlgili sayfalar
 
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Temizleme](/en/docs/pruning)
-- [Yedekleme Hedefleri](/en/docs/backup-destinations)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Temizleme](/tr/docs/pruning)
+- [Yedekleme Hedefleri](/tr/docs/backup-destinations)

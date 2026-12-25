@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: tr
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # Bulut Sağlama
@@ -71,8 +71,10 @@ rdc machine deprovision prod-2
 
 Komut sanal makineyi yok eder ve yapılandırmadan kaldırır. `--force` verilmedikçe onay ister ve yalnızca `machine provision` ile oluşturulan makineler için çalışır. `--archive-repos`, makineye yerleştirilen depoların yapılandırma girdilerini, kimlik bilgileri korunarak ve geri yüklenebilir olarak arşivler.
 
+Komut önce makinedeki depoları listeler. Depolardan birinin adı mevcut yapılandırmada yoksa ya da liste okunamıyorsa, `--force` ile bile reddedilir, çünkü başka bir yapılandırmanın deposu kaybolurdu. Artık var olmayan veya yanıt vermeyen bir makine yapılandırmadan `rdc machine remove prod-2` ile çıkarılır; bu komut hiçbir şeyi yok etmez. Sunucu hâlâ duruyorsa ardından onu sağlayıcıda silin.
+
 ## İlgili sayfalar
 
-- Elle oluşturulan sunucular için [Makine Kurulumu](/en/docs/setup)
-- Vekil sunucu ve DNS adımı için [Genel Trafik Kurulumu](/en/docs/setup-infrastructure)
-- Sağlamayı kaldırmadan önce depoları korumak için [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
+- Elle oluşturulan sunucular için [Makine Kurulumu](/tr/docs/setup)
+- Vekil sunucu ve DNS adımı için [Genel Trafik Kurulumu](/tr/docs/setup-infrastructure)
+- Sağlamayı kaldırmadan önce depoları korumak için [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)

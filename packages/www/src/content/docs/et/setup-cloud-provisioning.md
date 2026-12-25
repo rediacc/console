@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: et
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # Pilveteenuse loomine
@@ -70,6 +70,8 @@ rdc machine deprovision prod-2
 ```
 
 Käsk hävitab virtuaalmasina ja eemaldab selle seadistusest. See küsib kinnitust, kui pole antud `--force`, ja töötab ainult masinatega, mis on loodud käsuga `machine provision`. `--archive-repos` arhiveerib masinale paigutatud hoidlate seadistuskirjed, mandaadid säilitatakse ja on taastatavad.
+
+Käsk loetleb kõigepealt masinas olevad hoidlad. Sellest keeldutakse, ka `--force` korral, kui mõnda neist praegune seadistus ei nimeta või kui loendit ei saa lugeda, sest teise seadistuse hoidla läheks kaotsi. Masin, mida enam pole või mis enam ei vasta, eemaldatakse seadistusest käsuga `rdc machine remove prod-2`, mis ei hävita midagi. Kui server on veel olemas, kustuta see seejärel pakkuja juures.
 
 ## Seotud
 

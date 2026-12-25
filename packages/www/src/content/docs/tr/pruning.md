@@ -8,20 +8,20 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "7c796148c7e3e6a2"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "7c2b30b2192c07b9"
+sourceCommit: "acddfe6cb9247745decc8bf6dbffd4c171f867f4"
 ---
 
 # Temizleme
 
-Temizleme, artık canlı bir kaynakla eşleşmeyen durumu kaldırır. İki komut iki kapsamı kapsar ve biri diğeri olmadan çalışır. İkisi de varsayılan olarak değişiklikleri uygular; bu yüzden önce `--dry-run` çalıştırın.
+Temizleme, artık canlı bir kaynakla eşleşmeyen durumu kaldırır. İki komut iki kapsamı kapsar ve biri diğeri olmadan çalışır. İkisi de varsayılan olarak değişiklikleri uygular; bu yüzden önce `--dry-run` çalıştırın. Deneme çalıştırması ne makineye ne de yapılandırmaya bir şey yazar.
 
 | Komut | Temizlediği |
 |---|---|
 | `rdc machine prune <machine>` | Makinedeki veri deposu yapıtları ve isteğe bağlı olarak yetim veya bilinmeyen depo imajları |
 | `rdc config prune` | Yerel yapılandırmadaki kalıntılar: sertifika önbelleği, süresi dolmuş arşivler, sarkan başvurular |
 
-Parça deposundaki anlık görüntüler burada temizlenmez. Sunucu bunları bir [saklama politikası](/en/docs/backup-restore-retention) altında temizler. Canlı depoların içindeki alanı geri kazanmak için [`rdc repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) kullanın.
+Parça deposundaki anlık görüntüler burada temizlenmez. Sunucu bunları bir [saklama politikası](/tr/docs/backup-restore-retention) altında temizler. Canlı depoların içindeki alanı geri kazanmak için [`rdc repo trim`](/tr/docs/repositories-storage#reclaim-space-with-trim) kullanın.
 
 ## Makine temizliği
 
@@ -36,8 +36,14 @@ Temel çalıştırma, silinen depoların geride bıraktıklarını temizler: bo�
 
 İsteğe bağlı iki bayrak ayrıca depo imajlarını siler. İkisi de önce denetler: makinede bağlı veya çalışan bir depo bildirilir ve atlanır; `--force-delete-mounted` bunu geçersiz kılar.
 
-- `--orphaned-repos` kabadır. `~/.config/rediacc/` içindeki tüm yapılandırma dosyalarında bulunmayan her imajı siler; başka araçlarla yapılan fork'lar dahil.
-- `--prune-unknown` cerrahidir ve rutin temizlik için seçimdir. Yalnızca hiçbir yapılandırmada olmayan ve makinenin durum aynasında fork işareti taşımayan imajları siler.
+- `--orphaned-repos` kabadır. `~/.config/rediacc/` içindeki hiçbir yapılandırma dosyasının adını vermediği her imajı siler; başka araçlarla yapılan fork'lar dahil.
+- `--prune-unknown` cerrahidir ve rutin temizlik için seçimdir. Yalnızca bu yapılandırma dosyalarının hiçbirinde bulunmayan ve makinenin durum aynasında fork işareti taşımayan imajları siler.
+
+Bir yapılandırmanın adını verdiği imaj asla silinmez; yapılandırmada kayıtlı bir fork'un türediği imaj da silinmez. Böyle bir üst imajı kaldırmak için önce fork'larını silin: çalıştırma onların adlarını verir. `--force` yalnızca arşivlenmiş imajların ek süresini sona erdirir. Hiçbir soruyu atlamaz. Hesap sunucusunda saklanan bir yapılandırmanın hem sunucudaki kopyası hem de yerel dosyası okunur; bu yüzden henüz yüklenmemiş yerel bir değişiklik de sayılır. Okunamayan bir yapılandırma, `--force` ile bile çalıştırmanın reddedilmesine yol açar ve komut sıfırdan farklı bir kodla çıkar.
+
+Her silmeden hemen önce makine ve tüm yapılandırmalar yeniden okunur. Bu arada bağlanan, geri yüklenen veya kaydedilen bir imaj atlanır ve çalıştırma nedenini belirtir. Bir yapılandırma işlemin ortasında artık okunamaz hale gelirse çalıştırma durur, neyi sildiğini ve neyi bıraktığını JSON çıktısında da bildirir ve 1 koduyla çıkar.
+
+Web konsolunda ve `rdc serve` üzerinden bir çalıştırma yalnızca tek bir yapılandırmayı okur. O yapılandırmanın kendisinin arşivlediği imajları listeler ve hiçbirini silmez. Onları silmek için komutu bir bilgisayarda `rdc` ile çalıştırın.
 
 ### Aşama 3: `--prune-unknown` (cerrahi)
 
@@ -48,13 +54,15 @@ rdc machine prune server-1 --prune-unknown
 
 Durum aynası var olmadan önce oluşturulan ve o zamandan beri yeniden bağlanmayan depolar, ne olurlarsa olsunlar `rdc repo list -m` çıktısında `unknown` olarak görünür. Silmeden önce deneme çalıştırmasını gözden geçirin.
 
+Çalıştırma, her imajın GUID'ini, boyutunu ve yaşını, ayrıca okuduğu yapılandırmaları listeler. Başka bilgisayarlardaki yapılandırmalar bunların arasında değildir; bu yüzden onlardan birinin kullandığı bir imaj listede olabilir.
+
 ## Yapılandırma temizliği
 
 `rdc config prune` yalnızca yerel yapılandırma dosyası üzerinde, SSH olmadan çalışır. Üç kovayı temizler:
 
 1. Deposu, makinesi veya GUID'i artık yapılandırmada olmayan **sertifika önbelleği girdileri**.
 2. 90 günden uzun süre önce silinmiş **süresi dolmuş arşivlenmiş depolar**. Daha yeni girdiler korunur ve kalan günlerle bildirilir, çünkü her biri deposunun yedeklerini açan disk anahtarını içerir.
-3. **Sarkan başvurular**: artık var olmayan bir stratejiye bağlı bir makine ve artık var olmayan bir depoyu adlandıran strateji filtreleri.
+3. **Sarkan başvurular**: artık var olmayan bir stratejiye bağlı bir makine ve artık var olmayan bir depoyu adlandıran strateji filtreleri. Bir yedek stratejisinin `--include` listesindeki bir depo yalnızca silinmişse ya da bir soru sorulduktan sonra listeden çıkarılır, çünkü adı değiştirilen bir uygulama yedeğini kaybederdi. Yeni adı kesin olarak belliyse liste bu adı izler. Bir listedeki son ad her zaman kalır, çünkü boş bir liste tüm özgün depolar anlamına gelir.
 
 ```bash
 rdc config prune --dry-run
@@ -78,12 +86,13 @@ Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere a
 
 ## Güvenlik
 
-- **Birden fazla yapılandırma.** `--orphaned-repos` her yapılandırma dosyasını okur; bu yüzden `production.json` içindeki bir depo, `staging.json` karşısında yapılan bir temizlikte korunur. Eski bir yapılandırma bu korumayı kaybeder.
+- **Birden fazla yapılandırma.** Her iki bayrak da bilgisayardaki her yapılandırma dosyasını okur; bu yüzden `production.json` içindeki bir depo, `staging.json` karşısında yapılan bir temizlikte korunur. Eski bir yapılandırma bu korumayı kaybeder.
 - **Arşivlenmiş girdiler.** `--archive-config` ile kaldırılan bir depo 90 gün boyunca `rdc repo admin archive restore <guid>` ile geri yüklenebilir. Yedekleri de bu süre boyunca saklanır. Sonrasında her iki temizleme komutu da girdiyi siler.
-- **İmajlar için ek süre.** `rdc machine prune --orphaned-repos`, arşivlenmiş bir deponun imajını makinede 7 gün bırakır. `--grace-days`, `defaults.pruneGraceDays` değerinden, o da 7'den önceliklidir. Varsayılanı `rdc config field set --pointer /defaults/pruneGraceDays --new 14` ile ayarlayın. Bu, 90 günü kısaltmaz.
+- **İmajlar için ek süre.** `--force` verilmedikçe her iki bayrak da arşivlenmiş bir deponun imajını makinede 7 gün bırakır. `--grace-days`, `defaults.pruneGraceDays` değerinden, o da 7'den önceliklidir. Varsayılanı `rdc config field set --pointer /defaults/pruneGraceDays --new 14` ile ayarlayın. Bu, 90 günü kısaltmaz. Bilgisayarın ve makinenin saatleri farklıysa daha geride olan saat esas alınır.
+- **Bütün makineler ve veri depoları.** `rdc machine deprovision` ve `rdc datastore delete`, içindeki bir imajın adı mevcut yapılandırmada yoksa ya da imajlar listelenemiyorsa reddedilir. `--force` bunu değiştirmez. Artık var olmayan veya yanıt vermeyen bir makine yapılandırmadan `rdc machine remove` ile çıkarılır; bu komut hiçbir şeyi yok etmez.
 
 ## İlgili sayfalar
 
-- [Saklama ve depolama](/en/docs/backup-restore-retention)
-- [Depolar](/en/docs/repositories)
-- [Yedek İndirme](/en/docs/backup-download)
+- [Saklama ve depolama](/tr/docs/backup-restore-retention)
+- [Depolar](/tr/docs/repositories)
+- [Yedek İndirme](/tr/docs/backup-download)

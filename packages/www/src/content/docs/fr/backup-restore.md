@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: fr
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # Sauvegarde et restauration
@@ -31,7 +31,7 @@ rdc backup manifests my-app
 rdc backup usage
 ```
 
-La première exécution envoie chaque cellule écrite. Les suivantes n'envoient que les cellules que le magasin ne détient pas déjà, et chaque instantané se restaure directement, sans chaîne d'incréments. Les instantanés exigent un serveur de comptes joignable par la machine et un dépôt sous licence ; sans eux, la commande est refusée, `--dry-run` compris. Voir [Instantanés](/fr/docs/backup-restore-snapshots).
+La première exécution envoie chaque cellule écrite. Les suivantes n'envoient que les cellules que le magasin ne détient pas déjà, et chaque instantané se restaure directement, sans chaîne d'incréments. Les instantanés exigent un serveur de compte joignable par la machine et un dépôt sous licence ; sans eux, la commande est refusée, `--dry-run` compris. Voir [Instantanés](/fr/docs/backup-restore-snapshots).
 
 ## Restaurer
 
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Listez les identifiants d'instantanés complets avec `rdc backup manifests my-app -o json` ; le tableau en montre une forme abrégée. La liste contient aussi les instantanés de ses forks et des machines sur lesquelles il se trouvait auparavant, chacun avec son dépôt et sa machine.
-2. Choisissez le point dans le temps avec `--at`, qui accepte un identifiant d'instantané ou une heure RFC 3339. Une heure correspond à l'instantané le plus récent de ce dépôt sur cette machine à cet instant ou avant, et une heure sans instantané antérieur est refusée. Avant de lire quoi que ce soit, la restauration indique de quel dépôt, de quelle machine et de quel moment vient l'instantané. Si l'instantané est celui d'un autre dépôt, un fork par exemple, elle demande d'abord, et sans terminal elle s'arrête.
+1. Listez les identifiants d'instantanés complets avec `rdc backup manifests my-app -o json` ; le tableau en montre une forme abrégée. La liste contient aussi les instantanés des forks du dépôt et ceux de machines sur lesquelles il se trouvait auparavant, chacun avec son dépôt et sa machine.
+2. Choisissez le point dans le temps avec `--at`, qui accepte un identifiant d'instantané ou une heure RFC 3339. Une heure correspond à l'instantané le plus récent de ce dépôt provenant de cette machine, à cet instant ou avant, et une heure sans instantané antérieur est refusée. Avant de lire quoi que ce soit, la restauration indique de quel dépôt, de quelle machine et de quel moment vient l'instantané. Si l'instantané est celui d'un autre dépôt, un fork par exemple, elle demande d'abord, et sans terminal elle s'arrête.
 3. Nommez le résultat avec `--as`. Une restauration sous un nouveau nom n'écrase rien, et un nom déjà existant est refusé.
 4. Ajoutez `--up` pour déployer le dépôt après le transfert.
 
@@ -54,7 +54,7 @@ Les secrets stockés dans Rediacc ne reviennent pas avec une restauration : omet
 | Option | Effet |
 |------|--------|
 | `--from <storeId>` | Lire un seul magasin nommé, sans repli. Voir [Destinations de sauvegarde](/fr/docs/backup-destinations) |
-| `--any-stream` | Avec `--at`, lister aussi les sauvegardes des forks et des autres machines, et demander laquelle utiliser. Sans terminal, la commande s'arrête sur la liste, et avec un identifiant d'instantané l'option confirme qu'un autre dépôt est voulu |
+| `--any-stream` | Avec `--at`, lister aussi les sauvegardes des forks et des autres machines, et demander laquelle utiliser. Sans terminal, la commande s'arrête en affichant la liste, et avec un identifiant d'instantané l'option confirme qu'un autre dépôt est voulu |
 | `--path <file-or-dir>` | Restaurer uniquement ce chemin, avec `--at` |
 | `--to <dir>` | Avec `--path`, l'endroit où le placer |
 | `--no-seed` | Récupérer chaque chunk depuis le magasin, ce qui prouve que le magasin est lisible |
@@ -73,7 +73,7 @@ Le serveur élague les instantanés selon une politique de rétention par ligné
 
 ## Stockage de sauvegarde hébergé
 
-La page Stockage du portail, à `/account/backup-storage`, affiche l'utilisation du stockage de sauvegarde hébergé par rapport au quota de l'offre et les dépôts qui l'utilisent. Une machine sous licence gratuite n'a pas de sauvegarde hébergée. Au-delà du quota, les sauvegardes existantes sont conservées et les nouveaux envois sont bloqués jusqu'à ce que l'utilisation baisse ou que l'offre grandisse.
+La page Stockage du portail, à `/account/backup-storage`, affiche l'utilisation du stockage de sauvegarde hébergé par rapport au quota du forfait et les dépôts qui l'utilisent. Une machine sous licence gratuite n'a pas de sauvegarde hébergée. Au-delà du quota, les sauvegardes existantes sont conservées et les nouveaux envois sont bloqués jusqu'à ce que l'utilisation baisse ou que le forfait grandisse.
 
 ## Dans cette section
 

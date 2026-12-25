@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: et
 sourceHash: "aa3dcbd956800867"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceCommit: "4293e210c76601e48da7afd05d3558e47058af15"
 ---
 
 # Varukoopia allalaadimine
@@ -46,11 +46,11 @@ rdc backup download mail --store --to /mnt/usb
 rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ```
 
-`--store` ehitab tõmmise tükihoidlast uuesti ilma masinata. See võtab täpselt ühe varukoopiahoidla nime ja mitte ühtki ülaltoodud masina allalaadimise lippu, sest varukoopiahoidlast toomine kontrollib iga tükki ja jätkub ise.
+`--store` ehitab tõmmise tükihoidlast uuesti ilma masinata. See võtab täpselt ühe hoidla nime ja mitte ühtki ülaltoodud masina allalaadimise lippu, sest varukoopiahoidlast toomine kontrollib iga tükki ja jätkub ise.
 
 - **Token.** `REDIACC_TOKEN` vajab ulatusi `backup:read` ja `backup:restore`. CLI sisselogimine ei kanna kunagi `backup:restore`, seega loo token portaali lehel API Tokens, meeskonnas, organisatsiooni omaniku või administraatorina.
 - **Hetktõmmis.** Tuuakse nimetatud hoidla uusim. Hargnemisel on oma hetktõmmised, seega nimeta see kujul `name:tag`. `--at <time|snapshot>` valib teise ja `--from <storeId>` loeb ühte nimetatud [varukoopiahoidlat](/et/docs/backup-destinations).
-- **Skript.** Kui hoidla varukoopiad pärinevad kahest masinast ja `rdc` ei saa aru, kumba mõeldakse, keeldutakse skriptist. Nimeta masin üks kord kujul `mail@<machine>` ja sama käsk töötab igal ööl. Masina puhul, mida konfiguratsioonis pole, väljastab keeldumine koodi, mida kasutada selle nime asemel.
+- **Skript.** Kui hoidla varukoopiad pärinevad kahest masinast ja `rdc` ei saa aru, kumba mõeldakse, lükatakse skript tagasi. Nimeta masin üks kord kujul `mail@<machine>` ja sama käsk töötab igal ööl. Masina puhul, mida konfiguratsioonis pole, kuvab keeldumisteade koodi, mida kasutada selle nime asemel.
 - **Jätkamine.** Katkenud toomine säilitab osalise koopia ja sama käsk jätkab.
 
 Tõmmis kirjutatakse aadressile `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` on hetktõmmise UTC-aeg ja lühike ID, seega jääb igal hetktõmmisel oma fail alles ja üks allalaadimine ei muuda kunagi teist. Väljaspool Linuxit jääb see krüptituks ega ole kohalikult avatav, seega saada see Linuxi masinasse käsuga `rdc backup upload`.

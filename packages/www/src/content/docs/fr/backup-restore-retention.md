@@ -9,14 +9,14 @@ subcategory: data-protection
 order: 7.4
 language: fr
 sourceHash: "d9a509cf877e79ad"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # Rétention et stockage des sauvegardes
 
 Le serveur applique la rétention sur le magasin de chunks : aucun nettoyage côté client n'est donc nécessaire. Une politique appartient à une lignée de dépôt : un dépôt et ses forks partagent un même historique, et une politique définie sur le nom couvre toute la famille. Chaque flux de sauvegarde (un dépôt sur une machine) est aussi protégé séparément, de sorte que la rétention ne supprime jamais les instantanés les plus récents d'un flux ni son ancre actuelle, et qu'un fork qui élague son historique ne peut pas consommer le plancher d'un autre flux.
 
-Sans politique déclarée, une valeur par défaut du serveur ou de l'offre s'applique.
+Sans politique déclarée, une valeur par défaut du serveur ou du forfait s'applique.
 
 ## Déclarer une politique
 
@@ -58,7 +58,7 @@ Limites : le serveur du compte applique la fenêtre, pas le magasin d'objets, il
 
 ## Stockage actif et en attente
 
-`rdc backup usage` indique deux chiffres. L'actif est ce que les instantanés conservés peuvent restaurer, et lui seul compte dans le quota de l'offre. L'en attente est un stockage que plus aucun instantané conservé ne nomme, gardé pendant un délai de grâce de 7 jours avant suppression et non facturé.
+`rdc backup usage` indique deux chiffres. L'actif est ce que les instantanés conservés peuvent restaurer, et lui seul compte dans le quota du forfait. L'en attente est un stockage que plus aucun instantané conservé ne nomme, gardé pendant un délai de grâce de 7 jours avant suppression et non facturé.
 
 Le stockage en attente est plafonné à deux fois le quota de l'offre. Au-delà du plafond, un flux qui a validé il y a moins de 60 minutes se voit refuser un nouvel envoi jusqu'à ce qu'il se vide, et l'exécution compte comme un objectif manqué. Un flux qui s'exécute toutes les heures ou plus lentement n'est jamais refusé. `rdc backup reconcile --check` compare le registre des octets stockés avec le magasin et se termine avec le code 1 en cas de différence.
 

@@ -1,5 +1,5 @@
 ---
-title: Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri
+title: Yapay Zekâ Ajanı Güvenliği ve Koruma Önlemleri
 description: >-
   Rediacc'ın yapay zeka kodlama asistanlarının gizli değerleri sızdırmasını,
   kimlik bilgilerinin üzerine yazmasını veya yetki yükseltmesini nasıl
@@ -13,7 +13,7 @@ subcategory: ai-agents
 order: 35
 language: tr
 sourceHash: "2785faa0c49f636b"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceCommit: "4cf0fb36762cf0be6a3685ea9e91acb576c25bdf"
 ---
 
 Claude Code, Cursor, Gemini CLI, Copilot CLI veya benzer bir asistan `rdc`'yi kullandığında CLI bunu algılar ve klavye başındaki bir insana göre daha katı bir kural kümesi uygular. Ajan kendini kurtarmak için ikna etmeye çalışsa bile korumalar geçerli kalır.
@@ -25,7 +25,7 @@ Claude Code, Cursor, Gemini CLI, Copilot CLI veya benzer bir asistan `rdc`'yi ku
 - **Reddedilen, geçersiz kılma yok:** her biçimiyle `config edit`, `config field rotate`, bir yapılandırmanın yedeğini geri yüklemek ve `vault disable`. Yapılandırmadaki politikayı, hesap sunucusunu, yapılandırma deposuna bağlantıyı, bir yapay zeka sağlayıcısının adresini, bir bulut sağlayıcı modülünün kaynağını veya renet yolunu değiştirmek de böyledir. Bunları insan bir terminalde yapar.
 - **İzin olmadan reddedilen:** grand (üretim) bir depoyu değiştirmek, bir makinede kimin oturum açabileceğini değiştirmek (`config access`, `machine access`) ve küme veya veri deposu yaşam döngüsü işlemleri.
 
-Her ret [denetim günlüğüne](/en/docs/ai-agents-safety-audit) yazılır. Yapılandırmanın tamamını düzenlemenin ajan için bir yolu yoktur; çünkü yapılandırma her deponun şifreleme kimlik bilgisini taşır.
+Her ret [denetim günlüğüne](/tr/docs/ai-agents-safety-audit) yazılır. Yapılandırmanın tamamını düzenlemenin ajan için bir yolu yoktur; çünkü yapılandırma her deponun şifreleme kimlik bilgisini taşır.
 
 ## Ajanlar nasıl algılanır
 
@@ -35,10 +35,10 @@ CLI, `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI` veya `COPILOT_CLI` değişkenle
 
 CLI, her iki MCP sunucusu, `rdc --proxy` ve web konsolu tek bir kararı paylaşır; bu yüzden aynı şeyleri reddeder ve aynı şeylere izin verir. Bir ajan yalnızca iki koşulun da sağlandığı yerde eylemde bulunur.
 
-1. **Politika tavanı.** Ekip politikasıyla daraltılmış organizasyon politikası, bir çağıranın hangi komutları, makineleri ve depoları kullanabileceğine ve grand depo değişikliklerine ile küme işlemlerine hiç izin verilip verilmediğine karar verir. Politika kaydı yoksa sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz. Saklanan bir yapılandırmanın politikasını yalnızca sahipler ve yöneticiler yazar; yerel bir yapılandırma dosyası ise kendi politikasını taşıyabilir ve `rdc` bunu yalnızca bir insanın değiştirmesine izin verir ([Güvenlik modeli](/en/docs/security-model#policy)).
+1. **Politika tavanı.** Ekip politikasıyla daraltılmış organizasyon politikası, bir çağıranın hangi komutları, makineleri ve depoları kullanabileceğine ve grand depo değişikliklerine ile küme işlemlerine hiç izin verilip verilmediğine karar verir. Politika kaydı yoksa sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz. Saklanan bir yapılandırmanın politikasını yalnızca sahipler ve yöneticiler yazar; yerel bir yapılandırma dosyası ise kendi politikasını taşıyabilir ve `rdc` bunu yalnızca bir insanın değiştirmesine izin verir ([Güvenlik modeli](/tr/docs/security-model#policy)).
 2. **İnsanın izni.** Tavanın içinde bir insan, ajanın değiştirebileceği grand depoyu veya kümeyi adlandırır.
    - **Yerel ajanlar:** terminalde `REDIACC_ALLOW_GRAND_REPO` (depo adları veya `*`) ya da `REDIACC_ALLOW_CLUSTER_OPS` (küme adları veya `*`) değişkenini dışa aktarın, ardından ajanı başlatın. Ajanın oturum ortasında ayarladığı bir değişken sayılmaz.
-   - **Uzak ajanlar:** izinler grant'in parçasıdır ([Uzak MCP sunucusu](/en/docs/ai-agents-mcp-remote)).
+   - **Uzak ajanlar:** izinler grant'in parçasıdır ([Uzak MCP sunucusu](/tr/docs/ai-agents-mcp-remote)).
 
 Bir izin hiçbir zaman tavanı genişletmez. Fork'lar için izin gerekmez ve CLI'ın tanımlayamadığı bir depo grand sayılır.
 
@@ -46,19 +46,19 @@ Denetim Windows'ta Linux ve macOS'a göre daha zayıftır. CLI bir izni doğrula
 
 Grand bir depoda `repo delete` gibi yıkıcı bir değişiklik yine de önce sorar: bir MCP istemcisi bir istem gösterir, CLI'da ise insan komutu `--confirm-grand <repo>` ile yeniden çalıştırır.
 
-Her ret, `POLICY_DENIED`, `GRAND_REPO_DENIED` veya `AGENT_OPT_IN_MISSING` gibi kararlı bir hata kodu taşır; böylece bir betik koda göre dallanır ([JSON çıktısı](/en/docs/ai-agents-json-output)).
+Her ret, `POLICY_DENIED`, `GRAND_REPO_DENIED` veya `AGENT_OPT_IN_MISSING` gibi kararlı bir hata kodu taşır; böylece bir betik koda göre dallanır ([JSON çıktısı](/tr/docs/ai-agents-json-output)).
 
 ## Davranışsal modelin sınırları
 
-Korumalar davranışsaldır, kriptografik değildir. Yapılandırma dosyasıyla aynı kullanıcı olarak çalışan bir ajan yerel politikası dahil dosyayı doğrudan okuyabilir ve değiştirebilir. Kriptografik uygulama için, sunucunun `--current` ön koşulu eşleşmeyen bir yazmayı reddettiği [şifreli yapılandırma deposunu](/en/docs/config-storage) kullanın.
+Korumalar davranışsaldır, kriptografik değildir. Yapılandırma dosyasıyla aynı kullanıcı olarak çalışan bir ajan, dosyayı yerel politikasıyla birlikte doğrudan okuyabilir ve değiştirebilir. Kriptografik uygulama için, sunucunun `--current` ön koşulu eşleşmeyen bir yazmayı reddettiği [şifreli yapılandırma deposunu](/tr/docs/config-storage) kullanın.
 
 ## Rediacc'ın yalıtmadıkları
 
-Korumalar Rediacc'ın kendi kaynaklarını korur; kimlik bilgileri bir deponun içinde duran üçüncü taraf servisleri korumaz. Fork, `.env` dosyaları dahil üst deponun diskini kopyalar. Bkz. [Gizli değerler, maskeleme ve fork'lar](/en/docs/ai-agents-safety-secrets#what-rediacc-does-not-isolate).
+Korumalar Rediacc'ın kendi kaynaklarını korur; kimlik bilgileri bir deponun içinde duran üçüncü taraf servisleri korumaz. Fork, `.env` dosyaları dahil üst deponun diskini kopyalar. Bkz. [Gizli değerler, maskeleme ve fork'lar](/tr/docs/ai-agents-safety-secrets#what-rediacc-does-not-isolate).
 
 ## İlgili sayfalar
 
-- [Gizli değerler ve maskeleme](/en/docs/ai-agents-safety-secrets)
-- [Denetim günlüğü](/en/docs/ai-agents-safety-audit)
-- [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
-- [Güvenlik modeli](/en/docs/security-model)
+- [Gizli değerler ve maskeleme](/tr/docs/ai-agents-safety-secrets)
+- [Denetim günlüğü](/tr/docs/ai-agents-safety-audit)
+- [MCP sunucusu kurulumu](/tr/docs/ai-agents-mcp)
+- [Güvenlik modeli](/tr/docs/security-model)

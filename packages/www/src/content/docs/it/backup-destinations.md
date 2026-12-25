@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: it
 sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Destinazioni di backup
@@ -55,7 +55,7 @@ Senza `--from`, il server dell'account ordina gli store che contengono la linea 
 
 ## Stato per destinazione
 
-`rdc backup status` stampa una riga per destinazione: lo store, la sua ultima esecuzione e il risultato, il suo snapshot più recente, l'esito dell'ultima verifica e se la pulizia è attiva. Lo snapshot più recente è quello di un repository qualsiasi della macchina, perciò due colonne in più indicano i singoli repository: `stopped` elenca quelli il cui backup proprio è in ritardo, e `noBackup` quelli senza un backup proprio. Un backup fermo fa terminare il comando con codice di uscita 1. Un backup mancante no, perché una pianificazione può escludere apposta un repository. Uno store su cui l'account non può riferire mostra `-`, e il controllo delle esecuzioni mancate viene eseguito per ogni store.
+`rdc backup status` stampa una riga per destinazione: lo store, la sua ultima esecuzione e il risultato, il suo snapshot più recente, l'esito dell'ultima verifica e se la pulizia è attiva. Lo snapshot più recente è quello di un repository qualsiasi della macchina, perciò due colonne in più indicano i singoli repository: `stopped` elenca quelli il cui backup proprio è in ritardo, e `noBackup` quelli senza un backup proprio. Un backup fermo fa terminare il comando con codice di uscita 1. Un backup mancante non lo fa, perché una pianificazione può escludere apposta un repository. Uno store su cui l'account non può riferire mostra `-`, e il controllo delle esecuzioni mancate viene eseguito per ogni store.
 
 ## Quota e pulizia
 

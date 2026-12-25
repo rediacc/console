@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 8
 language: fr
 sourceHash: "cdc6acbdaa08f607"
-sourceCommit: "78e85ff14509a3c49a30d39e88c6c70d35e5afa2"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Destinations de sauvegarde
@@ -55,11 +55,11 @@ Sans `--from`, le serveur du compte classe les magasins qui détiennent la lign�
 
 ## État par destination
 
-`rdc backup status` affiche une ligne par destination : le magasin, sa dernière exécution et son résultat, son instantané le plus récent, le résultat de la dernière vérification et si le nettoyage est activé. L'instantané le plus récent est celui de n'importe quel dépôt de la machine ; deux colonnes de plus nomment donc des dépôts précis : `stopped` liste ceux dont la propre sauvegarde est en retard, et `noBackup` ceux qui n'ont pas de sauvegarde à eux. Une sauvegarde arrêtée termine la commande avec le code de sortie 1. Une sauvegarde absente, non, car une planification peut écarter un dépôt exprès. Un magasin sur lequel le compte ne peut pas faire de rapport affiche `-`, et la détection des exécutions manquées s'applique par magasin.
+`rdc backup status` affiche une ligne par destination : le magasin, sa dernière exécution et son résultat, son instantané le plus récent, le résultat de la dernière vérification et si le nettoyage est activé. L'instantané le plus récent est celui de n'importe quel dépôt de la machine ; deux colonnes de plus nomment donc des dépôts précis : `stopped` liste ceux dont la sauvegarde propre est en retard, et `noBackup` ceux qui n'ont pas de sauvegarde à eux. Une sauvegarde arrêtée termine la commande avec le code de sortie 1. Une sauvegarde absente ne le fait pas, car une planification peut écarter un dépôt exprès. Un magasin sur lequel le compte ne peut pas faire de rapport affiche `-`, et la détection des exécutions manquées s'applique par magasin.
 
 ## Quota et nettoyage
 
-Les magasins hébergés comptent dans le quota de l'offre selon les octets uniques réellement stockés, affichés par `rdc backup usage`. Les octets d'un bucket client ne sont pas comptés, mais les métadonnées conservées pour lui sont mesurées comme celles d'un magasin hébergé.
+Les magasins hébergés comptent dans le quota du forfait selon les octets uniques réellement stockés, affichés par `rdc backup usage`. Les octets d'un bucket client ne sont pas comptés, mais les métadonnées conservées pour lui sont mesurées comme celles d'un magasin hébergé.
 
 Un magasin dont le nettoyage est désactivé conserve tous les objets. Les instantanés expirés cessent d'être proposés à la restauration, et le bucket grossit jusqu'à ce que le même identifiant soit de nouveau enregistré avec des clés autorisées à supprimer.
 

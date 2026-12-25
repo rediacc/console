@@ -10,12 +10,12 @@ order: 3.1
 cardGrid: true
 language: pt
 sourceHash: "2a9ba615da338cde"
-sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Guia Rápido de Backups
 
-Comandos para snapshots, restauros, retenção, agendas e para mover repositórios entre máquinas. Os snapshots vão para o armazenamento de chunks, que precisa de um servidor de contas e de um repositório licenciado. Execute qualquer comando com `--help` para ver todas as opções. Os comandos gerais estão no [Guia Rápido da CLI RDC](/pt/docs/rdc-cheat-sheet).
+Comandos para snapshots, restauros, retenção, agendas e para mover repositórios entre máquinas. Os snapshots vão para o armazenamento de chunks, que precisa de um servidor de conta e de um repositório licenciado. Execute qualquer comando com `--help` para ver todas as opções. Os comandos gerais estão no [Guia Rápido da CLI RDC](/pt/docs/rdc-cheat-sheet).
 
 ## Snapshots e restauro
 

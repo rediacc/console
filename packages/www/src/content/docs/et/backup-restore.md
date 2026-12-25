@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: et
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # Varundamine ja taastamine
@@ -42,8 +42,8 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Loetle hetktõmmiste täielikud ID-d käsuga `rdc backup manifests my-app -o json`; tabel näitab lühikest kuju. Loendis on ka selle hargnemiste ja varasemate masinate hetktõmmised, igaüks koos hoidla ja masinaga.
-2. Vali ajahetk lipuga `--at`, mis võtab hetktõmmise ID või RFC 3339 aja. Aeg lahendub selle hoidla uusimaks sellest masinast pärit hetktõmmiseks selle ajaga või enne seda ning aja, millest varasemat hetktõmmist pole, lükatakse tagasi. Enne kui taastamine midagi loeb, ütleb ta, millisest hoidlast, masinast ja ajast hetktõmmis pärineb. Kui hetktõmmis kuulub teisele hoidlale, näiteks hargnemisele, küsib ta esmalt ja ilma terminalita peatub.
+1. Loetle hetktõmmiste täielikud ID-d käsuga `rdc backup manifests my-app -o json`; tabel näitab lühikest kuju. Loendis on ka hoidla hargnemiste hetktõmmised ja hetktõmmised masinatest, kus hoidla varem asus, igaüks koos oma hoidla ja masinaga.
+2. Vali ajahetk lipuga `--at`, mis võtab hetktõmmise ID või RFC 3339 aja. Aeg lahendub selle hoidla uusimaks sellest masinast pärit hetktõmmiseks selle ajaga või enne seda ning aja, millest varasemat hetktõmmist pole, lükatakse tagasi. Enne kui taastamine midagi loeb, ütleb see, millisest hoidlast, masinast ja ajast hetktõmmis pärineb. Kui hetktõmmis kuulub teisele hoidlale, näiteks hargnemisele, küsib see esmalt ja ilma terminalita peatub.
 3. Nimeta tulemus lipuga `--as`. Taastamine uue nime all ei kirjuta midagi üle ja juba olemasolevast nimest keeldutakse.
 4. Lisa `--up`, et hoidla pärast ülekannet juurutada.
 
@@ -73,7 +73,7 @@ Server kärbib hetktõmmiseid säilituspoliitika all hoidla põlvnemisliini koht
 
 ## Hostitud varukoopia salvestus
 
-Portaali leht Storage aadressil `/account/backup-storage` näitab hostitud varukoopia kasutust plaani mahu vastu ja hoidlaid, mis seda kasutavad. Masinal, millel on tasuta litsents, hostitud varukoopiat pole. Üle mahu säilitatakse olemasolevad varukoopiad ja uued üleslaadimised blokeeritakse, kuni kasutus langeb või plaan kasvab.
+Portaali leht Storage aadressil `/account/backup-storage` näitab hostitud varukoopia kasutust paketi mahu vastu ja hoidlaid, mis seda kasutavad. Masinal, millel on tasuta litsents, hostitud varukoopiat pole. Üle mahu säilitatakse olemasolevad varukoopiad ja uued üleslaadimised blokeeritakse, kuni kasutus langeb või pakett kasvab.
 
 ## Selles jaotises
 

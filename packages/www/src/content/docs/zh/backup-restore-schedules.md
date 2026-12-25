@@ -8,15 +8,15 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: zh
-sourceHash: "9abc81b10c621981"
-sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
+sourceHash: "627a588de12e6a1c"
+sourceCommit: "84a6a13682830d56e51500063835bd6275010954"
 ---
 
 # 计划备份
 
 策略是一个命名的计划，带有备份模式、可选的带宽限制、仓库过滤条件和保留策略。策略绑定到机器，部署时会把已绑定的策略变成机器上的定时计划。
 
-常见的配置是：为所有仓库设置每小时的热策略，再为需要[应用一致性快照](/zh/docs/backup-restore-cold)的仓库设置每周的冷策略。共享的单元只存储一次。
+常见的配置是：为所有原始仓库设置每小时的热策略，再为需要[应用一致性快照](/zh/docs/backup-restore-cold)的仓库设置每周的冷策略。共享的单元只存储一次。
 
 ## 定义策略
 
@@ -32,13 +32,35 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--mode <hot\|cold>` | 备份模式 |
 | `--bwlimit`、`--read-bwlimit`、`--cpu-limit` | 上传、磁盘读取和 CPU 的上限。`none` 会清除后两项 |
 | `--include <repos>`、`--exclude <repos>` | 以逗号分隔的过滤条件。设置其中一个会清除另一个，`none` 会清除过滤条件 |
+| `--include-forks`、`--no-include-forks` | 同时备份策略涵盖的每个仓库的分叉。默认关闭 |
 | `--retention <spec>` | 例如 `last=7,daily=7,weekly=4,monthly=6`。`none` 会移除它 |
 | `--rpo`、`--repo-rpo`、`--repo-cell-size` | 参见[关键级备份](/zh/docs/backup-restore-critical) |
 | `--enable`、`--disable` | 开启或关闭策略 |
 
-不带 `--include` 时，策略涵盖数据存储上的每个仓库。只写名称会涵盖该仓库及其分叉，`name:tag` 则只涵盖某一个分叉。保存策略时，未知的名称会被拒绝。
+保存策略时，未知的名称会被拒绝。
 
 用 `rdc backup strategy list` 和 `rdc backup strategy show <name>` 列出和查看。用 `rdc backup strategy remove <name>` 移除，加上 `--unbind` 会从每台机器上解除绑定，加上 `--destination <name>` 则只移除某一个目标位置。
+
+## 原始仓库与分叉
+
+策略备份的是原始仓库。分叉是供工作使用的副本，因此它的备份是可选的。不带 `--include` 时，策略涵盖数据存储上除配置中记录的分叉以外的所有内容。配置不认识的仓库仍在涵盖范围内。
+
+| 要备份的对象 | 使用 |
+|------------|-----|
+| 一个原始仓库 | `--include shop` |
+| 一个分叉 | `--include shop:test` |
+| 一个原始仓库及其分叉 | `--include 'shop:*'` |
+| 所有分叉 | `--include-forks` |
+
+`--include` 把策略限定在它列出的名称上。要向涵盖所有内容的策略添加一个分叉，请用 `--repo-rpo shop:test=24h` 为该分叉设置目标，或另建一个策略。`--exclude shop` 排除原始仓库，`--exclude 'shop:*'` 则连它的分叉一起排除。
+
+在计算机上用 rdc 创建、删除或提升分叉时，已部署的计划会随之更新。如果命令是通过托管服务运行的、有备份正在运行，或者定时器没有指明账户服务器，计划则保持原样。此时 rdc 会予以说明，运行 `rdc backup schedule -m server-1` 即可更新。提升之后，原始仓库保留其备份，只是现在备份的是提升后的数据。
+
+当原始仓库被删除，或配置中的某个分叉被改名时，该分叉可能成为原始仓库，而定时器仍然把它排除在外。`rdc backup status` 会指出这样的应用，并以状态 1 退出。
+
+用 rdc 4.0.1 部署的计划也会备份分叉。更新之后，请使用部署它的那个配置运行一次 `rdc backup schedule -m server-1`。运行时会先打印继续备份的原始仓库和被排除的分叉，`--dry-run` 打印相同内容但不做任何更改。此前一直在备份的分叉会在警告中连同其 id 一起列出，因为在另一个配置中，其中某一个可能是原始仓库。已经存储的快照不会被删除。
+
+在使用 `--include-forks` 之前，请在共享该配置的每台计算机上更新 rdc：rdc 4.0.1 保存配置时会丢弃此设置。
 
 ## 绑定与部署
 
@@ -58,7 +80,7 @@ rdc backup status -m server-1
 rdc backup cancel weekly-cold -m server-1
 ```
 
-`run` 会立即开始一次备份，即使没有部署定时器。`status` 显示定时器、最近的结果以及每个目标位置一行，并列出每个自身备份已停止的仓库。省略策略名称则对所有策略生效。
+`run` 会立即开始一次备份，即使没有部署定时器。`status` 显示定时器、最近的结果以及每个目标位置一行，并列出每个自身备份已停止的仓库。没有任何计划涵盖的分叉会标为可选列出，不算作问题。省略策略名称则对所有策略生效。
 
 ## 让大型仓库远离高频策略
 

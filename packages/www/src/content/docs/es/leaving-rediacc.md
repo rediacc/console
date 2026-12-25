@@ -9,7 +9,7 @@ subcategory: account
 order: 7.4
 language: es
 sourceHash: "32684ab6f2bbbb28"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # Dejar Rediacc

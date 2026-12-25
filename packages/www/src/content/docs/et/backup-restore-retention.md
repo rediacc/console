@@ -9,14 +9,14 @@ subcategory: data-protection
 order: 7.4
 language: et
 sourceHash: "d9a509cf877e79ad"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # Varukoopiate säilitus ja salvestus
 
 Server jõustab säilitust tükihoidla üle, seega kliendipoolset kärpimist pole vaja. Poliitika kuulub hoidla põlvnemisliinile: hoidla ja selle hargnemised jagavad ühte ajalugu ning nimele seatud poliitika katab kogu perekonna. Iga varundusvoogu (üks hoidla ühes masinas) kaitstakse ka eraldi, nii et säilitus ei eemalda kunagi voo uusimaid hetktõmmiseid ega selle praegust ankrut ning hargnemine, mis oma ajalugu kärbib, ei saa teise voo põrandat ära kasutada.
 
-Kui poliitikat pole deklareeritud, kehtib serveri või plaani vaikimisi poliitika.
+Kui poliitikat pole deklareeritud, kehtib serveri või paketi vaikimisi poliitika.
 
 ## Poliitika deklareerimine
 
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Strateegia saab kanda oma hoidlate poliitikat: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6` ja `--retention none` eemaldab selle. Kontrollid läbivaid hetktõmmiseid kaitstakse samuti, vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify).
 
-Üksik hetktõmmis kustutatakse käsuga `rdc backup snapshots delete my-app <snapshot-id>` ja andmed, mida kasutas ainult see, vabastab järgmine prügikoristus. Hargnemise hetktõmmisest keeldutakse selle rakenduse nime all, seega nimeta hargnemine, näiteks `my-app:test`. Kui hetktõmmise hoidlat konfiguratsioonis enam pole, kustutab hetktõmmise inimene terminalis ja trükib selle ID. Sama kehtib käsu `rdc backup purge --lineage <id>` kohta, kui rakendusest on alles ainult hargnemised.
+Üksik hetktõmmis kustutatakse käsuga `rdc backup snapshots delete my-app <snapshot-id>` ja andmed, mida kasutas ainult see, vabastab järgmine prügikoristus. Hargnemise hetktõmmisest keeldutakse selle rakenduse nime all, seega nimeta hargnemine kujul `my-app:test`. Kui hetktõmmise hoidlat konfiguratsioonis enam pole, kustutab hetktõmmise inimene terminalis ja trükib selle ID. Sama kehtib käsu `rdc backup purge --lineage <id>` kohta, kui rakendusest on alles ainult hargnemised.
 
 ## Viivitatud hävitamine
 
@@ -58,9 +58,9 @@ Piirangud: akent jõustab kontoserver, mitte objektihoidla, seega see pole WORM-
 
 ## Elav ja ootel salvestus
 
-`rdc backup usage` teatab kaks näitajat. Elav on see, mida säilitatud hetktõmmised saavad taastada, ja ainult see läheb plaani kvooti. Ootel on salvestus, mida ükski säilitatud hetktõmmis enam ei nimeta, hoitud enne kustutamist 7-päevase armuajaga ja mitte tasustatud.
+`rdc backup usage` teatab kaks näitajat. Elav on see, mida säilitatud hetktõmmised saavad taastada, ja ainult see läheb paketi kvooti. Ootel on salvestus, mida ükski säilitatud hetktõmmis enam ei nimeta, hoitud enne kustutamist 7-päevase armuajaga ja mitte tasustatud.
 
-Ootel salvestus on piiratud kahekordse plaani kvoodiga. Üle piiri lükatakse voo, mis kinnitas vähem kui 60 minutit tagasi, uus üleslaadimine tagasi, kuni see tühjeneb, ja käivitus loetakse mööda läinud sihtmärgiks. Tunnis või aeglasemalt töötavat voogu ei lükata kunagi tagasi. `rdc backup reconcile --check` võrdleb salvestatud baitide pearaamatut hoidlaga ja väljub koodiga 1 erinevuse korral.
+Ootel salvestus on piiratud kahekordse paketi kvoodiga. Üle piiri lükatakse voo, mis kinnitas vähem kui 60 minutit tagasi, uus üleslaadimine tagasi, kuni see tühjeneb, ja käivitus loetakse mööda läinud sihtmärgiks. Tunnis või aeglasemalt töötavat voogu ei lükata kunagi tagasi. `rdc backup reconcile --check` võrdleb salvestatud baitide pearaamatut hoidlaga ja väljub koodiga 1 erinevuse korral.
 
 ## Seotud
 

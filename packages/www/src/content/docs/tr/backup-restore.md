@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: tr
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # Yedekleme ve Geri Yükleme
@@ -31,7 +31,7 @@ rdc backup manifests my-app
 rdc backup usage
 ```
 
-İlk çalıştırma yazılmış her hücreyi yükler. Sonraki çalıştırmalar yalnızca yedek deposunun zaten tutmadığı hücreleri yükler ve her anlık görüntü artım zinciri olmadan doğrudan geri yüklenir. Anlık görüntüler için makinenin ulaşabildiği bir hesap sunucusu ve lisanslı bir depo gerekir; bunlar olmadan komut, `--dry-run` dahil reddedilir. Bkz. [Anlık Görüntüler](/en/docs/backup-restore-snapshots).
+İlk çalıştırma yazılmış her hücreyi yükler. Sonraki çalıştırmalar yalnızca yedek deposunun zaten tutmadığı hücreleri yükler ve her anlık görüntü artım zinciri olmadan doğrudan geri yüklenir. Anlık görüntüler için makinenin ulaşabildiği bir hesap sunucusu ve lisanslı bir depo gerekir; bunlar olmadan komut, `--dry-run` dahil reddedilir. Bkz. [Anlık Görüntüler](/tr/docs/backup-restore-snapshots).
 
 ## Geri yükleme
 
@@ -53,23 +53,23 @@ Rediacc'te saklanan gizli değerler geri yüklemeyle geri gelmez: `--up` seçene
 
 | Bayrak | Etki |
 |------|--------|
-| `--from <storeId>` | Geri dönüş olmadan, adı verilen tek bir yedek deposunu okur. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations) |
+| `--from <storeId>` | Geri dönüş olmadan, adı verilen tek bir yedek deposunu okur. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations) |
 | `--any-stream` | `--at` ile birlikte fork'ların ve diğer makinelerin yedeklerini de listeler ve hangisinin kullanılacağını sorar. Terminal yoksa komut listeyi gösterip durur; bir anlık görüntü kimliğiyle birlikte bu bayrak, başka bir deponun kastedildiğini onaylar |
 | `--path <file-or-dir>` | `--at` ile yalnızca o yolu geri yükler |
 | `--to <dir>` | `--path` ile nereye yerleştirileceği |
 | `--no-seed` | Her parçayı yedek deposundan getirir; bu, yedek deposunun okunabilir olduğunu kanıtlar |
-| `--salvage` | `--as` ile kayıp parçaların ötesine devam eder. Bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify) |
+| `--salvage` | `--as` ile kayıp parçaların ötesine devam eder. Bkz. [Doğrulama ve onarım](/tr/docs/backup-restore-verify) |
 
-[Yapılandırma depolama](/en/docs/config-storage), kimlik bilgisini yeni bir makinede geri getirir.
+[Yapılandırma depolama](/tr/docs/config-storage), kimlik bilgisini yeni bir makinede geri getirir.
 
 Bir yedek yalnızca kendi deposunun disk parolasıyla açılır ve hesap bu parolaya hiçbir zaman okunabilir biçimde sahip olmaz. Parola, depoyu oluşturan iş istasyonunun yapılandırmasındadır.
 
 - **Yapılandırma depolama ile.** `rdc auth login`, ardından `rdc vault enable` komutunu çalıştırın, yeni makineyi ekleyin ve geri yükleyin. Depolamayı bir kilit açma anahtarı veya kurtarma kodu açar.
-- **Onsuz.** Eski iş istasyonunun yapılandırma dosyasını veya o dosyanın bir yedeğini yapılandırma dizinine kopyalayın ve `--config <name>` ile belirtin. Hiçbir kopya kalmadıysa yedekleri kimse açamaz. `rdc vault enable`, kayıptan önce çalıştırılmış olması koşuluyla bu durumu önler.
+- **Yapılandırma depolama olmadan.** Eski iş istasyonunun yapılandırma dosyasını veya o dosyanın bir yedeğini yapılandırma dizinine kopyalayın ve `--config <name>` ile belirtin. Hiçbir kopya kalmadıysa yedekleri kimse açamaz. `rdc vault enable`, kayıptan önce çalıştırılmış olması koşuluyla bu durumu önler.
 
 ## Saklama
 
-Sunucu, anlık görüntüleri depo soy hattı başına bir saklama politikasına göre temizler. Bir tanesini `rdc backup retention set my-app --keep-daily 7 --keep-weekly 4` ile tanımlayın. Kurallar, önizlemeler ve geciktirilmiş silme [Saklama ve depolama](/en/docs/backup-restore-retention) sayfasındadır.
+Sunucu, anlık görüntüleri depo soy hattı başına bir saklama politikasına göre temizler. Bir tanesini `rdc backup retention set my-app --keep-daily 7 --keep-weekly 4` ile tanımlayın. Kurallar, önizlemeler ve geciktirilmiş silme [Saklama ve depolama](/tr/docs/backup-restore-retention) sayfasındadır.
 
 ## Barındırılan yedek depolama
 
@@ -77,16 +77,16 @@ Portaldaki `/account/backup-storage` Depolama sayfası, barındırılan yedek ku
 
 ## Bu bölümde
 
-- [Anlık görüntüler](/en/docs/backup-restore-snapshots): nasıl çalıştıkları, maliyet ve sınırlar.
-- [Soğuk anlık görüntüler](/en/docs/backup-restore-cold): uygulama tutarlı çalıştırmalar.
-- [Makineden makineye kopyalar](/en/docs/backup-restore-machine-copy): push, pull ve taşıma.
-- [Saklama ve depolama](/en/docs/backup-restore-retention): politika, geciktirilmiş silme, kullanım.
-- [Doğrulama ve onarım](/en/docs/backup-restore-verify): basamaklar, parola denetimi, kurtarma.
-- [Kritik seviye yedekler](/en/docs/backup-restore-critical): hedefler, kancalar, hücre boyutu.
-- [Zamanlanmış yedekler](/en/docs/backup-restore-schedules): stratejiler ve zamanlayıcılar.
+- [Anlık görüntüler](/tr/docs/backup-restore-snapshots): nasıl çalıştıkları, maliyet ve sınırlar.
+- [Soğuk anlık görüntüler](/tr/docs/backup-restore-cold): uygulama tutarlı çalıştırmalar.
+- [Makineden makineye kopyalar](/tr/docs/backup-restore-machine-copy): push, pull ve taşıma.
+- [Saklama ve depolama](/tr/docs/backup-restore-retention): politika, geciktirilmiş silme, kullanım.
+- [Doğrulama ve onarım](/tr/docs/backup-restore-verify): basamaklar, parola denetimi, kurtarma.
+- [Kritik seviye yedekler](/tr/docs/backup-restore-critical): hedefler, kancalar, hücre boyutu.
+- [Zamanlanmış yedekler](/tr/docs/backup-restore-schedules): stratejiler ve zamanlayıcılar.
 
 ## İlgili sayfalar
 
-- [Yedekleme Hedefleri](/en/docs/backup-destinations)
-- [Yedek İndirme](/en/docs/backup-download)
-- [Temizleme](/en/docs/pruning)
+- [Yedekleme Hedefleri](/tr/docs/backup-destinations)
+- [Yedek İndirme](/tr/docs/backup-download)
+- [Temizleme](/tr/docs/pruning)

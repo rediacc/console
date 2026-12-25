@@ -10,12 +10,12 @@ order: 3.1
 cardGrid: true
 language: tr
 sourceHash: "2a9ba615da338cde"
-sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Yedekleme Kopya Kağıdı
 
-Anlık görüntüler, geri yüklemeler, saklama, zamanlamalar ve depoları makineler arasında taşıma komutları. Anlık görüntüler parça deposuna gider; bunun için bir hesap sunucusu ve lisanslı bir depo gerekir. Tüm seçenekler için herhangi bir komutu `--help` ile çalıştırın. Genel komutlar [RDC CLI Kopya Kağıdı](/en/docs/rdc-cheat-sheet) sayfasındadır.
+Anlık görüntüler, geri yüklemeler, saklama, zamanlamalar ve depoları makineler arasında taşıma komutları. Anlık görüntüler parça deposuna gider; bunun için bir hesap sunucusu ve lisanslı bir depo gerekir. Tüm seçenekler için herhangi bir komutu `--help` ile çalıştırın. Genel komutlar [RDC CLI Kopya Kağıdı](/tr/docs/rdc-cheat-sheet) sayfasındadır.
 
 ## Anlık görüntüler ve geri yükleme
 
@@ -68,6 +68,6 @@ Gönderilen bir kopya bir yedek yapıtıdır. Onu `rdc backup restore` ile ayağ
 
 ## İlgili sayfalar
 
-- [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)
-- [Yedekleme Hedefleri](/en/docs/backup-destinations)
-- [RDC CLI Kopya Kağıdı](/en/docs/rdc-cheat-sheet)
+- [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore)
+- [Yedekleme Hedefleri](/tr/docs/backup-destinations)
+- [RDC CLI Kopya Kağıdı](/tr/docs/rdc-cheat-sheet)

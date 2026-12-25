@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: fr
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # Provisionnement cloud
@@ -70,6 +70,8 @@ rdc machine deprovision prod-2
 ```
 
 La commande détruit la machine virtuelle et la retire de la configuration. Elle demande une confirmation sauf si `--force` est donné, et ne fonctionne que pour les machines créées avec `machine provision`. `--archive-repos` archive les entrées de configuration des dépôts placés sur la machine, avec les identifiants conservés et restaurables.
+
+La commande liste d'abord les dépôts présents sur la machine. Elle est refusée, avec `--force` aussi, quand l'un d'eux n'est pas nommé par la configuration actuelle ou quand la liste ne peut pas être lue, car le dépôt d'une autre configuration serait perdu. Une machine qui a disparu ou ne répond plus se retire de la configuration avec `rdc machine remove prod-2`, qui ne détruit rien. Si le serveur existe encore, supprimez-le ensuite chez le fournisseur.
 
 ## Voir aussi
 

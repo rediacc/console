@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7
 language: de
 sourceHash: "70cf6bc2e8755039"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "b63ffb50805cda2b30290acf0c3cf133d7302205"
 ---
 
 # Backup & Wiederherstellung
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Listen Sie die vollständigen Snapshot-IDs mit `rdc backup manifests my-app -o json` auf; die Tabelle zeigt eine Kurzform. Die Liste enthält auch die Snapshots seiner Forks und der Maschinen, auf denen es früher lag, jeweils mit Repository und Maschine.
+1. Listen Sie die vollständigen Snapshot-IDs mit `rdc backup manifests my-app -o json` auf; die Tabelle zeigt eine Kurzform. Die Liste enthält auch die Snapshots der Forks des Repositorys und die von Maschinen, auf denen es früher lag, jeweils mit Repository und Maschine.
 2. Wählen Sie den Zeitpunkt mit `--at`, das eine Snapshot-ID oder eine RFC-3339-Zeit akzeptiert. Eine Zeit wird zum neuesten Snapshot dieses Repositorys von dieser Maschine zu oder vor diesem Zeitpunkt aufgelöst, und eine Zeit ohne früheren Snapshot wird abgelehnt. Bevor die Wiederherstellung etwas liest, nennt sie Repository, Maschine und Zeit, von denen der Snapshot stammt. Gehört der Snapshot zu einem anderen Repository, etwa einem Fork, fragt sie zuerst nach, und ohne Terminal bricht sie ab.
 3. Benennen Sie das Ergebnis mit `--as`. Eine Wiederherstellung unter neuem Namen überschreibt nichts, und ein bereits vorhandener Name wird abgelehnt.
 4. Mit `--up` stellen Sie das Repository nach der Übertragung bereit.
@@ -73,7 +73,7 @@ Der Server bereinigt Snapshots nach einer Aufbewahrungsrichtlinie pro Repository
 
 ## Gehosteter Backup-Speicher
 
-Die Seite Storage des Portals unter `/account/backup-storage` zeigt die Nutzung des gehosteten Backups gegenüber dem Kontingent des Plans und die Repositories, die es nutzen. Eine Maschine mit einer kostenlosen Lizenz hat kein gehostetes Backup. Über dem Kontingent bleiben vorhandene Backups erhalten, und neue Uploads werden blockiert, bis die Nutzung sinkt oder der Plan wächst.
+Die Seite Storage des Portals unter `/account/backup-storage` zeigt die Nutzung des gehosteten Backups gegenüber dem Kontingent des Tarifs und die Repositories, die es nutzen. Eine Maschine mit einer kostenlosen Lizenz hat kein gehostetes Backup. Über dem Kontingent bleiben vorhandene Backups erhalten, und neue Uploads werden blockiert, bis die Nutzung sinkt oder der Tarif wächst.
 
 ## In diesem Abschnitt
 

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: ja
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # クラウドプロビジョニング
@@ -70,6 +70,8 @@ rdc machine deprovision prod-2
 ```
 
 このコマンドは、仮想マシンを破棄し、configから削除します。`--force`を指定しない限り、確認を求め、`machine provision`で作成されたマシンにだけ動作します。`--archive-repos`は、マシンに配置されたリポジトリのconfigのエントリを、認証情報を保持したままアーカイブし、リストアできるようにします。
+
+このコマンドは、まずマシン上のリポジトリを一覧表示します。現在のconfigに名前がないリポジトリが1つでもある場合や、一覧を読み取れない場合は、`--force`を指定していても拒否されます。別のconfigのリポジトリが失われるためです。なくなった、または応答しなくなったマシンは、`rdc machine remove prod-2`でconfigから外します。このコマンドは何も破棄しません。サーバーがまだ存在する場合は、その後プロバイダー側で削除してください。
 
 ## 関連ページ
 

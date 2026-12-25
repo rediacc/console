@@ -9,7 +9,7 @@ subcategory: data-protection
 order: 7.5
 language: ko
 sourceHash: "95856f79d2165988"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # 백업 검증과 복구
@@ -35,15 +35,15 @@ rdc backup check my-app
 ```
 
 - `--deep`은 머신에서 모든 셀을 다시 해시합니다.
-- `--store`는 서버가 저장된 모든 청크를 다시 해시하고 없거나 손상된 청크를 알려 줍니다. 청크를 공유하므로 해당 리포지토리와 그 포크, 다른 머신에 있는 사본까지 검사합니다.
+- `--store`는 서버가 저장된 모든 청크를 다시 해시하고 없거나 손상된 청크를 알려 줍니다. 청크를 공유하므로 해당 리포지터리와 그 포크, 다른 머신에 있는 사본까지 검사합니다.
 - `--restore-test`는 앵커의 스냅샷을 저장소에서 임시 이름으로 복원하고, 비교한 뒤, 사본을 삭제합니다. 원본에 여유 공간이 없으면 `--restore-to <machine>`으로 다른 곳에서 실행합니다.
-- `rdc backup check`는 해당 머신에서 만든 이 리포지토리의 가장 최근 스냅샷을 가져와, 그 목록을 암호로 열고 파일 하나를 임시 디렉터리에 복원합니다. 포크는 `name:tag`로 검사합니다. `--path <file>`로 파일을 고릅니다. 저장된 목록이 없는 스냅샷은 `proven`이 되지 않습니다.
+- `rdc backup check`는 해당 머신에서 만든 이 리포지터리의 가장 최근 스냅샷을 가져와, 그 목록을 암호로 열고 파일 하나를 임시 디렉터리에 복원합니다. 포크는 `name:tag`로 검사합니다. `--path <file>`로 파일을 고릅니다. 저장된 목록이 없는 스냅샷은 `proven`이 되지 않습니다.
 
 처음 세 가지는 함께 쓸 수 없습니다. 예약된 유닛에는 암호가 없으므로 `check`와 `--restore-test`는 CLI에서 실행합니다. 매월 또는 분기마다가 적당한 주기입니다.
 
 ## 예약된 검증
 
-`rdc backup schedule`은 매 실행 뒤에 무작위 셀의 표본 점검을 추가하고, 실행마다 리포지토리 하나를 전부 검증하며 모든 리포지토리를 돌아가는 일일 타이머를 추가합니다. 전략의 `verify` 블록이 이를 조정합니다.
+`rdc backup schedule`은 매 실행 뒤에 무작위 셀의 표본 점검을 추가하고, 실행마다 리포지터리 하나를 전부 검증하며 모든 리포지터리를 돌아가는 일일 타이머를 추가합니다. 전략의 `verify` 블록이 이를 조정합니다.
 
 ## 머신마다 복원 증명
 
@@ -54,7 +54,7 @@ rdc backup check my-app
 3. `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`를 실행합니다.
 4. 사본을 비교한 뒤 `rdc repo delete my-app-drill --yes`를 실행합니다.
 
-실제 리포지토리는 건드리지 않습니다. 이 과정이 통과하기 전까지는 기존 백업 방식을 계속 실행하세요.
+실제 리포지터리는 건드리지 않습니다. 이 과정이 통과하기 전까지는 기존 백업 방식을 계속 실행하세요.
 
 ## 복구와 건져 내기
 
@@ -66,7 +66,7 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 `repair`는 서버가 손상된 객체를 각각 다시 읽고, 여전히 잘못되었을 때만 삭제하고, 머신의 앵커에서 셀을 다시 업로드하게 합니다. 백업이 계보를 붙들고 있는 동안에는 거부되고, 영향을 받는 스냅샷을 `failed`로 표시하며, 앵커에 청크가 없으면 0이 아닌 값으로 종료합니다. `--dry-run`은 아무것도 바꾸지 않습니다.
 
-`--salvage`는 복구할 수 없는 스냅샷을 위한 것입니다. 새 이름으로만 복원하고, 나쁜 셀은 구멍으로 기록하고, 바이트 범위로 나열하고, `restored-damaged`와 함께 0이 아닌 값으로 종료합니다. 리포지토리의 암호화 헤더에 구멍이 있으면 이미지를 열 수 없지만, 나쁜 셀과 떨어진 파일 하나는 `--path`로 여전히 복원됩니다.
+`--salvage`는 복구할 수 없는 스냅샷을 위한 것입니다. 새 이름으로만 복원하고, 나쁜 셀은 구멍으로 기록하고, 바이트 범위로 나열하고, `restored-damaged`와 함께 0이 아닌 값으로 종료합니다. 리포지터리의 암호화 헤더에 구멍이 있으면 이미지를 열 수 없지만, 나쁜 셀과 떨어진 파일 하나는 `--path`로 여전히 복원됩니다.
 
 ## 목록 키
 
@@ -74,9 +74,9 @@ rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-sa
 
 ## 실패 알림
 
-실패한 스냅샷이나 검증, 또는 보고를 멈춘 스트림은 구독마다 하루 한 통의 요약 이메일로 계정에 도달하며, 포털 Notifications 페이지의 백업 상태 환경설정으로 제어합니다. `rdc machine health`는 실패한 검증을 보여 주고 0이 아닌 값으로 종료합니다. 목표는 자체 알림을 더합니다. [핵심 등급 백업](/en/docs/backup-restore-critical)을 참고하세요.
+실패한 스냅샷이나 검증, 또는 보고를 멈춘 스트림은 구독마다 하루 한 통의 요약 이메일로 계정에 도달하며, 포털 Notifications 페이지의 백업 상태 환경설정으로 제어합니다. `rdc machine health`는 실패한 검증을 보여 주고 0이 아닌 값으로 종료합니다. 목표는 자체 알림을 더합니다. [핵심 등급 백업](/ko/docs/backup-restore-critical)을 참고하세요.
 
 ## 관련 문서
 
-- [백업 및 복원](/en/docs/backup-restore)
-- [백업 스냅샷](/en/docs/backup-restore-snapshots)
+- [백업 및 복원](/ko/docs/backup-restore)
+- [백업 스냅샷](/ko/docs/backup-restore-snapshots)

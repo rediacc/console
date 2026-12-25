@@ -10,12 +10,12 @@ order: 3.1
 cardGrid: true
 language: fr
 sourceHash: "2a9ba615da338cde"
-sourceCommit: "1d7d30d089cf9fbb6b04cfd55f9a0c2e118b4654"
+sourceCommit: "926e778be4326f21b0eab33ae6ceadadbad93ea7"
 ---
 
 # Aide-mémoire des sauvegardes
 
-Commandes pour les instantanés, les restaurations, la rétention, les planifications et le déplacement de dépôts entre machines. Les instantanés vont vers le magasin de chunks, qui exige un serveur de comptes et un dépôt sous licence. Lancez n'importe quelle commande avec `--help` pour voir toutes les options. Les commandes générales figurent dans l'[aide-mémoire de la CLI RDC](/fr/docs/rdc-cheat-sheet).
+Commandes pour les instantanés, les restaurations, la rétention, les planifications et le déplacement de dépôts entre machines. Les instantanés vont vers le magasin de chunks, qui exige un serveur de compte et un dépôt sous licence. Lancez n'importe quelle commande avec `--help` pour voir toutes les options. Les commandes générales figurent dans l'[aide-mémoire de la CLI RDC](/fr/docs/rdc-cheat-sheet).
 
 ## Instantanés et restauration
 

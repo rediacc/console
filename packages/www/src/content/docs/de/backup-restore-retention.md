@@ -9,14 +9,14 @@ subcategory: data-protection
 order: 7.4
 language: de
 sourceHash: "d9a509cf877e79ad"
-sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
+sourceCommit: "0eb7a1dfb98a45a151eee6938f761aa536c07264"
 ---
 
 # Backup-Aufbewahrung und Speicher
 
 Der Server setzt die Aufbewahrung über den Chunk-Store durch, daher ist keine clientseitige Bereinigung nötig. Eine Richtlinie gehört zu einer Repository-Abstammungslinie: Ein Repository und seine Forks teilen sich einen Verlauf, und eine Richtlinie, die für den Namen gesetzt wird, deckt die ganze Familie ab. Jeder Backup-Stream (ein Repository auf einer Maschine) ist außerdem für sich geschützt, sodass die Aufbewahrung nie die neuesten Snapshots eines Streams oder seinen aktuellen Anker entfernt und ein Fork, der seinen Verlauf bereinigt, die Untergrenze eines anderen Streams nicht verbrauchen kann.
 
-Ist keine Richtlinie festgelegt, gilt ein Standard des Servers oder des Plans.
+Ist keine Richtlinie festgelegt, gilt ein Standard des Servers oder des Tarifs.
 
 ## Eine Richtlinie festlegen
 
@@ -58,7 +58,7 @@ Grenzen: Der Account-Server setzt das Fenster durch, nicht der Objektspeicher, e
 
 ## Aktiver und wartender Speicher
 
-`rdc backup usage` meldet zwei Werte. Aktiv ist, was erhaltene Snapshots wiederherstellen können, und nur das zählt auf das Kontingent des Plans. Wartend ist Speicher, den kein erhaltener Snapshot mehr nennt, der 7 Tage Gnadenfrist vor dem Löschen hält und nicht berechnet wird.
+`rdc backup usage` meldet zwei Werte. Aktiv ist, was erhaltene Snapshots wiederherstellen können, und nur das zählt auf das Kontingent des Tarifs. Wartend ist Speicher, den kein erhaltener Snapshot mehr nennt, der 7 Tage Gnadenfrist vor dem Löschen hält und nicht berechnet wird.
 
 Wartender Speicher ist auf das Doppelte des Plankontingents begrenzt. Über der Grenze wird einem Stream, der vor weniger als 60 Minuten committet hat, ein neuer Upload abgelehnt, bis er abgebaut ist, und der Lauf zählt als verfehltes Ziel. Ein Stream, der stündlich oder langsamer läuft, wird nie abgelehnt. `rdc backup reconcile --check` vergleicht das Ledger der gespeicherten Bytes mit dem Store und endet bei einer Abweichung mit 1.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: ko
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # 클라우드 프로비저닝
@@ -69,10 +69,12 @@ rdc machine provision prod-2 --provider my-linode
 rdc machine deprovision prod-2
 ```
 
-이 명령은 가상 머신을 삭제하고 구성에서 제거합니다. `--force`를 주지 않으면 확인을 요청하며, `machine provision`으로 만든 머신에서만 동작합니다. `--archive-repos`는 머신에 있던 리포지토리의 구성 항목을 자격 증명과 함께 보관하며, 나중에 복원할 수 있습니다.
+이 명령은 가상 머신을 삭제하고 구성에서 제거합니다. `--force`를 주지 않으면 확인을 요청하며, `machine provision`으로 만든 머신에서만 동작합니다. `--archive-repos`는 머신에 있던 리포지터리의 구성 항목을 자격 증명과 함께 보관하며, 나중에 복원할 수 있습니다.
+
+이 명령은 먼저 머신의 리포지터리를 나열합니다. 그중 현재 구성에 이름이 없는 것이 하나라도 있거나 목록을 읽을 수 없으면, `--force`를 주더라도 거부됩니다. 다른 구성의 리포지터리가 사라지게 되기 때문입니다. 사라졌거나 더 이상 응답하지 않는 머신은 `rdc machine remove prod-2`로 구성에서 제거하며, 이 명령은 아무것도 삭제하지 않습니다. 서버가 아직 남아 있으면 그 뒤에 공급자에서 삭제하세요.
 
 ## 관련 문서
 
-- 직접 만든 서버는 [머신 설정](/en/docs/setup)
-- 프록시와 DNS 단계는 [공개 트래픽 설정](/en/docs/setup-infrastructure)
-- 프로비저닝을 해제하기 전에 리포지토리를 보호하려면 [백업 및 복원](/en/docs/backup-restore)
+- 직접 만든 서버는 [머신 설정](/ko/docs/setup)
+- 프록시와 DNS 단계는 [공개 트래픽 설정](/ko/docs/setup-infrastructure)
+- 프로비저닝을 해제하기 전에 리포지터리를 보호하려면 [백업 및 복원](/ko/docs/backup-restore)

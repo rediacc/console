@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.3
 language: it
-sourceHash: "b3fed9e851b36c99"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "72daeee8c2ffe3c7"
+sourceCommit: "8f6b79c367106d4c05b4d70105b14fb132b0e08a"
 ---
 
 # Provisioning cloud
@@ -70,6 +70,8 @@ rdc machine deprovision prod-2
 ```
 
 Il comando distrugge la macchina virtuale e la rimuove dalla configurazione. Chiede conferma a meno che non si passi `--force`, e funziona solo per le macchine create con `machine provision`. `--archive-repos` archivia le voci di configurazione dei repository collocati sulla macchina, con le credenziali conservate e ripristinabili.
+
+Il comando elenca prima i repository sulla macchina. Viene rifiutato, anche con `--force`, quando uno di essi non è nominato dalla configurazione attuale o quando non si riesce a leggere l'elenco, perché il repository di un'altra configurazione andrebbe perso. Una macchina che non esiste più o non risponde più si rimuove dalla configurazione con `rdc machine remove prod-2`, che non distrugge nulla. Se il server esiste ancora, eliminalo poi presso il provider.
 
 ## Correlati
 
