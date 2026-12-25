@@ -74,6 +74,7 @@ const { SliceIntentRecorder } = await import('../../serve/sliced-config.js');
 const { pushBackupSchedule, reconcileSchedulesAfterRepoChange } = await import(
   '../backup-schedule.js'
 );
+const { warnWhenExclusionsUnchecked } = await import('../backup-schedule-slice.js');
 const { repoChangeMovesSchedule } = await import('../backup-schedule-repo-change.js');
 
 const MAIL = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -325,6 +326,26 @@ describe('a schedule for every original, through the hosted executor', () => {
     await expect(afterChange(doc, ['/backupStrategies/wide'])).resolves.toBe(false);
     expect(warned()).toContain('/repositories');
     expect(applied()).toBeUndefined();
+  });
+});
+
+describe('backup status through the hosted executor', () => {
+  const check = (doc: RdcConfig, named: string[] = []) =>
+    onSlice(doc, named, () => warnWhenExclusionsUnchecked('hostinger'));
+
+  it('says that the exclusions were not checked when the slice lacks repositories', async () => {
+    await check(sliceDocument({}));
+    await check(sliceDocument({}, { include: ['mail'] }));
+    expect(mocks.warn).toHaveBeenCalledTimes(2);
+    expect(warned()).toMatch(/Not checked.*rdc backup status -m hostinger/);
+    expect(mocks.exec).not.toHaveBeenCalled();
+  });
+
+  it('is silent when the slice carries what the units name, and on a computer', async () => {
+    await check(sliceDocument({ mail: family({ latest: MAIL }) }, { include: ['mail'] }));
+    mocks.config.current = sliceDocument({});
+    await warnWhenExclusionsUnchecked('hostinger');
+    expect(warned()).toBe('');
   });
 });
 

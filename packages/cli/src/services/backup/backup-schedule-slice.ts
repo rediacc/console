@@ -11,8 +11,10 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { leafPointer } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { isForkConfig } from '../config/grand-tag.js';
+import { outputService } from '../core/output.js';
 import { currentRequestConfig } from '../core/request-context.js';
 import { listRemoteUnitPaths, parseStrategyFromPath } from './backup-schedule-reconcile.js';
 import { knownForks, type ScheduledStrategy } from './backup-schedule-targets.js';
@@ -124,6 +126,16 @@ export async function scheduleSliceOf(machineName: string): Promise<ScheduleSlic
     .map(([key]) => leafPointer('datastores', key));
   missing.push(...attached);
   return { config, bound, missing: sorted(missing), mayMove };
+}
+
+/**
+ * `backup status` in a hosted run whose slice lacks repositories the units are rendered from: whether the timers leave
+ * out an app, or still take in a fork, cannot be compared there. Said as a warning, and the exit code stays as it is.
+ */
+export async function warnWhenExclusionsUnchecked(machineName: string): Promise<void> {
+  const slice = await scheduleSliceOf(machineName);
+  if (!slice?.missing.some((p) => p === '/repositories' || p.startsWith('/repositories/'))) return;
+  outputService.warn(t('commands.backup.status.exclusionsNotChecked', { machine: machineName }));
 }
 
 /** The datastore part of a unit name after `<strategy>.ds.`, without the per-repo, verify and alert suffixes. */

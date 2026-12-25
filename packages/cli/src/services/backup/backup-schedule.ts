@@ -48,6 +48,7 @@ import {
   printDryRunUnitBodies,
   type SchedulePayload,
 } from './backup-schedule-execute.js';
+import { reportExpectations } from './backup-schedule-expectation.js';
 import { assertOriginUnchanged, ownerRefusalOn } from './backup-schedule-owner.js';
 import {
   accountServerForRenet,
@@ -580,13 +581,17 @@ export async function pushBackupSchedule(
     emitPlanSummary(plan);
     if (!plan.daemonReloadNeeded) {
       outputService.info(`No changes needed on ${machineName}`);
+      await reportExpectations(machineName, specs);
       return 'unchanged';
     }
 
     // The reads are done: release the connection before the job opens its own.
     lease.release();
     released = true;
-    return await applyScheduleJob(machineName, buildSchedulePayload(plan, options), options);
+    const payload = buildSchedulePayload(plan, options);
+    const result = await applyScheduleJob(machineName, payload, options);
+    if (result === 'applied') await reportExpectations(machineName, specs);
+    return result;
   } finally {
     if (!released) lease.release();
   }

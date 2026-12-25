@@ -117,6 +117,26 @@ export function leavingForks(
   );
 }
 
+/**
+ * The known forks that the deployed `snapshots` provably leave out: a unit runs on the fork's datastore, and no unit of
+ * the machine takes it in. A datastore without any command in the answer proves nothing.
+ */
+export function forksOutOfTimers(
+  snapshots: string,
+  config: RdcConfig,
+  machineName: string
+): Set<string> {
+  const deployed = parseSnapshots(snapshots);
+  const taken = new Set(
+    leavingForks(snapshots, new Set(), config, machineName).map(({ guid }) => guid)
+  );
+  return new Set(
+    knownForksByDatastore(config, machineName)
+      .filter(({ path }) => deployed.some(({ datastore }) => datastore === path))
+      .flatMap(({ guids }) => guids.filter((guid) => !taken.has(guid)))
+  );
+}
+
 /** An app that the config schedules and a deployed timer leaves out. */
 export interface LeftOutApp {
   name: string;

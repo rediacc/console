@@ -2388,6 +2388,10 @@
         "forksExcludedFirst": "This backup schedule excludes forks on {{machine}} for the first time: {{repos}}. If another config on this machine has one of them as an original, no timer of this config backs it up. To back them up: {{keep}}, then rdc backup schedule -m {{machine}}",
         "scopeOriginals": "Originals this config schedules on {{machine}}: {{repos}}",
         "scopeForksLeftOut": "Forks left out of the schedule (a fork is optional): {{repos}}. An older schedule may still back them up until this deploy. To back them up, use rdc backup strategy set: --include-forks on the strategy for all forks, or a second strategy with --include name:tag for one fork.",
+        "expectationNotTold": "The backup schedule on {{machine}} is deployed, but the account server could not be told what changed for {{repos}}. A fork that left the schedule may be reported as an overdue backup, and a repository that came back is expected only after its next backup. The next deploy tells it again. Reason: {{reason}}",
+        "expectationUnread": "The backup schedule on {{machine}} is deployed, but the account server did not say which backups it expects from there. A fork that left the schedule may be reported as an overdue backup. The next deploy asks again. Reason: {{reason}}",
+        "expectationOldServer": "the account server is older than this rdc",
+        "expectationNoCode": "the config does not know the machine code of {{machine}} yet",
         "sliceAfterChange": "The repository change is done, but the backup schedule on {{machine}} was not updated. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. To update the schedule, run this on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
         "sliceRefused": "The backup schedule on {{machine}} was not deployed and nothing on the machine changed. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. Run it on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}"
       },
@@ -2424,7 +2428,8 @@
       },
       "status": {
         "descriptionShort": "Show backup status and timer state on a remote machine",
-        "description": "Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own"
+        "description": "Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own",
+        "exclusionsNotChecked": "Not checked: what the timers on {{machine}} leave out. This command ran on the hosted executor, which holds only a part of the config. To compare the timers with the config, run this on a computer with rdc, without --proxy: rdc backup status -m {{machine}}"
       },
       "strategy": {
         "description": "Manage named backup strategies (hot/cold modes, destinations, scheduling)",
