@@ -44,7 +44,7 @@ function uncomparedImports(text: string): string[] {
 /** Uses that seal nothing to a member. The first proves to the server that this browser holds the private key. */
 const IMPORTS_NO_MEMBER = [
   'private/account/web/src/lib/config-session/member-keys.ts: importMemberPublicKey(serverPublicKey',
-];
+] as const;
 
 const STORE = 'store-1';
 const ALICE = 'user-alice';

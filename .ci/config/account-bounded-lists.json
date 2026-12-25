@@ -434,7 +434,7 @@
     },
     {
       "file": "components/config/keys/KeyChangeWizard.tsx",
-      "site": "KeyChangeWizard unverified.map",
+      "site": "KeyChangeWizard notCompared.map",
       "kind": "debt",
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     },

@@ -299,7 +299,6 @@
         "!private/account/web/src/components/config/ConfigIsolationSettings.tsx",
         "!private/account/web/src/components/config/ConfigPicker.tsx",
         "!private/account/web/src/components/config/SetupMethodChooser.tsx",
-        "!private/account/web/src/components/config/keys/MemberCodes.tsx",
         "!private/account/web/src/components/console/Combobox.tsx",
         "!private/account/web/src/components/console/FieldInfo.tsx",
         "!private/account/web/src/components/console/RefBuilder.tsx",
