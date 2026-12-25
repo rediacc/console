@@ -36,12 +36,12 @@ Ein Passkey erledigt standardmäßig beides, wenn er entsperren kann. Ein Mitgli
 
 Der Wechsel des Organisationsschlüssels hat vier Wirkungen:
 
-1. Jedes aktuelle Mitglied erhält den neuen Schlüssel automatisch.
+1. Jedes aktuelle Mitglied, dessen Code der Admin verglichen hat, erhält den neuen Schlüssel.
 2. Jede Config und ihr Verlauf werden neu verschlüsselt.
 3. Das eigene Secret des Servers wird ersetzt.
 4. Entfernte Mitglieder erhalten nichts.
 
-Admins vergleichen mit jedem Mitglied einen kurzen Verifizierungscode, um zu bestätigen, dass der Server den echten Schlüssel ausgegeben hat. Eine Organisation kann stattdessen nach einem Schlüsselwechsel jedes Mitglied neu einladen.
+Zwei Codes werden am Telefon oder persönlich verglichen: Der Admin gibt den Code jedes Mitglieds ein, und jedes Mitglied gibt den Tresorcode ein, bevor der neue Schlüssel verwendet wird. Der Server zeigt keinen der beiden Codes an. Eine Organisation kann stattdessen nach einer Schlüsseländerung alle Mitglieder erneut einladen.
 
 ## Was sich wiederherstellen lässt
 

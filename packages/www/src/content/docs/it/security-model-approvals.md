@@ -36,12 +36,12 @@ Per impostazione predefinita una passkey svolge entrambi i compiti quando può s
 
 Cambiare la chiave dell'organizzazione ha quattro effetti:
 
-1. Ogni membro attuale riceve automaticamente la nuova chiave.
+1. Ogni membro attuale di cui l'admin ha confrontato il codice riceve la nuova chiave.
 2. Ogni configurazione e la sua cronologia vengono ricifrate con la nuova chiave.
 3. Il segreto proprio del server viene sostituito.
 4. Ai membri rimossi non arriva nulla.
 
-Gli admin confrontano un breve codice di verifica con ogni membro per confermare che il server abbia consegnato la chiave vera. Un'organizzazione può invece reinvitare ogni membro dopo un cambio di chiave.
+Si confrontano due codici per telefono o di persona: l'admin scrive il codice di ogni membro, e ogni membro scrive il codice della cassaforte prima che la nuova chiave venga usata. Il server non mostra nessuno dei due. In alternativa, un'organizzazione può invitare di nuovo tutti i membri dopo un cambio di chiave.
 
 ## Cosa è recuperabile
 

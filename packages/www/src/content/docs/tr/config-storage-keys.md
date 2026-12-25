@@ -52,7 +52,7 @@ Sunucu, bir kilit açma anahtarını silmeyi, bir üyeyi kaldırmayı veya bir �
 Üyeleri **Config Storage → Members** sayfasında yönetin.
 
 1. **Ekleme.** Yeni üye tarayıcıda bir anahtar çifti oluşturur ve bir yöneticinin kilidi açık tarayıcısı organizasyon anahtarını ona mühürler.
-2. **Doğrulama.** Üyeler sayfası üye başına kısa bir doğrulama kodu gösterir ve üye aynı kodu kendi anahtar sayfasında görür. Eşleşme, anahtarın üyenin kendisine ait olduğunu doğrular.
+2. **Doğrulama.** Anahtar paylaşılmadan önce üye, kendi ekranındaki kodu telefonda ya da yüz yüze okur ve yönetici onu yazar. Ardından yönetici kasa kodunu okur ve üye, anahtarı açmadan önce bu kodu yazar. Her iki kod da kilit açma yöntemleri sayfasındadır.
 3. **Kaldırma.** Üyenin anahtarları ve token'ları hemen silinir. İki aşamalı doğrulama ve yeniden kimlik doğrulama gerekir.
 
 ## Organizasyon anahtarını değiştirme
@@ -63,7 +63,8 @@ Yapılandırma Depolama sayfasını kullanın veya şunu çalıştırın:
 rdc vault rotate-key
 ```
 
-- Yeni anahtar, kilit açma anahtarlarını ve kurtarma kodunu koruyan her mevcut üyeye mühürlenir.
+- Yeni anahtar, kodunu yöneticinin yazdığı her üyeye gider. Bu üyelerin her biri bir sonraki kilit açmada yöneticinin okuduğu kasa kodunu yazar. Diğer herkes yeniden davet edilir.
+- Geçiş anahtarıyla kilit açan yönetici önce yeni bir kurtarma kiti kaydeder. Eskisi, değişiklik bitene kadar geçerlidir.
 - Her yapılandırma, geçmişi ve politikası yeniden şifrelenir.
 - Kaldırılan üyeler hiçbir şey almaz.
 - Makine gizli değerleri ve ajan grant'leri sona erer ve yeniden verilmelidir.

@@ -36,12 +36,12 @@ Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrou
 
 Changer la clé de l'organisation a quatre effets :
 
-1. Chaque membre actuel reçoit automatiquement la nouvelle clé.
+1. Chaque membre actuel dont l'administrateur a comparé le code reçoit la nouvelle clé.
 2. Chaque configuration et son historique sont rechiffrés.
 3. Le secret propre du serveur est remplacé.
 4. Les membres retirés ne reçoivent rien.
 
-Les administrateurs comparent un court code de vérification avec chaque membre pour confirmer que le serveur a remis la vraie clé. Une organisation peut choisir à la place de réinviter chaque membre après un changement de clé.
+Deux codes sont comparés par téléphone ou en personne : l'administrateur saisit le code de chaque membre, et chaque membre saisit le code du coffre avant l'utilisation de la nouvelle clé. Le serveur n'affiche aucun de ces codes. Une organisation peut aussi réinviter tous les membres après un changement de clé.
 
 ## Ce qui est récupérable
 

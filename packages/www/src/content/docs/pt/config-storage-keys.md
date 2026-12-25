@@ -52,7 +52,7 @@ O servidor recusa eliminar uma chave de desbloqueio, remover um membro ou aceita
 Gira os membros em **Config Storage → Members**.
 
 1. **Add.** O novo membro cria um par de chaves no navegador, e o navegador desbloqueado de um administrador sela a chave da organização para ele.
-2. **Verify.** A página de membros mostra um código de verificação curto por membro, e o membro vê o mesmo código na sua própria página de chaves. Uma correspondência confirma que a chave é do próprio membro.
+2. **Verify.** Antes de a chave ser partilhada, o membro lê o código do próprio ecrã, por telefone ou pessoalmente, e o administrador escreve-o. Depois o administrador lê o código do cofre, e o membro escreve-o antes de abrir a chave. Ambos os códigos estão na página dos métodos de desbloqueio.
 3. **Remove.** As chaves e os tokens do membro são eliminados de imediato. São exigidas autenticação de dois fatores e nova autenticação.
 
 ## Mudar a chave da organização
@@ -63,7 +63,8 @@ Use a página Config Storage ou execute:
 rdc vault rotate-key
 ```
 
-- A nova chave é selada para todos os membros atuais, que mantêm as suas chaves de desbloqueio e o código de recuperação.
+- A nova chave vai para cada membro cujo código o administrador escreveu. Cada um deles escreve, no próximo desbloqueio, o código do cofre lido pelo administrador. Os restantes são convidados de novo.
+- Um administrador que desbloqueia com uma passkey guarda primeiro um novo kit de recuperação. O antigo vale até a mudança terminar.
 - Todas as configurações, o seu histórico e a sua política são reencriptados.
 - Os membros removidos não recebem nada.
 - Os segredos de máquina e as concessões de agentes terminam e têm de ser emitidos de novo.

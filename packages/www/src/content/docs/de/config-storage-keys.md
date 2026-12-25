@@ -52,7 +52,7 @@ Der Server lehnt es ab, einen Entsperrschlüssel zu löschen, ein Mitglied zu en
 Verwalten Sie Mitglieder unter **Config Storage → Members**.
 
 1. **Add.** Das neue Mitglied erzeugt im Browser ein Schlüsselpaar, und der entsperrte Browser eines Admins versiegelt den Organisationsschlüssel für dieses Mitglied.
-2. **Verify.** Die Mitgliederseite zeigt pro Mitglied einen kurzen Verifizierungscode, und das Mitglied sieht denselben Code auf seiner eigenen Schlüsselseite. Eine Übereinstimmung bestätigt, dass der Schlüssel dem Mitglied selbst gehört.
+2. **Verify.** Bevor der Schlüssel geteilt wird, liest das Mitglied den Code von seinem eigenen Bildschirm am Telefon oder persönlich vor, und der Admin gibt ihn ein. Danach liest der Admin den Tresorcode vor, und das Mitglied gibt ihn ein, bevor es den Schlüssel öffnet. Beide Codes stehen auf der Seite der Entsperrmethoden.
 3. **Remove.** Die Schlüssel und Token des Mitglieds werden sofort gelöscht. Zwei-Faktor-Authentifizierung und erneute Authentifizierung sind erforderlich.
 
 ## Den Organisationsschlüssel wechseln
@@ -63,7 +63,8 @@ Nutzen Sie die Seite Config Storage oder führen Sie aus:
 rdc vault rotate-key
 ```
 
-- Der neue Schlüssel wird für jedes aktuelle Mitglied versiegelt, die ihre Entsperrschlüssel und ihren Recovery-Code behalten.
+- Der neue Schlüssel geht an jedes Mitglied, dessen Code der Admin eingegeben hat. Jedes davon gibt beim nächsten Entsperren den Tresorcode ein, den der Admin vorliest. Alle anderen werden erneut eingeladen.
+- Ein Admin, der mit einem Passkey entsperrt, speichert zuerst ein neues Wiederherstellungskit. Das alte gilt, bis die Änderung abgeschlossen ist.
 - Jede Config, ihr Verlauf und ihre Richtlinie werden neu verschlüsselt.
 - Entfernte Mitglieder erhalten nichts.
 - Maschinen-Secrets und Agenten-Grants enden und müssen neu ausgestellt werden.

@@ -52,7 +52,7 @@ Il server rifiuta di eliminare una chiave di sblocco, rimuovere un membro o acce
 Gestisci i membri in **Config Storage → Members**.
 
 1. **Add.** Il nuovo membro crea una coppia di chiavi nel browser, e il browser sbloccato di un admin sigilla per lui la chiave dell'organizzazione.
-2. **Verify.** La pagina dei membri mostra un breve codice di verifica per ogni membro, e il membro vede lo stesso codice nella propria pagina delle chiavi. Se coincidono, la chiave è davvero del membro.
+2. **Verify.** Prima che la chiave venga condivisa, il membro legge il codice dal proprio schermo, per telefono o di persona, e l'admin lo scrive. Poi l'admin legge il codice della cassaforte e il membro lo scrive prima di aprire la chiave. Entrambi i codici sono nella pagina dei metodi di sblocco.
 3. **Remove.** Le chiavi e i token del membro vengono eliminati subito. Richiede l'autenticazione a due fattori e una nuova autenticazione.
 
 ## Cambiare la chiave dell'organizzazione
@@ -63,7 +63,8 @@ Usa la pagina Config Storage oppure esegui:
 rdc vault rotate-key
 ```
 
-- La nuova chiave viene sigillata per ogni membro attuale, che mantiene le proprie chiavi di sblocco e il codice di ripristino.
+- La nuova chiave va a ogni membro di cui l'admin ha scritto il codice. Ciascuno scrive al prossimo sblocco il codice della cassaforte letto dall'admin. Gli altri vengono invitati di nuovo.
+- Un admin che sblocca con una passkey salva prima un nuovo kit di recupero. Quello vecchio vale fino al termine della modifica.
 - Ogni configurazione, la sua cronologia e la sua policy vengono ricifrate.
 - Ai membri rimossi non arriva nulla.
 - Terminano anche i segreti delle macchine e le concessioni degli agenti, da emettere di nuovo.

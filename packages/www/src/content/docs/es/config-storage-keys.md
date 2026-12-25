@@ -52,7 +52,7 @@ El servidor rechaza eliminar una clave de desbloqueo, quitar a un miembro o acep
 Gestiona los miembros en **Config Storage → Members**.
 
 1. **Add.** El nuevo miembro crea un par de claves en el navegador, y el navegador desbloqueado de un administrador sella la clave de la organización para él.
-2. **Verify.** La página de miembros muestra un código de verificación corto por miembro, y el miembro ve el mismo código en su propia página de claves. Si coinciden, se confirma que la clave es la del miembro.
+2. **Verify.** Antes de compartir la clave, el miembro lee el código de su propia pantalla, por teléfono o en persona, y el administrador lo escribe. Después el administrador lee el código de la bóveda y el miembro lo escribe antes de abrir la clave. Ambos códigos están en la página de métodos de desbloqueo.
 3. **Remove.** Las claves y los tokens del miembro se eliminan al instante. Se exigen la verificación en dos pasos y volver a autenticarse.
 
 ## Cambiar la clave de la organización
@@ -63,7 +63,8 @@ Usa la página Config Storage o ejecuta:
 rdc vault rotate-key
 ```
 
-- La nueva clave se sella para todos los miembros actuales, que conservan sus claves de desbloqueo y su código de recuperación.
+- La nueva clave llega a cada miembro cuyo código escribió el administrador. Cada uno escribe en su próximo desbloqueo el código de la bóveda que le lee el administrador. A los demás se los vuelve a invitar.
+- Un administrador que desbloquea con una passkey guarda primero un kit de recuperación nuevo. El anterior vale hasta que termina el cambio.
 - Todas las configuraciones, su historial y su política se vuelven a cifrar.
 - Los miembros eliminados no reciben nada.
 - Los secretos de máquina y las concesiones de agentes terminan y hay que emitirlos de nuevo.

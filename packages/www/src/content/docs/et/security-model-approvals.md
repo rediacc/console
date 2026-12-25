@@ -36,12 +36,12 @@ See leht katab passkey'd, mis avavad ja kinnitavad, ohtlike käskude kinnitusre�
 
 Organisatsiooni võtme muutmisel on neli mõju:
 
-1. Iga praegune liige saab uue võtme automaatselt.
+1. Uue võtme saab iga praegune liige, kelle koodi administraator võrdles.
 2. Iga konfiguratsioon ja selle ajalugu krüptitakse uue võtmega.
 3. Serveri enda saladus asendatakse.
 4. Eemaldatud liikmed ei saa midagi.
 
-Administraatorid võrdlevad iga liikmega lühikest kontrollkoodi, et kinnitada, et server andis välja tõelise võtme. Organisatsioon saab selle asemel kutsuda iga liikme pärast võtmevahetust uuesti.
+Kahte koodi võrreldakse telefonis või silmast silma: administraator sisestab iga liikme koodi ja iga liige sisestab hoidla koodi enne uue võtme kasutamist. Server ei näita kumbagi koodi. Selle asemel võib organisatsioon pärast võtmevahetust kõik liikmed uuesti kutsuda.
 
 ## Mis on taastatav
 

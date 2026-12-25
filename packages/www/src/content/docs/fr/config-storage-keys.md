@@ -52,7 +52,7 @@ Le serveur refuse de supprimer une clé de déverrouillage, de retirer un membre
 Gérez les membres dans **Stockage de configuration → Membres**.
 
 1. **Ajouter.** Le nouveau membre crée une paire de clés dans le navigateur, et le navigateur déverrouillé d'un administrateur scelle la clé d'organisation pour lui.
-2. **Vérifier.** La page des membres affiche un court code de vérification par membre, et le membre voit le même code sur sa propre page de clés. Une correspondance confirme que la clé est bien celle du membre.
+2. **Vérifier.** Avant le partage de la clé, le membre lit le code affiché sur son propre écran, par téléphone ou en personne, et l'administrateur le saisit. L'administrateur lit ensuite le code du coffre, et le membre le saisit avant d'ouvrir la clé. Les deux codes figurent sur la page des méthodes de déverrouillage.
 3. **Retirer.** Les clés et les tokens du membre sont supprimés aussitôt. L'authentification à deux facteurs et une nouvelle authentification sont exigées.
 
 ## Changer la clé d'organisation
@@ -63,7 +63,8 @@ Utilisez la page Stockage de configuration ou exécutez :
 rdc vault rotate-key
 ```
 
-- La nouvelle clé est scellée pour chaque membre actuel, qui conserve ses clés de déverrouillage et son code de récupération.
+- La nouvelle clé va à chaque membre dont l'administrateur a saisi le code. Chacun d'eux saisit, au prochain déverrouillage, le code du coffre lu par l'administrateur. Les autres sont invités à nouveau.
+- Un administrateur qui déverrouille avec une clé d'accès enregistre d'abord un nouveau kit de récupération. L'ancien reste valable jusqu'à la fin du changement.
 - Chaque configuration, son historique et sa politique sont rechiffrés.
 - Les membres retirés ne reçoivent rien.
 - Les secrets de machine et les autorisations d'agent prennent fin et doivent être émis de nouveau.

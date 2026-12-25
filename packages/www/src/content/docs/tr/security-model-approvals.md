@@ -36,12 +36,12 @@ Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir �
 
 Organizasyon anahtarını değiştirmenin dört etkisi vardır:
 
-1. Her mevcut üye yeni anahtarı otomatik olarak alır.
+1. Kodunu yöneticinin karşılaştırdığı her mevcut üye yeni anahtarı alır.
 2. Her yapılandırma ve geçmişi yeniden anahtarlanır.
 3. Sunucunun kendi gizli değeri değiştirilir.
 4. Kaldırılan üyeler hiçbir şey almaz.
 
-Yöneticiler, sunucunun gerçek anahtarı verdiğini doğrulamak için her üyeyle kısa bir doğrulama kodunu karşılaştırır. Bir organizasyon bunun yerine, bir anahtar değişikliğinden sonra her üyeyi yeniden davet edebilir.
+İki kod telefonda ya da yüz yüze karşılaştırılır: yönetici her üyenin kodunu yazar ve her üye, yeni anahtar kullanılmadan önce kasa kodunu yazar. Sunucu bu kodların hiçbirini göstermez. Bir organizasyon bunun yerine anahtar değişikliğinden sonra tüm üyeleri yeniden davet edebilir.
 
 ## Nelerin kurtarılabilir olduğu
 

@@ -50,7 +50,7 @@ The server refuses to delete an unlock key, remove a member or accept a member l
 Manage members on **Config Storage → Members**.
 
 1. **Add.** The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it.
-2. **Verify.** The members page shows a short verification code per member, and the member sees the same code on their own key page. A match confirms the key is the member's own.
+2. **Verify.** Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. Both codes are on the unlock methods page.
 3. **Remove.** The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required.
 
 ## Change the organization key
@@ -61,7 +61,8 @@ Use the Config Storage page or run:
 rdc vault rotate-key
 ```
 
-- The new key is sealed to every current member, who keep their unlock keys and recovery code.
+- The new key goes to every member whose code the admin typed. Each of them types the vault code, read out by the admin, at the next unlock. Everyone else is invited again.
+- An admin who unlocks with a passkey saves a new recovery kit first. The old one works until the change is done.
 - Every config, its history and its policy are re-encrypted.
 - Removed members receive nothing.
 - Machine secrets and agent grants end and must be issued again.

@@ -36,12 +36,12 @@ Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o 
 
 Cambiar la clave de la organización tiene cuatro efectos:
 
-1. Todos los miembros actuales reciben la clave nueva automáticamente.
+1. Cada miembro actual cuyo código comparó el administrador recibe la nueva clave.
 2. Todas las configuraciones y su historial se vuelven a cifrar con la clave nueva.
 3. Se sustituye el secreto propio del servidor.
 4. Los miembros eliminados no reciben nada.
 
-Los administradores comparan un código de verificación corto con cada miembro para confirmar que el servidor entregó la clave real. Una organización puede optar en su lugar por volver a invitar a todos los miembros tras un cambio de clave.
+Se comparan dos códigos por teléfono o en persona: el administrador escribe el código de cada miembro, y cada miembro escribe el código de la bóveda antes de que se use la nueva clave. El servidor no muestra ninguno de los dos. Una organización puede, en su lugar, volver a invitar a todos los miembros tras un cambio de clave.
 
 ## Qué se puede recuperar
 

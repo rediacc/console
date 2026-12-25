@@ -36,12 +36,12 @@ Por omissão, uma passkey faz as duas coisas quando consegue desbloquear. Um mem
 
 Mudar a chave da organização tem quatro efeitos:
 
-1. Todos os membros atuais recebem a nova chave automaticamente.
+1. Cada membro atual cujo código o administrador comparou recebe a nova chave.
 2. Todas as configurações e o seu histórico recebem chaves novas.
 3. O segredo do próprio servidor é substituído.
 4. Os membros removidos não recebem nada.
 
-Os administradores comparam um código de verificação curto com cada membro para confirmar que o servidor entregou a chave verdadeira. Uma organização pode, em alternativa, convidar de novo todos os membros depois de uma mudança de chave.
+Dois códigos são comparados por telefone ou pessoalmente: o administrador escreve o código de cada membro, e cada membro escreve o código do cofre antes de a nova chave ser usada. O servidor não mostra nenhum dos dois. Em alternativa, uma organização pode voltar a convidar todos os membros após uma mudança de chave.
 
 ## O que é recuperável
 

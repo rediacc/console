@@ -34,12 +34,12 @@ One passkey does both by default when it can unlock. A member or the organizatio
 
 Changing the organization key has four effects:
 
-1. Every current member receives the new key automatically.
+1. Every current member whose code the admin compared receives the new key.
 2. Every config and its history are re-keyed.
 3. The server's own secret is replaced.
 4. Removed members receive nothing.
 
-Admins compare a short verification code with each member to confirm the server handed out the real key. An organization can instead re-invite every member after a key change.
+People compare two codes over a call or in person: the admin types the code of each member, and each member types the vault code before the new key is used. The server lists neither code. An organization can instead re-invite every member after a key change.
 
 ## What is recoverable
 
