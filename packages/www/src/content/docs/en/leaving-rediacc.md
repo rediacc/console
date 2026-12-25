@@ -54,8 +54,8 @@ rdc config field get --pointer /resources/repositories/my-app/tags/latest/secret
 ```
 
 1. `rdc vault disable` fetches the newest config and keeps it on this device. Skip it if the config was never in [config storage](/en/docs/config-storage).
-2. Copy `~/.config/rediacc/rediacc.json` to a safe place. It holds the SSH keys, the credential of every repository and the stored secrets in plain text.
-3. The other two commands print one repository's credential, which opens its disk, and its secrets. Store both in a password manager. They need an interactive terminal.
+2. Copy `~/.config/rediacc/rediacc.json` to a safe place. It holds the SSH keys, the disk key of every repository and the stored secrets in plain text.
+3. The other two commands print one repository's disk key, which is the field `credential`, and its secrets. Store both in a password manager. They need an interactive terminal.
 4. With a master password, the secrets in the file stay encrypted, and the commands above ask for the password. `rdc config master-password remove` turns the file into plain text.
 
 ## 2. Copy the application and its data
@@ -86,7 +86,7 @@ Each snapshot gets a file of its own, `my-app.latest.<snapshot>.img`, so one fol
 
 <!-- proof: standard-disk -->
 
-The image is a standard encrypted Linux disk. On any Linux server with `cryptsetup`, open the newest file and enter the credential from step 1:
+The image is a standard encrypted Linux disk. On any Linux server with `cryptsetup`, open the newest file and enter the disk key from step 1:
 
 ```bash
 sudo cryptsetup open /mnt/usb/server-1/my-app.latest.<time>.img my-app

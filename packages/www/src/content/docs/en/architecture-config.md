@@ -36,7 +36,7 @@ Each config is one JSON file in `~/.config/rediacc/`. The default is `rediacc.js
 | `defaults` | Non-sensitive defaults such as `machine`, `language` and `universalUser` |
 | `credentials` | The SSH key pair and known hosts, and the DNS API token |
 | `resources.machines` | SSH connection details per machine |
-| `resources.repositories` | Each repository's GUID and encryption credential |
+| `resources.repositories` | Each repository's GUID and disk key |
 | `resources.backupStrategies` | Schedule, mode, retention and destinations |
 | `infra` | Certificate and DNS settings |
 | `encryption.mode` | `plaintext` (default) or `master-password` |
@@ -61,7 +61,7 @@ rdc config audit verify
 - `config edit` opens a redacted editor for humans. `--dump` prints a read-only copy that is safe for scripts and agents.
 - `config audit` lists every change, refusal and reveal.
 
-The file holds SSH keys, repository credentials and tokens, so it is written with `0600` permissions. Never share it or commit it. Sensitive fields are [redacted by default](/en/docs/ai-agents-safety) and appear in plaintext only with `--reveal` on an interactive terminal.
+The file holds SSH keys, disk keys and tokens, so it is written with `0600` permissions. Never share it or commit it. Sensitive fields are [redacted by default](/en/docs/ai-agents-safety) and appear in plaintext only with `--reveal` on an interactive terminal.
 
 ## Synced configs
 

@@ -23,9 +23,9 @@ rdc repo create my-app -m server-1 --size 10G
 `-m, --machine` and `--size` (for example `5G` or `50G`) are required. The command prints the generated values, including:
 
 - **Repository GUID**: identifies the repository on the machine.
-- **Credential**: the passphrase that unlocks the repository. It is kept in the local CLI config and is not stored on the machine.
+- **Disk key**: the passphrase that opens the repository's disk and its backups. It is kept in the local CLI config, in the field `credential`, and is not stored on the machine.
 
-> **Store the credential safely.** A lost credential means the data cannot be recovered.
+> **Store the disk key safely.** A lost disk key means the data cannot be recovered.
 
 ## Mount and unmount
 
@@ -65,7 +65,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- A fork starts with the parent's credential and data, including credentials stored in files. See [What Rediacc does not isolate](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- A fork starts with the parent's disk key and data, including credentials stored in files. See [What Rediacc does not isolate](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Secrets, GPU grants and privilege grants are not copied. A fork starts without them. See [Secrets](/en/docs/repositories-secrets).
 - `--no-wait` returns once the containers have started. Follow progress with `rdc machine status <machine> --containers`.
 

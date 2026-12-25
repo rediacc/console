@@ -12,7 +12,7 @@ language: en
 
 # Backup Download
 
-`rdc backup download` keeps a copy of a repository's encrypted image on a local directory or an external drive. The copy is the same ciphertext that sits on the machine, and the credential that opens it stays in the config, so [config storage](/en/docs/config-storage) enrollment is the way to keep it safe. Without the credential the image cannot be opened.
+`rdc backup download` keeps a copy of a repository's encrypted image on a local directory or an external drive. The copy is the same ciphertext that sits on the machine, and the disk key that opens it stays in the config, so [config storage](/en/docs/config-storage) enrollment is the way to keep it safe. Without the disk key the image cannot be opened.
 
 ## Download from a machine
 
@@ -61,7 +61,7 @@ To save transfer and space, `--update <file>` turns an older image in the same d
 rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` sends a downloaded image to a machine and registers it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and confirms the image is a valid encrypted repository before placing it. The state file beside the image supplies the credential, or `--from-repo <name>` names the repository that does when the file is lost. Other flags: `--as <name>` names the repository, `--datastore <name>` picks the datastore, `--up` starts it, `--bwlimit` and `--retries` match download, and `--skip-verify` skips the sha256 comparison.
+`rdc backup upload` sends a downloaded image to a machine and registers it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and confirms the image is a valid encrypted repository before placing it. The state file beside the image supplies the disk key, or `--from-repo <name>` names the repository that does when the file is lost. Other flags: `--as <name>` names the repository, `--datastore <name>` picks the datastore, `--up` starts it, `--bwlimit` and `--retries` match download, and `--skip-verify` skips the sha256 comparison.
 
 An uploaded image is the customer's own data coming back. Its first license never waits for the number of machines, even when the repository starts days later or from another computer with the same config. If the account does not know the repository the image was copied from, the license counts as new work, and `rdc` says so before the transfer. An older `rdc` that changes the config before that first license drops the origin, and the license then counts as new work: update every `rdc` that uses the config first.
 

@@ -16,9 +16,9 @@ Repositories with autostart enabled come up on their own at boot. If one goes do
 
 ## How autostart works
 
-Enabling autostart adds a random keyfile as a second unlock method on the repository's encrypted volume, so the machine mounts it without the passphrase. The passphrase keeps working unchanged. At boot, the `rediacc-autostart.service` unit mounts each autostart repository, starts its Docker daemon and runs the Rediaccfile `up()` hook. On shutdown it runs `down()`, stops Docker and closes the volumes.
+Enabling autostart adds a random keyfile as a second unlock method on the repository's encrypted volume, so the machine mounts it without the disk key. The disk key keeps working unchanged. At boot, the `rediacc-autostart.service` unit mounts each autostart repository, starts its Docker daemon and runs the Rediaccfile `up()` hook. On shutdown it runs `down()`, stops Docker and closes the volumes.
 
-> **Security note:** the keyfile opens the repository without the passphrase. Anyone with root on the machine can mount autostart repositories. Weigh that against the threat model before enabling autostart on sensitive repositories.
+> **Security note:** the keyfile opens the repository without the disk key. Anyone with root on the machine can mount autostart repositories. Weigh that against the threat model before enabling autostart on sensitive repositories.
 
 Repositories created before the fast keyfile unlock existed pay a multi-second key derivation per mount. Converting them is an operator task on the machine, with the repository unmounted.
 
@@ -54,7 +54,7 @@ After 5 consecutive failures, the reconciler writes a marker file and logs an er
 Common causes:
 
 - An untrusted or expired repository licence.
-- A deleted keyfile, which leaves no way to mount without the passphrase.
+- A deleted keyfile, which leaves no way to mount without the disk key.
 - A broken Rediaccfile, such as a syntax error or an `up()` that always fails.
 
 ## Inspect recovery
