@@ -360,6 +360,7 @@
   "commands.backup.schedule.coverForkEnds": "This ends the scheduled backup on {{machine}} of: {{repos}}. This config records them as forks and does not have their original on {{machine}}, so they can be originals of another config",
   "commands.backup.schedule.coverGap": "{{name}}: {{before}} until now, {{after}} from now on",
   "commands.backup.schedule.coverGapUnknown": "an unknown time",
+  "commands.backup.schedule.coverRarer": "{{name}}: {{before}} backups a week until now, {{after}} from now on",
   "commands.backup.schedule.coverThinned": "{{stops}}. To back them up as often as before, change --cron or --rpo with rdc backup strategy set, then: {{command}}",
   "commands.backup.schedule.coverThins": "This makes the scheduled backup on {{machine}} less frequent for: {{repos}}. Each time is the longest between two backups",
   "commands.backup.schedule.coverThinsUnread": "The timers on {{machine}} could not be read, so nobody can tell whether this makes the scheduled backup less frequent for: {{repos}}. Each time is the longest between two backups",

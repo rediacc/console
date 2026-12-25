@@ -178,3 +178,59 @@ function longestGap(times: number[]): number {
   for (let i = 1; i < times.length; i++) longest = Math.max(longest, times[i] - times[i - 1]);
   return longest;
 }
+
+/** How often something is backed up by all its timers together. */
+export interface Rhythm {
+  /** The longest time between two backups in a row, infinite where there is a year without one. */
+  gapSeconds: number;
+  /** Counted over three years, where the turn of a week or a year hardly shows. */
+  perWeek: number;
+}
+
+/** A field of a systemd calendar as cron writes it: `08..18` is `08-18`, and steps and lists are the same in both. */
+const asCron = (field: string): string => field.replaceAll('..', '-');
+
+const timesOfCalendar = new Map<string, number[] | undefined>();
+
+/** The firing times of one calendar line as the units have it (cronToOnCalendar), or undefined for any other form. */
+function calendarTimes(line: string): number[] | undefined {
+  if (timesOfCalendar.has(line)) return timesOfCalendar.get(line);
+  const [, dow = '*', month, day, hour, minute] =
+    /^(?:([A-Za-z,.]+) )?\*-(\S+)-(\S+) ([^\s:]+):([^\s:]+):00$/.exec(line) ?? [];
+  let times: number[] | undefined;
+  try {
+    if (month !== undefined) {
+      const sorted = (field: string, max: number): number[] =>
+        [...expandField(asCron(field), { min: 0, max })].sort((a, b) => a - b);
+      // A day has to be both here, where a cron runs on either.
+      const rule = { ...dayRuleOf(asCron(day), asCron(month), asCron(dow)), domRestricted: false };
+      const end = REFERENCE_DAYS + ORDINARY_YEAR_DAYS;
+      times = fireTimes(rule, sorted(hour, 23), sorted(minute, 59), -ORDINARY_YEAR_DAYS, end);
+    }
+  } catch {
+    // A form that no unit of rdc has.
+  }
+  timesOfCalendar.set(line, times);
+  return times;
+}
+
+/** The rhythm of all these calendar lines together, or undefined when one of them cannot be read or there is none. */
+export function rhythmOf(calendars: string[]): Rhythm | undefined {
+  const key = calendars.join('\n');
+  if (!rhythms.has(key)) rhythms.set(key, countRhythm(calendars));
+  return rhythms.get(key);
+}
+
+const rhythms = new Map<string, Rhythm | undefined>();
+
+function countRhythm(calendars: string[]): Rhythm | undefined {
+  const each = calendars.map(calendarTimes);
+  if (each.length === 0 || each.includes(undefined)) return undefined;
+  const times = [...new Set(each.flatMap((one) => one ?? []))].sort((a, b) => a - b);
+  const weeks = (REFERENCE_DAYS + 2 * ORDINARY_YEAR_DAYS) / 7;
+  const isYearly = times.some((time) => time >= REFERENCE_DAYS * DAY);
+  return {
+    gapSeconds: isYearly ? longestGap(times) : Number.POSITIVE_INFINITY,
+    perWeek: times.length / weeks,
+  };
+}

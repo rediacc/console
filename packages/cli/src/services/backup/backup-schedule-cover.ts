@@ -3,17 +3,17 @@
  * of timers: a strategy that is unbound beside another one, a new exclusion or a destination that is switched off can
  * each be the end of an original's backups, while new destinations and names, or a fork that leaves, are not.
  *
- * A timer that hardly ever fires is as good as none, and the account server believes the time it is told, so the gap
- * between two backups counts too: the longest one inside a schedule, and the shortest of those when several timers cover
- * one original. Another hour with the same rhythm changes nothing. Seven weekly timers can be a daily backup, and nothing
- * on the machine says on which days they run, so fewer timers for one original count as rarer too, unless one of those
- * that are left has a shorter gap than all had before. One timer with several stores is one.
+ * A timer that hardly ever fires is as good as none, and the account server believes the time it is told, so how often an
+ * original is backed up counts too: the longest time between two backups, and their number, by all its timers together and
+ * at the times at which these really run. Another hour with the same rhythm changes nothing, and two timers that run at
+ * the same time are one backup. Where the times of the old timers cannot be read, the gap that each names has to do.
  *
  * Everything short of proof counts against the deploy. A repository that this config does not know may be an original of
  * another config, and so may one that it records as a fork without having the original here. Timers that cannot be read
  * count as covering everything until now. A gap that they do not say counts as one day: a daily backup is no reason to
- * hold a deploy up, and one that hardly ever runs is; that nobody could compare is said all the same. A repository that was deleted here, that lives on another
- * machine, or whose datastore the config records as away has nothing left here to back up.
+ * hold a deploy up, and one that hardly ever runs is; that nobody could compare is said all the same. A repository that
+ * was deleted here, that lives on another machine, or whose datastore the config records as away has nothing left here
+ * to back up.
  */
 
 import { RPO_MAX_SECONDS } from '@rediacc/shared/backup/duration';
@@ -30,7 +30,11 @@ import {
   readDeployedSnapshots,
   takesIn,
 } from './backup-schedule-deployed.js';
-import { promisedGapSeconds } from './backup-schedule-interval.js';
+import {
+  promisedGapSeconds,
+  type Rhythm as RealRhythm,
+  rhythmOf,
+} from './backup-schedule-interval.js';
 import { isMadeByThisRun } from './backup-schedule-repo-change.js';
 import { assertMayStopBackups } from './backup-schedule-stop.js';
 import {
@@ -41,6 +45,7 @@ import {
   type ScheduleUnitSpec,
   scheduleDatastoresFor,
 } from './backup-schedule-targets.js';
+import { cronToOnCalendar } from './backup-schedule-unit-generator.js';
 
 /** One deploy: the timers before it, and the config and units after it. */
 interface Deploy {
@@ -167,8 +172,47 @@ function rhythms(deploy: Deploy): Rhythm[] {
 const span = (gap = Number.POSITIVE_INFINITY): string =>
   Number.isFinite(gap) ? formatSpan(gap) : t('commands.backup.schedule.coverGapUnknown');
 
-/** What is backed up less often than until now: at a longer gap, or by fewer timers and at no shorter one. */
-function thinned({ name, before, schedules }: Rhythm): string[] {
+/** The calendar lines of a new timer, and none for a cron that makes no timer. */
+function calendarOf(schedule: string): string[] {
+  try {
+    return cronToOnCalendar(schedule).split('\nOnCalendar=');
+  } catch {
+    return [];
+  }
+}
+
+/** All timers of before and all of the new ones, each as one rhythm. Undefined where the old calendars cannot be read. */
+function bothRhythms({ before, schedules }: Rhythm): [RealRhythm, RealRhythm] | undefined {
+  if (!before || before.some(({ calendar }) => calendar.length === 0)) return undefined;
+  const old = rhythmOf(before.flatMap(({ calendar }) => calendar));
+  const isNever = schedules.every((schedule) => calendarOf(schedule).length === 0);
+  const now = isNever
+    ? { gapSeconds: Number.POSITIVE_INFINITY, perWeek: 0 }
+    : rhythmOf(schedules.flatMap(calendarOf));
+  return old && now ? [old, now] : undefined;
+}
+
+/** A turn of a week or a year inside the counted time is no loss. */
+const SAME_COUNT = 0.99;
+
+/** What is backed up less often than until now, by the times at which its timers really run. */
+function thinnedByTimes(name: string, [old, now]: [RealRhythm, RealRhythm]): string[] {
+  if (now.gapSeconds > old.gapSeconds) {
+    const vars = { name, before: span(old.gapSeconds), after: span(now.gapSeconds) };
+    return [t('commands.backup.schedule.coverGap', vars)];
+  }
+  if (now.perWeek >= old.perWeek * SAME_COUNT) return [];
+  const count = (perWeek: number) => String(Number(perWeek.toFixed(1)));
+  const vars = { name, before: count(old.perWeek), after: count(now.perWeek) };
+  return [t('commands.backup.schedule.coverRarer', vars)];
+}
+
+/**
+ * The same where the times of the old timers are not known, by the gap that each of them names. Several of them are taken
+ * as evenly spread, so that fewer timers need a gap that is shorter by as much. What stays open then: as many timers as
+ * before that all move to one hour, and one that runs less often inside its longest gap. Both are said, not refused.
+ */
+function thinnedByGaps({ name, before, schedules }: Rhythm): string[] {
   const old = (before ?? [{ gapSeconds: undefined }]).map(({ gapSeconds }) => gapSeconds);
   const was = Math.min(...old.map((gap) => gap ?? RPO_MAX_SECONDS));
   const willBe = Math.min(...schedules.map(promisedGapSeconds));
@@ -180,14 +224,18 @@ function thinned({ name, before, schedules }: Rhythm): string[] {
     return [t('commands.backup.schedule.coverGap', { name, ...vars })];
   }
   const timers = new Set(before?.map(({ unit }) => unit)).size;
-  if (willBe < was || schedules.length >= timers) return [];
+  if (schedules.length >= timers || willBe <= was / timers) return [];
   const vars = { before: timers, after: schedules.length };
   return [t('commands.backup.schedule.coverFewer', { name, ...vars })];
 }
 
-/** Whether a timer until now does not say how often it runs, so that nobody can tell whether this is less often. */
-const isUnread = ({ before }: Rhythm): boolean =>
-  !before || before.some(({ gapSeconds }) => gapSeconds === undefined);
+function thinned(rhythm: Rhythm): string[] {
+  const both = bothRhythms(rhythm);
+  return both ? thinnedByTimes(rhythm.name, both) : thinnedByGaps(rhythm);
+}
+
+/** Whether nobody can tell at which times it was backed up, and so not for sure whether this is less often. */
+const isUnread = (rhythm: Rhythm): boolean => bothRhythms(rhythm) === undefined;
 
 /** The forks that the timers stop taking in although this config cannot tell whose original they are. */
 function doubtfulForks(answer: string, { covered, config, machineName }: Deploy): string[] {

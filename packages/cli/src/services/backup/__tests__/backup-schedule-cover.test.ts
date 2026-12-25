@@ -62,6 +62,8 @@ vi.mock('../../config/config-resources.js', () => {
 });
 
 const { pushBackupSchedule } = await import('../backup-schedule.js');
+const { cronToOnCalendar } = await import('../backup-schedule-unit-generator.js');
+const { rhythmOf } = await import('../backup-schedule-interval.js');
 
 const guid = (n: number): string => `aaaaaaaa-0000-4000-8000-00000000000${n}`;
 const [MAIL, TRIAL, SHOP, STRANGER, DELETED] = [1, 2, 3, 4, 5].map(guid);
@@ -120,10 +122,20 @@ const snapshots = (): string =>
       return `/etc/systemd/system/rediacc-backup-${unit}.service:ExecStart=${command}\n`;
     })
     .join('');
+/** The cron of each timer, for the cases in which the machine says at which times they run. */
+let crons: Record<string, string> = {};
+const timers = (): string =>
+  Object.entries(crons)
+    .flatMap(([unit, cron]) =>
+      cronToOnCalendar(cron)
+        .split('\nOnCalendar=')
+        .map((line) => `/etc/systemd/system/rediacc-backup-${unit}.timer:OnCalendar=${line}\n`)
+    )
+    .join('');
 /** What the machine answers to a command with this part in it. */
 const REPLIES: [string, () => string][] = [
   ['grep -ho', () => `--expect-account-server ${WK_BENCH_ORIGIN}\n`],
-  ['grep -H', () => `${snapshots()}read-to-the-end\n`],
+  ['grep -H', () => `${snapshots()}${timers()}read-to-the-end\n`],
   ['nproc', () => '8\n'],
   ['backup snapshot --help', () => '--expect-account-server string\n'],
 ];
@@ -134,6 +146,7 @@ beforeEach(() => {
   mocks.fetch.mockResolvedValue({ streams: [] });
   mocks.runCommandJob.mockResolvedValue({ kind: 'finished', result: { success: true } });
   deployed = { mail: list(MAIL), shop: list(SHOP) };
+  crons = {};
   mocks.exec.mockImplementation((cmd: string, io?: { onStdout?: (data: Buffer) => void }) => {
     if (cmd.includes('grep -H') && !deployed) return Promise.resolve(255);
     const reply = REPLIES.find(([part]) => cmd.includes(part))?.[1]();
@@ -197,6 +210,7 @@ describe('an original loses its last scheduled backup', () => {
 
   it('a person is asked nothing, and the result names it; --dry-run says it to everybody', async () => {
     setConfig({ mail: strategy({ include: ['mail'] }) });
+    crons = { mail: '0 3 * * *', shop: '0 3 * * *' };
     await expect(deploy({ dryRun: true })).resolves.toBe('dry-run');
     expect(warned()).toMatch(LOST);
     mocks.warn.mockClear();
@@ -365,7 +379,10 @@ describe('several timers for one original', () => {
     }
     setConfig(Object.fromEntries(days.map((day) => [`d${day}`, weekly(day, `s${day}`)])));
     await goesOn();
-    // One that runs more often than each of them takes over.
+    // Fewer of them need a gap that is shorter by as much, since seven weekly ones can be a daily backup.
+    setConfig({ all: strategy({ schedule: '0 3 */6 * *' }) });
+    await expectRefused(`mail (${MAIL}): 7 timer(s) until now, 1`, {}, FEWER);
+    // One that makes up for all of them takes over.
     setConfig({ all: strategy() });
     await goesOn();
   });
@@ -390,6 +407,72 @@ describe('several timers for one original', () => {
     setConfig({ a: strategy() });
     await expect(deploy()).resolves.toBe('applied');
     expect(warned()).toContain(`shop (${SHOP}): 2 timer(s) until now, 1 from now on`);
+  });
+});
+
+describe('the times at which the timers really run', () => {
+  /** What runs on the machine, and what the config has now: a cron for each timer of all. */
+  const change = (before: string[], after: string[]): void => {
+    crons = Object.fromEntries(before.map((cron, i) => [`t${i}`, cron]));
+    deployed = Object.fromEntries(before.map((_cron, i) => [`t${i}`, every(7 * DAY)]));
+    const strategies = after.map((schedule, i) => [
+      `n${i}`,
+      strategy({ schedule, destinations: [{ kind: 'hosted-service', name: `s${i}` }] }),
+    ]);
+    setConfig(Object.fromEntries(strategies));
+  };
+  const everyDay = [0, 1, 2, 3, 4, 5, 6].map((day) => `0 3 * * ${day}`);
+  const RARER_WEEK = /backups a week until now/;
+
+  it.each([
+    ['seven weekly ones become one every six days', everyDay, ['0 3 */6 * *'], /1d until now, 6d/],
+    ['all seven move to one day', everyDay, everyDay.map(() => '0 3 * * 1'), /1d until now, 7d/],
+    ['to the hours of one day', everyDay, everyDay.map((_, h) => `0 ${h} * * 1`), /1d until now/],
+    ['two a day move to one hour', ['0 3 * * *', '0 15 * * *'], ['0 3 * * *', '0 3 * * *'], RARER],
+    ['a timer loses hours inside its longest gap', ['0 8-18 * * *'], ['0 8,18 * * *'], RARER_WEEK],
+    ['one of two a day goes', ['0 3 * * *', '0 15 * * *'], ['0 3 * * *'], RARER],
+    ['the first of the month goes', ['0 3 1 * 1'], ['0 3 * * 1'], RARER_WEEK],
+  ])('%s: an agent may not', async (_name, before, after, why) => {
+    change(before, after);
+    await expectRefused(`mail (${MAIL})`, {}, why);
+  });
+
+  it.each([
+    ['seven weekly ones become a daily one', everyDay, ['0 3 * * *']],
+    ['the days are shared out in another way', everyDay, ['0 3 * * 0-3', '0 3 * * 4-6']],
+    ['two at the same time become one', ['0 3 * * *', '0 3 * * *'], ['0 3 * * *']],
+    ['another day and another hour', ['0 3 * * 0'], ['30 17 * * 4']],
+    ['the same days, written in another way', ['0 3 * * 1-5'], ['0 3 * * 1,2,3,4,5']],
+    ['a day of the month or a weekday', ['0 3 1 * 1'], ['0 3 1 * 1']],
+    ['more often', ['0 */6 * * *'], ['*/15 * * * *']],
+  ])('%s: it may', async (_name, before, after) => {
+    change(before, after);
+    await goesOn();
+    expect(warned()).not.toMatch(/could not be read/);
+  });
+
+  it('a person reads both numbers', async () => {
+    mocks.agent = false;
+    change(['0 8-18 * * *'], ['0 8,18 * * *']);
+    await expect(deploy()).resolves.toBe('applied');
+    expect(warned()).toContain(`mail (${MAIL}): 77 backups a week until now, 14 from now on`);
+  });
+
+  it('reads every form that a unit of rdc can have, and no other', () => {
+    const perWeek = (cron: string) =>
+      Number(rhythmOf(cronToOnCalendar(cron).split('\nOnCalendar='))?.perWeek.toFixed(1));
+    expect(perWeek('*/5 * * * *')).toBe(2016);
+    expect(perWeek('0 3 * * 1-5')).toBe(5);
+    expect(perWeek('0 1-5/2,12 * * *')).toBe(28);
+    expect(perWeek('0 3 13 * 5')).toBe(1.2);
+    // Every other day that is a Monday: both, in cron and in the calendar.
+    expect(perWeek('0 3 */2 * 1')).toBe(0.5);
+    expect(perWeek('0 3 * jan,jul *')).toBe(1.2);
+    // 4.0.1 wrote a range of weekdays that systemd refuses, and somebody can have changed a unit.
+    for (const line of ['1-5 *-*-* 03:00:00', 'daily', '*-*-* 03:00:30', '2026-*-* 03:00:00', '']) {
+      expect(rhythmOf([line]), line).toBeUndefined();
+    }
+    expect(rhythmOf([])).toBeUndefined();
   });
 });
 
@@ -437,6 +520,7 @@ describe('nobody can read how often an original was backed up', () => {
     for (const timers of [{ all: '' }, {}] as (typeof deployed)[]) {
       mocks.warn.mockClear();
       deployed = timers;
+      crons = 'all' in (timers ?? {}) ? { all: '0 3 * * *' } : {};
       setShop({ all: strategy() });
       await goesOn();
       expect(warned()).not.toMatch(/could not be read/);

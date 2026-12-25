@@ -25,11 +25,16 @@ import {
   type ScheduleUnitSpec,
 } from './backup-schedule-targets.js';
 
+const UNITS = '/etc/systemd/system/rediacc-backup-*';
 const SNAPSHOT = ' backup snapshot ';
+const CALENDAR = 'OnCalendar=';
 /** The last line of a complete answer. Without it no timers and a read that failed would look the same. */
 const COMPLETE = 'read-to-the-end';
 
-/** The snapshot commands of the machine's backup units, one `<unit file>:<line>` per line. Throws unless all were read. */
+/**
+ * The snapshot commands of the machine's backup units and the calendars of their timers, one `<unit file>:<line>` per line.
+ * Throws unless all were read.
+ */
 export async function readDeployedSnapshots(machineName: string): Promise<string> {
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
@@ -39,7 +44,7 @@ export async function readDeployedSnapshots(machineName: string): Promise<string
   try {
     let out = '';
     const exitCode = await lease.sftp.execStreaming(
-      `sudo sh -c "grep -H -- '${SNAPSHOT}' /etc/systemd/system/rediacc-backup-*.service 2>/dev/null; echo ${COMPLETE}"`,
+      `sudo sh -c "grep -H -- '${SNAPSHOT}' ${UNITS}.service 2>/dev/null; grep -H '^${CALENDAR}' ${UNITS}.timer 2>/dev/null; echo ${COMPLETE}"`,
       {
         onStdout: (data) => {
           out += data.toString();
@@ -66,6 +71,8 @@ export interface DeployedSnapshot {
   exclude: Set<string>;
   /** The longest time between two runs, as the command says it to the account server. Undefined: it does not say. */
   gapSeconds: number | undefined;
+  /** The calendar lines of its timer, on each of which it runs. Empty: the timer has none that was read. */
+  calendar: string[];
 }
 
 /** Whether a deployed command takes in a repository that is on the datastore mounted at `path`. */
@@ -94,6 +101,12 @@ function flagValues(command: string, flag: string): string[] {
 
 /** Every snapshot command of {@link readDeployedSnapshots}. A unit with several destinations has them in one line. */
 export function parseSnapshots(output: string): DeployedSnapshot[] {
+  const calendars = new Map<string, string[]>();
+  for (const line of output.split('\n')) {
+    const [, file, calendar] = /^(\S+\.timer):OnCalendar=(.*)$/.exec(line) ?? [];
+    const unit = file === undefined ? undefined : parseStrategyFromPath(file)?.strategy;
+    if (unit !== undefined) calendars.set(unit, [...(calendars.get(unit) ?? []), calendar.trim()]);
+  }
   return output.split('\n').flatMap((line) => {
     const colon = line.indexOf(':');
     const unit = parseStrategyFromPath(line.slice(0, colon))?.strategy;
@@ -108,6 +121,7 @@ export function parseSnapshots(output: string): DeployedSnapshot[] {
         include: new Set(flagValues(command, '--repo')),
         exclude: new Set(flagValues(command, '--exclude-repo')),
         gapSeconds: gapOf(command),
+        calendar: calendars.get(unit) ?? [],
       }));
   });
 }
