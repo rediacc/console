@@ -33,6 +33,7 @@ import json
 import math
 import re
 import time
+import unicodedata
 import uuid
 from typing import TYPE_CHECKING, Any, NamedTuple
 
@@ -440,7 +441,8 @@ def _go(
     )
     try:
         if not run.resumed:
-            run.write(CLAIMED)
+            # What this person knew of, so that whoever finishes the run in their place knows no more.
+            run.write(CLAIMED, seen=sorted(seen))
             _hold_alone(run)
             # The rows first: a grant that is finished meanwhile is then counted twice, and never not at all. A resumed one was checked when it was asked, and its credits may count already.
             unfinished = _unfinished(rows_of(ctx), company, asked)
@@ -542,7 +544,8 @@ def _finish(run: Run, server_key: str, post: Any) -> str:
         # Said for a server that does not know the field too: it is older than the switch, and cannot tell.
         if answer.get("available") is not True:
             line += SWITCHED_OFF
-        return line + COUNTRY_NOTES.get(str(answer.get("country")), "")
+        line += COUNTRY_NOTES.get(str(answer.get("country")), "")
+        return line + _same_reason_elsewhere(run)
     said = _said(status, answer)
     if 400 <= status < 500 and status != REQUEST_TIMEOUT and answer.get("reason") != KEY_USED:
         # This call granted nothing. What an earlier one did is in the company's database.
@@ -555,6 +558,36 @@ def _finish(run: Run, server_key: str, post: Any) -> str:
         "company %s: its server did not confirm the grant (%s), so it may or may not have it; finish it with `%s`"
         % (company.id, said, repeat_command(asked.key, run.ctx.bench))
     )
+
+
+def _same_reason_elsewhere(run: Run) -> str:
+    """A hint for the person who granted by hand: another company was given credits for the same reason. It may be the sign of a wrong company, and as well a reason two share, so nothing is refused. The customers of the shared servers are not in this registry. The grant is done by now, so a registry that does not answer costs the hint alone."""
+    if not run.asked.key.startswith(HAND):
+        return ""
+    try:
+        rows = rows_of(run.ctx)
+    except company_report.TRANSPORT_ERRORS:
+        return ""
+    words = _bare(run.asked.reference)
+    found = [
+        r
+        for r in rows
+        if r["action"] == GRANTED
+        and r["company_id"] != run.company.id
+        and _bare(r["detail"]["reference"]) == words
+    ]
+    if not found:
+        return ""
+    last = max(found, key=lambda r: r["at"])
+    return (
+        ". Company %s was granted credits for the same reason on %s; if this was the wrong company, take them back with --refund %s"
+        % (last["company_id"], last["at"][:10], run.asked.key)
+    )
+
+
+def _bare(text: str) -> str:
+    """A reference without its spaces and capitals, as `sameReference` of the account server compares them."""
+    return "".join(unicodedata.normalize("NFKC", text).split()).lower()
 
 
 def repeat(
@@ -582,9 +615,22 @@ def repeat(
             "company %s is %s, not active, so it gets nothing new. %s"
             % (company.id, company.state, _settle(ctx, company, first.grant, by))
         )
-    # An equal grant that was finished before is no rival: this one was begun beside it, with --again.
+    # An equal grant that was finished before this one was begun is no rival: this one was meant beside it, with --again. The claim says which ones its run knew of.
+    claim = next(r for r in _of_key(rows, key, company.id) if r["action"] in STEPS)
+    seen = frozenset(claim["detail"].get("seen", ()))
     done = [h for h in _by_hand_alike(rows, company, first.grant) if h.state == GRANTED]
-    seen = frozenset(h.grant.key for h in done)
+    rival = next((h for h in done if h.grant.key not in seen), None)
+    if rival and not (first.state == ASKED and _lot_of(ctx, company, key)):
+        raise CreditsError(
+            "nothing was granted: the same amount for the same reason was granted on %s by %s (%s), which whoever began %s did not know. %s. If another one is meant, grant it with --again"
+            % (
+                rival.row["at"],
+                rival.row["actor"],
+                rival.grant.key,
+                key,
+                _settle(ctx, company, first.grant, by),
+            )
+        )
     return _go(ctx, company, first.grant, by, holds, post, seen=seen)
 
 
@@ -600,7 +646,8 @@ def _settle(ctx: lifecycle.Context, company: lifecycle.Target, asked: Grant, by:
     if hold.state == GRANTED:
         return "Another run got %s granted meanwhile" % asked.key
     newest = max(r["at"] for r in hold.runs)
-    if _seconds(newest, ctx.now()) < SETTLED_AFTER_S:
+    # A server that was never asked has no call on its way, and a run that is still at work looks once more before it calls.
+    if hold.state == ASKED and _seconds(newest, ctx.now()) < SETTLED_AFTER_S:
         return (
             "%s was asked for at %s, and that call may still arrive: the line stays with the company; run `%s` %d minutes after that"
             % (asked.key, newest, repeat_command(asked.key, ctx.bench), SETTLED_AFTER_S // 60)

@@ -598,6 +598,66 @@ def test_wherever_a_grant_by_hand_dies_the_same_command_makes_no_second_one(run,
         assert len(world.lots) == done, point
 
 
+def _overtaken(run, point, after):
+    """Kim looked and saw nothing; before the claim is written Lee is done with the same grant; and Kim's run dies at its `point`-th read or write from there. The world, or None when the run got to its end."""
+    world = World()
+    query, seams = world.query, cast("Any", world)
+    dying = _dying(query, {"left": point}, after)
+    now = [query]
+
+    def step(database, sql, params):
+        if now[0] is query and ai_credits.CLAIMED in params:
+            seams.query = query
+            assert run("--credits", "500", "--reason", "Welcome", *LEE, w=world)[0] == 0
+            now[0] = dying
+        return now[0](database, sql, params)
+
+    seams.query = step
+    try:
+        cli.credits_main(["acme", *BY_HAND], context=world.context, post=world.post)
+    except Died:
+        return world
+    except cli.EXPECTED_ERRORS:
+        return None
+    finally:
+        seams.query = query
+    raise AssertionError("a second grant was made without --again")
+
+
+def test_a_dead_grant_by_hand_is_no_second_one_beside_what_its_run_did_not_know(run, monkeypatch):
+    """Whoever repeats a dead run makes no second grant of what somebody else has finished meanwhile."""
+    _quiet(monkeypatch)
+    given_up = 0
+    for after in (False, True):
+        for point in itertools.count(1):
+            world = _overtaken(run, point, after)
+            if world is None:
+                break
+            assert len(world.lots) == 1, (point, after)
+            kims = {json.loads(r["detail"])["key"] for r in world.rows() if r["actor"] == "Kim"}
+            for key in kims:
+                rc, said = run("--repeat", key, *LEE, w=world)
+                assert rc == 1, (point, after, said)
+                given_up += "grant it with --again" in said and "is free again" in said
+            assert len(world.lots) == 1, (point, after)
+            # And nothing is stuck: another one is granted when it is meant.
+            assert run(*BY_HAND, "--again", w=world)[0] == 0, (point, after)
+            assert len(world.lots) == 2
+    assert given_up > 3
+
+
+def test_a_grant_by_hand_says_when_another_company_got_the_same_reason(world, run):
+    assert "same reason" not in run(*BY_HAND)[1]
+    world.later(60 * 24)
+    rc, said = run("--credits", "9", "--reason", "WEL come", "--by", "Kim", company="globex")
+    assert rc == 0
+    assert "Company %s was granted credits for the same reason on 2026-12-24" % ACME in said
+    assert "--refund hand:" in said
+    assert "acme" not in said
+    # An invoice line belongs to one company anyway.
+    assert "same reason" not in run(*THOUSAND, company="globex")[1]
+
+
 # --- a run that goes on --------------------------------------------------------------------
 
 

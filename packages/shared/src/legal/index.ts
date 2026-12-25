@@ -122,9 +122,14 @@ export function laterDay(a: string, b: string): string {
   return a.localeCompare(b, 'en') > 0 ? a : b;
 }
 
-/** Whether the release that publishes `v` has come. A draft has no release day, and the day of a coming release can move. */
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Whether the release that publishes `v` has come. A draft has no release day, and the day of a coming release can
+ * move. Anything but a day is none: an empty text would sort before every day and pass for one long past.
+ */
 function isReleased(v: LegalDocumentVersion, now: Date): boolean {
-  return v.releaseDay !== undefined && v.releaseDay <= utcDate(now);
+  return DAY.test(v.releaseDay ?? '') && (v.releaseDay ?? '') <= utcDate(now);
 }
 
 /** What is public at `now`: the first version, each released change, and the corrections of those. */

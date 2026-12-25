@@ -115,6 +115,14 @@ describe('termsAt and a draft', () => {
     expect(at('2026-09-01T00:00:00Z', draft())).toEqual(state);
   });
 
+  it.each(['', ' ', '0', null])('with the release day %j is a draft still', (releaseDay) => {
+    const versions = draft({ releaseDay: releaseDay as string });
+    expect(at('2026-09-01T00:00:00Z', versions)[2]).toBe('2026-06-10');
+    expect(announcedVersion(versions, new Date('2026-09-01T00:00:00Z'))?.version).toBe(
+      '2026-06-01'
+    );
+  });
+
   it('is public from its release day on', () => {
     const dated = draft({ releaseDay: '2026-08-03' });
     expect(at('2026-08-02T23:59:59Z', dated)).toEqual(['2026-06-10', undefined, '2026-06-10']);

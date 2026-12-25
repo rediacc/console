@@ -72,14 +72,25 @@ def fetch(url: str) -> tuple[int, bytes]:
         raise UnreadableError("%s did not answer: %r" % (url, exc)) from None
 
 
+def is_day(value: object) -> bool:
+    """Whether a value of the manifest is a real day, YYYY-MM-DD. A key with null, an empty text or a word in it says nothing about a release."""
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
 def judged(manifest: str, today: datetime.date) -> list[Version]:
     """The declared material versions that would break the promise if the target did not serve them yet: too soon, or without a release day."""
     first = (today + datetime.timedelta(days=NOTICE_DAYS)).isoformat()
     return [
-        Version(document, v["version"], v["effective"], "releaseDay" in v)
+        Version(document, v["version"], v["effective"], is_day(v.get("releaseDay")))
         for document, entry in json.loads(manifest)["documents"].items()
         for v in entry["versions"]
-        if v["material"] and (v["effective"] < first or "releaseDay" not in v)
+        if v["material"] and (v["effective"] < first or not is_day(v.get("releaseDay")))
     ]
 
 

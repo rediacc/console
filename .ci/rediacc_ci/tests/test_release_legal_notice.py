@@ -98,6 +98,17 @@ def test_a_draft_is_refused_however_far_its_date_is(tmp_path) -> None:
     assert legal_notice.region_refusal(root, "eu", _region(SERVED, NEW), TODAY) is None
 
 
+@pytest.mark.parametrize("day", [None, "", " ", "soon", "2027-02-30", "20270101", 20270101, True])
+def test_a_release_day_that_is_no_day_is_none(tmp_path, day) -> None:
+    root = _root(tmp_path, _day(60))
+    file = root / ".ci/config/legal-documents.json"
+    manifest = json.loads(file.read_text(encoding="utf-8"))
+    manifest["documents"]["privacy-policy"]["versions"][1]["releaseDay"] = day
+    file.write_text(json.dumps(manifest), encoding="utf-8")
+    said = legal_notice.region_refusal(root, "eu", _region(SERVED), TODAY)
+    assert "no release day is set for privacy-policy %s" % NEW in (said or "")
+
+
 def test_a_draft_that_is_not_material_is_not_judged(tmp_path) -> None:
     root = _root(tmp_path, _day(60), material=False, dated=False)
     assert legal_notice.region_refusal(root, "eu", _region(SERVED), TODAY) is None
