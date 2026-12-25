@@ -12,13 +12,13 @@ import { turnBudget } from './budget.js';
 import { repeatGuard } from './ledger.js';
 import { mcpIrreversibleGuard } from './mcp-irreversible.js';
 import type { GuardModule } from './pipeline.js';
+import { plantedGuard } from './planted.js';
 import { provenanceGuard } from './provenance.js';
 import { secretsGuard } from './secrets.js';
 import { classHoldSlot } from './slots/class-hold.js';
 import { offsiteCopySlot } from './slots/offsite-copy.js';
 import { recoveryPointSlot } from './slots/recovery-point.js';
 import { resultEnvelopeSlot } from './slots/result-envelope.js';
-import { shellSlot } from './slots/shell.js';
 import { stateDigest } from './state.js';
 import { targetGuard } from './target.js';
 
@@ -40,7 +40,7 @@ export const GUARD_SLOTS = [
   'recovery-point',
   /** The off-machine copy of an X call that removes a machine (GR26). */
   'offsite-copy',
-  /** The shell guard (GR16). */
+  /** A shell command that comes from something the assistant read (planted.ts). */
   'shell',
   /** Secret placeholders (PLAN-sma-secrets SC5). */
   'placeholder',
@@ -73,7 +73,7 @@ export const GUARD_MODULES = Object.freeze({
   'class-hold': classHoldSlot,
   'recovery-point': recoveryPointSlot,
   'offsite-copy': offsiteCopySlot,
-  shell: shellSlot,
+  shell: plantedGuard,
   placeholder: secretsGuard,
   'turn-budget': turnBudget,
   'state-digest': stateDigest,

@@ -51,6 +51,13 @@ export const AiApprovalCardSchema = z.strictObject({
   /** The person's last words, for a card that asks about a loss. */
   said: z.string().min(1).max(AI_APPROVAL_SAID_MAX).optional(),
   warnings: z.array(z.enum(AI_APPROVAL_WARNINGS)).max(AI_APPROVAL_WARNINGS.length).optional(),
+  /**
+   * Where a shell command comes from when it is not from the person: the file or the output of the command that
+   * the assistant had read, and the outgoing address when only that comes from there.
+   */
+  from: z
+    .strictObject({ file: Name.optional(), command: Name, address: Name.optional() })
+    .optional(),
   /** The copy that "don't ask" may be offered for; absent where every run has to ask. */
   dontAskFor: Name.optional(),
 });

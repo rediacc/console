@@ -32,6 +32,7 @@ import {
   shapeGuardResult,
   usableGate,
 } from '../guards/pipeline.js';
+import { plantedSource, rememberRead } from '../guards/planted.js';
 import { wantedRestores } from '../guards/restore-input.js';
 import { typedOf } from '../guards/said-words.js';
 import { substitutedCommand } from '../guards/secrets.js';
@@ -204,6 +205,7 @@ function withCard(answer: AiToolResult, call: GuardCall): AiToolResult {
     config,
     userTexts: facts.userTexts.map(typedOf),
     restoring: wantedRestores(call),
+    from: plantedSource(call),
   });
   return { ...answer, card };
 }
@@ -258,6 +260,17 @@ function fromConfig(
     ...(ctx.results ? { results: ctx.results } : {}),
   });
   return shapeGuardResult(call, { status: 'ok', exitCode: 0, ...shaped });
+}
+
+/** The text the results store kept of a call, if it did; either way the conversation has now read it. */
+function keptText(
+  ctx: AiToolContext,
+  call: GuardCall,
+  shaped: { handle?: string; output: string }
+): string | undefined {
+  const kept = shaped.handle ? ctx.results?.get(shaped.handle)?.raw : undefined;
+  rememberRead(call, kept ?? shaped.output);
+  return kept;
 }
 
 /** Run one tool call through the executor's path. */
@@ -315,7 +328,7 @@ export async function runAiTool(
       ...envelopeFor(decided.call, status, result),
       ...(ctx.results ? { results: ctx.results } : {}),
     });
-    settleStored(shaped.handle ? ctx.results?.get(shaped.handle)?.raw : undefined);
+    settleStored(keptText(ctx, decided.call, shaped));
     return shapeGuardResult(decided.call, {
       status,
       exitCode: result.exitCode,

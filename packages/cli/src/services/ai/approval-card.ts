@@ -74,6 +74,8 @@ export interface ApprovalCardInput {
   userTexts: readonly string[];
   /** Families a restore is wanted for (guards/restore-input.ts). */
   restoring?: ReadonlySet<string>;
+  /** Where a shell command comes from when it is not from the person (guards/planted.ts). */
+  from?: AiApprovalCard['from'];
 }
 
 type Subject = Pick<AiApprovalCard, 'subject' | 'name' | 'machine' | 'original'>;
@@ -185,6 +187,8 @@ export function approvalCardOf(input: ApprovalCardInput): AiApprovalCard {
   const warnings = warningsOf(input, loss);
   const mayStopAsking =
     level === 'plain' &&
+    // Asked since it is not the person's own command: no reason to stop asking.
+    input.from === undefined &&
     subject.subject === 'copy' &&
     input.entry.severity === 'caution' &&
     MAY_STOP_ASKING.has(input.entry.pathKey);
@@ -197,6 +201,7 @@ export function approvalCardOf(input: ApprovalCardInput): AiApprovalCard {
       said: level === 'plain' ? undefined : saidOf(input.userTexts),
       warnings: warnings.length > 0 ? warnings : undefined,
       dontAskFor: mayStopAsking ? subject.name : undefined,
+      from: input.from,
     }),
   };
 }
