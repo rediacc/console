@@ -63,6 +63,8 @@
         "scripts/ci-runner/path-trace.ts",
         // Run BY PATH by hand (`npx tsx scripts/dev/ciquick_schedule.ts <ranking-inputs.json> --receipt <receipt.json>`): the replay of a recorded ci:quick run through the real pool, which no npm script names (the package.json key budget is shrink-only).
         "scripts/dev/ciquick_schedule.ts",
+        // Run BY PATH by hand (`npx tsx scripts/ops/ai-gateway-logs.ts` under the profile ai-gateway-logs, docs/agent-reference/cloudflare-spend.md): it counts, and with --delete deletes, old entries of the AI gateways' logs with the code of the nightly clean-up. No npm script names it (the package.json key budget is shrink-only).
+        "scripts/ops/ai-gateway-logs.ts",
         // Run BY PATH (`npx tsx scripts/ci-runner/verify-changed.ts --changed`), the one verify command .claude/commands/r-writers.md names; no npm script carries it (the package.json key budget is shrink-only). Its controls are named by `check:ci-runner-selftest`, which makes them an entry on their own.
         "scripts/ci-runner/verify-changed.ts",
         // scripts/ci-runner/trace-ledger.ts is the data module path-trace.ts writes by path (LEDGER_REL) and .ci/rediacc_ci/tests/test_path_trace.py reads; no TypeScript import reaches it.
