@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Opsig aftaler her",
+        "intro": "Her kan du opsige en betalt plan uden at logge ind. Planen kører så videre indtil udløbet af den tid, du allerede har betalt for. Du får straks en e-mail med dato og klokkeslæt.",
+        "button": "Opsig nu",
+        "declaration": "Jeg opsiger den nedenfor nævnte aftale.",
+        "doneTitle": "Din opsigelse er modtaget",
+        "otherAsk": "Har du bestilt som privatperson inden for de seneste 14 dage?"
+      },
+      "withdraw": {
+        "title": "Fortryd aftale",
+        "intro": "Hvis du har bestilt som privatperson, kan du fortryde inden for 14 dage uden begrundelse. Hvis den sidste dag falder i en weekend eller på en helligdag, gælder den næste hverdag. Du får straks en e-mail med dato og klokkeslæt.",
+        "button": "Bekræft fortrydelse",
+        "declaration": "Jeg fortryder den nedenfor nævnte aftale.",
+        "doneTitle": "Din fortrydelse er modtaget",
+        "otherAsk": "Vil du afslutte en plan, der har kørt i længere tid?"
+      },
+      "fields": {
+        "name": "Navn",
+        "accountEmail": "Kontoens e-mailadresse",
+        "contractRef": "Faktura- eller aftalenummer (valgfrit)",
+        "cause": "Type opsigelse",
+        "reason": "Begrundelse",
+        "when": "Aftalens ophør",
+        "day": "Dag",
+        "receiptEmail": "Anden e-mailadresse til bekræftelsen (valgfrit)"
+      },
+      "hints": {
+        "accountEmail": "Med den finder vi din aftale.",
+        "contractRef": "Det står på din faktura. Vi finder også aftalen uden det.",
+        "receiptEmail": "Ellers sendes bekræftelsen til din kontos adresse."
+      },
+      "cause": {
+        "ordinary": "Almindelig opsigelse",
+        "forCause": "Opsigelse af alvorlig grund"
+      },
+      "when": {
+        "earliest": "Hurtigst muligt",
+        "day": "På en bestemt dag"
+      },
+      "sending": "Sender...",
+      "errors": {
+        "required": "Indtast dit navn og din kontos e-mailadresse.",
+        "day": "Vælg dagen.",
+        "failed": "Det kom ikke frem. Prøv igen, eller send os en e-mail."
+      },
+      "done": {
+        "mail": "Vi har sendt dig en bekræftelse pr. e-mail. Du kan også gemme den her.",
+        "noMail": "Vi har modtaget den, men e-mailen er ikke sendt endnu. Gem bekræftelsen her.",
+        "save": "Gem bekræftelsen",
+        "received": "Modtaget",
+        "reference": "Reference",
+        "next": "Kontoens ejer får også en e-mail med en knap, der gennemfører den med det samme. Hvis knappen ikke bruges, gør en af os det. I begge tilfælde gælder din erklæring fra det tidspunkt, der er vist ovenfor."
+      },
+      "byMail": "Du kan også skrive til os:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Download Rediacc CLI til alle platforme | Rediacc",
+        "description": "Download Rediacc CLI gratis til Windows, macOS og Linux.",
+        "keywords": "Rediacc download, CLI, kommandolinje, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Download Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Udgivet"
+      },
+      "sections": {
+        "cli": "Kommandolinjegrænseflade (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64-bit)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Download"
+      },
+      "cli": {
+        "description": "Et lille, hurtigt værktøj, du kører i et terminalvindue. Godt til servere, du administrerer uden skærm, eller til at køre den samme kommando på mange maskiner på én gang. Opret forbindelse til servere, kør kommandoer, send opdateringer. Ingen browser nødvendig."
+      },
+      "noReleases": "Der er ingen udgivelser tilgængelige i øjeblikket. Kig forbi igen senere.",
+      "autoUpdate": {
+        "title": "Om automatisk opdatering",
+        "description": "Rediacc CLI opdaterer sig selv. Den søger efter nye versioner og installerer dem for dig, så du altid kører den nyeste udgivelse."
+      },
+      "installation": {
+        "title": "Installationsvejledning",
+        "cli": "CLI: Download filen til dit system. På Linux/macOS skal du åbne en terminal og køre 'chmod +x filename' for at gøre den eksekverbar. Flyt den derefter til /usr/local/bin."
+      },
+      "closedPlaces": "Denne software indeholder kryptering. EU-lovgivningen forbyder levering til og brug i Rusland, Belarus og Nordkorea. Der udstedes ikke licenser dér.",
+      "requirements": {
+        "title": "Systemkrav",
+        "windows": "Windows 10 eller nyere (64-bit)",
+        "macos": "macOS 11 (Big Sur) eller nyere",
+        "linux": "Moderne Linux-distribution med glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Usignerede testversioner",
+        "description": "Testversioner af Rediaccs mobilapp, bygget fra den nyeste main-branch. De er ikke signeret og findes endnu ikke i App Store eller Google Play, så sammenlign SHA-256-kontrolsummen, før du installerer.",
+        "checksum": "SHA-256-kontrolsum",
+        "pending": "Ikke udgivet endnu",
+        "androidApk": {
+          "name": "Debug-APK til Android",
+          "note": "Installeres direkte på en Android-telefon eller emulator."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (usigneret)",
+          "note": "Det format, Google Play modtager. Brug det med bundletool til test."
+        },
+        "iosSimulator": {
+          "name": "Version til iOS Simulator",
+          "note": "En zippet .app til Simulator i Xcode. Den kører ikke på en iPhone."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Installer Rediacc CLI: hurtig vejledning",
+        "description": "Installer Rediacc CLI på Linux, macOS eller Windows via APT, DNF, npm eller direkte download.",
+        "keywords": "installer rediacc, apt install, dnf install, npm install, CLI-installation"
+      },
+      "hero": {
+        "title": "Installer Rediacc CLI",
+        "subtitle": "Vælg din foretrukne installationsmetode",
+        "downloadsNote": "Leder du efter CLI-binærfiler til direkte download?",
+        "downloadsLink": "Gå til siden Downloads"
+      },
+      "methods": {
+        "quick": {
+          "title": "Hurtig installation",
+          "description": "Anbefales. Installerer og opdaterer CLI'en for dig."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Til Debian, Ubuntu og afledte distributioner"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Til Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Til Alpine Linux og afledte distributioner"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Til Arch Linux og afledte distributioner"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "Til brugere af macOS og Linux med Homebrew"
+        },
+        "binary": {
+          "title": "Direkte download",
+          "description": "Selvstændig binærfil, ingen pakkehåndtering nødvendig"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Til Docker-brugere"
+        }
+      },
+      "verify": {
+        "title": "Kontrollér installationen"
+      },
+      "architectures": {
+        "title": "Understøttede arkitekturer",
+        "method": "Metode",
+        "platform": "Platform"
+      },
+      "copy": "Kopiér",
+      "copied": "Kopieret!",
+      "platformFilter": {
+        "all": "Alle metoder",
+        "label": "Filtrer efter platform"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Navn",
+          "contactNamePlaceholder": "For- og efternavn",
+          "jobTitle": "Stilling",
+          "jobTitlePlaceholder": "Rolle",
+          "email": "Arbejdsmail",
+          "emailPlaceholder": "dig@virksomhed.dk",
+          "phone": "Telefon",
+          "phonePlaceholder": "Valgfrit",
+          "company": "Virksomhedens navn",
+          "companyPlaceholder": "Virksomhed",
+          "website": "Websted",
+          "websitePlaceholder": "https://example.com",
+          "country": "Land",
+          "countryPlaceholder": "Vælg et land",
+          "partnerTypes": "Hvordan sælger du? Vælg alle, der passer.",
+          "isDistributor": "Vi arbejder som distributør og videresælger gennem andre partnere.",
+          "howHeard": "Hvor har du hørt om os?",
+          "howHeardPlaceholder": "Vælg en mulighed",
+          "message": "Andet?",
+          "messagePlaceholder": "Fortæl os om din virksomhed og de kunder, du betjener.",
+          "consent": "Jeg accepterer at blive kontaktet om Rediaccs partnerprogram."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Forhandler",
+          "msp": "Udbyder af administrerede tjenester",
+          "consultant": "Konsulent",
+          "distributor": "Distributør",
+          "referral": "Henvisningspartner"
+        },
+        "howHeardOptions": {
+          "search": "Søgemaskine",
+          "referral": "En kollega eller ven",
+          "event": "Et arrangement eller webinar",
+          "socialMedia": "Sociale medier",
+          "blog": "Blog eller artikel",
+          "other": "Noget andet"
+        },
+        "submit": "Send ansøgning",
+        "sending": "Sender...",
+        "success": {
+          "title": "Ansøgningen er modtaget",
+          "body": "Tak for din ansøgning. Vi læser alle ansøgninger og svarer snart pr. e-mail."
+        },
+        "errors": {
+          "requiredFields": "Udfyld navn, arbejdsmail, virksomhed, land og mindst én måde, du sælger på.",
+          "consent": "Accepter at blive kontaktet, så vi kan svare på din ansøgning.",
+          "captcha": "Gennemfør captchaen for at fortsætte.",
+          "captchaUnavailable": "Bekræftelsen kunne ikke indlæses: tjek din forbindelse eller en eventuel annonceblokering.",
+          "captchaRetry": "Genindlæs bekræftelsen",
+          "generic": "Noget gik galt. Prøv igen."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Wypowiedz umowy tutaj",
+        "intro": "Tutaj możesz wypowiedzieć płatny plan bez logowania. Plan działa wtedy do końca okresu, za który już zapłacono. Od razu dostajesz e-mail z datą i godziną.",
+        "button": "Wypowiedz teraz",
+        "declaration": "Wypowiadam umowę wskazaną poniżej.",
+        "doneTitle": "Twoje wypowiedzenie dotarło",
+        "otherAsk": "Czy jako osoba prywatna masz zamówienie z ostatnich 14 dni?"
+      },
+      "withdraw": {
+        "title": "Odstąp od umowy",
+        "intro": "Od zamówienia złożonego jako osoba prywatna możesz odstąpić w terminie 14 dni bez podania przyczyny. Jeśli ostatni dzień przypada na weekend lub święto, liczy się następny dzień roboczy. Od razu dostajesz e-mail z datą i godziną.",
+        "button": "Potwierdź odstąpienie od umowy",
+        "declaration": "Odstępuję od umowy wskazanej poniżej.",
+        "doneTitle": "Twoje odstąpienie dotarło",
+        "otherAsk": "Chcesz zakończyć plan, który trwa już dłużej?"
+      },
+      "fields": {
+        "name": "Imię i nazwisko",
+        "accountEmail": "Adres e-mail twojego konta",
+        "contractRef": "Numer faktury lub umowy (opcjonalnie)",
+        "cause": "Rodzaj wypowiedzenia",
+        "reason": "Powód",
+        "when": "Koniec umowy",
+        "day": "Dzień",
+        "receiptEmail": "Inny adres e-mail na potwierdzenie (opcjonalnie)"
+      },
+      "hints": {
+        "accountEmail": "Dzięki niemu znajdziemy twoją umowę.",
+        "contractRef": "Jest na twojej fakturze. Znajdziemy umowę także bez niego.",
+        "receiptEmail": "W przeciwnym razie potwierdzenie trafi na adres twojego konta."
+      },
+      "cause": {
+        "ordinary": "Zwykłe wypowiedzenie",
+        "forCause": "Wypowiedzenie z ważnego powodu"
+      },
+      "when": {
+        "earliest": "Jak najwcześniej",
+        "day": "W określonym dniu"
+      },
+      "sending": "Wysyłanie...",
+      "errors": {
+        "required": "Podaj swoje imię i nazwisko oraz adres e-mail konta.",
+        "day": "Wybierz dzień.",
+        "failed": "To nie dotarło. Spróbuj ponownie lub wyślij nam e-mail."
+      },
+      "done": {
+        "mail": "Wysłaliśmy ci potwierdzenie e-mailem. Możesz je też zapisać tutaj.",
+        "noMail": "Otrzymaliśmy to, ale e-mail jeszcze nie został wysłany. Zapisz potwierdzenie tutaj.",
+        "save": "Zapisz potwierdzenie",
+        "received": "Otrzymano",
+        "reference": "Numer referencyjny",
+        "next": "Właściciel konta też dostaje e-mail z przyciskiem, który wykonuje to od razu. Jeśli przycisk nie zostanie użyty, zrobi to ktoś z nas. W obu przypadkach Państwa oświadczenie liczy się od czasu podanego powyżej."
+      },
+      "byMail": "Możesz też do nas napisać:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Pobierz Rediacc CLI na wszystkie platformy | Rediacc",
+        "description": "Pobierz bezpłatnie Rediacc CLI dla systemów Windows, macOS i Linux.",
+        "keywords": "Rediacc do pobrania, CLI, wiersz poleceń, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Pobierz Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Wydano"
+      },
+      "sections": {
+        "cli": "Interfejs wiersza poleceń (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64-bitowy)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Pobierz"
+      },
+      "cli": {
+        "description": "Małe, szybkie narzędzie uruchamiane w oknie terminala. Dobre do serwerów zarządzanych bez ekranu albo do uruchamiania tego samego polecenia na wielu maszynach naraz. Łącz się z serwerami, wykonuj polecenia, wysyłaj aktualizacje. Bez przeglądarki."
+      },
+      "noReleases": "Obecnie nie ma dostępnych wydań. Zajrzyj później.",
+      "autoUpdate": {
+        "title": "Informacje o automatycznych aktualizacjach",
+        "description": "Rediacc CLI aktualizuje się sam. Sprawdza, czy są nowe wersje, i instaluje je, więc zawsze masz najnowsze wydanie."
+      },
+      "installation": {
+        "title": "Instrukcja instalacji",
+        "cli": "CLI: pobierz plik dla swojego systemu. W systemie Linux/macOS otwórz terminal i uruchom 'chmod +x filename', aby plik można było uruchomić. Potem przenieś go do /usr/local/bin."
+      },
+      "closedPlaces": "To oprogramowanie zawiera szyfrowanie. Prawo Unii Europejskiej zakazuje jego dostarczania do Rosji, Białorusi i Korei Północnej oraz używania go tam. Licencje nie są tam wydawane.",
+      "requirements": {
+        "title": "Wymagania systemowe",
+        "windows": "Windows 10 lub nowszy (64-bitowy)",
+        "macos": "macOS 11 (Big Sur) lub nowszy",
+        "linux": "Nowoczesna dystrybucja systemu Linux z glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Niepodpisane kompilacje testowe",
+        "description": "Kompilacje testowe aplikacji mobilnej Rediacc, zbudowane z najnowszej gałęzi main. Nie są podpisane i nie ma ich jeszcze w App Store ani Google Play, więc przed instalacją porównaj sumę kontrolną SHA-256.",
+        "checksum": "Suma kontrolna SHA-256",
+        "pending": "Jeszcze nieopublikowane",
+        "androidApk": {
+          "name": "Debugowy plik APK na Androida",
+          "note": "Instaluje się bezpośrednio na telefonie z Androidem lub na emulatorze."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (niepodpisany)",
+          "note": "Format przyjmowany przez Google Play. Do testów użyj go z bundletool."
+        },
+        "iosSimulator": {
+          "name": "Kompilacja na iOS Simulator",
+          "note": "Spakowany plik .app dla symulatora w Xcode. Nie działa na iPhonie."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Instalacja Rediacc CLI: szybka konfiguracja",
+        "description": "Zainstaluj Rediacc CLI w systemie Linux, macOS lub Windows przez APT, DNF, npm lub bezpośrednie pobranie.",
+        "keywords": "instalacja rediacc, apt install, dnf install, npm install, instalacja CLI"
+      },
+      "hero": {
+        "title": "Zainstaluj Rediacc CLI",
+        "subtitle": "Wybierz sposób instalacji",
+        "downloadsNote": "Szukasz gotowych plików binarnych CLI?",
+        "downloadsLink": "Przejdź na stronę pobierania"
+      },
+      "methods": {
+        "quick": {
+          "title": "Szybka instalacja",
+          "description": "Zalecane. Instaluje i aktualizuje CLI za ciebie."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Dla dystrybucji Debian, Ubuntu i pochodnych"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Dla dystrybucji Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Dla Alpine Linux i pochodnych"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Dla Arch Linux i pochodnych"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "Dla użytkowników macOS i Linux z Homebrew"
+        },
+        "binary": {
+          "title": "Bezpośrednie pobranie",
+          "description": "Samodzielny plik binarny, bez menedżera pakietów"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Dla użytkowników Docker"
+        }
+      },
+      "verify": {
+        "title": "Sprawdź instalację"
+      },
+      "architectures": {
+        "title": "Obsługiwane architektury",
+        "method": "Metoda",
+        "platform": "Platforma"
+      },
+      "copy": "Kopiuj",
+      "copied": "Skopiowano!",
+      "platformFilter": {
+        "all": "Wszystkie metody",
+        "label": "Filtruj według platformy"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Imię i nazwisko",
+          "contactNamePlaceholder": "Imię i nazwisko",
+          "jobTitle": "Stanowisko",
+          "jobTitlePlaceholder": "Rola",
+          "email": "Służbowy e-mail",
+          "emailPlaceholder": "ty@firma.pl",
+          "phone": "Telefon",
+          "phonePlaceholder": "Opcjonalnie",
+          "company": "Nazwa firmy",
+          "companyPlaceholder": "Firma",
+          "website": "Strona internetowa",
+          "websitePlaceholder": "https://example.com",
+          "country": "Kraj",
+          "countryPlaceholder": "Wybierz kraj",
+          "partnerTypes": "Jak sprzedajesz? Zaznacz wszystkie pasujące.",
+          "isDistributor": "Działamy jako dystrybutor i odsprzedajemy przez innych partnerów.",
+          "howHeard": "Skąd o nas wiesz?",
+          "howHeardPlaceholder": "Wybierz opcję",
+          "message": "Coś jeszcze?",
+          "messagePlaceholder": "Opowiedz o swojej firmie i obsługiwanych klientach.",
+          "consent": "Zgadzam się na kontakt w sprawie programu partnerskiego Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Reseller",
+          "msp": "Dostawca usług zarządzanych",
+          "consultant": "Konsultant",
+          "distributor": "Dystrybutor",
+          "referral": "Partner polecający"
+        },
+        "howHeardOptions": {
+          "search": "Wyszukiwarka",
+          "referral": "Od kolegi lub znajomego",
+          "event": "Wydarzenie lub webinar",
+          "socialMedia": "Media społecznościowe",
+          "blog": "Blog lub artykuł",
+          "other": "Coś innego"
+        },
+        "submit": "Wyślij zgłoszenie",
+        "sending": "Wysyłanie...",
+        "success": {
+          "title": "Zgłoszenie przyjęte",
+          "body": "Dziękujemy za zgłoszenie. Czytamy każde i wkrótce odpowiemy e-mailem."
+        },
+        "errors": {
+          "requiredFields": "Wpisz imię i nazwisko, służbowy e-mail, firmę, kraj i co najmniej jeden sposób sprzedaży.",
+          "consent": "Wyraź zgodę na kontakt, abyśmy mogli odpowiedzieć na zgłoszenie.",
+          "captcha": "Ukończ captcha, aby kontynuować.",
+          "captchaUnavailable": "Nie udało się wczytać weryfikacji: sprawdź połączenie lub blokadę reklam.",
+          "captchaRetry": "Wczytaj weryfikację ponownie",
+          "generic": "Coś poszło nie tak. Spróbuj ponownie."
+        }
+      }
+    }
+  }
+}

@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Cancelar contratos aquí",
+        "intro": "Aquí puede cancelar un plan de pago sin iniciar sesión. El plan sigue activo hasta el final del tiempo que ya ha pagado. Recibirá enseguida un correo con la fecha y la hora.",
+        "button": "Cancelar ahora",
+        "declaration": "Cancelo el contrato indicado a continuación.",
+        "doneTitle": "Hemos recibido su cancelación",
+        "otherAsk": "¿Hizo un pedido como particular en los últimos 14 días?"
+      },
+      "withdraw": {
+        "title": "Desistir del contrato",
+        "intro": "Si hizo el pedido como particular, puede desistir en un plazo de 14 días sin indicar el motivo. Si el último día cae en fin de semana o festivo, cuenta el siguiente día laborable. Recibirá enseguida un correo con la fecha y la hora.",
+        "button": "Confirmar el desistimiento",
+        "declaration": "Desisto del contrato indicado a continuación.",
+        "doneTitle": "Hemos recibido su desistimiento",
+        "otherAsk": "¿Quiere terminar un plan que lleva más tiempo activo?"
+      },
+      "fields": {
+        "name": "Nombre",
+        "accountEmail": "Correo electrónico de su cuenta",
+        "contractRef": "Número de factura o de contrato (opcional)",
+        "cause": "Tipo de cancelación",
+        "reason": "Motivo",
+        "when": "Fin del contrato",
+        "day": "Día",
+        "receiptEmail": "Otro correo electrónico para la confirmación (opcional)"
+      },
+      "hints": {
+        "accountEmail": "Con él encontramos su contrato.",
+        "contractRef": "Figura en su factura. También encontramos el contrato sin él.",
+        "receiptEmail": "Si no, la confirmación se envía a la dirección de su cuenta."
+      },
+      "cause": {
+        "ordinary": "Cancelación ordinaria",
+        "forCause": "Cancelación por motivo grave"
+      },
+      "when": {
+        "earliest": "Lo antes posible",
+        "day": "En un día concreto"
+      },
+      "sending": "Enviando...",
+      "errors": {
+        "required": "Indique su nombre y el correo electrónico de su cuenta.",
+        "day": "Elija el día.",
+        "failed": "No nos ha llegado. Inténtelo de nuevo o escríbanos un correo."
+      },
+      "done": {
+        "mail": "Le hemos enviado una confirmación por correo. También puede guardarla aquí.",
+        "noMail": "La hemos recibido, pero el correo todavía no ha salido. Guarde la confirmación aquí.",
+        "save": "Guardar la confirmación",
+        "received": "Recibido",
+        "reference": "Referencia",
+        "next": "El propietario de la cuenta recibe además un correo con un botón que lo hace efectivo al instante. Si no se usa el botón, lo hace uno de nosotros. En ambos casos su declaración cuenta desde la hora indicada arriba."
+      },
+      "byMail": "También puede escribirnos:"
+    },
     "downloads": {
       "meta": {
         "title": "Descarga Rediacc CLI para Todos los Sistemas | Rediacc",
@@ -47,8 +103,9 @@
       },
       "installation": {
         "title": "Instrucciones de instalación",
-        "cli": "CLI: Descarga el binario para tu sistema. En Linux/macOS, abre la terminal, ejecuta 'chmod +x nombre-archivo' y muévelo a /usr/local/bin."
+        "cli": "CLI: Descarga el archivo para tu sistema. En Linux/macOS, abre una terminal y ejecuta 'chmod +x filename' para hacerlo ejecutable. Después muévelo a /usr/local/bin."
       },
+      "closedPlaces": "Este software contiene cifrado. El Derecho de la Unión Europea prohíbe su suministro a Rusia, Bielorrusia y Corea del Norte y su uso allí. Allí no se emiten licencias.",
       "requirements": {
         "title": "Requisitos del sistema",
         "windows": "Windows 10 o posterior (64 bits)",

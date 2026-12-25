@@ -3,11 +3,10 @@
   "captchaUnavailable": "Kontrolli ei õnnestunud laadida: kontrolli oma internetiühendust või reklaamiblokeerijat.",
   "captchaRetry": "Laadi kontroll uuesti",
   "common": {
-    "close": "Sulge",
-    "logoAlt": "Rediacc - Infrastruktuuri Automatiseerimisplatvorm",
     "buttons": {
       "close": "Sulge"
     },
+    "close": "Sulge",
     "search": {
       "placeholder": "Otsi dokumentatsiooni, lahendusi, funktsioone...",
       "searching": "Otsin...",
@@ -23,27 +22,6 @@
       "results": "Otsingutulemused",
       "unavailable": "Otsing pole saadaval",
       "unavailableMessage": "Otsingurakendit ei õnnestunud laadida. Proovi lehte uuendada või võta ühendust toega, kui probleem püsib."
-    },
-    "aria": {
-      "mainNavigation": "Peamine navigatsioon",
-      "previousImage": "Eelmine pilt",
-      "nextImage": "Järgmine pilt",
-      "zoomIn": "Suurenda",
-      "zoomOut": "Vähenda",
-      "resetZoom": "Lähtesta suum",
-      "closeImageModal": "Sulge pildivorm",
-      "imageViewer": "Pildivaataja",
-      "opensInNewTab": "avaneb uuel vahekaardil",
-      "tableOfContents": "Sisukord",
-      "docsSections": "Dokumendi jaotised",
-      "documentationNavigation": "Dokumentatsiooni navigatsioon",
-      "breadcrumbNavigation": "Leivaküljenduse navigatsioon",
-      "rediaccHome": "Rediacc avaleht"
-    },
-    "skipNavigation": {
-      "skipToMainContent": "Hüppa põhisisu juurde",
-      "skipToNavigation": "Hüppa navigatsiooni juurde",
-      "skipToFooter": "Hüppa jaluse juurde"
     }
   },
   "contactModal": {
@@ -72,71 +50,20 @@
     "close": "Sulge",
     "errorRequiredFields": "Palun sisestage oma nimi, e-posti aadress ja sõnum."
   },
-  "footer": {
-    "columns": {
-      "product": "Toode",
-      "organization": "Organisatsioon",
-      "legal": "Õiguslik"
-    },
-    "productLinks": {
-      "solutions": "Lahendused",
-      "overview": "Ülevaade",
-      "pricing": "Hinnad",
-      "professionalServices": "Professionaalsed teenused",
-      "partners": "Partnerprogramm",
-      "disasterRecovery": "Avariitaaste"
-    },
-    "organizationLinks": {
-      "aboutUs": "Meist",
-      "company": "Ettevõte",
-      "contact": "Kontakt"
-    },
-    "legalLinks": {
-      "termsOfService": "Teenuse tingimused",
-      "privacyPolicy": "Privaatsuspoliitika",
-      "cookiePolicy": "Küpsiste poliitika",
-      "refundPolicy": "Tagastuspoliitika",
-      "telemetryPolicy": "Telemetria poliitika",
-      "legalInformation": "Õiguslik teave",
-      "acceptableUsePolicy": "Lubatud kasutuse poliitika",
-      "dataProcessingAgreement": "Andmetöötluslepe",
-      "serviceLevelAgreement": "Teenusetaseme leping",
-      "enterpriseLicense": "Enterprise-litsents"
-    },
-    "legalDisclosure": {
-      "summary": "{{companyName}} | Registrikood {{registryCode}} | KM-number {{vatNumber}} |",
-      "fullLegalInformation": "Täielik õiguslik teave"
-    }
-  },
   "navigation": {
     "blog": "Blogi",
-    "contact": "Kontakt",
     "docs": "Dokumendid",
-    "footerNavigation": "Saidi navigatsioon",
-    "home": "Avaleht",
     "search": "Otsing",
     "selectLanguage": "Vali keel"
   },
   "newsletter": {
-    "title": "Uudiskiri",
     "description": "Üks e-kiri kuus — tooteuuendused ja isemajutamise näpunäited.",
-    "pageTitle": "Püsi kursis",
-    "pageDescription": "Üks e-kiri kuus. Uued funktsioonid, isemajutamise näpunäited ja valdkonnas raskuste käigus õpitud tunnid.",
-    "placeholder": "Sinu e-posti aadress",
-    "subscribe": "Telli",
-    "successMessage": "Vaata oma postkasti tellimuse kinnitamiseks.",
     "errorGeneric": "Midagi läks valesti. Proovi uuesti.",
-    "confirmed": "Sinu tellimus on kinnitatud! Tere tulemast.",
-    "unsubscribed": "Oled tellimusest loobunud. Kahju, et lahkud.",
-    "blogCta": {
-      "title": "Meeldis see artikkel?",
-      "description": "Igal kuul saadame isemajutamise juhendeid ja tooteuuendusi. Soovid neid?"
-    },
-    "roiGate": {
-      "title": "Saa oma üksikasjalik ROI aruanne",
-      "description": "Sisesta oma e-post, et näha täielikku kulude jaotust ja kokkuhoiuanalüüsi.",
-      "unlock": "Vaata aruannet"
-    },
+    "errorRequiredEmail": "Palun sisestage oma e-posti aadress.",
+    "pageDescription": "Üks e-kiri kuus. Uued funktsioonid, isemajutamise näpunäited ja valdkonnas raskuste käigus õpitud tunnid.",
+    "pageTitle": "Püsi kursis",
+    "placeholder": "Sinu e-posti aadress",
+    "privacyNote": "Austame sinu privaatsust. Loobu tellimusest igal ajal.",
     "returnPopup": {
       "title": "Soovid juhendatud ülevaadet?",
       "description": "Telli tooteuuendused ja broneeri meie meeskonnaga live-seadistamise kohtumine.",
@@ -144,10 +71,44 @@
       "close": "Sulge hüpikaken",
       "note": "Kasutame sinu e-posti tooteuuenduste saatmiseks. Saad igal ajal tellimusest loobuda."
     },
-    "privacyNote": "Austame sinu privaatsust. Loobu tellimusest igal ajal.",
-    "errorRequiredEmail": "Palun sisestage oma e-posti aadress."
+    "roiGate": {
+      "title": "Saa oma üksikasjalik ROI aruanne",
+      "description": "Sisesta oma e-post, et näha täielikku kulude jaotust ja kokkuhoiuanalüüsi.",
+      "unlock": "Vaata aruannet"
+    },
+    "subscribe": "Telli",
+    "successMessage": "Vaata oma postkasti tellimuse kinnitamiseks.",
+    "title": "Uudiskiri"
   },
   "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Briti Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland ja Labrador",
+        "northwest-territories": "Loodealad",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prints Edwardi saar",
+        "quebec": "Québec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krimm",
+        "donetsk": "Donetski piirkond",
+        "kherson": "Hersoni piirkond",
+        "luhansk": "Luhanski piirkond",
+        "zaporizhzhia": "Zaporižžja piirkond",
+        "occupied": "muud okupeeritud alad",
+        "north": "põhjaosa"
+      },
+      "choice": {
+        "guessed": "Arvasime selle sinu ühenduse järgi. Kui see on vale, muuda seda.",
+        "placeholder": "Palun vali"
+      }
+    },
     "pricing": {
       "finalCta": {
         "buttons": {
@@ -158,13 +119,13 @@
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Hangi tehniline ülevaade",
-        "description": "Otse asja juurde minev PDF, mis on kirjutatud CISO-dele, CTO-dele ja vaneminsenieridele. Saadame lingi e-postiga, et saaksid selle hiljem üles leida.",
+        "description": "Tasuta PDF tehnilistele juhtidele: 6 lehekülge, inglise keeles. Saadame sulle lingi e-postiga.",
         "buttonLabel": "Laadi ülevaade alla",
         "dismissLabel": "Sulge"
       },
       "leadMagnetModal": {
         "title": "Hangi tehniline ülevaade",
-        "description": "Sisesta töö e-posti aadress. Saadame sulle PDF-i lingi ja hoiame koopia sinu postkastis.",
+        "description": "Sisesta töö e-posti aadress. Saadame sulle lingi PDF-ile, mis on inglise keeles.",
         "emailLabel": "Töö e-post",
         "emailPlaceholder": "you@company.com",
         "submitLabel": "Saada mulle PDF",
@@ -175,16 +136,26 @@
         "captchaRequired": "Palun läbi captcha kinnitamine.",
         "captchaUnavailable": "Kontrolli ei õnnestunud laadida: kontrolli oma internetiühendust või reklaamiblokeerijat.",
         "captchaRetry": "Laadi kontroll uuesti",
-        "disclaimer": "Üks e-kiri. Turunduslistis ei osale. Tühista tellimus ühe klikiga.",
+        "disclaimer": "Saadame ühe e-kirja lingiga ja teise, milles küsime, kas soovid meie uudiskirja.",
         "closeLabel": "Sulge",
         "errorRequiredEmail": "Palun sisestage oma e-posti aadress."
       }
     }
   },
+  "placeMenu": {
+    "title": "Asukoht ja keel",
+    "location": "Asukoht",
+    "language": "Keel",
+    "currency": "Valuuta",
+    "noMatch": "Midagi ei leitud",
+    "stored": "Jätame sinu valiku selles seadmes meelde.",
+    "loading": "Laadimine",
+    "failed": "Menüü ei laadinud. Kontrolli ühendust ja proovi uuesti või vali keel siit."
+  },
   "regionPicker": {
     "title": "Vali oma konto piirkond",
-    "subtitle": "Sinu konto, arveldus ja konfiguratsioonid jäävad valitud piirkonda.",
-    "reassurance": "Sinu serverite andmed ja varukoopiad jäävad sinu enda infrastruktuuri.",
+    "subtitle": "Sinu konto, arveldus ja konfiguratsioonid kuuluvad valitud piirkonda.",
+    "reassurance": "Sinu rakendused ja nende andmed töötavad sinu enda serverites. Rediacci majutatud varukoopiad salvestatakse samuti selles regioonis.",
     "footer": "Vali endale lähim piirkond või see, mida sinu organisatsioon nõuab.",
     "footerNote": "Pärast registreerumist ei saa seda muuta.",
     "resolving": "Otsime sinu piirkonda...",

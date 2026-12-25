@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Zde vypovědět smlouvu",
+        "intro": "Zde můžete vypovědět placený tarif bez přihlášení. Tarif pak běží do konce doby, kterou již máte zaplacenou. Ihned dostanete e-mail s datem a časem.",
+        "button": "Vypovědět nyní",
+        "declaration": "Vypovídám níže uvedenou smlouvu.",
+        "doneTitle": "Vaše výpověď dorazila",
+        "otherAsk": "Jde o objednávku soukromé osoby z posledních 14 dnů?"
+      },
+      "withdraw": {
+        "title": "Odstoupit od smlouvy",
+        "intro": "Pokud je vaše objednávka objednávkou soukromé osoby, můžete do 14 dnů odstoupit od smlouvy bez udání důvodu. Připadne-li poslední den na víkend nebo svátek, počítá se nejbližší následující pracovní den. Ihned dostanete e-mail s datem a časem.",
+        "button": "Potvrdit odstoupení od smlouvy",
+        "declaration": "Odstupuji od níže uvedené smlouvy.",
+        "doneTitle": "Vaše odstoupení od smlouvy dorazilo",
+        "otherAsk": "Chcete ukončit tarif, který běží už déle?"
+      },
+      "fields": {
+        "name": "Jméno",
+        "accountEmail": "E-mailová adresa vašeho účtu",
+        "contractRef": "Číslo faktury nebo smlouvy (nepovinné)",
+        "cause": "Druh výpovědi",
+        "reason": "Důvod",
+        "when": "Konec smlouvy",
+        "day": "Den",
+        "receiptEmail": "Jiná e-mailová adresa pro potvrzení (nepovinné)"
+      },
+      "hints": {
+        "accountEmail": "Podle ní najdeme vaši smlouvu.",
+        "contractRef": "Najdete ho na faktuře. Smlouvu najdeme i bez něj.",
+        "receiptEmail": "Jinak potvrzení přijde na adresu vašeho účtu."
+      },
+      "cause": {
+        "ordinary": "Řádná výpověď",
+        "forCause": "Výpověď ze závažného důvodu"
+      },
+      "when": {
+        "earliest": "Co nejdříve",
+        "day": "K určitému dni"
+      },
+      "sending": "Odesílání...",
+      "errors": {
+        "required": "Zadejte prosím své jméno a e-mailovou adresu svého účtu.",
+        "day": "Vyberte prosím den.",
+        "failed": "Nedorazilo to. Zkuste to prosím znovu, nebo nám pošlete e-mail."
+      },
+      "done": {
+        "mail": "Potvrzení jsme vám poslali e-mailem. Můžete si ho také uložit zde.",
+        "noMail": "Přijali jsme to, ale e-mail ještě neodešel. Uložte si prosím potvrzení zde.",
+        "save": "Uložit potvrzení",
+        "received": "Přijato",
+        "reference": "Referenční číslo",
+        "next": "Vlastník účtu také dostane e-mail s tlačítkem, které to ihned provede. Pokud se tlačítko nepoužije, provede to někdo z nás. V obou případech vaše prohlášení platí od času uvedeného výše."
+      },
+      "byMail": "Můžete nám také napsat:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Stáhnout Rediacc CLI pro všechny platformy | Rediacc",
+        "description": "Stáhněte si Rediacc CLI pro Windows, macOS a Linux.",
+        "keywords": "stáhnout Rediacc, CLI, příkazový řádek, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Stáhnout Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Vydáno"
+      },
+      "sections": {
+        "cli": "Rozhraní příkazového řádku (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64bitová)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Stáhnout"
+      },
+      "cli": {
+        "description": "Malý a rychlý nástroj, který spouštíte v okně terminálu. Hodí se pro servery bez obrazovky nebo pro spuštění stejného příkazu na mnoha strojích najednou. Připojte se k serverům, spouštějte příkazy, nasazujte aktualizace. Prohlížeč není potřeba."
+      },
+      "noReleases": "Momentálně nejsou k dispozici žádná vydání. Zkuste to prosím později.",
+      "autoUpdate": {
+        "title": "Informace o automatických aktualizacích",
+        "description": "Rediacc CLI se aktualizuje samo. Kontroluje nové verze a nainstaluje je za vás, takže vždy používáte nejnovější vydání."
+      },
+      "installation": {
+        "title": "Pokyny k instalaci",
+        "cli": "CLI: Stáhněte soubor pro svůj systém. V Linuxu nebo macOS otevřete terminál a spuštěním příkazu 'chmod +x filename' soubor udělejte spustitelným. Potom ho přesuňte do /usr/local/bin."
+      },
+      "closedPlaces": "Tento software obsahuje šifrování. Právo Evropské unie zakazuje jeho dodávání do Ruska, Běloruska a Severní Koreje i jeho používání v těchto zemích. Licence se tam nevydávají.",
+      "requirements": {
+        "title": "Systémové požadavky",
+        "windows": "Windows 10 nebo novější (64bitový)",
+        "macos": "macOS 11 (Big Sur) nebo novější",
+        "linux": "Moderní linuxová distribuce s glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Nepodepsaná testovací sestavení",
+        "description": "Testovací sestavení mobilní aplikace Rediacc z nejnovější větve main. Nejsou podepsaná a zatím nejsou v App Store ani v Google Play, proto před instalací porovnejte kontrolní součet SHA-256.",
+        "checksum": "Kontrolní součet SHA-256",
+        "pending": "Zatím nezveřejněno",
+        "androidApk": {
+          "name": "Ladicí APK pro Android",
+          "note": "Instaluje se přímo do telefonu s Androidem nebo do emulátoru."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (nepodepsaný)",
+          "note": "Formát, který přijímá Google Play. K testování ho použijte s nástrojem bundletool."
+        },
+        "iosSimulator": {
+          "name": "Sestavení pro iOS Simulator",
+          "note": "Zazipovaná aplikace .app pro Simulator v Xcode. Na iPhonu neběží."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Instalace Rediacc CLI: stručný návod",
+        "description": "Nainstalujte Rediacc CLI v Linuxu, macOS nebo Windows přes APT, DNF, npm nebo přímým stažením.",
+        "keywords": "instalace rediacc, apt install, dnf install, npm install, instalace CLI"
+      },
+      "hero": {
+        "title": "Instalace Rediacc CLI",
+        "subtitle": "Vyberte si způsob instalace",
+        "downloadsNote": "Hledáte přímo binární soubory CLI?",
+        "downloadsLink": "Přejít na stránku Ke stažení"
+      },
+      "methods": {
+        "quick": {
+          "title": "Rychlá instalace",
+          "description": "Doporučeno. Nainstaluje a aktualizuje CLI za vás."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Pro Debian, Ubuntu a odvozené distribuce"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Pro Fedoru, RHEL, CentOS a Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Pro Alpine Linux a odvozené distribuce"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Pro Arch Linux a odvozené distribuce"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "Pro uživatele macOS a Linuxu s Homebrew"
+        },
+        "binary": {
+          "title": "Přímé stažení",
+          "description": "Samostatný binární soubor, správce balíčků není potřeba"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Pro uživatele Dockeru"
+        }
+      },
+      "verify": {
+        "title": "Ověření instalace"
+      },
+      "architectures": {
+        "title": "Podporované architektury",
+        "method": "Způsob",
+        "platform": "Platforma"
+      },
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "platformFilter": {
+        "all": "Všechny způsoby",
+        "label": "Filtrovat podle platformy"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Jméno",
+          "contactNamePlaceholder": "Jméno a příjmení",
+          "jobTitle": "Pracovní pozice",
+          "jobTitlePlaceholder": "Role",
+          "email": "Pracovní e-mail",
+          "emailPlaceholder": "vy@firma.cz",
+          "phone": "Telefon",
+          "phonePlaceholder": "Nepovinné",
+          "company": "Název firmy",
+          "companyPlaceholder": "Firma",
+          "website": "Web",
+          "websitePlaceholder": "https://example.com",
+          "country": "Země",
+          "countryPlaceholder": "Vyberte zemi",
+          "partnerTypes": "Jak prodáváte? Vyberte vše, co platí.",
+          "isDistributor": "Působíme jako distributor a prodáváme dál přes další partnery.",
+          "howHeard": "Odkud nás znáte?",
+          "howHeardPlaceholder": "Vyberte možnost",
+          "message": "Ještě něco?",
+          "messagePlaceholder": "Popište nám svou firmu a své zákazníky.",
+          "consent": "Souhlasím s tím, abyste mě kontaktovali ohledně partnerského programu Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Reseller",
+          "msp": "Poskytovatel spravovaných služeb",
+          "consultant": "Konzultant",
+          "distributor": "Distributor",
+          "referral": "Doporučující partner"
+        },
+        "howHeardOptions": {
+          "search": "Vyhledávač",
+          "referral": "Od kolegy nebo známého",
+          "event": "Akce nebo webinář",
+          "socialMedia": "Sociální sítě",
+          "blog": "Blog nebo článek",
+          "other": "Odjinud"
+        },
+        "submit": "Odeslat žádost",
+        "sending": "Odesílání…",
+        "success": {
+          "title": "Žádost jsme přijali",
+          "body": "Děkujeme za žádost. Každou žádost čteme a brzy odpovíme e-mailem."
+        },
+        "errors": {
+          "requiredFields": "Vyplňte jméno, pracovní e-mail, firmu, zemi a alespoň jeden způsob prodeje.",
+          "consent": "Abychom mohli na žádost odpovědět, odsouhlaste prosím, že vás smíme kontaktovat.",
+          "captcha": "Pro pokračování dokončete ověření captcha.",
+          "captchaUnavailable": "Ověření se nenačetlo: zkontrolujte připojení nebo blokování reklam.",
+          "captchaRetry": "Načíst ověření znovu",
+          "generic": "Něco se pokazilo. Zkuste to znovu."
+        }
+      }
+    }
+  }
+}

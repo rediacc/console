@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Irtisano sopimukset tästä",
+        "intro": "Tässä voit irtisanoa maksullisen paketin kirjautumatta sisään. Paketti on sen jälkeen voimassa jo maksamasi ajan loppuun. Saat heti sähköpostin, jossa on päivämäärä ja kellonaika.",
+        "button": "Irtisano nyt",
+        "declaration": "Irtisanon alla mainitun sopimuksen.",
+        "doneTitle": "Irtisanomisilmoituksesi on saapunut",
+        "otherAsk": "Teitkö tilauksen yksityishenkilönä viimeisten 14 päivän aikana?"
+      },
+      "withdraw": {
+        "title": "Peruuta sopimus",
+        "intro": "Jos teit tilauksen yksityishenkilönä, voit peruuttaa sopimuksen 14 päivän kuluessa syytä ilmoittamatta. Jos viimeinen päivä osuu viikonloppuun tai pyhäpäivään, ratkaisee seuraava työpäivä. Saat heti sähköpostin, jossa on päivämäärä ja kellonaika.",
+        "button": "Vahvista peruuttaminen",
+        "declaration": "Peruutan alla mainitun sopimuksen.",
+        "doneTitle": "Peruuttamisilmoituksesi on saapunut",
+        "otherAsk": "Haluatko päättää paketin, joka on ollut voimassa pidempään?"
+      },
+      "fields": {
+        "name": "Nimi",
+        "accountEmail": "Tilisi sähköpostiosoite",
+        "contractRef": "Laskun tai sopimuksen numero (valinnainen)",
+        "cause": "Irtisanomisen tyyppi",
+        "reason": "Syy",
+        "when": "Sopimuksen päättyminen",
+        "day": "Päivä",
+        "receiptEmail": "Toinen sähköpostiosoite vahvistusta varten (valinnainen)"
+      },
+      "hints": {
+        "accountEmail": "Sen avulla löydämme sopimuksesi.",
+        "contractRef": "Se näkyy laskussasi. Löydämme sopimuksen ilmankin.",
+        "receiptEmail": "Muutoin vahvistus lähetetään tilisi osoitteeseen."
+      },
+      "cause": {
+        "ordinary": "Tavanomainen irtisanominen",
+        "forCause": "Irtisanominen painavasta syystä"
+      },
+      "when": {
+        "earliest": "Niin pian kuin mahdollista",
+        "day": "Tiettynä päivänä"
+      },
+      "sending": "Lähetetään...",
+      "errors": {
+        "required": "Anna nimesi ja tilisi sähköpostiosoite.",
+        "day": "Valitse päivä.",
+        "failed": "Lähetys ei mennyt perille. Yritä uudelleen tai lähetä meille sähköpostia."
+      },
+      "done": {
+        "mail": "Olemme lähettäneet sinulle vahvistuksen sähköpostilla. Voit myös tallentaa sen tästä.",
+        "noMail": "Olemme vastaanottaneet sen, mutta sähköposti ei ole vielä lähtenyt. Tallenna vahvistus tästä.",
+        "save": "Tallenna vahvistus",
+        "received": "Vastaanotettu",
+        "reference": "Viite",
+        "next": "Myös tilin omistaja saa sähköpostin, jossa on painike, joka toteuttaa sen heti. Jos painiketta ei käytetä, joku meistä tekee sen. Kummassakin tapauksessa ilmoituksesi on voimassa yllä näkyvästä ajankohdasta alkaen."
+      },
+      "byMail": "Voit myös kirjoittaa meille:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Lataa Rediacc CLI kaikille alustoille | Rediacc",
+        "description": "Lataa Rediacc CLI Windowsille, macOS:lle ja Linuxille.",
+        "keywords": "Rediacc lataus, CLI, komentorivi, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Lataa Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Julkaistu"
+      },
+      "sections": {
+        "cli": "Komentorivikäyttöliittymä (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64-bittinen)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Lataa"
+      },
+      "cli": {
+        "description": "Pieni ja nopea työkalu, jota ajetaan pääteikkunassa. Sopii palvelimille, joita hallitset ilman näyttöä, tai saman komennon ajamiseen monella koneella kerralla. Muodosta yhteys palvelimiin, aja komentoja ja vie päivityksiä. Selainta ei tarvita."
+      },
+      "noReleases": "Julkaisuja ei ole juuri nyt saatavilla. Tarkista myöhemmin uudelleen.",
+      "autoUpdate": {
+        "title": "Tietoa automaattisista päivityksistä",
+        "description": "Rediacc CLI päivittää itsensä. Se tarkistaa uudet versiot ja asentaa ne puolestasi, joten käytössäsi on aina uusin julkaisu."
+      },
+      "installation": {
+        "title": "Asennusohjeet",
+        "cli": "CLI: Lataa järjestelmääsi sopiva tiedosto. Linuxissa ja macOS:ssa avaa pääte ja aja 'chmod +x filename', jotta tiedostosta tulee suoritettava. Siirrä se sitten hakemistoon /usr/local/bin."
+      },
+      "closedPlaces": "Tämä ohjelmisto sisältää salausta. Euroopan unionin lainsäädäntö kieltää sen toimittamisen Venäjälle, Valko-Venäjälle ja Pohjois-Koreaan sekä sen käytön niissä. Lisenssejä ei myönnetä sinne.",
+      "requirements": {
+        "title": "Järjestelmävaatimukset",
+        "windows": "Windows 10 tai uudempi (64-bittinen)",
+        "macos": "macOS 11 (Big Sur) tai uudempi",
+        "linux": "Nykyaikainen Linux-jakelu, jossa glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Allekirjoittamattomat testiversiot",
+        "description": "Rediaccin mobiilisovelluksen testiversiot, koottu uusimmasta main-haarasta. Niitä ei ole allekirjoitettu eivätkä ne ole vielä App Storessa tai Google Playssa, joten vertaa SHA-256-tarkistussummaa ennen asentamista.",
+        "checksum": "SHA-256-tarkistussumma",
+        "pending": "Ei vielä julkaistu",
+        "androidApk": {
+          "name": "Android-debug-APK",
+          "note": "Asentuu suoraan Android-puhelimeen tai emulaattoriin."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (allekirjoittamaton)",
+          "note": "Muoto, jonka Google Play ottaa vastaan. Testaukseen käytä sitä bundletool-työkalulla."
+        },
+        "iosSimulator": {
+          "name": "iOS Simulator -versio",
+          "note": "Pakattu .app Xcoden Simulatoria varten. Se ei toimi iPhonessa."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Asenna Rediacc CLI: pika-asennusopas",
+        "description": "Asenna Rediacc CLI Linuxiin, macOS:ään tai Windowsiin APT:llä, DNF:llä, npm:llä tai suoralla latauksella.",
+        "keywords": "asenna rediacc, apt install, dnf install, npm install, CLI-asennus"
+      },
+      "hero": {
+        "title": "Asenna Rediacc CLI",
+        "subtitle": "Valitse sinulle sopiva asennustapa",
+        "downloadsNote": "Etsitkö suoria CLI-binäärejä?",
+        "downloadsLink": "Avaa Lataukset-sivu"
+      },
+      "methods": {
+        "quick": {
+          "title": "Pika-asennus",
+          "description": "Suositeltu. Asentaa ja päivittää CLI:n puolestasi."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Debian, Ubuntu ja niiden johdannaiset"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Alpine Linux ja sen johdannaiset"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Arch Linux ja sen johdannaiset"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "macOS- ja Linux-käyttäjille, joilla on Homebrew"
+        },
+        "binary": {
+          "title": "Suora lataus",
+          "description": "Itsenäinen binääri, pakettienhallintaa ei tarvita"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Dockerin käyttäjille"
+        }
+      },
+      "verify": {
+        "title": "Tarkista asennus"
+      },
+      "architectures": {
+        "title": "Tuetut arkkitehtuurit",
+        "method": "Tapa",
+        "platform": "Alusta"
+      },
+      "copy": "Kopioi",
+      "copied": "Kopioitu!",
+      "platformFilter": {
+        "all": "Kaikki tavat",
+        "label": "Rajaa alustan mukaan"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Nimi",
+          "contactNamePlaceholder": "Etu- ja sukunimi",
+          "jobTitle": "Tehtävänimike",
+          "jobTitlePlaceholder": "Rooli",
+          "email": "Työsähköposti",
+          "emailPlaceholder": "sina@yritys.fi",
+          "phone": "Puhelin",
+          "phonePlaceholder": "Valinnainen",
+          "company": "Yrityksen nimi",
+          "companyPlaceholder": "Yritys",
+          "website": "Verkkosivusto",
+          "websitePlaceholder": "https://example.com",
+          "country": "Maa",
+          "countryPlaceholder": "Valitse maa",
+          "partnerTypes": "Miten myyt? Valitse kaikki sopivat.",
+          "isDistributor": "Toimimme jakelijana ja myymme muiden kumppanien kautta.",
+          "howHeard": "Mistä kuulit meistä?",
+          "howHeardPlaceholder": "Valitse vaihtoehto",
+          "message": "Muuta kerrottavaa?",
+          "messagePlaceholder": "Kerro yrityksestäsi ja asiakkaistasi.",
+          "consent": "Suostun siihen, että minuun otetaan yhteyttä Rediaccin kumppaniohjelmasta."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Jälleenmyyjä",
+          "msp": "Hallinnoitujen palvelujen tarjoaja",
+          "consultant": "Konsultti",
+          "distributor": "Jakelija",
+          "referral": "Suosittelukumppani"
+        },
+        "howHeardOptions": {
+          "search": "Hakukone",
+          "referral": "Kollega tai ystävä",
+          "event": "Tapahtuma tai webinaari",
+          "socialMedia": "Sosiaalinen media",
+          "blog": "Blogi tai artikkeli",
+          "other": "Jokin muu"
+        },
+        "submit": "Lähetä hakemus",
+        "sending": "Lähetetään...",
+        "success": {
+          "title": "Hakemus vastaanotettu",
+          "body": "Kiitos hakemuksesta. Luemme jokaisen hakemuksen ja vastaamme pian sähköpostitse."
+        },
+        "errors": {
+          "requiredFields": "Täytä nimi, työsähköposti, yritys, maa ja vähintään yksi myyntitapa.",
+          "consent": "Hyväksy yhteydenotto, jotta voimme vastata hakemukseesi.",
+          "captcha": "Suorita captcha-varmistus jatkaaksesi.",
+          "captchaUnavailable": "Varmistusta ei voitu ladata: tarkista yhteys ja mahdollinen mainosten esto.",
+          "captchaRetry": "Lataa varmistus uudelleen",
+          "generic": "Jokin meni vikaan. Yritä uudelleen."
+        }
+      }
+    }
+  }
+}

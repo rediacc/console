@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "請完成人機驗證。",
+  "captchaUnavailable": "無法載入驗證：請檢查網路連線或廣告封鎖工具。",
+  "captchaRetry": "重新載入驗證",
+  "common": {
+    "buttons": {
+      "close": "關閉"
+    },
+    "close": "關閉",
+    "search": {
+      "placeholder": "搜尋說明文件、解決方案、功能...",
+      "searching": "搜尋中...",
+      "noResults": "找不到結果",
+      "closeModal": "關閉搜尋",
+      "suggestions": {
+        "title": "您可以試試：",
+        "differentKeywords": "換個關鍵字，或使用較短的詞",
+        "checkSpelling": "檢查拼字",
+        "browseSolutions": "瀏覽解決方案頁面",
+        "contactSupport": "聯絡我們的支援團隊"
+      },
+      "results": "搜尋結果",
+      "unavailable": "無法搜尋",
+      "unavailableMessage": "無法載入搜尋索引。請重新整理頁面，若問題持續發生，請聯絡支援團隊。"
+    }
+  },
+  "contactModal": {
+    "title": "與我們聯絡",
+    "description": "有問題或想討論專案嗎？歡迎傳訊息給我們。",
+    "fields": {
+      "name": "姓名",
+      "namePlaceholder": "您的姓名",
+      "email": "電子郵件",
+      "emailPlaceholder": "you@company.com",
+      "subject": "主旨",
+      "message": "訊息",
+      "messagePlaceholder": "請告訴我們您的專案或問題..."
+    },
+    "subjects": {
+      "general": "一般詢問",
+      "technical": "技術支援",
+      "partnership": "合作洽詢",
+      "disasterRecovery": "災難復原",
+      "other": "其他"
+    },
+    "submit": "送出訊息",
+    "sending": "傳送中...",
+    "success": "訊息已送出！我們會在 48 小時內回覆您。",
+    "error": "發生錯誤。請再試一次。",
+    "close": "關閉",
+    "errorRequiredFields": "請填寫您的姓名、電子郵件和訊息。"
+  },
+  "navigation": {
+    "blog": "部落格",
+    "docs": "說明文件",
+    "search": "搜尋",
+    "selectLanguage": "選擇語言"
+  },
+  "newsletter": {
+    "description": "每月一封簡短郵件。產品消息與自架技巧。",
+    "errorGeneric": "發生錯誤。請再試一次。",
+    "errorRequiredEmail": "請輸入您的電子郵件地址。",
+    "pageDescription": "每月一次的簡短郵件。新功能、自架技巧，以及我們付出代價學到的經驗。",
+    "pageTitle": "掌握最新消息",
+    "placeholder": "您的電子郵件地址",
+    "privacyNote": "我們尊重您的隱私。可隨時取消訂閱。",
+    "returnPopup": {
+      "title": "需要有人帶您走一遍嗎？",
+      "description": "訂閱產品更新，並預約時間，由我們的團隊即時協助您設定。",
+      "cta": "訂閱並預約",
+      "close": "關閉彈出視窗",
+      "note": "我們使用您的電子郵件寄送產品更新。您可以隨時取消訂閱。"
+    },
+    "roiGate": {
+      "title": "取得詳細的 ROI 報告",
+      "description": "輸入您的電子郵件地址，即可查看完整的成本明細與節省分析。",
+      "unlock": "查看報告"
+    },
+    "subscribe": "訂閱",
+    "successMessage": "請到收件匣確認您的訂閱。",
+    "title": "電子報"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "亞伯達省",
+        "british-columbia": "卑詩省",
+        "manitoba": "曼尼托巴省",
+        "new-brunswick": "新布藍茲維省",
+        "newfoundland-and-labrador": "紐芬蘭與拉布拉多省",
+        "northwest-territories": "西北地區",
+        "nova-scotia": "新斯科細亞省",
+        "nunavut": "努納武特地區",
+        "ontario": "安大略省",
+        "prince-edward-island": "愛德華王子島省",
+        "quebec": "魁北克省",
+        "saskatchewan": "薩斯喀徹溫省",
+        "yukon": "育空地區",
+        "crimea": "克里米亞",
+        "donetsk": "頓內次克地區",
+        "kherson": "赫爾松地區",
+        "luhansk": "盧漢斯克地區",
+        "zaporizhzhia": "札波羅熱地區",
+        "occupied": "其他占領區",
+        "north": "北部地區"
+      },
+      "choice": {
+        "guessed": "依您的連線推測。若有錯誤請更改。",
+        "placeholder": "請選擇"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "聯絡業務"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "取得技術簡介",
+        "description": "專為技術負責人準備的免費 PDF，共 6 頁，英文。我們會以電子郵件寄送連結給您。",
+        "buttonLabel": "下載簡介",
+        "dismissLabel": "略過"
+      },
+      "leadMagnetModal": {
+        "title": "取得技術簡介",
+        "description": "請輸入公司電子郵件。我們會寄送 PDF 連結給您。PDF 為英文。",
+        "emailLabel": "公司電子郵件",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "寄 PDF 給我",
+        "sendingLabel": "傳送中...",
+        "successTitle": "PDF 即將送達",
+        "successBody": "我們已在新分頁開啟，並寄出連結。此視窗即將關閉。",
+        "errorGeneric": "發生錯誤。請再試一次，或寄信至 support@rediacc.com 聯絡我們。",
+        "captchaRequired": "請完成人機驗證。",
+        "captchaUnavailable": "無法載入驗證：請檢查網路連線或廣告封鎖工具。",
+        "captchaRetry": "重新載入驗證",
+        "disclaimer": "我們會寄出一封附有連結的電子郵件，以及一封詢問您是否需要電子報的郵件。",
+        "closeLabel": "關閉",
+        "errorRequiredEmail": "請輸入您的電子郵件地址。"
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "所在地與語言",
+    "location": "所在地",
+    "language": "語言",
+    "currency": "幣別",
+    "noMatch": "找不到項目",
+    "stored": "您的選擇會保留在這部裝置上。",
+    "loading": "載入中",
+    "failed": "選單未能載入。請檢查網路連線後再試一次，或在此選擇語言。"
+  },
+  "regionPicker": {
+    "title": "選擇您的帳戶區域",
+    "subtitle": "您的帳戶、帳單與設定會保存在您選擇的區域。",
+    "reassurance": "您的應用程式及其資料在您自己的伺服器上執行。由 Rediacc 代管的備份也儲存在該區域內。",
+    "footer": "請選擇離您最近的區域，或您組織要求的區域。",
+    "footerNote": "註冊後即無法變更。",
+    "resolving": "正在尋找您的區域...",
+    "countdown": "{{seconds}} 秒後將帶您前往 {{region}}。",
+    "countdownAnnounce": "{{seconds}} 秒後將帶您前往 {{region}}。選擇「取消」留在此處，或選擇「變更區域」挑選其他區域。",
+    "cancel": "取消",
+    "change": "變更區域",
+    "enterprise": "Enterprise 客戶？",
+    "lookup": {
+      "description": "輸入您的公司電子郵件，查找您組織的登入頁面。",
+      "label": "公司電子郵件",
+      "placeholder": "you@company.com",
+      "privacy": "僅傳送網域以查找您的區域。您的電子郵件只用來預先填入登入頁面。",
+      "submit": "繼續",
+      "checking": "檢查中...",
+      "back": "返回區域清單",
+      "invalid": "請輸入公司網域，例如 company.com。",
+      "miss": "找不到該網域的公司登入。請改為選擇區域。",
+      "error": "目前無法查詢。請改為選擇區域。"
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "章節"
+    }
+  }
+}

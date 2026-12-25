@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Nutraukti sutartis čia",
+        "intro": "Čia galite nutraukti mokamą planą neprisijungę. Planas tada galioja iki laiko, už kurį jau sumokėjote, pabaigos. Iš karto gausite el. laišką su data ir laiku.",
+        "button": "Nutraukti dabar",
+        "declaration": "Nutraukiu toliau nurodytą sutartį.",
+        "doneTitle": "Jūsų pranešimas apie nutraukimą gautas",
+        "otherAsk": "Ar per pastarąsias 14 dienų užsakėte kaip privatus asmuo?"
+      },
+      "withdraw": {
+        "title": "Atsisakyti sutarties",
+        "intro": "Jei užsakėte kaip privatus asmuo, galite per 14 dienų atsisakyti sutarties nenurodydami priežasties. Jei paskutinė diena yra savaitgalio ar šventinė diena, terminas baigiasi kitą darbo dieną. Iš karto gausite el. laišką su data ir laiku.",
+        "button": "Patvirtinti sutarties atsisakymą",
+        "declaration": "Atsisakau toliau nurodytos sutarties.",
+        "doneTitle": "Jūsų sutarties atsisakymas gautas",
+        "otherAsk": "Ar norėtumėte nutraukti ilgiau galiojantį planą?"
+      },
+      "fields": {
+        "name": "Vardas, pavardė",
+        "accountEmail": "Jūsų paskyros el. pašto adresas",
+        "contractRef": "Sąskaitos faktūros ar sutarties numeris (neprivaloma)",
+        "cause": "Nutraukimo rūšis",
+        "reason": "Priežastis",
+        "when": "Sutarties pabaiga",
+        "day": "Diena",
+        "receiptEmail": "Kitas el. pašto adresas patvirtinimui (neprivaloma)"
+      },
+      "hints": {
+        "accountEmail": "Pagal jį rasime jūsų sutartį.",
+        "contractRef": "Jis nurodytas jūsų sąskaitoje faktūroje. Sutartį rasime ir be jo.",
+        "receiptEmail": "Kitu atveju patvirtinimas siunčiamas jūsų paskyros adresu."
+      },
+      "cause": {
+        "ordinary": "Įprastas nutraukimas",
+        "forCause": "Nutraukimas dėl svarbios priežasties"
+      },
+      "when": {
+        "earliest": "Kuo anksčiau",
+        "day": "Tam tikrą dieną"
+      },
+      "sending": "Siunčiama...",
+      "errors": {
+        "required": "Įveskite savo vardą, pavardę ir paskyros el. pašto adresą.",
+        "day": "Pasirinkite dieną.",
+        "failed": "Pranešimas negautas. Bandykite dar kartą arba atsiųskite mums el. laišką."
+      },
+      "done": {
+        "mail": "Išsiuntėme jums patvirtinimą el. paštu. Jį galite įrašyti ir čia.",
+        "noMail": "Pranešimą gavome, bet el. laiškas dar neišsiųstas. Įrašykite patvirtinimą čia.",
+        "save": "Įrašyti patvirtinimą",
+        "received": "Gauta",
+        "reference": "Numeris",
+        "next": "Paskyros savininkas taip pat gauna el. laišką su mygtuku, kuris tai įvykdo iš karto. Jei mygtukas nepanaudojamas, tai padaro vienas iš mūsų. Abiem atvejais jūsų pareiškimas galioja nuo pirmiau nurodyto laiko."
+      },
+      "byMail": "Taip pat galite mums parašyti:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Atsisiųskite Rediacc CLI visoms platformoms | Rediacc",
+        "description": "Atsisiųskite Rediacc CLI, skirtą Windows, macOS ir Linux.",
+        "keywords": "Rediacc atsisiuntimas, CLI, komandų eilutė, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Atsisiųsti Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Išleista"
+      },
+      "sections": {
+        "cli": "Komandų eilutės sąsaja (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64 bitų)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Atsisiųsti"
+      },
+      "cli": {
+        "description": "Mažas, greitas įrankis, veikiantis terminalo lange. Tinka serveriams, kuriuos valdote be ekrano, arba tai pačiai komandai vykdyti daugelyje įrenginių iškart. Junkitės prie serverių, vykdykite komandas, siųskite atnaujinimus. Naršyklės nereikia."
+      },
+      "noReleases": "Šiuo metu išleistų versijų nėra. Užsukite vėliau.",
+      "autoUpdate": {
+        "title": "Apie automatinį atnaujinimą",
+        "description": "Rediacc CLI atsinaujina pati. Ji tikrina, ar yra naujų versijų, ir jas įdiegia, todėl visada turite naujausią versiją."
+      },
+      "installation": {
+        "title": "Diegimo instrukcijos",
+        "cli": "CLI: atsisiųskite savo sistemai skirtą failą. Linux ir macOS atverkite terminalą ir įvykdykite 'chmod +x filename', kad failą būtų galima paleisti. Tada perkelkite jį į /usr/local/bin."
+      },
+      "closedPlaces": "Šioje programinėje įrangoje naudojamas šifravimas. Europos Sąjungos teisė draudžia ją tiekti Rusijai, Baltarusijai ir Šiaurės Korėjai bei ją ten naudoti. Licencijos ten neišduodamos.",
+      "requirements": {
+        "title": "Sistemos reikalavimai",
+        "windows": "Windows 10 ar naujesnė (64 bitų)",
+        "macos": "macOS 11 (Big Sur) ar naujesnė",
+        "linux": "Šiuolaikinė Linux distribucija su glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Nepasirašytos bandomosios versijos",
+        "description": "Rediacc mobiliosios programėlės bandomosios versijos, sukurtos iš naujausios pagrindinės šakos. Jos nepasirašytos ir dar nėra App Store ar Google Play, todėl prieš diegdami patikrinkite SHA-256 kontrolinę sumą.",
+        "checksum": "SHA-256 kontrolinė suma",
+        "pending": "Dar nepaskelbta",
+        "androidApk": {
+          "name": "Android derinimo APK",
+          "note": "Diegiama tiesiai į Android telefoną ar emuliatorių."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (nepasirašytas)",
+          "note": "Google Play priimamas formatas. Bandymui naudokite su bundletool."
+        },
+        "iosSimulator": {
+          "name": "iOS Simulator versija",
+          "note": "Suglaudintas .app failas, skirtas Xcode simuliatoriui. iPhone telefone neveikia."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Įdiekite Rediacc CLI: greitos sąrankos vadovas",
+        "description": "Įdiekite Rediacc CLI į Linux, macOS ar Windows per APT, DNF, npm arba atsisiųsdami tiesiogiai.",
+        "keywords": "įdiegti rediacc, apt install, dnf install, npm install, CLI diegimas"
+      },
+      "hero": {
+        "title": "Įdiekite Rediacc CLI",
+        "subtitle": "Pasirinkite diegimo būdą",
+        "downloadsNote": "Ieškote CLI vykdomųjų failų?",
+        "downloadsLink": "Atverkite atsisiuntimų puslapį"
+      },
+      "methods": {
+        "quick": {
+          "title": "Greitas diegimas",
+          "description": "Rekomenduojama. Įdiegia ir atnaujina CLI už jus."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Debian, Ubuntu ir jų atmainoms"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Alpine Linux ir jos atmainoms"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Arch Linux ir jos atmainoms"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "macOS ir Linux naudotojams, turintiems Homebrew"
+        },
+        "binary": {
+          "title": "Tiesioginis atsisiuntimas",
+          "description": "Savarankiškas vykdomasis failas, paketų tvarkytuvės nereikia"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Docker naudotojams"
+        }
+      },
+      "verify": {
+        "title": "Patikrinkite diegimą"
+      },
+      "architectures": {
+        "title": "Palaikomos architektūros",
+        "method": "Būdas",
+        "platform": "Platforma"
+      },
+      "copy": "Kopijuoti",
+      "copied": "Nukopijuota!",
+      "platformFilter": {
+        "all": "Visi būdai",
+        "label": "Filtruoti pagal platformą"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Vardas",
+          "contactNamePlaceholder": "Vardas ir pavardė",
+          "jobTitle": "Pareigos",
+          "jobTitlePlaceholder": "Pareigos",
+          "email": "Darbo el. paštas",
+          "emailPlaceholder": "jus@imone.lt",
+          "phone": "Telefonas",
+          "phonePlaceholder": "Neprivaloma",
+          "company": "Įmonės pavadinimas",
+          "companyPlaceholder": "Įmonė",
+          "website": "Svetainė",
+          "websitePlaceholder": "https://example.com",
+          "country": "Šalis",
+          "countryPlaceholder": "Pasirinkite šalį",
+          "partnerTypes": "Kaip parduodate? Pažymėkite visus tinkamus.",
+          "isDistributor": "Dirbame kaip platintojas ir parduodame per kitus partnerius.",
+          "howHeard": "Kaip apie mus sužinojote?",
+          "howHeardPlaceholder": "Pasirinkite variantą",
+          "message": "Dar ką nors pridursite?",
+          "messagePlaceholder": "Papasakokite apie savo verslą ir aptarnaujamus klientus.",
+          "consent": "Sutinku, kad su manimi susisiektų dėl Rediacc partnerių programos."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Perpardavėjas",
+          "msp": "Valdomų paslaugų teikėjas",
+          "consultant": "Konsultantas",
+          "distributor": "Platintojas",
+          "referral": "Rekomenduojantis partneris"
+        },
+        "howHeardOptions": {
+          "search": "Paieškos sistema",
+          "referral": "Kolega ar draugas",
+          "event": "Renginys ar internetinis seminaras",
+          "socialMedia": "Socialiniai tinklai",
+          "blog": "Tinklaraštis ar straipsnis",
+          "other": "Kita"
+        },
+        "submit": "Pateikti paraišką",
+        "sending": "Siunčiama...",
+        "success": {
+          "title": "Paraiška gauta",
+          "body": "Dėkojame už paraišką. Perskaitome kiekvieną ir netrukus atsakysime el. paštu."
+        },
+        "errors": {
+          "requiredFields": "Įrašykite vardą, darbo el. pašto adresą, įmonę, šalį ir bent vieną pardavimo būdą.",
+          "consent": "Sutikite, kad su jumis susisiektume, kad galėtume atsakyti į paraišką.",
+          "captcha": "Norėdami tęsti, atlikite captcha patikrą.",
+          "captchaUnavailable": "Nepavyko įkelti patikros: patikrinkite ryšį arba reklamų blokavimo priemonę.",
+          "captchaRetry": "Įkelti patikrą iš naujo",
+          "generic": "Įvyko klaida. Bandykite dar kartą."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Tukaj odpovejte pogodbe",
+        "intro": "Tukaj lahko odpoveste plačljivi paket brez prijave. Paket potem teče do konca obdobja, ki ste ga že plačali. Takoj prejmete e-poštno sporočilo z datumom in uro.",
+        "button": "Odpovej zdaj",
+        "declaration": "Odpovedujem spodaj navedeno pogodbo.",
+        "doneTitle": "Vašo odpoved smo prejeli",
+        "otherAsk": "Ste kot zasebna oseba naročili v zadnjih 14 dneh?"
+      },
+      "withdraw": {
+        "title": "Odstop od pogodbe",
+        "intro": "Če ste naročili kot zasebna oseba, lahko v 14 dneh odstopite od pogodbe brez navedbe razloga. Če je zadnji dan konec tedna ali praznik, šteje naslednji delovni dan. Takoj prejmete e-poštno sporočilo z datumom in uro.",
+        "button": "Potrdi odstop od pogodbe",
+        "declaration": "Odstopam od spodaj navedene pogodbe.",
+        "doneTitle": "Vaš odstop od pogodbe smo prejeli",
+        "otherAsk": "Želite končati paket, ki teče že dlje?"
+      },
+      "fields": {
+        "name": "Ime",
+        "accountEmail": "E-poštni naslov vašega uporabniškega računa",
+        "contractRef": "Številka računa ali pogodbe (neobvezno)",
+        "cause": "Vrsta odpovedi",
+        "reason": "Razlog",
+        "when": "Prenehanje pogodbe",
+        "day": "Dan",
+        "receiptEmail": "Drug e-poštni naslov za potrdilo (neobvezno)"
+      },
+      "hints": {
+        "accountEmail": "Z njim najdemo vašo pogodbo.",
+        "contractRef": "Najdete jo na svojem računu. Pogodbo najdemo tudi brez nje.",
+        "receiptEmail": "Sicer gre potrdilo na naslov vašega uporabniškega računa."
+      },
+      "cause": {
+        "ordinary": "Redna odpoved",
+        "forCause": "Odpoved iz utemeljenega razloga"
+      },
+      "when": {
+        "earliest": "Čim prej",
+        "day": "Na določen dan"
+      },
+      "sending": "Pošiljanje ...",
+      "errors": {
+        "required": "Vnesite svoje ime in e-poštni naslov svojega uporabniškega računa.",
+        "day": "Izberite dan.",
+        "failed": "Sporočilo ni prispelo. Poskusite znova ali nam pošljite e-poštno sporočilo."
+      },
+      "done": {
+        "mail": "Potrdilo smo vam poslali po e-pošti. Shranite ga lahko tudi tukaj.",
+        "noMail": "Sporočilo smo prejeli, vendar e-pošta še ni odšla. Potrdilo shranite tukaj.",
+        "save": "Shrani potrdilo",
+        "received": "Prejeto",
+        "reference": "Sklicna oznaka",
+        "next": "Lastnik uporabniškega računa prejme tudi e-poštno sporočilo z gumbom, ki zadevo takoj izvede. Če se gumb ne uporabi, to stori nekdo od nas. V obeh primerih vaša izjava šteje od zgoraj navedenega časa."
+      },
+      "byMail": "Lahko nam tudi pišete:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Prenos Rediacc CLI za vse platforme | Rediacc",
+        "description": "Brezplačno prenesite Rediacc CLI za Windows, macOS in Linux.",
+        "keywords": "Prenos Rediacc, CLI, ukazna vrstica, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Prenesite Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Izdano"
+      },
+      "sections": {
+        "cli": "Vmesnik ukazne vrstice (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64-bitni)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Prenesi"
+      },
+      "cli": {
+        "description": "Majhno in hitro orodje, ki ga zaženete v terminalskem oknu. Primerno za strežnike, ki jih upravljate brez zaslona, ali za zagon istega ukaza na več strojih hkrati. Povežite se s strežniki, izvajajte ukaze, pošiljajte posodobitve. Brskalnika ne potrebujete."
+      },
+      "noReleases": "Trenutno ni na voljo nobena izdaja. Preverite pozneje.",
+      "autoUpdate": {
+        "title": "Informacije o samodejnih posodobitvah",
+        "description": "Rediacc CLI se posodablja sam. Preveri, ali so na voljo nove različice, in jih namesti, tako da vedno uporabljate najnovejšo izdajo."
+      },
+      "installation": {
+        "title": "Navodila za namestitev",
+        "cli": "CLI: prenesite datoteko za svoj sistem. V sistemu Linux/macOS odprite terminal in zaženite »chmod +x filename«, da jo lahko izvajate. Nato jo premaknite v /usr/local/bin."
+      },
+      "closedPlaces": "Ta programska oprema vsebuje šifriranje. Pravo Evropske unije prepoveduje njeno dobavo in uporabo v Rusiji, Belorusiji in Severni Koreji. Tam se licence ne izdajajo.",
+      "requirements": {
+        "title": "Sistemske zahteve",
+        "windows": "Windows 10 ali novejši (64-bitni)",
+        "macos": "macOS 11 (Big Sur) ali novejši",
+        "linux": "Sodobna distribucija Linux z glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Nepodpisane preizkusne gradnje",
+        "description": "Preizkusne gradnje mobilne aplikacije Rediacc, zgrajene iz najnovejše glavne veje. Niso podpisane in jih še ni v trgovinah App Store ali Google Play, zato pred namestitvijo primerjajte kontrolno vsoto SHA-256.",
+        "checksum": "Kontrolna vsota SHA-256",
+        "pending": "Še ni objavljeno",
+        "androidApk": {
+          "name": "Android debug APK",
+          "note": "Namesti se neposredno na telefon Android ali v emulator."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (nepodpisan)",
+          "note": "Oblika, ki jo sprejema Google Play. Za preizkus jo uporabite z orodjem bundletool."
+        },
+        "iosSimulator": {
+          "name": "Gradnja za iOS Simulator",
+          "note": "Stisnjena datoteka .app za Simulator v Xcode. Na telefonu iPhone ne deluje."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Namestitev Rediacc CLI: hitri vodnik",
+        "description": "Namestite Rediacc CLI v sistemih Linux, macOS ali Windows prek APT, DNF, npm ali z neposrednim prenosom.",
+        "keywords": "namestitev rediacc, apt install, dnf install, npm install, namestitev CLI"
+      },
+      "hero": {
+        "title": "Namestite Rediacc CLI",
+        "subtitle": "Izberite želeni način namestitve",
+        "downloadsNote": "Iščete neposredne binarne datoteke CLI?",
+        "downloadsLink": "Obiščite stran Prenosi"
+      },
+      "methods": {
+        "quick": {
+          "title": "Hitra namestitev",
+          "description": "Priporočeno. CLI namesti in posodablja za vas."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Za Debian, Ubuntu in izpeljanke"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Za Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Za Alpine Linux in izpeljanke"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Za Arch Linux in izpeljanke"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "Za uporabnike macOS in Linux s Homebrew"
+        },
+        "binary": {
+          "title": "Neposredni prenos",
+          "description": "Samostojna binarna datoteka, brez upravitelja paketov"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Za uporabnike Docker"
+        }
+      },
+      "verify": {
+        "title": "Preverite namestitev"
+      },
+      "architectures": {
+        "title": "Podprte arhitekture",
+        "method": "Način",
+        "platform": "Platforma"
+      },
+      "copy": "Kopiraj",
+      "copied": "Kopirano!",
+      "platformFilter": {
+        "all": "Vsi načini",
+        "label": "Filtriraj po platformi"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Ime",
+          "contactNamePlaceholder": "Ime in priimek",
+          "jobTitle": "Delovno mesto",
+          "jobTitlePlaceholder": "Vloga",
+          "email": "Službena e-pošta",
+          "emailPlaceholder": "vi@podjetje.si",
+          "phone": "Telefon",
+          "phonePlaceholder": "Neobvezno",
+          "company": "Ime podjetja",
+          "companyPlaceholder": "Podjetje",
+          "website": "Spletno mesto",
+          "websitePlaceholder": "https://example.com",
+          "country": "Država",
+          "countryPlaceholder": "Izberite državo",
+          "partnerTypes": "Kako prodajate? Izberite vse, kar velja.",
+          "isDistributor": "Delujemo kot distributer in prodajamo prek drugih partnerjev.",
+          "howHeard": "Kje ste izvedeli za nas?",
+          "howHeardPlaceholder": "Izberite možnost",
+          "message": "Še kaj?",
+          "messagePlaceholder": "Povejte nam o svojem podjetju in strankah, s katerimi delate.",
+          "consent": "Strinjam se, da me kontaktirate glede partnerskega programa Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Preprodajalec",
+          "msp": "Ponudnik upravljanih storitev",
+          "consultant": "Svetovalec",
+          "distributor": "Distributer",
+          "referral": "Priporočitveni partner"
+        },
+        "howHeardOptions": {
+          "search": "Iskalnik",
+          "referral": "Sodelavec ali prijatelj",
+          "event": "Dogodek ali spletni seminar",
+          "socialMedia": "Družbena omrežja",
+          "blog": "Blog ali članek",
+          "other": "Nekaj drugega"
+        },
+        "submit": "Oddaj prijavo",
+        "sending": "Pošiljanje ...",
+        "success": {
+          "title": "Prijava prejeta",
+          "body": "Hvala za prijavo. Preberemo vsako prijavo in kmalu odgovorimo po e-pošti."
+        },
+        "errors": {
+          "requiredFields": "Vnesite ime, službeni e-poštni naslov, podjetje, državo in vsaj en način prodaje.",
+          "consent": "Potrdite, da vas smemo kontaktirati, da lahko odgovorimo na vašo prijavo.",
+          "captcha": "Za nadaljevanje opravite preverjanje captcha.",
+          "captchaUnavailable": "Preverjanja ni bilo mogoče naložiti: preverite povezavo ali blokator oglasov.",
+          "captchaRetry": "Ponovno naloži preverjanje",
+          "generic": "Nekaj je šlo narobe. Poskusite znova."
+        }
+      }
+    }
+  }
+}

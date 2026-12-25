@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Opravite preverjanje captcha.",
+  "captchaUnavailable": "Preverjanja ni bilo mogoče naložiti: preverite povezavo ali blokator oglasov.",
+  "captchaRetry": "Ponovno naloži preverjanje",
+  "common": {
+    "buttons": {
+      "close": "Zapri"
+    },
+    "close": "Zapri",
+    "search": {
+      "placeholder": "Iskanje po dokumentaciji, rešitvah, funkcijah ...",
+      "searching": "Iskanje ...",
+      "noResults": "Ni zadetkov",
+      "closeModal": "Zapri iskanje",
+      "suggestions": {
+        "title": "Poskusite:",
+        "differentKeywords": "Drugačne ključne besede ali krajši izrazi",
+        "checkSpelling": "Preverjanje črkovanja",
+        "browseSolutions": "Ogled strani z rešitvami",
+        "contactSupport": "Stik z našo ekipo za podporo"
+      },
+      "results": "Rezultati iskanja",
+      "unavailable": "Iskanje ni na voljo",
+      "unavailableMessage": "Kazala za iskanje ni mogoče naložiti. Osvežite stran ali se obrnite na podporo, če težava ne izgine."
+    }
+  },
+  "contactModal": {
+    "title": "Stopite v stik",
+    "description": "Imate vprašanje ali bi se radi pogovorili o projektu? Pošljite nam sporočilo.",
+    "fields": {
+      "name": "Ime",
+      "namePlaceholder": "Vaše ime",
+      "email": "E-pošta",
+      "emailPlaceholder": "vi@podjetje.si",
+      "subject": "Zadeva",
+      "message": "Sporočilo",
+      "messagePlaceholder": "Povejte nam o svojem projektu ali vprašanju ..."
+    },
+    "subjects": {
+      "general": "Splošno povpraševanje",
+      "technical": "Tehnična podpora",
+      "partnership": "Partnerstvo",
+      "disasterRecovery": "Obnovitev po katastrofi",
+      "other": "Drugo"
+    },
+    "submit": "Pošlji sporočilo",
+    "sending": "Pošiljanje ...",
+    "success": "Sporočilo je poslano! Odgovorili vam bomo v 48 urah.",
+    "error": "Nekaj je šlo narobe. Poskusite znova.",
+    "close": "Zapri",
+    "errorRequiredFields": "Izpolnite ime, e-poštni naslov in sporočilo."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Dokumentacija",
+    "search": "Iskanje",
+    "selectLanguage": "Izberite jezik"
+  },
+  "newsletter": {
+    "description": "Eno kratko e-sporočilo na mesec. Novosti o izdelku in nasveti za lastno gostovanje.",
+    "errorGeneric": "Nekaj je šlo narobe. Poskusite znova.",
+    "errorRequiredEmail": "Vnesite svoj e-poštni naslov.",
+    "pageDescription": "Kratko e-sporočilo enkrat na mesec. Nove funkcije, nasveti za lastno gostovanje in lekcije, ki smo se jih naučili na težji način.",
+    "pageTitle": "Ostanite na tekočem",
+    "placeholder": "Vaš e-poštni naslov",
+    "privacyNote": "Spoštujemo vašo zasebnost. Odjavite se lahko kadar koli.",
+    "returnPopup": {
+      "title": "Želite voden ogled?",
+      "description": "Naročite se na novosti o izdelku in si z našo ekipo rezervirajte termin za postavitev v živo.",
+      "cta": "Naroči se in rezerviraj termin",
+      "close": "Zapri pojavno okno",
+      "note": "Vaš e-poštni naslov uporabljamo za pošiljanje novosti o izdelku. Kadar koli se lahko odjavite."
+    },
+    "roiGate": {
+      "title": "Pridobite podrobno poročilo o ROI",
+      "description": "Vnesite svoj e-poštni naslov, da vidite celotno razčlenitev stroškov in analizo prihrankov.",
+      "unlock": "Poglej poročilo"
+    },
+    "subscribe": "Naroči se",
+    "successMessage": "Preverite svoj e-poštni predal in potrdite prijavo na e-novice.",
+    "title": "E-novice"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Britanska Kolumbija",
+        "manitoba": "Manitoba",
+        "new-brunswick": "Novi Brunswick",
+        "newfoundland-and-labrador": "Nova Fundlandija in Labrador",
+        "northwest-territories": "Severozahodni teritoriji",
+        "nova-scotia": "Nova Škotska",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Otok princa Edvarda",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krim",
+        "donetsk": "Donecka oblast",
+        "kherson": "Hersonska oblast",
+        "luhansk": "Luganska oblast",
+        "zaporizhzhia": "Zaporoška oblast",
+        "occupied": "druga zasedena območja",
+        "north": "severni del"
+      },
+      "choice": {
+        "guessed": "Ocenjeno po vaši povezavi. Če ni prav, spremenite.",
+        "placeholder": "Izberite"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Pogovor s prodajo"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Prejmite tehnični povzetek",
+        "description": "Brezplačen PDF s 6 stranmi, v angleščini, za tehnične vodje. Povezavo vam pošljemo po e-pošti.",
+        "buttonLabel": "Prenesi povzetek",
+        "dismissLabel": "Opusti"
+      },
+      "leadMagnetModal": {
+        "title": "Prejmite tehnični povzetek",
+        "description": "Vnesite službeni e-poštni naslov. Pošljemo vam povezavo do PDF, ki je v angleščini.",
+        "emailLabel": "Službena e-pošta",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Pošlji mi PDF",
+        "sendingLabel": "Pošiljanje ...",
+        "successTitle": "PDF je na poti",
+        "successBody": "Odprli smo ga v novem zavihku in povezavo poslali po e-pošti. To okno se bo kmalu zaprlo.",
+        "errorGeneric": "Nekaj je šlo narobe. Poskusite znova ali nam pišite na support@rediacc.com.",
+        "captchaRequired": "Dokončajte preverjanje captcha.",
+        "captchaUnavailable": "Preverjanja ni bilo mogoče naložiti: preverite povezavo ali zaviralec oglasov.",
+        "captchaRetry": "Znova naloži preverjanje",
+        "disclaimer": "Pošljemo eno e-sporočilo s povezavo in eno z vprašanjem, ali želite naše e-novice.",
+        "closeLabel": "Zapri",
+        "errorRequiredEmail": "Vnesite svoj e-poštni naslov."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Lokacija in jezik",
+    "location": "Lokacija",
+    "language": "Jezik",
+    "currency": "Valuta",
+    "noMatch": "Ni zadetkov",
+    "stored": "Vašo izbiro hranimo na tej napravi.",
+    "loading": "Nalaganje",
+    "failed": "Meni se ni naložil. Preverite povezavo in poskusite znova ali pa jezik izberite tukaj."
+  },
+  "regionPicker": {
+    "title": "Izberite regijo uporabniškega računa",
+    "subtitle": "Vaš uporabniški račun, podatki za račun in konfiguracije se hranijo v regiji, ki jo izberete.",
+    "reassurance": "Vaše aplikacije in njihovi podatki tečejo na vaših lastnih strežnikih. Tudi varnostne kopije, ki jih gosti Rediacc, so shranjene v regiji.",
+    "footer": "Izberite regijo, ki vam je najbližja, ali tisto, ki jo zahteva vaša organizacija.",
+    "footerNote": "Po registraciji tega ni mogoče spremeniti.",
+    "resolving": "Iščemo vašo regijo ...",
+    "countdown": "V regijo {{region}} vas preusmerimo v {{seconds}} s.",
+    "countdownAnnounce": "V regijo {{region}} vas preusmerimo v {{seconds}} s. Izberite Prekliči, da ostanete tukaj, ali Spremeni regijo, da izberete drugo.",
+    "cancel": "Prekliči",
+    "change": "Spremeni regijo",
+    "enterprise": "Stranka Enterprise?",
+    "lookup": {
+      "description": "Vnesite službeni e-poštni naslov, da najdemo prijavo vaše organizacije.",
+      "label": "Službeni e-poštni naslov",
+      "placeholder": "vi@podjetje.si",
+      "privacy": "Za iskanje regije se pošlje samo domena. Vaš e-poštni naslov le vnaprej izpolni stran za prijavo.",
+      "submit": "Nadaljuj",
+      "checking": "Preverjanje ...",
+      "back": "Nazaj na regije",
+      "invalid": "Vnesite domeno podjetja, na primer company.com.",
+      "miss": "Za to domeno nismo našli prijave podjetja. Izberite regijo.",
+      "error": "Iskanje trenutno ni na voljo. Izberite regijo."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Poglavja"
+    }
+  }
+}

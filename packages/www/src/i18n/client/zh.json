@@ -3,11 +3,10 @@
   "captchaUnavailable": "验证加载失败，请检查网络连接或广告拦截程序。",
   "captchaRetry": "重新加载验证",
   "common": {
-    "close": "关闭",
-    "logoAlt": "Rediacc - 基础设施自动化平台",
     "buttons": {
       "close": "关闭"
     },
+    "close": "关闭",
     "search": {
       "placeholder": "搜索文档、解决方案、功能...",
       "searching": "正在寻找...",
@@ -23,27 +22,6 @@
       "results": "搜索结果",
       "unavailable": "搜索不可用",
       "unavailableMessage": "无法加载搜索索引。请尝试刷新页面，如果问题仍然存在，请联系支持团队。"
-    },
-    "aria": {
-      "mainNavigation": "主导航",
-      "previousImage": "上一张图片",
-      "nextImage": "下一张图片",
-      "zoomIn": "放大",
-      "zoomOut": "缩小",
-      "resetZoom": "重置变焦",
-      "closeImageModal": "关闭图像模态",
-      "imageViewer": "图片查看器",
-      "opensInNewTab": "在新标签页中打开",
-      "tableOfContents": "目录",
-      "docsSections": "文档章节",
-      "documentationNavigation": "文档导航",
-      "breadcrumbNavigation": "面包屑导航",
-      "rediaccHome": "Rediacc 首页"
-    },
-    "skipNavigation": {
-      "skipToMainContent": "跳至主要内容",
-      "skipToNavigation": "跳至导航",
-      "skipToFooter": "跳至页脚"
     }
   },
   "contactModal": {
@@ -72,71 +50,20 @@
     "close": "关闭",
     "errorRequiredFields": "请填写您的姓名、电子邮箱和留言。"
   },
-  "footer": {
-    "columns": {
-      "product": "产品",
-      "organization": "公司",
-      "legal": "法律"
-    },
-    "productLinks": {
-      "solutions": "解决方案",
-      "overview": "概述",
-      "pricing": "定价",
-      "professionalServices": "专业服务",
-      "partners": "合作伙伴计划",
-      "disasterRecovery": "灾难恢复"
-    },
-    "organizationLinks": {
-      "aboutUs": "关于我们",
-      "company": "公司",
-      "contact": "联系我们"
-    },
-    "legalLinks": {
-      "termsOfService": "服务条款",
-      "privacyPolicy": "隐私政策",
-      "cookiePolicy": "Cookie 政策",
-      "refundPolicy": "退款政策",
-      "telemetryPolicy": "遥测政策",
-      "legalInformation": "法律信息",
-      "acceptableUsePolicy": "可接受使用政策",
-      "dataProcessingAgreement": "数据处理协议",
-      "serviceLevelAgreement": "服务级别协议",
-      "enterpriseLicense": "Enterprise 许可证"
-    },
-    "legalDisclosure": {
-      "summary": "{{companyName}} | 注册号 {{registryCode}} | 增值税号 {{vatNumber}} |",
-      "fullLegalInformation": "完整法律信息"
-    }
-  },
   "navigation": {
     "blog": "博客",
-    "contact": "联系我们",
     "docs": "文档",
-    "footerNavigation": "站点导航",
-    "home": "首页",
     "search": "搜索",
     "selectLanguage": "选择语言"
   },
   "newsletter": {
-    "title": "通讯",
     "description": "每月一封邮件。产品资讯和自托管秘诀。",
-    "pageTitle": "掌握最新资讯",
-    "pageDescription": "每月一封邮件。新功能、自托管秘诀，还有我们踩过的坑。",
-    "placeholder": "邮箱地址",
-    "subscribe": "订阅",
-    "successMessage": "请检查邮箱，确认订阅。",
     "errorGeneric": "出了点问题，请重试。",
-    "confirmed": "订阅成功！欢迎加入。",
-    "unsubscribed": "已取消订阅，期待你的回归。",
-    "blogCta": {
-      "title": "喜欢这篇文章吗？",
-      "description": "每月发送自托管指南和产品资讯。想来一份吗？"
-    },
-    "roiGate": {
-      "title": "查看你的ROI报告",
-      "description": "填写邮箱，查看完整的成本拆解和节省分析。",
-      "unlock": "查看报告"
-    },
+    "errorRequiredEmail": "请填写您的电子邮箱。",
+    "pageDescription": "每月一封邮件。新功能、自托管秘诀，还有我们踩过的坑。",
+    "pageTitle": "掌握最新资讯",
+    "placeholder": "邮箱地址",
+    "privacyNote": "放心，你可以随时取消订阅。",
     "returnPopup": {
       "title": "想要一次手把手的演示吗？",
       "description": "订阅产品更新，预约和我们一起部署。",
@@ -144,10 +71,44 @@
       "close": "关闭",
       "note": "我们用你的邮箱发送产品更新，随时可以取消订阅。"
     },
-    "privacyNote": "放心，你可以随时取消订阅。",
-    "errorRequiredEmail": "请填写您的电子邮箱。"
+    "roiGate": {
+      "title": "查看你的ROI报告",
+      "description": "填写邮箱，查看完整的成本拆解和节省分析。",
+      "unlock": "查看报告"
+    },
+    "subscribe": "订阅",
+    "successMessage": "请检查邮箱，确认订阅。",
+    "title": "通讯"
   },
   "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "艾伯塔省",
+        "british-columbia": "不列颠哥伦比亚省",
+        "manitoba": "曼尼托巴省",
+        "new-brunswick": "新不伦瑞克省",
+        "newfoundland-and-labrador": "纽芬兰与拉布拉多省",
+        "northwest-territories": "西北地区",
+        "nova-scotia": "新斯科舍省",
+        "nunavut": "努纳武特地区",
+        "ontario": "安大略省",
+        "prince-edward-island": "爱德华王子岛省",
+        "quebec": "魁北克省",
+        "saskatchewan": "萨斯喀彻温省",
+        "yukon": "育空地区",
+        "crimea": "克里米亚",
+        "donetsk": "顿涅茨克州",
+        "kherson": "赫尔松州",
+        "luhansk": "卢甘斯克州",
+        "zaporizhzhia": "扎波罗热州",
+        "occupied": "其他被占领地区",
+        "north": "北部"
+      },
+      "choice": {
+        "guessed": "根据您的网络连接推测。如果不对，请更改。",
+        "placeholder": "请选择"
+      }
+    },
     "pricing": {
       "finalCta": {
         "buttons": {
@@ -158,13 +119,13 @@
     "solutionPages": {
       "leadMagnetButton": {
         "title": "获取技术简报",
-        "description": "这份简明 PDF 专为 CISO、CTO 及高级工程师撰写。我们将链接发送至您的邮箱，方便日后查阅。",
+        "description": "面向技术负责人的免费 PDF，共 6 页，英文。我们会通过邮件向您发送链接。",
         "buttonLabel": "下载简报",
         "dismissLabel": "关闭"
       },
       "leadMagnetModal": {
         "title": "获取技术简报",
-        "description": "请输入您的工作邮箱，我们将发送 PDF 链接并为您保留一份副本。",
+        "description": "请输入您的工作邮箱，我们会向您发送 PDF 链接。PDF 为英文。",
         "emailLabel": "工作邮箱",
         "emailPlaceholder": "you@company.com",
         "submitLabel": "发送 PDF",
@@ -175,16 +136,26 @@
         "captchaRequired": "请完成验证码验证。",
         "captchaUnavailable": "验证加载失败，请检查网络连接或广告拦截程序。",
         "captchaRetry": "重新加载验证",
-        "disclaimer": "仅一封邮件，不加入营销列表，一键退订。",
+        "disclaimer": "我们会发送一封包含链接的邮件，以及一封询问您是否需要我们新闻通讯的邮件。",
         "closeLabel": "关闭",
         "errorRequiredEmail": "请填写您的电子邮箱。"
       }
     }
   },
+  "placeMenu": {
+    "title": "位置和语言",
+    "location": "位置",
+    "language": "语言",
+    "currency": "货币",
+    "noMatch": "未找到结果",
+    "stored": "您的选择会保存在此设备上。",
+    "loading": "正在加载",
+    "failed": "菜单未能加载。请检查网络连接后重试，或在此选择语言。"
+  },
   "regionPicker": {
     "title": "选择您的账户区域",
-    "subtitle": "您的账户、账单和配置保留在您选择的区域中，",
-    "reassurance": "您的服务器数据和备份保留在您自己的基础设施中。",
+    "subtitle": "您的账户、账单和配置归属于您选择的区域。",
+    "reassurance": "您的应用及其数据运行在您自己的服务器上。由 Rediacc 托管的备份也存储在该区域内。",
     "footer": "选择离您最近的区域，或您的组织所要求的区域。",
     "footerNote": "注册后无法更改。",
     "resolving": "正在确定您所在的区域...",

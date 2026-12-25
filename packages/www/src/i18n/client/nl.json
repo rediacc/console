@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Voltooi de captchacontrole.",
+  "captchaUnavailable": "De verificatie kon niet worden geladen: controleer uw verbinding of een eventuele adblocker.",
+  "captchaRetry": "Verificatie opnieuw laden",
+  "common": {
+    "buttons": {
+      "close": "Sluiten"
+    },
+    "close": "Sluiten",
+    "search": {
+      "placeholder": "Zoek in documentatie, oplossingen, functies...",
+      "searching": "Zoeken...",
+      "noResults": "Geen resultaten gevonden",
+      "closeModal": "Zoeken sluiten",
+      "suggestions": {
+        "title": "Probeer:",
+        "differentKeywords": "Andere zoekwoorden of kortere termen",
+        "checkSpelling": "Uw spelling controleren",
+        "browseSolutions": "Onze pagina met oplossingen bekijken",
+        "contactSupport": "Contact opnemen met ons ondersteuningsteam"
+      },
+      "results": "Zoekresultaten",
+      "unavailable": "Zoeken niet beschikbaar",
+      "unavailableMessage": "De zoekindex kan niet worden geladen. Vernieuw de pagina of neem contact op met ondersteuning als het probleem blijft."
+    }
+  },
+  "contactModal": {
+    "title": "Neem contact op",
+    "description": "Heeft u een vraag of wilt u een project bespreken? Stuur ons een bericht.",
+    "fields": {
+      "name": "Naam",
+      "namePlaceholder": "Uw naam",
+      "email": "E-mail",
+      "emailPlaceholder": "u@bedrijf.nl",
+      "subject": "Onderwerp",
+      "message": "Bericht",
+      "messagePlaceholder": "Vertel ons over uw project of vraag..."
+    },
+    "subjects": {
+      "general": "Algemene vraag",
+      "technical": "Technische ondersteuning",
+      "partnership": "Partnerschap",
+      "disasterRecovery": "Disaster recovery",
+      "other": "Overig"
+    },
+    "submit": "Bericht verzenden",
+    "sending": "Verzenden...",
+    "success": "Bericht verzonden! We reageren binnen 48 uur.",
+    "error": "Er is iets misgegaan. Probeer het opnieuw.",
+    "close": "Sluiten",
+    "errorRequiredFields": "Vul uw naam, e-mailadres en bericht in."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Documentatie",
+    "search": "Zoeken",
+    "selectLanguage": "Taal kiezen"
+  },
+  "newsletter": {
+    "description": "Eén korte e-mail per maand. Productnieuws en tips over zelf hosten.",
+    "errorGeneric": "Er is iets misgegaan. Probeer het opnieuw.",
+    "errorRequiredEmail": "Vul uw e-mailadres in.",
+    "pageDescription": "Een korte e-mail, eens per maand. Nieuwe functies, tips over zelf hosten en lessen die we door schade en schande hebben geleerd.",
+    "pageTitle": "Blijf op de hoogte",
+    "placeholder": "Uw e-mailadres",
+    "privacyNote": "We respecteren uw privacy. U kunt zich op elk moment uitschrijven.",
+    "returnPopup": {
+      "title": "Wilt u een begeleide rondleiding?",
+      "description": "Abonneer u op productupdates en maak een live installatieafspraak met ons team.",
+      "cta": "Abonneren en afspraak maken",
+      "close": "Venster sluiten",
+      "note": "We gebruiken uw e-mailadres om productupdates te sturen. U kunt zich op elk moment uitschrijven."
+    },
+    "roiGate": {
+      "title": "Ontvang uw uitgebreide ROI-rapport",
+      "description": "Vul uw e-mailadres in om de volledige kostenspecificatie en besparingsanalyse te zien.",
+      "unlock": "Rapport bekijken"
+    },
+    "subscribe": "Abonneren",
+    "successMessage": "Controleer uw inbox om uw inschrijving te bevestigen.",
+    "title": "Nieuwsbrief"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Brits-Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland en Labrador",
+        "northwest-territories": "Northwest Territories",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prince Edward Island",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krim",
+        "donetsk": "regio Donetsk",
+        "kherson": "regio Cherson",
+        "luhansk": "regio Loehansk",
+        "zaporizhzhia": "regio Zaporizja",
+        "occupied": "andere bezette gebieden",
+        "north": "noordelijk deel"
+      },
+      "choice": {
+        "guessed": "Geschat op basis van uw verbinding. Pas het aan als het niet klopt.",
+        "placeholder": "Maak een keuze"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Praat met sales"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Ontvang de technische samenvatting",
+        "description": "Een gratis pdf van 6 pagina's, in het Engels, voor technisch verantwoordelijken. We sturen u de link per e-mail.",
+        "buttonLabel": "Samenvatting downloaden",
+        "dismissLabel": "Sluiten"
+      },
+      "leadMagnetModal": {
+        "title": "Ontvang de technische samenvatting",
+        "description": "Vul uw zakelijke e-mailadres in. We sturen u de link naar de pdf, die in het Engels is.",
+        "emailLabel": "Zakelijk e-mailadres",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Stuur mij de pdf",
+        "sendingLabel": "Verzenden...",
+        "successTitle": "De pdf is onderweg",
+        "successBody": "We hebben hem in een nieuw tabblad geopend en de link gemaild. Dit venster sluit zo.",
+        "errorGeneric": "Er is iets misgegaan. Probeer het opnieuw of mail naar support@rediacc.com.",
+        "captchaRequired": "Voltooi de captchacontrole.",
+        "captchaUnavailable": "De verificatie kon niet worden geladen: controleer uw verbinding of een eventuele adblocker.",
+        "captchaRetry": "Verificatie opnieuw laden",
+        "disclaimer": "We sturen één e-mail met de link en één met de vraag of u onze nieuwsbrief wilt.",
+        "closeLabel": "Sluiten",
+        "errorRequiredEmail": "Vul uw e-mailadres in."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Locatie en taal",
+    "location": "Locatie",
+    "language": "Taal",
+    "currency": "Valuta",
+    "noMatch": "Niets gevonden",
+    "stored": "We bewaren uw keuze op dit apparaat.",
+    "loading": "Bezig met laden",
+    "failed": "Het menu is niet geladen. Controleer uw verbinding en probeer het opnieuw, of kies hier een taal."
+  },
+  "regionPicker": {
+    "title": "Kies de regio van uw account",
+    "subtitle": "Uw account, facturering en configuraties worden bewaard in de regio die u kiest.",
+    "reassurance": "Uw apps en hun gegevens draaien op uw eigen servers. Back-ups die Rediacc host, worden ook in de regio opgeslagen.",
+    "footer": "Kies de regio het dichtst bij u, of de regio die uw organisatie vereist.",
+    "footerNote": "Dit kan na registratie niet meer worden gewijzigd.",
+    "resolving": "Uw regio zoeken...",
+    "countdown": "U gaat over {{seconds}} seconden naar {{region}}.",
+    "countdownAnnounce": "U gaat over {{seconds}} seconden naar {{region}}. Kies Annuleren om hier te blijven, of Regio wijzigen om een andere te kiezen.",
+    "cancel": "Annuleren",
+    "change": "Regio wijzigen",
+    "enterprise": "Enterprise-klant?",
+    "lookup": {
+      "description": "Voer uw zakelijke e-mailadres in om de inlogpagina van uw organisatie te vinden.",
+      "label": "Zakelijk e-mailadres",
+      "placeholder": "u@bedrijf.nl",
+      "privacy": "Alleen het domein wordt verzonden om uw regio te vinden. Uw e-mailadres wordt alleen vooraf ingevuld op de inlogpagina.",
+      "submit": "Doorgaan",
+      "checking": "Controleren...",
+      "back": "Terug naar de regio's",
+      "invalid": "Voer een bedrijfsdomein in, zoals bedrijf.nl.",
+      "miss": "Voor dat domein is geen bedrijfslogin gevonden. Kies in plaats daarvan een regio.",
+      "error": "Opzoeken is nu niet mogelijk. Kies in plaats daarvan een regio."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Hoofdstukken"
+    }
+  }
+}

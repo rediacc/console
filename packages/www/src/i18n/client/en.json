@@ -3,11 +3,10 @@
   "captchaUnavailable": "Verification could not load: check your connection or any ad blocker.",
   "captchaRetry": "Reload verification",
   "common": {
-    "close": "Close",
-    "logoAlt": "Rediacc - Infrastructure Automation Platform",
     "buttons": {
       "close": "Close"
     },
+    "close": "Close",
     "search": {
       "placeholder": "Search documentation, solutions, features...",
       "searching": "Searching...",
@@ -23,27 +22,6 @@
       "results": "Search results",
       "unavailable": "Search Unavailable",
       "unavailableMessage": "Unable to load search index. Please try refreshing the page or contact support if the issue persists."
-    },
-    "aria": {
-      "mainNavigation": "Main navigation",
-      "previousImage": "Previous image",
-      "nextImage": "Next image",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "resetZoom": "Reset zoom",
-      "closeImageModal": "Close image modal",
-      "imageViewer": "Image viewer",
-      "opensInNewTab": "opens in new tab",
-      "tableOfContents": "Table of contents",
-      "docsSections": "Docs sections",
-      "documentationNavigation": "Documentation navigation",
-      "breadcrumbNavigation": "Breadcrumb navigation",
-      "rediaccHome": "Rediacc home"
-    },
-    "skipNavigation": {
-      "skipToMainContent": "Skip to main content",
-      "skipToNavigation": "Skip to navigation",
-      "skipToFooter": "Skip to footer"
     }
   },
   "contactModal": {
@@ -72,71 +50,20 @@
     "close": "Close",
     "errorRequiredFields": "Please fill in your name, email, and message."
   },
-  "footer": {
-    "columns": {
-      "product": "Product",
-      "organization": "Organization",
-      "legal": "Legal"
-    },
-    "productLinks": {
-      "solutions": "Solutions",
-      "overview": "Overview",
-      "pricing": "Pricing",
-      "professionalServices": "Professional Services",
-      "partners": "Partner Program",
-      "disasterRecovery": "Disaster Recovery"
-    },
-    "organizationLinks": {
-      "aboutUs": "About Us",
-      "company": "Company",
-      "contact": "Contact"
-    },
-    "legalLinks": {
-      "termsOfService": "Terms of Service",
-      "privacyPolicy": "Privacy Policy",
-      "cookiePolicy": "Cookie Policy",
-      "refundPolicy": "Refund Policy",
-      "telemetryPolicy": "Telemetry Policy",
-      "legalInformation": "Legal Information",
-      "acceptableUsePolicy": "Acceptable Use Policy",
-      "dataProcessingAgreement": "Data Processing Agreement",
-      "serviceLevelAgreement": "Service Level Agreement",
-      "enterpriseLicense": "Enterprise License"
-    },
-    "legalDisclosure": {
-      "summary": "{{companyName}} | Registry code {{registryCode}} | VAT {{vatNumber}} |",
-      "fullLegalInformation": "Full legal information"
-    }
-  },
   "navigation": {
     "blog": "Blog",
-    "contact": "Contact",
     "docs": "Docs",
-    "footerNavigation": "Site navigation",
-    "home": "Home",
     "search": "Search",
     "selectLanguage": "Select language"
   },
   "newsletter": {
-    "title": "Newsletter",
     "description": "One short email a month. Product news and self-hosting tips.",
-    "pageTitle": "Stay in the Loop",
-    "pageDescription": "A short email, once a month. New features, self-hosting tips, and lessons we learned the hard way.",
-    "placeholder": "Your email address",
-    "subscribe": "Subscribe",
-    "successMessage": "Check your inbox to confirm your subscription.",
     "errorGeneric": "Something went wrong. Please try again.",
-    "confirmed": "Your subscription is confirmed! Welcome aboard.",
-    "unsubscribed": "You've been unsubscribed. Sorry to see you go.",
-    "blogCta": {
-      "title": "Enjoyed this article?",
-      "description": "We send self-hosting guides and product news every month. Want them?"
-    },
-    "roiGate": {
-      "title": "Get your detailed ROI report",
-      "description": "Enter your email to see the full cost breakdown and savings analysis.",
-      "unlock": "View Report"
-    },
+    "errorRequiredEmail": "Please enter your email address.",
+    "pageDescription": "A short email, once a month. New features, self-hosting tips, and lessons we learned the hard way.",
+    "pageTitle": "Stay in the Loop",
+    "placeholder": "Your email address",
+    "privacyNote": "We respect your privacy. Unsubscribe at any time.",
     "returnPopup": {
       "title": "Want a guided walkthrough?",
       "description": "Subscribe for product updates and book a live setup appointment with our team.",
@@ -144,10 +71,44 @@
       "close": "Close popup",
       "note": "We use your email to send product updates. You can unsubscribe at any time."
     },
-    "privacyNote": "We respect your privacy. Unsubscribe at any time.",
-    "errorRequiredEmail": "Please enter your email address."
+    "roiGate": {
+      "title": "Get your detailed ROI report",
+      "description": "Enter your email to see the full cost breakdown and savings analysis.",
+      "unlock": "View Report"
+    },
+    "subscribe": "Subscribe",
+    "successMessage": "Check your inbox to confirm your subscription.",
+    "title": "Newsletter"
   },
   "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "British Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland and Labrador",
+        "northwest-territories": "Northwest Territories",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prince Edward Island",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Crimea",
+        "donetsk": "Donetsk region",
+        "kherson": "Kherson region",
+        "luhansk": "Luhansk region",
+        "zaporizhzhia": "Zaporizhzhia region",
+        "occupied": "other occupied areas",
+        "north": "northern part"
+      },
+      "choice": {
+        "guessed": "Guessed from your connection. Please change it if it is wrong.",
+        "placeholder": "Please choose"
+      }
+    },
     "pricing": {
       "finalCta": {
         "buttons": {
@@ -158,13 +119,13 @@
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Get the technical brief",
-        "description": "A no-fluff PDF written for CISOs, CTOs, and senior engineers. We send the link by email so it is easy to find again.",
+        "description": "A free PDF with 6 pages, in English, for technical leads. We send you the link by email.",
         "buttonLabel": "Download the brief",
         "dismissLabel": "Dismiss"
       },
       "leadMagnetModal": {
         "title": "Get the technical brief",
-        "description": "Enter a work email. We send the PDF link so it is easy to find again.",
+        "description": "Enter your work email. We send you the link to the PDF, which is in English.",
         "emailLabel": "Work email",
         "emailPlaceholder": "you@company.com",
         "submitLabel": "Send me the PDF",
@@ -175,16 +136,26 @@
         "captchaRequired": "Please complete the captcha verification.",
         "captchaUnavailable": "Verification could not load: check your connection or any ad blocker.",
         "captchaRetry": "Reload verification",
-        "disclaimer": "One email. No marketing list. Unsubscribe with one click.",
+        "disclaimer": "We send one email with the link, and one that asks if you want our newsletter.",
         "closeLabel": "Close",
         "errorRequiredEmail": "Please enter your email address."
       }
     }
   },
+  "placeMenu": {
+    "title": "Location and language",
+    "location": "Location",
+    "language": "Language",
+    "currency": "Currency",
+    "noMatch": "Nothing found",
+    "stored": "We keep your choice on this device.",
+    "loading": "Loading",
+    "failed": "The menu did not load. Check your connection and try again, or choose a language here."
+  },
   "regionPicker": {
     "title": "Choose your account region",
-    "subtitle": "Your account, billing, and configurations stay in the region you choose.",
-    "reassurance": "Your server data and backups stay on your own infrastructure.",
+    "subtitle": "Your account, billing and configurations are kept with the region you choose.",
+    "reassurance": "Your apps and their data run on your own servers. Backups that Rediacc hosts are stored in the region too.",
     "footer": "Pick the region closest to you, or where your organization requires.",
     "footerNote": "This can't be changed after sign-up.",
     "resolving": "Finding your region...",

@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Végezze el a captcha-ellenőrzést.",
+  "captchaUnavailable": "Az ellenőrzés nem töltődött be: ellenőrizze az internetkapcsolatot vagy a hirdetésblokkolót.",
+  "captchaRetry": "Ellenőrzés újratöltése",
+  "common": {
+    "buttons": {
+      "close": "Bezárás"
+    },
+    "close": "Bezárás",
+    "search": {
+      "placeholder": "Keresés a dokumentációban, megoldásokban, funkciókban...",
+      "searching": "Keresés...",
+      "noResults": "Nincs találat",
+      "closeModal": "Keresés bezárása",
+      "suggestions": {
+        "title": "Javaslatok:",
+        "differentKeywords": "Más kulcsszavak vagy rövidebb kifejezések",
+        "checkSpelling": "A helyesírás ellenőrzése",
+        "browseSolutions": "A megoldásokat bemutató oldal megtekintése",
+        "contactSupport": "Kapcsolatfelvétel a támogatási csapattal"
+      },
+      "results": "Keresési eredmények",
+      "unavailable": "A keresés nem érhető el",
+      "unavailableMessage": "A keresési index nem tölthető be. Frissítse az oldalt, vagy ha a probléma továbbra is fennáll, forduljon a támogatáshoz."
+    }
+  },
+  "contactModal": {
+    "title": "Kapcsolatfelvétel",
+    "description": "Kérdése van, vagy egy projektről beszélne? Írjon nekünk.",
+    "fields": {
+      "name": "Név",
+      "namePlaceholder": "Az Ön neve",
+      "email": "E-mail",
+      "emailPlaceholder": "nev@ceg.hu",
+      "subject": "Tárgy",
+      "message": "Üzenet",
+      "messagePlaceholder": "Írja le a projektjét vagy a kérdését..."
+    },
+    "subjects": {
+      "general": "Általános érdeklődés",
+      "technical": "Műszaki támogatás",
+      "partnership": "Partnerség",
+      "disasterRecovery": "Katasztrófa utáni helyreállítás",
+      "other": "Egyéb"
+    },
+    "submit": "Üzenet küldése",
+    "sending": "Küldés...",
+    "success": "Üzenet elküldve! 48 órán belül válaszolunk.",
+    "error": "Hiba történt. Próbálja újra.",
+    "close": "Bezárás",
+    "errorRequiredFields": "Adja meg a nevét, e-mail-címét és az üzenetet."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Dokumentáció",
+    "search": "Keresés",
+    "selectLanguage": "Nyelvválasztás"
+  },
+  "newsletter": {
+    "description": "Havi egy rövid e-mail. Termékhírek és tippek a saját üzemeltetéshez.",
+    "errorGeneric": "Hiba történt. Próbálja újra.",
+    "errorRequiredEmail": "Adja meg az e-mail-címét.",
+    "pageDescription": "Havonta egy rövid e-mail. Új funkciók, tippek a saját üzemeltetéshez és a saját kárunkon szerzett tapasztalatok.",
+    "pageTitle": "Maradjon naprakész",
+    "placeholder": "Az Ön e-mail-címe",
+    "privacyNote": "Tiszteletben tartjuk a magánszféráját. Bármikor leiratkozhat.",
+    "returnPopup": {
+      "title": "Szeretne vezetett bemutatót?",
+      "description": "Iratkozzon fel a termékhírekre, és foglaljon élő beállítási időpontot csapatunkkal.",
+      "cta": "Feliratkozás és időpontfoglalás",
+      "close": "Ablak bezárása",
+      "note": "E-mail-címét termékhírek küldésére használjuk. Bármikor leiratkozhat."
+    },
+    "roiGate": {
+      "title": "Kérje a részletes ROI-jelentést",
+      "description": "Adja meg e-mail-címét a teljes költségbontás és megtakarítási elemzés megtekintéséhez.",
+      "unlock": "Jelentés megtekintése"
+    },
+    "subscribe": "Feliratkozás",
+    "successMessage": "A feliratkozás megerősítéséhez nézze meg a postafiókját.",
+    "title": "Hírlevél"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Brit Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "Új-Brunswick",
+        "newfoundland-and-labrador": "Új-Fundland és Labrador",
+        "northwest-territories": "Északnyugati területek",
+        "nova-scotia": "Új-Skócia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prince Edward-sziget",
+        "quebec": "Québec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krím",
+        "donetsk": "Donecki terület",
+        "kherson": "Herszoni terület",
+        "luhansk": "Luhanszki terület",
+        "zaporizhzhia": "Zaporizzsjai terület",
+        "occupied": "más megszállt területek",
+        "north": "északi rész"
+      },
+      "choice": {
+        "guessed": "A kapcsolata alapján becsültük. Ha téves, kérjük, módosítsa.",
+        "placeholder": "Kérjük, válasszon"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Kapcsolat az értékesítéssel"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Kérje a műszaki összefoglalót",
+        "description": "Ingyenes, 6 oldalas, angol nyelvű PDF műszaki vezetőknek. A linket e-mailben küldjük el.",
+        "buttonLabel": "Összefoglaló letöltése",
+        "dismissLabel": "Elvetés"
+      },
+      "leadMagnetModal": {
+        "title": "Kérje a műszaki összefoglalót",
+        "description": "Adja meg munkahelyi e-mail-címét. Elküldjük az angol nyelvű PDF linkjét.",
+        "emailLabel": "Munkahelyi e-mail",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "PDF küldése",
+        "sendingLabel": "Küldés...",
+        "successTitle": "A PDF úton van",
+        "successBody": "Megnyitottuk egy új lapon, és e-mailben is elküldtük a linket. Ez az ablak hamarosan bezárul.",
+        "errorGeneric": "Hiba történt. Próbálja újra, vagy írjon a support@rediacc.com címre.",
+        "captchaRequired": "Kérjük, végezze el a captcha-ellenőrzést.",
+        "captchaUnavailable": "Az ellenőrzés nem töltődött be: nézze meg az internetkapcsolatot vagy a hirdetésblokkolót.",
+        "captchaRetry": "Ellenőrzés újratöltése",
+        "disclaimer": "Egy e-mailt küldünk a linkkel, és egyet, amely megkérdezi, kéri-e a hírlevelünket.",
+        "closeLabel": "Bezárás",
+        "errorRequiredEmail": "Adja meg e-mail-címét."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Hely és nyelv",
+    "location": "Hely",
+    "language": "Nyelv",
+    "currency": "Pénznem",
+    "noMatch": "Nincs találat",
+    "stored": "A választását ezen az eszközön tároljuk.",
+    "loading": "Betöltés",
+    "failed": "A menü nem töltődött be. Ellenőrizze az internetkapcsolatot, és próbálja újra, vagy itt válasszon nyelvet."
+  },
+  "regionPicker": {
+    "title": "Válassza ki a fiók régióját",
+    "subtitle": "A fiókot, a számlázási adatokat és a konfigurációkat a kiválasztott régióban tároljuk.",
+    "reassurance": "Az alkalmazásai és adataik a saját kiszolgálóin futnak. A Rediacc által üzemeltetett biztonsági mentések szintén a régióban tárolódnak.",
+    "footer": "Válassza az Önhöz legközelebbi régiót, vagy azt, amelyet a szervezete előír.",
+    "footerNote": "Ez a regisztráció után nem módosítható.",
+    "resolving": "A régió meghatározása...",
+    "countdown": "Átirányítás ide: {{region}}, {{seconds}} másodperc múlva.",
+    "countdownAnnounce": "Átirányítás ide: {{region}}, {{seconds}} másodperc múlva. A Mégse gombbal itt maradhat, a Régió módosítása gombbal másikat választhat.",
+    "cancel": "Mégse",
+    "change": "Régió módosítása",
+    "enterprise": "Enterprise ügyfél?",
+    "lookup": {
+      "description": "Adja meg munkahelyi e-mail-címét a szervezet bejelentkezési oldalának megkereséséhez.",
+      "label": "Munkahelyi e-mail",
+      "placeholder": "nev@ceg.hu",
+      "privacy": "A régió megkereséséhez csak a domaint küldjük el. Az e-mail-cím csak a bejelentkezési oldal előtöltésére szolgál.",
+      "submit": "Folytatás",
+      "checking": "Ellenőrzés...",
+      "back": "Vissza a régiókhoz",
+      "invalid": "Adjon meg egy céges domaint, például: company.com.",
+      "miss": "Ehhez a domainhez nem találtunk céges bejelentkezést. Válasszon inkább régiót.",
+      "error": "A keresés most nem érhető el. Válasszon inkább régiót."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Fejezetek"
+    }
+  }
+}

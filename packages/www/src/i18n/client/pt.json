@@ -3,11 +3,10 @@
   "captchaUnavailable": "Não foi possível carregar a verificação: verifique sua conexão ou algum bloqueador de anúncios.",
   "captchaRetry": "Recarregar verificação",
   "common": {
-    "close": "Fechar",
-    "logoAlt": "Rediacc - Plataforma de Automatização de Infraestrutura",
     "buttons": {
       "close": "Fechar"
     },
+    "close": "Fechar",
     "search": {
       "placeholder": "Pesquisar documentação, soluções, funcionalidades...",
       "searching": "A pesquisar...",
@@ -23,27 +22,6 @@
       "results": "Resultados da pesquisa",
       "unavailable": "Pesquisa Indisponível",
       "unavailableMessage": "Não foi possível carregar o índice de pesquisa. Actualize a página ou contacte o suporte se o problema persistir."
-    },
-    "aria": {
-      "mainNavigation": "Navegação principal",
-      "previousImage": "Imagem anterior",
-      "nextImage": "Próxima imagem",
-      "zoomIn": "Ampliar",
-      "zoomOut": "Reduzir",
-      "resetZoom": "Repor zoom",
-      "closeImageModal": "Fechar visualizador de imagem",
-      "imageViewer": "Visualizador de imagem",
-      "opensInNewTab": "abre num novo separador",
-      "tableOfContents": "Índice",
-      "docsSections": "Secções da documentação",
-      "documentationNavigation": "Navegação da documentação",
-      "breadcrumbNavigation": "Navegação de caminho",
-      "rediaccHome": "Página inicial da Rediacc"
-    },
-    "skipNavigation": {
-      "skipToMainContent": "Saltar para o conteúdo principal",
-      "skipToNavigation": "Saltar para a navegação",
-      "skipToFooter": "Saltar para o rodapé"
     }
   },
   "contactModal": {
@@ -72,71 +50,20 @@
     "close": "Fechar",
     "errorRequiredFields": "Por favor, preencha o seu nome, e-mail e mensagem."
   },
-  "footer": {
-    "columns": {
-      "product": "Produto",
-      "organization": "Organização",
-      "legal": "Legal"
-    },
-    "productLinks": {
-      "solutions": "Soluções",
-      "overview": "Visão Geral",
-      "pricing": "Preços",
-      "professionalServices": "Serviços Profissionais",
-      "partners": "Programa de Parceiros",
-      "disasterRecovery": "Recuperação de Desastres"
-    },
-    "organizationLinks": {
-      "aboutUs": "Sobre Nós",
-      "company": "Empresa",
-      "contact": "Contacto"
-    },
-    "legalLinks": {
-      "termsOfService": "Termos de Serviço",
-      "privacyPolicy": "Política de Privacidade",
-      "cookiePolicy": "Política de Cookies",
-      "refundPolicy": "Política de Reembolso",
-      "telemetryPolicy": "Política de Telemetria",
-      "legalInformation": "Informação Legal",
-      "acceptableUsePolicy": "Política de Utilização Aceitável",
-      "dataProcessingAgreement": "Acordo de Tratamento de Dados",
-      "serviceLevelAgreement": "Acordo de Nível de Serviço",
-      "enterpriseLicense": "Licença Enterprise"
-    },
-    "legalDisclosure": {
-      "summary": "{{companyName}} | Código de registo {{registryCode}} | NIF {{vatNumber}} |",
-      "fullLegalInformation": "Informação legal completa"
-    }
-  },
   "navigation": {
     "blog": "Blog",
-    "contact": "Contacto",
     "docs": "Documentação",
-    "footerNavigation": "Navegação do site",
-    "home": "Início",
     "search": "Pesquisar",
     "selectLanguage": "Seleccionar idioma"
   },
   "newsletter": {
-    "title": "Boletim",
     "description": "Um e-mail curto por mês. Notícias do produto e dicas de self-hosting.",
-    "pageTitle": "Fique por Dentro",
-    "pageDescription": "Um e-mail curto, uma vez por mês. Novas funcionalidades, dicas de self-hosting e tudo o que aprendemos pelo caminho.",
-    "placeholder": "O seu e-mail",
-    "subscribe": "Subscrever",
-    "successMessage": "Verifique a sua caixa de entrada para confirmar.",
     "errorGeneric": "Algo correu mal. Tente novamente.",
-    "confirmed": "Está feito! Bem-vindo à comunidade.",
-    "unsubscribed": "A sua subscrição foi cancelada. Lamentamos vê-lo partir.",
-    "blogCta": {
-      "title": "Gostou deste artigo?",
-      "description": "Enviamos guias de self-hosting e notícias do produto todos os meses. Quer receber?"
-    },
-    "roiGate": {
-      "title": "O seu relatório de ROI completo",
-      "description": "Introduza o seu e-mail para ver a análise completa de custos e poupanças.",
-      "unlock": "Ver Relatório"
-    },
+    "errorRequiredEmail": "Por favor, introduza o seu e-mail.",
+    "pageDescription": "Um e-mail curto, uma vez por mês. Novas funcionalidades, dicas de self-hosting e tudo o que aprendemos pelo caminho.",
+    "pageTitle": "Fique por Dentro",
+    "placeholder": "O seu e-mail",
+    "privacyNote": "Respeitamos a sua privacidade. Pode cancelar a subscrição a qualquer momento.",
     "returnPopup": {
       "title": "Quer uma visita guiada?",
       "description": "Subscreva as notícias do produto e agende uma sessão de configuração com a nossa equipa.",
@@ -144,10 +71,44 @@
       "close": "Fechar",
       "note": "Usamos o seu e-mail para enviar notícias do produto. Pode cancelar a subscrição a qualquer momento."
     },
-    "privacyNote": "Respeitamos a sua privacidade. Pode cancelar a subscrição a qualquer momento.",
-    "errorRequiredEmail": "Por favor, introduza o seu e-mail."
+    "roiGate": {
+      "title": "O seu relatório de ROI completo",
+      "description": "Introduza o seu e-mail para ver a análise completa de custos e poupanças.",
+      "unlock": "Ver Relatório"
+    },
+    "subscribe": "Subscrever",
+    "successMessage": "Verifique a sua caixa de entrada para confirmar.",
+    "title": "Boletim"
   },
   "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Colúmbia Britânica",
+        "manitoba": "Manitoba",
+        "new-brunswick": "Nova Brunswick",
+        "newfoundland-and-labrador": "Terra Nova e Labrador",
+        "northwest-territories": "Territórios do Noroeste",
+        "nova-scotia": "Nova Escócia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontário",
+        "prince-edward-island": "Ilha do Príncipe Eduardo",
+        "quebec": "Quebeque",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Crimeia",
+        "donetsk": "região de Donetsk",
+        "kherson": "região de Kherson",
+        "luhansk": "região de Luhansk",
+        "zaporizhzhia": "região de Zaporíjia",
+        "occupied": "outras zonas ocupadas",
+        "north": "parte norte"
+      },
+      "choice": {
+        "guessed": "Deduzido a partir da sua ligação. Altere-o se não estiver certo.",
+        "placeholder": "Escolha"
+      }
+    },
     "pricing": {
       "finalCta": {
         "buttons": {
@@ -158,13 +119,13 @@
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Obter o briefing técnico",
-        "description": "Um PDF direto ao assunto, escrito para CISOs, CTOs e engenheiros sénior. Enviamos o link por email para que possa encontrá-lo novamente.",
+        "description": "Um PDF gratuito com 6 páginas, em inglês, para responsáveis técnicos. Enviamos-lhe o link por email.",
         "buttonLabel": "Descarregar o briefing",
         "dismissLabel": "Fechar"
       },
       "leadMagnetModal": {
         "title": "Obter o briefing técnico",
-        "description": "Introduza o seu email profissional. Enviaremos o link do PDF e ficará uma cópia na sua caixa de entrada.",
+        "description": "Introduza o seu email profissional. Enviaremos o link do PDF, que está em inglês.",
         "emailLabel": "Email profissional",
         "emailPlaceholder": "you@company.com",
         "submitLabel": "Enviar-me o PDF",
@@ -175,16 +136,26 @@
         "captchaRequired": "Por favor complete a verificação captcha.",
         "captchaUnavailable": "Não foi possível carregar a verificação: verifique sua conexão ou algum bloqueador de anúncios.",
         "captchaRetry": "Recarregar verificação",
-        "disclaimer": "Um email. Sem listas de marketing. Cancelar subscrição com um clique.",
+        "disclaimer": "Enviamos um email com o link e outro a perguntar se quer a nossa newsletter.",
         "closeLabel": "Fechar",
         "errorRequiredEmail": "Por favor, introduza o seu e-mail."
       }
     }
   },
+  "placeMenu": {
+    "title": "Localização e idioma",
+    "location": "Localização",
+    "language": "Idioma",
+    "currency": "Moeda",
+    "noMatch": "Nenhum resultado",
+    "stored": "Guardamos a sua escolha neste dispositivo.",
+    "loading": "A carregar",
+    "failed": "O menu não carregou. Verifique a ligação e tente de novo, ou escolha aqui um idioma."
+  },
   "regionPicker": {
     "title": "Escolha a região da sua conta",
-    "subtitle": "A sua conta, facturação e configurações ficam na região que escolher.",
-    "reassurance": "Os dados dos seus servidores e backups permanecem na sua própria infraestrutura.",
+    "subtitle": "A sua conta, a faturação e as configurações pertencem à região que escolher.",
+    "reassurance": "As suas aplicações e os respetivos dados correm nos seus próprios servidores. Os backups que a Rediacc aloja também são guardados na região.",
     "footer": "Escolha a região mais próxima de si ou onde a sua organização o exige.",
     "footerNote": "Não pode ser alterada após o registo.",
     "resolving": "A procurar a sua região...",

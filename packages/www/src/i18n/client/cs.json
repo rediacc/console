@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Dokončete ověření captcha.",
+  "captchaUnavailable": "Ověření se nenačetlo: zkontrolujte připojení nebo blokování reklam.",
+  "captchaRetry": "Načíst ověření znovu",
+  "common": {
+    "buttons": {
+      "close": "Zavřít"
+    },
+    "close": "Zavřít",
+    "search": {
+      "placeholder": "Hledat v dokumentaci, řešeních a funkcích…",
+      "searching": "Hledání…",
+      "noResults": "Nic nenalezeno",
+      "closeModal": "Zavřít hledání",
+      "suggestions": {
+        "title": "Zkuste:",
+        "differentKeywords": "Jiná klíčová slova nebo kratší výrazy",
+        "checkSpelling": "Zkontrolovat pravopis",
+        "browseSolutions": "Projít stránku s našimi řešeními",
+        "contactSupport": "Obrátit se na naši podporu"
+      },
+      "results": "Výsledky hledání",
+      "unavailable": "Hledání není dostupné",
+      "unavailableMessage": "Vyhledávací index se nepodařilo načíst. Zkuste stránku obnovit, a pokud potíže potrvají, kontaktujte podporu."
+    }
+  },
+  "contactModal": {
+    "title": "Napište nám",
+    "description": "Máte dotaz nebo chcete probrat projekt? Pošlete nám zprávu.",
+    "fields": {
+      "name": "Jméno",
+      "namePlaceholder": "Vaše jméno",
+      "email": "E-mail",
+      "emailPlaceholder": "vy@firma.cz",
+      "subject": "Předmět",
+      "message": "Zpráva",
+      "messagePlaceholder": "Popište nám svůj projekt nebo dotaz…"
+    },
+    "subjects": {
+      "general": "Obecný dotaz",
+      "technical": "Technická podpora",
+      "partnership": "Partnerství",
+      "disasterRecovery": "Obnova po havárii",
+      "other": "Jiné"
+    },
+    "submit": "Odeslat zprávu",
+    "sending": "Odesílání…",
+    "success": "Zpráva byla odeslána. Ozveme se vám do 48 hodin.",
+    "error": "Něco se pokazilo. Zkuste to znovu.",
+    "close": "Zavřít",
+    "errorRequiredFields": "Vyplňte jméno, e-mail a zprávu."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Dokumentace",
+    "search": "Hledat",
+    "selectLanguage": "Vybrat jazyk"
+  },
+  "newsletter": {
+    "description": "Jeden krátký e-mail měsíčně. Novinky o produktu a tipy pro provoz na vlastních serverech.",
+    "errorGeneric": "Něco se pokazilo. Zkuste to znovu.",
+    "errorRequiredEmail": "Zadejte svou e-mailovou adresu.",
+    "pageDescription": "Krátký e-mail jednou měsíčně. Nové funkce, tipy pro provoz na vlastních serverech a zkušenosti, které nás stály hodně úsilí.",
+    "pageTitle": "Zůstaňte v obraze",
+    "placeholder": "Vaše e-mailová adresa",
+    "privacyNote": "Respektujeme vaše soukromí. Odběr můžete kdykoli zrušit.",
+    "returnPopup": {
+      "title": "Chcete ukázku s průvodcem?",
+      "description": "Přihlaste se k odběru novinek o produktu a domluvte si s naším týmem schůzku naživo, na které vám pomůžeme s nastavením.",
+      "cta": "Odebírat a domluvit schůzku",
+      "close": "Zavřít okno",
+      "note": "Váš e-mail použijeme k zasílání novinek o produktu. Odběr můžete kdykoli zrušit."
+    },
+    "roiGate": {
+      "title": "Získejte podrobnou zprávu o ROI",
+      "description": "Zadejte svůj e-mail a uvidíte úplný rozpis nákladů a analýzu úspor.",
+      "unlock": "Zobrazit zprávu"
+    },
+    "subscribe": "Odebírat",
+    "successMessage": "Zkontrolujte si e-mail a potvrďte odběr.",
+    "title": "Newsletter"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Britská Kolumbie",
+        "manitoba": "Manitoba",
+        "new-brunswick": "Nový Brunšvik",
+        "newfoundland-and-labrador": "Newfoundland a Labrador",
+        "northwest-territories": "Severozápadní teritoria",
+        "nova-scotia": "Nové Skotsko",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Ostrov prince Edwarda",
+        "quebec": "Québec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krym",
+        "donetsk": "Doněcká oblast",
+        "kherson": "Chersonská oblast",
+        "luhansk": "Luhanská oblast",
+        "zaporizhzhia": "Záporožská oblast",
+        "occupied": "další okupovaná území",
+        "north": "severní část"
+      },
+      "choice": {
+        "guessed": "Odhadnuto podle vašeho připojení. Pokud to nesedí, změňte to.",
+        "placeholder": "Vyberte"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Obrátit se na obchod"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Získejte technický přehled",
+        "description": "PDF zdarma pro technické vedoucí: 6 stran, v angličtině. Odkaz vám pošleme e-mailem.",
+        "buttonLabel": "Stáhnout přehled",
+        "dismissLabel": "Skrýt"
+      },
+      "leadMagnetModal": {
+        "title": "Získejte technický přehled",
+        "description": "Zadejte pracovní e-mail. Pošleme vám odkaz na PDF, které je v angličtině.",
+        "emailLabel": "Pracovní e-mail",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Poslat PDF",
+        "sendingLabel": "Odesílání…",
+        "successTitle": "PDF je na cestě",
+        "successBody": "Otevřeli jsme ho na nové kartě a odkaz poslali e-mailem. Toto okno se za chvíli zavře.",
+        "errorGeneric": "Něco se pokazilo. Zkuste to prosím znovu nebo napište na support@rediacc.com.",
+        "captchaRequired": "Dokončete prosím ověření captcha.",
+        "captchaUnavailable": "Ověření se nenačetlo: zkontrolujte připojení nebo blokování reklam.",
+        "captchaRetry": "Načíst ověření znovu",
+        "disclaimer": "Pošleme jeden e-mail s odkazem a jeden s dotazem, zda chcete náš newsletter.",
+        "closeLabel": "Zavřít",
+        "errorRequiredEmail": "Zadejte prosím svou e-mailovou adresu."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Umístění a jazyk",
+    "location": "Umístění",
+    "language": "Jazyk",
+    "currency": "Měna",
+    "noMatch": "Nic nenalezeno",
+    "stored": "Vaši volbu ukládáme v tomto zařízení.",
+    "loading": "Načítání",
+    "failed": "Menu se nenačetlo. Zkontrolujte připojení a zkuste to znovu, nebo si jazyk vyberte zde."
+  },
+  "regionPicker": {
+    "title": "Vyberte region účtu",
+    "subtitle": "Váš účet, fakturace a konfigurace se uchovávají v regionu, který si vyberete.",
+    "reassurance": "Vaše aplikace a jejich data běží na vašich vlastních serverech. Zálohy, které hostuje Rediacc, jsou také uložené v regionu.",
+    "footer": "Vyberte region, který je vám nejblíž, nebo ten, který vyžaduje vaše organizace.",
+    "footerNote": "Po registraci už to nelze změnit.",
+    "resolving": "Zjišťujeme váš region…",
+    "countdown": "Za {{seconds}} s vás přesměrujeme do regionu {{region}}.",
+    "countdownAnnounce": "Za {{seconds}} s vás přesměrujeme do regionu {{region}}. Volbou Zrušit zůstanete tady, volbou Změnit region si vyberete jiný.",
+    "cancel": "Zrušit",
+    "change": "Změnit region",
+    "enterprise": "Jste zákazník Enterprise?",
+    "lookup": {
+      "description": "Zadejte pracovní e-mail a najdeme přihlášení vaší organizace.",
+      "label": "Pracovní e-mail",
+      "placeholder": "vy@firma.cz",
+      "privacy": "K nalezení regionu se odesílá jen doména. Váš e-mail pouze předvyplní přihlašovací stránku.",
+      "submit": "Pokračovat",
+      "checking": "Ověřování…",
+      "back": "Zpět na regiony",
+      "invalid": "Zadejte firemní doménu, například firma.cz.",
+      "miss": "Pro tuto doménu jsme nenašli firemní přihlášení. Vyberte raději region.",
+      "error": "Vyhledání teď není dostupné. Vyberte raději region."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Kapitoly"
+    }
+  }
+}

@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Ütle lepingud üles siin",
+        "intro": "Siin saate tasulise paketi üles öelda ilma sisse logimata. Pakett kehtib juba makstud aja lõpuni. Saate kohe e-kirja kuupäeva ja kellaajaga.",
+        "button": "Ütle kohe üles",
+        "declaration": "Ütlen allpool nimetatud lepingu üles.",
+        "doneTitle": "Teie ülesütlemine on kohale jõudnud",
+        "otherAsk": "Kas tellisite viimase 14 päeva jooksul eraisikuna?"
+      },
+      "withdraw": {
+        "title": "Taganen lepingust",
+        "intro": "Kui tellisite eraisikuna, saate 14 päeva jooksul põhjust nimetamata taganeda. Kui viimane päev langeb nädalavahetusele või pühale, loeb järgmine tööpäev. Saate kohe e-kirja kuupäeva ja kellaajaga.",
+        "button": "Kinnitan taganemise",
+        "declaration": "Taganen allpool nimetatud lepingust.",
+        "doneTitle": "Teie taganemine on kohale jõudnud",
+        "otherAsk": "Kas soovite lõpetada kauem kestnud paketi?"
+      },
+      "fields": {
+        "name": "Nimi",
+        "accountEmail": "Teie konto e-posti aadress",
+        "contractRef": "Arve või lepingu number (valikuline)",
+        "cause": "Ülesütlemise liik",
+        "reason": "Põhjus",
+        "when": "Lepingu lõpp",
+        "day": "Päev",
+        "receiptEmail": "Muu e-posti aadress kinnituse jaoks (valikuline)"
+      },
+      "hints": {
+        "accountEmail": "Selle järgi leiame Teie lepingu.",
+        "contractRef": "See on Teie arvel. Leiame lepingu ka ilma selleta.",
+        "receiptEmail": "Muidu läheb kinnitus Teie konto aadressile."
+      },
+      "cause": {
+        "ordinary": "Korraline ülesütlemine",
+        "forCause": "Erakorraline ülesütlemine mõjuval põhjusel"
+      },
+      "when": {
+        "earliest": "Esimesel võimalusel",
+        "day": "Kindlal päeval"
+      },
+      "sending": "Saatmine...",
+      "errors": {
+        "required": "Palun sisestage oma nimi ja konto e-posti aadress.",
+        "day": "Palun valige päev.",
+        "failed": "See ei jõudnud kohale. Palun proovige uuesti või saatke meile e-kiri."
+      },
+      "done": {
+        "mail": "Saatsime Teile kinnituse e-postiga. Saate selle ka siin salvestada.",
+        "noMail": "Saime selle kätte, kuid e-kiri ei ole veel teele läinud. Palun salvestage kinnitus siin.",
+        "save": "Salvesta kinnitus",
+        "received": "Saabunud",
+        "reference": "Viide",
+        "next": "Konto omanik saab ka e-kirja nupuga, mis viib selle kohe täide. Kui nuppu ei kasutata, teeb seda keegi meist. Mõlemal juhul kehtib teie avaldus ülal märgitud ajast alates."
+      },
+      "byMail": "Võite meile ka kirjutada:"
+    },
     "downloads": {
       "meta": {
         "title": "Laadi Rediacc CLI alla kõigile platvormidele | Rediacc",
@@ -47,8 +103,9 @@
       },
       "installation": {
         "title": "Paigaldusjuhised",
-        "cli": "CLI: Laadige alla oma süsteemile sobiv fail. Avage Linux-is või macOS-is terminal, käivitage 'chmod +x failinimi' ja teisaldage see /usr/local/bin kausta."
+        "cli": "CLI: Laadi alla oma süsteemile sobiv fail. Ava Linuxis või macOS-is terminal ja käivita 'chmod +x failinimi', et fail muutuks käivitatavaks. Seejärel teisalda see kausta /usr/local/bin."
       },
+      "closedPlaces": "See tarkvara sisaldab krüpteerimist. Euroopa Liidu õigus keelab selle tarnimise Venemaale, Valgevenesse ja Põhja-Koreasse ning selle kasutamise seal. Litsentse sinna ei väljastata.",
       "requirements": {
         "title": "Süsteeminõuded",
         "windows": "Windows 10 või uuem (64-bitine)",

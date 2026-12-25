@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Gennemfør captcha-bekræftelsen.",
+  "captchaUnavailable": "Bekræftelsen kunne ikke indlæses: tjek din forbindelse eller en eventuel annonceblokering.",
+  "captchaRetry": "Genindlæs bekræftelsen",
+  "common": {
+    "buttons": {
+      "close": "Luk"
+    },
+    "close": "Luk",
+    "search": {
+      "placeholder": "Søg i dokumentation, løsninger, funktioner...",
+      "searching": "Søger...",
+      "noResults": "Ingen resultater",
+      "closeModal": "Luk søgning",
+      "suggestions": {
+        "title": "Prøv:",
+        "differentKeywords": "Andre søgeord eller kortere udtryk",
+        "checkSpelling": "Tjek stavningen",
+        "browseSolutions": "Se vores side med løsninger",
+        "contactSupport": "Kontakt vores supportteam"
+      },
+      "results": "Søgeresultater",
+      "unavailable": "Søgning ikke tilgængelig",
+      "unavailableMessage": "Søgeindekset kunne ikke indlæses. Prøv at genindlæse siden, eller kontakt supporten, hvis problemet fortsætter."
+    }
+  },
+  "contactModal": {
+    "title": "Kontakt os",
+    "description": "Har du et spørgsmål, eller vil du drøfte et projekt? Send os en besked.",
+    "fields": {
+      "name": "Navn",
+      "namePlaceholder": "Dit navn",
+      "email": "E-mail",
+      "emailPlaceholder": "dig@virksomhed.dk",
+      "subject": "Emne",
+      "message": "Besked",
+      "messagePlaceholder": "Fortæl os om dit projekt eller spørgsmål..."
+    },
+    "subjects": {
+      "general": "Generel henvendelse",
+      "technical": "Teknisk support",
+      "partnership": "Partnerskab",
+      "disasterRecovery": "Katastrofegendannelse",
+      "other": "Andet"
+    },
+    "submit": "Send besked",
+    "sending": "Sender...",
+    "success": "Beskeden er sendt! Vi vender tilbage inden for 48 timer.",
+    "error": "Noget gik galt. Prøv igen.",
+    "close": "Luk",
+    "errorRequiredFields": "Udfyld navn, e-mail og besked."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Dokumentation",
+    "search": "Søg",
+    "selectLanguage": "Vælg sprog"
+  },
+  "newsletter": {
+    "description": "En kort e-mail om måneden. Produktnyheder og tips til selvhosting.",
+    "errorGeneric": "Noget gik galt. Prøv igen.",
+    "errorRequiredEmail": "Indtast din e-mailadresse.",
+    "pageDescription": "En kort e-mail en gang om måneden. Nye funktioner, tips til selvhosting og erfaringer, vi har gjort os på den hårde måde.",
+    "pageTitle": "Følg med",
+    "placeholder": "Din e-mailadresse",
+    "privacyNote": "Vi respekterer dit privatliv. Du kan altid afmelde dig.",
+    "returnPopup": {
+      "title": "Vil du have en guidet gennemgang?",
+      "description": "Tilmeld dig produktnyheder, og book en tid til live opsætning med vores team.",
+      "cta": "Tilmeld dig og book en tid",
+      "close": "Luk vinduet",
+      "note": "Vi bruger din e-mail til at sende produktnyheder. Du kan altid afmelde dig."
+    },
+    "roiGate": {
+      "title": "Få din detaljerede ROI-rapport",
+      "description": "Indtast din e-mail for at se den fulde opgørelse af omkostninger og besparelser.",
+      "unlock": "Se rapporten"
+    },
+    "subscribe": "Tilmeld dig",
+    "successMessage": "Tjek din indbakke for at bekræfte din tilmelding.",
+    "title": "Nyhedsbrev"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "British Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland og Labrador",
+        "northwest-territories": "Northwest Territories",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prince Edward Island",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krim",
+        "donetsk": "Donetsk-regionen",
+        "kherson": "Kherson-regionen",
+        "luhansk": "Luhansk-regionen",
+        "zaporizhzhia": "Zaporizjzja-regionen",
+        "occupied": "andre besatte områder",
+        "north": "den nordlige del"
+      },
+      "choice": {
+        "guessed": "Gættet ud fra din forbindelse. Ret det, hvis det er forkert.",
+        "placeholder": "Vælg"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Kontakt salg"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Få det tekniske notat",
+        "description": "En gratis PDF med 6 sider, på engelsk, til teknisk ansvarlige. Vi sender dig linket på e-mail.",
+        "buttonLabel": "Download notatet",
+        "dismissLabel": "Luk"
+      },
+      "leadMagnetModal": {
+        "title": "Få det tekniske notat",
+        "description": "Indtast din arbejdsmail. Vi sender dig linket til PDF'en, som er på engelsk.",
+        "emailLabel": "Arbejdsmail",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Send mig PDF'en",
+        "sendingLabel": "Sender...",
+        "successTitle": "PDF'en er på vej",
+        "successBody": "Vi har åbnet den i en ny fane og sendt linket på e-mail. Vinduet lukker om et øjeblik.",
+        "errorGeneric": "Noget gik galt. Prøv igen, eller skriv til support@rediacc.com.",
+        "captchaRequired": "Gennemfør captcha-bekræftelsen.",
+        "captchaUnavailable": "Bekræftelsen kunne ikke indlæses: tjek din forbindelse eller eventuel annonceblokering.",
+        "captchaRetry": "Indlæs bekræftelsen igen",
+        "disclaimer": "Vi sender én mail med linket og én, der spørger, om du vil have vores nyhedsbrev.",
+        "closeLabel": "Luk",
+        "errorRequiredEmail": "Indtast din e-mailadresse."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Placering og sprog",
+    "location": "Placering",
+    "language": "Sprog",
+    "currency": "Valuta",
+    "noMatch": "Intet fundet",
+    "stored": "Vi gemmer dit valg på denne enhed.",
+    "loading": "Indlæser",
+    "failed": "Menuen blev ikke indlæst. Tjek din forbindelse, og prøv igen, eller vælg et sprog her."
+  },
+  "regionPicker": {
+    "title": "Vælg din kontos region",
+    "subtitle": "Din konto, fakturering og konfigurationer opbevares i den region, du vælger.",
+    "reassurance": "Dine apps og deres data kører på dine egne servere. Sikkerhedskopier, som Rediacc hoster, opbevares også i regionen.",
+    "footer": "Vælg den region, der ligger tættest på dig, eller den, din organisation kræver.",
+    "footerNote": "Det kan ikke ændres efter tilmelding.",
+    "resolving": "Finder din region...",
+    "countdown": "Sender dig til {{region}} om {{seconds}} sekunder.",
+    "countdownAnnounce": "Sender dig til {{region}} om {{seconds}} sekunder. Vælg Annuller for at blive her, eller Skift region for at vælge en anden.",
+    "cancel": "Annuller",
+    "change": "Skift region",
+    "enterprise": "Enterprise-kunde?",
+    "lookup": {
+      "description": "Indtast din arbejdsmail for at finde din organisations login.",
+      "label": "Arbejdsmail",
+      "placeholder": "dig@virksomhed.dk",
+      "privacy": "Kun domænet sendes for at finde din region. Din e-mail bruges kun til at udfylde login-siden på forhånd.",
+      "submit": "Fortsæt",
+      "checking": "Tjekker...",
+      "back": "Tilbage til regioner",
+      "invalid": "Indtast et virksomhedsdomæne, f.eks. company.com.",
+      "miss": "Der blev ikke fundet et virksomhedslogin for det domæne. Vælg i stedet en region.",
+      "error": "Opslaget er ikke tilgængeligt lige nu. Vælg i stedet en region."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Kapitler"
+    }
+  }
+}

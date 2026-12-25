@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Akhiri perjanjian di sini",
+        "intro": "Di sini Anda dapat mengakhiri paket berbayar tanpa masuk. Paket lalu berjalan sampai akhir masa yang sudah Anda bayar. Anda langsung menerima email berisi tanggal dan waktunya.",
+        "button": "Akhiri sekarang",
+        "declaration": "Saya mengakhiri perjanjian yang disebutkan di bawah ini.",
+        "doneTitle": "Pengakhiran Anda sudah diterima",
+        "otherAsk": "Apakah Anda memesan sebagai perorangan dalam 14 hari terakhir?"
+      },
+      "withdraw": {
+        "title": "Batalkan perjanjian",
+        "intro": "Jika Anda memesan sebagai perorangan, Anda dapat membatalkan perjanjian dalam 14 hari, tanpa alasan. Jika hari terakhir jatuh pada akhir pekan atau hari libur, yang dihitung adalah hari kerja berikutnya. Anda langsung menerima email berisi tanggal dan waktunya.",
+        "button": "Konfirmasi pembatalan",
+        "declaration": "Saya membatalkan perjanjian yang disebutkan di bawah ini.",
+        "doneTitle": "Pembatalan Anda sudah diterima",
+        "otherAsk": "Ingin mengakhiri paket yang sudah berjalan lebih lama?"
+      },
+      "fields": {
+        "name": "Nama",
+        "accountEmail": "Alamat email akun Anda",
+        "contractRef": "Nomor faktur atau perjanjian (opsional)",
+        "cause": "Jenis pengakhiran",
+        "reason": "Alasan",
+        "when": "Akhir perjanjian",
+        "day": "Hari",
+        "receiptEmail": "Alamat email lain untuk konfirmasi (opsional)"
+      },
+      "hints": {
+        "accountEmail": "Dengan ini kami menemukan perjanjian Anda.",
+        "contractRef": "Ada di faktur Anda. Tanpa nomor ini pun kami menemukan perjanjiannya.",
+        "receiptEmail": "Jika tidak diisi, konfirmasi dikirim ke alamat akun Anda."
+      },
+      "cause": {
+        "ordinary": "Pengakhiran biasa",
+        "forCause": "Pengakhiran karena alasan penting"
+      },
+      "when": {
+        "earliest": "Secepat mungkin",
+        "day": "Pada hari tertentu"
+      },
+      "sending": "Mengirim...",
+      "errors": {
+        "required": "Silakan masukkan nama Anda dan alamat email akun Anda.",
+        "day": "Silakan pilih harinya.",
+        "failed": "Kiriman itu tidak sampai. Silakan coba lagi, atau kirim email kepada kami."
+      },
+      "done": {
+        "mail": "Kami sudah mengirim konfirmasi lewat email. Anda juga dapat menyimpannya di sini.",
+        "noMail": "Kami sudah menerimanya, tetapi emailnya belum terkirim. Silakan simpan konfirmasinya di sini.",
+        "save": "Simpan konfirmasi",
+        "received": "Diterima",
+        "reference": "Referensi",
+        "next": "Pemilik akun juga menerima email berisi tombol yang langsung melaksanakannya. Jika tombol itu tidak digunakan, salah satu dari kami yang melaksanakannya. Dalam kedua kasus, pernyataan Anda berlaku sejak waktu yang tertera di atas."
+      },
+      "byMail": "Anda juga dapat menulis kepada kami:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Unduh Rediacc CLI untuk Semua Platform | Rediacc",
+        "description": "Unduh Rediacc CLI untuk Windows, macOS, dan Linux.",
+        "keywords": "unduh Rediacc, CLI, baris perintah, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Unduh Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Dirilis"
+      },
+      "sections": {
+        "cli": "Antarmuka Baris Perintah (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64-bit)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Unduh"
+      },
+      "cli": {
+        "description": "Alat kecil dan cepat yang Anda jalankan di jendela terminal. Cocok untuk server yang Anda kelola tanpa layar, atau untuk menjalankan perintah yang sama di banyak mesin sekaligus. Hubungkan ke server, jalankan perintah, kirim pembaruan. Tidak perlu browser."
+      },
+      "noReleases": "Saat ini belum ada rilis yang tersedia. Silakan periksa lagi nanti.",
+      "autoUpdate": {
+        "title": "Informasi Pembaruan Otomatis",
+        "description": "Rediacc CLI memperbarui dirinya sendiri. CLI memeriksa versi baru dan menginstalnya untuk Anda, sehingga Anda selalu menjalankan rilis terbaru."
+      },
+      "installation": {
+        "title": "Petunjuk Instalasi",
+        "cli": "CLI: Unduh file untuk sistem Anda. Di Linux/macOS, buka terminal dan jalankan 'chmod +x filename' agar file dapat dijalankan. Lalu pindahkan ke /usr/local/bin."
+      },
+      "closedPlaces": "Perangkat lunak ini berisi enkripsi. Hukum Uni Eropa melarang penyediaannya ke, dan penggunaannya di, Rusia, Belarus, dan Korea Utara. Lisensi tidak diterbitkan di sana.",
+      "requirements": {
+        "title": "Persyaratan Sistem",
+        "windows": "Windows 10 atau lebih baru (64-bit)",
+        "macos": "macOS 11 (Big Sur) atau lebih baru",
+        "linux": "Distribusi Linux modern dengan glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Build uji tanpa tanda tangan",
+        "description": "Build uji aplikasi seluler Rediacc, dibuat dari cabang main terbaru. Build ini tidak ditandatangani dan belum ada di App Store atau Google Play, jadi bandingkan checksum SHA-256 sebelum menginstal.",
+        "checksum": "Checksum SHA-256",
+        "pending": "Belum dipublikasikan",
+        "androidApk": {
+          "name": "APK debug Android",
+          "note": "Diinstal langsung di ponsel atau emulator Android."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (tanpa tanda tangan)",
+          "note": "Format yang diterima Google Play. Untuk pengujian, pakai dengan bundletool."
+        },
+        "iosSimulator": {
+          "name": "Build iOS Simulator",
+          "note": "File .app yang di-zip untuk Simulator di Xcode. Tidak berjalan di iPhone."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Instal Rediacc CLI: Panduan Penyiapan Cepat",
+        "description": "Instal Rediacc CLI di Linux, macOS, atau Windows lewat APT, DNF, npm, atau unduhan langsung.",
+        "keywords": "instal rediacc, apt install, dnf install, npm install, instalasi CLI"
+      },
+      "hero": {
+        "title": "Instal Rediacc CLI",
+        "subtitle": "Pilih metode instalasi yang Anda sukai",
+        "downloadsNote": "Mencari biner CLI langsung?",
+        "downloadsLink": "Kunjungi halaman Unduhan"
+      },
+      "methods": {
+        "quick": {
+          "title": "Instal Cepat",
+          "description": "Disarankan. Menginstal dan memperbarui CLI untuk Anda."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Untuk Debian, Ubuntu, dan turunannya"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Untuk Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Untuk Alpine Linux dan turunannya"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Untuk Arch Linux dan turunannya"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "Untuk pengguna macOS dan Linux dengan Homebrew"
+        },
+        "binary": {
+          "title": "Unduhan Langsung",
+          "description": "Biner mandiri, tanpa perlu pengelola paket"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Untuk pengguna Docker"
+        }
+      },
+      "verify": {
+        "title": "Verifikasi Instalasi"
+      },
+      "architectures": {
+        "title": "Arsitektur yang Didukung",
+        "method": "Metode",
+        "platform": "Platform"
+      },
+      "copy": "Salin",
+      "copied": "Disalin!",
+      "platformFilter": {
+        "all": "Semua Metode",
+        "label": "Filter menurut platform"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Nama",
+          "contactNamePlaceholder": "Nama depan dan belakang",
+          "jobTitle": "Jabatan",
+          "jobTitlePlaceholder": "Peran",
+          "email": "Email kerja",
+          "emailPlaceholder": "anda@perusahaan.com",
+          "phone": "Telepon",
+          "phonePlaceholder": "Opsional",
+          "company": "Nama perusahaan",
+          "companyPlaceholder": "Perusahaan",
+          "website": "Situs web",
+          "websitePlaceholder": "https://example.com",
+          "country": "Negara",
+          "countryPlaceholder": "Pilih negara",
+          "partnerTypes": "Bagaimana Anda menjual? Pilih semua yang sesuai.",
+          "isDistributor": "Kami bekerja sebagai distributor dan menjual kembali lewat mitra lain.",
+          "howHeard": "Dari mana Anda mengetahui kami?",
+          "howHeardPlaceholder": "Pilih opsi",
+          "message": "Ada hal lain?",
+          "messagePlaceholder": "Ceritakan bisnis Anda dan pelanggan yang Anda layani.",
+          "consent": "Saya setuju dihubungi mengenai program kemitraan Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Reseller",
+          "msp": "Penyedia layanan terkelola",
+          "consultant": "Konsultan",
+          "distributor": "Distributor",
+          "referral": "Mitra referal"
+        },
+        "howHeardOptions": {
+          "search": "Mesin pencari",
+          "referral": "Rekan kerja atau teman",
+          "event": "Acara atau webinar",
+          "socialMedia": "Media sosial",
+          "blog": "Blog atau artikel",
+          "other": "Lainnya"
+        },
+        "submit": "Kirim permohonan",
+        "sending": "Mengirim...",
+        "success": {
+          "title": "Permohonan diterima",
+          "body": "Terima kasih atas permohonan Anda. Kami membaca setiap permohonan dan akan segera membalas lewat email."
+        },
+        "errors": {
+          "requiredFields": "Silakan isi nama, email kerja, perusahaan, negara, dan setidaknya satu cara Anda menjual.",
+          "consent": "Silakan setujui untuk dihubungi agar kami dapat membalas permohonan Anda.",
+          "captcha": "Silakan selesaikan captcha untuk melanjutkan.",
+          "captchaUnavailable": "Verifikasi tidak dapat dimuat: periksa koneksi Anda atau pemblokir iklan.",
+          "captchaRetry": "Muat ulang verifikasi",
+          "generic": "Terjadi kesalahan. Silakan coba lagi."
+        }
+      }
+    }
+  }
+}

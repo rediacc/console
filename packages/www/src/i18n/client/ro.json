@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Completați verificarea captcha.",
+  "captchaUnavailable": "Verificarea nu s-a putut încărca: verificați conexiunea sau un eventual blocator de reclame.",
+  "captchaRetry": "Reîncărcare verificare",
+  "common": {
+    "buttons": {
+      "close": "Închidere"
+    },
+    "close": "Închidere",
+    "search": {
+      "placeholder": "Căutați în documentație, soluții, funcții...",
+      "searching": "Se caută...",
+      "noResults": "Niciun rezultat",
+      "closeModal": "Închidere căutare",
+      "suggestions": {
+        "title": "Încercați:",
+        "differentKeywords": "Alte cuvinte-cheie sau termeni mai scurți",
+        "checkSpelling": "Să verificați ortografia",
+        "browseSolutions": "Să răsfoiți pagina de soluții",
+        "contactSupport": "Să contactați echipa de asistență"
+      },
+      "results": "Rezultatele căutării",
+      "unavailable": "Căutare indisponibilă",
+      "unavailableMessage": "Indexul de căutare nu a putut fi încărcat. Reîncărcați pagina sau contactați asistența dacă problema persistă."
+    }
+  },
+  "contactModal": {
+    "title": "Luați legătura cu noi",
+    "description": "Aveți o întrebare sau vreți să discutăm un proiect? Trimiteți-ne un mesaj.",
+    "fields": {
+      "name": "Nume",
+      "namePlaceholder": "Numele dumneavoastră",
+      "email": "E-mail",
+      "emailPlaceholder": "nume@firma.ro",
+      "subject": "Subiect",
+      "message": "Mesaj",
+      "messagePlaceholder": "Descrieți proiectul sau întrebarea..."
+    },
+    "subjects": {
+      "general": "Întrebare generală",
+      "technical": "Asistență tehnică",
+      "partnership": "Parteneriat",
+      "disasterRecovery": "Recuperare după dezastru",
+      "other": "Altceva"
+    },
+    "submit": "Trimitere mesaj",
+    "sending": "Se trimite...",
+    "success": "Mesaj trimis! Vă răspundem în cel mult 48 de ore.",
+    "error": "A apărut o problemă. Încercați din nou.",
+    "close": "Închidere",
+    "errorRequiredFields": "Completați numele, e-mailul și mesajul."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Documentație",
+    "search": "Căutare",
+    "selectLanguage": "Alegeți limba"
+  },
+  "newsletter": {
+    "description": "Un e-mail scurt pe lună. Noutăți despre produs și sfaturi de găzduire proprie.",
+    "errorGeneric": "A apărut o problemă. Încercați din nou.",
+    "errorRequiredEmail": "Introduceți adresa de e-mail.",
+    "pageDescription": "Un e-mail scurt, o dată pe lună. Funcții noi, sfaturi de găzduire proprie și lecții învățate pe pielea noastră.",
+    "pageTitle": "Fiți la curent",
+    "placeholder": "Adresa de e-mail",
+    "privacyNote": "Vă respectăm confidențialitatea. Vă puteți dezabona oricând.",
+    "returnPopup": {
+      "title": "Doriți un tur ghidat?",
+      "description": "Abonați-vă la noutățile despre produs și programați o sesiune de configurare în direct cu echipa noastră.",
+      "cta": "Abonare și programare",
+      "close": "Închidere fereastră",
+      "note": "Folosim adresa de e-mail pentru a trimite noutăți despre produs. Vă puteți dezabona oricând."
+    },
+    "roiGate": {
+      "title": "Primiți raportul ROI detaliat",
+      "description": "Introduceți adresa de e-mail pentru a vedea costurile detaliate și analiza economiilor.",
+      "unlock": "Vedeți raportul"
+    },
+    "subscribe": "Abonare",
+    "successMessage": "Verificați căsuța de e-mail pentru a confirma abonarea.",
+    "title": "Newsletter"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Columbia Britanică",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland și Labrador",
+        "northwest-territories": "Teritoriile de Nord-Vest",
+        "nova-scotia": "Noua Scoție",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Insula Prințului Eduard",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Crimeea",
+        "donetsk": "Regiunea Donețk",
+        "kherson": "Regiunea Herson",
+        "luhansk": "Regiunea Luhansk",
+        "zaporizhzhia": "Regiunea Zaporijjea",
+        "occupied": "alte zone ocupate",
+        "north": "partea de nord"
+      },
+      "choice": {
+        "guessed": "Dedusă din conexiunea dumneavoastră. Schimbați-o dacă este greșită.",
+        "placeholder": "Alegeți"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Contactați vânzările"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Obțineți sinteza tehnică",
+        "description": "Un PDF gratuit de 6 pagini, în engleză, pentru responsabili tehnici. Vă trimitem linkul pe e-mail.",
+        "buttonLabel": "Descărcare sinteză",
+        "dismissLabel": "Închidere"
+      },
+      "leadMagnetModal": {
+        "title": "Obțineți sinteza tehnică",
+        "description": "Introduceți adresa de e-mail de serviciu. Vă trimitem linkul către PDF, care este în engleză.",
+        "emailLabel": "E-mail de serviciu",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Trimiteți-mi PDF-ul",
+        "sendingLabel": "Se trimite...",
+        "successTitle": "PDF-ul este pe drum",
+        "successBody": "L-am deschis într-o filă nouă și am trimis linkul pe e-mail. Această fereastră se închide imediat.",
+        "errorGeneric": "A apărut o problemă. Încercați din nou sau scrieți-ne la support@rediacc.com.",
+        "captchaRequired": "Completați verificarea captcha.",
+        "captchaUnavailable": "Verificarea nu s-a putut încărca: verificați conexiunea sau un eventual blocator de reclame.",
+        "captchaRetry": "Reîncărcare verificare",
+        "disclaimer": "Trimitem un e-mail cu linkul și unul în care vă întrebăm dacă doriți newsletterul nostru.",
+        "closeLabel": "Închidere",
+        "errorRequiredEmail": "Introduceți adresa de e-mail."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Locație și limbă",
+    "location": "Locație",
+    "language": "Limbă",
+    "currency": "Monedă",
+    "noMatch": "Niciun rezultat",
+    "stored": "Păstrăm alegerea pe acest dispozitiv.",
+    "loading": "Se încarcă",
+    "failed": "Meniul nu s-a încărcat. Verificați conexiunea și încercați din nou sau alegeți o limbă aici."
+  },
+  "regionPicker": {
+    "title": "Alegeți regiunea contului",
+    "subtitle": "Contul, facturarea și configurațiile se păstrează în regiunea aleasă.",
+    "reassurance": "Aplicațiile dumneavoastră și datele lor rulează pe propriile dumneavoastră servere. Backupurile găzduite de Rediacc sunt stocate tot în regiune.",
+    "footer": "Alegeți regiunea cea mai apropiată sau pe cea cerută de organizația dumneavoastră.",
+    "footerNote": "Alegerea nu mai poate fi schimbată după crearea contului.",
+    "resolving": "Se caută regiunea...",
+    "countdown": "Vă ducem în {{region}} în {{seconds}} secunde.",
+    "countdownAnnounce": "Vă ducem în {{region}} în {{seconds}} secunde. Alegeți „Anulare” ca să rămâneți aici sau „Schimbare regiune” ca să alegeți alta.",
+    "cancel": "Anulare",
+    "change": "Schimbare regiune",
+    "enterprise": "Client Enterprise?",
+    "lookup": {
+      "description": "Introduceți e-mailul de serviciu pentru a găsi pagina de conectare a organizației.",
+      "label": "E-mail de serviciu",
+      "placeholder": "nume@firma.ro",
+      "privacy": "Pentru găsirea regiunii se trimite doar domeniul. E-mailul doar precompletează pagina de conectare.",
+      "submit": "Continuare",
+      "checking": "Se verifică...",
+      "back": "Înapoi la regiuni",
+      "invalid": "Introduceți domeniul companiei, de exemplu company.com.",
+      "miss": "Nu există o conectare de companie pentru acest domeniu. Alegeți o regiune.",
+      "error": "Căutarea nu este disponibilă acum. Alegeți o regiune."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Capitole"
+    }
+  }
+}

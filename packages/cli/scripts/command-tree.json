@@ -6634,6 +6634,42 @@
       "subcommands": []
     },
     {
+      "name": "telemetry",
+      "descriptionKey": "commands.telemetry.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "off",
+          "descriptionKey": "commands.telemetry.off.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "on",
+          "descriptionKey": "commands.telemetry.on.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "status",
+          "descriptionKey": "commands.telemetry.status.description",
+          "options": [
+            {
+              "flags": "--json",
+              "descriptionKey": "options.json",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        }
+      ]
+    },
+    {
       "name": "completion",
       "descriptionKey": "commands.completion.description",
       "options": [],

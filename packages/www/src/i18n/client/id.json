@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Silakan selesaikan verifikasi captcha.",
+  "captchaUnavailable": "Verifikasi tidak dapat dimuat: periksa koneksi Anda atau pemblokir iklan.",
+  "captchaRetry": "Muat ulang verifikasi",
+  "common": {
+    "buttons": {
+      "close": "Tutup"
+    },
+    "close": "Tutup",
+    "search": {
+      "placeholder": "Cari dokumentasi, solusi, fitur...",
+      "searching": "Mencari...",
+      "noResults": "Tidak ada hasil",
+      "closeModal": "Tutup pencarian",
+      "suggestions": {
+        "title": "Coba:",
+        "differentKeywords": "Kata kunci lain atau istilah yang lebih pendek",
+        "checkSpelling": "Memeriksa ejaan",
+        "browseSolutions": "Melihat halaman solusi kami",
+        "contactSupport": "Menghubungi tim dukungan kami"
+      },
+      "results": "Hasil pencarian",
+      "unavailable": "Pencarian Tidak Tersedia",
+      "unavailableMessage": "Indeks pencarian tidak dapat dimuat. Silakan muat ulang halaman, atau hubungi dukungan jika masalah berlanjut."
+    }
+  },
+  "contactModal": {
+    "title": "Hubungi Kami",
+    "description": "Ada pertanyaan atau ingin membahas proyek? Kirimi kami pesan.",
+    "fields": {
+      "name": "Nama",
+      "namePlaceholder": "Nama Anda",
+      "email": "Email",
+      "emailPlaceholder": "anda@perusahaan.com",
+      "subject": "Subjek",
+      "message": "Pesan",
+      "messagePlaceholder": "Ceritakan proyek atau pertanyaan Anda..."
+    },
+    "subjects": {
+      "general": "Pertanyaan Umum",
+      "technical": "Dukungan Teknis",
+      "partnership": "Kemitraan",
+      "disasterRecovery": "Pemulihan Bencana",
+      "other": "Lainnya"
+    },
+    "submit": "Kirim Pesan",
+    "sending": "Mengirim...",
+    "success": "Pesan terkirim! Kami akan menghubungi Anda dalam 48 jam.",
+    "error": "Terjadi kesalahan. Silakan coba lagi.",
+    "close": "Tutup",
+    "errorRequiredFields": "Silakan isi nama, email, dan pesan Anda."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Dokumentasi",
+    "search": "Cari",
+    "selectLanguage": "Pilih bahasa"
+  },
+  "newsletter": {
+    "description": "Satu email singkat sebulan. Berita produk dan tips self-hosting.",
+    "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
+    "errorRequiredEmail": "Silakan masukkan alamat email Anda.",
+    "pageDescription": "Email singkat, sekali sebulan. Fitur baru, tips self-hosting, dan pelajaran yang kami dapat dengan susah payah.",
+    "pageTitle": "Ikuti Kabar Terbaru",
+    "placeholder": "Alamat email Anda",
+    "privacyNote": "Kami menghormati privasi Anda. Berhenti berlangganan kapan saja.",
+    "returnPopup": {
+      "title": "Mau panduan langsung?",
+      "description": "Berlangganan pembaruan produk dan buat janji temu penyiapan secara langsung dengan tim kami.",
+      "cta": "Berlangganan & Buat Janji",
+      "close": "Tutup popup",
+      "note": "Kami memakai email Anda untuk mengirim pembaruan produk. Anda dapat berhenti berlangganan kapan saja."
+    },
+    "roiGate": {
+      "title": "Dapatkan laporan ROI terperinci Anda",
+      "description": "Masukkan email Anda untuk melihat rincian biaya lengkap dan analisis penghematan.",
+      "unlock": "Lihat Laporan"
+    },
+    "subscribe": "Berlangganan",
+    "successMessage": "Periksa kotak masuk Anda untuk mengonfirmasi langganan.",
+    "title": "Buletin"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "British Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland dan Labrador",
+        "northwest-territories": "Northwest Territories",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prince Edward Island",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krimea",
+        "donetsk": "wilayah Donetsk",
+        "kherson": "wilayah Kherson",
+        "luhansk": "wilayah Luhansk",
+        "zaporizhzhia": "wilayah Zaporizhzhia",
+        "occupied": "wilayah pendudukan lain",
+        "north": "bagian utara"
+      },
+      "choice": {
+        "guessed": "Diperkirakan dari koneksi Anda. Silakan ubah jika salah.",
+        "placeholder": "Silakan pilih"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Hubungi Tim Penjualan"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Dapatkan ringkasan teknis",
+        "description": "PDF gratis 6 halaman, dalam bahasa Inggris, untuk penanggung jawab teknis. Kami mengirimkan tautannya lewat email.",
+        "buttonLabel": "Unduh ringkasan",
+        "dismissLabel": "Abaikan"
+      },
+      "leadMagnetModal": {
+        "title": "Dapatkan ringkasan teknis",
+        "description": "Masukkan email kerja Anda. Kami mengirimkan tautan ke PDF, yang ditulis dalam bahasa Inggris.",
+        "emailLabel": "Email kerja",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Kirimi saya PDF",
+        "sendingLabel": "Mengirim...",
+        "successTitle": "PDF sedang dikirim",
+        "successBody": "Kami sudah membukanya di tab baru dan mengirim tautannya lewat email. Jendela ini akan segera ditutup.",
+        "errorGeneric": "Terjadi kesalahan. Silakan coba lagi atau hubungi support@rediacc.com.",
+        "captchaRequired": "Silakan selesaikan verifikasi captcha.",
+        "captchaUnavailable": "Verifikasi tidak dapat dimuat: periksa koneksi Anda atau pemblokir iklan.",
+        "captchaRetry": "Muat ulang verifikasi",
+        "disclaimer": "Kami mengirim satu email berisi tautan dan satu email yang menanyakan apakah Anda ingin menerima buletin kami.",
+        "closeLabel": "Tutup",
+        "errorRequiredEmail": "Silakan masukkan alamat email Anda."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Lokasi dan bahasa",
+    "location": "Lokasi",
+    "language": "Bahasa",
+    "currency": "Mata uang",
+    "noMatch": "Tidak ada yang ditemukan",
+    "stored": "Kami menyimpan pilihan Anda di perangkat ini.",
+    "loading": "Memuat",
+    "failed": "Menu tidak dapat dimuat. Periksa koneksi Anda dan coba lagi, atau pilih bahasa di sini."
+  },
+  "regionPicker": {
+    "title": "Pilih wilayah akun Anda",
+    "subtitle": "Akun, penagihan, dan konfigurasi Anda disimpan di wilayah yang Anda pilih.",
+    "reassurance": "Aplikasi Anda beserta datanya berjalan di server Anda sendiri. Cadangan yang di-hosting Rediacc juga disimpan di wilayah tersebut.",
+    "footer": "Pilih wilayah yang terdekat dengan Anda, atau yang diwajibkan organisasi Anda.",
+    "footerNote": "Ini tidak dapat diubah setelah pendaftaran.",
+    "resolving": "Mencari wilayah Anda...",
+    "countdown": "Mengarahkan Anda ke {{region}} dalam {{seconds}} detik.",
+    "countdownAnnounce": "Mengarahkan Anda ke {{region}} dalam {{seconds}} detik. Pilih Batal untuk tetap di sini, atau Ganti wilayah untuk memilih yang lain.",
+    "cancel": "Batal",
+    "change": "Ganti wilayah",
+    "enterprise": "Pelanggan Enterprise?",
+    "lookup": {
+      "description": "Masukkan email kerja Anda untuk menemukan halaman masuk organisasi Anda.",
+      "label": "Email kerja",
+      "placeholder": "anda@perusahaan.com",
+      "privacy": "Hanya domain yang dikirim untuk mencari wilayah Anda. Email Anda hanya dipakai untuk mengisi halaman masuk.",
+      "submit": "Lanjutkan",
+      "checking": "Memeriksa...",
+      "back": "Kembali ke wilayah",
+      "invalid": "Masukkan domain perusahaan, misalnya perusahaan.com.",
+      "miss": "Tidak ditemukan halaman masuk perusahaan untuk domain itu. Silakan pilih wilayah.",
+      "error": "Pencarian sedang tidak tersedia. Silakan pilih wilayah."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Bab"
+    }
+  }
+}

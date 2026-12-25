@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Uzteikt līgumus šeit",
+        "intro": "Šeit varat uzteikt maksas plānu bez pierakstīšanās. Plāns pēc tam darbojas līdz jau apmaksātā laika beigām. Uzreiz saņemsiet e-pastu ar datumu un laiku.",
+        "button": "Uzteikt tagad",
+        "declaration": "Es uzsaku turpmāk norādīto līgumu.",
+        "doneTitle": "Jūsu uzteikums ir saņemts",
+        "otherAsk": "Vai pēdējo 14 dienu laikā veicāt pasūtījumu kā privātpersona?"
+      },
+      "withdraw": {
+        "title": "Atteikties no līguma",
+        "intro": "Ja pasūtījāt kā privātpersona, varat 14 dienu laikā atteikties no līguma, neminot iemeslu. Ja pēdējā diena ir brīvdiena vai svētku diena, ņem vērā nākamo darba dienu. Uzreiz saņemsiet e-pastu ar datumu un laiku.",
+        "button": "Apstiprināt atteikumu",
+        "declaration": "Es atsakos no turpmāk norādītā līguma.",
+        "doneTitle": "Jūsu atteikums ir saņemts",
+        "otherAsk": "Vai vēlaties izbeigt plānu, kas darbojas jau ilgāk?"
+      },
+      "fields": {
+        "name": "Vārds, uzvārds",
+        "accountEmail": "Jūsu konta e-pasta adrese",
+        "contractRef": "Rēķina vai līguma numurs (neobligāti)",
+        "cause": "Uzteikuma veids",
+        "reason": "Iemesls",
+        "when": "Līguma beigas",
+        "day": "Diena",
+        "receiptEmail": "Cita e-pasta adrese apstiprinājumam (neobligāti)"
+      },
+      "hints": {
+        "accountEmail": "Pēc tās atradīsim jūsu līgumu.",
+        "contractRef": "Tas ir norādīts rēķinā. Līgumu atradīsim arī bez tā.",
+        "receiptEmail": "Citādi apstiprinājumu nosūtīsim uz jūsu konta adresi."
+      },
+      "cause": {
+        "ordinary": "Parasts uzteikums",
+        "forCause": "Uzteikums svarīga iemesla dēļ"
+      },
+      "when": {
+        "earliest": "Pēc iespējas drīzāk",
+        "day": "Noteiktā dienā"
+      },
+      "sending": "Notiek sūtīšana...",
+      "errors": {
+        "required": "Lūdzu, ievadiet savu vārdu, uzvārdu un sava konta e-pasta adresi.",
+        "day": "Lūdzu, izvēlieties dienu.",
+        "failed": "Neizdevās nosūtīt. Lūdzu, mēģiniet vēlreiz vai rakstiet mums e-pastu."
+      },
+      "done": {
+        "mail": "Esam nosūtījuši jums apstiprinājumu pa e-pastu. To varat saglabāt arī šeit.",
+        "noMail": "Esam to saņēmuši, taču e-pasts vēl nav nosūtīts. Lūdzu, saglabājiet apstiprinājumu šeit.",
+        "save": "Saglabāt apstiprinājumu",
+        "received": "Saņemts",
+        "reference": "Atsauce",
+        "next": "Arī konta īpašnieks saņem e-pastu ar pogu, kas to izpilda uzreiz. Ja pogu neizmanto, to izdara kāds no mums. Abos gadījumos jūsu paziņojums ir spēkā no iepriekš norādītā laika."
+      },
+      "byMail": "Varat arī rakstīt mums:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Lejupielādēt Rediacc CLI visām platformām | Rediacc",
+        "description": "Lejupielādējiet Rediacc CLI operētājsistēmām Windows, macOS un Linux.",
+        "keywords": "Rediacc lejupielāde, CLI, komandrinda, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Lejupielādēt Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Izlaists"
+      },
+      "sections": {
+        "cli": "Komandrindas saskarne (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64 bitu)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Lejupielādēt"
+      },
+      "cli": {
+        "description": "Mazs, ātrs rīks, ko palaiž termināļa logā. Labi der serveriem, kurus pārvaldāt bez ekrāna, vai vienas komandas izpildei daudzās ierīcēs vienlaikus. Pieslēdzieties serveriem, izpildiet komandas, izplatiet atjauninājumus. Pārlūks nav vajadzīgs."
+      },
+      "noReleases": "Šobrīd neviens laidiens nav pieejams. Lūdzu, ieskatieties vēlāk.",
+      "autoUpdate": {
+        "title": "Par automātisko atjaunināšanu",
+        "description": "Rediacc CLI atjaunina sevi pats. Tas pārbauda, vai ir jaunas versijas, un tās instalē, tāpēc vienmēr lietojat jaunāko laidienu."
+      },
+      "installation": {
+        "title": "Instalēšanas norādījumi",
+        "cli": "CLI: lejupielādējiet savai sistēmai paredzēto failu. Linux/macOS sistēmā atveriet termināli un izpildiet 'chmod +x filename', lai failu varētu palaist. Pēc tam pārvietojiet to uz /usr/local/bin."
+      },
+      "closedPlaces": "Šajā programmatūrā ir šifrēšana. Eiropas Savienības tiesību akti aizliedz to piegādāt Krievijai, Baltkrievijai un Ziemeļkorejai un lietot tajās. Licences tur netiek izsniegtas.",
+      "requirements": {
+        "title": "Sistēmas prasības",
+        "windows": "Windows 10 vai jaunāka (64 bitu)",
+        "macos": "macOS 11 (Big Sur) vai jaunāka",
+        "linux": "Mūsdienīga Linux distribūcija ar glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Neparakstīti testa būvējumi",
+        "description": "Rediacc mobilās lietotnes testa būvējumi no jaunākā galvenā zara. Tie nav parakstīti un vēl nav pieejami App Store vai Google Play, tāpēc pirms instalēšanas salīdziniet SHA-256 kontrolsummu.",
+        "checksum": "SHA-256 kontrolsumma",
+        "pending": "Vēl nav publicēts",
+        "androidApk": {
+          "name": "Android atkļūdošanas APK",
+          "note": "Instalējams tieši Android tālrunī vai emulatorā."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (neparakstīts)",
+          "note": "Formāts, ko pieņem Google Play. Testēšanai lietojiet to ar bundletool."
+        },
+        "iosSimulator": {
+          "name": "iOS Simulator būvējums",
+          "note": "Zip arhīvā saspiesta .app pakotne Xcode simulatoram. iPhone tā nedarbojas."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Instalēt Rediacc CLI: īss uzstādīšanas ceļvedis",
+        "description": "Instalējiet Rediacc CLI operētājsistēmās Linux, macOS vai Windows ar APT, DNF, npm vai tiešu lejupielādi.",
+        "keywords": "rediacc instalēšana, apt install, dnf install, npm install, CLI instalēšana"
+      },
+      "hero": {
+        "title": "Instalēt Rediacc CLI",
+        "subtitle": "Izvēlieties sev ērtāko instalēšanas veidu",
+        "downloadsNote": "Meklējat CLI bināros failus?",
+        "downloadsLink": "Atveriet lejupielāžu lapu"
+      },
+      "methods": {
+        "quick": {
+          "title": "Ātrā instalēšana",
+          "description": "Ieteicams. Instalē un atjaunina CLI jūsu vietā."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "Debian, Ubuntu un atvasinātām sistēmām"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "Fedora, RHEL, CentOS, Rocky Linux sistēmām"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "Alpine Linux un atvasinātām sistēmām"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "Arch Linux un atvasinātām sistēmām"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "macOS un Linux lietotājiem ar Homebrew"
+        },
+        "binary": {
+          "title": "Tiešā lejupielāde",
+          "description": "Atsevišķs binārais fails, pakotņu pārvaldnieks nav vajadzīgs"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "Docker lietotājiem"
+        }
+      },
+      "verify": {
+        "title": "Pārbaudīt instalāciju"
+      },
+      "architectures": {
+        "title": "Atbalstītās arhitektūras",
+        "method": "Veids",
+        "platform": "Platforma"
+      },
+      "copy": "Kopēt",
+      "copied": "Nokopēts!",
+      "platformFilter": {
+        "all": "Visi veidi",
+        "label": "Filtrēt pēc platformas"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Vārds",
+          "contactNamePlaceholder": "Vārds un uzvārds",
+          "jobTitle": "Amats",
+          "jobTitlePlaceholder": "Loma",
+          "email": "Darba e-pasts",
+          "emailPlaceholder": "jus@uznemums.lv",
+          "phone": "Tālrunis",
+          "phonePlaceholder": "Neobligāti",
+          "company": "Uzņēmuma nosaukums",
+          "companyPlaceholder": "Uzņēmums",
+          "website": "Tīmekļa vietne",
+          "websitePlaceholder": "https://example.com",
+          "country": "Valsts",
+          "countryPlaceholder": "Izvēlieties valsti",
+          "partnerTypes": "Kā jūs pārdodat? Atzīmējiet visu, kas atbilst.",
+          "isDistributor": "Strādājam kā izplatītājs un pārdodam ar citu partneru starpniecību.",
+          "howHeard": "Kā jūs par mums uzzinājāt?",
+          "howHeardPlaceholder": "Izvēlieties",
+          "message": "Vai vēlaties ko piebilst?",
+          "messagePlaceholder": "Pastāstiet par savu uzņēmumu un klientiem, kurus apkalpojat.",
+          "consent": "Piekrītu, ka ar mani sazinās par Rediacc partneru programmu."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Tālākpārdevējs",
+          "msp": "Pārvaldīto pakalpojumu sniedzējs",
+          "consultant": "Konsultants",
+          "distributor": "Izplatītājs",
+          "referral": "Ieteikumu partneris"
+        },
+        "howHeardOptions": {
+          "search": "Meklētājprogramma",
+          "referral": "Kolēģis vai draugs",
+          "event": "Pasākums vai vebinārs",
+          "socialMedia": "Sociālie tīkli",
+          "blog": "Emuārs vai raksts",
+          "other": "Kas cits"
+        },
+        "submit": "Iesniegt pieteikumu",
+        "sending": "Notiek sūtīšana...",
+        "success": {
+          "title": "Pieteikums saņemts",
+          "body": "Paldies par pieteikumu. Izlasām katru pieteikumu un drīzumā atbildēsim pa e-pastu."
+        },
+        "errors": {
+          "requiredFields": "Lūdzu, norādiet savu vārdu, darba e-pastu, uzņēmumu, valsti un vismaz vienu pārdošanas veidu.",
+          "consent": "Lūdzu, piekrītiet saziņai, lai mēs varētu atbildēt uz jūsu pieteikumu.",
+          "captcha": "Lūdzu, izpildiet captcha pārbaudi, lai turpinātu.",
+          "captchaUnavailable": "Neizdevās ielādēt pārbaudi: pārbaudiet savienojumu vai reklāmu bloķētāju.",
+          "captchaRetry": "Ielādēt pārbaudi vēlreiz",
+          "generic": "Radās kļūda. Lūdzu, mēģiniet vēlreiz."
+        }
+      }
+    }
+  }
+}

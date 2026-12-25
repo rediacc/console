@@ -47,7 +47,27 @@
       "widget": "install-tabs",
       "titleKey": "stepLabels.installCli",
       "docsPath": "/en/docs/tutorial-installation",
-      "shortProse": "Install the rdc CLI on your laptop with the one-liner from the install page."
+      "shortProse": "Install the rdc CLI on your laptop with the one-liner from the install page.",
+      "prose": {
+        "bg": "Инсталирайте rdc CLI на лаптопа си с командата от един ред от страницата за инсталиране.",
+        "cs": "Nainstalujte si na notebook rdc CLI jednořádkovým příkazem ze stránky instalace.",
+        "da": "Installer rdc CLI på din bærbare med one-lineren fra installationssiden.",
+        "el": "Εγκαταστήστε το rdc CLI στον φορητό σας με την εντολή μίας γραμμής από τη σελίδα εγκατάστασης.",
+        "fi": "Asenna rdc CLI kannettavallesi asennussivun yhden rivin komennolla.",
+        "hr": "Instalirajte rdc CLI na prijenosno računalo naredbom od jednog retka sa stranice za instalaciju.",
+        "hu": "Telepítse az rdc CLI-t a laptopjára a telepítési oldalon található egysoros paranccsal.",
+        "id": "Instal rdc CLI di laptop Anda dengan perintah satu baris dari halaman instalasi.",
+        "lt": "Įdiekite rdc CLI savo nešiojamajame kompiuteryje vienos eilutės komanda iš diegimo puslapio.",
+        "lv": "Instalējiet rdc CLI savā klēpjdatorā ar vienas rindas komandu no instalēšanas lapas.",
+        "nl": "Installeer de rdc CLI op uw laptop met de one-liner van de installatiepagina.",
+        "pl": "Zainstaluj CLI rdc na swoim laptopie jednym poleceniem ze strony instalacji.",
+        "ro": "Instalați CLI-ul rdc pe laptop cu comanda de o singură linie de pe pagina de instalare.",
+        "sk": "Nainštalujte si na notebook rdc CLI jednoriadkovým príkazom z inštalačnej stránky.",
+        "sl": "Na svoj prenosnik namestite rdc CLI z enovrstičnim ukazom s strani za namestitev.",
+        "sv": "Installera rdc CLI på din bärbara dator med enradskommandot från installationssidan.",
+        "th": "ติดตั้ง rdc CLI บนแล็ปท็อปของคุณด้วยคำสั่งบรรทัดเดียวจากหน้าติดตั้ง",
+        "zh-Hant": "使用安裝頁面上的單行指令，在您的筆記型電腦上安裝 rdc CLI。"
+      }
     },
     {
       "id": "login-cli",
@@ -69,7 +89,25 @@
         "et": "Logi oma Rediacc tellimisse CLI kaudu, et litsents ära tuntaks.",
         "ko": "CLI에서 Rediacc 구독에 로그인하여 라이선스가 인식되도록 합니다.",
         "pt": "Inicie sessão na sua subscrição Rediacc a partir da CLI para que a sua licença seja reconhecida.",
-        "it": "Accedi al tuo abbonamento Rediacc dalla CLI in modo che la tua licenza venga riconosciuta."
+        "it": "Accedi al tuo abbonamento Rediacc dalla CLI in modo che la tua licenza venga riconosciuta.",
+        "bg": "Влезте от CLI в абонамента си за Rediacc, за да бъде разпознат лицензът ви.",
+        "cs": "Přihlaste se z CLI ke svému předplatnému Rediacc, aby byla rozpoznána vaše licence.",
+        "da": "Log ind på dit Rediacc-abonnement fra CLI'en, så din licens genkendes.",
+        "el": "Συνδεθείτε στη συνδρομή σας Rediacc από το CLI, ώστε να αναγνωριστεί η άδεια χρήσης σας.",
+        "fi": "Kirjaudu CLI:stä Rediaccin jatkuvaan tilaukseesi, jotta lisenssisi tunnistetaan.",
+        "hr": "Iz CLI-ja se prijavite u svoju pretplatu na Rediacc kako bi vaša licenca bila prepoznata.",
+        "hu": "Jelentkezzen be a CLI-ből a Rediacc-előfizetésébe, hogy a rendszer felismerje a licencét.",
+        "id": "Masuk ke langganan Rediacc Anda dari CLI agar lisensi Anda dikenali.",
+        "lt": "Iš CLI prisijunkite prie savo Rediacc prenumeratos, kad būtų atpažinta jūsų licencija.",
+        "lv": "Pierakstieties savā Rediacc abonementā no CLI, lai jūsu licence tiktu atpazīta.",
+        "nl": "Log vanuit de CLI in op uw Rediacc-abonnement, zodat uw licentie wordt herkend.",
+        "pl": "Zaloguj się z CLI do swojej subskrypcji Rediacc, aby twoja licencja została rozpoznana.",
+        "ro": "Conectați-vă din CLI la abonamentul Rediacc, ca licența să fie recunoscută.",
+        "sk": "Prihláste sa z CLI k svojmu predplatnému Rediacc, aby sa rozpoznala vaša licencia.",
+        "sl": "Iz CLI se prijavite v svojo naročnino Rediacc, da bo vaša licenca prepoznana.",
+        "sv": "Logga in på ditt Rediacc-abonnemang från CLI:t så att din licens känns igen.",
+        "th": "เข้าสู่การสมัครสมาชิก Rediacc ของคุณจาก CLI เพื่อให้ระบบรู้จักใบอนุญาตใช้งานของคุณ",
+        "zh-Hant": "從 CLI 登入您的 Rediacc 訂閱，讓系統辨識您的授權。"
       }
     },
     {
@@ -79,7 +117,27 @@
       "titleKey": "stepLabels.generateKey",
       "docsPath": "/en/docs/tutorial-ssh-keys",
       "shortProse": "Generate an Ed25519 SSH key on your laptop once; the same key works for every server.",
-      "optional": true
+      "optional": true,
+      "prose": {
+        "bg": "Генерирайте веднъж SSH ключ Ed25519 на лаптопа си; същият ключ работи за всеки сървър.",
+        "cs": "Jednou si na notebooku vygenerujte SSH klíč Ed25519; stejný klíč funguje pro všechny servery.",
+        "da": "Generér en Ed25519 SSH-nøgle på din bærbare én gang; den samme nøgle virker til alle servere.",
+        "el": "Δημιουργήστε μία φορά στον φορητό σας ένα κλειδί SSH Ed25519. Το ίδιο κλειδί λειτουργεί για όλους τους διακομιστές.",
+        "fi": "Luo kannettavallasi kerran Ed25519-SSH-avain; sama avain toimii kaikilla palvelimilla.",
+        "hr": "Jednom generirajte Ed25519 SSH ključ na prijenosnom računalu; isti ključ radi za svaki poslužitelj.",
+        "hu": "Hozzon létre egyszer egy Ed25519 SSH-kulcsot a laptopján; ugyanaz a kulcs minden kiszolgálóhoz használható.",
+        "id": "Buat kunci SSH Ed25519 di laptop Anda satu kali; kunci yang sama berlaku untuk semua server.",
+        "lt": "Vieną kartą savo nešiojamajame kompiuteryje sugeneruokite Ed25519 SSH raktą; tas pats raktas tinka kiekvienam serveriui.",
+        "lv": "Vienreiz savā klēpjdatorā ģenerējiet Ed25519 SSH atslēgu; viena un tā pati atslēga der visiem serveriem.",
+        "nl": "Genereer eenmaal een Ed25519 SSH-sleutel op uw laptop; dezelfde sleutel werkt voor elke server.",
+        "pl": "Wygeneruj raz na swoim laptopie klucz SSH Ed25519; ten sam klucz działa na każdym serwerze.",
+        "ro": "Generați o singură dată o cheie SSH Ed25519 pe laptop; aceeași cheie funcționează pentru toate serverele.",
+        "sk": "Raz si na notebooku vygenerujte kľúč SSH typu Ed25519; ten istý kľúč funguje pre každý server.",
+        "sl": "Na prenosniku enkrat ustvarite ključ SSH Ed25519; isti ključ deluje za vse strežnike.",
+        "sv": "Skapa en Ed25519 SSH-nyckel en gång på din bärbara dator; samma nyckel fungerar för alla servrar.",
+        "th": "สร้างคีย์ SSH แบบ Ed25519 บนแล็ปท็อปของคุณเพียงครั้งเดียว คีย์เดียวกันใช้ได้กับทุกเซิร์ฟเวอร์",
+        "zh-Hant": "在您的筆記型電腦上產生一次 Ed25519 SSH 金鑰；同一把金鑰適用於所有伺服器。"
+      }
     },
     {
       "id": "authorize-server",
@@ -87,7 +145,27 @@
       "markerIndex": 1,
       "titleKey": "stepLabels.authorizeServer",
       "docsPath": "/en/docs/tutorial-ssh-keys",
-      "shortProse": "Authorize the key on your first server with ssh-copy-id so future logins skip the password."
+      "shortProse": "Authorize the key on your first server with ssh-copy-id so future logins skip the password.",
+      "prose": {
+        "bg": "Упълномощете ключа на първия си сървър с ssh-copy-id, за да не се иска парола при следващите влизания.",
+        "cs": "Autorizujte klíč na svém prvním serveru pomocí ssh-copy-id, aby se při dalších přihlášeních nevyžadovalo heslo.",
+        "da": "Godkend nøglen på din første server med ssh-copy-id, så fremtidige logins sker uden adgangskode.",
+        "el": "Εξουσιοδοτήστε το κλειδί στον πρώτο σας διακομιστή με το ssh-copy-id, ώστε οι επόμενες συνδέσεις να μη ζητούν κωδικό πρόσβασης.",
+        "fi": "Valtuuta avain ensimmäisellä palvelimellasi ssh-copy-id-komennolla, niin myöhemmät kirjautumiset eivät kysy salasanaa.",
+        "hr": "Autorizirajte ključ na svom prvom poslužitelju pomoću ssh-copy-id kako se pri sljedećim prijavama ne bi tražila lozinka.",
+        "hu": "Engedélyezze a kulcsot az első kiszolgálóján az ssh-copy-id paranccsal, hogy a későbbi bejelentkezésekhez ne kelljen jelszó.",
+        "id": "Otorisasi kunci di server pertama Anda dengan ssh-copy-id agar login berikutnya tidak memerlukan kata sandi.",
+        "lt": "Suteikite raktui prieigą pirmajame serveryje su ssh-copy-id, kad kitą kartą prisijungiant nereikėtų slaptažodžio.",
+        "lv": "Autorizējiet atslēgu savā pirmajā serverī ar ssh-copy-id, lai turpmāk pierakstoties parole nebūtu vajadzīga.",
+        "nl": "Autoriseer de sleutel op uw eerste server met ssh-copy-id, zodat u bij volgende aanmeldingen geen wachtwoord nodig hebt.",
+        "pl": "Autoryzuj klucz na pierwszym serwerze poleceniem ssh-copy-id, aby kolejne logowania nie wymagały hasła.",
+        "ro": "Autorizați cheia pe primul server cu ssh-copy-id, ca autentificările următoare să nu mai ceară parola.",
+        "sk": "Autorizujte kľúč na svojom prvom serveri pomocou ssh-copy-id, aby ďalšie prihlásenia nevyžadovali heslo.",
+        "sl": "S ssh-copy-id pooblastite ključ na svojem prvem strežniku, da pri naslednjih prijavah geslo ne bo potrebno.",
+        "sv": "Auktorisera nyckeln på din första server med ssh-copy-id, så att framtida inloggningar slipper lösenordet.",
+        "th": "ให้สิทธิ์คีย์บนเซิร์ฟเวอร์แรกด้วย ssh-copy-id เพื่อให้การเข้าสู่ระบบครั้งต่อไปไม่ต้องใช้รหัสผ่าน",
+        "zh-Hant": "使用 ssh-copy-id 在您的第一台伺服器上授權金鑰，之後登入即不需密碼。"
+      }
     },
     {
       "id": "register-server",
@@ -95,7 +173,27 @@
       "markerIndex": 0,
       "titleKey": "stepLabels.registerServer",
       "docsPath": "/en/docs/tutorial-add-server",
-      "shortProse": "Register the server by giving it a local name, IP address, and SSH user."
+      "shortProse": "Register the server by giving it a local name, IP address, and SSH user.",
+      "prose": {
+        "bg": "Регистрирайте сървъра, като му дадете локално име, IP адрес и SSH потребител.",
+        "cs": "Zaregistrujte server: zadejte mu místní název, IP adresu a uživatele SSH.",
+        "da": "Registrer serveren ved at give den et lokalt navn, en IP-adresse og en SSH-bruger.",
+        "el": "Καταχωρίστε τον διακομιστή δίνοντάς του ένα τοπικό όνομα, μια διεύθυνση IP και έναν χρήστη SSH.",
+        "fi": "Rekisteröi palvelin antamalla sille paikallinen nimi, IP-osoite ja SSH-käyttäjä.",
+        "hr": "Registrirajte poslužitelj tako da mu date lokalni naziv, IP adresu i SSH korisnika.",
+        "hu": "Regisztrálja a kiszolgálót: adjon meg egy helyi nevet, az IP-címet és az SSH-felhasználót.",
+        "id": "Daftarkan server dengan memberinya nama lokal, alamat IP, dan pengguna SSH.",
+        "lt": "Užregistruokite serverį nurodydami vietinį pavadinimą, IP adresą ir SSH naudotoją.",
+        "lv": "Reģistrējiet serveri, piešķirot tam lokālu nosaukumu, IP adresi un SSH lietotāju.",
+        "nl": "Registreer de server door een lokale naam, een IP-adres en een SSH-gebruiker op te geven.",
+        "pl": "Zarejestruj serwer, podając mu lokalną nazwę, adres IP i użytkownika SSH.",
+        "ro": "Înregistrați serverul dându-i un nume local, o adresă IP și un utilizator SSH.",
+        "sk": "Zaregistrujte server: zadajte mu lokálny názov, IP adresu a používateľa SSH.",
+        "sl": "Registrirajte strežnik tako, da mu določite lokalno ime, naslov IP in uporabnika SSH.",
+        "sv": "Registrera servern genom att ge den ett lokalt namn, en IP-adress och en SSH-användare.",
+        "th": "ลงทะเบียนเซิร์ฟเวอร์โดยกำหนดชื่อในเครื่อง ที่อยู่ IP และผู้ใช้ SSH",
+        "zh-Hant": "為伺服器指定本機名稱、IP 位址與 SSH 使用者，以登錄伺服器。"
+      }
     },
     {
       "id": "provision-server",
@@ -103,7 +201,27 @@
       "markerIndex": 1,
       "titleKey": "stepLabels.provisionServer",
       "docsPath": "/en/docs/tutorial-add-server",
-      "shortProse": "Provision the server to install renet and create the encrypted datastore."
+      "shortProse": "Provision the server to install the Rediacc agent and create the encrypted datastore.",
+      "prose": {
+        "bg": "Подгответе сървъра, за да се инсталира агентът на Rediacc и да се създаде криптираното хранилище за данни.",
+        "cs": "Připravte server, čímž se nainstaluje agent Rediacc a vytvoří šifrované datové úložiště.",
+        "da": "Klargør serveren for at installere Rediacc-agenten og oprette den krypterede datastore.",
+        "el": "Προετοιμάστε τον διακομιστή για να εγκατασταθεί ο πράκτορας Rediacc και να δημιουργηθεί το κρυπτογραφημένο datastore.",
+        "fi": "Valmistele palvelin: tämä asentaa Rediacc-agentin ja luo salatun tietovaraston.",
+        "hr": "Pripremite poslužitelj kako bi se instalirao Rediacc agent i stvorilo šifrirano spremište podataka.",
+        "hu": "Készítse elő a kiszolgálót: ezzel települ a Rediacc-ügynök, és létrejön a titkosított datastore.",
+        "id": "Siapkan server untuk menginstal agen Rediacc dan membuat datastore terenkripsi.",
+        "lt": "Paruoškite serverį, kad būtų įdiegtas Rediacc agentas ir sukurta šifruota duomenų talpykla.",
+        "lv": "Sagatavojiet serveri, lai instalētu Rediacc aģentu un izveidotu šifrētu datu krātuvi.",
+        "nl": "Bereid de server voor om de Rediacc-agent te installeren en de versleutelde datastore aan te maken.",
+        "pl": "Przygotuj serwer, aby zainstalować agenta Rediacc i utworzyć zaszyfrowany magazyn danych.",
+        "ro": "Pregătiți serverul pentru a instala agentul Rediacc și a crea datastore-ul criptat.",
+        "sk": "Pripravte server: nainštaluje sa agent Rediacc a vytvorí sa šifrované dátové úložisko.",
+        "sl": "Pripravite strežnik, da namestite agenta Rediacc in ustvarite šifrirano shrambo podatkov.",
+        "sv": "Förbered servern för att installera Rediacc-agenten och skapa det krypterade datalagret.",
+        "th": "เตรียมเซิร์ฟเวอร์เพื่อติดตั้งเอเจนต์ Rediacc และสร้างดาต้าสโตร์ที่เข้ารหัส",
+        "zh-Hant": "準備伺服器，以安裝 Rediacc 代理程式並建立加密的資料儲存區。"
+      }
     },
     {
       "id": "create-repo",
@@ -111,7 +229,27 @@
       "markerIndex": 0,
       "titleKey": "stepLabels.createRepo",
       "docsPath": "/en/docs/tutorial-create-repo",
-      "shortProse": "Create an encrypted repository on the server; it mounts automatically as an isolated environment."
+      "shortProse": "Create an encrypted repository on the server; it mounts automatically as an isolated environment.",
+      "prose": {
+        "bg": "Създайте криптирано хранилище на сървъра; то се монтира автоматично като изолирана среда.",
+        "cs": "Vytvořte na serveru šifrovaný repozitář; automaticky se připojí jako izolované prostředí.",
+        "da": "Opret et krypteret repository på serveren; det monteres automatisk som et isoleret miljø.",
+        "el": "Δημιουργήστε ένα κρυπτογραφημένο αποθετήριο στον διακομιστή. Προσαρτάται αυτόματα ως απομονωμένο περιβάλλον.",
+        "fi": "Luo palvelimelle salattu säilö; se liitetään automaattisesti eristettynä ympäristönä.",
+        "hr": "Stvorite šifrirani repozitorij na poslužitelju; automatski se montira kao izolirano okruženje.",
+        "hu": "Hozzon létre titkosított adattárat a kiszolgálón; automatikusan csatolódik elkülönített környezetként.",
+        "id": "Buat repositori terenkripsi di server; repositori terpasang otomatis sebagai lingkungan terisolasi.",
+        "lt": "Sukurkite serveryje šifruotą saugyklą; ji automatiškai prijungiama kaip izoliuota aplinka.",
+        "lv": "Izveidojiet serverī šifrētu repozitoriju; tas automātiski tiek piemontēts kā izolēta vide.",
+        "nl": "Maak een versleutelde repository op de server aan; die wordt automatisch aangekoppeld als een geïsoleerde omgeving.",
+        "pl": "Utwórz na serwerze zaszyfrowane repozytorium; montuje się ono automatycznie jako odizolowane środowisko.",
+        "ro": "Creați un depozit criptat pe server; se montează automat ca mediu izolat.",
+        "sk": "Vytvorte na serveri šifrovaný repozitár; automaticky sa pripojí ako izolované prostredie.",
+        "sl": "Na strežniku ustvarite šifriran repozitorij; samodejno se priklopi kot izolirano okolje.",
+        "sv": "Skapa ett krypterat repository på servern; det monteras automatiskt som en isolerad miljö.",
+        "th": "สร้างรีโพซิทอรีที่เข้ารหัสบนเซิร์ฟเวอร์ ระบบจะเมานต์เป็นสภาพแวดล้อมแยกอิสระโดยอัตโนมัติ",
+        "zh-Hant": "在伺服器上建立加密儲存庫；它會自動掛載為隔離環境。"
+      }
     },
     {
       "id": "connect",
@@ -119,7 +257,27 @@
       "markerIndex": 0,
       "titleKey": "stepLabels.connect",
       "docsPath": "/en/docs/tutorial-vscode-browser",
-      "shortProse": "Connect to the repository with --browser to open a full editor in your browser."
+      "shortProse": "Connect to the repository with --browser to open a full editor in your browser.",
+      "prose": {
+        "bg": "Свържете се с хранилището с --browser, за да отворите пълен редактор в браузъра си.",
+        "cs": "Připojte se k repozitáři s volbou --browser a otevřete plnohodnotný editor v prohlížeči.",
+        "da": "Forbind til repositoryet med --browser for at åbne en komplet editor i din browser.",
+        "el": "Συνδεθείτε στο αποθετήριο με --browser για να ανοίξετε έναν πλήρη επεξεργαστή στο πρόγραμμα περιήγησης.",
+        "fi": "Yhdistä säilöön valitsimella --browser, niin täysi editori avautuu selaimeesi.",
+        "hr": "Povežite se s repozitorijem uz --browser kako biste otvorili potpuni uređivač u pregledniku.",
+        "hu": "Csatlakozzon az adattárhoz a --browser kapcsolóval, hogy teljes értékű szerkesztő nyíljon meg a böngészőjében.",
+        "id": "Hubungkan ke repositori dengan --browser untuk membuka editor lengkap di browser Anda.",
+        "lt": "Prisijunkite prie saugyklos su --browser, kad naršyklėje atvertumėte visavertį redaktorių.",
+        "lv": "Izveidojiet savienojumu ar repozitoriju ar --browser, lai pārlūkā atvērtu pilnu redaktoru.",
+        "nl": "Verbind met de repository met --browser om een volledige editor in uw browser te openen.",
+        "pl": "Połącz się z repozytorium z opcją --browser, aby otworzyć pełny edytor w przeglądarce.",
+        "ro": "Conectați-vă la depozit cu --browser pentru a deschide un editor complet în browser.",
+        "sk": "Pripojte sa k repozitáru s prepínačom --browser a v prehliadači sa otvorí plnohodnotný editor.",
+        "sl": "Povežite se z repozitorijem z --browser, da v brskalniku odprete celoten urejevalnik.",
+        "sv": "Anslut till repositoryt med --browser för att öppna en komplett redigerare i din webbläsare.",
+        "th": "เชื่อมต่อกับรีโพซิทอรีด้วย --browser เพื่อเปิดตัวแก้ไขเต็มรูปแบบในเบราว์เซอร์ของคุณ",
+        "zh-Hant": "使用 --browser 連線到儲存庫，在瀏覽器中開啟完整的編輯器。"
+      }
     }
   ]
 }

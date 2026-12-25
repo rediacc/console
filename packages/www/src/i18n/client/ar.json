@@ -3,11 +3,10 @@
   "captchaUnavailable": "تعذر تحميل التحقق: يرجى التحقق من اتصالك بالإنترنت أو أي مانع للإعلانات.",
   "captchaRetry": "إعادة تحميل التحقق",
   "common": {
-    "close": "إغلاق",
-    "logoAlt": "Rediacc - منصة أتمتة البنية التحتية",
     "buttons": {
       "close": "إغلاق"
     },
+    "close": "إغلاق",
     "search": {
       "placeholder": "ابحث في الوثائق والحلول والميزات...",
       "searching": "جارٍ البحث...",
@@ -23,27 +22,6 @@
       "results": "نتائج البحث",
       "unavailable": "البحث غير متاح",
       "unavailableMessage": "تعذّر تحميل فهرس البحث. يرجى تحديث الصفحة أو الاتصال بالدعم إذا استمرت المشكلة."
-    },
-    "aria": {
-      "mainNavigation": "الملاحة الرئيسية",
-      "previousImage": "الصورة السابقة",
-      "nextImage": "الصورة التالية",
-      "zoomIn": "تكبير",
-      "zoomOut": "تصغير",
-      "resetZoom": "إعادة ضبط التكبير",
-      "closeImageModal": "إغلاق الصورة مشروط",
-      "imageViewer": "عارض الصور",
-      "opensInNewTab": "يفتح في علامة تبويب جديدة",
-      "tableOfContents": "جدول المحتويات",
-      "docsSections": "أقسام المستندات",
-      "documentationNavigation": "التنقل في الوثائق",
-      "breadcrumbNavigation": "التنقل عبر مسار التصفح",
-      "rediaccHome": "الصفحة الرئيسية لـ Rediacc"
-    },
-    "skipNavigation": {
-      "skipToMainContent": "انتقل إلى المحتوى الرئيسي",
-      "skipToNavigation": "انتقل إلى الملاحة",
-      "skipToFooter": "انتقل إلى التذييل"
     }
   },
   "contactModal": {
@@ -72,71 +50,20 @@
     "close": "إغلاق",
     "errorRequiredFields": "يرجى إدخال الاسم والبريد الإلكتروني والرسالة."
   },
-  "footer": {
-    "columns": {
-      "product": "المنتج",
-      "organization": "الشركة",
-      "legal": "قانوني"
-    },
-    "productLinks": {
-      "solutions": "الحلول",
-      "overview": "نظرة عامة",
-      "pricing": "التسعير",
-      "professionalServices": "الخدمات المهنية",
-      "partners": "برنامج الشركاء",
-      "disasterRecovery": "استعادة البيانات من الكوارث"
-    },
-    "organizationLinks": {
-      "aboutUs": "من نحن",
-      "company": "الشركة",
-      "contact": "اتصل بنا"
-    },
-    "legalLinks": {
-      "termsOfService": "شروط الخدمة",
-      "privacyPolicy": "سياسة الخصوصية",
-      "cookiePolicy": "سياسة ملفات تعريف الارتباط",
-      "refundPolicy": "سياسة الاسترداد",
-      "telemetryPolicy": "سياسة جمع بيانات الاستخدام",
-      "legalInformation": "المعلومات القانونية",
-      "acceptableUsePolicy": "سياسة الاستخدام المقبول",
-      "dataProcessingAgreement": "اتفاقية معالجة البيانات",
-      "serviceLevelAgreement": "اتفاقية مستوى الخدمة",
-      "enterpriseLicense": "ترخيص Enterprise"
-    },
-    "legalDisclosure": {
-      "summary": "{{companyName}} | رقم السجل {{registryCode}} | ضريبة القيمة المضافة {{vatNumber}} |",
-      "fullLegalInformation": "المعلومات القانونية الكاملة"
-    }
-  },
   "navigation": {
     "blog": "مدونة",
-    "contact": "اتصل بنا",
     "docs": "المستندات",
-    "footerNavigation": "التنقل في الموقع",
-    "home": "الرئيسية",
     "search": "يبحث",
     "selectLanguage": "اختر اللغة"
   },
   "newsletter": {
-    "title": "النشرة البريدية",
     "description": "رسالة واحدة كل شهر. أحدث الميزات + نصائح استضافة ذاتية.",
-    "pageTitle": "ابقَ في الحلقة",
-    "pageDescription": "رسالة قصيرة كل شهر. الميزات الجديدة + نصائح الاستضافة الذاتية + دروس من واقع التجربة.",
-    "placeholder": "بريدك الإلكتروني",
-    "subscribe": "اشترك",
-    "successMessage": "تحقق من بريدك لتأكيد الاشتراك.",
     "errorGeneric": "حدث خطأ. حاول مجدداً.",
-    "confirmed": "ممتاز! أهلاً بك.",
-    "unsubscribed": "تم إلغاء الاشتراك. نتمنى أن نراك قريباً.",
-    "blogCta": {
-      "title": "أعجبك المقال؟",
-      "description": "نرسل أدلة استضافة وأخبار المنتج كل شهر. تريد؟"
-    },
-    "roiGate": {
-      "title": "احسب توفيراتك",
-      "description": "أدخل بريدك لترى التحليل الكامل للتكاليف والتوفيرات.",
-      "unlock": "اعرض التقرير"
-    },
+    "errorRequiredEmail": "يرجى إدخال بريدك الإلكتروني.",
+    "pageDescription": "رسالة قصيرة كل شهر. الميزات الجديدة + نصائح الاستضافة الذاتية + دروس من واقع التجربة.",
+    "pageTitle": "ابقَ في الحلقة",
+    "placeholder": "بريدك الإلكتروني",
+    "privacyNote": "خصوصيتك أولويتنا. إلغاء الاشتراك في أي وقت.",
     "returnPopup": {
       "title": "تريد شرح كامل؟",
       "description": "اشترك واحجز جلسة إعداد مباشرة مع الفريق.",
@@ -144,10 +71,44 @@
       "close": "أغلق",
       "note": "نستخدم بريدك للتحديثات فقط. إلغاء الاشتراك سهل وقتما تشاء."
     },
-    "privacyNote": "خصوصيتك أولويتنا. إلغاء الاشتراك في أي وقت.",
-    "errorRequiredEmail": "يرجى إدخال بريدك الإلكتروني."
+    "roiGate": {
+      "title": "احسب توفيراتك",
+      "description": "أدخل بريدك لترى التحليل الكامل للتكاليف والتوفيرات.",
+      "unlock": "اعرض التقرير"
+    },
+    "subscribe": "اشترك",
+    "successMessage": "تحقق من بريدك لتأكيد الاشتراك.",
+    "title": "النشرة البريدية"
   },
   "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "ألبرتا",
+        "british-columbia": "كولومبيا البريطانية",
+        "manitoba": "مانيتوبا",
+        "new-brunswick": "نيو برونزويك",
+        "newfoundland-and-labrador": "نيوفاوندلاند ولابرادور",
+        "northwest-territories": "الأقاليم الشمالية الغربية",
+        "nova-scotia": "نوفا سكوشا",
+        "nunavut": "نونافوت",
+        "ontario": "أونتاريو",
+        "prince-edward-island": "جزيرة الأمير إدوارد",
+        "quebec": "كيبيك",
+        "saskatchewan": "ساسكاتشوان",
+        "yukon": "يوكون",
+        "crimea": "القرم",
+        "donetsk": "منطقة دونيتسك",
+        "kherson": "منطقة خيرسون",
+        "luhansk": "منطقة لوهانسك",
+        "zaporizhzhia": "منطقة زابوريجيا",
+        "occupied": "مناطق محتلة أخرى",
+        "north": "الجزء الشمالي"
+      },
+      "choice": {
+        "guessed": "خمّنّاه من اتصالك. يُرجى تغييره إن لم يكن صحيحًا.",
+        "placeholder": "يُرجى الاختيار"
+      }
+    },
     "pricing": {
       "finalCta": {
         "buttons": {
@@ -158,13 +119,13 @@
     "solutionPages": {
       "leadMagnetButton": {
         "title": "احصل على الملخص التقني",
-        "description": "ملف PDF مباشر وبلا حشو، كُتب لمسؤولي أمن المعلومات والمديرين التقنيين وكبار المهندسين. نرسل الرابط عبر البريد الإلكتروني لتتمكن من العثور عليه لاحقًا.",
+        "description": "ملف PDF مجاني من 6 صفحات، بالإنجليزية، للمسؤولين التقنيين. نرسل إليك الرابط بالبريد الإلكتروني.",
         "buttonLabel": "تنزيل الملخص",
         "dismissLabel": "تجاهل"
       },
       "leadMagnetModal": {
         "title": "احصل على الملخص التقني",
-        "description": "أدخل بريدك الإلكتروني المهني. سنرسل لك رابط PDF ونحتفظ بنسخة في صندوق الوارد.",
+        "description": "أدخل بريدك الإلكتروني المهني. سنرسل إليك رابط ملف PDF، وهو بالإنجليزية.",
         "emailLabel": "البريد الإلكتروني المهني",
         "emailPlaceholder": "you@company.com",
         "submitLabel": "أرسل لي ملف PDF",
@@ -175,16 +136,26 @@
         "captchaRequired": "يرجى إتمام التحقق من خلال Captcha.",
         "captchaUnavailable": "تعذر تحميل التحقق: يرجى التحقق من اتصالك بالإنترنت أو أي مانع للإعلانات.",
         "captchaRetry": "إعادة تحميل التحقق",
-        "disclaimer": "بريد إلكتروني واحد. لا قوائم تسويقية. إلغاء الاشتراك بنقرة واحدة.",
+        "disclaimer": "نرسل رسالة فيها الرابط، ورسالة أخرى تسألك إن كنت تريد نشرتنا الإخبارية.",
         "closeLabel": "إغلاق",
         "errorRequiredEmail": "يرجى إدخال بريدك الإلكتروني."
       }
     }
   },
+  "placeMenu": {
+    "title": "الموقع واللغة",
+    "location": "الموقع",
+    "language": "اللغة",
+    "currency": "العملة",
+    "noMatch": "لا توجد نتائج",
+    "stored": "نحفظ اختيارك على هذا الجهاز.",
+    "loading": "جارٍ التحميل",
+    "failed": "لم تُحمَّل القائمة. تحقق من اتصالك وحاول مرة أخرى، أو اختر لغة من هنا."
+  },
   "regionPicker": {
     "title": "اختر منطقة حسابك",
-    "subtitle": "حسابك وفواتيرك وإعداداتك تبقى في المنطقة التي تختارها.",
-    "reassurance": "تبقى بيانات خوادمك ونسخك الاحتياطية على بنيتك التحتية الخاصة.",
+    "subtitle": "حسابك وفواتيرك وإعداداتك تتبع المنطقة التي تختارها.",
+    "reassurance": "تعمل تطبيقاتك وبياناتها على خوادمك الخاصة. وتُخزَّن النسخ الاحتياطية التي تستضيفها Rediacc في المنطقة أيضًا.",
     "footer": "اختر المنطقة الأقرب إليك، أو التي تتطلبها مؤسستك.",
     "footerNote": "لا يمكن تغييرها بعد التسجيل.",
     "resolving": "جارٍ تحديد منطقتك...",
