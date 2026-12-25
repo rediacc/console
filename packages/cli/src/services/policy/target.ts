@@ -16,8 +16,10 @@
  */
 
 import { type DecisionTarget, type RepoState, repoStateOfRecord } from '@rediacc/shared/policy';
+import { isBenchServer } from '@rediacc/shared/regions';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { isOpsVmMachine, isOpsVmPlacement } from '../../utils/ops-vm.js';
+import { expectedAccountServerOrigin } from '../account/account-origin.js';
 import { type ParsedRef, parseRef } from '../addressing/ref-parser.js';
 import { configService } from '../config/config-resources.js';
 
@@ -33,6 +35,8 @@ export interface TargetRef {
    * test of a repo the config does not name yet and only when no machine is named.
    */
   datastore?: string;
+  /** The command acts on the account server (account-effect.ts): a placement on an ops VM lifts no rule, save on bench. */
+  onAccount?: boolean;
   /**
    * A repo the caller identified without the config: an orphan image addressed by GUID, whose fork
    * state the machine's own marker reports. It takes the place of `ref`, and the ops-VM test is the
@@ -63,6 +67,15 @@ function unnamedIsOpsVm(machine: string | undefined, datastore: string | undefin
 
 /** Resolve a typed target into the plain data `decide` reads. */
 export async function resolveTarget(input: TargetRef): Promise<DecisionTarget> {
+  const target = await resolvePlaced(input);
+  if (!input.onAccount) return target;
+  const origin = expectedAccountServerOrigin();
+  // Bench is known by its name. A server on this computer may be a self-hosted one with real backups.
+  const isOpsVm = target.isOpsVm && origin !== undefined && isBenchServer(origin);
+  return { ...target, isOpsVm, onAccount: true };
+}
+
+async function resolvePlaced(input: TargetRef): Promise<DecisionTarget> {
   const { ref } = input;
   const parsed = ref ? tryParseRef(ref) : null;
   const machine = parsed?.place ?? input.machine;

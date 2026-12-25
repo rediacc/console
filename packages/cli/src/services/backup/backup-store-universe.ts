@@ -13,14 +13,16 @@
  * than this config's, since which of them renet picks is not the CLI's to know.
  */
 
-import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { shellQuote } from '../../utils/shell-quote.js';
+import { expectedAccountServerOrigin, originOf } from '../account/account-origin.js';
 import { getSubscriptionServerUrl } from '../account/subscription-auth.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { configService } from '../config/config-resources.js';
+
+export { expectedAccountServerOrigin };
 
 /** The renet functions that mint a chunk-store session from the installed repository licence. */
 const BACKUP_SESSION_FUNCTIONS: ReadonlySet<string> = new Set([
@@ -39,43 +41,8 @@ function isBackupSessionFunction(functionName: string): boolean {
   return BACKUP_SESSION_FUNCTIONS.has(functionName);
 }
 
-/** The origin of a URL, or undefined when it is not one. */
-function originOf(url: string): string | undefined {
-  try {
-    return new URL(url).origin;
-  } catch {
-    return undefined;
-  }
-}
-
 /** The renet function param that holds a session verb to this config's account server (the verb's `--expect-account-server`). */
 const EXPECT_ACCOUNT_SERVER_PARAM = 'expect_account_server';
-
-/** Whether a URL names the host the hosted executor calls its account server on, which exists only inside the container. */
-function isEgressUrl(url: string): boolean {
-  try {
-    return new URL(url).hostname === WK_ACCOUNT_EGRESS_HOST;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The active config's PUBLIC account-server origin: the one licences and deployed backup units name, and the only one
- * that may be compared with them or written to a machine.
- *
- * Inside the hosted executor the server URL is the container's internal egress name, so the origin comes from
- * REDIACC_ACCOUNT_PUBLIC_URL, which the proxy Worker sets from its own ACCOUNT_URL when it starts the container
- * (workers/proxy/src/org-executor-support.ts `executorEnv`): no request reaches it. The variable counts there only, so
- * it cannot rename the account server of a computer or a daemon. Unset, or naming the internal host, it answers
- * undefined and every comparison refuses.
- */
-export function expectedAccountServerOrigin(): string | undefined {
-  const url = getSubscriptionServerUrl();
-  if (!isEgressUrl(url)) return originOf(url);
-  const publicUrl = process.env.REDIACC_ACCOUNT_PUBLIC_URL?.trim() ?? '';
-  return isEgressUrl(publicUrl) ? undefined : originOf(publicUrl);
-}
 
 /**
  * `params` with the expected account-server origin added for a backup-session function, so renet itself refuses a

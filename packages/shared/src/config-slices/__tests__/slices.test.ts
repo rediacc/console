@@ -603,3 +603,31 @@ describe('a command that creates an entry carries it in its slice', () => {
     expect(slice.pointers.filter((pointer) => pointer.startsWith('/repositories/'))).toEqual([]);
   });
 });
+
+describe('a config field set on the whole document', () => {
+  const sections = wireSections(doc);
+  const present = leafPointersOf(sections);
+  const absentOf = (params: Record<string, unknown>) =>
+    cuttableLeaves(
+      resolveSlice(commandOf('config field set'), { params }, sections).pointers,
+      sections
+    ).absent;
+
+  it.each([
+    ['a new entry', '/resources/machines/new', '{"ip":"10.0.0.9","user":"root"}', '/machines/new'],
+    ['a value of a new entry', '/resources/machines/new/ip', '10.0.0.9', '/machines/new'],
+    ['a new section', '/resources/clusters', '{"c1":{}}', '/clusters/c1'],
+  ])(
+    'names %s absent, so that the executor can tell it from one left out',
+    (_what, pointer, value, leaf) => {
+      expect(present).not.toContain(leaf);
+      expect(absentOf({ pointer, new: value })).toEqual([leaf]);
+    }
+  );
+
+  it('names nothing for an edit of what is there, for a removal and for a value that is no document', () => {
+    expect(absentOf({ pointer: '/resources/machines/prod/ip', new: '10.0.0.8' })).toEqual([]);
+    expect(absentOf({ pointer: '/resources/machines/prod' })).toEqual([]);
+    expect(absentOf({ pointer: '', new: '-' })).toEqual([]);
+  });
+});

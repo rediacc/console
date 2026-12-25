@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import {
   type Decision,
   type DecisionContext,
@@ -15,6 +16,7 @@ import {
   type PolicyDocument,
   PolicyDocumentSchema,
 } from '@rediacc/shared/policy';
+import { DEFAULT_REGION } from '@rediacc/shared/regions';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const repoRecord = vi.hoisted(() => ({
@@ -28,6 +30,11 @@ vi.mock('../../config/config-resources.js', () => ({
 vi.mock('../../../utils/ops-vm.js', () => ({
   isOpsVmMachine: vi.fn(async () => repoRecord.opsVm),
   isOpsVmPlacement: vi.fn(async () => repoRecord.opsVm),
+}));
+
+const account = vi.hoisted(() => ({ origin: undefined as string | undefined }));
+vi.mock('../../account/account-origin.js', () => ({
+  expectedAccountServerOrigin: () => account.origin,
 }));
 
 import { isOpsVmMachine } from '../../../utils/ops-vm.js';
@@ -181,6 +188,28 @@ describe('resolveTarget', () => {
     expect(isOpsVmMachine).toHaveBeenCalledWith('ops-1');
     expect(target).toMatchObject({ repo: { state: 'unresolved' }, isOpsVm: true });
   });
+
+  it.each([
+    ['a production server', `https://${DEFAULT_REGION.domain}`, false],
+    ['an unknown address', 'https://vault.example.com', false],
+    ['no server', undefined, false],
+    ['bench', WK_BENCH_ORIGIN, true],
+    ['a server on this computer', 'http://127.0.0.1:4800', false],
+  ])(
+    'a command on the account is exempt on an ops VM only at bench: %s',
+    async (_what, origin, exempt) => {
+      repoRecord.current = { repositoryGuid: 'g-1' };
+      repoRecord.opsVm = true;
+      account.origin = origin;
+      expect(await resolveTarget({ ref: 'mail', onAccount: true })).toMatchObject({
+        isOpsVm: exempt,
+        onAccount: true,
+      });
+      expect((await resolveTarget({ ref: 'mail' })).isOpsVm).toBe(true);
+      repoRecord.opsVm = false;
+      expect((await resolveTarget({ ref: 'mail', onAccount: true })).isOpsVm).toBe(false);
+    }
+  );
 
   it('treats a record whose grandGuid is its own guid as the grand', async () => {
     repoRecord.current = { repositoryGuid: 'g-1', grandGuid: 'g-1' };

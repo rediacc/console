@@ -292,6 +292,19 @@ describe('callTargetRef on a command that names its created repo by option or po
   });
 });
 
+describe('callTargetRef on a command that acts on the account', () => {
+  const onAccount = (pathKey: string, params: Record<string, unknown>) =>
+    callTargetRef(getCommand(pathKey) as ContractCommand, { params, positionals: {} }, undefined)
+      .onAccount;
+
+  it('says so for a purge of backups, alone or with a delete', () => {
+    expect(onAccount('backup purge', {})).toBe(true);
+    expect(onAccount('repo delete', { 'purge-backups': true })).toBe(true);
+    expect(onAccount('repo delete', { 'purge-backups': false })).toBeUndefined();
+    expect(onAccount('repo delete', {})).toBeUndefined();
+  });
+});
+
 describe('a grand-repo create by the agent (decide() rule 7)', () => {
   const CREATE = { name: 'billing', machine: 'm1', size: '1G' };
 

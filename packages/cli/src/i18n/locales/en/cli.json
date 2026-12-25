@@ -4242,6 +4242,7 @@
       "configEdit": "Editing the config is blocked in agent environments: the interactive editor, --apply and --reveal can rewrite the whole config or print its secrets, and no override exists.\n\nAlternatives:\n  • rdc config edit --dump --redacted > config.jsonc    (read-only, redacted)\n  • rdc config field set --pointer <pointer> --current <old> --new <new>",
       "fieldReveal": "--reveal for sensitive field {{pointer}} is blocked in agent environments. Agents should use --digest. A real user at an interactive terminal can --reveal.",
       "fieldByPerson": "Only a person may change {{pointers}}: it decides what an AI agent may do, who may log in, which server is believed or gets a stored key, or which program runs. An AI agent and a served request are refused, with --current too. Ask the person to make the change at a terminal",
+      "notVisible": "{{pointers}}: not visible to this run, which was given only a part of the config. Make the change from the console or a terminal, where the whole config is open",
       "configReplace": "Nothing was changed. This would replace or remove values that an AI agent has to prove it knows: {{pointers}}. Ask a person to run the command",
       "importLimited": "Config \"{{name}}\" is limited by a policy, and a copy of its machines in another config would leave that policy behind. Ask a person to run the command",
       "configRecover": "An AI agent cannot restore the backup of a config: the backup can hold an older policy and older credentials. Ask a person to run the command at a terminal",

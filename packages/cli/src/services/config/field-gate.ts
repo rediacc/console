@@ -7,6 +7,7 @@
  * value that is registered whole, such as `/access`.
  */
 
+import { leafSegments } from '@rediacc/shared/config-crypto';
 import {
   canonicalJson,
   getByPointer,
@@ -16,12 +17,13 @@ import {
   type RdcConfig,
   walkSensitive,
 } from '@rediacc/shared/config-schema';
+import { diffSections, wireSections } from '@rediacc/shared/config-slices';
 import { t } from '../../i18n/index.js';
 import { digestForPointer } from '../../schema/fingerprint.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
 import { evaluateMutations, type MutationEntry } from '../core/mutation-gate.js';
-import { currentRequestContext } from '../core/request-context.js';
+import { currentRequestConfig, currentRequestContext } from '../core/request-context.js';
 import { assertLineageByPerson } from './lineage-by-person.js';
 
 /** What the caller brings for the values the edit replaces. */
@@ -140,6 +142,28 @@ function assertPersonOnly(
 }
 
 /**
+ * Refuse a sliced run an edit of a part that its slice does not carry. What was left out of a slice looks as if it were
+ * not there, so the comparison of the two documents would take a replacement for an addition.
+ */
+function assertVisible(before: RdcConfig, after: RdcConfig): void {
+  const carried = currentRequestConfig()?.writeback?.pointers;
+  if (!carried) return;
+  const hidden = diffSections(wireSections(before), wireSections(after))
+    .map((intent) => intent.pointer)
+    .filter((leaf) => !carried.has(leaf))
+    // An empty section says nothing about its entries (write-intents.ts), so its coming and going is no edit.
+    .filter((leaf) => !isEmptySection(before, leaf) && !isEmptySection(after, leaf));
+  if (hidden.length === 0) return;
+  throw new ValidationError(t('errors.agent.notVisible', { pointers: hidden.join(', ') }));
+}
+
+function isEmptySection(config: RdcConfig, leaf: string): boolean {
+  const [section, child] = leafSegments(leaf) ?? [];
+  const value = section === undefined ? undefined : wireSections(config)[section];
+  return child === undefined && typeof value === 'object' && JSON.stringify(value) === '{}';
+}
+
+/**
  * Judge one edit. Returns the config as it would be, and throws when the edit is not allowed; a refusal names the
  * values by their pointers and never shows one.
  */
@@ -150,6 +174,7 @@ export function gateFieldEdit(
   proof: FieldProof
 ): RdcConfig {
   const edited = withValueAt(config, pointer, newValue);
+  assertVisible(config, edited);
   assertPersonOnly(config, edited);
   assertLineageByPerson(config, edited, pointer);
   const entries = changedValues(config, edited, pointer);

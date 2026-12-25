@@ -33,7 +33,9 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { CLI_CONTRACT } from '@rediacc/shared/cli-contract';
 import { EXECUTOR_SERVED } from '@rediacc/shared/cli-contract/executor-served';
+import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { getConfigDir } from '@rediacc/shared/paths';
+import { cutRunSlice } from './slice-fixture.js';
 import {
   bootContainerExecutor,
   type ContainerExecutor,
@@ -339,5 +341,105 @@ describe('the config-plane commands the console runs through the executor', () =
       `${unestimated.stdout ?? ''}${unestimated.stderr ?? ''}`
     ).toBe(true);
     expect(store.version()).toBe(before + 1);
+  });
+});
+
+describe('a purge of backups that a console run asks for', () => {
+  const vmConfig = (): RdcConfig => {
+    const config = storedConfig();
+    const tags = { latest: { repositoryGuid: '11111111-1111-4111-8111-111111111111' } };
+    Object.assign(config.resources ?? {}, {
+      machines: { vm: { ip: '192.168.111.11', user: 'root', port: 22 } },
+      repositories: { app: { grand: 'latest', placement: { machine: 'vm' }, tags } },
+    });
+    return config;
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('is judged as on any original, wherever the repository is placed, save on bench', async () => {
+    const store = await createFakeConfigStore(vmConfig());
+    const executor = await bootContainerExecutor(store, fakeRenet().executor);
+    try {
+      await executor.grantKey();
+      const status = async (params: Record<string, unknown>) => {
+        const body = { pathKey: 'repo delete', params, positionals: { ref: 'app' } };
+        const response = await executor.post(body);
+        await response.text();
+        return response.status;
+      };
+      const preview = { 'dry-run': true };
+      expect(await status(preview)).toBe(200);
+      expect(await status({ ...preview, 'purge-backups': true })).toBe(403);
+      vi.stubEnv('REDIACC_ACCOUNT_SERVER', WK_BENCH_ORIGIN);
+      expect(await status({ ...preview, 'purge-backups': true })).toBe(200);
+    } finally {
+      await executor.close();
+    }
+  });
+});
+
+describe('config field set on a slice that leaves something out', () => {
+  const GUID = '11111111-1111-4111-8111-111111111111';
+  const seed = (): RdcConfig => {
+    const config = storedConfig();
+    const tags = { latest: { repositoryGuid: GUID } };
+    Object.assign(config.resources ?? {}, {
+      repositories: { app: { grand: 'latest', placement: { machine: 'm1' }, tags } },
+    });
+    const provider = { baseURL: 'https://ai.example.com', key: 'provider-key' };
+    return { ...config, ai: { providers: { own: provider } } } as unknown as RdcConfig;
+  };
+  const machine = JSON.stringify({ ip: '10.1.1.9', user: 'root' });
+  const family = JSON.stringify({
+    grand: 'other',
+    placement: { machine: 'm2' },
+    tags: { other: { repositoryGuid: GUID.replaceAll('1', '2') } },
+  });
+
+  async function edit(pointer: string, value: string, carried?: string[]) {
+    const store = await createFakeConfigStore(seed(), OPEN_POLICY);
+    const executor = await bootContainerExecutor(store, fakeRenet().executor);
+    try {
+      await executor.grantKey();
+      const run = { pathKey: 'config field set', params: { pointer, new: value }, positionals: {} };
+      const slice = await cutRunSlice(store, run, carried ? { pointers: carried } : {});
+      const response = await executor.post(run, { slice });
+      const text = await response.text();
+      const line = text.split('\n').find((l) => l.includes('"kind":"result"')) ?? '{}';
+      return { text, result: JSON.parse(line) as { configIntents?: { intents: unknown[] } } };
+    } finally {
+      await executor.close();
+    }
+  }
+
+  it.each([
+    ['the address of a provider', '/ai/providers/own/baseURL', 'https://other.example.com'],
+    ['a repository', '/resources/repositories/app', family],
+    ['the tag behind a name', '/resources/repositories/app/grand', 'other'],
+  ])(
+    'refuses %s that was left out, which looks like an addition',
+    async (_what, pointer, value) => {
+      const { text, result } = await edit(pointer, value, ['/machines/m1', '/ssh']);
+      expect(text).toContain('not visible to this run');
+      expect(result.configIntents).toBeUndefined();
+    }
+  );
+
+  it('refuses the policy with or without a slice of it', async () => {
+    for (const carried of [undefined, ['/machines/m1']]) {
+      const { text, result } = await edit('/policy', '{"version":1}', carried);
+      expect(text).toMatch(/Only a person may change \/policy|not visible to this run/);
+      expect(result.configIntents).toBeUndefined();
+    }
+  });
+
+  it('adds a new entry when the whole config was cut, and changes one that the slice carries', async () => {
+    const added = await edit('/resources/machines/m9', machine);
+    expect(added.result.configIntents?.intents, added.text).toHaveLength(1);
+    const changed = await edit('/resources/machines/m2/port', '2222', ['/machines/m2']);
+    expect(changed.result.configIntents?.intents, changed.text).toHaveLength(1);
   });
 });

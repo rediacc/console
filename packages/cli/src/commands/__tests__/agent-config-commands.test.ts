@@ -189,6 +189,13 @@ describe('vault disable', () => {
     });
   });
 
+  it('a device that recorded nothing may unlink bench, and no server of this computer', async () => {
+    await unlink(WK_BENCH_ORIGIN, true, null);
+    await unlink(retired, true, null);
+    await expect(unlink('http://localhost:4800', true, null)).rejects.toThrow('vaultDisable');
+    await expect(unlink('http://127.0.0.1:4800', true, null)).rejects.toThrow('vaultDisable');
+  });
+
   it('--local reads what this device recorded, and the other form asks the server', async () => {
     await unlink(WK_BENCH_ORIGIN, true, null, governed);
     await unlink(WK_BENCH_ORIGIN, true, free, governed);
@@ -228,7 +235,9 @@ describe('config import-machine out of a config that a policy limits', () => {
   it('is open on a test server, where no policy governs the config', async () => {
     const remote = { apiUrl: WK_BENCH_ORIGIN };
     await from({ remote });
-    await from({ remote }, null);
+    await from({ remote: { apiUrl: 'http://localhost:4800' } });
+    // Nothing recorded, as right after `vault enable`, does not say that there is no policy.
+    await expect(from({ remote }, null)).rejects.toThrow('importLimited');
     await expect(from({ remote }, { policy: { org: { version: 1 } } })).rejects.toThrow(
       'importLimited'
     );

@@ -47,6 +47,7 @@ import {
   runInRequestContext,
 } from '../core/request-context.js';
 import { traceProxyRequest } from '../executor/proxy-trace.js';
+import { actsOnAccount } from '../policy/account-effect.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
@@ -242,6 +243,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           ),
           machine: machineName,
           subject: clusterSubjectOf(entry, request.positionals),
+          onAccount: actsOnAccount(entry.pathKey, request.params),
         },
         requestConfig
       );

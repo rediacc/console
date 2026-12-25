@@ -110,4 +110,23 @@ describe('decide', () => {
     expect(isClusterLifecycleCommand({ pathKey: 'cluster status' })).toBe(false);
     expect(isClusterLifecycleCommand({ pathKey: 'run', agentBlocked: true })).toBe(false);
   });
+
+  it('a policy decides about the account on an ops VM too, and nothing else changes there', () => {
+    const noOptIn = { grandRepos: null, clusterOps: null, source: 'none' } as const;
+    const org = {
+      version: 1 as const,
+      defaults: { commands: { allow: ['*'] }, allowGrandRepos: true },
+    };
+    const governed = { org, locked: [], ignoredLocked: [] };
+    const verdict = (onAccount: boolean, policy: DecisionContext['policy']) => {
+      const repo = { name: 'mail', state: 'grand' as const };
+      const target = { repo, isOpsVm: true, ...(onAccount ? { onAccount } : {}) };
+      return decide(ctx({ target, policy, overrides: noOptIn })).verdict;
+    };
+    expect(verdict(false, null)).toBe('allow');
+    expect(verdict(false, governed)).toBe('allow');
+    expect(verdict(true, null)).toBe('allow');
+    expect(verdict(true, { locked: [], ignoredLocked: [] })).toBe('allow');
+    expect(verdict(true, governed)).toBe('deny');
+  });
 });

@@ -16,6 +16,7 @@ import { leafPointer, leafSegments, splitLeaves } from '../config-crypto/leaf-ke
 import { splitAbsent } from '../config-crypto/run-slice.js';
 import { parseRef } from '../ref/index.js';
 import { KIND_SECTIONS, RESOURCE_SECTIONS, type SliceRule, sliceRuleFor } from './slice-map.js';
+import { writtenLeaves } from './written-leaves.js';
 
 /** The contract fields the resolver reads. */
 export interface SlicedCommand {
@@ -232,7 +233,10 @@ export function resolveRule(
   sections: Record<string, unknown>
 ): ResolvedSlice {
   const all = leafPointersOf(sections);
-  if (rule.kind === 'whole') return { whole: true, pointers: all };
+  if (rule.kind === 'whole') {
+    const added = writtenLeaves(request.params, sections, new Set(all));
+    return { whole: true, pointers: [...all, ...added].sort(byCodeUnit) };
+  }
   const fixed = new Set(rule.leaves.flatMap((pointer) => leavesUnder(pointer, all)));
   for (const pointer of uncovered(rule.required, all)) fixed.add(pointer);
   if (!rule.resources) return { whole: false, pointers: [...fixed].sort(byCodeUnit) };

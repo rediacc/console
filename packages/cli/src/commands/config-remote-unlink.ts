@@ -139,25 +139,25 @@ async function removeSlotSecret(storageKeyId: string, configName: string): Promi
 /** What the guard below reads of the adapter. */
 type PolicySource = Pick<RemoteConfigAdapter, 'policyContext' | 'cachedPolicyContext'>;
 
-/** Bench, or a development server on this computer. No other address is known to be a test server. */
-function isTestServer(serverUrl: string): boolean {
-  if (!URL.canParse(serverUrl)) return false;
-  return isBenchServer(serverUrl) || isLoopbackHost(new URL(serverUrl).hostname);
-}
-
 /**
- * Whether what a stored config holds may leave the store without a person: only on a test server, and not where a policy
- * governs it. `local` reads what this device recorded and needs no server; otherwise the server is asked.
+ * Whether what a stored config holds may leave the store without a person: only on bench or on a server of this computer,
+ * and not where a policy governs it. `local` reads what this device recorded and needs no server; otherwise the server is
+ * asked. A device that recorded nothing, as right after `vault enable`, cannot say that there is no policy: `unrecorded`
+ * is the answer then.
  */
 async function mayLeaveStore(
   serverUrl: string,
   local: boolean,
-  open: () => Promise<PolicySource>
+  open: () => Promise<PolicySource>,
+  unrecorded: boolean
 ): Promise<boolean> {
-  if (!isTestServer(serverUrl)) return false;
+  if (!URL.canParse(serverUrl)) return false;
+  // A server on this computer may be a self-hosted one that people work on.
+  if (!isBenchServer(serverUrl) && !isLoopbackHost(new URL(serverUrl).hostname)) return false;
   const adapter = await open();
   const context = await (local ? adapter.cachedPolicyContext() : adapter.policyContext());
-  return !context?.policy?.org && !context?.policy?.team;
+  if (context === undefined) return unrecorded;
+  return !context.policy?.org && !context.policy?.team;
 }
 
 async function adapterOf(remote: RemoteConfig, configName: string): Promise<RemoteConfigAdapter> {
@@ -178,7 +178,8 @@ export async function assertAgentMayUnlink(
   open: () => Promise<PolicySource>
 ): Promise<void> {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
-  if (await mayLeaveStore(serverUrl, local, open)) return;
+  // Bench is known by its name, and login:bench clears away its old configs, of which a device may have no record.
+  if (await mayLeaveStore(serverUrl, local, open, isBenchServer(serverUrl))) return;
   const cmd = rdcCommand(local ? 'vault disable --local' : 'vault disable', configName);
   throw new ValidationError(t('errors.agent.vaultDisable', { name: configName, cmd }));
 }
@@ -217,7 +218,7 @@ export async function assertAgentMayImport(
   const { remote } = source;
   if (source.policy === undefined) {
     if (remote === undefined) return;
-    if (await mayLeaveStore(remote.apiUrl, true, () => open(remote))) return;
+    if (await mayLeaveStore(remote.apiUrl, true, () => open(remote), false)) return;
   }
   throw new ValidationError(t('errors.agent.importLimited', { name: from }));
 }

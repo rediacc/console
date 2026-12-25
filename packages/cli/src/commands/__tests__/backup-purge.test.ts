@@ -204,7 +204,7 @@ describe('backup purge', () => {
     expect(deletes).toHaveLength(1);
     expect(deletes[0][0]).toBe(`/account/api/v1/backups/lineages/${LINEAGE}`);
     expect(mockAskInput).not.toHaveBeenCalled();
-    expect(mockPolicy).toHaveBeenCalledWith('backup purge', { ref: 'shop' });
+    expect(mockPolicy).toHaveBeenCalledWith('backup purge', { ref: 'shop', onAccount: true });
     expect(mockSuccess).toHaveBeenCalledWith('commands.backup.purge.success');
     // The server reports no chunk count, so the usage before and after is printed.
     expect(mockInfo).toHaveBeenCalledWith('commands.backup.purge.usageDelta');
@@ -429,7 +429,7 @@ describe('backup purge', () => {
       expect(deletes[0][0]).toBe(`/account/api/v1/backups/lineages/${LINEAGE}`);
       expect(mockResolveRef).not.toHaveBeenCalled();
       expect(mockAskInput).not.toHaveBeenCalled();
-      expect(mockPolicy).toHaveBeenCalledWith('backup purge', { ref: LINEAGE });
+      expect(mockPolicy).toHaveBeenCalledWith('backup purge', { ref: LINEAGE, onAccount: true });
       expect(mockSuccess).toHaveBeenCalledWith('commands.backup.purge.success');
       expect(configWrites).toEqual([]);
     });

@@ -7,6 +7,7 @@
  * reaches its action, which a sentinel stops.
  */
 
+import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
@@ -36,6 +37,7 @@ vi.mock('../repo-target.js', async (importOriginal) => ({
 }));
 
 const { createCli } = await import('../../cli.js');
+const { isOpsVmMachine, isOpsVmPlacement } = await import('../ops-vm.js');
 const { configService } = await import('../../services/config/config-resources.js');
 const { configFileStorage } = await import('../../adapters/config-file-storage.js');
 
@@ -50,6 +52,9 @@ let out = '';
 beforeEach(() => {
   delete process.env.REDIACC_ALLOW_GRAND_REPO;
   delete process.env.REDIACC_ALLOW_CLUSTER_OPS;
+  delete process.env.REDIACC_ACCOUNT_SERVER;
+  vi.mocked(isOpsVmMachine).mockResolvedValue(false);
+  vi.mocked(isOpsVmPlacement).mockResolvedValue(false);
   m.isAgent.mockReturnValue(true);
   vi.spyOn(configFileStorage, 'exists').mockResolvedValue(false);
   vi.spyOn(configService, 'getRepository').mockResolvedValue({ repositoryGuid: 'g-1' });
@@ -112,6 +117,20 @@ describe('the root hook judges a local command before its action', () => {
     process.env.REDIACC_ALLOW_GRAND_REPO = 'shop';
     await run(['repo', 'up', '--all', '--machine', 'node-1']);
     expect(decisionCode()).toBe('AGENT_OPT_IN_MISSING');
+  });
+
+  it('a development VM lets an agent delete a repository, but not its backups on the account', async () => {
+    vi.mocked(isOpsVmPlacement).mockResolvedValue(true);
+    vi.mocked(isOpsVmMachine).mockResolvedValue(true);
+    await run(['repo', 'delete', 'shop', '--yes']);
+    expect(decisionCode()).toBeUndefined();
+    out = '';
+    await run(['repo', 'delete', 'shop', '--yes', '--purge-backups']);
+    expect(decisionCode()).toBe('AGENT_OPT_IN_MISSING');
+    out = '';
+    process.env.REDIACC_ACCOUNT_SERVER = WK_BENCH_ORIGIN;
+    await run(['repo', 'delete', 'shop', '--yes', '--purge-backups']);
+    expect(decisionCode()).toBeUndefined();
   });
 
   it('refuses `rdc run` to an agent outright', async () => {

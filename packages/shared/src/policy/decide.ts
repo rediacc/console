@@ -108,6 +108,8 @@ export interface DecisionTarget {
   subject?: string;
   /** The target sits on the development-only ops VM fleet, which the grand-repo rule never blocks. */
   isOpsVm: boolean;
+  /** The command acts on the account and not on the machine, so a policy that governs the config decides on an ops VM too. */
+  onAccount?: boolean;
 }
 
 /**
@@ -236,9 +238,15 @@ function forkHint(ctx: DecisionContext): DecisionNext | undefined {
   return { run: `rdc repo fork ${name} --tag <tag>` };
 }
 
+/** Whether the placement on an ops VM lifts the grand-repo rule. */
+function liftedByVm({ target, policy }: DecisionContext): boolean {
+  const governed = policy?.org !== undefined || policy?.team !== undefined;
+  return target.isOpsVm && !(target.onAccount && governed);
+}
+
 /** Whether rule 5 (the grand-repo rule) applies to this command and target. */
 function targetsGrand(ctx: DecisionContext): boolean {
-  if (!ctx.command.grandGuard || ctx.target.isOpsVm) return false;
+  if (!ctx.command.grandGuard || liftedByVm(ctx)) return false;
   if (MUTATES_GRAND_BY_DEFINITION.has(ctx.command.pathKey)) return true;
   return ctx.target.repo?.state !== 'fork';
 }

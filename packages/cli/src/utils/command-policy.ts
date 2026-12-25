@@ -53,6 +53,7 @@ import { currentRequestContext, writeStderr } from '../services/core/request-con
 import { paramsFromCommand, positionalsFromCommand } from '../services/executor/proxy-command.js';
 import { sliceStepKey } from '../services/executor/proxy-slice.js';
 import { activeSliceStore, openActiveRemote } from '../services/executor/proxy-slice-store.js';
+import { actsOnAccount } from '../services/policy/account-effect.js';
 import { DecisionError, enforce } from '../services/policy/enforce.js';
 import { readEnvOverrides } from '../services/policy/overrides-env.js';
 import { resolveTarget, type TargetRef } from '../services/policy/target.js';
@@ -529,6 +530,7 @@ function targetOf(entry: ContractCommand, actionCommand: Command): TargetRef {
     ...(machine ? { machine } : {}),
     ...(subject ? { subject } : {}),
     ...(datastore ? { datastore } : {}),
+    ...(actsOnAccount(entry.pathKey, params) ? { onAccount: true } : {}),
   };
 }
 

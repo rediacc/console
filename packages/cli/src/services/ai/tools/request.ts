@@ -6,6 +6,7 @@ import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
+import { actsOnAccount } from '../../policy/account-effect.js';
 import type { TargetRef } from '../../policy/target.js';
 import {
   CommandRejected,
@@ -216,5 +217,6 @@ export function callTargetRef(
     ...(machine ? { machine } : {}),
     subject: clusterSubjectOf(entry, positionals),
     ...(datastore ? { datastore } : {}),
+    ...(actsOnAccount(entry.pathKey, params) ? { onAccount: true } : {}),
   };
 }

@@ -152,7 +152,7 @@ async function resolvePurgeTarget(repoRef: string): Promise<PurgeTarget> {
   if (!repo) {
     throw new ValidationError(t('commands.backup.purge.notFound', { name: repoKey }));
   }
-  await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: repoKey });
+  await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: repoKey, onAccount: true });
   // A fork's lineage is its parent's: purging it would take the parent's backups with it.
   if (repo.grandGuid && repo.grandGuid !== repo.repositoryGuid) {
     const app = await recordOf(repo.grandGuid);
@@ -178,7 +178,7 @@ async function resolveLineageTarget(lineage: string, cancel: boolean): Promise<P
       t('commands.backup.purge.lineageOwned', { lineage, name: owner.name })
     );
   }
-  await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: lineage });
+  await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: lineage, onAccount: true });
   const heirs = all.filter((r) => lineageOf(r.config) === lineage).map((r) => r.name);
   return { repoKey: lineage, lineage, byLineage: true, ...(heirs.length > 0 && { heirs }) };
 }

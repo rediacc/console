@@ -133,6 +133,8 @@ export interface CommandRequestContext {
  * before the host job its write precedes.
  */
 export interface ConfigWriteback {
+  /** Set for a document that is a slice: the pointers it carries, those it names absent included (sliced-config.ts). */
+  readonly pointers?: ReadonlySet<string>;
   write(edit: (config: RdcConfig) => RdcConfig): Promise<RdcConfig>;
 }
 
