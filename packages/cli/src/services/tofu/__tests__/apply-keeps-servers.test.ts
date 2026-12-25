@@ -71,17 +71,25 @@ describe('judgePlan', () => {
     expect(judgePlan([secret, ...added], contabo)).toEqual(nothing);
   });
 
-  it('judges no update of a provider without a row, but lets it add', () => {
+  it('knows of a custom provider only what its config names', () => {
     const custom = { ...contabo, source: 'acme/cloud' };
-    const label = change('contabo_instance', ['update'], { display_name: 'a' }, {});
-    expect(judgePlan([label], custom).unknown).toEqual(['contabo_instance.machine']);
-    expect(judgePlan([change('contabo_instance', ['create'])], custom).unknown).toEqual([]);
+    const judge = (name: string, type = 'contabo_instance') =>
+      judgePlan([change(type, ['update'], { [name]: 'a' }, { [name]: 'b' })], custom);
+    const server = (name: string) => [`contabo_instance.machine (${name})`];
+    expect(judge('user_data')).toEqual({ ...nothing, unknown: server('user_data') });
+    expect(judge('image_id')).toEqual({ ...nothing, lost: server('image_id') });
+    expect(judge('ssh_keys')).toEqual({ ...nothing, lost: server('ssh_keys') });
+    expect(judge('product_id')).toEqual({ ...nothing, asked: server('product_id') });
+    // Controls: a new name, another resource such as the firewall, and an addition.
+    expect(judge('display_name')).toEqual(nothing);
+    expect(judge('rules', 'acme_firewall')).toEqual(nothing);
+    expect(judgePlan([change('contabo_instance', ['create'])], custom)).toEqual(nothing);
   });
 
   it('every provider of the table has a row, with its image and its keys in it', () => {
     const rules = updateRules as Record<string, string[]>;
     const sources = Object.keys(registry).filter((source) => source.includes('/'));
-    expect(Object.keys(rules).sort()).toEqual(sources.sort());
+    expect(new Set(Object.keys(rules))).toEqual(new Set(sources));
     for (const source of sources) {
       const { imageAttr, sshKey } = registry[source];
       expect(rules[source], source).toContain(imageAttr.split('.')[0]);

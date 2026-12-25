@@ -74,6 +74,13 @@ describe('rdc ops --windows and Windows clients in ops down', () => {
     ]);
   });
 
+  it('ops up passes --discard-disks', async () => {
+    spawn.mockImplementation(() => child());
+    await run(['up', '--force', '--discard-disks', 'rediacc11']);
+    const argv = (spawn.mock.calls[0] as [string, string[]])[1];
+    expect(argv).toEqual(['ops', 'up', '--force', '--discard-disks', 'rediacc11']);
+  });
+
   it('ops up without --windows sets no VM_WINDOWS', async () => {
     spawn.mockImplementation(() => child());
     await run(['up']);

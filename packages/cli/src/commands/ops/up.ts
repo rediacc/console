@@ -51,6 +51,7 @@ export function registerOpsUpCommand(ops: Command, _program: Command): void {
     .option('--os <name>', t('options.opsOS'))
     .option('--windows <ids>', t('options.opsWindows'))
     .option('--discard-snapshots <vms>', t('options.opsDiscardSnapshots'))
+    .option('--discard-disks <vms>', t('options.opsDiscardDisks'))
     .option('--debug', t('options.debug'))
     .action(
       async (options: {
@@ -63,6 +64,7 @@ export function registerOpsUpCommand(ops: Command, _program: Command): void {
         os?: string;
         windows?: string;
         discardSnapshots?: string;
+        discardDisks?: string;
         debug?: boolean;
       }) => {
         try {
@@ -78,6 +80,7 @@ export function registerOpsUpCommand(ops: Command, _program: Command): void {
           const flags = booleanFlags.filter(([v]) => v).map(([, f]) => f);
           flags.push(...valueFlag('--os', options.os));
           flags.push(...valueFlag('--discard-snapshots', options.discardSnapshots));
+          flags.push(...valueFlag('--discard-disks', options.discardDisks));
 
           const windowsIds =
             options.windows === undefined ? undefined : parseWindowsIds(options.windows);

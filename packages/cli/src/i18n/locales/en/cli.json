@@ -4856,6 +4856,7 @@
     "opsOS": "VM operating system (e.g., ubuntu-24.04, debian-13)",
     "opsWindows": "Windows client VM ids to provision (comma-separated, reserved range 31-39; sets VM_WINDOWS)",
     "opsDiscardSnapshots": "VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them",
+    "opsDiscardDisks": "VMs, such as rediacc11,rediacc12, that no longer exist and whose disks may be written over",
     "opsParallel": "Create VMs in parallel",
     "opsSSHUser": "SSH username for VM connection",
     "opsSkipOrchestration": "Skip cluster orchestration",
@@ -4923,7 +4924,7 @@
       "serviceKeepsImages": "this service cannot read every config that may name the image, so it deletes none; run 'rdc machine prune <machine> --orphaned-repos' with rdc on a computer"
     },
     "planGuard": {
-      "unknownProvider": "Refused: this run would change {{resources}}, and rdc does not know which changes the provider {{provider}} makes by installing a server anew. Nothing was changed. Make the change at the provider, or repeat the command with the settings the server has.",
+      "unknownProvider": "Refused: this run would change {{resources}}, and rdc does not know whether the provider {{provider}} installs the server anew for that. Nothing was changed. Make the change at the provider, or repeat the command with the settings the server has.",
       "confirm": "This run changes servers that exist: {{resources}}. The provider may restart them. Continue?",
       "declined": "Nothing was changed. Repeat the command with the settings the servers have to go on without a change."
     },

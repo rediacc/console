@@ -23,7 +23,7 @@ export interface ResourceChange {
 export interface PlanVerdict {
   /** What would be deleted, replaced or installed anew. */
   lost: string[];
-  /** Updates of a provider whose reinstalling attributes rdc does not know. */
+  /** Updates of a server where rdc knows neither the provider nor what the changed attribute does. */
   unknown: string[];
   /** Other updates of a server: it may be restarted. */
   asked: string[];
@@ -53,34 +53,36 @@ function changedAttributes({ before, after, after_unknown: unknown }: ResourceCh
 /** What an update of a server is: `lost`, `asked`, or nothing worth a word, with the attributes that make it so. */
 function judgeUpdate(
   change: ResourceChange['change'],
-  mapping: ProviderMapping,
-  reinstalling: string[]
-): { list: 'lost' | 'asked'; attributes: string[] } | undefined {
+  mapping: ProviderMapping
+): { list: keyof PlanVerdict; attributes: string[] } | undefined {
   const { known, unknown } = changedAttributes(change);
   // Every computed attribute is unknown before an update; only one that rdc writes says that its value changes.
   const written = [mapping.imageAttr, mapping.sshKey.attr].map(rootOf);
   const later = unknown.filter((name) => written.includes(name));
+  const rules = REINSTALL[mapping.source];
+  const reinstalling = rules ?? written;
   const anew = [...known, ...later].filter((name) => reinstalling.includes(name));
   if (anew.length > 0) return { list: 'lost', attributes: anew };
   const harmless = [mapping.labelAttr, mapping.firewall?.linkAttr ?? ''].map(rootOf);
   const attributes = known.filter((name) => !harmless.includes(name));
-  return attributes.length > 0 ? { list: 'asked', attributes } : undefined;
+  if (attributes.length === 0) return undefined;
+  // Without a row for the provider, only the attributes its config names have a meaning.
+  const named = [mapping.sizeAttr, mapping.regionAttr].map(rootOf);
+  const strange = rules ? [] : attributes.filter((name) => !named.includes(name));
+  return strange.length > 0
+    ? { list: 'unknown', attributes: strange }
+    : { list: 'asked', attributes };
 }
 
 /** Judge a plan. A change that only adds, or that touches no server, is in none of the lists. */
 export function judgePlan(changes: ResourceChange[], mapping: ProviderMapping): PlanVerdict {
   const verdict: PlanVerdict = { lost: [], unknown: [], asked: [] };
-  const reinstalling = REINSTALL[mapping.source];
   verdict.lost = changes
     .filter(({ change }) => change.actions.includes('delete'))
     .map(({ address }) => address);
   const updates = changes.filter(({ change }) => change.actions.includes('update'));
-  if (!reinstalling) {
-    verdict.unknown = updates.map(({ address }) => address);
-    return verdict;
-  }
   for (const { address, change } of updates.filter(({ type }) => type === mapping.resource)) {
-    const judged = judgeUpdate(change, mapping, reinstalling);
+    const judged = judgeUpdate(change, mapping);
     if (judged) verdict[judged.list].push(`${address} (${judged.attributes.join(', ')})`);
   }
   return verdict;
