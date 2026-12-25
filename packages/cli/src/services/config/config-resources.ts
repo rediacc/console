@@ -28,7 +28,8 @@ import { currentRequestConfig, writeStderr } from '../core/request-context.js';
 import {
   applyDestinationRemoval,
   applyDestinationUpsert,
-  applyStrategyUpdate,
+  strategyUpdate,
+  withStrategies,
 } from './backup-strategy-edits.js';
 import { ConfigAccessService, dropAccessBindings, hasAccessBindings } from './config-access.js';
 import {
@@ -559,11 +560,10 @@ class ConfigService extends ConfigAccessService {
 
   async setBackupStrategy(
     strategyName: string,
-    update: Partial<BackupStrategyConfig>
+    update: Partial<BackupStrategyConfig>,
+    recheck?: (before: RdcConfig, after: RdcConfig) => void
   ): Promise<void> {
-    await this.editBackupStrategies((strategies) =>
-      applyStrategyUpdate(strategies, strategyName, update)
-    );
+    await this.editBackupStrategies(strategyUpdate(strategyName, update, recheck));
   }
 
   async removeBackupStrategy(strategyName: string): Promise<void> {
@@ -597,7 +597,7 @@ class ConfigService extends ConfigAccessService {
    * conflict applies it to the fresh server copy.
    */
   private async editBackupStrategies(
-    edit: (strategies: Record<string, BackupStrategyConfig>) => void
+    edit: (strategies: Record<string, BackupStrategyConfig>, cfg: RdcConfig) => void
   ): Promise<void> {
     const configName = this.getEffectiveConfigName();
     await this.requireSelfHosted(configName);
@@ -605,8 +605,8 @@ class ConfigService extends ConfigAccessService {
       const strategies: Record<string, BackupStrategyConfig> = {
         ...(cfg.resources?.backupStrategies ?? {}),
       };
-      edit(strategies);
-      return { ...cfg, resources: { ...(cfg.resources ?? {}), backupStrategies: strategies } };
+      edit(strategies, cfg);
+      return withStrategies(cfg, strategies);
     });
   }
 

@@ -302,7 +302,8 @@ describe('backup strategy set', () => {
     await applyBackupStrategyOptions('s', { include: 'mail:*,shop' });
     expect(mockSetBackupStrategy).toHaveBeenCalledWith(
       's',
-      expect.objectContaining({ include: ['mail', 'mail:*', 'shop'] })
+      expect.objectContaining({ include: ['mail', 'mail:*', 'shop'] }),
+      undefined
     );
     await expect(applyBackupStrategyOptions('s', { include: 'ghost:*' })).rejects.toThrow(
       /"ghost:\*"/

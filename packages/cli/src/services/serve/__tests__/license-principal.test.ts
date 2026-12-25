@@ -54,6 +54,7 @@ vi.mock('../../../cli.js', async () => {
 import { accountServerFetch, ON_BEHALF_OF_HEADER } from '../../account/account-client.js';
 import { inContainerDispatch } from '../../account/executor-principal.js';
 import { agentMark } from '../../account/licensed-machines.js';
+import { currentRequestContext } from '../../core/request-context.js';
 import { AuthVerifier } from '../auth.js';
 import { callerOf, dispatchCommand, prepareCommand } from '../command-dispatch.js';
 
@@ -150,6 +151,20 @@ describe('elsewhere nothing changes', () => {
   it('a daemon whose server does not ask for it calls as itself', async () => {
     expect(await served('daemon', { tokenId: 'tok-caller' }, issue)).toBeUndefined();
     expect(tunnel.sent[0]?.path).toBe(ISSUE);
+    expect(tunnel.sent[0]?.headers).not.toHaveProperty(ON_BEHALF_OF_HEADER);
+  });
+
+  it('says to the command that an agent calls, and still nothing to that server', async () => {
+    const seen: unknown[] = [];
+    const call = () => {
+      seen.push(currentRequestContext()?.agent);
+      return issue();
+    };
+    await served('daemon', { tokenId: 'tok-caller' }, call, { agent: true });
+    await served('daemon', { tokenId: 'tok-caller' }, call);
+    expect(seen).toEqual([true, undefined]);
+    expect(tunnel.sent.map((sent) => sent.path)).toEqual([ISSUE, ISSUE]);
+    expect(tunnel.sent[0]).toEqual(tunnel.sent[1]);
     expect(tunnel.sent[0]?.headers).not.toHaveProperty(ON_BEHALF_OF_HEADER);
   });
 

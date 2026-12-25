@@ -552,14 +552,14 @@ describe('config import-machine and what counts as a fork, for an agent', () => 
     expect((await load(DST)).backupStrategies?.nightly.include).toEqual(['ops']);
     await run(args);
     expect((await load(DST)).backupStrategies?.nightly.include).toBeUndefined();
-    // A repository that comes with the import has had no backup here: it is one of the machine, as a new one is.
+    // One that comes with the import can have backups from before, so it is asked about as well.
     judge.mockClear();
     const { repositories, ...rest } = withStrategy(undefined);
-    const fresh = family({ repositoryGuid: 'aaaaaaaa-0000-4000-8000-000000000009' });
-    await seed(SRC, { ...rest, repositories: { ...repositories, fresh } } as unknown as Res);
+    const guid = 'aaaaaaaa-0000-4000-8000-000000000009';
+    const more = { ...repositories, more: family({ repositoryGuid: guid }) };
+    await seed(SRC, { ...rest, repositories: more } as unknown as Res);
     await run(args);
-    expect((await load(DST)).repositories?.fresh).toBeDefined();
-    expect(judge).not.toHaveBeenCalled();
+    expect(judge.mock.calls).toEqual([[guid]]);
   });
 
   it('a record that is there is never changed, for nobody', async () => {

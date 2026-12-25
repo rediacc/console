@@ -2,7 +2,10 @@ import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const stored = vi.hoisted(() => ({}) as { include?: string[]; retention?: object });
-const written = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+type Check = (before: object, after: object) => void;
+const written = vi.hoisted(() =>
+  vi.fn((_name: string, _update: object, _check?: Check) => Promise.resolve())
+);
 const who = vi.hoisted(() => ({ agent: true }));
 vi.mock('../../utils/agent-guard.js', async (actual) => ({
   ...(await actual<typeof import('../../utils/agent-guard.js')>()),
@@ -86,6 +89,32 @@ describe('strategy set --retention', () => {
     expect(written).not.toHaveBeenCalled();
     expect(retention.push).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['a rule', ['--retention', 'last=1', '--include', 'shop,mail']],
+    ['more repositories', ['--include', 'shop,mail']],
+  ])(
+    'what is saved with %s is judged again: another device can have added one',
+    async (_n, args) => {
+      stored.include = ['shop'];
+      await set(...args);
+      const check = written.mock.calls[0][2];
+      const of = (guid: string) => ({
+        grand: 'latest',
+        tags: { latest: { repositoryGuid: guid } },
+      });
+      const config = (include: string[], mail: string) => ({
+        resources: {
+          repositories: { shop: of('one'), mail: of(mail) },
+          backupStrategies: { s: { include, retention: { keepLast: 1 } } },
+        },
+      });
+      expect(() => check?.(config(['shop'], 'two'), config(['shop', 'mail'], 'two'))).not.toThrow();
+      expect(() => check?.(config(['shop'], 'new'), config(['shop', 'mail'], 'new'))).toThrow(
+        'Repeat the command'
+      );
+    }
+  );
 
   it('asks for what a strategy with a rule covers from now on, and for nothing else', async () => {
     // A person's next schedule writes the rule that is stored to every history without one.

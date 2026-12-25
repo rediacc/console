@@ -1,5 +1,6 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
+import { assertAgentMayBringBack } from '../services/backup/strategy-cover-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
@@ -49,6 +50,7 @@ function registerArchive(admin: Command, program: Command): void {
     .option('--new-name <name>', t('options.newName'))
     .action(async (name: string, options: { newName?: string }) => {
       try {
+        await assertAgentMayBringBack(name, options.newName);
         const restoredName = await configService.restoreArchivedRepository(name, options.newName);
         outputService.success(
           t('commands.repo.admin.archive.restore.success', { name: restoredName, guid: name })

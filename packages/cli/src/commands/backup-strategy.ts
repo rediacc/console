@@ -156,12 +156,15 @@ export async function applyBackupStrategyOptions(
 
   // The rules the server holds follow the stored destinations, so the strategy as it stood is kept to find what a change leaves stale.
   const previous = await configService.getBackupStrategy(name);
-  if (update.retention === undefined) await assertAgentMayWiden(name, { ...previous, ...update });
-  else await assertAgentMaySetRetention({ ...previous, ...update });
+  const planned = { ...previous, ...update };
+  const recheck =
+    update.retention === undefined
+      ? await assertAgentMayWiden(name, planned)
+      : await assertAgentMaySetRetention(planned);
 
   // Order matters: upsertBackupDestination reads the stored strategy to merge destination defaults, so the strategy has to exist before the destination is attached. These cannot run in parallel.
   if (!targetsDestination || Object.keys(update).length > 0) {
-    await configService.setBackupStrategy(name, update);
+    await configService.setBackupStrategy(name, update, recheck);
   }
 
   if (options.destination) {

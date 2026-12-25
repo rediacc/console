@@ -36,6 +36,9 @@ vi.mock('../../../utils/errors.js', async (actual) => ({
   },
 }));
 
+const { createOutputState, runInRequestContext } = await import(
+  '../../../services/core/request-context.js'
+);
 const { registerFieldCommands } = await import('../field.js');
 
 const FAMILY = '/resources/repositories/shop';
@@ -307,6 +310,23 @@ describe('what a strategy with a rule covers', () => {
     await field('unset', include);
     expect(m.judge).not.toHaveBeenCalled();
     expect(m.write).toHaveBeenCalledTimes(3);
+  });
+
+  it('the product AI is refused in a served request, and a person in the web console is not', async () => {
+    const served = (agent: boolean, value: unknown) =>
+      runInRequestContext(
+        { output: createOutputState(), stdout: [], stderr: [], ...(agent && { agent }) },
+        () => field('set', include, '--new', json(value), '--current', json(['shop']))
+      );
+    m.agent = false;
+    await expect(served(true, ['shop', 'mail'])).rejects.toThrow(
+      'A person changes it at a terminal'
+    );
+    expect(m.write).not.toHaveBeenCalled();
+    await served(true, ['shop:latest']);
+    await served(false, ['shop', 'mail']);
+    expect(m.write).toHaveBeenCalledTimes(2);
+    expect(m.judge).not.toHaveBeenCalled();
   });
 
   it('what another device has added since is refused: nobody was asked about it', async () => {

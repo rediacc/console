@@ -108,6 +108,12 @@ export interface CommandRequestContext {
    * process shares: one confirmed request must not confirm the next.
    */
   confirmed?: boolean;
+  /**
+   * The caller is an AI agent. The executor sets it for every call of the product AI and over MCP. A plain command request has it only
+   * when its client says so, so an agent that calls the executor itself, with the token of a person, passes for that person. It stays in
+   * the executor: which caller the account server hears of is decided elsewhere (withCallerPrincipal).
+   */
+  agent?: boolean;
   /** The question of the prompt that refused this request, because its caller had not confirmed. */
   confirmQuestion?: string;
   /**

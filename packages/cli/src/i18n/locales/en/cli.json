@@ -2397,7 +2397,7 @@
         "coverThinsUnread": "The timers on {{machine}} could not be read, so nobody can tell whether this makes the scheduled backup less frequent for: {{repos}}. Each time is the longest between two backups",
         "coverGap": "{{name}}: {{before}} until now, {{after}} from now on",
         "coverFewer": "{{name}}: {{before}} timer(s) until now, {{after}} from now on, and none of them runs more often than before",
-        "coverRarer": "{{name}}: {{before}} backups a week until now, {{after}} from now on",
+        "coverRarer": "{{name}}: {{before}} backups a week until now, {{after}} from now on, where several within an hour count as one",
         "coverGapUnknown": "an unknown time",
         "coverUnread": "How often these were backed up on {{machine}} until now could not be read, so nobody compared it with the new timers: {{repos}}. A time that was set on the machine itself stays in force",
         "coverThinned": "{{stops}}. To back them up as often as before, change --cron or --rpo with rdc backup strategy set, then: {{command}}",

@@ -434,6 +434,12 @@ describe('the times at which the timers really run', () => {
     ['two a day move to one hour', ['0 3 * * *', '0 15 * * *'], ['0 3 * * *', '0 3 * * *'], RARER],
     ['a timer loses hours inside its longest gap', ['0 8-18 * * *'], ['0 8,18 * * *'], RARER_WEEK],
     ['one of two a day goes', ['0 3 * * *', '0 15 * * *'], ['0 3 * * *'], RARER],
+    [
+      'five at night for the nine at day',
+      ['0 8-18 * * *'],
+      ['0,5,10,15,20,25 8,18 * * *'],
+      RARER_WEEK,
+    ],
     ['the first of the month goes', ['0 3 1 * 1'], ['0 3 * * 1'], RARER_WEEK],
   ])('%s: an agent may not', async (_name, before, after, why) => {
     change(before, after);
@@ -478,7 +484,8 @@ describe('the times at which the timers really run', () => {
   it('reads every form that a unit of rdc can have, and no other', () => {
     const perWeek = (cron: string) =>
       Number(rhythmOf(cronToOnCalendar(cron).split('\nOnCalendar='))?.perWeek.toFixed(1));
-    expect(perWeek('*/5 * * * *')).toBe(2016);
+    // Within an hour they are one.
+    expect(perWeek('*/5 * * * *')).toBe(168);
     expect(perWeek('0 3 * * 1-5')).toBe(5);
     expect(perWeek('0 1-5/2,12 * * *')).toBe(28);
     expect(perWeek('0 3 13 * 5')).toBe(1.2);

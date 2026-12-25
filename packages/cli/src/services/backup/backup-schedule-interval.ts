@@ -183,7 +183,10 @@ function longestGap(times: number[]): number {
 export interface Rhythm {
   /** The longest time between two backups in a row, infinite where there is a year without one. */
   gapSeconds: number;
-  /** Counted over three years, where the turn of a week or a year hardly shows. */
+  /**
+   * Counted over three years, where the turn of a week or a year hardly shows. Backups within an hour are one: many at
+   * night make up for none that is missing at noon.
+   */
   perWeek: number;
 }
 
@@ -221,6 +224,20 @@ export function rhythmOf(calendars: string[]): Rhythm | undefined {
   return rhythms.get(key);
 }
 
+const HOUR = 3600;
+
+/** The most of these ascending times that lie at least `seconds` from each other. */
+function apart(times: number[], seconds: number): number {
+  let count = 0;
+  let last = Number.NEGATIVE_INFINITY;
+  for (const time of times) {
+    if (time - last < seconds) continue;
+    count += 1;
+    last = time;
+  }
+  return count;
+}
+
 const rhythms = new Map<string, Rhythm | undefined>();
 
 function countRhythm(calendars: string[]): Rhythm | undefined {
@@ -231,6 +248,6 @@ function countRhythm(calendars: string[]): Rhythm | undefined {
   const isYearly = times.some((time) => time >= REFERENCE_DAYS * DAY);
   return {
     gapSeconds: isYearly ? longestGap(times) : Number.POSITIVE_INFINITY,
-    perWeek: times.length / weeks,
+    perWeek: apart(times, HOUR) / weeks,
   };
 }

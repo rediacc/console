@@ -8,7 +8,12 @@
  */
 
 import { strategyLineages } from '../services/backup/backup-retention.js';
-import { assertAgentMayCoverMore } from '../services/backup/strategy-cover-guard.js';
+import {
+  assertAgentMayCoverMore,
+  changedMeanwhile,
+  isAgentCaller,
+  type Recheck,
+} from '../services/backup/strategy-cover-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
@@ -26,17 +31,21 @@ function refuseServedRequest(): void {
 
 /**
  * Before a strategy is saved with a retention: of the strategy as it will be, since the same command can change what it covers. A served
- * request is refused even when it covers nothing yet, because a later bind would put the rule to work.
+ * request is refused even when it covers nothing yet, because a later bind would put the rule to work. The answer goes into the save,
+ * where another device can have added a repository since.
  */
 export async function assertAgentMaySetRetention(
   strategy: Partial<Pick<BackupStrategyConfig, 'include' | 'exclude'>>
-): Promise<void> {
+): Promise<Recheck | undefined> {
   refuseServedRequest();
-  if (!isAgentEnvironment()) return;
+  if (!isAgentEnvironment()) return undefined;
   const config = await configService.getCurrent();
-  for (const lineage of config ? strategyLineages(strategy, config) : []) {
-    await assertAgentMayTakeBackups(lineage);
-  }
+  const asked = new Set(config ? strategyLineages(strategy, config) : []);
+  for (const lineage of asked) await assertAgentMayTakeBackups(lineage);
+  return (_before, after) => {
+    if (strategyLineages(strategy, after).every((lineage) => asked.has(lineage))) return;
+    throw changedMeanwhile();
+  };
 }
 
 /**
@@ -58,20 +67,20 @@ export async function isWindowLeftOut(
   }
 }
 
-/** Before the filters of one strategy are saved: strategy-cover-guard.ts judges what it covers in addition. */
+/** Before the filters of one strategy are saved: strategy-cover-guard.ts judges what it covers in addition. The answer goes into the save. */
 export async function assertAgentMayWiden(
   name: string,
   strategy: Partial<BackupStrategyConfig>
-): Promise<void> {
-  if (!strategy.retention || !isAgentEnvironment()) return;
+): Promise<Recheck | undefined> {
+  if (!strategy.retention || !isAgentCaller()) return undefined;
   const before = await configService.getCurrent();
   const old = before?.resources?.backupStrategies?.[name];
-  if (!before || !old) return;
+  if (!before || !old) return undefined;
   const backupStrategies = {
     ...before.resources?.backupStrategies,
     [name]: { ...old, ...strategy },
   };
-  await assertAgentMayCoverMore(before, {
+  return await assertAgentMayCoverMore(before, {
     ...before,
     resources: { ...before.resources, backupStrategies },
   });
