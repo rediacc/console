@@ -25,8 +25,8 @@ Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python
 
 - **One store per command.** When it fails or lacks a value the command is refused; the other store is never asked. Profiles of two stores in one command are refused as well.
 - **For one command:** `REDIACC_PROFILE_STORE=openbao <command>`. It goes before the exceptions, and the children of that command inherit it. It is never exported in a shell profile. `./run.sh devbox exec` passes it on.
-- **Bench deploys** refuse to push while their profile is read from OpenBao, because the rotation check compares with Bitwarden only; the refusal names the setting for that one run.
-- **Tokens.** OpenBao is read with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token is renewed before it expires with `scripts/dev/bao-rotate.py --kind release` or `--kind admin`, on the host; one that has expired is replaced as described in *A dead token* below. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
+- **Bench deploys** refuse before their first step while their profile is read from OpenBao, because the rotation check compares with Bitwarden only; the refusal names the setting for that one run.
+- **Tokens.** OpenBao is read with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token is renewed before it expires with `scripts/dev/bao-rotate.py` (`--kind release`, `admin` or `pr` for one alone), on the host; one that has expired is replaced as described in *A dead token* below. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
 - **Writes do not follow the setting**; the next section holds for them. `bws_env compare` always reads Bitwarden, and `bao_env exec` always reads OpenBao.
 
 ## Policies and login roles on the live server
@@ -42,21 +42,49 @@ PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root      
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root --write   # writes and reads back
 ```
 
-The role commands and `apply` take their text from the commit only: a policy or a role changed in the working tree is refused until it is committed. `--write` also needs the committed map and a commit that the upstream branch holds as last fetched, so it runs in the checkout of the branch, after the push. Both write verbs take the root token only: the admin policy grants nothing on either path. A live role that no file names stays red and is deleted by hand.
+The role commands and `apply` take their text from the commit only: a policy or a role changed in the working tree is refused until it is committed. `--write` also needs the committed map, fetches the development branch from `origin` and refuses unless the map, the policies and the roles of the checkout are exactly those of that branch. So it runs in the main checkout, after the push, and a checkout that is behind pulls first. It refuses as well while `BAO_ENV_ROOT`, `BAO_ADDR`, `BAO_ACTION_DIR` or `REDIACC_CI_ROOT` is set. Both write verbs take the root token only: the admin policy grants nothing on either path. A live role that no file names stays red and is deleted by hand.
 
 ## A dead token
 
-An expired or revoked token cannot renew itself, and `bao-rotate.py` then stops with `minting failed (credential)`: the admin token has no right to make tokens. The right it would need (`sudo` on `auth/token/create-orphan`) lets its holder make a token with any other policy, so it is not granted. The operator makes the new token with the root token instead, which travels on no command line (for the admin token: `KIND=admin POLICY=local-admin`):
+An expired or revoked token cannot renew itself, and `bao-rotate.py` then stops with `minting failed (credential)`: the admin token has no right to make tokens. The right it would need (`sudo` on `auth/token/create-orphan`) lets its holder make a token with any other policy, so it is not granted. The operator makes the new token with the root token instead, which travels on no command line. `curl -q` comes first in every call, because a `~/.curlrc` that says `verbose` would print the token.
+
+| Token | `KIND` | `POLICY` |
+|---|---|---|
+| release | `release` | `local-release` |
+| admin | `admin` | `local-admin` |
+| pr | `pr` | `pr-safe` |
 
 ```
 KIND=release POLICY=local-release
 cd ~/.config/rediacc && (umask 077
 jq -er '"X-Vault-Token: " + .root_token' bao-init.json |
-  curl -fsS -H @- -d "{\"policies\":[\"$POLICY\"],\"period\":\"768h\",\"display_name\":\"local-$KIND\"}" https://bao.rediacc.io/v1/auth/token/create-orphan |
+  curl -q -fsS -H @- -d "{\"policies\":[\"$POLICY\"],\"period\":\"768h\",\"display_name\":\"local-$KIND\"}" https://bao.rediacc.io/v1/auth/token/create-orphan |
   jq -er .auth.client_token > "bao-$KIND-token.new") && mv "bao-$KIND-token.new" "bao-$KIND-token"
 ```
 
 `bao_policies check --as root` then says whether the token carries the policy the map names.
+
+**The old token is not revoked by this.** An expired one needs nothing. One that still works stays valid until its period ends, and the `mv` overwrites the only copy, so keep it first: `cp -p "bao-$KIND-token" "bao-$KIND-token.old"`. Once the new token is proved, let the old one revoke itself:
+
+```
+F="bao-$KIND-token.old"
+sed 's/^/X-Vault-Token: /' "$F" | curl -q -fsS -H @- -X POST https://bao.rediacc.io/v1/auth/token/revoke-self && rm "$F"
+```
+
+**A run that stops halfway** can leave a live token behind. Clean up before the next try:
+
+- `bao-$KIND-token.new` holds a token: run the two lines above with `F="bao-$KIND-token.new"`, which revokes it and then deletes the file.
+- The file is empty: delete it. The answer may have been lost after the server had made the token, so list the tokens of that kind:
+
+```
+root() { jq -er '"X-Vault-Token: " + .root_token' bao-init.json; }
+API=https://bao.rediacc.io/v1/auth/token
+root | curl -q -fsS -H @- "$API/accessors?list=true" | jq -r '.data.keys[]' | while read -r A; do
+  root | curl -q -sS -H @- -d "{\"accessor\":\"$A\"}" "$API/lookup-accessor"
+done | jq -r --arg N "token-local-$KIND" '.data | select(.display_name == $N) | "\(.creation_time | todate) \(.accessor)"' | sort
+```
+
+A line with the minute of the failed run (UTC) is the lost token, and no such line means that none was made. An accessor revokes its token and reads nothing: `root | curl -q -fsS -H @- -d '{"accessor":"<accessor>"}' "$API/revoke-accessor"`.
 
 ## Two stores until Bitwarden retires
 

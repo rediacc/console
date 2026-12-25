@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Renew or re-mint the three local OpenBao periodic tokens: `~/.config/rediacc/bao-{release,admin,pr}-token`.
+"""Renew the three local OpenBao periodic tokens: `~/.config/rediacc/bao-{release,admin,pr}-token`.
 
     scripts/dev/bao-rotate.py [--kind release|admin|pr]... [--remint] [--dry-run] [--period 768h]
 
-WHAT IT DOES. For each kind it first RENEWS the token with itself (`auth/token/renew-self`, which resets a periodic token's period). A token that is already expired or revoked answers 403, and only then is it RE-MINTED with the admin token: an orphan periodic token carrying the policy the map's `local_tokens` names for the kind is created, proved with `lookup-self` (the period and the policy must be the ones asked for), and only then written. `--remint` skips the renewal and mints a fresh token for every selected kind, revoking the old one once the new file is in place. `--dry-run` contacts nothing and writes nothing: it prints what each kind would do.
+WHAT IT DOES. For each kind it first RENEWS the token with itself (`auth/token/renew-self`, which resets a periodic token's period). A token that is already expired or revoked answers 403, and only then is a RE-MINT with the admin token tried: an orphan periodic token carrying the policy the map's `local_tokens` names for the kind is created, proved with `lookup-self` (the period and the policy must be the ones asked for), and only then written. `--remint` skips the renewal and mints a fresh token for every selected kind, revoking the old one once the new file is in place. `--dry-run` contacts nothing and writes nothing: it prints what each kind would do.
 
 NOTHING IS PRINTED, NOTHING TRAVELS ON ARGV. The tokens come from the 0600 files (read through `rediacc_ci.core.bao_env.read_token`, which refuses a group- or world-readable file or directory) and go to OpenBao over HTTPS in the `X-Vault-Token` header; there is no token flag, no environment override and no stdin path, and any argument shaped like a token or named `--token`/`--value` is refused before anything runs. The output is one line per kind: `<kind> renewed|re-minted|would renew|would re-mint|REFUSED: <reason>`, with no token and no fragment of one.
 
 ATOMIC AND 0600. A new token is written to a temporary file made with `O_EXCL` at mode 0600 in the token directory, fsynced, and moved over the old file with `os.replace`, so a reader sees the old token or the new one, never a half-written file. A `.tmp` file a crash left behind is removed before the next write.
 
-THE ADMIN TOKEN is the credential that re-mints; re-minting `admin` itself needs the old admin token to still work, and a dead admin token is a refusal that names the file (the operator re-creates it from `bao-init.json`'s root token, then reruns this).
+A RE-MINT IS REFUSED UNDER THE COMMITTED POLICIES. It is asked for with the admin token, and `local-admin` grants nothing on `auth/token/create-orphan`, because the right to make tokens is the right to make one with any policy. So a dead token of any kind, the admin one included, ends in `REFUSED: minting failed (credential)`, and `--remint` ends there too, with every file left as it was. The operator then makes the token with the root token: *A dead token* in `docs/agent-reference/secrets.md`. The re-mint works only against a server whose admin policy still has that right.
 
 Seams (tests only, never a door round the token files): BAO_ADDR, BAO_ENV_ROOT, XDG_CONFIG_HOME, BAO_RETRY_DELAYS and BAO_ACTION_DIR, all read by `rediacc_ci.core.bao_env`.
 """

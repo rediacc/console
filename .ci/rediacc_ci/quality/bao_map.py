@@ -23,7 +23,7 @@ THE CLASS LISTS ARE THE HAND-EDITED PART. The map's `classes` block holds one pl
 
 "Requested" means a `secrets:` line of a `./.github/actions/bws-secrets` or `./.github/actions/bao-secrets` step in any workflow or action file (the `workflows.call_sites` corpus); the step's job's `environment:` decides main against deploy. "Consumer profile" means `.ci/config/secret-supply.json` `consumers`; only the STORE half of a `STORE > LOCAL` spec counts. Per-company enterprise roles are out of scope (the same ruling); `enterprise/<id>/*` is unchanged.
 
-ONE SOURCE, THREE RENDERINGS. The map's `scopes`, `grants`, `roles`, `token_roles` and `local_tokens` blocks are generated from the constants below; the HCL policies and the role JSON under `.ci/config/bao-policies/` are rendered from those blocks, never typed. Nothing here is applied to the live server: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root` writes the rendered policies there.
+ONE SOURCE, THREE RENDERINGS. The map's `scopes`, `grants`, `roles`, `token_roles` and `local_tokens` blocks are generated from the constants below; the HCL policies and the role JSON under `.ci/config/bao-policies/` are rendered from those blocks, never typed. Nothing here is applied to the live server: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root --write` writes the rendered policies there.
 
 WHAT THE GATE ASSERTS
   1. every NAME a bao-secrets step requests is mapped, and its env name is a legal shell identifier;
