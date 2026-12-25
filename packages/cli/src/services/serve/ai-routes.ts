@@ -86,6 +86,7 @@ import { z } from 'zod';
 import { dontAskNameOf, runsUnasked } from '../ai/approval-card.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
+import { deferredFor } from '../ai/defer-tools.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
 import { AiFormLedger } from '../ai/form-ledger.js';
 import { createJudgeTally } from '../ai/judge.js';
@@ -482,6 +483,7 @@ export function registerAiRoutes(
       context: ledgerOf(stored, session.redactor),
       utcOffsetMinutes: body.utcOffsetMinutes,
       cacheKey: promptCacheKeyOf(body.conversationId),
+      deferred: deferredFor(profile),
       factGuard: {
         priorEvidence: stored.length > 0 || historyRanCommands(body),
         names: resourceNamesOf(session.handle.config),

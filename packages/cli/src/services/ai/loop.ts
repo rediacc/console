@@ -34,6 +34,7 @@ import {
   type ToolSet,
 } from 'ai';
 import { clearConsumedToolResults } from './context-trim.js';
+import { type Deferral, deferralOf, MORE_TOOLS_NOTE, withReferences } from './defer-tools.js';
 import { DocsLinks } from './docs-links.js';
 import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
 import {
@@ -43,7 +44,7 @@ import {
   turnProviderOptions,
 } from './provider.js';
 import { afterRepeats, repeatStateOf, spokenOf, withoutRawCalls } from './repeat-stop.js';
-import { docsPages } from './search/tool.js';
+import { docsPages, SEARCH_TOOL } from './search/tool.js';
 import { SYSTEM_PROMPT } from './system-prompt.js';
 import { stopOnApproval } from './tools.js';
 import { clockLine } from './turn-clock.js';
@@ -74,6 +75,9 @@ function turnOptionsOf(input: AiTurnInput): { providerOptions?: never } {
   return (options ? { providerOptions: options } : {}) as { providerOptions?: never };
 }
 
+/** The provider option of a tool that is sent and not loaded. */
+const DEFER_OPTIONS = { anthropic: { deferLoading: true } };
+
 /** Code-unit order, never a locale's, so the bytes sent never depend on the executor's environment. */
 export function byCodeUnit(a: string, b: string): number {
   if (a < b) return -1;
@@ -83,21 +87,33 @@ export function byCodeUnit(a: string, b: string): number {
 /**
  * The tool set of a turn in a fixed order, every name sorted, so two turns with the same tools send
  * the same bytes. On an Anthropic Messages model the last tool carries the 1h prefix marker, which
- * caches the whole catalog. The registry tools win a name clash; none is called plan, present or
+ * caches the whole catalog. A tool of `deferred` is sent and not loaded; it cannot carry the marker, which then sits on
+ * the last loaded one. The registry tools win a name clash; none is called plan, present or
  * suggest (ui-tools.test.ts).
  */
-export function turnTools(model: LanguageModel, ui: ToolSet, tools: ToolSet): ToolSet {
+export function turnTools(
+  model: LanguageModel,
+  ui: ToolSet,
+  tools: ToolSet,
+  deferred: ReadonlySet<string> = new Set()
+): ToolSet {
   const merged: ToolSet = { ...ui, ...tools };
   const names = Object.keys(merged).sort(byCodeUnit);
   const ordered: ToolSet = {};
   for (const name of names) ordered[name] = merged[name] as ToolSet[string];
-  const last = names.at(-1);
-  if (last !== undefined && isAnthropicMessagesModel(model)) {
-    const entry = ordered[last] as ToolSet[string] & { providerOptions?: Record<string, unknown> };
-    ordered[last] = {
-      ...entry,
-      providerOptions: { ...entry.providerOptions, ...PREFIX_CACHE_OPTIONS },
-    } as ToolSet[string];
+  if (!isAnthropicMessagesModel(model)) return ordered;
+  const mark = (name: string, options: Record<string, unknown>) => {
+    const entry = ordered[name] as ToolSet[string] & { providerOptions?: Record<string, unknown> };
+    const providerOptions = { ...entry.providerOptions, ...options };
+    ordered[name] = { ...entry, providerOptions } as ToolSet[string];
+  };
+  for (const name of names) if (deferred.has(name)) mark(name, DEFER_OPTIONS);
+  const last = names.findLast((name) => !deferred.has(name));
+  if (last !== undefined) mark(last, PREFIX_CACHE_OPTIONS);
+  const search = ordered[SEARCH_TOOL];
+  if (search && names.some((name) => deferred.has(name))) {
+    const description = `${search.description ?? ''} ${MORE_TOOLS_NOTE}`.trim();
+    ordered[SEARCH_TOOL] = { ...search, description } as ToolSet[string];
   }
   return ordered;
 }
@@ -160,15 +176,20 @@ async function secondTry(
   input: AiTurnInput,
   fold: TurnFold,
   prompt: { messages: ModelMessage[]; system: string },
-  answered: ModelMessage[]
+  answered: ModelMessage[],
+  deferral: Deferral | undefined
 ): Promise<void> {
   fold.speaks = (text) => withoutRawCalls(text) || CUT_OFF_TEXT;
   fold.shortTry = 'running';
   const result = streamText({
     model: input.model,
     system: turnSystem(input.model, prompt.system),
-    messages: [...prompt.messages, ...answered, { role: 'user', content: SECOND_TRY_NOTE }],
-    tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
+    messages: withReferences(
+      [...prompt.messages, ...answered, { role: 'user', content: SECOND_TRY_NOTE }],
+      deferral,
+      (messages) => messages
+    ),
+    tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input), deferral?.tools),
     toolChoice: 'none',
     // The first reply was lost to thinking: a model that always thinks is asked for less of it.
     ...turnOptionsOf(thinksByDefault(input.model) ? { ...input, effort: 'low' } : input),
@@ -201,7 +222,13 @@ function turnRuns(
 ) {
   // The tool messages this turn's steps cleared, so a cleared result is never sent whole again.
   const cleared = new Set<number>();
-  const tools = turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input));
+  const deferral = isAnthropicMessagesModel(input.model) ? deferralOf(input.deferred) : undefined;
+  const tools = turnTools(
+    input.model,
+    uiTools(fold.suggestions),
+    formToolsOf(input),
+    deferral?.tools
+  );
   /** Run steps on `messages`, after the steps `before` that the turn has made already. */
   const run = async (messages: ModelMessage[], before: Step[], effort?: { effort: 'low' }) => {
     const result = streamText({
@@ -215,7 +242,10 @@ function turnRuns(
         const state = repeatStateOf(steps, MAX_TOOL_STEPS);
         const due = state === 'speak' || state === 'last';
         fold.speaks = due ? (text) => spokenOf(text, steps) : null;
-        const next = afterRepeats(state, clearConsumedToolResults(sent, cleared));
+        const ready = withReferences(sent, deferral, (plain) =>
+          clearConsumedToolResults(plain, cleared)
+        );
+        const next = afterRepeats(state, ready);
         const withheld = input.withheld?.(steps);
         if (!withheld) return next;
         return { ...next, activeTools: Object.keys(tools).filter((name) => !withheld.has(name)) };
@@ -245,7 +275,7 @@ function turnRuns(
       (m) => m.role !== 'assistant' || !isThoughtOnly(m)
     );
   };
-  return { run, leftBy };
+  return { run, leftBy, deferral };
 }
 
 /**
@@ -257,7 +287,7 @@ async function recover(
   input: AiTurnInput,
   fold: TurnFold,
   prompt: { messages: ModelMessage[]; system: string },
-  { run, leftBy }: ReturnType<typeof turnRuns>,
+  { run, leftBy, deferral }: ReturnType<typeof turnRuns>,
   first: Awaited<ReturnType<ReturnType<typeof turnRuns>['run']>>
 ): Promise<void> {
   const isLost = () => fold.cutOff === true && !input.abortSignal?.aborted;
@@ -280,7 +310,7 @@ async function recover(
     }
     left = [...left, ...(await leftBy(again))];
   }
-  await secondTry(input, fold, prompt, left);
+  await secondTry(input, fold, prompt, left, deferral);
 }
 
 /** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */

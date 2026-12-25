@@ -65,6 +65,11 @@ export interface AiTurnInput {
    */
   askedByExecutor?: (toolCallId: string) => boolean;
   /**
+   * The tools a Claude model loads only when a search names them (defer-tools.ts). The same for a whole conversation:
+   * a changed tool list ends its prompt cache. Absent, or on any other model, every tool is loaded.
+   */
+  deferred?: ReadonlySet<string>;
+  /**
    * The tools a step does not offer, asked before each one: a host with a small context keeps a tool back
    * until a search names it. Absent, as in the served chat today: every tool is offered in every step.
    */
