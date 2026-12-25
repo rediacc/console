@@ -188,6 +188,10 @@
       "class": "release-only",
       "reason": "BLOCKER: an AI provider gateway token; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "AI_LOG_CLEANUP_TOKEN": {
+      "class": "release-only",
+      "reason": "BLOCKER: a Cloudflare credential of the ai-costs Workers' nightly clean-up, which can also change the AI gateways and their budgets; classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
+    },
     "ALERTS_FROM_EMAIL": {
       "class": "release-only",
       "reason": "BLOCKER: a production credential, identifier or address; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
@@ -379,6 +383,22 @@
     "CLOUDFLARE_JOB_BENCH_ACCESS_TOKEN": {
       "class": "release-only",
       "reason": "BLOCKER: the per-job Cloudflare token of rediacc_ci.ops.bench_access, which edits the bench Zero Trust Access applications and policies; it carries Cloudflare write permissions on the production account, so classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_READ_ACCESS_KEY_ID": {
+      "class": "release-only",
+      "reason": "BLOCKER: a Cloudflare credential of rediacc_ci.ops.d1_recover, which reads sealed exports of the production databases; classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_READ_SECRET_ACCESS_KEY": {
+      "class": "release-only",
+      "reason": "BLOCKER: a Cloudflare credential of rediacc_ci.ops.d1_recover, which reads sealed exports of the production databases; classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID": {
+      "class": "release-only",
+      "reason": "BLOCKER: a Cloudflare credential of rediacc_ci.ops.backup_d1, which uploads sealed exports of the production databases; classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY": {
+      "class": "release-only",
+      "reason": "BLOCKER: a Cloudflare credential of rediacc_ci.ops.backup_d1, which uploads sealed exports of the production databases; classing it release-only keeps a pull-request fetch of it a finding rather than a silent grant"
     },
     "CLOUDFLARE_JOB_DEPLOY_BENCH_TOKEN": {
       "class": "release-only",

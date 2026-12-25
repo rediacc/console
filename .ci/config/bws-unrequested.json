@@ -795,6 +795,26 @@
     "ROOT_API_TOKEN_BENCH_EU": {
       "kind": "no-github-twin",
       "reason": "A root API token of the bench account server, minted and read by rediacc_ci.ops.root_login, which builds the name from the region. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.backup_d1, which uploads sealed exports of the production databases, bound only by `bws_env exec --profile deploy-workers`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_READ_ACCESS_KEY_ID": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.d1_recover, which reads sealed exports of the production databases, bound only by `bws_env exec --profile d1-recover`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "AI_LOG_CLEANUP_TOKEN": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of the ai-costs Workers' nightly clean-up, which can also change the AI gateways and their budgets, bound only by `bws_env exec --profile deploy-ai-costs`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.backup_d1, which uploads sealed exports of the production databases, bound only by `bws_env exec --profile deploy-workers`. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_JOB_D1_EXPORT_READ_SECRET_ACCESS_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The Cloudflare credential of rediacc_ci.ops.d1_recover, which reads sealed exports of the production databases, bound only by `bws_env exec --profile d1-recover`. No workflow requests it and no GitHub secret of that name exists."
     }
   },
   "no_fetch_jobs": {}
