@@ -143,7 +143,10 @@ async function publicKeyOf(privateKey: CryptoKey): Promise<string> {
   return toBase64(spki);
 }
 
-/** The caller's own key, from the private key one of their unlock methods opened. */
+/**
+ * The caller's own key, from the private key one of their unlock methods opened. That `userId` holds it is guaranteed by
+ * that unlock: a wrapped private key opens only under the user id it was stored for (`unwrapMemberPrivateKey`).
+ */
 export async function ownMemberKey(
   privateKey: CryptoKey,
   userId: string

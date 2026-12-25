@@ -30,6 +30,22 @@ function sources(dir: string): string[] {
   });
 }
 
+/** Every use of `importMemberPublicKey` in a source that is neither its definition, an import or export of it, nor a call on a compared key. */
+function uncomparedImports(text: string): string[] {
+  const code = text
+    .replace(/^(?:import|export)\s+(?:type\s+)?\{[^}]*\}(?:\s*from\s*'[^']*')?;?/gm, '')
+    .replace(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*$/gm, '')
+    .replace(/function importMemberPublicKey\(/g, '');
+  return [...code.matchAll(/importMemberPublicKey\b(?!\(\s*comparedSpki\()(?:\(\s*[\w.]*)?/g)].map(
+    (match) => match[0]
+  );
+}
+
+/** Uses that seal nothing to a member. The first proves to the server that this browser holds the private key. */
+const IMPORTS_NO_MEMBER = [
+  'private/account/web/src/lib/config-session/member-keys.ts: importMemberPublicKey(serverPublicKey',
+];
+
 const STORE = 'store-1';
 const ALICE = 'user-alice';
 
@@ -103,6 +119,18 @@ describe('what a vault key is sealed to', () => {
     expect(comparedSpki(bob, 'user-bob')).toBe(pair.spki);
   });
 
+  it('a call that does not ask is found beside one that does', () => {
+    const asked = 'await importMemberPublicKey(comparedSpki(member, id));';
+    const split = 'importMemberPublicKey(\n  comparedSpki(member, id)\n)';
+    const definition = 'export function importMemberPublicKey(spki: string) {}';
+    expect(uncomparedImports([asked, split, definition].join('\n'))).toEqual([]);
+    expect(uncomparedImports(`${asked}\nawait importMemberPublicKey(row.publicKey);`)).toEqual([
+      'importMemberPublicKey(row.publicKey',
+    ]);
+    // Handing the function on, or renaming it, is a use as well.
+    expect(uncomparedImports(`${asked}\nkeys.map(importMemberPublicKey);`)).toHaveLength(1);
+  });
+
   it('is asked for in every source that seals to a member', () => {
     const root = resolve(fileURLToPath(new URL('../../../../..', import.meta.url)));
     // The account trees are a private submodule and may be absent from a checkout.
@@ -110,11 +138,15 @@ describe('what a vault key is sealed to', () => {
     const files = trees
       .filter((tree) => existsSync(join(root, tree)))
       .flatMap((tree) => sources(join(root, tree)));
-    const silent = files.filter((path) => {
-      const text = readFileSync(path, 'utf8');
-      return /importMemberPublicKey\(/.test(text) && !/comparedSpki\(/.test(text);
-    });
-    expect(silent.map((path) => relative(root, path))).toEqual([]);
+    // Every call by itself: another call in the same file that does ask says nothing about this one.
+    const silent = files.flatMap((path) =>
+      uncomparedImports(readFileSync(path, 'utf8')).map(
+        (call) => `${relative(root, path)}: ${call}`
+      )
+    );
+    expect(silent).toEqual(
+      IMPORTS_NO_MEMBER.filter((line) => existsSync(join(root, line.split(':')[0])))
+    );
     const direct = files.filter((path) =>
       /cekHandoffEncrypt\(|'seal-for-member'/.test(readFileSync(path, 'utf8'))
     );
