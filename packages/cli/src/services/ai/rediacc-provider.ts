@@ -49,24 +49,33 @@ export interface RediaccModelOptions {
   fetch?: FetchFunction;
 }
 
+/** What a call wanted to hold and what the organization has left for it, in whole credits. */
+interface ShortCredits {
+  needed: number;
+  balance: number;
+}
+
 /** A call the ledger or the egress refused before any gateway request. */
 export class RediaccRefusalError extends Error {
   readonly refusal: CreditRefusalCode;
   readonly statusCode: number;
+  /** Set when the ledger said how many credits are missing. */
+  readonly credits?: ShortCredits;
 
-  constructor(refusal: CreditRefusalCode, statusCode: number) {
+  constructor(refusal: CreditRefusalCode, statusCode: number, credits?: ShortCredits) {
     super(CREDIT_REFUSAL_MESSAGES[refusal]);
     this.name = 'RediaccRefusalError';
     this.refusal = refusal;
     this.statusCode = statusCode;
+    if (credits) this.credits = credits;
   }
 }
 
 /** The refusal behind a failed call: one thrown here, also as the last of the SDK's spent retries. */
-function refusalBehind(error: unknown): CreditRefusalCode | undefined {
+function refusalBehind(error: unknown): Refusal | undefined {
   if (RetryError.isInstance(error)) return refusalBehind(error.lastError);
-  if (error instanceof RediaccRefusalError) return error.refusal;
-  return APICallError.isInstance(error) ? refusalCodeIn(error.responseBody) : undefined;
+  if (error instanceof RediaccRefusalError) return { code: error.refusal, credits: error.credits };
+  return APICallError.isInstance(error) ? refusalIn(error.responseBody) : undefined;
 }
 
 /** The `error` event of a refusal, or undefined when `error` is not one. */
@@ -75,8 +84,9 @@ export function rediaccErrorEvent(error: unknown): AiEvent | undefined {
   if (refusal === undefined) return undefined;
   return {
     type: 'error',
-    message: CREDIT_REFUSAL_MESSAGES[refusal],
-    code: `${AI_CREDITS_ERROR_PREFIX}${refusal}`,
+    message: CREDIT_REFUSAL_MESSAGES[refusal.code],
+    code: `${AI_CREDITS_ERROR_PREFIX}${refusal.code}`,
+    ...(refusal.credits ? { credits: refusal.credits } : {}),
   };
 }
 
@@ -86,12 +96,31 @@ function requestUrl(input: Parameters<FetchFunction>[0]): string {
   throw new TypeError('the Rediacc AI fetch takes a URL and an init, not a Request');
 }
 
-/** The refusal code an answer's body carries, or undefined. */
-function refusalCodeIn(text: string | undefined): CreditRefusalCode | undefined {
+/** A refusal as an answer's body says it. */
+interface Refusal {
+  code: CreditRefusalCode;
+  credits?: ShortCredits;
+}
+
+const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+
+/** The refusal an answer's body carries, or undefined. An older server sends no numbers. */
+function refusalIn(text: string | undefined): Refusal | undefined {
   try {
-    const shaped = JSON.parse(text ?? '') as { code?: unknown; error?: { code?: unknown } } | null;
+    const shaped = JSON.parse(text ?? '') as {
+      code?: unknown;
+      error?: { code?: unknown };
+      needed?: unknown;
+      balance?: unknown;
+    } | null;
     // The documented shape carries the code twice; a body with only a top-level code is the gateway's.
-    return shaped?.error?.code === shaped?.code ? asCreditRefusalCode(shaped?.code) : undefined;
+    const code =
+      shaped?.error?.code === shaped?.code ? asCreditRefusalCode(shaped?.code) : undefined;
+    if (!code) return undefined;
+    const { needed, balance } = shaped ?? {};
+    const said = code === 'INSUFFICIENT_CREDITS' && isCount(needed) && isCount(balance);
+    return { code, ...(said ? { credits: { needed, balance } } : {}) };
   } catch {
     return undefined;
   }
@@ -108,10 +137,12 @@ async function refusalOf(
 ): Promise<RediaccRefusalError | APICallError | undefined> {
   if (response.ok) return undefined;
   const responseBody = await response.clone().text();
-  const code = refusalCodeIn(responseBody);
-  if (code !== 'ai-busy') return code && new RediaccRefusalError(code, response.status);
+  const refusal = refusalIn(responseBody);
+  if (refusal?.code !== 'ai-busy') {
+    return refusal && new RediaccRefusalError(refusal.code, response.status, refusal.credits);
+  }
   return new APICallError({
-    message: CREDIT_REFUSAL_MESSAGES[code],
+    message: CREDIT_REFUSAL_MESSAGES[refusal.code],
     url,
     requestBodyValues: {},
     statusCode: response.status,

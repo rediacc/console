@@ -434,7 +434,13 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     }),
   }),
   z.object({ type: z.literal('finish'), reason: z.string() }),
-  z.object({ type: z.literal('error'), message: z.string(), code: z.string().optional() }),
+  z.object({
+    type: z.literal('error'),
+    message: z.string(),
+    code: z.string().optional(),
+    /** With a refusal for too few AI credits: what the call wanted to hold, and what is left for it. */
+    credits: z.object({ needed: z.number(), balance: z.number() }).optional(),
+  }),
 ]);
 
 type AiEvent = z.infer<typeof AiEventSchema>;

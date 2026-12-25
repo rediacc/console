@@ -317,6 +317,29 @@ describe('a rate limit of ours', () => {
     expect(final.seen).toHaveLength(1);
   });
 
+  it.each([
+    ['both numbers', { needed: 109, balance: 80 }, { needed: 109, balance: 80 }],
+    ['nothing left', { needed: 109, balance: 0 }, { needed: 109, balance: 0 }],
+    ['one number', { needed: 109 }, undefined],
+    ['no whole number', { needed: 10.5, balance: 80 }, undefined],
+    ['a text', { needed: '109', balance: 80 }, undefined],
+    ['none, as an older server', {}, undefined],
+  ])('too few credits, with %s', async (_name, sent, credits) => {
+    const code = 'INSUFFICIENT_CREDITS';
+    const { fetch } = recordingFetch(() =>
+      Response.json({ error: { code, message: code }, code, ...sent }, { status: 402 })
+    );
+    const model = createProviderModel(buildRediaccProfile('premium'), {
+      fetch,
+      rediacc: IDS,
+      secretNet: createRedactor(),
+    });
+    const error = await generateText({ model, prompt: 'hi' }).catch((e: unknown) => e);
+    const event = rediaccErrorEvent(error) as { code?: string; credits?: unknown };
+    expect(event.code).toBe(`AI_CREDITS_${code}`);
+    expect(event.credits).toEqual(credits);
+  });
+
   it.each(['standard', 'premium'] as const)(
     'is still said in our words when the retries of a helper call are spent on %s',
     async (tier) => {
