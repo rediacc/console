@@ -52,6 +52,7 @@ afterEach(() => {
 describe('the renet step of a held run', () => {
   it('takes a detail that names no outcome as plain text', () => {
     expect(getDoneText('renet_provision', 'constructor')).toBe('Renet provisioned: constructor');
+    expect(getDoneText('toString', 'name')).toBe('toString: name');
   });
 
   it('says the renet was left unchanged, never that it was provisioned', async () => {

@@ -47,6 +47,11 @@ const activeLabels: Record<string, string> = {
   fork_up: 'Bringing fork up',
 };
 
+/** The entry of a table under `key`; a key that is only the name of an inherited property has none. */
+function own<T>(table: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(table, key) ? table[key] : undefined;
+}
+
 /** Labels shown when step completes (checkmark). */
 const doneLabels: Record<string, string> = {
   config: 'Config loaded',
@@ -138,12 +143,12 @@ export function formatStepDuration(ms: number): string {
 
 /** Get human label for a step in progress (spinner). */
 export function getActiveLabel(name: string): string {
-  return activeLabels[name] ?? name;
+  return own(activeLabels, name) ?? name;
 }
 
 /** Get human label for a completed step (checkmark). */
 export function getDoneLabel(name: string): string {
-  return doneLabels[name] ?? name;
+  return own(doneLabels, name) ?? name;
 }
 
 /**
@@ -152,8 +157,7 @@ export function getDoneLabel(name: string): string {
  */
 export function getDoneText(name: string, detail?: string): string {
   if (detail === STEP_FAILED_DETAIL) return getFailedLabel(name);
-  const outcomes = Object.hasOwn(outcomeLabels, name) ? outcomeLabels[name] : {};
-  const outcome = detail && Object.hasOwn(outcomes, detail) ? outcomes[detail] : undefined;
+  const outcome = detail ? own(own(outcomeLabels, name) ?? {}, detail) : undefined;
   if (outcome) return outcome;
   const label = getDoneLabel(name);
   return detail && detail !== PARALLEL_STEP_DETAIL ? `${label}: ${detail}` : label;
@@ -181,13 +185,13 @@ const failedLabels: Record<string, string> = {
 
 /** Human label for a step that ended in failure. */
 function getFailedLabel(name: string): string {
-  return failedLabels[name] ?? `${getActiveLabel(name)} failed`;
+  return own(failedLabels, name) ?? `${getActiveLabel(name)} failed`;
 }
 
 /** A step's label in the end-of-command summary: the failed or outcome label where its detail names one. */
 function stepSummaryLabel(step: { name: string; detail?: string }): string {
   if (step.detail === STEP_FAILED_DETAIL) return getFailedLabel(step.name);
-  return outcomeLabels[step.name]?.[step.detail ?? ''] ?? getDoneLabel(step.name);
+  return own(own(outcomeLabels, step.name) ?? {}, step.detail ?? '') ?? getDoneLabel(step.name);
 }
 
 /** The live line for a finished step: a check mark, or a cross for a failed one. */
