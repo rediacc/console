@@ -130,7 +130,16 @@ def test_bench_only_warns(tmp_path: pathlib.Path) -> None:
 
 # --- deploy_account: the export step before a destructive migration ---------------------------------------------
 
-_TOML = 'name = "account-acme"\n[[d1_databases]]\ndatabase_name = "acme-db"\nmigrations_dir = "migrations"\n'
+_TOML = """name = "account-acme"
+[[d1_databases]]
+database_name = "acme-db"
+migrations_dir = "migrations"
+[[services]]
+binding = "AI_COSTS"
+service = "ai-costs-bench-eu"
+entrypoint = "AiCosts"
+props = { companyId = "cd33be6e4c499a226" }
+"""
 _ENV = {"CLOUDFLARE_API_TOKEN": "tok", "CLOUDFLARE_ACCOUNT_ID": "acct"}
 ARGV = ["--region", "eu", "--company", "acme"]
 
