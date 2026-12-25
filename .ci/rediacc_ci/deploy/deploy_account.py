@@ -45,6 +45,8 @@ A STUB BOOTSTRAP (`--stub`), because account binds proxy and proxy binds account
 
 TWO MORE DIVERGENCES, ON PURPOSE: THE PORTAL CHECKS (2026-10-28, stable served a keyless portal while its Worker enforced captcha). Before any write, the dist on disk must carry the bound TURNSTILE_SITE_KEY (`portal_sitekey_refusal`). After `wrangler deploy`, the host of the config's route must SERVE a portal that renders the captcha its Worker enforces (`portal_smoke`, `rediacc_ci.ops.portal_captcha`), retried briefly for propagation; a red names the rebuild command and the rollback, and exits 1. A config with no route skips the smoke silently, which keeps the twin differential's fixture runs byte-identical.
 
+AND NO DEPLOY ACROSS A BACKUP MAINTENANCE RUN (`maintenance_window`): between the migrations and the new Worker the old one runs on the new schema, and the hourly run mails about whatever failed in between. A config that schedules no such run, as every fixture of the differential, is let through silently.
+
 `:?` IS AN UNSET-OR-EMPTY TEST, so `--region=` refuses exactly as an absent
 `--region` does. Driven; a port testing only for presence would resolve `wrangler..toml` and report it missing instead.
 
@@ -68,7 +70,13 @@ import typing
 from rediacc_ci import log
 from rediacc_ci.core import common
 from rediacc_ci.core import wrangler as wrangler_cmd
-from rediacc_ci.deploy import console_executor, deploy_proxy, deploy_record, migration_guard
+from rediacc_ci.deploy import (
+    console_executor,
+    deploy_proxy,
+    deploy_record,
+    maintenance_window,
+    migration_guard,
+)
 from rediacc_ci.dev import git_bounded
 from rediacc_ci.enterprise import configs
 from rediacc_ci.ops import (
@@ -878,6 +886,8 @@ def main(argv: list[str]) -> int:
         log.error(shown(str(exc)))
         return 1
     if notice_refused(region, company):
+        return 1
+    if maintenance_window.refused(common.repo_root(), worker_dir / config, os.environ):
         return 1
     # After the read-only services audit (which names an unparseable config first) and before the queue check's first write.
     if migration_refused(worker_dir, config, db_name, os.environ, shown, bench=bench):

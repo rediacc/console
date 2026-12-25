@@ -23,6 +23,7 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { formatStepDuration } from '../utils/timeline.js';
+import { guestsOf, warnOfGuests } from './backup-purge-others.js';
 import {
   type DeletedRepoConfig,
   isFork,
@@ -137,6 +138,7 @@ export async function handleRepoDelete(
     if (options.purgeBackups && isFork(repoConfig)) {
       throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));
     }
+    if (options.purgeBackups) warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
 
     // A definite absence skips the machine dispatch, so the ID is only needed when the image is there.
     if (!imageAbsent) {

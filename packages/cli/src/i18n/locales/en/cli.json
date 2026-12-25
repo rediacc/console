@@ -2278,7 +2278,11 @@
         "salvageNeedsSnapshot": "--salvage needs a chunk-store snapshot to restore from.",
         "salvageWholeImage": "--salvage restores a whole image; it cannot be combined with --path or --to.",
         "atIndexGap": "Snapshot {{snapshot}} has no stored listing, so {{indexed}} is read instead, taken {{gap}} earlier.",
-        "registrationCleanupFailed": "Could not drop the {{name}} registration after the failure ({{error}}); the config still lists it."
+        "registrationCleanupFailed": "Could not drop the {{name}} registration after the failure ({{error}}); the config still lists it.",
+        "firstBackupFits": "{{name}} becomes an app of its own, so its first backup uploads the whole image again: up to {{bytes}}. The quota has {{free}} free",
+        "firstBackupTooLarge": "{{name}} becomes an app of its own, so its first backup uploads the whole image again: up to {{bytes}}, and the quota has only {{free}} free. The restore works, but {{name}} may not be backed up until there is room: delete backups that are no longer needed, or raise the quota",
+        "firstBackupUnknown": "How much the first backup of {{name}} will upload could not be read: {{reason}}",
+        "ownLicenceFailed": "{{name}} is restored, but its license still names the app it came from: {{reason}}. Its first backups may be stored with those of that app. Run: rdc plan refresh --repo {{name}}"
       },
       "retention": {
         "clear": {
@@ -2623,7 +2627,10 @@
         "optionLineage": "Purge a backup lineage by its id (as `rdc backup usage` lists it) when its repository is no longer in this config",
         "targetRequired": "Name exactly one target: a repository ref, or --lineage <guid> for a lineage whose repository is gone.",
         "lineageOwned": "Lineage {{lineage}} belongs to \"{{name}}\" in this config. Purge it with: rdc backup purge {{name}}",
-        "confirmLineage": "This deletes all {{count}} stored snapshot(s) of lineage {{name}} ({{bytes}}) and cannot be undone. Type the lineage id to confirm:"
+        "confirmLineage": "This deletes all {{count}} stored snapshot(s) of lineage {{name}} ({{bytes}}) and cannot be undone. Type the lineage id to confirm:",
+        "alsoOthers": "This also deletes {{count}} backup(s) of {{other}}, from {{oldest}} to {{newest}}: they are stored with those of {{name}}",
+        "storedElsewhere": "{{name}} has no backups under its own name. {{count}} from {{oldest}} to {{newest}} are stored with those of {{source}}, the app it was restored from, and stay there. See them with: rdc backup manifests {{source}}",
+        "othersUnknown": "Whether other repositories have backups stored there too could not be read: {{reason}}. A purge would delete those as well"
       },
       "check": {
         "descriptionShort": "Prove a stored snapshot opens with the passphrase by restoring one file",

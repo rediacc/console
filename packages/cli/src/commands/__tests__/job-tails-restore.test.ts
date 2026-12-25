@@ -206,6 +206,7 @@ const RESTORE_STEPS = [
   'reportRestoreStats',
   'reportRestoreDamage',
   'rollbackRestoreRegistration',
+  'ownRestoredLicence',
   'reconcileBackupSchedules',
 ] as const;
 
@@ -267,7 +268,9 @@ describe('backup restore without --at (the pull route, the same plan on backup_p
     await run(['restore', 'm1:src', '--as', 'copy', '-m', 'm1', '--up']);
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
-    expect(stepNames(jobCalls[0])).toEqual([...RESTORE_STEPS, 'restoreDeploy']);
+    // A pull reads no store, so its licence never named another lineage.
+    const steps = RESTORE_STEPS.filter((name) => name !== 'ownRestoredLicence');
+    expect(stepNames(jobCalls[0])).toEqual([...steps, 'restoreDeploy']);
     expect(deployCalls()).toEqual([]);
     expect(mockRecordBackupRun).not.toHaveBeenCalled();
     expect(onlyTicket().stepsDone).toEqual([]);

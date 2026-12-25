@@ -19,6 +19,7 @@ import type { OutputFormat } from '../types/index.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { elsewhere, guestsOf, warnOfGuests } from './backup-purge-others.js';
 import type { BackupManifestsResponse } from './backup-storage.js';
 import { lineageOf } from './backup-storage-browse.js';
 
@@ -243,6 +244,18 @@ function printDryRun(
   );
 }
 
+/** Nothing lies in the lineage: say so, or where the first backups of a restored app are. */
+async function sayNothingStored(repoKey: string, lineage: string): Promise<void> {
+  const early = await elsewhere(lineage);
+  if (early.length === 0) {
+    outputService.info(t('commands.backup.purge.nothingStored', { name: repoKey }));
+  }
+  for (const { lineageName, count, oldest, newest } of early) {
+    const vars = { name: repoKey, count, source: lineageName, oldest, newest };
+    outputService.info(t('commands.backup.purge.storedElsewhere', vars));
+  }
+}
+
 async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions): Promise<void> {
   if (options.cancel && options.dryRun) {
     throw new ValidationError(t('commands.backup.purge.cancelExclusive'));
@@ -258,12 +271,13 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
   const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
   const format = getOutputFormat();
 
-  const [history, before] = await Promise.all([
+  const [history, before, others] = await Promise.all([
     accountServerFetch<BackupManifestsResponse>(
       // One row is enough: `total` is the lineage's whole count and rides the first page of a named lineage.
       `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
     ),
     lineageFootprint(lineage),
+    guestsOf(lineage),
   ]);
   // The listing is capped per page, so its length understates a long history; the server's count does not.
   const snapshots = history.total ?? history.manifests.length;
@@ -273,7 +287,9 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
     snapshots,
     storedBytes: before.storedBytes,
     chunkCount: before.chunkCount,
+    ...(others.length > 0 && { alsoDeletes: others }),
   };
+  warnOfGuests(repoKey, others);
 
   if (options.dryRun) {
     printDryRun(plan, format, formatSizeBytes);
@@ -282,7 +298,7 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
 
   // The usage and manifests reads answer empty for an unknown lineage, but the DELETE answers 404 for one with neither: say so instead of sending a DELETE that cannot succeed.
   if (snapshots === 0 && before.storedBytes === 0 && before.chunkCount === 0) {
-    outputService.info(t('commands.backup.purge.nothingStored', { name: repoKey }));
+    await sayNothingStored(repoKey, lineage);
     return;
   }
 

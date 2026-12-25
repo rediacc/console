@@ -29,6 +29,7 @@ import {
   streamScopeFor,
 } from './backup-restore-chunk.js';
 import { ensureRestorePullLicense } from './backup-restore-license.js';
+import { announceFirstBackup } from './backup-restore-own.js';
 import { assertRestorePathFlags, isPathRoute, runRestorePath } from './backup-restore-path.js';
 import {
   lineageHasSnapshots,
@@ -247,12 +248,17 @@ function registerBackupRestore(backup: Command): void {
         // Ranked before the target is registered, like the snapshot: a refused ranking leaves nothing to roll back.
         const storePick = chunk ? await pickStores(lineage, options.from) : undefined;
         // One registration per chunk attempt, after its store resolved the snapshot: a failed attempt's rollback step removes it, and the next store registers it again.
-        const registerTarget = async (): Promise<void> => {
+        const registerTarget = async (snapshot?: string): Promise<void> => {
           const networkId = await configService.allocateNetworkId({
             floor: await targetFloor({ machine: targetMachine }),
           });
           await configService.addRepository(compositeKey(targetBare, targetTag), {
             ...restoredIdentity(),
+            restored: {
+              from: source.repositoryGuid,
+              at: new Date().toISOString(),
+              ...(snapshot === undefined ? {} : { snapshot }),
+            },
             tag: targetTag,
             // The image bytes are the source's ciphertext, so the restored repo unlocks with the source's passphrase whatever GUID it lands under. Inherit, exactly as `repo fork` does; under a fresh GUID this is a NEW credential map entry (the map is keyed by GUID), not a second claim on the source's slot.
             credential: source.credential,
@@ -275,7 +281,8 @@ function registerBackupRestore(backup: Command): void {
             resolve: chunk.resolve,
             attempt: async (store, snapshotId, deferIf) => {
               // Registered only once the store resolved a snapshot; a later attempt follows the previous one's rollback.
-              await registerTarget();
+              await registerTarget(snapshotId);
+              const upload = await announceFirstBackup(targetName, lineage, snapshotId, store);
               return runChunkRestore({
                 targetName,
                 targetMachine,
@@ -288,7 +295,12 @@ function registerBackupRestore(backup: Command): void {
                 store,
                 deferIf,
                 debug: options.debug,
-                after: restoreTailSteps(targetName, targetMachine, datastore, options),
+                after: [
+                  ...restoreTailSteps(targetName, targetMachine, datastore, options, {
+                    ownLicence: true,
+                  }),
+                  ...(upload ? [planStep('sayFirstBackup', { ...upload })] : []),
+                ],
               });
             },
           });
@@ -514,12 +526,15 @@ function restoreTailSteps(
   targetName: string,
   targetMachine: string,
   datastore: string | undefined,
-  options: RestoreOptions
+  options: RestoreOptions,
+  /** The licence of a chunk restore names the source's lineage and has to be issued again for the app itself. */
+  { ownLicence = false }: { ownLicence?: boolean } = {}
 ): PlannedStep[] {
   return [
     planStep('reportRestoreStats'),
     planStep('reportRestoreDamage'),
     planStep('rollbackRestoreRegistration', { repo: targetName }),
+    ...(ownLicence ? [planStep('ownRestoredLicence', { repo: targetName })] : []),
     planStep('reconcileBackupSchedules', { machine: targetMachine }),
     ...(options.up
       ? [

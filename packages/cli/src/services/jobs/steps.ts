@@ -168,6 +168,14 @@ const DEFINITIONS: StepDefinition[] = [
       };
     },
   },
+  boundStep(
+    { name: 'ownRestoredLicence', on: 'success', params: ['repo'] },
+    () => import('../../commands/backup-restore-own.js')
+  ),
+  boundStep(
+    { name: 'sayFirstBackup', on: 'success', params: ['name', 'bytes', 'freeBytes'] },
+    () => import('../../commands/backup-restore-own.js')
+  ),
   {
     // Warn-only, as today: a failed refresh never fails the command it follows.
     name: 'identityRefresh',

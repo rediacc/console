@@ -91,6 +91,15 @@ const CloudProviderConfigSchema = z.object({
 // Repository (families of structural tags) + per-repo secrets
 // =============================================================================
 
+/** The origin of a restored or uploaded repository. */
+export const RestoredSchema = z.object({
+  /** The GUID of the repository it is a copy of. */
+  from: z.string(),
+  at: z.string(),
+  /** The backup it was restored from; absent for a copy of an image. */
+  snapshot: z.string().optional(),
+});
+
 /**
  * On-disk repository record — one per structural tag. Runtime status
  * (networkId, pushState, branching refs) has moved to `state.repos`; this
@@ -103,6 +112,8 @@ const RepoRecordSchema = z.object({
   parentGuid: z.string().optional(),
   // The repository an uploaded image was copied from. Written by `backup upload`, gone with the first licence (services/account/restored-copy.ts).
   restoredFrom: z.string().optional(),
+  // Where the repository came from when it was restored or uploaded. It stays for good: nothing about licences reads or deletes it.
+  restored: RestoredSchema.optional(),
   // Marks a fork read-only (refuses to mount on the machine). Producer: `repo fork --immutable`. The machine-side mirror is authoritative.
   immutable: z.boolean().optional(),
   sshPrivateKey: z.string().optional(),

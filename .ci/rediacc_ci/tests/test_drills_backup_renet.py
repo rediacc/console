@@ -410,8 +410,8 @@ def test_legs_are_known_opt_in_and_dispatched() -> None:
     for leg in ("v", "w", "x"):
         assert leg in backup.KNOWN_LEGS
         assert leg not in backup.DEFAULT_LEGS.split(",")
-    assert backup.KNOWN_LEGS[-3:] == ["v", "w", "x"]
-    assert "t,u,v,w,x]" in backup.USAGE
+    assert backup.KNOWN_LEGS[-4:] == ["v", "w", "x", "y"]
+    assert "t,u,v,w,x,y]" in backup.USAGE
     for name in ("leg_v_hook_order", "leg_w_sample_heals", "leg_x_restore_at_run"):
         assert hasattr(backup.Backup, name)
     for name in ("leg_v", "leg_w", "leg_x"):

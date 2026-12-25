@@ -298,6 +298,13 @@ describe('backup restore --at <time> resolves inside each store (item #acd03b8a)
     mockFetch.mock.calls
       .map((c) => c[0] as string)
       .filter((p) => p.includes('/snapshots/resolve'))
+      .filter((p) => !p.includes('anchorSnapshotId=snap-'))
+      .map(storeOf);
+  /** Where the size of the restored snapshot is asked: the store that holds it. */
+  const sizedIn = () =>
+    mockFetch.mock.calls
+      .map((c) => c[0] as string)
+      .filter((p) => p.includes('anchorSnapshotId=snap-'))
       .map(storeOf);
   const restored = () => calls('backup_restore').map((c) => c[0].params.at);
 
@@ -324,6 +331,7 @@ describe('backup restore --at <time> resolves inside each store (item #acd03b8a)
     restoreAnswers.push(failed('HTTP 502 bad gateway'), OK);
     await run([...ARGS, '--at', AT]);
     expect(resolvedIn()).toEqual(['eu-west', 'home']);
+    expect(sizedIn()).toEqual(['eu-west', 'home']);
     expect(restored()).toEqual(['snap-eu', 'snap-home']);
   });
 

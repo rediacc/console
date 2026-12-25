@@ -37,7 +37,7 @@ import { runStoreVerify } from './backup-store-verify.js';
 import { registerBackupTocKey } from './backup-toc-key.js';
 
 /** GET /backups/usage, subscription aggregate + per-lineage breakdown. */
-interface BackupUsageResponse {
+export interface BackupUsageResponse {
   subscriptionId: string;
   /** The physical total the store holds: live plus waiting. */
   storedBytes: number;

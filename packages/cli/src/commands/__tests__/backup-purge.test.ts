@@ -48,6 +48,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
         if (prop === 'getRepository') {
           return async (key: string) => repos.get(key);
         }
+        if (prop === 'getRepositoryGuidMap') {
+          return async () =>
+            Object.fromEntries([...repos].map(([name, r]) => [r.repositoryGuid, name]));
+        }
         if (prop === 'listRepositories') {
           return async () => [...repos].map(([name, config]) => ({ name, config }));
         }
@@ -79,6 +83,15 @@ import { registerBackupPurge } from '../backup-purge.js';
 
 const LINEAGE = 'grand-guid-1';
 
+/** What GET /backups/status answers: whose stream lies in which lineage. */
+let streams: { streamId: string; lineageGuid: string; repositoryGuid: string }[] = [];
+
+function answerStatus(path: string): Promise<unknown> {
+  return path === '/account/api/v1/backups/status'
+    ? Promise.resolve({ streams })
+    : Promise.reject(new Error(`unexpected account call ${path}`));
+}
+
 /** Answers the account calls the way the server does for a lineage with two snapshots. */
 function serveAccount(): void {
   let purged = false;
@@ -104,7 +117,7 @@ function serveAccount(): void {
           : [{ lineageGuid: LINEAGE, storedBytes: 4096, chunkCount: 7, logicalBytes: 0 }],
       });
     }
-    return Promise.reject(new Error(`unexpected account call ${path}`));
+    return answerStatus(path);
   });
 }
 
@@ -136,6 +149,7 @@ function deleteCalls(): unknown[][] {
 
 describe('backup purge', () => {
   beforeEach(() => {
+    streams = [];
     mockFetch.mockReset();
     mockInfo.mockReset();
     mockSuccess.mockReset();
@@ -501,5 +515,53 @@ describe('backup purge', () => {
 
     expect(deleteCalls()).toHaveLength(0);
     expect(mockInfo).toHaveBeenCalledWith('commands.backup.purge.nothingStored');
+  });
+});
+
+const served = (own: object[], other: object[]) => (path: string) => {
+  if (path.startsWith('/account/api/v1/backups/status')) return Promise.resolve({ streams });
+  if (path.startsWith('/account/api/v1/backups/usage')) {
+    const row = { lineageGuid: LINEAGE, storedBytes: 4096, chunkCount: 7 };
+    return Promise.resolve({ lineages: own.length > 0 ? [row] : [] });
+  }
+  const manifests = path.includes(LINEAGE) ? own : other;
+  return Promise.resolve({ manifests, total: manifests.length });
+};
+
+describe('a purge that reaches the backups of another app', () => {
+  beforeEach(() => {
+    mockTCalls.length = 0;
+  });
+
+  const EARLY = [
+    { snapshotId: 's1', streamId: 'st-app', createdAt: '2026-12-10T03:00:00Z' },
+    { snapshotId: 's2', streamId: 'st-app', createdAt: '2026-12-12T03:00:00Z' },
+    { snapshotId: 's3', streamId: 'st-own', createdAt: '2026-12-20T03:00:00Z' },
+  ];
+
+  it('names the restored app whose first backups lie there, before anything is asked', async () => {
+    streams = [
+      { streamId: 'st-own', lineageGuid: LINEAGE, repositoryGuid: LINEAGE },
+      { streamId: 'st-app', lineageGuid: LINEAGE, repositoryGuid: 'restored-app' },
+    ];
+    mockFetch.mockImplementation(served(EARLY, []));
+    await run(['shop', '--dry-run']);
+    const said = mockTCalls.find((c) => c.key === 'commands.backup.purge.alsoOthers');
+    expect(said?.params).toMatchObject({
+      other: 'restored-app',
+      count: 2,
+      oldest: '2026-12-10',
+      newest: '2026-12-12',
+    });
+  });
+
+  it('says where the backups are when the app has none under its own name', async () => {
+    streams = [{ streamId: 'st-app', lineageGuid: 'source-app', repositoryGuid: LINEAGE }];
+    mockFetch.mockImplementation(served([], EARLY));
+    await run(['shop', '-y']);
+    const said = mockTCalls.find((c) => c.key === 'commands.backup.purge.storedElsewhere');
+    expect(said?.params).toMatchObject({ count: 2, source: 'source-app' });
+    expect(mockTCalls.map((c) => c.key)).not.toContain('commands.backup.purge.nothingStored');
+    expect(deleteCalls()).toHaveLength(0);
   });
 });

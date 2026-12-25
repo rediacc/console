@@ -352,6 +352,7 @@ async function registerUploaded(entry: RegisterEntry): Promise<void> {
     repositoryGuid: entry.guid,
     ...(entry.lineage ? { grandGuid: entry.lineage } : {}),
     restoredFrom: entry.restoredFrom,
+    restored: { from: entry.restoredFrom, at: new Date().toISOString() },
     tag: entry.tag,
     // The image bytes are the source's ciphertext, so the copy unlocks with the source's credential under its new GUID.
     credential: entry.credential,
