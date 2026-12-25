@@ -3396,8 +3396,8 @@
   {
     "id": "search-16878",
     "content": "MCPツールリファレンス",
-    "body": "2つのMCPサーバーは、どちらも1つのレジストリからツールを取得します。リモートサーバーはローカル専用のツール以外をすべて提供し、ローカルサーバーはすべてのツールを提供します。破壊的なツールはデータを変更または削除し、grandリポジトリでは先に人に確認を求めます。読み取り専用のグラントでは、破壊的なツールは完全に非表示になります。",
-    "excerpt": "2つのMCPサーバーは、どちらも1つのレジストリからツールを取得します。リモートサーバーはローカル専用のツール以外をすべて提供し、ローカルサーバーはすべてのツールを提供します。破壊的なツールはデータを変更または削除し、grandリポジトリでは先に人に確認を求めます。読み取り専用のグラントでは、破壊的...",
+    "body": "2つのMCPサーバーは、どちらも1つのレジストリからツールを取得します。リモートサーバーはローカル専用のツール以外をすべて提供し、ローカルサーバーはすべてのツールを提供します。破壊的なツールはデータを変更または削除します。grandリポジトリでは、ローカルサーバーは先に人に確認を求めます。リモートサーバーは、この機能が有効な場合はポータルで人の承認を求め、そうでない場合は人が実行するコマンドを示します。読み取り専用のグラントでは、破壊的なツールは完全に非表示になります。",
+    "excerpt": "2つのMCPサーバーは、どちらも1つのレジストリからツールを取得します。リモートサーバーはローカル専用のツール以外をすべて提供し、ローカルサーバーはすべてのツールを提供します。破壊的なツールはデータを変更または削除します。grandリポジトリでは、ローカルサーバーは先に人に確認を求めます。リモートサ...",
     "category": "Documentation",
     "page": "/ja/docs/ai-agents-mcp-tools",
     "path": "docs.ai-agents-mcp-tools.content",
@@ -3566,8 +3566,8 @@
   {
     "id": "search-16893",
     "content": "ツール",
-    "body": "ツールリファレンスには、すべてのツールの説明と破壊的かどうかがまとまっており、会話の例も載っています。",
-    "excerpt": "ツールリファレンスには、すべてのツールの説明と破壊的かどうかがまとまっており、会話の例も載っています。",
+    "body": "ツールリファレンスには、すべてのツールの説明と破壊的かどうかがまとまっており、会話の例も載っています。 エージェントが接続すると、サーバーは短い案内を送ります。オリジナルとフォークの違い、この接続で許可されていること、拒否された後の対応についての案内です。helpツールは、すべてのrdcコマンドと英語のドキュメントを検索します。正確なコマンドライン、それを実行するツール（ある場合）、ドキュメントのページを返します。どの接続でも使え、何も変更しません。 AIアプリの中には、サーバーのすべてのツールを一度に読み込むものがあります。そのようなアプリには、グラントの作成時に基本ツール 20 個を入力を選んでください。必要なときにツールを検索するアプリには、完全な一覧が最適です。 拒否された呼び出しは、何が足りないかを示し、人が対応できる場合はコマンドまたはページを示します。",
+    "excerpt": "ツールリファレンスには、すべてのツールの説明と破壊的かどうかがまとまっており、会話の例も載っています。 エージェントが接続すると、サーバーは短い案内を送ります。オリジナルとフォークの違い、この接続で許可されていること、拒否された後の対応についての案内です。helpツールは、すべてのrdcコマンドと英...",
     "category": "Documentation",
     "page": "/ja/docs/ai-agents-mcp",
     "fragment": "tools",
@@ -3578,7 +3578,7 @@
   {
     "id": "search-16894",
     "content": "安全性",
-    "body": "grand（オリジナル）リポジトリは、エージェントを起動する前に人がオプトインしない限り、エージェントには閉じられたままです。それも、組織のポリシーが許可している場合に限られます。フォークにオプトインは不要です。 サーバーをホストするエージェントを起動する前に、ターミナルでオプトインをエクスポートします。 同じターミナルからエージェントを起動します。 エージェントがセッション中に設定した変数は有効になりません。リポジトリごとのシークレットは、ダイジェストとして読み取れますが、MCP経由では書き込めません。エージェントは、エラーのnext.options[].runフィールドにあるコマンドを、人に伝えます。AIエージェントの安全性とリポジトリを参照してください。",
+    "body": "grand（オリジナル）リポジトリは、エージェントを起動する前に人がオプトインしない限り、エージェントには閉じられたままです。それも、組織のポリシーが許可している場合に限られます。フォークにオプトインは不要です。 サーバーをホストするエージェントを起動する前に、ターミナルでオプトインをエクスポートします。 同じターミナルからエージェントを起動します。 エージェントがセッション中に設定した変数は有効になりません。リポジトリごとのシークレットは、ダイジェストとして読み取れますが、MCP経由では書き込めません。エージェントは、エラーのnext.options[].runフィールドにあるコマンドを、人に伝えます。AIエージェントの安全性とリポジトリを参照してください。 エージェントが読むテキスト（ファイルやログなど）には、第三者が書いた指示が含まれていることがあります。フォークでは、エージェントは人に確認せずにその指示に従うことができ、フォークにはオリジナルのデータのコピーが含まれています。信頼できない提供元のファイルを読むエージェントには、読み取り専用のグラントでリモートサーバーを使ってください。サーバーはすべての変更を拒否し、エージェントはリポジトリで独自のコマンドを実行できません。リポジトリ自身のヘルスチェックを開始することはできます。",
     "excerpt": "grand（オリジナル）リポジトリは、エージェントを起動する前に人がオプトインしない限り、エージェントには閉じられたままです。それも、組織のポリシーが許可している場合に限られます。フォークにオプトインは不要です。 サーバーをホストするエージェントを起動する前に、ターミナルでオプトインをエクスポートし...",
     "category": "Documentation",
     "page": "/ja/docs/ai-agents-mcp",
@@ -6266,8 +6266,8 @@
   {
     "id": "search-17134",
     "content": "1.7 set",
-    "body": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> このコマンドが答える質問 set a default change the default datastore size set the default language set the prune grace days configure a default value 用途 set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
-    "excerpt": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> このコマンドが答える質問 set a default change the d...",
+    "body": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> このコマンドが答える質問 set a default change the default datastore size set the default language set the prune grace days configure a default value 用途 set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
+    "excerpt": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> このコマンドが答える質問 set...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
     "fragment": "17-set",
@@ -6518,7 +6518,7 @@
   {
     "id": "search-17155",
     "content": "2.9 delete",
-    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. rdc datastore delete <datastore> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | いいえ | - | | --force | Delete even though repositories still point at it. Their data goes with it. | いいえ | - | | --debug | Enable debug output | いいえ | - | <a id=\"cli-local-datastore-delete-card\"></a> このコマンドが答える質問 delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed 用途 delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
+    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it. rdc datastore delete <datastore> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | いいえ | - | | --force | Delete even though repositories still point at it. Their data goes with it. | いいえ | - | | --forget-record | Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused | いいえ | - | | --debug | Enable debug output | いいえ | - | <a id=\"cli-local-datastore-delete-card\"></a> このコマンドが答える質問 delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed 用途 delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
     "excerpt": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
@@ -6662,7 +6662,7 @@
   {
     "id": "search-17167",
     "content": "3.11 restart-services",
-    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. rdc machine restart-services <name> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | いいえ | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | いいえ | - | | --json | Print the report as JSON | いいえ | - | <a id=\"cli-local-machine-restart-services-card\"></a> このコマンドが答える質問 restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version 用途 restart machine services restart the Rediacc services <a id=\"cli-local-machine-scan-keys\"></a>",
+    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up). rdc machine restart-services <name> [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | いいえ | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | いいえ | - | | --json | Print the report as JSON | いいえ | - | <a id=\"cli-local-machine-restart-services-card\"></a> このコマンドが答える質問 restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version 用途 restart machine services restart the Rediacc services 対象外 one app is to be restarted: stop its repository, then repo up 代わりに使うコマンド: rdc repo down <a id=\"cli-local-machine-scan-keys\"></a>",
     "excerpt": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. Wi...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",

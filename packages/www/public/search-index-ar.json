@@ -3396,7 +3396,7 @@
   {
     "id": "search-2297",
     "content": "مرجع أدوات MCP",
-    "body": "يستمد خادما MCP أدواتهما من سجل واحد. يقدّم الخادم البعيد كل الأدوات عدا المحلية فقط، ويقدّم الخادم المحلي جميعها. الأداة المدمّرة تغيّر البيانات أو تحذفها، وتطلب من الإنسان التأكيد أولاً عندما يتعلق الأمر بمستودع أصلي. ويُخفي ترخيص القراءة فقط الأدوات المدمّرة بالكامل.",
+    "body": "يستمد خادما MCP أدواتهما من سجل واحد. يقدّم الخادم البعيد كل الأدوات عدا المحلية فقط، ويقدّم الخادم المحلي جميعها. الأداة المدمّرة تغيّر البيانات أو تحذفها. عندما يتعلق الأمر بمستودع أصلي، يطلب الخادم المحلي من الإنسان التأكيد أولاً. أما الخادم البعيد فيطلب موافقة الإنسان في البوابة إذا كانت هذه الميزة مفعّلة، وإلا فإنه يذكر الأمر الذي يمكن للإنسان تنفيذه. ويُخفي ترخيص القراءة فقط الأدوات المدمّرة بالكامل.",
     "excerpt": "يستمد خادما MCP أدواتهما من سجل واحد. يقدّم الخادم البعيد كل الأدوات عدا المحلية فقط، ويقدّم الخادم المحلي جميعها. الأداة المدمّرة تغيّر البيانات أو ت...",
     "category": "Documentation",
     "page": "/ar/docs/ai-agents-mcp-tools",
@@ -3566,8 +3566,8 @@
   {
     "id": "search-2312",
     "content": "الأدوات",
-    "body": "يسرد مرجع الأدوات كل أداة مع وصفها وهل هي مدمّرة، إضافة إلى أمثلة على المحادثات.",
-    "excerpt": "يسرد مرجع الأدوات كل أداة مع وصفها وهل هي مدمّرة، إضافة إلى أمثلة على المحادثات.",
+    "body": "يسرد مرجع الأدوات كل أداة مع وصفها وهل هي مدمّرة، إضافة إلى أمثلة على المحادثات. عند اتصال وكيل، يرسل الخادم مقدمة قصيرة: ما المستودع الأصلي وما النسخة المتفرعة (fork)، وما المسموح به لهذا الاتصال، وما العمل بعد الرفض. تبحث الأداة help في جميع أوامر rdc وفي الوثائق الإنجليزية. وتجيب بسطر الأمر الدقيق، وبالأداة التي تنفذه إن وجدت، وبصفحة الوثائق. وهي متاحة في كل اتصال ولا تغيّر شيئًا. تحمّل بعض تطبيقات الذكاء الاصطناعي جميع أدوات الخادم دفعة واحدة. لهذه التطبيقات اختر ملء الأدوات الأساسية (20) عند إنشاء المنحة. أما التطبيقات التي تبحث عن الأدوات عند الحاجة فتعمل على أفضل وجه مع القائمة الكاملة. يوضح الاستدعاء المرفوض ما ينقص، ويذكر الأمر أو الصفحة حين يمكن لشخص أن يتصرف.",
+    "excerpt": "يسرد مرجع الأدوات كل أداة مع وصفها وهل هي مدمّرة، إضافة إلى أمثلة على المحادثات. عند اتصال وكيل، يرسل الخادم مقدمة قصيرة: ما المستودع الأصلي وما النسخ...",
     "category": "Documentation",
     "page": "/ar/docs/ai-agents-mcp",
     "fragment": "tools",
@@ -3578,7 +3578,7 @@
   {
     "id": "search-2313",
     "content": "السلامة",
-    "body": "تبقى المستودعات الأصلية (الكبرى) مغلقة أمام الوكيل ما لم يوافق إنسان قبل بدء الوكيل، وفقط حيث تسمح سياسة المؤسسة. لا تحتاج النسخ المتفرعة إلى موافقة. صدّر الموافقة في الطرفية قبل تشغيل الوكيل الذي يستضيف الخادم: شغّل الوكيل من الطرفية نفسها. لا يُحتسب متغير يضبطه الوكيل في منتصف الجلسة. يمكن قراءة أسرار كل مستودع كقيم تجزئة لكن لا تُكتب أبداً عبر MCP: ينقل الوكيل الأمر الموجود في الحقل next.options[].run من الخطأ إلى الإنسان. راجع سلامة وكلاء الذكاء الاصطناعي والمستودعات.",
+    "body": "تبقى المستودعات الأصلية (الكبرى) مغلقة أمام الوكيل ما لم يوافق إنسان قبل بدء الوكيل، وفقط حيث تسمح سياسة المؤسسة. لا تحتاج النسخ المتفرعة إلى موافقة. صدّر الموافقة في الطرفية قبل تشغيل الوكيل الذي يستضيف الخادم: شغّل الوكيل من الطرفية نفسها. لا يُحتسب متغير يضبطه الوكيل في منتصف الجلسة. يمكن قراءة أسرار كل مستودع كقيم تجزئة لكن لا تُكتب أبداً عبر MCP: ينقل الوكيل الأمر الموجود في الحقل next.options[].run من الخطأ إلى الإنسان. راجع سلامة وكلاء الذكاء الاصطناعي والمستودعات. قد يحتوي النص الذي يقرؤه الوكيل، مثل ملف أو سجل، على أمر كتبه شخص آخر. في النسخة المتفرعة (fork) يمكن للوكيل تنفيذه دون سؤال أي شخص، والنسخة المتفرعة تحتوي على نسخة من بيانات الأصل. للوكيل الذي يقرأ ملفات من مصدر غير موثوق، استخدم الخادم البعيد مع منحة للقراءة فقط. يرفض الخادم كل تغيير، ولا يستطيع الوكيل تشغيل أوامر خاصة به في مستودع. ويمكنه بدء فحص السلامة الخاص بالمستودع نفسه.",
     "excerpt": "تبقى المستودعات الأصلية (الكبرى) مغلقة أمام الوكيل ما لم يوافق إنسان قبل بدء الوكيل، وفقط حيث تسمح سياسة المؤسسة. لا تحتاج النسخ المتفرعة إلى موافقة....",
     "category": "Documentation",
     "page": "/ar/docs/ai-agents-mcp",
@@ -6266,8 +6266,8 @@
   {
     "id": "search-2553",
     "content": "1.7 set",
-    "body": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> أسئلة يجيب عنها هذا الأمر set a default change the default datastore size set the default language set the prune grace days configure a default value استخدمه من أجل set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
-    "excerpt": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> أسئلة يجيب عنها هذا الأمر set a default...",
+    "body": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> أسئلة يجيب عنها هذا الأمر set a default change the default datastore size set the default language set the prune grace days configure a default value استخدمه من أجل set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
+    "excerpt": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> أسئلة يجيب عنها ه...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",
     "fragment": "17-set",
@@ -6518,7 +6518,7 @@
   {
     "id": "search-2574",
     "content": "2.9 delete",
-    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. rdc datastore delete <datastore> [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | لا | - | | --force | Delete even though repositories still point at it. Their data goes with it. | لا | - | | --debug | Enable debug output | لا | - | <a id=\"cli-local-datastore-delete-card\"></a> أسئلة يجيب عنها هذا الأمر delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed استخدمه من أجل delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
+    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it. rdc datastore delete <datastore> [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | لا | - | | --force | Delete even though repositories still point at it. Their data goes with it. | لا | - | | --forget-record | Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused | لا | - | | --debug | Enable debug output | لا | - | <a id=\"cli-local-datastore-delete-card\"></a> أسئلة يجيب عنها هذا الأمر delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed استخدمه من أجل delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
     "excerpt": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",
@@ -6662,7 +6662,7 @@
   {
     "id": "search-2586",
     "content": "3.11 restart-services",
-    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. rdc machine restart-services <name> [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | لا | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | لا | - | | --json | Print the report as JSON | لا | - | <a id=\"cli-local-machine-restart-services-card\"></a> أسئلة يجيب عنها هذا الأمر restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version استخدمه من أجل restart machine services restart the Rediacc services <a id=\"cli-local-machine-scan-keys\"></a>",
+    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up). rdc machine restart-services <name> [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | لا | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | لا | - | | --json | Print the report as JSON | لا | - | <a id=\"cli-local-machine-restart-services-card\"></a> أسئلة يجيب عنها هذا الأمر restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version استخدمه من أجل restart machine services restart the Rediacc services غير مخصص لـ one app is to be restarted: stop its repository, then repo up استخدم بدلاً منه: rdc repo down <a id=\"cli-local-machine-scan-keys\"></a>",
     "excerpt": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. Wi...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",

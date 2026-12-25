@@ -3396,7 +3396,7 @@
   {
     "id": "search-25210",
     "content": "MCP Araç Başvurusu",
-    "body": "İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler ve grand bir depo için önce insandan onay ister. Salt okunur bir grant, yıkıcı araçları tamamen gizler.",
+    "body": "İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler. Grand bir depo için yerel sunucu önce insandan onay ister. Uzak sunucu, bu özellik açıksa insanın onayını portalda ister; değilse insanın çalıştıracağı komutu belirtir. Salt okunur bir grant, yıkıcı araçları tamamen gizler.",
     "excerpt": "İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sun...",
     "category": "Documentation",
     "page": "/tr/docs/ai-agents-mcp-tools",
@@ -3566,8 +3566,8 @@
   {
     "id": "search-25225",
     "content": "Araçlar",
-    "body": "Araç başvurusu, her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler.",
-    "excerpt": "Araç başvurusu, her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler.",
+    "body": "Araç başvurusu, her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler. Bir ajan bağlandığında sunucu kısa bir tanıtım gönderir: özgün depo ve fork nedir, bu bağlantı neler yapabilir ve bir retten sonra ne yapılır. help aracı tüm rdc komutlarında ve İngilizce belgelerde arama yapar. Tam komut satırını, varsa onu çalıştıran aracı ve belge sayfasını verir. Her bağlantıda bulunur ve hiçbir şeyi değiştirmez. Bazı yapay zeka uygulamaları bir sunucunun tüm araçlarını aynı anda yükler. Bunlar için grant oluştururken Temel 20 aracı doldur seçeneğini kullanın. Araçları gerektiğinde arayan uygulamalar tam listeyle en iyi sonucu verir. Reddedilen bir çağrı neyin eksik olduğunu söyler ve bir insanın yapabileceği bir şey varsa komutu veya sayfayı belirtir.",
+    "excerpt": "Araç başvurusu, her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler. Bir ajan bağlandığında sunucu kısa bir tanıtım...",
     "category": "Documentation",
     "page": "/tr/docs/ai-agents-mcp",
     "fragment": "tools",
@@ -3578,7 +3578,7 @@
   {
     "id": "search-25226",
     "content": "Güvenlik",
-    "body": "Grand (özgün) depolar, bir insan ajan başlamadan önce izin vermedikçe ve yalnızca organizasyon politikası buna izin verdiği yerde ajana kapalı kalır. Fork'lar için izin gerekmez. Sunucuyu barındıran ajanı başlatmadan önce terminalde izni dışa aktarın: Ajanı aynı terminalden başlatın. Ajanın oturum ortasında ayarladığı bir değişken sayılmaz. Depo başına gizli değerler özet olarak okunabilir ama MCP üzerinden asla yazılamaz: ajan, hatanın next.options[].run alanındaki komutu insana iletir. Bkz. Yapay Zeka Ajanı Güvenliği ve Depolar.",
+    "body": "Grand (özgün) depolar, bir insan ajan başlamadan önce izin vermedikçe ve yalnızca organizasyon politikası buna izin verdiği yerde ajana kapalı kalır. Fork'lar için izin gerekmez. Sunucuyu barındıran ajanı başlatmadan önce terminalde izni dışa aktarın: Ajanı aynı terminalden başlatın. Ajanın oturum ortasında ayarladığı bir değişken sayılmaz. Depo başına gizli değerler özet olarak okunabilir ama MCP üzerinden asla yazılamaz: ajan, hatanın next.options[].run alanındaki komutu insana iletir. Bkz. Yapay Zeka Ajanı Güvenliği ve Depolar. Bir ajanın okuduğu metin, örneğin bir dosya veya günlük, başkasının yazdığı bir talimat içerebilir. Bir fork içinde ajan, kimseye sorulmadan bu talimata uyabilir; fork ise özgün deponun verilerinin bir kopyasını taşır. Güvenilmeyen kaynaklardan dosya okuyan bir ajan için uzak sunucuyu salt okunur bir grant ile kullanın. Sunucu her değişikliği reddeder ve ajan bir depoda kendi komutunu çalıştıramaz. Deponun kendi sağlık kontrolünü başlatabilir.",
     "excerpt": "Grand (özgün) depolar, bir insan ajan başlamadan önce izin vermedikçe ve yalnızca organizasyon politikası buna izin verdiği yerde ajana kapalı kalır....",
     "category": "Documentation",
     "page": "/tr/docs/ai-agents-mcp",
@@ -6266,8 +6266,8 @@
   {
     "id": "search-25466",
     "content": "1.7 set",
-    "body": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Bu komutun yanıtladığı sorular set a default change the default datastore size set the default language set the prune grace days configure a default value Şunun için kullanılır set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
-    "excerpt": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Bu komutun yanıtladığı sorular set a de...",
+    "body": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Bu komutun yanıtladığı sorular set a default change the default datastore size set the default language set the prune grace days configure a default value Şunun için kullanılır set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
+    "excerpt": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Bu komutun yanıtl...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",
     "fragment": "17-set",
@@ -6518,7 +6518,7 @@
   {
     "id": "search-25487",
     "content": "2.9 delete",
-    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. rdc datastore delete <datastore> [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | Hayır | - | | --force | Delete even though repositories still point at it. Their data goes with it. | Hayır | - | | --debug | Enable debug output | Hayır | - | <a id=\"cli-local-datastore-delete-card\"></a> Bu komutun yanıtladığı sorular delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Şunun için kullanılır delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
+    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it. rdc datastore delete <datastore> [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | Hayır | - | | --force | Delete even though repositories still point at it. Their data goes with it. | Hayır | - | | --forget-record | Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused | Hayır | - | | --debug | Enable debug output | Hayır | - | <a id=\"cli-local-datastore-delete-card\"></a> Bu komutun yanıtladığı sorular delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Şunun için kullanılır delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
     "excerpt": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",
@@ -6662,7 +6662,7 @@
   {
     "id": "search-25499",
     "content": "3.11 restart-services",
-    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. rdc machine restart-services <name> [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | Hayır | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | Hayır | - | | --json | Print the report as JSON | Hayır | - | <a id=\"cli-local-machine-restart-services-card\"></a> Bu komutun yanıtladığı sorular restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Şunun için kullanılır restart machine services restart the Rediacc services <a id=\"cli-local-machine-scan-keys\"></a>",
+    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up). rdc machine restart-services <name> [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | Hayır | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | Hayır | - | | --json | Print the report as JSON | Hayır | - | <a id=\"cli-local-machine-restart-services-card\"></a> Bu komutun yanıtladığı sorular restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Şunun için kullanılır restart machine services restart the Rediacc services Şunun için uygun değil one app is to be restarted: stop its repository, then repo up Bunun yerine kullanın: rdc repo down <a id=\"cli-local-machine-scan-keys\"></a>",
     "excerpt": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. Wi...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",

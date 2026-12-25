@@ -3396,8 +3396,8 @@
   {
     "id": "search-27293",
     "content": "MCP 工具参考",
-    "body": "两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据，对于 grand 仓库，会先请求人工确认。只读授权会完全隐藏破坏性工具。",
-    "excerpt": "两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据，对于 grand 仓库，会先请求人工确认。只读授权会完全隐藏破坏性工具。",
+    "body": "两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据。对于 grand 仓库，本地服务器会先请求人工确认；远程服务器在此功能开启时会在门户中请求人工批准，否则会给出可由人工执行的命令。只读授权会完全隐藏破坏性工具。",
+    "excerpt": "两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据。对于 grand 仓库，本地服务器会先请求人工确认；远程服务器在此功能开启时会在门户中请求人工批准，否则会给出可由人工执行的命令。只读授权会完全隐藏破坏性工具。",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-mcp-tools",
     "path": "docs.ai-agents-mcp-tools.content",
@@ -3566,8 +3566,8 @@
   {
     "id": "search-27308",
     "content": "工具",
-    "body": "工具参考列出了每个工具的描述以及是否具有破坏性，并附有对话示例。",
-    "excerpt": "工具参考列出了每个工具的描述以及是否具有破坏性，并附有对话示例。",
+    "body": "工具参考列出了每个工具的描述以及是否具有破坏性，并附有对话示例。 代理连接时，服务器会发送一段简短介绍：什么是原始仓库和分叉、此连接可以做什么，以及被拒绝后该怎么做。help 工具会搜索所有 rdc 命令和英文文档，并返回准确的命令行、执行该命令的工具（如果有）以及文档页面。每个连接都有此工具，它不会更改任何内容。 有些 AI 应用会一次加载服务器的所有工具。对于这类应用，请在创建授权时选择填入 20 个基本工具。需要时才查找工具的应用使用完整列表效果最好。 被拒绝的调用会说明缺少什么；如果有人可以处理，还会给出命令或页面。",
+    "excerpt": "工具参考列出了每个工具的描述以及是否具有破坏性，并附有对话示例。 代理连接时，服务器会发送一段简短介绍：什么是原始仓库和分叉、此连接可以做什么，以及被拒绝后该怎么做。help 工具会搜索所有 rdc 命令和英文文档，并返回准确的命令行、执行该命令的工具（如果有）以及文档页面。每个连接都有此工具，它不...",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-mcp",
     "fragment": "tools",
@@ -3578,7 +3578,7 @@
   {
     "id": "search-27309",
     "content": "安全",
-    "body": "除非人工在代理启动前选择开启，并且组织策略允许，否则 grand（原始）仓库对代理保持关闭。分叉无需选择开启。 在启动承载该服务器的代理之前，先在终端中导出开启项： 在同一个终端中启动代理。 代理在会话中途设置的变量不算数。每个仓库的密钥可以以摘要形式读取，但绝不能通过 MCP 写入：代理会把错误的 next.options[].run 字段中的命令转交给人工。参见 AI 代理安全和仓库。",
+    "body": "除非人工在代理启动前选择开启，并且组织策略允许，否则 grand（原始）仓库对代理保持关闭。分叉无需选择开启。 在启动承载该服务器的代理之前，先在终端中导出开启项： 在同一个终端中启动代理。 代理在会话中途设置的变量不算数。每个仓库的密钥可以以摘要形式读取，但绝不能通过 MCP 写入：代理会把错误的 next.options[].run 字段中的命令转交给人工。参见 AI 代理安全和仓库。 代理读取的文本（例如文件或日志）可能包含他人写入的指令。在分叉中，代理可能不经询问任何人就执行该指令，而分叉包含原始仓库数据的副本。对于会读取不可信来源文件的代理，请使用带只读授权的远程服务器。服务器会拒绝任何更改，代理无法在仓库中运行自己的命令，但可以启动仓库自带的健康检查。",
     "excerpt": "除非人工在代理启动前选择开启，并且组织策略允许，否则 grand（原始）仓库对代理保持关闭。分叉无需选择开启。 在启动承载该服务器的代理之前，先在终端中导出开启项： 在同一个终端中启动代理。 代理在会话中途设置的变量不算数。每个仓库的密钥可以以摘要形式读取，但绝不能通过 MCP 写入：代理会把错误的...",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-mcp",
@@ -6266,8 +6266,8 @@
   {
     "id": "search-27549",
     "content": "1.7 set",
-    "body": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> 此命令回答的问题 set a default change the default datastore size set the default language set the prune grace days configure a default value 适用于 set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
-    "excerpt": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> 此命令回答的问题 set a default change the defau...",
+    "body": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> 此命令回答的问题 set a default change the default datastore size set the default language set the prune grace days configure a default value 适用于 set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
+    "excerpt": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> 此命令回答的问题 set a de...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
     "fragment": "17-set",
@@ -6518,7 +6518,7 @@
   {
     "id": "search-27570",
     "content": "2.9 delete",
-    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. rdc datastore delete <datastore> [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | 否 | - | | --force | Delete even though repositories still point at it. Their data goes with it. | 否 | - | | --debug | Enable debug output | 否 | - | <a id=\"cli-local-datastore-delete-card\"></a> 此命令回答的问题 delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed 适用于 delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
+    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it. rdc datastore delete <datastore> [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | 否 | - | | --force | Delete even though repositories still point at it. Their data goes with it. | 否 | - | | --forget-record | Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused | 否 | - | | --debug | Enable debug output | 否 | - | <a id=\"cli-local-datastore-delete-card\"></a> 此命令回答的问题 delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed 适用于 delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
     "excerpt": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
@@ -6662,7 +6662,7 @@
   {
     "id": "search-27582",
     "content": "3.11 restart-services",
-    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. rdc machine restart-services <name> [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | 否 | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | 否 | - | | --json | Print the report as JSON | 否 | - | <a id=\"cli-local-machine-restart-services-card\"></a> 此命令回答的问题 restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version 适用于 restart machine services restart the Rediacc services <a id=\"cli-local-machine-scan-keys\"></a>",
+    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up). rdc machine restart-services <name> [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | 否 | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | 否 | - | | --json | Print the report as JSON | 否 | - | <a id=\"cli-local-machine-restart-services-card\"></a> 此命令回答的问题 restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version 适用于 restart machine services restart the Rediacc services 不适用于 one app is to be restarted: stop its repository, then repo up 请改用: rdc repo down <a id=\"cli-local-machine-scan-keys\"></a>",
     "excerpt": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. Wi...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",

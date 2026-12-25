@@ -3396,7 +3396,7 @@
   {
     "id": "search-12712",
     "content": "Référence des outils MCP",
-    "body": "Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données et, pour un dépôt grand, demande d'abord une confirmation à l'humain. Une autorisation en lecture seule masque entièrement les outils destructeurs.",
+    "body": "Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données. Pour un dépôt grand, le serveur local demande d'abord une confirmation à l'humain. Le serveur distant demande son approbation dans le portail lorsque cette fonction est activée, et indique sinon la commande que l'humain peut exécuter. Une autorisation en lecture seule masque entièrement les outils destructeurs.",
     "excerpt": "Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveu...",
     "category": "Documentation",
     "page": "/fr/docs/ai-agents-mcp-tools",
@@ -3566,8 +3566,8 @@
   {
     "id": "search-12727",
     "content": "Outils",
-    "body": "La référence des outils liste chaque outil avec sa description et son caractère destructeur, ainsi que des exemples de conversations.",
-    "excerpt": "La référence des outils liste chaque outil avec sa description et son caractère destructeur, ainsi que des exemples de conversations.",
+    "body": "La référence des outils liste chaque outil avec sa description et son caractère destructeur, ainsi que des exemples de conversations. Lorsqu'un agent se connecte, le serveur envoie une courte introduction : ce que sont un original et un fork, ce que cette connexion peut faire, et que faire après un refus. L'outil help cherche dans toutes les commandes rdc et dans la documentation anglaise. Il répond avec la ligne de commande exacte, l'outil qui l'exécute s'il existe, et la page de documentation. Chaque connexion en dispose, et il ne modifie rien. Certaines applications d'IA chargent tous les outils d'un serveur en une fois. Pour celles-ci, choisissez Remplir les 20 outils essentiels lors de la création du grant. Les applications qui cherchent les outils au besoin fonctionnent mieux avec la liste complète. Un appel refusé dit ce qui manque et, lorsqu'une personne peut agir, indique la commande ou la page.",
+    "excerpt": "La référence des outils liste chaque outil avec sa description et son caractère destructeur, ainsi que des exemples de conversations. Lorsqu'un agent...",
     "category": "Documentation",
     "page": "/fr/docs/ai-agents-mcp",
     "fragment": "tools",
@@ -3578,7 +3578,7 @@
   {
     "id": "search-12728",
     "content": "Sécurité",
-    "body": "Les dépôts grand (originaux) restent fermés à un agent tant qu'un humain n'a pas donné son accord avant le démarrage de l'agent, et seulement là où la politique de l'organisation l'autorise. Les forks n'exigent aucun accord. Exportez l'accord dans le terminal avant de lancer l'agent qui héberge le serveur : Lancez l'agent depuis ce même terminal. Une variable définie par l'agent en cours de session ne compte pas. Les secrets de chaque dépôt peuvent être lus sous forme d'empreintes, mais jamais écrits par MCP : l'agent transmet à l'humain la commande indiquée dans le champ next.options[].run de l'erreur. Voir Sécurité des agents IA et Dépôts.",
+    "body": "Les dépôts grand (originaux) restent fermés à un agent tant qu'un humain n'a pas donné son accord avant le démarrage de l'agent, et seulement là où la politique de l'organisation l'autorise. Les forks n'exigent aucun accord. Exportez l'accord dans le terminal avant de lancer l'agent qui héberge le serveur : Lancez l'agent depuis ce même terminal. Une variable définie par l'agent en cours de session ne compte pas. Les secrets de chaque dépôt peuvent être lus sous forme d'empreintes, mais jamais écrits par MCP : l'agent transmet à l'humain la commande indiquée dans le champ next.options[].run de l'erreur. Voir Sécurité des agents IA et Dépôts. Un texte lu par un agent, comme un fichier ou un journal, peut contenir un ordre écrit par quelqu'un d'autre. Dans un fork, l'agent peut le suivre sans qu'une personne soit consultée, et un fork contient une copie des données de l'original. Pour un agent qui lit des fichiers de source non fiable, utilisez le serveur distant avec un grant en lecture seule. Il refuse toute modification, et l'agent ne peut pas exécuter ses propres commandes dans un dépôt. Il peut lancer le contrôle de santé du dépôt.",
     "excerpt": "Les dépôts grand (originaux) restent fermés à un agent tant qu'un humain n'a pas donné son accord avant le démarrage de l'agent, et seulement là où la...",
     "category": "Documentation",
     "page": "/fr/docs/ai-agents-mcp",
@@ -6266,8 +6266,8 @@
   {
     "id": "search-12968",
     "content": "1.7 set",
-    "body": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions auxquelles cette commande répond set a default change the default datastore size set the default language set the prune grace days configure a default value Sert à set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
-    "excerpt": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions auxquelles cette commande rép...",
+    "body": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions auxquelles cette commande répond set a default change the default datastore size set the default language set the prune grace days configure a default value Sert à set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
+    "excerpt": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions auxquel...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",
     "fragment": "17-set",
@@ -6518,7 +6518,7 @@
   {
     "id": "search-12989",
     "content": "2.9 delete",
-    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. rdc datastore delete <datastore> [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | Non | - | | --force | Delete even though repositories still point at it. Their data goes with it. | Non | - | | --debug | Enable debug output | Non | - | <a id=\"cli-local-datastore-delete-card\"></a> Questions auxquelles cette commande répond delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Sert à delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
+    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it. rdc datastore delete <datastore> [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | Non | - | | --force | Delete even though repositories still point at it. Their data goes with it. | Non | - | | --forget-record | Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused | Non | - | | --debug | Enable debug output | Non | - | <a id=\"cli-local-datastore-delete-card\"></a> Questions auxquelles cette commande répond delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Sert à delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
     "excerpt": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",
@@ -6662,7 +6662,7 @@
   {
     "id": "search-13001",
     "content": "3.11 restart-services",
-    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. rdc machine restart-services <name> [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | Non | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | Non | - | | --json | Print the report as JSON | Non | - | <a id=\"cli-local-machine-restart-services-card\"></a> Questions auxquelles cette commande répond restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Sert à restart machine services restart the Rediacc services <a id=\"cli-local-machine-scan-keys\"></a>",
+    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up). rdc machine restart-services <name> [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | Non | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | Non | - | | --json | Print the report as JSON | Non | - | <a id=\"cli-local-machine-restart-services-card\"></a> Questions auxquelles cette commande répond restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Sert à restart machine services restart the Rediacc services Ne sert pas à one app is to be restarted: stop its repository, then repo up À utiliser à la place: rdc repo down <a id=\"cli-local-machine-scan-keys\"></a>",
     "excerpt": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. Wi...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",

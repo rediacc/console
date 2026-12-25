@@ -3396,7 +3396,7 @@
   {
     "id": "search-10629",
     "content": "MCP tööriistade viide",
-    "body": "Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hävitav tööriist muudab või kustutab andmeid ning grand-hoidla puhul palub esmalt inimeselt kinnitust. Kirjutuskaitstud luba peidab hävitavad tööriistad täielikult.",
+    "body": "Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hävitav tööriist muudab või kustutab andmeid. Grand-hoidla puhul palub kohalik server esmalt inimeselt kinnitust. Kaugserver küsib inimese heakskiitu portaalis, kui see funktsioon on sisse lülitatud, ja nimetab muul juhul käsu, mille inimene saab ise käivitada. Kirjutuskaitstud luba peidab hävitavad tööriistad täielikult.",
     "excerpt": "Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hä...",
     "category": "Documentation",
     "page": "/et/docs/ai-agents-mcp-tools",
@@ -3566,8 +3566,8 @@
   {
     "id": "search-10644",
     "content": "Tööriistad",
-    "body": "Tööriistade viide loetleb iga tööriista koos kirjeldusega ja märkega, kas see on hävitav, ning näidisvestlused.",
-    "excerpt": "Tööriistade viide loetleb iga tööriista koos kirjeldusega ja märkega, kas see on hävitav, ning näidisvestlused.",
+    "body": "Tööriistade viide loetleb iga tööriista koos kirjeldusega ja märkega, kas see on hävitav, ning näidisvestlused. Kui agent ühendub, saadab server lühikese sissejuhatuse: mis on originaal ja fork, mida see ühendus tohib teha ja mida teha pärast keeldumist. Tööriist help otsib kõigist rdc käskudest ja ingliskeelsest dokumentatsioonist. See vastab täpse käsurea, seda käivitava tööriista (kui see on olemas) ja dokumentatsiooni lehega. See on igas ühenduses ega muuda midagi. Mõni tehisintellekti rakendus laadib kõik serveri tööriistad korraga. Nende jaoks vali granti loomisel Täida 20 põhitööriista. Rakendused, mis otsivad tööriistu vajaduse korral, töötavad kõige paremini täieliku loendiga. Keeldutud kutse ütleb, mis puudub, ja nimetab käsu või lehe, kui inimene saab midagi teha.",
+    "excerpt": "Tööriistade viide loetleb iga tööriista koos kirjeldusega ja märkega, kas see on hävitav, ning näidisvestlused. Kui agent ühendub, saadab server lühik...",
     "category": "Documentation",
     "page": "/et/docs/ai-agents-mcp",
     "fragment": "tools",
@@ -3578,7 +3578,7 @@
   {
     "id": "search-10645",
     "content": "Ohutus",
-    "body": "Grand (originaal) hoidlad jäävad agendile suletuks, kui inimene pole enne agendi käivitamist nõusolekut andnud, ja ainult seal, kus organisatsiooni poliitika seda lubab. Hargnemised ei vaja nõusolekut. Ekspordi nõusolek terminalis enne serverit majutava agendi käivitamist: Käivita agent samast terminalist. Muutuja, mille agent seansi keskel seab, ei lähe arvesse. Hoidlapõhiseid saladusi saab lugeda sõrmejälgedena, kuid MCP kaudu neid kunagi ei kirjutata: agent edastab käsu vea väljalt next.options[].run inimesele. Vaata AI agendi ohutus ja Repositooriumid.",
+    "body": "Grand (originaal) hoidlad jäävad agendile suletuks, kui inimene pole enne agendi käivitamist nõusolekut andnud, ja ainult seal, kus organisatsiooni poliitika seda lubab. Hargnemised ei vaja nõusolekut. Ekspordi nõusolek terminalis enne serverit majutava agendi käivitamist: Käivita agent samast terminalist. Muutuja, mille agent seansi keskel seab, ei lähe arvesse. Hoidlapõhiseid saladusi saab lugeda sõrmejälgedena, kuid MCP kaudu neid kunagi ei kirjutata: agent edastab käsu vea väljalt next.options[].run inimesele. Vaata AI agendi ohutus ja Repositooriumid. Tekst, mida agent loeb, näiteks fail või logi, võib sisaldada kellegi teise kirjutatud korraldust. Forkis võib agent seda järgida ilma inimeselt küsimata ning fork sisaldab originaali andmete koopiat. Kui agent loeb faile ebausaldusväärsest allikast, kasuta kaugserverit kirjutuskaitstud grantiga. Server keeldub igast muudatusest ja agent ei saa repositooriumis oma käske käivitada. Ta saab käivitada repositooriumi enda tervisekontrolli.",
     "excerpt": "Grand (originaal) hoidlad jäävad agendile suletuks, kui inimene pole enne agendi käivitamist nõusolekut andnud, ja ainult seal, kus organisatsiooni po...",
     "category": "Documentation",
     "page": "/et/docs/ai-agents-mcp",
@@ -6266,8 +6266,8 @@
   {
     "id": "search-10885",
     "content": "1.7 set",
-    "body": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Küsimused, millele see käsk vastab set a default change the default datastore size set the default language set the prune grace days configure a default value Sobib selleks, et set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
-    "excerpt": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Küsimused, millele see käsk vastab set...",
+    "body": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Küsimused, millele see käsk vastab set a default change the default datastore size set the default language set the prune grace days configure a default value Sobib selleks, et set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
+    "excerpt": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Küsimused, millel...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",
     "fragment": "17-set",
@@ -6518,7 +6518,7 @@
   {
     "id": "search-10906",
     "content": "2.9 delete",
-    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. rdc datastore delete <datastore> [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | Ei | - | | --force | Delete even though repositories still point at it. Their data goes with it. | Ei | - | | --debug | Enable debug output | Ei | - | <a id=\"cli-local-datastore-delete-card\"></a> Küsimused, millele see käsk vastab delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Sobib selleks, et delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
+    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it. rdc datastore delete <datastore> [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | Ei | - | | --force | Delete even though repositories still point at it. Their data goes with it. | Ei | - | | --forget-record | Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused | Ei | - | | --debug | Enable debug output | Ei | - | <a id=\"cli-local-datastore-delete-card\"></a> Küsimused, millele see käsk vastab delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Sobib selleks, et delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
     "excerpt": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",
@@ -6662,7 +6662,7 @@
   {
     "id": "search-10918",
     "content": "3.11 restart-services",
-    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. rdc machine restart-services <name> [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | Ei | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | Ei | - | | --json | Print the report as JSON | Ei | - | <a id=\"cli-local-machine-restart-services-card\"></a> Küsimused, millele see käsk vastab restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Sobib selleks, et restart machine services restart the Rediacc services <a id=\"cli-local-machine-scan-keys\"></a>",
+    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up). rdc machine restart-services <name> [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | Ei | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | Ei | - | | --json | Print the report as JSON | Ei | - | <a id=\"cli-local-machine-restart-services-card\"></a> Küsimused, millele see käsk vastab restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Sobib selleks, et restart machine services restart the Rediacc services Ei sobi selleks one app is to be restarted: stop its repository, then repo up Kasuta selle asemel: rdc repo down <a id=\"cli-local-machine-scan-keys\"></a>",
     "excerpt": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. Wi...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",

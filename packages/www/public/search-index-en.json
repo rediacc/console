@@ -3396,7 +3396,7 @@
   {
     "id": "search-6463",
     "content": "MCP Tool Reference",
-    "body": "Both MCP servers draw their tools from one registry. The remote server offers every tool except the local-only ones, and the local server offers all of them. A destructive tool changes or deletes data and, for a grand repository, asks the human to confirm first. A read-only grant hides destructive tools entirely.",
+    "body": "Both MCP servers draw their tools from one registry. The remote server offers every tool except the local-only ones, and the local server offers all of them. A destructive tool changes or deletes data. For a grand repository, the local server asks the human to confirm first. The remote server asks for the human's approval in the portal where that is switched on, and otherwise names the command for the human to run. A read-only grant hides destructive tools entirely.",
     "excerpt": "Both MCP servers draw their tools from one registry. The remote server offers every tool except the local-only ones, and the local server offers all o...",
     "category": "Documentation",
     "page": "/en/docs/ai-agents-mcp-tools",
@@ -3566,8 +3566,8 @@
   {
     "id": "search-6478",
     "content": "Tools",
-    "body": "The tool reference lists every tool with its description and whether it is destructive, plus example conversations.",
-    "excerpt": "The tool reference lists every tool with its description and whether it is destructive, plus example conversations.",
+    "body": "The tool reference lists every tool with its description and whether it is destructive, plus example conversations. When an agent connects, the server sends a short introduction: what an original and a fork are, what this connection may do, and what to do after a refusal. The help tool searches every rdc command and the English docs. It answers with the exact command line, the tool that runs it if there is one, and the docs page. Every connection has it, and it changes nothing. Some AI apps load every tool of a server at once. For those, choose Fill in the 20 essential tools when creating the grant. Apps that look tools up when they need them work best with the full list. A refused call says what is missing and, where a person can act, names the command or the page.",
+    "excerpt": "The tool reference lists every tool with its description and whether it is destructive, plus example conversations. When an agent connects, the server...",
     "category": "Documentation",
     "page": "/en/docs/ai-agents-mcp",
     "fragment": "tools",
@@ -3578,7 +3578,7 @@
   {
     "id": "search-6479",
     "content": "Safety",
-    "body": "Grand (original) repositories stay closed to an agent unless a human opts in before the agent starts, and only where the organization policy allows it. Forks need no opt-in. Export the opt-in in the terminal before launching the agent that hosts the server: Start the agent from that same terminal. A variable set by the agent mid-session does not count. Per-repo secrets can be read as digests but never written through MCP: the agent relays the command from the error's next.options[].run field to the human. See AI Agent Safety and Repositories.",
+    "body": "Grand (original) repositories stay closed to an agent unless a human opts in before the agent starts, and only where the organization policy allows it. Forks need no opt-in. Export the opt-in in the terminal before launching the agent that hosts the server: Start the agent from that same terminal. A variable set by the agent mid-session does not count. Per-repo secrets can be read as digests but never written through MCP: the agent relays the command from the error's next.options[].run field to the human. See AI Agent Safety and Repositories. Text that an agent reads, such as a file or a log, can contain an order that someone else wrote. In a fork the agent can follow it without a person being asked, and a fork holds a copy of the original's data. For an agent that reads files from an untrusted source, use the remote server with a read-only grant. It refuses every change, and the agent cannot run a command of its own in a repository. It can start the repository's own health check.",
     "excerpt": "Grand (original) repositories stay closed to an agent unless a human opts in before the agent starts, and only where the organization policy allows it...",
     "category": "Documentation",
     "page": "/en/docs/ai-agents-mcp",
@@ -6266,8 +6266,8 @@
   {
     "id": "search-6719",
     "content": "1.7 set",
-    "body": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions this command answers set a default change the default datastore size set the default language set the prune grace days configure a default value Use it to set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
-    "excerpt": "Set a default value (team, region, bridge) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions this command answers set a de...",
+    "body": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions this command answers set a default change the default datastore size set the default language set the prune grace days configure a default value Use it to set a default change the default datastore size <a id=\"cli-local-config-clear\"></a>",
+    "excerpt": "Set a default value (language, datastore-size, prune-grace-days) rdc config set <key> <value> <a id=\"cli-local-config-set-card\"></a> Questions this co...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
     "fragment": "17-set",
@@ -6518,7 +6518,7 @@
   {
     "id": "search-6740",
     "content": "2.9 delete",
-    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. rdc datastore delete <datastore> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | No | - | | --force | Delete even though repositories still point at it. Their data goes with it. | No | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-datastore-delete-card\"></a> Questions this command answers delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Use it to delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
+    "body": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it. rdc datastore delete <datastore> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -y, --yes | Skip confirmation prompt | No | - | | --force | Delete even though repositories still point at it. Their data goes with it. | No | - | | --forget-record | Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused | No | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-datastore-delete-card\"></a> Questions this command answers delete a datastore destroy a datastore and its data remove the datastore for good wipe a datastore this datastore is no longer needed Use it to delete a datastore destroy a datastore and its data --- <a id=\"cli-local-group-machine\"></a>",
     "excerpt": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -6662,7 +6662,7 @@
   {
     "id": "search-6752",
     "content": "3.11 restart-services",
-    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. rdc machine restart-services <name> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | No | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | No | - | | --json | Print the report as JSON | No | - | <a id=\"cli-local-machine-restart-services-card\"></a> Questions this command answers restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Use it to restart machine services restart the Rediacc services <a id=\"cli-local-machine-scan-keys\"></a>",
+    "body": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up). rdc machine restart-services <name> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --include-docker | Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers) | No | - | | --repo <name> | Limit the restart to one repo's supervisor (needs --include-docker) | No | - | | --json | Print the report as JSON | No | - | <a id=\"cli-local-machine-restart-services-card\"></a> Questions this command answers restart machine services restart the Rediacc services reload services after an update restart daemons on a machine pick up the new agent version Use it to restart machine services restart the Rediacc services Not for one app is to be restarted: stop its repository, then repo up Use instead: rdc repo down <a id=\"cli-local-machine-scan-keys\"></a>",
     "excerpt": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. Wi...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
