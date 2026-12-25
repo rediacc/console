@@ -157,6 +157,7 @@ async function decideCall(
   const command: AiApprovalCommand = { pathKey: entry.pathKey, params, positionals };
   const risk = riskOf({
     severity: entry.severity,
+    reversibility: entry.reversibility,
     preview: isPreviewRun(entry, params),
     target,
     readsGrandOnly: entry.readsGrandOnly === true,

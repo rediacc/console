@@ -6,7 +6,8 @@
  *
  *   - a read (severity `none`) and a run that only reads the repo it names (a fork, or a plain
  *     snapshot; `readsGrandOnlyRun`) run in every mode;
- *   - a grand-repo target and a destructive command wait in every mode, Skip included;
+ *   - a grand-repo target, a destructive command and one that the signed table calls irreversible (class X, whatever
+ *     its severity, such as buying a server) wait in every mode, Skip included;
  *   - a `caution` command that the signed table frees on a fork, and that loses nothing there, runs;
  *   - any other `caution` command waits in Ask, runs in Skip, and in Auto runs only on the judge's allow
  *     (judge.ts), a judge failure being a block;
@@ -135,7 +136,7 @@ export function isGrandTarget(target: DecisionTarget): boolean {
  * writes a new repo (operator ruling 2026-11-30) and a backup snapshot adds objects to the backup
  * store (operator ruling ASKED:2026-12-14T08:59Z). Such a run is `safe` on any target unless its
  * params set an option that changes that repo (`--cold`, `--accept-identity-change`), and without
- * params to read it is judged like any other command.
+ * params to read it is judged like any other command. A command of class X counts as destructive.
  */
 export function riskOf(args: {
   severity: 'none' | 'caution' | 'destructive';
@@ -144,13 +145,16 @@ export function riskOf(args: {
   readsGrandOnly?: boolean;
   /** The run's params, read for the options that make a `readsGrandOnly` run change the repo. */
   params?: Record<string, unknown>;
+  /** The class of the command's signed row (contract `reversibility`). */
+  reversibility?: { class: string };
 }): AiApprovalRisk {
   if (args.severity === 'none' || args.preview) return 'safe';
   if (args.params && readsGrandOnlyRun({ readsGrandOnly: args.readsGrandOnly }, args.params)) {
     return 'safe';
   }
   if (isGrandTarget(args.target)) return 'grand';
-  return args.severity === 'destructive' ? 'destructive' : 'caution';
+  const lasting = args.severity === 'destructive' || args.reversibility?.class === 'X';
+  return lasting ? 'destructive' : 'caution';
 }
 
 /** Each conversation's mode, allowances and approved commands, per verified principal; RAM only. */
@@ -347,7 +351,7 @@ function alwaysHeld(risk: AiApprovalRisk, pathKey: string): AiHold | null {
   if (risk === 'destructive') {
     return {
       code: AI_HOLD_DESTRUCTIVE,
-      reason: `"rdc ${pathKey}" is destructive, which always takes an approval.`,
+      reason: `"rdc ${pathKey}" cannot be undone or loses data, which always takes an approval.`,
     };
   }
   return null;
