@@ -16,6 +16,19 @@ export const PRE_PROMOTE_TAG = 'pre-promote-';
 /** Whether a flat `name:tag` key is that of data which a promote has replaced, whatever its family is named after. */
 export const isPrePromote = (key: string): boolean => key.includes(`:${PRE_PROMOTE_TAG}`);
 
+/**
+ * How many whole days ago the promote was, by the date in the tag of such a key. Undefined where the tag has no date, one that
+ * does not exist, or one that is still to come.
+ */
+export function prePromoteAgeDays(key: string, now = new Date()): number | undefined {
+  const [, year, month, day] = /:pre-promote-(\d{4})(\d{2})(\d{2})(?:-\d+)?$/.exec(key) ?? [];
+  if (day === undefined) return undefined;
+  const at = new Date(`${year}-${month}-${day}T00:00:00Z`);
+  const isDate = !Number.isNaN(at.getTime()) && at.getUTCDate() === Number(day);
+  const days = Math.floor((now.getTime() - at.getTime()) / 86_400_000);
+  return isDate && days >= 0 ? days : undefined;
+}
+
 /** The fields of a stored or flat repository record the grand rule reads. */
 interface GrandRuleRecord {
   repositoryGuid: string;

@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { getDatastore, requireDatastoreHost } from '../services/config/config-datastores.js';
 import { configService } from '../services/config/config-resources.js';
+import { isPrePromote, prePromoteAgeDays } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
@@ -419,6 +420,30 @@ export async function printRepoListTable(resolved: Record<string, unknown>[]): P
   }
 }
 
+/** Longer than this, and what a promote has replaced is likely forgotten. */
+const PRE_PROMOTE_OLD_DAYS = 30;
+
+const prePromoteFields = (name: string) => ({
+  pre_promote_age_days: prePromoteAgeDays(name) ?? null,
+  delete_command: `rdc repo delete ${name}`,
+});
+
+/** Name what promotes have replaced long ago. An entry whose age nobody can tell is named as well. */
+function sayOldPrePromotes(rows: Record<string, unknown>[]): void {
+  const lines = rows.flatMap((row) => {
+    const { pre_promote_age_days: days, delete_command: command, size_human: size } = row;
+    if (command === undefined || (typeof days === 'number' && days <= PRE_PROMOTE_OLD_DAYS)) {
+      return [];
+    }
+    const facts = [typeof days === 'number' ? `${days} days` : undefined, size];
+    return [`  ${String(command)}  (${facts.filter(Boolean).join(', ')})`];
+  });
+  if (lines.length === 0) return;
+  outputService.info(
+    `These hold what production held before a promote. To delete one that is not needed any more:\n${lines.join('\n')}`
+  );
+}
+
 /** The `renderRepoList` step: resolve each repo's display name and print the listing the job produced. */
 async function renderRepoListOutput(output: string | undefined): Promise<void> {
   const format = getOutputFormat();
@@ -428,10 +453,12 @@ async function renderRepoListOutput(output: string | undefined): Promise<void> {
   const resolved: Record<string, unknown>[] = repositories.map((r) => {
     const guid = String(r.name);
     const { name, source } = nameResolver(guid, r.repo_name as string | undefined);
-    return { ...r, name, guid, name_source: source };
+    const isKept = source === 'config' && isPrePromote(name);
+    return { ...r, name, guid, name_source: source, ...(isKept && prePromoteFields(name)) };
   });
   if (format === 'table') {
     await printRepoListTable(resolved);
+    sayOldPrePromotes(resolved);
   } else {
     outputService.print(resolved, format);
   }
