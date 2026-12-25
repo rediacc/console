@@ -28,6 +28,8 @@ from rediacc_ci.quality import guard_mutants
 from rediacc_hooks.tests import hookcases, hooklabels
 
 HOOKS = hookcases.HOOKS
+# Where the live sessions keep their worklists; no suite may write there.
+REAL_STORES = HOOKS.parent.parent / "agent" / "worklist"
 
 # A sub-suite may take minutes (test-worklist-v5.sh drives ~940 cases), so the bound is generous; it exists so a hung child is a named failure rather than a job that GitHub eventually cancels with no artefact at all.
 SUITE_TIMEOUT_S = 1800
@@ -213,6 +215,11 @@ def escaped_entries(
     return out
 
 
+def _made_up_stores(folder: pathlib.Path) -> set[str]:
+    """The files of the suites' made-up session ids in a worklist folder. No real session has such an id, so one that appears was written by a suite."""
+    return {p.name for stem in ("cafe", "feed", "dead") for p in folder.glob(stem + "*")}
+
+
 def _run(
     relative: str, tail: list[str], argv: list[str] | None = None, system_root: str | None = None
 ) -> tuple[subprocess.CompletedProcess, list[str]]:
@@ -229,6 +236,7 @@ def _run(
     scratch = tempfile.mkdtemp(prefix="suite-", dir=parent)
     before_parent = _root_names(parent)
     before_sys = _root_names(system_root)
+    before_stores = _made_up_stores(REAL_STORES)
     try:
         env = dict(os.environ, TMPDIR=scratch)
         try:
@@ -255,6 +263,11 @@ def _run(
             _root_names(system_root),
             stem,
         )
+        # The tree guard of conftest.py sees such a file only at the end of the session, when it can no longer say which suite wrote it (GitHub run 51745751279).
+        leftovers += [
+            "%s/%s (written into the repository while this suite ran)" % (REAL_STORES, name)
+            for name in sorted(_made_up_stores(REAL_STORES) - before_stores)
+        ]
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     return done, leftovers
@@ -465,3 +478,18 @@ def test_a_delegate_writing_outside_its_tmpdir_is_caught(tmp_path):
     done, quiet = _run("stop/test-clean.py", [], [sys.executable, str(clean)], str(sysroot))
     assert done.returncode == 0
     assert quiet == [], quiet
+
+
+def test_a_store_a_suite_writes_into_the_repository_is_laid_at_its_door(tmp_path, monkeypatch):
+    """The guard at the end of the session names the last test that ran; the harness names the suite. A store that was there before, and one of a real session, are nobody's leftover."""
+    stores = tmp_path / "worklist"
+    stores.mkdir()
+    (stores / "feed0001.jsonl").write_text("", encoding="utf-8")
+    monkeypatch.setattr(sys.modules[__name__], "REAL_STORES", stores)
+    code = "import pathlib, sys; [pathlib.Path(sys.argv[1], n).touch() for n in sys.argv[2:]]"
+    argv = [sys.executable, "-c", code, str(stores)]
+    _, leaked = _run("stop/test-writes.py", [], [*argv, "cafe0000.jsonl", "d778be9d.jsonl"])
+    assert len(leaked) == 1, leaked
+    assert "cafe0000.jsonl (written into the repository while this suite ran)" in leaked[0]
+    _, quiet = _run("stop/test-writes.py", [], [*argv, "0a1b2c3d.jsonl"])
+    assert quiet == []
