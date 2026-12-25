@@ -19,6 +19,7 @@ export const BackupBrowseParamsSchema = z.object({
 /** List the files a chunk-store snapshot contains, without restoring it */
 export const BackupBrowseAtParamsSchema = z.object({
   lineage: z.string().min(1).describe('Lineage (grand) GUID the snapshot belongs to'),
+  sourceLineage: z.string().optional().describe('For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one'),
   at: z.string().min(1).describe('Snapshot id to list (a TIME is resolved by the CLI, never here)'),
   path: z.string().optional().describe('Limit the listing to this subtree'),
   depth: z.string().default('0').optional().describe('Limit descent to N levels (0 = unlimited)'),
@@ -132,6 +133,7 @@ export const BackupRestoreParamsSchema = z.object({
 /** Restore one file or directory from a chunk-store snapshot, without restoring the whole image */
 export const BackupRestorePathParamsSchema = z.object({
   lineage: z.string().min(1).describe('Lineage (grand) GUID the snapshot belongs to'),
+  sourceLineage: z.string().optional().describe('For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one'),
   at: z.string().min(1).describe('Snapshot id to restore from (a TIME is resolved by the CLI, never here)'),
   path: z.string().min(1).describe('File or directory to restore, relative to the repository root'),
   to: z.string().optional().describe('Directory the path is placed under (empty = <datastore>/restores/<snapshot-id>)'),

@@ -18,6 +18,9 @@ vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch:
 vi.mock('../../services/account/subscription-auth.js', () => ({
   getSubscriptionTokenState: () => m.token,
 }));
+vi.mock('../../services/config/config-resources.js', () => ({
+  configService: { getRepository: async () => ({ repositoryGuid: 'own' }) },
+}));
 vi.mock('../subscription-repo-refresh.js', () => ({ executeRepoLicenseRefresh: m.refresh }));
 
 const { announceFirstBackup } = await import('../backup-restore-own.js');
@@ -84,5 +87,53 @@ describe('the licence after a restore', () => {
     m.refresh.mockRejectedValue(new Error('offline'));
     await step();
     expect(String(m.warn.mock.calls[0][0])).toContain('ownLicenceFailed back offline');
+  });
+});
+
+describe('the rules of the source', () => {
+  const step = async () => {
+    const handler = await resolveStepHandler('sayRulesLeftBehind');
+    await handler({ params: { repo: 'back', machine: 'm1', lineage: 'src' } } as never);
+    return m.warn.mock.calls.map((call) => String(call[0]));
+  };
+  const policy = (lineageGuid: string, streamId: string | null = null) => ({
+    lineageGuid,
+    streamId,
+    keepLast: 7,
+    keepDaily: null,
+    keepMonthly: 12,
+    keepWithinSeconds: 3600,
+  });
+  const rule = (lineageGuid: string, targetStoreId: string) => ({ lineageGuid, targetStoreId });
+  const has = (policies: object[], rules: object[] | Error) =>
+    m.fetch.mockImplementation((path: string) => {
+      if (path.endsWith('/retention')) return Promise.resolve({ policies });
+      return rules instanceof Error ? Promise.reject(rules) : Promise.resolve({ rules });
+    });
+
+  it('are named with the command that sets them for the app', async () => {
+    has([policy('src')], [rule('src', 'office'), rule('src', 'eu'), rule('own', 'eu')]);
+    expect(await step()).toEqual([
+      'retentionLeftBehind back --keep-last 7 --keep-monthly 12 --keep-within 1h',
+      'copiesLeftBehind back office m1',
+    ]);
+  });
+
+  it('are not mentioned when there are none, or the app has them', async () => {
+    has([policy('other'), policy('src', 'one-stream')], [rule('other', 'office')]);
+    expect(await step()).toEqual([]);
+    has([policy('src'), policy('own')], [rule('src', 'eu'), rule('own', 'eu')]);
+    expect(await step()).toEqual([]);
+    m.token.kind = 'missing';
+    has([policy('src')], []);
+    expect(await step()).toEqual([]);
+  });
+
+  it('a server without rules for copies has none, and another failure stops no restore', async () => {
+    has([policy('src')], Object.assign(new Error('no route'), { status: 404 }));
+    expect(await step()).toHaveLength(1);
+    m.warn.mockClear();
+    has([], new Error('down'));
+    expect(await step()).toEqual(['rulesUnknown back down']);
   });
 });

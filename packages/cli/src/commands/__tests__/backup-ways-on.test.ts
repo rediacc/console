@@ -206,6 +206,9 @@ function account({ pathname, searchParams }: URL) {
     return Promise.resolve({ streams: w.streams.map(statusOf) });
   }
   if (pathname.endsWith('/resolve')) return resolved(searchParams);
+  // No rule of its own, so a restore has none to say that the new app lacks.
+  if (pathname.endsWith('/retention')) return Promise.resolve({ policies: [] });
+  if (pathname.endsWith('/replication')) return Promise.resolve({ rules: [] });
   if (pathname.endsWith('/usage')) {
     const lineages = [APP, APP2].map((lineageGuid) => ({ lineageGuid, liveBytes: 7 * 1024 ** 3 }));
     return Promise.resolve({ quotaBytes: 100 * 1024 ** 3, usedBytes: 0, lineages });

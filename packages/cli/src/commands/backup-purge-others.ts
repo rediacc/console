@@ -8,6 +8,7 @@ import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import type { RepositoryConfig } from '../types/index.js';
 import type { BackupManifestEntry } from './backup-storage.js';
 
 interface StreamRow {
@@ -38,10 +39,41 @@ async function snapshotsOf(lineage: string) {
   return { manifests, more: (total ?? manifests.length) > manifests.length };
 }
 
-async function guests(isWanted: (row: StreamRow) => boolean): Promise<GuestSnapshots[]> {
+async function streamRows(): Promise<StreamRow[]> {
   const { streams = [] } = await accountServerFetch<{ streams?: StreamRow[] }>(
     '/account/api/v1/backups/status'
   );
+  return streams;
+}
+
+/**
+ * The lineage an app was restored from, when the config or the account server says that it was. The first listings of
+ * such an app are sealed to the key of that lineage. The config names the source since rdc keeps it at the restore;
+ * for an older one the account knows where its first backups lie.
+ */
+export async function sourceLineageParam(
+  repo: RepositoryConfig
+): Promise<{ source_lineage?: string }> {
+  const own = repo.repositoryGuid;
+  if ((repo.grandGuid ?? own) !== own) return {};
+  const from = repo.restored?.from;
+  if (from !== undefined) {
+    const all = await configService.listRepositories();
+    const source = all.find(({ config }) => config.repositoryGuid === from)?.config;
+    return { source_lineage: source?.grandGuid ?? from };
+  }
+  try {
+    const rows = await streamRows();
+    const earlier = rows.find((r) => r.repositoryGuid === own && r.lineageGuid !== own);
+    return earlier ? { source_lineage: earlier.lineageGuid } : {};
+  } catch {
+    // Only a listing that its own key does not open needs this, and that one then says so.
+    return {};
+  }
+}
+
+async function guests(isWanted: (row: StreamRow) => boolean): Promise<GuestSnapshots[]> {
+  const streams = await streamRows();
   const names = await configService.getRepositoryGuidMap();
   const nameOf = (guid: string) => (names[guid] as string | undefined) ?? guid;
   const byOwner = new Map<string, StreamRow[]>();
@@ -89,9 +121,26 @@ export async function guestsOf(lineage: string): Promise<GuestSnapshots[]> {
   }
 }
 
-/** Where a repository's snapshots lie when they are not under its own GUID. */
-export const elsewhere = (repositoryGuid: string): Promise<GuestSnapshots[]> =>
-  guests((r) => r.repositoryGuid === repositoryGuid && r.lineageGuid !== repositoryGuid);
+/** A repository's own snapshots that do not lie under its GUID: a purge of it deletes them too. */
+export async function earlierOf(name: string, repositoryGuid: string): Promise<GuestSnapshots[]> {
+  try {
+    return await guests(
+      (r) => r.repositoryGuid === repositoryGuid && r.lineageGuid !== repositoryGuid
+    );
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    outputService.warn(t('commands.backup.purge.elsewhereUnknown', { name, reason }));
+    return [];
+  }
+}
+
+/** Say where they lie, before anything is asked or deleted. */
+export function sayEarlier(name: string, earlier: readonly GuestSnapshots[]): void {
+  for (const { lineageName: source, count, oldest, newest, atLeast } of earlier) {
+    const vars = { name, count: atLeast ? `${count}+` : count, source, oldest, newest };
+    outputService.info(t('commands.backup.purge.storedElsewhere', vars));
+  }
+}
 
 /** Say it before anything is asked or deleted. */
 export function warnOfGuests(name: string, others: readonly GuestSnapshots[]): void {

@@ -41,6 +41,7 @@ import {
   PolicyDocumentSchema,
 } from '@rediacc/shared/policy';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { whatRuns } from '../../../__tests__/what-runs.js';
 import { isAgentByAncestry } from '../../../utils/process-ancestry.js';
 import type { ExecuteOptions } from '../../executor/types.js';
 import { AuthVerifier } from '../../serve/auth.js';
@@ -285,10 +286,17 @@ async function mcpClientFor(configName: string): Promise<Client> {
 async function viaMcp(row: FixtureRow): Promise<Expectation> {
   const { pathKey } = row.command;
   const client = await mcpClientFor(row.id);
-  const result = await client.callTool({
-    name: pathKey.replaceAll(' ', '_'),
-    arguments: { ref: row.target.repo?.name ?? '', ...EXTRA_ARGS[pathKey]?.tool },
-  });
+  const result = await client
+    .callTool({
+      name: pathKey.replaceAll(' ', '_'),
+      arguments: { ref: row.target.repo?.name ?? '', ...EXTRA_ARGS[pathKey]?.tool },
+    })
+    .catch((error: unknown) => {
+      // It ran into its time limit once, and nothing said what the server or its child waited for.
+      const pid = (client.transport as StdioClientTransport | undefined)?.pid;
+      const state = pid ? whatRuns(pid) : [];
+      throw new Error([String(error), ...state].join('\n'), { cause: error });
+    });
   // A policy refusal arrives as `structuredContent.code` beside the child's message (executor.ts refusalResult, LM4); any other result carries the rdc envelope as its text.
   const structured = result.structuredContent as { code?: string } | undefined;
   if (structured?.code && (DECISION_CODES as readonly string[]).includes(structured.code)) {

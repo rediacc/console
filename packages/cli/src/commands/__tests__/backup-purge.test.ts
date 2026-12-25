@@ -600,13 +600,48 @@ describe('a purge that reaches the backups of another app', () => {
     });
   });
 
-  it('says where the backups are when the app has none under its own name', async () => {
+  /** The app was restored from `source-app` and made its first two backups there. */
+  const restored = (own: object[], deleted = 2) => {
     streams = [{ streamId: 'st-app', lineageGuid: 'source-app', repositoryGuid: LINEAGE }];
-    mockFetch.mockImplementation(served([], EARLY));
+    const reads = served(own, EARLY);
+    mockFetch.mockImplementation((path: string, init?: { method?: string }) =>
+      init?.method === 'DELETE'
+        ? Promise.resolve({
+            lineageGuid: LINEAGE,
+            done: true,
+            freedBytes: 0,
+            deletedSnapshots: deleted,
+            deletedChunks: 0,
+            deletedBytes: 0,
+          })
+        : reads(path)
+    );
+  };
+  const saidParams = (key: string) =>
+    mockTCalls.find((c) => c.key === `commands.backup.purge.${key}`)?.params;
+
+  it('an app that has backups only there is purged, after it was said where they are', async () => {
+    restored([]);
     await run(['shop', '-y']);
-    const said = mockTCalls.find((c) => c.key === 'commands.backup.purge.storedElsewhere');
-    expect(said?.params).toMatchObject({ count: 2, source: 'source-app' });
-    expect(mockTCalls.map((c) => c.key)).not.toContain('commands.backup.purge.nothingStored');
+    expect(saidParams('storedElsewhere')).toMatchObject({ count: 2, source: 'source-app' });
+    expect(saidParams('nothingStored')).toBeUndefined();
+    expect(deleteCalls()).toHaveLength(1);
+    expect(deleteCalls()[0][0]).toContain(`/lineages/${LINEAGE}`);
+  });
+
+  it('they count in what the person confirms', async () => {
+    restored([{ snapshotId: 'o1', streamId: 'st-own', createdAt: '2026-12-20T03:00:00Z' }], 3);
+    mockAskInput.mockResolvedValueOnce('no');
+    await run(['shop']);
+    expect(saidParams('confirm')).toMatchObject({ count: 3 });
+    expect(deleteCalls()).toHaveLength(0);
+  });
+
+  it('a dry run names them and deletes nothing', async () => {
+    restored([]);
+    await run(['shop', '--dry-run']);
+    expect(saidParams('storedElsewhere')).toMatchObject({ count: 2 });
+    expect(saidParams('dryRun')).toMatchObject({ count: 2 });
     expect(deleteCalls()).toHaveLength(0);
   });
 });

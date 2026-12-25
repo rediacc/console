@@ -20,7 +20,7 @@ import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { personIsHere } from '../utils/person-here.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
-import { elsewhere, guestsOf, warnOfGuests } from './backup-purge-others.js';
+import { earlierOf, guestsOf, sayEarlier, warnOfGuests } from './backup-purge-others.js';
 import type { BackupManifestsResponse } from './backup-storage.js';
 import { lineageOf } from './backup-storage-browse.js';
 
@@ -265,16 +265,33 @@ function printDryRun(
   );
 }
 
-/** Nothing lies in the lineage: say so, or where the first backups of a restored app are. */
-async function sayNothingStored(repoKey: string, lineage: string): Promise<void> {
-  const early = await elsewhere(lineage);
-  if (early.length === 0) {
-    outputService.info(t('commands.backup.purge.nothingStored', { name: repoKey }));
-  }
-  for (const { lineageName, count, oldest, newest } of early) {
-    const vars = { name: repoKey, count, source: lineageName, oldest, newest };
-    outputService.info(t('commands.backup.purge.storedElsewhere', vars));
-  }
+/** What a purge of the target deletes, read from the account server; says whose backups lie where before anything is asked. */
+async function readPurgePlan({ repoKey, lineage }: PurgeTarget) {
+  const [history, before, others, earlier] = await Promise.all([
+    accountServerFetch<BackupManifestsResponse>(
+      // One row is enough: `total` is the lineage's whole count and rides the first page of a named lineage.
+      `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
+    ),
+    lineageFootprint(lineage),
+    guestsOf(lineage),
+    earlierOf(repoKey, lineage),
+  ]);
+  // The listing is capped per page, so its length understates a long history; the server's count does not.
+  const own = history.total ?? history.manifests.length;
+  // The backups a restored app made under the name of its source go with a purge of the app.
+  const snapshots = own + earlier.reduce((sum, { count }) => sum + count, 0);
+  const plan = {
+    repository: repoKey,
+    lineageGuid: lineage,
+    snapshots,
+    storedBytes: before.storedBytes,
+    chunkCount: before.chunkCount,
+    ...(others.length > 0 && { alsoDeletes: others }),
+    ...(earlier.length > 0 && { storedElsewhere: earlier }),
+  };
+  warnOfGuests(repoKey, others);
+  sayEarlier(repoKey, earlier);
+  return { plan, before };
 }
 
 /** `--yes` is no answer here: the backups of repositories go that are still in the config. */
@@ -305,25 +322,8 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
   const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
   const format = getOutputFormat();
 
-  const [history, before, others] = await Promise.all([
-    accountServerFetch<BackupManifestsResponse>(
-      // One row is enough: `total` is the lineage's whole count and rides the first page of a named lineage.
-      `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
-    ),
-    lineageFootprint(lineage),
-    guestsOf(lineage),
-  ]);
-  // The listing is capped per page, so its length understates a long history; the server's count does not.
-  const snapshots = history.total ?? history.manifests.length;
-  const plan = {
-    repository: repoKey,
-    lineageGuid: lineage,
-    snapshots,
-    storedBytes: before.storedBytes,
-    chunkCount: before.chunkCount,
-    ...(others.length > 0 && { alsoDeletes: others }),
-  };
-  warnOfGuests(repoKey, others);
+  const { plan, before } = await readPurgePlan(target);
+  const { snapshots } = plan;
 
   if (options.dryRun) {
     printDryRun(plan, format, formatSizeBytes);
@@ -332,7 +332,7 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
 
   // The usage and manifests reads answer empty for an unknown lineage, but the DELETE answers 404 for one with neither: say so instead of sending a DELETE that cannot succeed.
   if (snapshots === 0 && before.storedBytes === 0 && before.chunkCount === 0) {
-    await sayNothingStored(repoKey, lineage);
+    outputService.info(t('commands.backup.purge.nothingStored', { name: repoKey }));
     return;
   }
 

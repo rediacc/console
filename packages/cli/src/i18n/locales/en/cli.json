@@ -2285,7 +2285,10 @@
         "firstBackupFits": "{{name}} becomes an app of its own, so its first backup uploads the whole image again: up to {{bytes}}. The quota has {{free}} free",
         "firstBackupTooLarge": "{{name}} becomes an app of its own, so its first backup uploads the whole image again: up to {{bytes}}, and the quota has only {{free}} free. The restore works, but {{name}} may not be backed up until there is room: delete backups that are no longer needed, or raise the quota",
         "firstBackupUnknown": "How much the first backup of {{name}} will upload could not be read: {{reason}}",
-        "ownLicenceFailed": "{{name}} is restored, but its license still names the app it came from: {{reason}}. Its first backups may be stored with those of that app. Run: rdc plan refresh --repo {{name}}"
+        "ownLicenceFailed": "{{name}} is restored, but its license still names the app it came from: {{reason}}. Its first backups may be stored with those of that app. Run: rdc plan refresh --repo {{name}}",
+        "retentionLeftBehind": "How long backups are kept was set for the source and is not set for {{name}}. To keep them the same way, run: rdc backup retention set {{name}} {{options}}",
+        "copiesLeftBehind": "The backups of the source are copied to {{stores}}, those of {{name}} are not. The backup strategy that covers {{name}} sets this: rdc backup strategy bind <strategy> -m {{machine}}",
+        "rulesUnknown": "Whether the source has rules for its backups that {{name}} does not have could not be read: {{reason}}"
       },
       "retention": {
         "clear": {
@@ -2632,8 +2635,9 @@
         "lineageOwned": "Lineage {{lineage}} belongs to \"{{name}}\" in this config. Purge it with: rdc backup purge {{name}}",
         "confirmLineage": "This deletes all {{count}} stored snapshot(s) of lineage {{name}} ({{bytes}}) and cannot be undone. Type the lineage id to confirm:",
         "alsoOthers": "This also deletes {{count}} backup(s) of {{other}}, from {{oldest}} to {{newest}}: they are stored with those of {{name}}",
-        "storedElsewhere": "{{name}} has no backups under its own name. {{count}} from {{oldest}} to {{newest}} are stored with those of {{source}}, the app it was restored from, and stay there. See them with: rdc backup manifests {{source}}",
-        "othersUnknown": "Whether other repositories have backups stored there too could not be read: {{reason}}. A purge would delete those as well"
+        "storedElsewhere": "{{count}} backup(s) of {{name}} from {{oldest}} to {{newest}} are stored with those of {{source}}, the app it was restored from. The purge deletes them too, and nothing else there",
+        "othersUnknown": "Whether other repositories have backups stored there too could not be read: {{reason}}. A purge would delete those as well",
+        "elsewhereUnknown": "Whether {{name}} has earlier backups stored with those of another app could not be read: {{reason}}. A purge would delete those as well"
       },
       "check": {
         "descriptionShort": "Prove a stored snapshot opens with the passphrase by restoring one file",

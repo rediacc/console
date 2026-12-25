@@ -29,6 +29,7 @@ import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { shellQuote } from '../utils/shell-quote.js';
 import { assertNamesTheApp } from './backup-named.js';
+import { sourceLineageParam } from './backup-purge-others.js';
 import { askingItsMachine } from './backup-restore-chunk.js';
 import type { BackupManifestEntry } from './backup-storage.js';
 import { lineageOf, RENET_NO_LISTING_EXIT } from './backup-storage-browse.js';
@@ -136,6 +137,8 @@ interface CheckTarget {
   repoKey: string;
   machineName: string;
   lineage: string;
+  /** For an app restored from another one (backup-purge-others.ts). */
+  source: { source_lineage?: string };
   /** The store that has it. */
   store: string;
   snapshotId: string;
@@ -165,6 +168,7 @@ async function resolveTarget(repoRef: string, debug: boolean | undefined): Promi
     machineName,
     lineage: snapshot.lineage,
     store: snapshot.store,
+    source: await sourceLineageParam(repo),
     snapshotId: snapshot.snapshotId,
     hasIndex: snapshot.hasIndex !== false,
     datastore: undefined,
@@ -186,6 +190,7 @@ async function browseSnapshot(target: CheckTarget, path: string): Promise<Browse
     params: {
       repository: target.repoKey,
       lineage: target.lineage,
+      ...target.source,
       at: target.snapshotId,
       path,
       depth: '0',
@@ -229,6 +234,7 @@ async function restoreOneFile(
       params: {
         repository: target.repoKey,
         lineage: target.lineage,
+        ...target.source,
         at: target.snapshotId,
         path: file.path,
         to: scratch,

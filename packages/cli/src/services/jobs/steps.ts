@@ -176,6 +176,10 @@ const DEFINITIONS: StepDefinition[] = [
     { name: 'sayFirstBackup', on: 'success', params: ['name', 'bytes', 'freeBytes'] },
     () => import('../../commands/backup-restore-own.js')
   ),
+  boundStep(
+    { name: 'sayRulesLeftBehind', on: 'success', params: ['repo', 'machine', 'lineage'] },
+    () => import('../../commands/backup-restore-own.js')
+  ),
   {
     // Warn-only, as today: a failed refresh never fails the command it follows.
     name: 'identityRefresh',

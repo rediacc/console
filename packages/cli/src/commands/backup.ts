@@ -276,7 +276,7 @@ function registerBackupRestore(backup: Command): void {
         // `--at` selects a point in time, which only the CHUNK store can answer: it addresses a snapshot in a manifest chain, not an artifact on a machine or a storage remote. So the flag routes to `backup_restore` rather than `backup_pull`. It is a route, not a second user-facing command: growing `rdc backup restore-snapshot` beside this one would make the operator choose between
         // two verbs that mean the same thing.
         // The run record, the stats report, the registration rollback, the unit re-render (G4) and the `--up` deploy ride the job's ticket (PLAN-detached-jobs J4), so a backgrounded restore records nothing until it finishes and deploys only a restore that succeeded.
-        const after = restoreTailSteps(targetName, targetMachine, datastore, options);
+        const after = restoreTailSteps(targetName, targetMachine, lineage, datastore, options);
         if (chunk && storePick) {
           await restoreFromStores({
             pick: storePick,
@@ -298,7 +298,7 @@ function registerBackupRestore(backup: Command): void {
                 deferIf,
                 debug: options.debug,
                 after: [
-                  ...restoreTailSteps(targetName, targetMachine, datastore, options, {
+                  ...restoreTailSteps(targetName, targetMachine, lineage, datastore, options, {
                     ownLicence: true,
                   }),
                   ...(upload ? [planStep('sayFirstBackup', { ...upload })] : []),
@@ -529,6 +529,8 @@ async function runRestorePull(args: {
 function restoreTailSteps(
   targetName: string,
   targetMachine: string,
+  /** The lineage of the source, whose rules the app does not take along. */
+  lineage: string,
   datastore: string | undefined,
   options: RestoreOptions,
   /** The licence of a chunk restore names the source's lineage and has to be issued again for the app itself. */
@@ -540,6 +542,7 @@ function restoreTailSteps(
     planStep('rollbackRestoreRegistration', { repo: targetName }),
     ...(ownLicence ? [planStep('ownRestoredLicence', { repo: targetName })] : []),
     planStep('reconcileBackupSchedules', { machine: targetMachine }),
+    planStep('sayRulesLeftBehind', { repo: targetName, machine: targetMachine, lineage }),
     ...(options.up
       ? [
           planStep('restoreDeploy', {

@@ -20,6 +20,8 @@ export interface BackupBrowseParams {
 export interface BackupBrowseAtParams {
   /** Lineage (grand) GUID the snapshot belongs to */
   lineage: string;
+  /** For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one */
+  sourceLineage?: string;
   /** Snapshot id to list (a TIME is resolved by the CLI, never here) */
   at: string;
   /** Limit the listing to this subtree */
@@ -170,6 +172,8 @@ export interface BackupRestoreParams {
 export interface BackupRestorePathParams {
   /** Lineage (grand) GUID the snapshot belongs to */
   lineage: string;
+  /** For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one */
+  sourceLineage?: string;
   /** Snapshot id to restore from (a TIME is resolved by the CLI, never here) */
   at: string;
   /** File or directory to restore, relative to the repository root */
@@ -2013,6 +2017,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         help: 'Lineage (grand) GUID the snapshot belongs to',
         placeholder: 'the repo\'s grand GUID',
       },
+      sourceLineage: {
+        type: 'string',
+        help: 'For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one',
+      },
       at: {
         type: 'string',
         required: true,
@@ -2383,6 +2391,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         required: true,
         help: 'Lineage (grand) GUID the snapshot belongs to',
         placeholder: 'the repo\'s grand GUID',
+      },
+      sourceLineage: {
+        type: 'string',
+        help: 'For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one',
       },
       at: {
         type: 'string',

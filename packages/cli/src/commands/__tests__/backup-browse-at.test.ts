@@ -40,7 +40,7 @@ vi.mock('../../services/backup/backup-runs-state.js', () => ({
 
 const mockGetRepository = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { getRepository: mockGetRepository },
+  configService: { getRepository: mockGetRepository, listRepositories: async () => [] },
 }));
 
 /** Finds the snapshot in one store; `mockRestoreResolver` is what the command asked for. */
@@ -238,6 +238,16 @@ describe('backup browse --at', () => {
     expect(options.job.steps[0]).toMatchObject({
       name: 'renderBackupBrowse',
       params: { repo: 'shop', snapshot: SNAPSHOT },
+    });
+  });
+
+  it('names the app a restored one came from, whose key its first listings have', async () => {
+    const restored = { from: 'source-guid', at: '2026-12-25T00:00:00Z' };
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-guid', credential: 'x', restored });
+    await run(['browse', 'shop', '--at', SNAPSHOT]);
+    expect(mockExecuteRepoFunction.mock.calls[0][3]).toMatchObject({
+      lineage: 'repo-guid',
+      source_lineage: 'source-guid',
     });
   });
 

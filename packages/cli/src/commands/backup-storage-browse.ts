@@ -14,6 +14,7 @@ import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { sourceLineageParam } from './backup-purge-others.js';
 import { isLiveMountListing, parseBrowseResult } from './backup-storage-parser.js';
 
 /** The renet `backup browse-at` and `restore-path` verbs exit 18 when the snapshot's listing cannot serve the request. Propagated verbatim, like the quota refusal's 16. */
@@ -93,6 +94,7 @@ export async function runBrowseAt(
   const { lineage = own } = resolve;
   // A store that fails for its own reasons (a 5xx, a refused grant) hands the listing to the next ranked one, and each store tried resolves the time inside itself.
   const pick = resolve.pick ?? (await pickStores(lineage, options.from));
+  const source = await sourceLineageParam(repo);
   const failedMessage = t('commands.backup.browse.failed', { name: repoKey });
   const { result, snapshotId } = await executeWithStoreFallback(
     pick,
@@ -104,6 +106,7 @@ export async function runBrowseAt(
         machineName,
         {
           lineage,
+          ...source,
           at: snapshotId,
           path: options.path ?? '',
           depth: options.depth ?? BACKUP_BROWSE_DEFAULTS.DEPTH,

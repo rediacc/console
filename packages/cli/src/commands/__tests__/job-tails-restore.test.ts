@@ -210,6 +210,7 @@ const RESTORE_STEPS = [
   'rollbackRestoreRegistration',
   'ownRestoredLicence',
   'reconcileBackupSchedules',
+  'sayRulesLeftBehind',
 ] as const;
 
 describe('backup restore --at (a successor and finalizers on the backup_restore job)', () => {

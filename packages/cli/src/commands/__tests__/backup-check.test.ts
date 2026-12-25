@@ -66,6 +66,7 @@ vi.mock('../../utils/repo-ref-local.js', () => ({
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getRepository: mocks.getRepository,
+    listRepositories: () => Promise.resolve([]),
     getRepositoryGuidMap: () => Promise.resolve({ g1: 'shop:latest', g2: 'shop:test' }),
   },
 }));
@@ -184,6 +185,13 @@ describe('backup check', () => {
       expect.stringContaining(`/snapshots/${SNAP}/verification`),
     ]);
     expect(mocks.info.mock.calls.join()).toContain('shop (');
+  });
+
+  it('names the app a restored one came from to both reads', async () => {
+    const restored = { from: 'source-guid', at: '2026-12-25T00:00:00Z' };
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'g1', credential: 'x', restored });
+    await run(['check', 'shop']);
+    expect(calls().map((c) => c.params.source_lineage)).toEqual(['source-guid', 'source-guid']);
   });
 
   it('browses the newest snapshot with the passphrase, restores one file, and posts proven', async () => {

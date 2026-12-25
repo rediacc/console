@@ -1,9 +1,10 @@
 /** The failure hint, driven through the real entry point (tsx) with stdout and stderr read separately. */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { whatRuns } from '../../__tests__/what-runs.js';
 import { createCli } from '../../cli.js';
 import { feedbackHint, shouldHint, withFeedbackOption } from '../../services/feedback/hint.js';
 import { uninstallStderrTap } from '../../services/feedback/ring.js';
@@ -25,31 +26,6 @@ function restoreEnv(key: string, saved: string | undefined): void {
 }
 
 const LIMIT_MS = 60_000;
-
-/** What /proc says about a file, or why it says nothing. */
-function seen(read: () => string): string {
-  try {
-    return read().trim();
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code ?? 'unreadable';
-  }
-}
-
-/** Every process below `pid` with its state, where it waits in the kernel and what it has open. */
-function whatRuns(pid: number, depth = 0): string[] {
-  const at = `/proc/${pid}`;
-  const text = (name: string) => seen(() => readFileSync(`${at}/${name}`, 'utf8'));
-  const open = seen(() =>
-    readdirSync(`${at}/fd`)
-      .map((fd) => `${fd}=${seen(() => readlinkSync(`${at}/fd/${fd}`))}`)
-      .join(' ')
-  );
-  const line =
-    `${'  '.repeat(depth)}${pid} ${text('cmdline').replaceAll('\0', ' ').slice(0, 160)} | ` +
-    `${/^State:.*$/m.exec(text('status'))?.[0]} | waits in ${text('wchan')} | open: ${open}`;
-  const children = text(`task/${pid}/children`).split(' ').map(Number).filter(Boolean);
-  return [line, ...children.flatMap((child) => whatRuns(child, depth + 1))];
-}
 
 /** Run rdc and answer its output. One that never ends fails here and says what it was doing: a run hung once, idle. */
 function run(args: string[], env: Record<string, string> = {}) {

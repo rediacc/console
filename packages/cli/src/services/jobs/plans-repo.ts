@@ -84,6 +84,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
       'rollbackRestoreRegistration',
       'ownRestoredLicence',
       'sayFirstBackup',
+      'sayRulesLeftBehind',
       'reportRestorePath',
       'reportRestorePathFailure',
       'restoreDeploy',

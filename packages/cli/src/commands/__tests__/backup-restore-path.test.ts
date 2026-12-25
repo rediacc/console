@@ -48,6 +48,7 @@ const mockAllocateNetworkId = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getRepository: mockGetRepository,
+    listRepositories: async () => [],
     addRepository: mockAddRepository,
     allocateNetworkId: mockAllocateNetworkId,
     removeRepository: vi.fn(),
@@ -141,6 +142,16 @@ afterEach(() => {
 });
 
 describe('backup restore --path', () => {
+  it('names the app a restored one came from', async () => {
+    const restored = { from: 'source-guid', at: '2026-12-25T00:00:00Z' };
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-guid', credential: 'x', restored });
+    await run(['r@m1', '--at', SNAPSHOT, '--path', '/a', '--to', '/b']);
+    expect(mockExecuteRepoFunction.mock.calls[0][3]).toMatchObject({
+      lineage: 'repo-guid',
+      source_lineage: 'source-guid',
+    });
+  });
+
   it('runs backup_restore_path with the lineage and the resolved snapshot, and nothing of the whole-image restore', async () => {
     await run(['r@m1', '--at', SNAPSHOT, '--path', '/a', '--to', '/b']);
 

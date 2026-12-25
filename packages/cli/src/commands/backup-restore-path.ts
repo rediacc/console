@@ -19,6 +19,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
+import { sourceLineageParam } from './backup-purge-others.js';
 import { lineageOf, RENET_NO_LISTING_EXIT } from './backup-storage-browse.js';
 
 /** One line of JSON the verb prints on success. */
@@ -167,6 +168,7 @@ export async function runRestorePath(args: {
   const { lineage = own } = resolveIn;
   // Each store tried resolves the time inside itself, so a fallback reads the snapshot that store holds. A store that fails for its own reasons (a 5xx, a refused grant) hands the read to the next ranked one. renet fetches into a staging file and places under --to only afterwards, rolling back what it placed on failure, so a failed attempt leaves nothing under --to for the next one to meet.
   const pick = resolveIn.pick ?? (await pickStores(lineage, args.from));
+  const source = await sourceLineageParam(repo);
   const failedMessage = t('commands.backup.restore.pathFailed', { name: repoKey });
   await executeWithStoreFallback(
     pick,
@@ -176,7 +178,7 @@ export async function runRestorePath(args: {
         'backup_restore_path',
         repoKey,
         machineName,
-        { lineage, at: snapshotId, path, to: to ?? '', ...storeParam(store) },
+        { lineage, ...source, at: snapshotId, path, to: to ?? '', ...storeParam(store) },
         {
           debug,
           captureOutput: true,
