@@ -49,8 +49,8 @@ TAG = "bao_policies: "
 BUILT_IN = ("root", "default")
 INIT_FILE = "bao-init.json"
 WRITE_VERBS = ("apply", "role-apply")
-# Each of these moves the tree that is read, the client that gets the root token, or the server that is written.
-REDIRECTS = ("BAO_ENV_ROOT", "BAO_ADDR", "BAO_ACTION_DIR", "REDIACC_CI_ROOT")
+# Each of these moves the tree that is read, the client that gets the root token, the file it is read from, or the server that is written.
+REDIRECTS = ("BAO_ENV_ROOT", "BAO_ADDR", "BAO_ACTION_DIR", "REDIACC_CI_ROOT", "XDG_CONFIG_HOME")
 _BLOCK_RE = re.compile(r'path\s+"([^"]+)"\s*\{(.*?)\}', re.DOTALL)
 _CAPS_RE = re.compile(r"capabilities\s*=\s*\[([^\]]*)\]")
 _COMMENT_RE = re.compile(r"^\s*#.*$", re.MULTILINE)

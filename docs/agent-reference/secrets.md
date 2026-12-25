@@ -80,11 +80,11 @@ sed 's/^/X-Vault-Token: /' "$F" | curl -q -fsS -H @- -X POST https://bao.rediacc
 root() { jq -er '"X-Vault-Token: " + .root_token' bao-init.json; }
 API=https://bao.rediacc.io/v1/auth/token
 root | curl -q -fsS -H @- "$API/accessors?list=true" | jq -r '.data.keys[]' | while read -r A; do
-  root | curl -q -sS -H @- -d "{\"accessor\":\"$A\"}" "$API/lookup-accessor"
+  root | curl -q -fsS -H @- -d "{\"accessor\":\"$A\"}" "$API/lookup-accessor"
 done | jq -r --arg N "token-local-$KIND" '.data | select(.display_name == $N) | "\(.creation_time | todate) \(.accessor)"' | sort
 ```
 
-A line with the minute of the failed run (UTC) is the lost token, and no such line means that none was made. An accessor revokes its token and reads nothing: `root | curl -q -fsS -H @- -d '{"accessor":"<accessor>"}' "$API/revoke-accessor"`.
+A line with the minute of the failed run (UTC) is the lost token. No such line means that none was made, unless curl reported an error above: that token was not looked at, so run the listing again. An accessor revokes its token and reads nothing: `root | curl -q -fsS -H @- -d '{"accessor":"<accessor>"}' "$API/revoke-accessor"`.
 
 ## Two stores until Bitwarden retires
 
