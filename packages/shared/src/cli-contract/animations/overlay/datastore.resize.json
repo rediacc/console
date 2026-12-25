@@ -61,7 +61,7 @@
       "packages/cli/src/commands/datastore.ts:809",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:185",
       "packages/cli/src/services/executor/local-executor.ts:471",
-      "packages/cli/src/services/executor/command-kind-session.ts:45"
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
     ]
   }
 }

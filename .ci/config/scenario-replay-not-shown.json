@@ -74,6 +74,11 @@
     },
     {
       "kind": "field",
+      "name": "cutShort",
+      "reason": "a published transcript is a completed verified run, so no reply that stopped at its length limit is shown"
+    },
+    {
+      "kind": "field",
       "name": "suggestions",
       "reason": "next-command suggestions are live chat actions and mean nothing in a recorded replay"
     },

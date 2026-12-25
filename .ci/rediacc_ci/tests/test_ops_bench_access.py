@@ -987,7 +987,7 @@ def test_a_write_whose_ips_do_not_read_back_is_still_a_failure():
         _run(Lossy(), "add-current")
 
 
-MCP = "mcp.bench-eu.rediacc.cloud"
+MCP = "mcp." + BENCH_HOST
 START = datetime.datetime(2026, 12, 25, 7, 0, tzinfo=datetime.UTC)
 
 

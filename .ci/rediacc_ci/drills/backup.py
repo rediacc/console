@@ -3528,8 +3528,6 @@ class Backup:
                 "drill",
                 "-count=1",
                 "-v",
-                "-run",
-                "^TestDrillLineageChange$",
                 "./pkg/chunkstore",
             ],
             cwd=paths.repo_root() / "private" / "renet",

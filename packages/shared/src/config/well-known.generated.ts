@@ -21,6 +21,7 @@ export const WK_WWW_BENCH_HOST = 'www.bench-eu.rediacc.cloud';
 export const WK_ACCOUNT_EGRESS_HOST = 'account.internal';
 export const WK_MCP_EU_HOST = 'mcp.eu.rediacc.cloud';
 export const WK_MCP_US_HOST = 'mcp.us.rediacc.cloud';
+export const WK_MCP_BENCH_HOST = 'mcp.bench-eu.rediacc.cloud';
 export const WK_GITLAB_MIRROR_HOST = 'gitlab.rediacc.io';
 export const WK_APEX_DOMAIN = 'rediacc.com';
 export const WK_PRODUCT_DOMAIN = 'rediacc.cloud';

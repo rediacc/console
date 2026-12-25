@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
+  WK_MCP_BENCH_HOST,
   WK_MCP_EU_HOST,
   WK_MCP_US_HOST,
 } from '../../../../packages/shared/src/config/well-known.generated.js';
@@ -115,7 +116,7 @@ describe('a grant presented to the wrong region', () => {
     );
     expect(answer.status).toBe(421);
     expect(((await answer.json()) as { mcpUrl: string }).mcpUrl).toBe(
-      'https://mcp.bench-eu.rediacc.cloud/g/eu_grant_1'
+      `https://${WK_MCP_BENCH_HOST}/g/eu_grant_1`
     );
   });
 

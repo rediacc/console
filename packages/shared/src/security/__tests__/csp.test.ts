@@ -1,4 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import {
+  WK_ACCOUNT_DEFAULT_ORIGIN,
+  WK_ACCOUNT_DEV_PORT,
+  WK_MCP_EU_HOST,
+  WK_PRODUCT_DOMAIN,
+} from '../../config/well-known.generated.js';
 import { admitsStaticSvg, CONSOLE_CSP, CONSOLE_CSP_HTTP, consoleCspFor } from '../csp.js';
 
 describe('admitsStaticSvg href rule', () => {
@@ -21,22 +27,24 @@ describe('admitsStaticSvg href rule', () => {
   });
 });
 
+const EU_HOST = new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host;
+
 describe('consoleCspFor', () => {
   it("adds the region's MCP host to connect-src and changes nothing else", () => {
     const own = CONSOLE_CSP.split('; ');
-    const hosted = consoleCspFor('eu.rediacc.cloud').split('; ');
+    const hosted = consoleCspFor(EU_HOST).split('; ');
     expect(hosted).toHaveLength(own.length);
     const changed = hosted.filter((part, at) => part !== own[at]);
     expect(changed).toEqual([
-      `${own.find((part) => part.startsWith('connect-src '))} https://mcp.eu.rediacc.cloud`,
+      `${own.find((part) => part.startsWith('connect-src '))} https://${WK_MCP_EU_HOST}`,
     ]);
   });
 
   it.each([
-    'localhost:4800',
-    'rediacc.cloud',
-    'eu.rediacc.cloud.evil.test',
-    'x; script-src *.rediacc.cloud',
+    `localhost:${WK_ACCOUNT_DEV_PORT}`,
+    WK_PRODUCT_DOMAIN,
+    `${EU_HOST}.evil.test`,
+    `x; script-src *.${WK_PRODUCT_DOMAIN}`,
   ])('is the plain policy for %s', (host) => {
     expect(consoleCspFor(host)).toBe(CONSOLE_CSP);
   });

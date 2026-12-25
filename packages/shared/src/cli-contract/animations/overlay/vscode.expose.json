@@ -47,7 +47,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/executor/command-kind-session.ts:45",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
       "packages/cli/src/commands/vscode-expose.ts:35",
       "packages/cli/src/commands/vscode-expose.ts:75",
       "packages/cli/src/commands/vscode-expose.ts:87",

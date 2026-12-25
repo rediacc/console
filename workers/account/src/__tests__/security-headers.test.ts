@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { WK_MEDIA_ORIGIN } from '../../../../packages/shared/src/config/well-known.generated.js';
+import {
+  WK_BENCH_ORIGIN,
+  WK_MCP_BENCH_HOST,
+  WK_MEDIA_ORIGIN,
+} from '../../../../packages/shared/src/config/well-known.generated.js';
 import { CONSOLE_CSP } from '../../../../packages/shared/src/security/csp.js';
 import { SECURITY_HEADERS, withSecurityHeaders } from '../security-headers.js';
+
+const BENCH_HOST = new URL(WK_BENCH_ORIGIN).host;
 
 /**
  * The account Worker's CSP and Permissions-Policy, which open the microphone, WebAssembly and
@@ -52,16 +58,16 @@ describe('account Worker security headers', () => {
   });
 
   it("a portal page may ask the region's MCP host, and a route's own policy still wins", () => {
-    const page = withSecurityHeaders(new Response('<html>'), 'bench-eu.rediacc.cloud');
+    const page = withSecurityHeaders(new Response('<html>'), BENCH_HOST);
     const csp = page.headers.get('Content-Security-Policy') ?? '';
-    expect(csp).toContain('https://mcp.bench-eu.rediacc.cloud;');
+    expect(csp).toContain(`https://${WK_MCP_BENCH_HOST};`);
     expect(csp).toContain("form-action 'self'");
     const own = new Response('%PDF', {
       headers: { 'Content-Security-Policy': "default-src 'none'" },
     });
-    expect(
-      withSecurityHeaders(own, 'bench-eu.rediacc.cloud').headers.get('Content-Security-Policy')
-    ).toBe("default-src 'none'");
+    expect(withSecurityHeaders(own, BENCH_HOST).headers.get('Content-Security-Policy')).toBe(
+      "default-src 'none'"
+    );
   });
 
   it('adds only the headers a response lacks, so a route CSP survives and the rest still apply', () => {
