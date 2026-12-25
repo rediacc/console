@@ -69,7 +69,7 @@ from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.well_known import BENCH_ORIGIN, CONTACT_EMAIL, INFRA_DOMAIN, PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
 BENCH_HOST = BENCH_ORIGIN.removeprefix("https://")
 
@@ -761,20 +761,23 @@ def _could_not_check_lines(stderr: str) -> list[str]:
     return lines
 
 
-def _rotation_check_env() -> dict[str, str]:
-    """The deploy environment plus the bootstrap token, read the way `bws_env` reads it (the environment, else the token file). The check reads the OTLP store through `bws`, and no deploy-bench profile passes the token on, so a region run from a shell without BWS_ACCESS_TOKEN exported failed there. The value is only handed to the child, never printed."""
-    env = dict(os.environ)
+def refuse_other_store(env: Mapping[str, str]) -> None:
+    """DeployError when the profiles bound in `env` are read from another store than Bitwarden: the rotation check compares with Bitwarden only, so its "in sync" would say nothing about the values this deploy pushes."""
     bound = [p for p in env.get(bws_env.PROFILES_ENV, "").split(",") if p]
     try:
         store, said_by = bws_env.chosen_store(bound, env)
     except bws_env.RefusalError as exc:
         raise DeployError(str(exc)) from None
     if store != bws_env.BITWARDEN:
-        # In sync with Bitwarden says nothing about values that came from the other store.
         raise DeployError(
             "the deploy reads its secrets from %s (%s) and the rotation check compares with Bitwarden only, so nothing would be checked. Run this deploy with %s=%s"
             % (store, said_by, bws_env.STORE_OVERRIDE_ENV, bws_env.BITWARDEN)
         )
+
+
+def _rotation_check_env() -> dict[str, str]:
+    """The deploy environment plus the bootstrap token, read the way `bws_env` reads it (the environment, else the token file). The check reads the OTLP store through `bws`, and no deploy-bench profile passes the token on, so a region run from a shell without BWS_ACCESS_TOKEN exported failed there. The value is only handed to the child, never printed."""
+    env = dict(os.environ)
     if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
         # The check reads Turnstile and the OTLP destinations with the deploy's cf-job token: resolveCloudflare does not read CF_JOB_TOKEN, and the Global API Key is break-glass.
         env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
@@ -1615,6 +1618,12 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
             return 1
         return 0
     root = paths.repo_root()
+    try:
+        # Here and not beside the rotation check, which runs after the migrations and the Worker deploy: a refusal there leaves new code without its secrets.
+        refuse_other_store(os.environ)
+    except DeployError as exc:
+        log.error(str(exc))
+        return 1
     try:
         auth = cf_auth.resolve(ACCOUNT_ID)
     except cf_auth.CfAuthError as exc:

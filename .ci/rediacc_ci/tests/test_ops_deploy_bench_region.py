@@ -157,6 +157,8 @@ def test_seeding_a_region_posts_to_that_regions_host(monkeypatch):
 def _main_world(monkeypatch, root, children=None):
     """`children` collects the region of each re-exec; the stub returns None (profile bound) so a single-region run proceeds in process."""
     monkeypatch.setattr(deploy_bench.shutil, "which", lambda _c: "/usr/bin/true")
+    # The scratch root has no secret-store.json.
+    monkeypatch.setenv("REDIACC_PROFILE_STORE", "bitwarden")
 
     def reexec(_argv, region="eu"):
         if children is not None:

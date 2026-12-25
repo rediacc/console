@@ -1108,15 +1108,34 @@ def test_the_rotation_check_hands_its_env_to_the_child(monkeypatch, tmp_path):
     assert seen["env"]["BWS_ACCESS_TOKEN"] == "tok-for-child"
 
 
-def test_the_rotation_check_refuses_a_deploy_that_reads_another_store(monkeypatch):
-    """The check compares with Bitwarden, so its "in sync" would say nothing about what this deploy pushes."""
-    monkeypatch.setenv("BWS_ACCESS_TOKEN", "bws")
-    monkeypatch.setenv("REDIACC_BWS_PROFILES", "deploy-bench-eu")
-    monkeypatch.setenv("REDIACC_PROFILE_STORE", "openbao")
-    with pytest.raises(deploy_bench.DeployError, match="REDIACC_PROFILE_STORE=bitwarden"):
-        deploy_bench._rotation_check_env()
-    monkeypatch.setenv("REDIACC_PROFILE_STORE", "bitwarden")
-    assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "bws"
+@pytest.mark.parametrize("store", ["openbao", "bitwarden", "neither"])
+def test_a_deploy_that_reads_another_store_is_refused_before_its_first_step(monkeypatch, store):
+    """The rotation check compares with Bitwarden, and it runs after the migrations and the Worker deploy: a refusal there left new code without its secrets."""
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", deploy_bench.PROFILE)
+    monkeypatch.setenv("REDIACC_PROFILE_STORE", store)
+    monkeypatch.setattr(deploy_bench.shutil, "which", lambda _c: "/bin/x")
+    monkeypatch.setattr(deploy_bench.resource_lock, "bench_held", lambda *_a, **_k: _NullContext())
+    called: list[str] = []
+
+    def resolve(_account):
+        called.append("resolve")
+        return deploy_bench.cf_auth.Auth(token="t")
+
+    monkeypatch.setattr(deploy_bench.cf_auth, "resolve", resolve)
+    monkeypatch.setattr(deploy_bench.cf_auth, "self_destruct", lambda _a: called.append("drop"))
+    monkeypatch.setattr(deploy_bench, "_deploy", lambda *_a, **_k: called.append("deploy"))
+    errors: list[str] = []
+    monkeypatch.setattr(deploy_bench.log, "error", errors.append)
+    rc = deploy_bench.main(["--region", "eu"])
+    if store == "bitwarden":
+        assert (rc, called, errors) == (0, ["resolve", "deploy", "drop"], [])
+        return
+    assert rc == 1
+    assert called == []
+    assert "REDIACC_PROFILE_STORE" in errors[0]
+    assert ("Run this deploy with REDIACC_PROFILE_STORE=bitwarden" in errors[0]) == (
+        store == "openbao"
+    )
 
 
 def test_the_rotation_check_gets_the_token_from_the_file_when_not_exported(monkeypatch, tmp_path):
