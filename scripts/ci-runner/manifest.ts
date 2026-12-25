@@ -5273,7 +5273,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-www-build',
-      step: 'Worker unit tests (workers/www, proxy, ops-health, mcp, signer)',
+      step: 'Worker unit tests (workers/www, proxy, ops-health, mcp, account, signer)',
     },
   },
   // >>> gen-manifest: region 2
