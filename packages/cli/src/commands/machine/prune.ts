@@ -14,6 +14,7 @@ import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import { deleteJudgedImage } from '../../services/repo/orphan-repos.js';
 import {
   buildPruneReport,
+  machineClock,
   type PruneAnalysis,
   type PruneReport,
 } from '../../services/repo/prune.js';
@@ -156,6 +157,7 @@ async function deleteOrphanedItems(
       report.deleted_repos.push(guid);
     } else {
       outputService.error(`Failed to delete ${guid}: ${result.error}`);
+      report.skipped_repos.push({ guid, reason: `delete failed: ${result.error}` });
       // A failed delete leaves the image on the machine, so the run must not exit 0.
       setExitCode(1);
     }
@@ -237,8 +239,8 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
  * archive grace period). No flag deletes an image another config names, and a
  * config that cannot be read refuses the run (`analyzePrune`).
  *
- * A hosted run cannot see the other configs of the machine, so of the unknown
- * images it deletes only those this config archived itself (`analyzePrune`).
+ * A hosted run cannot see the other configs of the machine, so it lists the
+ * images this config archived itself and deletes none (`deleteJudgedImage`).
  */
 async function pruneUnknownRepos(
   machineName: string,
@@ -251,7 +253,7 @@ async function pruneUnknownRepos(
   outputService.info(t('commands.machine.prune.unknownStarting', { machine: machineName }));
 
   const listResult = await fetchMachineStatus(machineName, {
-    sections: ['repositories'],
+    sections: ['repositories', 'system'],
     debug: options.debug,
   });
   const repos = listResult.repositories;
@@ -273,7 +275,7 @@ async function pruneUnknownRepos(
       (r) =>
         classifyRepoType({ is_fork: Boolean(r.is_fork) }, configLookup.get(r.name)) === 'unknown'
     ),
-    options
+    { ...options, machineNow: machineClock(listResult) }
   );
   addToReport(report, analysis);
 
@@ -325,7 +327,7 @@ function addToReport(report: PruneReport, analysis: PruneAnalysis): void {
 /** Judge the unknown images against every config this run can read (`analyzePrune`), and name each one that stays. */
 async function judgeUnknown<T extends { name: string }>(
   unknown: T[],
-  options: PruneOptions
+  options: PruneOptions & { machineNow?: number }
 ): Promise<{ orphans: T[]; analysis: PruneAnalysis }> {
   const { analyzePrune } = await import('../../services/repo/prune.js');
   const analysis = await analyzePrune(
@@ -334,6 +336,7 @@ async function judgeUnknown<T extends { name: string }>(
       force: options.force,
       graceDays: options.graceDays,
       quietUnknown: options.orphanedRepos,
+      machineNow: options.machineNow,
     }
   );
   if (!options.orphanedRepos) {
@@ -365,7 +368,7 @@ async function pruneOrphanedRepos(
   outputService.info(t('commands.machine.prune.orphanedReposStarting', { machine: machineName }));
 
   const listResult = await fetchMachineStatus(machineName, {
-    sections: ['repositories'],
+    sections: ['repositories', 'system'],
     debug: options.debug,
   });
   const deployed = getRepositories(listResult);
@@ -379,6 +382,7 @@ async function pruneOrphanedRepos(
   const analysis = await analyzePrune(deployedGuids, {
     force: options.force,
     graceDays: options.graceDays,
+    machineNow: machineClock(listResult),
   });
   printPruneAnalysis(analysis, Boolean(options.dryRun));
   addToReport(report, analysis);
@@ -481,6 +485,23 @@ async function runPruneJob(machineName: string, options: PruneOptions): Promise<
   return true;
 }
 
+/** A run that broke after its first delete: say what is gone, what was left and why, and exit 1. The document is still printed. */
+function reportStopped({ report }: PruneOutcome, error: unknown): void {
+  const reason = error instanceof Error ? error.message : String(error);
+  const settled = new Set([...report.deleted_repos, ...report.skipped_repos.map((r) => r.guid)]);
+  const left = report.orphaned_repos.filter((r) => !settled.has(r.guid));
+  report.skipped_repos.push(...left.map(({ guid }) => ({ guid, reason })));
+  outputService.error(
+    t('commands.machine.prune.stopped', {
+      count: report.deleted_repos.length,
+      deleted: report.deleted_repos.join(', '),
+      left: left.length,
+      error: reason,
+    })
+  );
+  setExitCode(1);
+}
+
 async function handlePrune(machineName: string, options: PruneOptions): Promise<void> {
   if (!(await runPruneJob(machineName, options))) return;
   const outcome: PruneOutcome = {
@@ -489,9 +510,15 @@ async function handlePrune(machineName: string, options: PruneOptions): Promise<
     datastore: renderedPhases.datastore,
     units: renderedPhases.units,
   };
-  if (options.orphanedRepos) await pruneOrphanedRepos(machineName, options, outcome);
-  if (options.pruneUnknown) await pruneUnknownRepos(machineName, options, outcome);
-  outputService.success(t('commands.machine.prune.completed'));
+  try {
+    if (options.orphanedRepos) await pruneOrphanedRepos(machineName, options, outcome);
+    if (options.pruneUnknown) await pruneUnknownRepos(machineName, options, outcome);
+    outputService.success(t('commands.machine.prune.completed'));
+  } catch (error) {
+    // With nothing deleted the refusal is the whole answer, under its own exit code.
+    if (outcome.report.deleted_repos.length === 0) throw error;
+    reportStopped(outcome, error);
+  }
   if (hasOrphanForm(options)) printPruneOutcome(outcome);
 }
 

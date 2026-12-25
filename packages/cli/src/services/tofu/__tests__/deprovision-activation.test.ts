@@ -42,12 +42,15 @@ vi.mock('../../provision/infra-provision.js', () => ({
   pushInfraConfig: vi.fn(),
   removeMachineDnsRecords: vi.fn(async () => 0),
 }));
+// The guard on foreign images has its own test (deprovision-images.test.ts); here every machine passes it.
+vi.mock('../../repo/orphan-repos.js', () => ({ assertImagesNamed: () => Promise.resolve() }));
 vi.mock('../../renet/machine-bootstrap.js', () => ({}));
 vi.mock('../../renet/renet-execution.js', () => ({ readSSHKey: vi.fn() }));
 vi.mock('../executor.js', () => ({
   TofuExecutor: class {
     destroy = h.destroy;
     cleanup = vi.fn();
+    getOutputs = () => Promise.resolve({ ipv4: { value: '1.2.3.4' } });
     static resolveBinary = vi.fn();
   },
 }));

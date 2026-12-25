@@ -679,8 +679,8 @@
       },
       "deprovision": {
         "descriptionShort": "Destroy a cloud-provisioned machine and remove from config",
-        "description": "Destroy a cloud-provisioned machine and remove from config",
-        "optionForce": "Skip confirmation prompt",
+        "description": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
+        "optionForce": "Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs",
         "confirm": "This will permanently destroy machine \"{{name}}\" and all its data. Continue?",
         "destroying": "Destroying {{name}}...",
         "completed": "Machine {{name}} destroyed and removed from config",
@@ -691,7 +691,11 @@
         "optionArchiveRepos": "Archive the config entries of the repositories placed on this machine (credentials kept, restorable)",
         "reposArchived": "Archived {{count}} repository entry/entries placed on {{machine}}: {{repos}}",
         "reposLeft": "{{count}} repository entry/entries still name {{machine}}, which is no longer in this config: {{repos}}",
-        "reposLeftHint": "Archive them with 'rdc config prune --gone-machine-repos', or one at a time with 'rdc repo delete <name> -y'."
+        "reposLeftHint": "Archive them with 'rdc config prune --gone-machine-repos', or one at a time with 'rdc repo delete <name> -y'.",
+        "unnamedImages": "Refused: machine \"{{name}}\" holds {{count}} repository image(s) this config does not name: {{images}}. They may belong to another config or team, and nothing was destroyed. Look at them with 'rdc repo admin orphan list {{name}}'. Delete each one nobody needs with 'rdc repo admin orphan delete <guid>@{{name}}', or have its owner move it to another machine, then run the command again.",
+        "imagesUnlisted": "Refused: the repository images on machine \"{{name}}\" could not be listed, so nothing was destroyed: {{error}}. Make the machine reachable and run the command again. If the server is gone or no longer answers, delete it at the provider if it still exists there, then run 'rdc machine remove {{name}}', which only takes it out of the config.",
+        "notInConfig": "Refused: machine \"{{name}}\" is not in this config, so its repository images cannot be listed. Nothing was destroyed. Run the command with the config that has it (--config <name>). If its provisioning stopped halfway, run 'rdc machine provision {{name}}' again or delete the server at the provider.",
+        "otherServer": "Refused: this config has machine \"{{name}}\" at {{ip}}, but the OpenTofu state under that name belongs to {{found}}, possibly the machine of another config. Nothing was destroyed. If both are the same server, correct the address in the config and run the command again. Otherwise delete the server at the provider, then run 'rdc machine remove {{name}}', which only takes it out of the config."
       },
       "prune": {
         "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
@@ -717,7 +721,8 @@
         "completed": "Prune completed",
         "previewEmpty": "No orphaned datastore resources found",
         "dryRunHint": "{{count}} resource(s) would be removed. Rerun without --dry-run to remove them.",
-        "datastorePrunedSummary": "Pruned {{count}} orphaned datastore resource(s)"
+        "datastorePrunedSummary": "Pruned {{count}} orphaned datastore resource(s)",
+        "stopped": "Stopped after {{count}} deleted repository image(s): {{deleted}}. {{left}} more were left. {{error}}"
       },
       "converge": {
         "autoFailed": "Runtime converge on '{{machine}}' failed: {{error}}. Resume with: {{command}}",
@@ -1112,7 +1117,7 @@
       },
       "delete": {
         "descriptionShort": "Destroy a datastore and everything in it",
-        "description": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool.",
+        "description": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed.",
         "forceOption": "Delete even though repositories still point at it. Their data goes with it.",
         "confirm": "Destroy datastore \"{{ref}}\" and everything in it?",
         "aborted": "Nothing was deleted.",
@@ -4321,7 +4326,9 @@
       "localForkNeedsDiscard": "\"{{ref}}\" is attached with --writes local, so its overlay is ephemeral and detaching destroys it. Pass --discard to say that is what you want.",
       "localForkUnsupported": "\"{{name}}\" is a local datastore, and there is no block-level clone for it. Repositories inside a local datastore fork one at a time by reflink (rdc repo fork); datastore-level fork needs the rbd backend.",
       "writesImmutable": "\"{{ref}}\" is already attached here with a different writes disposition. Writes are set at attach time: detach it first.",
-      "writesOnNonFork": "\"{{ref}}\" is not a fork, so it has nowhere else to write. Drop --writes."
+      "writesOnNonFork": "\"{{ref}}\" is not a fork, so it has nowhere else to write. Drop --writes.",
+      "deleteUnnamedImages": "Refused: datastore \"{{ref}}\" on {{machine}} holds {{count}} repository image(s) this config does not name: {{images}}. They may belong to another config or team, and nothing was deleted; --force does not cover this. Have their owner move or delete them with the config that names them, then run the command again.",
+      "deleteImagesUnlisted": "Refused: the repository images in datastore \"{{ref}}\" on {{machine}} could not be listed, so nothing was deleted; --force does not cover this: {{error}}. Make the machine reachable and the datastore attached, then run the command again."
     },
     "editor": {
       "notFound": "No editor configured. Set $GIT_EDITOR, git config core.editor, $VISUAL, or $EDITOR, or pass --editor.",
@@ -4787,7 +4794,7 @@
     "extraMachine": "Extra machine for multi-machine ops (name:ip:user)",
     "fields": "Comma-separated list of fields to include in output",
     "folder": "Remote folder path to open",
-    "force": "Skip confirmation prompts",
+    "force": "End the grace period of archived repository images now. A repository a config names is still kept",
     "function": "Function name to execute",
     "graceDays": "Grace period in days for recently archived repos (default: 7)",
     "healthTimeout": "Per-attempt health-check timeout in seconds (default 30)",
@@ -4872,12 +4879,16 @@
   },
   "services": {
     "prune": {
-      "unreadableConfigs": "Refused: {{count}} config(s) on this computer could not be read and may name some of the images: {{names}}. No repository image was deleted. Unlock, repair or remove them, then run the command again.",
+      "unreadableConfigs": "Refused: {{count}} config(s) on this computer could not be read and may name some of the images: {{names}}. Unlock, repair or remove them, then run the command again.",
       "sealedRepositories": "its repositories are sealed",
-      "cannotReread": "this service cannot read the config again right before the delete; run the command with rdc on a computer",
-      "configUnreadable": "Could not read the repositories and the archive of this config, so no image was deleted: {{error}}",
+      "configUnreadable": "Could not read the repositories and the archive of this config, so no image can be judged: {{error}}",
       "unknownLeft": "{{count}} image(s) not known to this config were left; for the full clean-up run 'rdc machine prune' on a computer with rdc, where all configs can be read.",
-      "noOrphaned": "No orphaned entries found"
+      "noOrphaned": "No orphaned entries found",
+      "serviceKeepsImages": "this service cannot read every config that may name the image, so it deletes none; run 'rdc machine prune <machine> --orphaned-repos' with rdc on a computer"
+    },
+    "destroyGuard": {
+      "notMounted": "the datastore at {{path}} is not mounted or cannot be read",
+      "detached": "detached datastore(s) {{names}} cannot be read; attach or delete them first"
     }
   },
   "stack": {

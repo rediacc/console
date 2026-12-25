@@ -77,7 +77,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `machine_add` | no | Register an existing machine you can reach over SSH. |
 | `machine_containers` | no | List Docker containers on a machine. |
 | `machine_converge` | yes | Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. |
-| `machine_deprovision` | yes | Destroy a cloud-provisioned machine and remove from config |
+| `machine_deprovision` | yes | Destroy a cloud-provisioned machine and remove it from the config. |
 | `machine_gpu_list` | no | List the GPUs detected on a machine, the CDI device names its specs define, and the repositories each device is granted to. |
 | `machine_health` | no | Check machine health for CI/CD pipelines. |
 | `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID |

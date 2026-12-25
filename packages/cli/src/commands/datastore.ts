@@ -15,6 +15,7 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { enableCsiOnWorker, resolveWorkerCsi } from '../services/cluster/csi-worker-enable.js';
 import {
   assertCreatableName,
@@ -41,6 +42,7 @@ import {
 } from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
+import { assertImagesNamed } from '../services/repo/orphan-repos.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
 import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
@@ -857,6 +859,17 @@ function registerMutators(datastore: Command): void {
         const deleteState = at(await listDatastoreState(), ref);
         const host = deleteState?.attachedTo;
         if (host) {
+          // Before the detach, since a detached datastore cannot be listed. --force does not cover it: renet's own delete checks the attach state and the loop holders, never the repositories inside.
+          await assertImagesNamed(
+            host,
+            {
+              unnamed: (count, images) =>
+                t('errors.datastore.deleteUnnamedImages', { ref, count, images, machine: host }),
+              unlisted: (error) =>
+                t('errors.datastore.deleteImagesUnlisted', { ref, error, machine: host }),
+            },
+            { mount: namedDatastoreMount(ref), debug: options.debug }
+          );
           // A failed detach fails the delete: never unlink a record whose pool is still mounted somewhere (03 rule 1).
           // The detach is the ticket's job; clearing the routing hint and the unlink (`datastore_delete` on the same host, then the record) are the steps after it, so a ticket handed back early never unlinks a pool whose detach has not happened.
           const outcome = await dispatchAsJob(

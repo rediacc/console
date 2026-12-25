@@ -12,7 +12,7 @@ import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
-import { CliExitError } from '../../utils/cli-exit-error.js';
+import { CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
 import { readRemoteMachineId } from '../account/license-machine.js';
 import { removeMachineAndPlace } from '../account/licensed-machines.js';
 import { recordTrustedIdentityReported } from '../account/machine-identity.js';
@@ -26,6 +26,7 @@ import { machineConnections } from '../machine/machine-connection.js';
 import { removeMachineDnsRecords } from '../provision/infra-provision.js';
 import { scanHostKeys, waitForSSH } from '../renet/machine-bootstrap.js';
 import { acquireRemoteRenet, readSSHKey } from '../renet/renet-execution.js';
+import { assertImagesNamed } from '../repo/orphan-repos.js';
 import { TofuExecutor } from './executor.js';
 import { resolveProviderMapping } from './provider-resolver.js';
 import { generateTfJson } from './tf-generator.js';
@@ -304,6 +305,45 @@ async function readActivatedMachineId(machineName: string): Promise<string | und
 }
 
 /**
+ * Refuse a destroy that could take a repository of another config. The state folder is found by the machine's name
+ * alone, so the server it destroys must be the one this config has under that name, and each image there must be one
+ * this config names. `--force` changes nothing here.
+ */
+async function assertDestroysOwnMachine(
+  name: string,
+  executor: TofuExecutor,
+  debug: boolean | undefined
+): Promise<void> {
+  const unlisted = (error: string): string =>
+    t('commands.machine.deprovision.imagesUnlisted', { name, error });
+  const machine = (await configService.getLocalConfig()).machines[name];
+  if (!machine) throw stateMismatch(t('commands.machine.deprovision.notInConfig', { name }));
+  const { ip } = machine;
+  let outputs: Partial<Record<string, { value: unknown }>>;
+  try {
+    outputs = await executor.getOutputs();
+  } catch (error) {
+    throw stateMismatch(unlisted(error instanceof Error ? error.message : String(error)));
+  }
+  const addresses = [outputs.ipv4, outputs.ipv6]
+    .filter((output) => output?.value)
+    .map((output) => String(output?.value).split('/')[0]);
+  if (!addresses.includes(ip)) {
+    const found = addresses.join(', ') || '-';
+    throw stateMismatch(t('commands.machine.deprovision.otherServer', { name, ip, found }));
+  }
+  await assertImagesNamed(
+    name,
+    {
+      unnamed: (count, images) =>
+        t('commands.machine.deprovision.unnamedImages', { name, count, images }),
+      unlisted,
+    },
+    { debug }
+  );
+}
+
+/**
  * Destroy a cloud-provisioned machine via OpenTofu and remove from config.
  */
 export async function destroyCloudMachine(
@@ -316,9 +356,10 @@ export async function destroyCloudMachine(
     throw new Error(t('commands.machine.deprovision.noState', { name: machineName }));
   }
 
-  outputService.info(t('commands.machine.deprovision.destroying', { name: machineName }));
-
   const executor = new TofuExecutor(tofuDir);
+  await assertDestroysOwnMachine(machineName, executor, options.debug);
+
+  outputService.info(t('commands.machine.deprovision.destroying', { name: machineName }));
   const activatedMachineId = await readActivatedMachineId(machineName);
 
   try {

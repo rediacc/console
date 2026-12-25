@@ -99,7 +99,7 @@ describe('a config that cannot be read', () => {
 
   it.each(['archived', 'repos'] as const)('stops the prune: %s', async (part) => {
     mocks[part] = broken;
-    await expect(analyzePrune(ALL)).rejects.toThrow(/no image was deleted: bad archive/);
+    await expect(analyzePrune(ALL)).rejects.toThrow(/no image can be judged: bad archive/);
     await expect(hosted(() => analyzePrune(ALL))).rejects.toThrow(/bad archive/);
   });
 });
@@ -131,6 +131,14 @@ describe('what the configs of a computer say', () => {
   const reasonOf = async (guid: string, options = {}) =>
     (await analyzePrune([guid], options)).protected.at(0)?.reason;
 
+  it('an image only the local file of a remote config names, not uploaded yet, is kept', async () => {
+    mocks.others = { team: { ...remote, ...naming(FOREIGN) } };
+    mocks.pull.mockResolvedValue({ config: {} });
+    expect(await reasonOf(FOREIGN, { force: true })).toContain('exists in team');
+    // Control: neither copy names this one.
+    expect(guids((await analyzePrune([EXPIRED])).orphaned)).toEqual([EXPIRED]);
+  });
+
   it('a remote config is pulled: its cached file, or a bare pointer, does not decide', async () => {
     mocks.others = { team: { ...remote, resources: { repositories: {} } }, bare: remote };
     mocks.pull.mockImplementation((name: string) =>
@@ -144,7 +152,24 @@ describe('what the configs of a computer say', () => {
   it('compares GUIDs without case, and keeps the grand of a configured fork', async () => {
     mocks.others = { other: naming('AB-CD', { grandGuid: 'GRAND-1' }) };
     expect(await reasonOf('ab-cd')).toContain('exists in other');
-    expect(await reasonOf('grand-1', { force: true })).toBe('grand lineage of a configured fork');
+    // The reason names the fork that holds it, and what to do.
+    expect(await reasonOf('grand-1', { force: true })).toBe(
+      "grand lineage of a configured fork: x:latest in other (delete each with 'rdc repo delete' under its config, then retry)"
+    );
+  });
+
+  it('a fast clock on this computer does not end the grace time: the clock of the machine counts', async () => {
+    const day = 86400000;
+    const archivedAgo = (days: number) => {
+      mocks.archived = () =>
+        Promise.resolve([{ repositoryGuid: EXPIRED, deletedAt: daysAgo(days) }]);
+    };
+    archivedAgo(30);
+    expect(await reasonOf(EXPIRED, { machineNow: Date.now() - 29 * day })).toContain('archived 1d');
+    // Controls: clocks that agree, and a machine clock that is fast itself.
+    expect(await reasonOf(EXPIRED, { machineNow: Date.now() })).toBeUndefined();
+    archivedAgo(1);
+    expect(await reasonOf(EXPIRED, { machineNow: Date.now() + 29 * day })).toContain('archived 1d');
   });
 
   it('a delete date in the future is not expired', async () => {

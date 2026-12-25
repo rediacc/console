@@ -37,11 +37,11 @@ Two opt-in flags also delete repository images. Both check first: a repository m
 - `--orphaned-repos` is coarse. It deletes every image that no config file in `~/.config/rediacc/` names, forks made by other tools included.
 - `--prune-unknown` is surgical, and the choice for routine cleanup. It deletes only images that are in none of those config files and carry no fork mark in the machine's state mirror.
 
-An image a config names is never deleted, and neither is the image a configured fork descends from. `--force` only ends the grace period of archived images. A config stored on the account server is read from there. A config that cannot be read refuses the run, with `--force` too, and the command exits non-zero.
+An image a config names is never deleted, and neither is the image a configured fork descends from. To remove such a parent, delete its forks first: the run names them. `--force` only ends the grace period of archived images. It skips no question. Of a config stored on the account server, both the server's copy and the local file are read, so a local edit that is not uploaded yet counts too. A config that cannot be read refuses the run, with `--force` too, and the command exits non-zero.
 
-Right before each delete the machine and every config are read again. An image that was mounted, restored or registered meanwhile is skipped, and the run says why.
+Right before each delete the machine and every config are read again. An image that was mounted, restored or registered meanwhile is skipped, and the run says why. When a config can no longer be read partway, the run stops, reports what it deleted and what it left, in JSON too, and exits 1.
 
-In the web console a run reads one config and cannot read it again, so it lists the images that config archived itself and deletes none. Run the command with `rdc` on a computer to delete them.
+In the web console, and through `rdc serve`, a run reads one config only. It lists the images that config archived itself and deletes none. Run the command with `rdc` on a computer to delete them.
 
 ### Phase 3: `--prune-unknown` (surgical)
 
@@ -86,7 +86,8 @@ The mirror behind `--prune-unknown` is written at fork time and on every reposit
 
 - **Several configs.** Both flags read every config file on the computer, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.
 - **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>` for 90 days, as long as its backups are kept. Then both prune commands delete the entry.
-- **Grace period for images.** Both flags leave the image of an archived repository on the machine for 7 days, unless `--force` is given. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days.
+- **Grace period for images.** Both flags leave the image of an archived repository on the machine for 7 days, unless `--force` is given. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days. When the clocks of the computer and the machine differ, the earlier one counts.
+- **Whole machines and datastores.** `rdc machine deprovision` and `rdc datastore delete` are refused while an image inside is not named by the current config, or when the images cannot be listed. `--force` does not change that. A machine that is gone or no longer answers leaves the config with `rdc machine remove`, which destroys nothing.
 
 ## Related
 

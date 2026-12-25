@@ -8,6 +8,7 @@
  */
 
 import { hasRemoteConfig, isSealed } from '@rediacc/shared/config-schema';
+import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { t } from '../../i18n/index.js';
 import type { ArchivedRepository, RdcConfig } from '../../types/index.js';
@@ -44,6 +45,14 @@ export interface AnalyzeOptions {
   forceAvailable?: boolean;
   /** Skip the hosted run's sentence about images it left: the same run said it already. */
   quietUnknown?: boolean;
+  /** The machine's clock in milliseconds (`machineClock`): a fast clock on this computer must not end a grace time. */
+  machineNow?: number;
+}
+
+/** The clock of the machine a status came from, or undefined when the status carries none. */
+export function machineClock(status: Pick<ListResult, 'system'>): number | undefined {
+  const seconds = status.system?.system_time;
+  return seconds ? seconds * 1000 : undefined;
 }
 
 /** What the configs say about images. GUIDs are keys in lowercase: configs and machines may differ in case. */
@@ -51,8 +60,8 @@ interface ConfigScanResult {
   guidSources: Map<string, string[]>;
   /** GUID -> most recent deletedAt across every archive; null when no record of it carries a readable date. */
   archived: Map<string, Date | null>;
-  /** Grand GUIDs of configured forks: lineages a config still names. */
-  lineages: Set<string>;
+  /** Grand GUID of configured forks -> those forks, as `name:tag in config`: lineages a config still names. */
+  lineages: Map<string, Set<string>>;
   configsRead: string[];
 }
 
@@ -71,14 +80,18 @@ function recordArchived(
   else if (!known || at > known) archived.set(guid, at);
 }
 
-/** Record that `name` names the image of one repository entry, and the lineage it descends from. */
+/** Record that the entry `ref` of config `name` names its image, and the lineage it descends from. */
 function recordNamed(
   scan: ConfigScanResult,
   record: { repositoryGuid?: string; grandGuid?: string },
+  ref: string,
   name: string
 ): void {
   const { repositoryGuid, grandGuid } = record;
-  if (grandGuid && grandGuid !== repositoryGuid) scan.lineages.add(keyOf(grandGuid));
+  if (grandGuid && grandGuid !== repositoryGuid) {
+    const forks = scan.lineages.get(keyOf(grandGuid)) ?? new Set();
+    scan.lineages.set(keyOf(grandGuid), forks.add(`${ref} in ${name}`));
+  }
   if (!repositoryGuid) return;
   const sources = scan.guidSources.get(keyOf(repositoryGuid)) ?? [];
   if (!sources.includes(name)) sources.push(name);
@@ -100,22 +113,25 @@ async function readCurrent<T>(read: () => Promise<T>): Promise<T> {
 /** Record what the running process holds of the current config, a hosted run's slice included. */
 async function scanCurrentConfig(scan: ConfigScanResult, name: string): Promise<void> {
   for (const repo of await readCurrent(() => configService.listRepositories())) {
-    recordNamed(scan, repo.config, name);
+    recordNamed(scan, repo.config, repo.name, name);
   }
   for (const record of await readCurrent(() => configService.listArchivedRepositories())) {
     recordArchived(scan.archived, record);
   }
 }
 
-/** The newest copy of a config: a remote one from its server, since its file is an offline cache or a bare pointer. */
-async function newestCopy(name: string): Promise<RdcConfig> {
+/**
+ * Every copy of a config that may name an image: its file, and for a remote config the server's too. The file alone may
+ * be an old cache or a bare pointer; the server alone misses an edit of the file that was not uploaded yet.
+ */
+async function copiesOf(name: string): Promise<RdcConfig[]> {
   const file = await configFileStorage.load(name);
-  if (!hasRemoteConfig(file)) return file;
+  if (!hasRemoteConfig(file)) return [file];
   const { RemoteConfigAdapter } = await import('../../adapters/remote-config-adapter.js');
   const { remoteTokenStorage } = await import('../../adapters/remote-token-storage.js');
   const { getSecureStorage } = await import('../../utils/secure-storage.js');
   const store = new RemoteConfigAdapter(file.remote, name, remoteTokenStorage, getSecureStorage());
-  return (await store.pull()).config;
+  return [file, (await store.pull()).config];
 }
 
 const REPOSITORY_FIELD = /^\/resources(\/(repositories|deletedRepositories)(\/|$)|$)/;
@@ -127,21 +143,29 @@ function hidesRepositories(config: RdcConfig): boolean {
   return !sealed || Object.keys(sealed).some((pointer) => REPOSITORY_FIELD.test(pointer));
 }
 
-/** Read one config of this computer and record what it says. */
-async function scanConfig(scan: ConfigScanResult, name: string): Promise<void> {
-  const config = await newestCopy(name);
-  if (hidesRepositories(config)) throw new Error(t('services.prune.sealedRepositories'));
-  for (const family of Object.values(config.resources?.repositories ?? {})) {
-    for (const record of Object.values(family.tags)) recordNamed(scan, record, name);
+/** Record what one copy of the config `name` says. */
+function recordCopy(scan: ConfigScanResult, config: RdcConfig, name: string): void {
+  for (const [family, { tags }] of Object.entries(config.resources?.repositories ?? {})) {
+    for (const [tag, record] of Object.entries(tags)) {
+      recordNamed(scan, record, `${family}:${tag}`, name);
+    }
   }
   for (const record of config.resources?.deletedRepositories ?? []) {
     recordArchived(scan.archived, record);
   }
 }
 
+/** Read one config of this computer and record what each copy of it says. */
+async function scanConfig(scan: ConfigScanResult, name: string): Promise<void> {
+  for (const config of await copiesOf(name)) {
+    if (hidesRepositories(config)) throw new Error(t('services.prune.sealedRepositories'));
+    recordCopy(scan, config, name);
+  }
+}
+
 /**
  * Read every config again and collect the images they name or archived. The current config is read twice, from the
- * process and from its newest copy: an image only one of the two names is kept as well.
+ * process and from its copies: an image only one of them names is kept as well.
  *
  * @throws when one of them cannot be read: it may name an image.
  */
@@ -150,7 +174,7 @@ async function scanConfigs(): Promise<ConfigScanResult> {
   const scan: ConfigScanResult = {
     guidSources: new Map(),
     archived: new Map(),
-    lineages: new Set(),
+    lineages: new Map(),
     configsRead: [current],
   };
   await scanCurrentConfig(scan, current);
@@ -200,10 +224,10 @@ function resolveGraceDays(
 function heldByGrace(
   archivedAt: Date | null,
   graceDays: number,
-  forceAvailable: boolean
+  { forceAvailable, now }: { forceAvailable: boolean; now: number }
 ): string | undefined {
   if (archivedAt === null) return 'archived without a readable date';
-  const age = Date.now() - archivedAt.getTime();
+  const age = now - archivedAt.getTime();
   if (age >= graceDays * MS_PER_DAY) return undefined;
   const daysAgo = Math.max(0, Math.floor(age / MS_PER_DAY));
   const remedy = forceAvailable ? 'use --force to override' : 'retry after it ends';
@@ -218,7 +242,9 @@ function heldByName(guid: string, scan: ConfigScanResult): string | undefined {
   if (sources.length > 0) {
     return `exists in ${sources.join(', ')} (remove the entry from that config, then retry)`;
   }
-  return scan.lineages.has(keyOf(guid)) ? 'grand lineage of a configured fork' : undefined;
+  const forks = scan.lineages.get(keyOf(guid));
+  if (!forks) return undefined;
+  return `grand lineage of a configured fork: ${[...forks].join(', ')} (delete each with 'rdc repo delete' under its config, then retry)`;
 }
 
 /**
@@ -243,13 +269,14 @@ export async function analyzePrune(
   const force = !hosted && options.force === true;
   const forceAvailable = !hosted && options.forceAvailable !== false;
   const scan = await scanConfigs();
+  const now = Math.min(Date.now(), options.machineNow ?? Number.POSITIVE_INFINITY);
 
   const reasonToKeep = (guid: string): string | undefined => {
     const archivedAt = scan.archived.get(keyOf(guid));
     const named = heldByName(guid, scan);
     if (named !== undefined) return named;
     if (archivedAt === undefined) return hosted ? NOT_KNOWN : undefined;
-    return force ? undefined : heldByGrace(archivedAt, graceDays, forceAvailable);
+    return force ? undefined : heldByGrace(archivedAt, graceDays, { forceAvailable, now });
   };
 
   const analysis: PruneAnalysis = { orphaned: [], protected: [], configsRead: scan.configsRead };

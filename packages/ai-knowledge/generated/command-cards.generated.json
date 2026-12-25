@@ -162,7 +162,7 @@
         "at": "2026-12-07",
         "sourceHash": "8d3fc439b6fcecc03cfc9692a7529b1276791da263af90c8f94e4a04a09e1c3f"
       },
-      "sourcesHash": "844a5428b419766d0bb4deeb31fd7411d82a68ee41fedae8b9983cc6251b669a"
+      "sourcesHash": "10b1849cc2baa8a5ccbf465654983f82b5515ce22e46693ecbd7c3cdf0f73823"
     },
     "backup immutability show": {
       "purpose": "Shows the delayed deletion window currently in force for stored backups.",
@@ -189,7 +189,7 @@
         "at": "2026-12-07",
         "sourceHash": "803227c34d2a8bf184056e3b53804e343b7eaf893508d651ba33a4a104d1ef8d"
       },
-      "sourcesHash": "160e6d5d35090562a1912d49e9828aae0555ddaf8e0372032601a6b9aa14b480"
+      "sourcesHash": "8ac739a936c889d3d2124800fea4392fe867b3bd02a99ff84eb4fd8cc8d861b8"
     },
     "backup list": {
       "purpose": "Lists the backup artifacts that exist on a machine.",
@@ -216,7 +216,7 @@
         "at": "2026-12-25",
         "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
       },
-      "sourcesHash": "264aef06043037a4c0ea44ff41634326b0ce4938383cfba0c46da09c9cbf9975"
+      "sourcesHash": "0b4251e5a3804ae7b059befe494608a7d183d95fb1dd20257c241314dbd4e2ad"
     },
     "backup manifests": {
       "purpose": "Lists the backup snapshot manifests the server has recorded.",
@@ -324,7 +324,7 @@
         "at": "2026-12-25",
         "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
       },
-      "sourcesHash": "a805f1693582bae57817af48ff7fa344ac786219e1dc67083c4861c97948b42c"
+      "sourcesHash": "0de61bb2d09c4fc62d2530535f1755a856c72ef4c13bb015e1e1b60e0269fb6a"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -351,7 +351,7 @@
         "at": "2026-12-07",
         "sourceHash": "9e13bfa367d4a778e3b984521e8f55c30c68eb7f88607147a460497782b48194"
       },
-      "sourcesHash": "be1fc84619000e0def4f22170ea1345f50e9ca417da25adbd16b4607dc668e2a"
+      "sourcesHash": "d59ed40d691cb7e455a78afd6239bd49ea9a2fa1b65963c53d3458a28abf7bf5"
     },
     "backup run": {
       "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
@@ -486,7 +486,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "63c0d4742ae0eac6104c010e37edf20bc15a81a4c85fff43eb0994754ad1066d"
+      "sourcesHash": "3a2e7af5a7d4c9b22dcd18d392d58f9eaa3add1cb523ef1f1956daae665dbca5"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -513,7 +513,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "53b7f579dcee6996a86855277931328f4b0d55ceccfb77185be6abc676403a46"
+      "sourcesHash": "d02d0f7650c23aea328af1552bea22e8c7adc8ddc8ea809b6731a6294deb0383"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one of its destinations.",
@@ -540,7 +540,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "ddbf567015b5847908eb695ef08686a4fdf45c1bbbe02026a70c27c5ddbc631a"
+      "sourcesHash": "eabdbbbd787e19d0c0cdfa3e6b3a3c73ce63b151921cd951851278ccaa9fda6b"
     },
     "backup strategy set": {
       "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
@@ -567,7 +567,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "a1f46bbbbc25dbf54a9ccb2517d3152829953bdcf35e17d6972577456dd681cf"
+      "sourcesHash": "09bc577d6e0b221346ba6531dce570523b54598e6155f2c2b46b4c71d0e4bdea"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -594,7 +594,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "2b6e35093ff750fcb2d648f2009ec488d98b3b1bfefa2c2f404009e1c02f2f4c"
+      "sourcesHash": "4e7c41ad8f4eff59f41c152bd857b6be832d72e71b3f8dcc4ec1fd98ad72e9a3"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
@@ -621,7 +621,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "8d625d655698050f5ebe48e2805753632fc1e1ff169f53981d652f47647d9754"
+      "sourcesHash": "dc4271119e90cdd75d8665365947ae4d04e22b83854daf69a45cf27b8f6dbf7c"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
@@ -675,7 +675,7 @@
         "at": "2026-12-07",
         "sourceHash": "803227c34d2a8bf184056e3b53804e343b7eaf893508d651ba33a4a104d1ef8d"
       },
-      "sourcesHash": "3651fb2507f8fd308b126a712ccde74a8f5efb6f428607934b570cf19c91d5be"
+      "sourcesHash": "358ef0a29c942a5ea84476bddeb4adbaf665e1919d23abbfdd6c32498a31e055"
     },
     "backup usage": {
       "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
@@ -1296,7 +1296,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "b48363dbf389ef6f90d856f46031c733bea2315e9ee949f7dd87240df890292e"
+      "sourcesHash": "7917cca3afaea8caa7dca194801dd45789dadc41b581d4665138b06a2fe3bcba"
     },
     "datastore create": {
       "purpose": "Creates a named datastore on a machine.",
@@ -1323,7 +1323,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "95cfd3d7895f6da1d1e4af1d026c6285c3f8093c2a3051dbead0365e2eb8ba4d"
+      "sourcesHash": "10d5e8d0879197b48d48fe4bb75ba94e8518f49d018f7487453fb8ad12657283"
     },
     "datastore delete": {
       "purpose": "Destroys a datastore and everything in it.",
@@ -1350,7 +1350,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "e82b820661a04bf044eed1d5e0daeba37f3f24cdaa4b57ce05674560ff331ee4"
+      "sourcesHash": "11ec8cb13678498d770b0f96beee51f410f7a66abeb4597239d7a03a0f8dc9e3"
     },
     "datastore detach": {
       "purpose": "Detaches a datastore from the machine it is attached to.",
@@ -1377,7 +1377,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "01b38a1ae3fcc3b6b06bc8b3e628a84813e9db4fe5452bfb2ee728652e382c7d"
+      "sourcesHash": "8aaa8cd4ffe98e6b395df63b4adef145f894fdbc92b6011bafe46f775c6a8722"
     },
     "datastore fork": {
       "purpose": "Forks a datastore copy on write, so the copy is near instant.",
@@ -1404,7 +1404,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "78eb679b7a94b1889361412f768b43a15bf251b3aa723facaebffb833ddf5c95"
+      "sourcesHash": "3bb2c264d31c7b25fe65ca4b7a25145c2b142ecb49f43447fdad391d4811d74f"
     },
     "datastore list": {
       "purpose": "Lists the named datastores.",
@@ -1431,7 +1431,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "c661e3b3c5d3325b89cdfea4509858e4439c7e9440052623605fc5ccf115e0c3"
+      "sourcesHash": "428e69d7c3663e2c32e2bdd029e1b7e67295490728c88ffb054ec5bb40547651"
     },
     "datastore resize": {
       "purpose": "Grows or shrinks a datastore.",
@@ -1458,7 +1458,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "1aa6cb5da8f6f7420ca1edba876da456490aa251fc9c95abc84f882bbcd8824a"
+      "sourcesHash": "0bc0d421bc0051f1652d024c10f1673beeb5ed52c4ef26f6b892d8586cccf080"
     },
     "datastore snapshot create": {
       "purpose": "Takes a snapshot of a datastore.",
@@ -1485,7 +1485,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "9ad33f33c7ce16b71afa00b38351bedaa6485824d585bf06d96b0095c010080b"
+      "sourcesHash": "082abc776b4db25ef6d4b0ed218c9c49e0d660d49e4441d7f8bcc64ccf377820"
     },
     "datastore snapshot list": {
       "purpose": "Lists the snapshots of a datastore.",
@@ -1512,7 +1512,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "b6275cd66e822f2dadb641dff9f2d6c46da602ce76905ef9033d7101a321e604"
+      "sourcesHash": "e7146bfb7e1126a0ae1261fcd6c582faa7aaac04818e2c895c244ed71fc46a8f"
     },
     "datastore status": {
       "purpose": "Shows the state of one datastore.",
@@ -1539,7 +1539,7 @@
         "at": "2026-12-07",
         "sourceHash": "e7234395bf0f0a5ad8bb31c4744c6ad11e9a1f1a1b44566486166212499955dc"
       },
-      "sourcesHash": "9f3e420d1300a3b0c71dd981b002f1f173099e852c4db9e1fa819f9e257f75b8"
+      "sourcesHash": "8c76d8c5cf0c1dd2410b9e6f4f7dca7811bf339f7d79f42b665e356a0b3cb386"
     },
     "feedback list": {
       "purpose": "Lists feedback reports and their status.",
@@ -2376,7 +2376,7 @@
         "at": "2026-12-07",
         "sourceHash": "589d2cac3a01da63ec66ac5410321e33bf42331eda6e88a10fcfea439c73cc09"
       },
-      "sourcesHash": "33e9993415847f6bde5fdeea35f44813d614cf6f12eb204771ffe46b3a840dd8"
+      "sourcesHash": "2f3adf6532e128b767a2795e2c4aa24782d25bfc60cab15d1a986c3de0c4ba50"
     },
     "machine remove": {
       "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running.",

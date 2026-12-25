@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'fccf1eb4ebab4de3';
+export const CLI_CONTRACT_VERSION = 'ec2b494d1444bde8';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "fccf1eb4ebab4de3",
+  "version": "ec2b494d1444bde8",
   "languages": [
     "en"
   ],
@@ -7394,7 +7394,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.delete.description",
-      "label": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool.",
+      "label": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed.",
       "summaryKey": "commands.datastore.delete.descriptionShort",
       "summary": "Destroy a datastore and everything in it",
       "severity": "destructive",
@@ -10025,8 +10025,8 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.machine.deprovision.descriptionShort",
-      "label": "Destroy a cloud-provisioned machine and remove from config",
+      "descriptionKey": "commands.machine.deprovision.description",
+      "label": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
       "summaryKey": "commands.machine.deprovision.descriptionShort",
       "summary": "Destroy a cloud-provisioned machine and remove from config",
       "severity": "destructive",
@@ -10039,8 +10039,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "options.yes",
-          "label": "Skip confirmation prompt"
+          "descriptionKey": "commands.machine.deprovision.optionForce",
+          "label": "Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs"
         },
         {
           "flags": "--archive-repos",
@@ -11106,7 +11106,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "options.force",
-          "label": "Skip confirmation prompts"
+          "label": "End the grace period of archived repository images now. A repository a config names is still kept"
         },
         {
           "flags": "--grace-days <days>",

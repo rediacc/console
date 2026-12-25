@@ -219,11 +219,11 @@ Provision a new machine on a cloud provider using OpenTofu
 
 ### rdc machine deprovision <name>
 
-Destroy a cloud-provisioned machine and remove from config
+Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.
 
 **Options:**
 
-- `--force`: Skip confirmation prompt
+- `--force`: Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs
 - `--archive-repos`: Archive the config entries of the repositories placed on this machine (credentials kept, restorable)
 - `--debug`: Enable debug output
 
@@ -239,7 +239,7 @@ Remove orphaned datastore resources and stale snapshots from a machine. The base
 - `--orphaned-repos`: Delete every repo image on the machine that no config file on this computer names. Coarse: it also removes forks created by other tools that have no config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.
 - `--prune-unknown`: Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read.
 - `--force-delete-mounted`: Override the mount-safety preflight and delete repos even if they are currently mounted or have running Docker containers. Distinct from --force (which only overrides the archive grace period). Applies to both --orphaned-repos and --prune-unknown.
-- `--force`: Skip confirmation prompts
+- `--force`: End the grace period of archived repository images now. A repository a config names is still kept
 - `--grace-days <days>`: Grace period in days for recently archived repos (default: 7)
 - `--debug`: Enable debug output
 
@@ -1136,7 +1136,7 @@ Grow or shrink a datastore. This is an offline operation: the repositories insid
 
 ### rdc datastore delete <datastore>
 
-Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool.
+Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed.
 
 **Options:**
 

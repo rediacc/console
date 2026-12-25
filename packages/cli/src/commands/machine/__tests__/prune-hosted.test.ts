@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   jobs: 0,
   format: 'table',
   others: {} as Record<string, unknown>,
+  /** The clock of the machine, in seconds. */
+  systemTime: undefined as number | undefined,
   /** What the machine reports of one image, by GUID. */
   machine: {} as Record<string, Record<string, unknown>>,
   /** What happens while a delete runs. */
@@ -50,6 +52,7 @@ vi.mock('../../../services/account/license-retire.js', () => ({
 vi.mock('../../../services/machine/machine-status.js', () => ({
   fetchMachineStatus: () =>
     Promise.resolve({
+      system: { system_time: mocks.systemTime },
       repositories: mocks.images.map((name) => ({
         name,
         is_fork: false,
@@ -108,6 +111,8 @@ beforeEach(() => {
   mocks.machine = {};
   mocks.afterDelete = () => undefined;
   mocks.purged = 0;
+  mocks.systemTime = undefined;
+  process.exitCode = undefined;
   mocks.repos = () => Promise.resolve([{ name: 'app', config: { repositoryGuid: LIVE } }]);
   restore = installJobDeps(() => {
     mocks.jobs += 1;
@@ -124,6 +129,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => {
+  process.exitCode = undefined;
   restore();
   vi.restoreAllMocks();
 });
@@ -162,9 +168,16 @@ describe('machine prune in the hosted service', () => {
     ['--orphaned-repos', '--force', '--grace-days', '0'],
     ['--prune-unknown'],
     ['--prune-unknown', '--force', '--force-delete-mounted'],
-  ])('leaves an image this config does not know: %s %s', async (...flags) => {
+  ])('deletes no image, and names the local command: %s %s', async (...flags) => {
     const text = await hosted(...flags.filter(Boolean));
-    expect(mocks.deletes).toEqual([EXPIRED]);
+    // Another config on that computer may name what this one archived, and the run cannot read it.
+    expect(mocks.deletes).toEqual([]);
+    expect(text).toContain(
+      `Skipping ${EXPIRED.slice(0, 8)}…: this service cannot read every config`
+    );
+    expect(text).toContain(
+      "run 'rdc machine prune <machine> --orphaned-repos' with rdc on a computer"
+    );
     expect(text).toContain(`${FOREIGN.slice(0, 8)}…: not known to this config`);
     expect(count(text, 'on a computer with rdc')).toBe(1);
   });
@@ -244,31 +257,62 @@ describe('right before each delete', () => {
   it.each([
     ['mounted', () => (mocks.machine = { [FOREIGN]: { mounted: true } }), 'mounted or running now'],
     ['registered in a config', () => (mocks.others = { work: naming }), 'exists in work'],
-    ['in a config that broke', () => (mocks.others = { broken: undefined }), undefined],
   ])('an image that is %s meanwhile stays', async (_what, happens, reason) => {
     mocks.afterDelete = () => void happens();
-    if (reason === undefined) {
-      await expect(local('--orphaned-repos')).rejects.toThrow(/Refused/);
-    } else {
-      const text = await local('--orphaned-repos');
-      expect(text).toContain(`Skipping ${FOREIGN.slice(0, 8)}…: ${reason}`);
-    }
+    const text = await local('--orphaned-repos');
+    expect(text).toContain(`Skipping ${FOREIGN.slice(0, 8)}…: ${reason}`);
     expect(mocks.deletes).toEqual([EXPIRED]);
   });
 
-  it('a daemon reads its enrolled config again, which may name the image by then', async () => {
-    mocks.afterDelete = () => {
-      mocks.others = {
-        dev: {
-          resources: { repositories: { x: { tags: { latest: { repositoryGuid: OLDER } } } } },
-        },
-      };
+  it.each(['--orphaned-repos', '--prune-unknown'])(
+    'a config that breaks after the first delete stops %s, which says what is gone',
+    async (flag) => {
+      mocks.afterDelete = () => void (mocks.others = { broken: undefined });
+      const text = await local(flag);
+      expect(mocks.deletes).toEqual([EXPIRED]);
+      expect(text).toContain(`Stopped after 1 deleted repository image(s): ${EXPIRED}. 1 more`);
+      expect(text).toContain('broken (bad)');
+      expect(text).not.toContain('No repository image was deleted');
+      expect(text).not.toContain('Prune completed');
+      expect(process.exitCode).toBe(1);
+      expect(mocks.purged).toBe(0);
+    }
+  );
+
+  it('the json document of a stopped run still lists what was deleted', async () => {
+    mocks.format = 'json';
+    mocks.afterDelete = () => void (mocks.others = { broken: undefined });
+    await prune('--orphaned-repos', '--prune-unknown');
+    const written = vi.mocked(process.stdout.write).mock.calls.map((call) => String(call[0]));
+    expect(JSON.parse(written.join('')).data).toMatchObject({
+      deleted_repos: [EXPIRED],
+      skipped_repos: [{ guid: FOREIGN, reason: expect.stringContaining('broken (bad)') }],
+    });
+    expect(process.exitCode).toBe(1);
+  });
+
+  it.each(['--orphaned-repos', '--prune-unknown'])(
+    '%s goes by the clock of the machine when the one here is fast',
+    async (flag) => {
+      mocks.images = [EXPIRED];
+      mocks.systemTime = Date.parse('2020-01-02T00:00:00.000Z') / 1000;
+      await prune(flag);
+      expect(mocks.deletes).toEqual([]);
+      // Control: a machine that agrees.
+      mocks.systemTime = Date.now() / 1000;
+      await prune(flag);
+      expect(mocks.deletes).toEqual([EXPIRED]);
+    }
+  );
+
+  it('a daemon reads the file of its enrolled config, which may name the image by now', async () => {
+    mocks.others = {
+      dev: { resources: { repositories: { x: { tags: { latest: { repositoryGuid: OLDER } } } } } },
     };
     mocks.archived.push({ repositoryGuid: OLDER, deletedAt: '2020-01-01T00:00:00.000Z' });
     mocks.images.push(OLDER);
-    const text = await hosted('--orphaned-repos');
-    expect(mocks.deletes).toEqual([EXPIRED]);
-    expect(text).toContain(`Skipping ${OLDER.slice(0, 8)}…: active in dev`);
+    const text = await hosted('--orphaned-repos', '--dry-run');
+    expect(text).toContain(`${OLDER.slice(0, 8)}…: active in dev`);
   });
 
   it('a hosted run that holds a sealed copy of its config deletes nothing and says why', async () => {
@@ -280,9 +324,7 @@ describe('right before each delete', () => {
     };
     await runInRequestContext(context, () => prune('--orphaned-repos'));
     expect(mocks.deletes).toEqual([]);
-    expect(context.stderr.join('\n').replace(/\s+/g, ' ')).toContain(
-      'cannot read the config again'
-    );
+    expect(context.stderr.join('\n').replace(/\s+/g, ' ')).toContain('cannot read every config');
   });
 });
 
