@@ -45,7 +45,12 @@
  * session pulls, so the authorizer reads the records' verdict and never a `policy` field in the document.
  */
 
-import type { EncryptedConfigPayload, RunSlicePolicyKey } from '@rediacc/shared/config-crypto';
+import type { StepKey } from '@rediacc/shared/advisory';
+import type {
+  EncryptedConfigPayload,
+  RunSlicePolicyKey,
+  RunSliceStepKey,
+} from '@rediacc/shared/config-crypto';
 import {
   deriveAuthTag,
   ENVELOPE_VERSION,
@@ -124,6 +129,13 @@ function ceilingMatches(answer: OpenAnswer, policy: RunSlicePolicyKey[]): boolea
   if (answer.teamId === null) return true;
   const slicePointer = policy.find((entry) => (entry.teamId ?? null) === null)?.configId ?? null;
   return answer.ceilingConfigId !== null && answer.ceilingConfigId === slicePointer;
+}
+
+/** The step key a grant's slice carries, with its raw bytes. */
+function stepKeyOf(carried: RunSliceStepKey | undefined): StepKey | undefined {
+  if (!carried) return undefined;
+  const { configId, configKeyVersion, key } = carried;
+  return { configId, configKeyVersion, key: fromBase64(key) };
 }
 
 /**
@@ -225,6 +237,11 @@ export class AgentGrantSessions {
     if (!record) return undefined;
     const { storeId, configId, teamId, configKeyVersion, baseVersion, intentKey } = record;
     return { storeId, configId, teamId, configKeyVersion, baseVersion, intentKey };
+  }
+
+  /** The step key of a live grant session, for a command its person is asked to approve; undefined when its slice carries none. */
+  stepKey(grantId: string): StepKey | undefined {
+    return this.sessions.get(grantId)?.stepKey;
   }
 
   /** The account server base URL and executor token the grant sessions call with. */
@@ -375,6 +392,7 @@ export class AgentGrantSessions {
       configKeyVersion: answer.configKeyVersion,
       intentKey:
         grantSlice.intentKey === undefined ? undefined : parseAgentIntentKey(grantSlice.intentKey),
+      stepKey: stepKeyOf(grantSlice.stepKey),
       token: answer.configToken,
       expiresAtMs: Date.parse(answer.expiresAt),
       overrides: overridesOf(answer.overrides),

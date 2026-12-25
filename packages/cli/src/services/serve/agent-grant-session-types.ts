@@ -3,6 +3,7 @@
  * account answers, the handle a call receives, and the record one live session keeps (see agent-grant-session.ts).
  */
 
+import type { StepKey } from '@rediacc/shared/advisory';
 import type { PolicyKey, SliceKeys } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { EffectivePolicy } from '@rediacc/shared/policy';
@@ -63,6 +64,8 @@ export interface SessionRecord {
   configKeyVersion: number;
   /** The key a call's write intents are sealed under (agent-intents.ts), when the grant's slice carries one. */
   intentKey: Uint8Array | undefined;
+  /** The config's step key, with which a command put to the grant's person is fingerprinted; absent in an older grant. */
+  stepKey: StepKey | undefined;
   /** The chain's newest token; the store rotates it on every request. */
   token: string;
   expiresAtMs: number;

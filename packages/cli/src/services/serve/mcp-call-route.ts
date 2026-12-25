@@ -22,9 +22,11 @@
  *   3. the grant's machine and repo globs must admit the target the command resolves to (mcp-call-scope.ts);
  *   4. `runAiTool` (services/ai/tools.ts) prepares the command (`prepareCommand`) and asks `authorize`, the
  *      enforcement point of `decide`, with the grant's opt-ins, before anything is dispatched; the context
- *      carries `MCP_GATE`, so the guard pipeline's slots apply, and until the approval tap lands a call of a
- *      `destructive` command whose target is not a fork is refused with `IRREVERSIBLE_CLI_ONLY` and the CLI
- *      line that runs it (guards/mcp-irreversible.ts);
+ *      carries `MCP_GATE`, so the guard pipeline's slots apply, and a call of a `destructive` command whose
+ *      target is not a fork is refused with `IRREVERSIBLE_CLI_ONLY` and the CLI line that runs it
+ *      (guards/mcp-irreversible.ts). A call `decide` holds for a confirmation is put to the grant's person on the
+ *      approve page (mcp-approval.ts); with their yes for exactly this call it is judged once more, every slot
+ *      included, under a gate that lends that one grant;
  *   5. a mutating command is audited as `started` first and is refused when that cannot be delivered, then
  *      runs against the session's config and has its outcome audited (mcp-call-dispatch.ts).
  *
@@ -39,7 +41,7 @@ import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
-import { MCP_GATE } from '../ai/guards/pipeline.js';
+import { type AiToolGate, MCP_GATE } from '../ai/guards/pipeline.js';
 import { requestOf, runAiTool } from '../ai/tools.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
@@ -54,6 +56,7 @@ import type { BusyCounter } from './busy.js';
 import type { DispatchOutcome } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import { JOB_WAIT_CEILING_MS, JOB_WAIT_INTERVAL_MS } from './job-wait-limits.js';
+import { APPROVAL_WAIT_MS, approvedCallGate, askPerson } from './mcp-approval.js';
 import { dispatcher, HandedBack, WindowPassed } from './mcp-call-dispatch.js';
 import {
   type Envelope,
@@ -64,7 +67,7 @@ import {
   toolError,
 } from './mcp-call-result.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
-import { refusedCall } from './mcp-refusal.js';
+import { personAnswer, refusedCall } from './mcp-refusal.js';
 import { pageOf } from './result-page.js';
 import { sliceRecorderOf } from './sliced-config.js';
 
@@ -105,6 +108,10 @@ interface CallContext {
   entry: McpToolEntry;
   requestId: string;
   attachMs: number;
+  /** The agent's secret, for the one request to its person; see the module doc. */
+  secret: string;
+  /** When the call began (epoch ms): waiting for the person takes from the window of the run. */
+  startedAt: number;
 }
 
 /** What one call answers: a result for the Worker to pass on, or the handle of a job that outlived the window. */
@@ -138,14 +145,19 @@ function thrownAnswer(error: unknown, call: CallContext): Answer {
   throw error;
 }
 
-/** Steps 4 and 5 for one call: `runAiTool` decides and, when allowed, runs the dispatch. */
+/** The code of a call `decide()` holds for a person's confirmation, the one hold an approval clears. */
+const NEEDS_PERSON = 'CONFIRMATION_REQUIRED';
+
+/** Steps 4 and 5 for one call: `runAiTool` decides and, when allowed, runs the dispatch; a held call is put to the person. */
 async function guarded(
   call: CallContext,
   command: ContractCommand,
   request: ReturnType<typeof requestOf>,
-  toolArgs: Record<string, unknown>
+  toolArgs: Record<string, unknown>,
+  gate: AiToolGate = MCP_GATE
 ): Promise<Ran> {
   const { handle, entry } = call;
+  const waited = Date.now() - call.startedAt;
   let captured: DispatchOutcome | undefined;
   const dispatch = dispatcher(
     {
@@ -153,7 +165,7 @@ async function guarded(
       busy: call.options.busy,
       handle,
       requestId: call.requestId,
-      windowMs: call.attachMs,
+      windowMs: gate === MCP_GATE ? call.attachMs : Math.max(1, call.attachMs - waited),
     },
     request
   );
@@ -165,7 +177,7 @@ async function guarded(
         config: handle.config,
         agentGrant: handle.overrides,
         authorize: call.deps.authorize,
-        gate: MCP_GATE,
+        gate,
         redactor,
         placeholders: redactor.placeholders,
         run: async (run) => {
@@ -178,13 +190,47 @@ async function guarded(
       { toolCallId: call.requestId }
     );
     if (answer.status === 'refused' || answer.status === 'approval_required') {
-      const { params, positionals } = request;
-      return { result: refusedCall(answer, { entry: command, request: { params, positionals } }) };
+      return await afterHold(call, command, request, toolArgs, { answer, gate });
     }
     return captured ? { outcome: captured, command: entry.command } : { result: GRANT_ENDED };
   } catch (error) {
     return thrownAnswer(error, call);
   }
+}
+
+/** What a held or refused call answers: its run after the person's yes, where the person says it, or the refusal. */
+async function afterHold(
+  call: CallContext,
+  command: ContractCommand,
+  request: ReturnType<typeof requestOf>,
+  toolArgs: Record<string, unknown>,
+  { answer, gate }: { answer: Parameters<typeof refusedCall>[0]; gate: AiToolGate }
+): Promise<Ran> {
+  const { params, positionals } = request;
+  const asked = { entry: command, request: { params, positionals } };
+  const askable =
+    answer.status === 'approval_required' && answer.code === NEEDS_PERSON && gate === MCP_GATE;
+  if (!askable) return { result: refusedCall(answer, asked) };
+  const said = await askPerson(sessionsOf(call), {
+    grantId: call.handle.grantId,
+    secret: call.secret,
+    entry: command,
+    params,
+    positionals,
+    waitMs: Math.min(APPROVAL_WAIT_MS, call.attachMs),
+  });
+  if (said.kind === 'approved') {
+    const yes = approvedCallGate({ pathKey: command.pathKey, params, positionals });
+    return await guarded(call, command, request, toolArgs, yes);
+  }
+  const notAsked = said.kind === 'not-asked' ? said.why : undefined;
+  return { result: personAnswer(said, asked) ?? refusedCall(answer, asked, notAsked) };
+}
+
+/** The grant sessions the route was registered with (`registerMcpCallRoute` serves nothing without them). */
+function sessionsOf({ deps }: CallContext): NonNullable<ServeDeps['agentGrants']> {
+  if (!deps.agentGrants) throw new Error('The hosted MCP route runs with agent grants only.');
+  return deps.agentGrants;
 }
 
 /** Steps 3 to 5 for one call. */
@@ -335,7 +381,10 @@ export function registerMcpCallRoute(
       const outside = toolError('POLICY_DENIED', `The tool ${tool} is outside this grant's scope.`);
       return c.json({ result: outside });
     }
-    const answer = await answerCall({ deps, options, handle, entry, requestId, attachMs }, args);
+    const answer = await answerCall(
+      { deps, options, handle, entry, requestId, attachMs, secret, startedAt: Date.now() },
+      args
+    );
     // A grant run changes only its own copy of the document. The change never leaves in clear: it is sealed under the
     // grant's intent key and waits on the account server for its person's approval, or is dropped, and the call says which.
     const configIntents = sliceRecorderOf(handle.config)?.intents();

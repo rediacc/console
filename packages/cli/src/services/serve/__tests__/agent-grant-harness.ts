@@ -9,6 +9,7 @@
  * config's) for a team grant, as the console cuts them.
  */
 
+import { configStepKey, type StepKey } from '@rediacc/shared/advisory';
 import {
   cutSliceKeys,
   deriveAgentIntentKey,
@@ -25,6 +26,7 @@ import {
   type PolicyRecord,
   type RunSlicePolicyKey,
   runSlicePolicyKey,
+  runSliceStepKey,
   type SliceKeys,
   sdkDerive,
   toBase64,
@@ -57,6 +59,8 @@ export interface FakeGrant {
   grantId: string;
   /** The grant's intent key, when its slice carries one. */
   intentKey?: Uint8Array;
+  /** The config's step key, when its slice carries one. */
+  stepKey?: StepKey;
   teamId: string | null;
   configId: string;
   /** The ceiling the account recorded for a team grant (the org-level config); null for an org-level grant. */
@@ -118,6 +122,8 @@ export interface FakeAccount {
    * grant's own config (private/account/src/middleware/config-token.ts `enforceAgentScope`).
    */
   admitOrgPolicy: boolean;
+  /** Answers the action-request routes; without it they are 404, as on a server without them. */
+  actionRequests?: (path: string, init?: RequestInit) => Promise<Response>;
   /** Re-seal a grant's config at a new version. */
   bump(grantId: string, config: RdcConfig): Promise<void>;
   count(prefix: string): number;
@@ -258,6 +264,16 @@ function grantConfigOf(input: {
   return input.config ?? configOf(input.configId, input.machine);
 }
 
+/** The step key a grant's slice carries, unless the case mints an older grant. */
+function stepKeyFor(
+  asks: boolean | undefined,
+  configKey: CryptoKey,
+  configId: string,
+  configKeyVersion: number
+): Promise<StepKey> | undefined {
+  return asks === false ? undefined : configStepKey(configKey, { configId, configKeyVersion });
+}
+
 export async function makeGrant(input: {
   grantId: string;
   teamId?: string | null;
@@ -276,6 +292,8 @@ export async function makeGrant(input: {
   pointers?: (config: RdcConfig) => string[];
   /** False mints the grant with no intent key in its slice (a grant that cannot return a change). */
   intents?: boolean;
+  /** False mints the grant with no step key, as grants were before a person could be asked. */
+  asks?: boolean;
   /** The config the grant is minted over, its slice cut from this config's leaves; `configOf(configId, machine)` by default. */
   config?: RdcConfig;
 }): Promise<FakeGrant & { cek: CryptoKey; sdkDerived: CryptoKey; configKey: CryptoKey }> {
@@ -316,8 +334,10 @@ export async function makeGrant(input: {
     input.intents === false
       ? undefined
       : await deriveAgentIntentKey(configKey, { ...binding, configKeyVersion }, input.grantId);
+  const stepKey = await stepKeyFor(input.asks, configKey, input.configId, configKeyVersion);
   return {
     intentKey,
+    stepKey,
     grantId: input.grantId,
     teamId,
     configId: input.configId,
@@ -384,6 +404,7 @@ export function fakeAccount(
         baseVersion: 4,
         policy: grant.policyKeys,
         ...(grant.intentKey ? { intentKey: toBase64(grant.intentKey) } : {}),
+        ...(grant.stepKey ? { stepKey: runSliceStepKey(grant.stepKey) } : {}),
       },
       grant.secretBytes,
       {
@@ -444,6 +465,18 @@ export function fakeAccount(
     return json({ id: `ai-${account.intentPosts.length}` });
   };
 
+  /** The posts an executor makes with its own token; undefined for a request of the grant's chain. */
+  const posted = (path: string, init?: RequestInit): Promise<Response> | undefined => {
+    if (path === '/configs/agent-session') {
+      return (account.holdOpens ?? Promise.resolve()).then(() => openSession(init));
+    }
+    if (path === '/agent-grant-intents') return Promise.resolve(postIntents(init));
+    if (path.startsWith('/action-requests')) {
+      return account.actionRequests?.(path, init) ?? Promise.resolve(json({ error: 'none' }, 404));
+    }
+    return undefined;
+  };
+
   const account: FakeAccount = {
     grants: byId,
     intentPosts: [],
@@ -476,13 +509,8 @@ export function fakeAccount(
       const path = new URL(String(url)).pathname.replace('/account/api/v1', '');
       const method = init?.method ?? 'GET';
       account.calls.push(`${method} ${path}`);
-      if (path === '/configs/agent-session' && method === 'POST') {
-        return (account.holdOpens ?? Promise.resolve()).then(() => openSession(init));
-      }
-      if (path === '/agent-grant-intents' && method === 'POST') {
-        return Promise.resolve(postIntents(init));
-      }
-      return Promise.resolve(storeRequest(String(url), path, init));
+      const asked = method === 'POST' ? posted(path, init) : undefined;
+      return asked ?? Promise.resolve(storeRequest(String(url), path, init));
     }) as unknown as typeof fetch,
   };
   return account;

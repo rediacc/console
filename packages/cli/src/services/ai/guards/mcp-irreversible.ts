@@ -13,9 +13,14 @@
  * confirmation (an original repo under a grand-repo opt-in) keeps that answer. A chat principal never
  * carries `agentGrantId`, so the chat's own holds and cards are untouched. PLAN-sma-guardrails GR2b
  * turns this refusal into AP6's `PENDING_APPROVAL`.
+ *
+ * A call the person approved on the approve page (serve/mcp-approval.ts, `grantSpent`) passes when it can be undone: they
+ * saw the exact command and signed it. Which commands may be put to them is `grantMayAsk`; it is asked again here, so
+ * a yes never carries a delete or a command of class X through this slot.
  */
 
 import { cliLineOf } from '@rediacc/shared/ai/suggestion';
+import { grantMayAsk } from '@rediacc/shared/approval';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 
 /** The code of an X-class call the hosted MCP route refuses on a target that is not a fork. */
@@ -37,6 +42,7 @@ export const mcpIrreversibleGuard: GuardModule = {
     if (call.principal.agentGrantId === undefined) return null;
     if (call.entry.severity !== 'destructive') return null;
     if (call.target.repo?.state === 'fork') return null;
+    if (call.grantSpent === true && grantMayAsk(call.entry, call.command).ok) return null;
     const line = cliLineOf(call.command);
     return {
       verdict: 'refused',
