@@ -1,0 +1,169 @@
+/**
+ * A repeated `cluster create` or a growing pool must not make an existing VM anew (finding #dc29a962). `renet ops up`
+ * recreates every VM that does not run and wipes each Ceph VM it is given, so what counts is what it is given.
+ */
+
+import { rmSync } from 'node:fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ClusterConfig } from '../../../types/index.js';
+
+const h = vi.hoisted(() => ({
+  root: '',
+  ids: {} as Record<string, number[]>,
+  id: 'mine',
+  /** Domain -> its state and network; undefined when libvirt does not answer. */
+  domains: undefined as Record<string, [running: boolean, network: string]> | undefined,
+  ups: [] as { env: Record<string, string>; options: unknown }[],
+  upFails: false,
+}));
+
+vi.mock('@rediacc/shared/paths', async (original) => {
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  h.root = mkdtempSync(join(tmpdir(), 'kvm-existing-'));
+  return {
+    ...(await original<typeof import('@rediacc/shared/paths')>()),
+    getConfigDir: () => h.root,
+  };
+});
+vi.mock('node:child_process', async (original) => ({
+  ...(await original<typeof import('node:child_process')>()),
+  execFile: (
+    _sudo: string,
+    [, command, ...args]: string[],
+    _options: unknown,
+    done: (error: Error | null, out?: { stdout: string }) => void
+  ) => {
+    const { domains } = h;
+    if (!domains) return done(new Error('failed to connect to the hypervisor'));
+    if (command === 'domiflist') {
+      const row = `vnet0  network  ${domains[args[0]][1]}  virtio  52:54:00:00:00:0b`;
+      return done(null, { stdout: ` Interface Type Source Model MAC\n-----\n ${row}\n` });
+    }
+    const names = Object.keys(domains).filter((d) => args.includes('--all') || domains[d][0]);
+    return done(null, { stdout: `${names.join('\n')}\n\n` });
+  },
+}));
+vi.mock('@rediacc/provisioning', async (original) => ({
+  buildGroupEnv: (await original<typeof import('@rediacc/provisioning')>()).buildGroupEnv,
+  OpsManager: class {
+    constructor(private readonly config: { groupEnv: Record<string, string> }) {}
+    startVMs = (options: unknown) => {
+      h.ups.push({ env: this.config.groupEnv, options });
+      return Promise.resolve({ success: !h.upFails, stdout: '', stderr: 'killed' });
+    };
+    waitForAllVMs = () => Promise.resolve(true);
+  },
+}));
+vi.mock('../../executor/ops-executor.js', () => ({
+  opsExecutorService: { getRenetPath: () => Promise.resolve('/bin/renet') },
+}));
+vi.mock('../../config/config-cluster-logic.js', () => ({
+  getClusterMemberIdsFromConfig: () => h.ids,
+  setClusterMemberIdsInStore: (_c: string, _n: string, ids: Record<string, number[]>) => {
+    h.ids = ids;
+    return Promise.resolve();
+  },
+}));
+vi.mock('../../config/config-resources.js', () => ({
+  configService: {
+    getCurrent: () => Promise.resolve({ id: h.id }),
+    getEffectiveConfigName: () => 'c',
+  },
+}));
+vi.mock('../../core/output.js', () => ({ outputService: { info: vi.fn() } }));
+
+import { provisionKvmCluster } from '../kvm-provisioner.js';
+
+const cluster = (workers: number, ceph = 0): ClusterConfig => ({
+  provider: 'kvm',
+  kvm: { netName: 'net12', netBase: '10.0.0', controlId: 1 },
+  pools: [
+    { name: 'w', role: 'k8s-agent', count: workers },
+    ...(ceph ? [{ name: 's', role: 'ceph' as const, count: ceph }] : []),
+  ],
+});
+const running = (...ids: number[]) =>
+  Object.fromEntries(
+    ids.map((id): [string, [boolean, string]] => [`rediacc-prod-${id}`, [true, 'net12']])
+  );
+const booted = () => h.ups.map(({ env }) => [env.VM_WORKERS, env.VM_CEPH_NODES]);
+
+beforeEach(() => {
+  rmSync(`${h.root}/kvm`, { recursive: true, force: true });
+  Object.assign(h, { ids: {}, id: 'mine', domains: {}, ups: [], upFails: false });
+});
+
+describe.skipIf(process.platform !== 'linux')('a KVM cluster that exists', () => {
+  it('control: a new one boots every VM, next to a cluster with a similar name', async () => {
+    h.domains = { 'rediacc-prod-eu-11': [true, 'net9'], rediacc11: [true, 'net11'] };
+    await provisionKvmCluster('prod', cluster(2, 2));
+    expect(booted()).toEqual([['11 12', '21 22']]);
+    expect(h.ids).toEqual({ w: [11, 12], s: [21, 22] });
+  });
+
+  it('is never made anew by a repeated create, which goes on where the first one stopped', async () => {
+    h.upFails = true;
+    await expect(provisionKvmCluster('prod', cluster(2, 2))).rejects.toThrow(/ops up failed/);
+    h.upFails = false;
+    h.domains = running(1, 11, 21, 22);
+    await provisionKvmCluster('prod', cluster(2, 2));
+    // The Ceph VMs that exist are kept from renet, which would wipe them.
+    expect(booted().at(-1)).toEqual(['11 12', '']);
+    for (const { options } of h.ups) expect(options).toEqual({ parallel: true });
+  });
+
+  it('gets only its new VMs when a pool grows, and keeps the ids of VMs a scale-down left', async () => {
+    h.ids = { w: [11, 12], x: [13, 14], s: [21] };
+    h.domains = running(1, 11, 12, 13, 14, 21);
+    await provisionKvmCluster('prod', cluster(3, 1), { pool: 'w', above: 2 });
+    expect(booted()).toEqual([['15', '']]);
+    expect(h.ids).toEqual({ w: [11, 12, 15], x: [13, 14], s: [21] });
+  });
+
+  const refused = async (reason: RegExp, config = cluster(2), growth?: object): Promise<void> => {
+    await expect(provisionKvmCluster('prod', config, growth as never)).rejects.toMatchObject({
+      exitCode: 12,
+      message: expect.stringMatching(reason),
+    });
+    expect(h.ups).toEqual([]);
+  };
+
+  it('is refused while a VM of it is stopped, which renet would make anew', async () => {
+    h.ids = { w: [11, 12] };
+    h.domains = { ...running(1, 11), 'rediacc-prod-12': [false, 'net12'] };
+    await refused(/rediacc-prod-12.*sudo virsh start/);
+    h.domains = { ...running(11, 12), 'rediacc-prod-1': [false, 'net12'] };
+    await refused(/rediacc-prod-1 of/);
+  });
+
+  it('is refused when some of its Ceph VMs are missing', async () => {
+    h.ids = { w: [11], s: [21, 22] };
+    h.domains = running(1, 11, 21);
+    await refused(/rediacc-prod-22 do not exist.*wipe the others/, cluster(1, 2));
+  });
+
+  it("is refused when the VMs are not this config's", async () => {
+    h.domains = running(11);
+    await refused(/rediacc-prod-11 carry.*did not create/);
+    h.ids = { w: [11, 12] };
+    h.domains = { 'rediacc-prod-11': [true, 'net9'] };
+    await refused(/did not create/);
+    // The other config of this computer created them, on the same network and with the same ids.
+    h.domains = {};
+    h.id = 'theirs';
+    await provisionKvmCluster('prod', cluster(2));
+    h.ups = [];
+    h.id = 'mine';
+    h.domains = running(1, 11, 12);
+    await refused(/did not create/);
+  });
+
+  it('is refused when libvirt does not answer, and a growth where no VM of it is', async () => {
+    h.ids = { w: [11, 12] };
+    await refused(/none of the VMs/, cluster(3), { pool: 'w', above: 2 });
+    h.domains = undefined;
+    await refused(/failed to connect/);
+  });
+});

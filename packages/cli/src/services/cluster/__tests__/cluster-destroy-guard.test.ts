@@ -17,7 +17,14 @@ const h = vi.hoisted(() => ({
   images: {} as Record<string, string[]>,
   datastores: {} as Record<string, unknown[]>,
   outputs: () => Promise.resolve({} as Record<string, { value: unknown }>),
-  folder: true,
+  /** The resources of the OpenTofu state, or undefined without one. */
+  state: [] as string[] | undefined,
+  /** The VMs on the hypervisor, by id; undefined when it does not answer. */
+  vms: undefined as Record<number, string> | undefined,
+  proven: true,
+  owner: undefined as string | undefined,
+  answer: false,
+  asked: [] as string[],
   listed: [] as string[],
   touched: [] as string[],
   warn: [] as string[],
@@ -28,12 +35,36 @@ const touch = vi.hoisted(() => (what: string) => (name?: unknown): Promise<void>
   return Promise.resolve();
 });
 
-vi.mock('node:fs', async (original) => ({
-  ...(await original<typeof import('node:fs')>()),
-  existsSync: () => h.folder,
+vi.mock('../../tofu/state-owner.js', () => ({
+  stateResources: () => Promise.resolve(h.state),
+  stateOwner: () => Promise.resolve(h.owner),
 }));
-vi.mock('../kvm-provisioner.js', () => ({ teardownKvmCluster: () => touch('servers')() }));
+vi.mock('../kvm-group.js', async (original) => ({
+  kvmDomain: (await original<typeof import('../kvm-group.js')>()).kvmDomain,
+  foreignVms: (await original<typeof import('../kvm-group.js')>()).foreignVms,
+  kvmGroup: () =>
+    h.vms === undefined
+      ? Promise.reject(new Error('failed to connect to the hypervisor'))
+      : Promise.resolve({
+          vms: new Map(
+            Object.entries(h.vms).map(([id, network]) => [Number(id), { running: true, network }])
+          ),
+          proven: h.proven,
+        }),
+}));
+vi.mock('../../../utils/prompt.js', () => ({
+  askConfirm: (question: string) => {
+    h.asked.push(question);
+    return Promise.resolve(h.answer);
+  },
+}));
+vi.mock('../kvm-provisioner.js', () => ({
+  teardownKvmCluster: () => touch('servers')(),
+  forgetKvmCluster: () => touch('mark')(),
+}));
 vi.mock('../cluster-cleanup.js', () => ({
+  leftoverError: (message: string, left: { machine: string }[]) =>
+    new Error(`${message} [${left.map((l) => l.machine).join()}]`),
   cleanClusterMachines: async (_c: string, names: string[]) => {
     for (const name of names) await touch('clean')(name);
     return [];
@@ -61,7 +92,8 @@ vi.mock('../../config/config-cluster-ops.js', () => ({
 }));
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
-    getCurrent: () => Promise.resolve({ state: { clusters: { prod: { memberIds: h.ids } } } }),
+    getCurrent: () =>
+      Promise.resolve({ id: 'mine', state: { clusters: { prod: { memberIds: h.ids } } } }),
     getLocalConfig: () => Promise.resolve({ machines: h.machines }),
     listMachines: () =>
       Promise.resolve(Object.entries(h.machines).map(([name, config]) => ({ name, config }))),
@@ -133,7 +165,12 @@ beforeEach(() => {
         ipv4_w_2: { value: '10.0.0.12' },
         private_ipv4_w_1: { value: '10.9.0.1' },
       }),
-    folder: true,
+    state: ['prod-w-1', 'prod-w-2', 'cluster'],
+    vms: { 1: 'n', 11: 'n', 12: 'n' },
+    proven: true,
+    owner: undefined,
+    answer: false,
+    asked: [],
     listed: [],
     touched: [],
     warn: [],
@@ -191,6 +228,7 @@ describe('cluster destroy is refused', () => {
   it('while its own Ceph holds a datastore mounted on none of its machines', async () => {
     h.poolRole = 'ceph';
     h.ids = { w: [21, 22] };
+    h.vms = { 1: 'n', 21: 'n', 22: 'n' };
     h.machines['prod-w-1'].ip = '10.0.0.21';
     h.machines['prod-w-2'].ip = '10.0.0.22';
     h.datastores = { joined: [ceph('detached')] };
@@ -199,6 +237,110 @@ describe('cluster destroy is refused', () => {
     h.datastores['prod-w-1'] = [ceph('attached')];
     await destroyCluster('prod');
     expect(h.touched).toContain('servers');
+  });
+});
+
+describe('cluster destroy on cloud is refused before anything changes', () => {
+  beforeEach(() => {
+    h.provider = 'cloud';
+  });
+
+  it('when the state holds servers without an address', async () => {
+    h.outputs = () => Promise.resolve({});
+    await refused(/holds prod-w-1, prod-w-2 without an address.*rdc cluster create prod/);
+    h.state = ['cluster'];
+    await refused(/holds cluster without an address/);
+    h.outputs = () => Promise.resolve({ ipv4_w_1: { value: '10.0.0.11' } });
+    h.state = ['prod-w-1', 'prod-w-2'];
+    await refused(/holds prod-w-2 without an address/);
+  });
+
+  it('when the state is missing; the way its text names removes the records', async () => {
+    h.state = undefined;
+    await refused(/no OpenTofu state.*rdc machine remove <machine>': prod-w-1, prod-w-2/);
+    delete h.machines['prod-w-1'];
+    delete h.machines['prod-w-2'];
+    await destroyCluster('prod');
+    expect(h.touched).not.toContain('servers');
+    expect(h.touched).toContain('record prod');
+  });
+
+  it('for a server a scale-down left; added again it is checked and goes with the cluster', async () => {
+    const outputs = {
+      ipv4_w_1: { value: '10.0.0.11' },
+      ipv4_w_2: { value: '10.0.0.12' },
+      ipv4_w_3: { value: '10.0.0.13' },
+    };
+    h.outputs = () => Promise.resolve(outputs);
+    await refused(/rdc machine add prod-w-3 --ip 10\.0\.0\.13 --user/);
+    h.machines['prod-w-3'] = { ip: '10.0.0.13' };
+    h.images['prod-w-3'] = [FOREIGN];
+    await refused(new RegExp(FOREIGN));
+    h.images['prod-w-3'] = [];
+    await destroyCluster('prod');
+    expect(h.touched).toEqual(expect.arrayContaining(['servers', 'record prod-w-3']));
+  });
+});
+
+describe('cluster destroy on kvm is refused', () => {
+  it("when a VM of that name is another config's: on another network, or noted as created by it", async () => {
+    h.vms = { 1: 'other', 11: 'n', 12: 'n' };
+    await refused(/rediacc-prod-1 carry.*another config/);
+    h.vms = { 11: 'n', 12: 'n' };
+    h.owner = 'theirs';
+    await refused(/rediacc-prod-11, rediacc-prod-12/);
+    h.owner = 'mine';
+    await destroyCluster('prod');
+    expect(h.touched).toContain('servers');
+  });
+
+  it('when the hypervisor does not answer: unreachable is not gone', async () => {
+    h.vms = undefined;
+    await refused(/failed to connect/);
+    // renet's own status cannot tell a missing VM from a silent hypervisor.
+    Object.assign(h, { vms: {}, proven: false, images: {} });
+    await refused(/no route to host/);
+    expect(h.asked).toEqual([]);
+  });
+
+  it('while a Ceph VM is left that may hold the images of a lost machine', async () => {
+    Object.assign(h, { poolRole: 'ceph', ids: { w: [21, 22] }, vms: { 21: 'n' } });
+    h.machines['prod-w-1'].ip = '10.0.0.21';
+    h.machines['prod-w-2'].ip = '10.0.0.22';
+    delete h.images['prod-w-2'];
+    await refused(/"prod-w-2".*no route to host.*rediacc-prod-21\. If nobody needs/);
+    // The way the text names: without its Ceph VMs, the records can go.
+    Object.assign(h, { vms: {}, answer: true });
+    delete h.machines.joined;
+    await destroyCluster('prod');
+    expect(h.touched).toContain('record prod');
+  });
+});
+
+describe('cluster destroy on kvm once VMs are gone', () => {
+  it('asks, with --force too, and changes nothing without a yes', async () => {
+    h.vms = {};
+    await destroyCluster('prod', { force: true });
+    expect(h.asked[0]).toMatch(/no VM of cluster "prod".*another computer/);
+    expect(h.touched).toEqual([]);
+  });
+
+  it('removes only the records after a yes, and names the joined machine it left alone', async () => {
+    Object.assign(h, { vms: {}, answer: true, images: {} });
+    await expect(destroyCluster('prod')).rejects.toThrow(/\[joined\]/);
+    expect(h.touched).toEqual(['mark', 'record prod-w-1', 'record prod-w-2', 'record prod']);
+    expect(h.listed).toEqual([]);
+  });
+
+  it('with some left: those are checked, and all of it goes after a yes', async () => {
+    Object.assign(h, { vms: { 1: 'n', 11: 'n' }, answer: true });
+    delete h.images['prod-w-2'];
+    h.images['prod-w-1'] = [FOREIGN];
+    await refused(new RegExp(FOREIGN));
+    h.images['prod-w-1'] = [OWN];
+    await destroyCluster('prod');
+    expect(h.asked.at(-1)).toMatch(/prod-w-2/);
+    expect(h.touched).toEqual(expect.arrayContaining(['servers', 'record prod-w-2']));
   });
 });
 
@@ -217,7 +359,7 @@ describe('control: cluster destroy goes through', () => {
   it.each(['kvm', 'cloud'])(
     '%s that was only declared: the records go, no server does, and it says so',
     async (provider) => {
-      Object.assign(h, { provider, machines: {}, ids: {}, folder: false });
+      Object.assign(h, { provider, machines: {}, ids: {}, state: undefined });
       await destroyCluster('prod');
       expect(h.touched).not.toContain('servers');
       expect(h.touched).toContain('record prod');

@@ -296,6 +296,28 @@ async function machineMounts(
   };
 }
 
+/** Every image in the datastore at `mount`, or in all of the machine without it. Throws unless renet vouches for each listing. */
+async function readImages(
+  machineName: string,
+  { mount, debug }: { mount?: string; debug?: boolean }
+): Promise<{ images: RepositoryInfo[]; ceph: CephDatastores }> {
+  const records = await readJson<DatastoreRecord[]>('datastore_list', machineName, debug);
+  if (records.some((r) => typeof r.mounted !== 'boolean')) {
+    throw new Error(t('services.destroyGuard.renetTooOld', { machine: machineName }));
+  }
+  const { mounts, ceph } =
+    mount === undefined
+      ? await machineMounts(machineName, records, debug)
+      : { mounts: [mount], ceph: { attached: [], detached: [] } };
+  const images: RepositoryInfo[] = [];
+  for (const path of mounts) {
+    const record = records.find((r) => r.mountPath === path);
+    if (record || path === mount) assertReadable(path, record);
+    images.push(...(await listImages(machineName, path, debug)));
+  }
+  return { images, ceph };
+}
+
 /** What a command that destroys images says when it refuses. */
 export interface DestroyRefusal {
   /** Images the current config does not name. */
@@ -315,29 +337,17 @@ export async function assertImagesNamed(
   refusal: DestroyRefusal,
   options: { mount?: string; debug?: boolean } = {}
 ): Promise<CephDatastores> {
-  const { mount, debug } = options;
-  const images: RepositoryInfo[] = [];
-  let ceph: CephDatastores = { attached: [], detached: [] };
+  let found: { images: RepositoryInfo[]; ceph: CephDatastores };
   try {
-    const records = await readJson<DatastoreRecord[]>('datastore_list', machineName, debug);
-    if (records.some((r) => typeof r.mounted !== 'boolean')) {
-      throw new Error(t('services.destroyGuard.renetTooOld', { machine: machineName }));
-    }
-    let mounts = [mount ?? ''];
-    if (mount === undefined) ({ mounts, ceph } = await machineMounts(machineName, records, debug));
-    for (const path of mounts) {
-      const record = records.find((r) => r.mountPath === path);
-      if (record || path === mount) assertReadable(path, record);
-      images.push(...(await listImages(machineName, path, debug)));
-    }
+    found = await readImages(machineName, options);
   } catch (error) {
     throw stateMismatch(refusal.unlisted(error instanceof Error ? error.message : String(error)));
   }
   const named = new Set(
     (await configService.listRepositories()).map((r) => r.config.repositoryGuid.toLowerCase())
   );
-  const unnamed = images.filter((image) => !named.has(image.name.toLowerCase()));
-  if (unnamed.length === 0) return ceph;
+  const unnamed = found.images.filter((image) => !named.has(image.name.toLowerCase()));
+  if (unnamed.length === 0) return found.ceph;
   const lines = unnamed.map((image) =>
     image.repo_name ? `${image.name} (${image.repo_name})` : image.name
   );

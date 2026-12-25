@@ -9,11 +9,13 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { t } from '../../i18n/index.js';
 import { type ClusterConfig, type ClusterPool, EXIT_CODES } from '../../types/index.js';
+import { askConfirm } from '../../utils/prompt.js';
 import { removeMachineAndPlace } from '../account/licensed-machines.js';
 import {
   getCluster,
@@ -34,12 +36,17 @@ import { TofuExecutor } from '../tofu/executor.js';
 import { isKvmProvider, resolveProviderMapping } from '../tofu/provider-resolver.js';
 import { assertStateFolderOwn, recordStateOwner } from '../tofu/state-owner.js';
 import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
-import { cleanClusterMachines, leftoverError } from './cluster-cleanup.js';
-import { assertDestroysOwnCluster } from './cluster-destroy-guard.js';
+import { cleanClusterMachines, type LeftoverMachine, leftoverError } from './cluster-cleanup.js';
+import { assertDestroysOwnCluster, type DestroyPlan } from './cluster-destroy-guard.js';
 import type { ControlDatastoreOptions } from './cluster-kube.js';
 import { installK8s, leavingMachines, scaleK8sPool } from './cluster-kube.js';
 import { refuseHeldDatastores } from './cluster-membership.js';
-import { kvmVmUser, provisionKvmCluster, teardownKvmCluster } from './kvm-provisioner.js';
+import {
+  forgetKvmCluster,
+  kvmVmUser,
+  provisionKvmCluster,
+  teardownKvmCluster,
+} from './kvm-provisioner.js';
 
 const TOFU_CLUSTER_DIR = join(getConfigDir(), 'tofu', 'clusters');
 
@@ -100,7 +107,10 @@ async function growPool(
     ...cluster,
     pools: cluster.pools.map((p) => (p.name === pool.name ? { ...p, count: targetCount } : p)),
   };
-  const provisioned = await provisionKvmCluster(clusterName, grown);
+  const provisioned = await provisionKvmCluster(clusterName, grown, {
+    pool: pool.name,
+    above: currentCount,
+  });
   await configService.updateCluster(clusterName, { kvm: provisioned.kvm });
   await materializeClusterMachines(
     clusterName,
@@ -150,7 +160,10 @@ async function provisionCloud(
   await recordStateOwner(folder, current.id);
   outputService.info(`Provisioning cluster "${clusterName}" on ${cluster.provider}...`);
   await executor.init({ debug });
-  await executor.apply({ debug });
+  await executor.apply(
+    (resources) => t('commands.cluster.create.wouldReplace', { cluster: clusterName, resources }),
+    { debug }
+  );
 
   // Widen to `| undefined` so the per-member lookup below is legitimately guarded (a missing output means tofu produced no IP for that member).
   const outputs: Record<string, { value: unknown } | undefined> = await executor.getOutputs();
@@ -384,33 +397,63 @@ async function teardownInfra(
   await executor.cleanup();
 }
 
-/** Remove a cluster's materialized member machines (best-effort per member). */
-async function removeClusterMachines(clusterName: string, cluster: ClusterConfig): Promise<void> {
-  for (const pool of cluster.pools) {
-    for (let i = 1; i <= pool.count; i++) {
-      try {
-        await removeMachineAndPlace(`${clusterName}-${pool.name}-${i}`);
-      } catch {
-        // Member may not have been materialized (partial create).
-      }
+/** The names of the members the pools declare. */
+function declaredMembers(clusterName: string, cluster: ClusterConfig): string[] {
+  return cluster.pools.flatMap((pool) =>
+    Array.from({ length: pool.count }, (_, i) => `${clusterName}-${pool.name}-${i + 1}`)
+  );
+}
+
+/** Remove the machines whose servers are gone (best-effort per machine). */
+async function removeClusterMachines(names: Set<string>): Promise<void> {
+  for (const name of names) {
+    try {
+      await removeMachineAndPlace(name);
+    } catch {
+      // Member may not have been materialized (partial create).
     }
   }
 }
 
 /**
- * The members that outlive the cluster. Membership is the machine's own `cluster` record; the provider deletes exactly
- * the machines the pools declare (`<cluster>-<pool>-<1..count>`), so every other member stays: one joined by hand, or one
- * an earlier scale-down could not clean.
+ * The members that outlive the cluster. Membership is the machine's own `cluster` record; the provider deletes
+ * the machines in `deleted`, so every other member stays: one joined by hand, or a KVM one an earlier scale-down could not
+ * clean.
  */
-async function stayingMembers(clusterName: string, cluster: ClusterConfig): Promise<string[]> {
-  const deleted = new Set(
-    cluster.pools.flatMap((pool) =>
-      Array.from({ length: pool.count }, (_, i) => `${clusterName}-${pool.name}-${i + 1}`)
-    )
-  );
+async function stayingMembers(clusterName: string, deleted: Set<string>): Promise<string[]> {
   return (await configService.listMachines())
     .filter((m) => m.config.cluster?.cluster === clusterName && !deleted.has(m.name))
     .map((m) => m.name);
+}
+
+/** Ask before the records of machines go whose VMs are not on this computer: they may be on another one. */
+function confirmGone(clusterName: string, plan: DestroyPlan): Promise<boolean> {
+  return askConfirm(
+    t(
+      plan.teardown
+        ? 'commands.cluster.destroy.confirmGone'
+        : 'commands.cluster.destroy.confirmAllGone',
+      {
+        cluster: clusterName,
+        machines: plan.gone.join(', '),
+        host: hostname(),
+      }
+    )
+  );
+}
+
+/** Uninstall the members that stay. With every VM gone the command touches no machine, and names them for `cluster evict`. */
+function releaseStaying(
+  clusterName: string,
+  staying: string[],
+  plan: DestroyPlan,
+  debug: boolean | undefined
+): Promise<LeftoverMachine[]> {
+  if (plan.teardown || plan.gone.length === 0) {
+    return cleanClusterMachines(clusterName, staying, undefined, debug);
+  }
+  const reason = t('commands.cluster.destroy.notTouched');
+  return Promise.resolve(staying.map((machine) => ({ machine, reason })));
 }
 
 /**
@@ -424,23 +467,30 @@ export async function destroyCluster(
 ): Promise<void> {
   const startTime = Date.now();
   const cluster = await getCluster(clusterName);
-  const built = await assertDestroysOwnCluster(clusterName, cluster, {
+  const plan = await assertDestroysOwnCluster(clusterName, cluster, {
     folder: clusterTofuDir(clusterName),
     debug: options.debug,
   });
+  // --force does not answer this one: it only skips the question about the destroy itself.
+  if (plan.gone.length > 0 && !(await confirmGone(clusterName, plan))) {
+    outputService.info(t('commands.cluster.destroy.aborted'));
+    return;
+  }
 
-  const leftovers = await cleanClusterMachines(
+  const deleted = new Set([...declaredMembers(clusterName, cluster), ...plan.servers]);
+  const leftovers = await releaseStaying(
     clusterName,
-    await stayingMembers(clusterName, cluster),
-    undefined,
+    await stayingMembers(clusterName, deleted),
+    plan,
     options.debug
   );
 
   // Remove DNS before the machines (removeClusterDnsRecords reads the control node's infra, which disappears with the machine records).
   await removeControlNodeDns(clusterName, cluster);
-  if (built) await teardownInfra(clusterName, cluster, options);
+  if (plan.teardown) await teardownInfra(clusterName, cluster, options);
+  else if (plan.gone.length > 0) await forgetKvmCluster(clusterName, cluster);
   else outputService.warn(t('commands.cluster.destroy.neverBuilt', { cluster: clusterName }));
-  await removeClusterMachines(clusterName, cluster);
+  await removeClusterMachines(deleted);
   await configService.removeCluster(clusterName);
 
   auditService.recordOperation({

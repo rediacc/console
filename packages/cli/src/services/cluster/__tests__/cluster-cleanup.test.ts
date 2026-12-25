@@ -29,7 +29,7 @@ vi.mock('../kvm-provisioner.js', () => ({
 }));
 // The check before a destroy has its own test (cluster-destroy-guard.test.ts); here every cluster passes it.
 vi.mock('../cluster-destroy-guard.js', () => ({
-  assertDestroysOwnCluster: () => Promise.resolve(true),
+  assertDestroysOwnCluster: () => Promise.resolve({ teardown: true, servers: [], gone: [] }),
 }));
 vi.mock('../../account/licensed-machines.js', () => ({
   removeMachineAndPlace: (name: string) => configService.removeMachine(name),

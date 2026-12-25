@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { getCacheDir } from '@rediacc/shared/paths';
 import { compareVersions } from '@rediacc/shared/utils';
 import { t } from '../../i18n/index.js';
+import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { tofuInstallPath } from '../tools/install.js';
 import { findOnPath } from '../tools/path-lookup.js';
@@ -243,9 +244,24 @@ export class TofuExecutor {
     }
   }
 
-  /** Run `tofu apply -auto-approve -input=false`. */
-  async apply(options?: ExecOptions): Promise<void> {
-    await this.run(['apply', '-auto-approve', '-input=false'], options);
+  /**
+   * Apply the config, unless that would delete or replace anything that exists: a replaced server or volume loses its
+   * data. The plan that was read is the one applied, so nothing can change in between.
+   */
+  async apply(refusal: (resources: string) => string, options?: ExecOptions): Promise<void> {
+    const plan = join(this.workDir, 'rdc.tfplan');
+    try {
+      await this.run(['plan', '-input=false', `-out=${plan}`], options);
+      const { resource_changes: changes = [] } = JSON.parse(
+        await this.runCapture(['show', '-json', plan])
+      ) as { resource_changes?: { address: string; change: { actions: string[] } }[] };
+      const lost = changes.filter((c) => c.change.actions.includes('delete'));
+      if (lost.length > 0) throw stateMismatch(refusal(lost.map((c) => c.address).join(', ')));
+      await this.run(['apply', '-auto-approve', '-input=false', plan], options);
+    } finally {
+      // It holds the provider token.
+      await rm(plan, { force: true });
+    }
   }
 
   /** Run `tofu destroy -auto-approve -input=false`. */

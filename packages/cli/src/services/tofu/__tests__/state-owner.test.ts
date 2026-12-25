@@ -143,6 +143,10 @@ it('a cluster folder counts every member address', async () => {
     assertStateFolderOwn(dir, { configId: 'config-a', addresses }, (found) => `holds ${found}`);
   await expect(check(['10.0.0.1'])).rejects.toThrow('holds 10.0.0.1, 10.0.0.2');
   await expect(check(['10.0.0.1', '10.0.0.2'])).resolves.toBeUndefined();
+  // Its own run that stopped halfway: only one of the two members reached the config.
+  await recordStateOwner(dir, 'config-a');
+  await expect(check(['10.0.0.1'])).resolves.toBeUndefined();
+  await expect(check(['10.0.0.9'])).rejects.toThrow('holds');
   await recordStateOwner(dir, 'config-b');
   await expect(check(['10.0.0.1', '10.0.0.2'])).rejects.toThrow('holds');
   rmSync(dir, { recursive: true, force: true });

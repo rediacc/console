@@ -3,7 +3,7 @@
  * configs on one computer that use the same name share it, and an `apply` there can replace the other config's server.
  */
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 
@@ -22,7 +22,7 @@ async function readOptional(dir: string, file: string): Promise<string | undefin
 
 interface TofuState {
   outputs?: Partial<Record<string, { value?: unknown }>>;
-  resources?: unknown[];
+  resources?: { mode?: string; name?: string }[];
 }
 
 /** The server addresses of a state. */
@@ -33,7 +33,7 @@ function addressesOf(state: TofuState): string[] {
 }
 
 /** The id of the config that provisioned into the folder, or undefined when the folder does not say. */
-async function ownerOf(dir: string): Promise<string | undefined> {
+export async function stateOwner(dir: string): Promise<string | undefined> {
   const text = await readOptional(dir, OWNER_FILE);
   return text === undefined ? undefined : (JSON.parse(text) as { configId: string }).configId;
 }
@@ -50,9 +50,9 @@ async function foreignContent(
   const addresses = addressesOf(state);
   if (addresses.length === 0 && !state.resources?.length) return undefined;
 
-  const owner = await ownerOf(dir);
-  // This config's own unfinished run may hold servers that never reached the config.
-  const unfinished = owner === configId && ownAddresses.length === 0;
+  const owner = await stateOwner(dir);
+  // This config's own run that stopped halfway may hold servers that never reached the config.
+  const unfinished = owner === configId && ownAddresses.every((ip) => addresses.includes(ip));
   const placed = addresses.length > 0 && addresses.every((ip) => ownAddresses.includes(ip));
   const ours = unfinished || (placed && (owner ?? configId) === configId);
   return ours ? undefined : addresses.join(', ') || '-';
@@ -76,7 +76,16 @@ export async function assertStateFolderOwn(
   if (foreign !== undefined) throw stateMismatch(refusal(foreign));
 }
 
+/** The names of the resources a state holds, or undefined when the folder has no state. An unreadable one throws. */
+export async function stateResources(dir: string): Promise<string[] | undefined> {
+  const text = await readOptional(dir, 'terraform.tfstate');
+  if (text === undefined) return undefined;
+  const { resources = [] } = JSON.parse(text) as TofuState;
+  return resources.filter((r) => r.mode !== 'data').map((r) => r.name ?? '');
+}
+
 /** Note in the folder which config provisions into it. Written before the first `apply`. */
 export async function recordStateOwner(dir: string, configId: string): Promise<void> {
+  await mkdir(dir, { recursive: true, mode: 0o700 });
   await writeFile(join(dir, OWNER_FILE), `${JSON.stringify({ configId })}\n`, { mode: 0o600 });
 }

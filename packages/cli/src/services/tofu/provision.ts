@@ -217,7 +217,10 @@ export async function createCloudMachine(
   );
 
   await executor.init({ debug: options.debug });
-  await executor.apply({ debug: options.debug });
+  await executor.apply(
+    (resources) => t('commands.machine.provision.wouldReplace', { name: machineName, resources }),
+    { debug: options.debug }
+  );
 
   const outputs: Partial<Record<string, { value: unknown }>> = await executor.getOutputs();
   const ipv4 = String(outputs.ipv4?.value ?? '');
