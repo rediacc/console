@@ -157,7 +157,7 @@ def proof_owner(label: str) -> str:
 
 
 def is_proof_owner(address: str) -> bool:
-    """Whether `address` is an owner `proof_owner` makes, that is, nobody's own: only for such a one may a script accept a legal text (operator, 2026-12-25)."""
+    """Whether `address` is an owner `proof_owner` makes, that is, nobody's own: only for such a one does a proof accept a legal text."""
     shape = r"%s\+[a-z0-9][a-z0-9-]*@%s" % (re.escape(PROOF_OWNER_LOCAL), re.escape(INFRA_DOMAIN))
     return re.fullmatch(shape, address) is not None
 
