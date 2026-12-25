@@ -10,6 +10,7 @@ import { getSubscriptionTokenState } from '../services/account/subscription-auth
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { purgeLineageRounds } from './backup-purge.js';
+import { sayWhatStays, sayWhoStays } from './repo-delete-backups-left.js';
 
 export type DeletedRepoConfig = {
   repositoryGuid: string;
@@ -70,15 +71,18 @@ export async function settleConfigEntry(
  *
  * Default: the lineage is marked orphaned on the server, which keeps its newest snapshots for the
  * orphan window and then expires them. `--purge-backups` deletes them now. A fork shares its
- * parent's lineage, so a fork delete leaves the lineage alone, and a purge for one is refused
- * before anything is deleted.
+ * parent's lineage, and so does an app that an older rdc restored: a delete leaves the lineage
+ * alone, a purge is refused before anything is deleted, and it is said what stays.
  */
 export async function settleCloudBackups(
   name: string,
   repoConfig: DeletedRepoConfig,
   purgeBackups: boolean
 ): Promise<void> {
-  if (isFork(repoConfig)) return;
+  if (isFork(repoConfig)) {
+    await sayWhatStays(name, repoConfig);
+    return;
+  }
   const lineage = repoConfig.grandGuid ?? repoConfig.repositoryGuid;
   const path = `/account/api/v1/backups/lineages/${encodeURIComponent(lineage)}`;
   if (purgeBackups) {
@@ -116,6 +120,7 @@ export async function settleCloudBackups(
         expires: orphan.orphanExpiresAt.slice(0, 10),
       })
     );
+    await sayWhoStays(name, lineage);
   } catch (error) {
     outputService.warn(
       t('commands.repo.delete.backupsOrphanFailed', {

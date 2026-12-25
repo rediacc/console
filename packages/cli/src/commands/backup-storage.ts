@@ -72,6 +72,8 @@ export interface BackupUsageResponse {
     chunkCount: number;
     logicalBytes: number;
     updatedAt: string;
+    /** Its repository was deleted then. An older server does not send it. */
+    orphanedAt?: string | null;
   }[];
 }
 
@@ -183,10 +185,33 @@ function registerBackupUsage(backup: Command): void {
           { key: 'updated', header: 'Updated' },
         ];
         outputService.print(outputService.format(rows, format, columns));
+        sayDeletedSources(usage.lineages, resolve);
       } catch (error) {
         handleError(error);
       }
     });
+}
+
+/** What is left under a deleted repository: its own backups expire, those of others stored there stay and count. */
+function sayDeletedSources(
+  lineages: BackupUsageResponse['lineages'],
+  resolve: (guid: string) => string
+): void {
+  const now = new Date().toISOString();
+  const deleted = new Map(
+    lineages.flatMap((l) =>
+      l.orphanedAt && l.orphanedAt <= now ? [[l.lineageGuid, l.orphanedAt]] : []
+    )
+  );
+  for (const [lineage, since] of deleted) {
+    const name = resolve(lineage);
+    const isNamed = name !== lineage;
+    const what = isNamed ? `"${name}"` : `The repository with the lineage ${lineage}`;
+    const target = isNamed ? name : `--lineage ${lineage}`;
+    outputService.info(
+      `${what} is deleted since ${since.slice(0, 10)}. Its own backups expire. Those of forks, and of apps that were restored from it, stay and count against the backup storage. What a purge of all of it would delete: rdc backup purge ${target} --dry-run`
+    );
+  }
 }
 
 interface ManifestsOptions {

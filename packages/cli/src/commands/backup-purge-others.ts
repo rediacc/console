@@ -105,15 +105,17 @@ async function guests(isWanted: (row: StreamRow) => boolean): Promise<GuestSnaps
   return found;
 }
 
+/** The other repositories with snapshots in this lineage. Throws when the account server cannot say it. */
+export const listGuests = (lineage: string): Promise<GuestSnapshots[]> =>
+  guests((r) => r.lineageGuid === lineage && !!r.repositoryGuid && r.repositoryGuid !== lineage);
+
 /**
  * The other repositories with snapshots in this lineage, which a purge of it deletes too. An account server that cannot
  * say it is no reason to refuse the purge, but the person is told that nobody looked.
  */
 export async function guestsOf(lineage: string): Promise<GuestSnapshots[]> {
   try {
-    return await guests(
-      (r) => r.lineageGuid === lineage && !!r.repositoryGuid && r.repositoryGuid !== lineage
-    );
+    return await listGuests(lineage);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     outputService.warn(t('commands.backup.purge.othersUnknown', { reason }));

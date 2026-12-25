@@ -54,9 +54,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
 }));
 
 const mockPrint = vi.hoisted(() => vi.fn());
+const mockInfo = vi.hoisted(() => vi.fn());
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
-    info: vi.fn(),
+    info: mockInfo,
     success: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),
@@ -141,6 +142,32 @@ describe('backup usage', () => {
     const printed = mockPrint.mock.calls.map((c) => String(c[0])).join('\n');
     expect(printed).toContain('shop');
     expect(printed).toContain('lin-1');
+    expect(mockInfo.mock.calls.join()).not.toContain('is deleted since');
+  });
+
+  it('says of whom the repository is deleted, and how to see what is left', async () => {
+    const past = '2026-12-01T00:00:00.000Z';
+    const lineage = (lineageGuid: string, orphanedAt: string | null) => ({
+      ...{ lineageGuid, orphanedAt, storedBytes: 1, liveBytes: 1, waitingBytes: 0 },
+      ...{ chunkCount: 1, logicalBytes: 1, updatedAt: past },
+    });
+    mockAccountServerFetch.mockResolvedValue({
+      ...{ usedBytes: 1, quotaBytes: 9, liveBytes: 1, leasedBytes: 0, chunkCount: 1 },
+      ...{ waitingBytes: 0, waitingChunks: 0, churnCapBytes: 0 },
+      // In two stores, not in the config, waiting out its days, and alive.
+      lineages: [
+        ...[lineage('lin-1', past), lineage('lin-1', past), lineage('gone', past)],
+        ...[lineage('later', '2999-01-01T00:00:00.000Z'), lineage('alive', null)],
+      ],
+    });
+    await run(['usage']);
+    const said = mockInfo.mock.calls.map((c) => String(c[0])).filter((l) => / is deleted /.test(l));
+    expect(said).toEqual([
+      expect.stringMatching(
+        /^"shop" is deleted since 2026-12-01.*rdc backup purge shop --dry-run$/
+      ),
+      expect.stringMatching(/lineage gone is deleted .*rdc backup purge --lineage gone --dry-run$/),
+    ]);
   });
 });
 
