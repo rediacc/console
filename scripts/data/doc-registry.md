@@ -3053,9 +3053,9 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `RENET_TAG` | ci-runner | - |
 | `RENET_TEST_EXTRA_TIERS` | ci-runner | - |
 | `RENET_TEST_PKGS` | ci-runner | - |
+| `RENET_TEST_REAL_LIBVIRT` | ci-runner | - |
 | `RENET_TOKEN` | ci-runner | - |
 | `RENET_VERSION` | ci-runner | - |
-| `RENET_VIRT_INSTALL_DRYRUN` | ci-runner | - |
 | `REPO` | tombstone | - |
 | `REPORT_ED25519_PRIVATE_KEY` | product-runtime | - |
 | `REPORT_ED25519_PRIVATE_KEY_ASIA` | secret | - |

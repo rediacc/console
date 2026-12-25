@@ -3141,8 +3141,8 @@ jobs:
       # Unit tests
       - name: Run renet tests
         env:
-          # Opts TestWindowsVirtInstallArgsDryRun in (it skips otherwise).
-          RENET_VIRT_INSTALL_DRYRUN: "1"
+          # Opts the two tests in that ask a real libvirt: this runner is thrown away after the job, no other computer sets it.
+          RENET_TEST_REAL_LIBVIRT: "1"
           # Leg 1 holds ACCOUNT_SERVER_URL, ACCOUNT_SERVER_API_KEY and
           # ACCOUNT_ED25519_PUBLIC_KEY from the steps above, so run-tests.sh runs
           # the subscription system tests there; it fails, never skips, when
