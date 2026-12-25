@@ -29,6 +29,7 @@ import {
 } from '../config-schema/index.js';
 import { aesEncryptToString, exportAesKey } from './aes.js';
 import { generateCek, generateServerSecret } from './cek.js';
+import type { ComparedMemberKey } from './compared-key.js';
 import { type ConfigContentKey, generateConfigKey } from './config-key.js';
 import { sealCekToMember } from './member-key.js';
 import type { SlotKdfParams, SlotMethod } from './slots.js';
@@ -49,11 +50,9 @@ export interface RotationHistoryRef {
   version: number;
 }
 
-/** A member the new CEK is sealed to: their member public key and its generation. */
+/** A member the new CEK is sealed to: their compared public key and its generation. */
 export interface RotationMember {
-  userId: string;
-  /** Base64 SPKI, exactly as `member_keys.spki` stores it. */
-  spki: string;
+  key: ComparedMemberKey;
   /** The member-key generation the seal is bound to. */
   memberKeyGeneration: number;
 }
@@ -167,12 +166,11 @@ export async function reencryptConfig(params: {
 }
 
 /**
- * Seal a new CEK to everyone who needs it, and re-wrap the initiator's own slots.
+ * Seal a new CEK to the members named, and wrap the initiator's own slots.
  *
- * Every member with a member key gets a seal, the initiator included (so a slot the initiator does
- * not re-wrap now, a recovery slot, catches up at its next use like anyone else's). The initiator's
- * listed slots are wrapped directly under the new CEK, so the initiator keeps working without
- * opening a seal. The server relays the seals as opaque strings and can open none.
+ * A member is named with a compared key; whoever is not named gets no seal and is invited again. The
+ * initiator gets none: their listed slots are wrapped directly under the new CEK. The server relays
+ * the seals as opaque strings and can open none.
  *
  * `newCek` is the freshly generated, extractable key; its bytes are read once and zeroed.
  */
@@ -198,11 +196,11 @@ export async function distributeNewCek(params: {
     const seals: RotationSeal[] = [];
     for (const member of params.members) {
       seals.push({
-        targetUserId: member.userId,
+        targetUserId: member.key.userId,
         memberKeyGeneration: member.memberKeyGeneration,
-        sealedCek: await sealCekToMember(cekRaw, member.spki, {
+        sealedCek: await sealCekToMember(cekRaw, member.key, {
           storeId: params.storeId,
-          userId: member.userId,
+          userId: member.key.userId,
           cekGeneration: params.cekGeneration,
           memberKeyGeneration: member.memberKeyGeneration,
         }),

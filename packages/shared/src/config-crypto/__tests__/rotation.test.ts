@@ -12,6 +12,8 @@
  * guard), so this test also pins that the subpath consumers use keeps working.
  */
 
+// From the package as well: a compared key is recognized only by the copy of the module that made it.
+import { ownMemberKey } from '@rediacc/shared/config-crypto';
 import {
   distributeNewCek,
   generateCek,
@@ -163,7 +165,7 @@ describe('org key change', () => {
       newCek,
       storeId: STORE_ID,
       cekGeneration: 2,
-      members: [{ userId: 'member', spki: member.spki, memberKeyGeneration: 1 }],
+      members: [{ key: await ownMemberKey(member.privateKey, 'member'), memberKeyGeneration: 1 }],
       slots: [{ method: 'passkey', kdfParams: initiatorParams, wrappingKey: initiatorWrappingKey }],
     });
 

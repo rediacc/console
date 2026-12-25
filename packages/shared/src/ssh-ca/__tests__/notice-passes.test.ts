@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { ownMemberKey } from '../../config-crypto/compared-key.js';
 import { generateMemberKeyPair } from '../../config-crypto/member-key.js';
 import {
   AuthorityNoticeError,
@@ -167,7 +168,11 @@ describe('presignPasses and the authority seal', () => {
       authorityGeneration: 1,
       memberKeyGeneration: 1,
     };
-    const sealed = await sealAuthorityToAdmin(authority.privateKey, admin.spki, ctx);
+    const sealed = await sealAuthorityToAdmin(
+      authority.privateKey,
+      await ownMemberKey(admin.privateKey, 'admin-1'),
+      ctx
+    );
     const signer = await openAuthoritySeal(sealed, admin.privateKey, ctx);
     expect(signer.extractable).toBe(false);
 
@@ -264,7 +269,11 @@ describe('presignPasses and the authority seal', () => {
       authorityGeneration: 2,
       memberKeyGeneration: 1,
     };
-    const sealed = await sealAuthorityToAdmin(authority.privateKey, admin.spki, ctx);
+    const sealed = await sealAuthorityToAdmin(
+      authority.privateKey,
+      await ownMemberKey(admin.privateKey, 'admin-1'),
+      ctx
+    );
     await expect(openAuthoritySeal(sealed, other.privateKey, ctx)).rejects.toThrow();
     await expect(
       openAuthoritySeal(sealed, admin.privateKey, { ...ctx, authorityGeneration: 1 })
@@ -284,9 +293,13 @@ describe('presignPasses and the authority seal', () => {
       authorityGeneration: 3,
       memberKeyGeneration: 1,
     };
-    const sealed = await sealAuthorityToAdmin(authority.privateKey, admin.spki, ctx);
+    const sealed = await sealAuthorityToAdmin(
+      authority.privateKey,
+      await ownMemberKey(admin.privateKey, 'admin-1'),
+      ctx
+    );
     const { signer, seals } = await resealAuthority(sealed, admin.privateKey, ctx, [
-      { userId: 'admin-2', spki: second.spki, memberKeyGeneration: 4 },
+      { key: await ownMemberKey(second.privateKey, 'admin-2'), memberKeyGeneration: 4 },
     ]);
     expect(signer.extractable).toBe(false);
     expect(seals.map((s) => [s.userId, s.memberKeyGeneration])).toEqual([['admin-2', 4]]);
@@ -331,10 +344,14 @@ describe('presignPasses and the authority seal', () => {
       authorityGeneration: 5,
       memberKeyGeneration: 1,
     };
-    const sealed = await sealAuthorityToAdmin(authority.privateKey, admin.spki, ctx);
+    const sealed = await sealAuthorityToAdmin(
+      authority.privateKey,
+      await ownMemberKey(admin.privateKey, 'admin-1'),
+      ctx
+    );
     const { seals } = await resealAuthority(sealed, admin.privateKey, ctx, [
-      { userId: 'admin-2', spki: second.spki, memberKeyGeneration: 4 },
-      { userId: 'admin-3', spki: third.spki, memberKeyGeneration: 7 },
+      { key: await ownMemberKey(second.privateKey, 'admin-2'), memberKeyGeneration: 4 },
+      { key: await ownMemberKey(third.privateKey, 'admin-3'), memberKeyGeneration: 7 },
     ]);
     expect(seals.map((s) => [s.userId, s.memberKeyGeneration])).toEqual([
       ['admin-2', 4],

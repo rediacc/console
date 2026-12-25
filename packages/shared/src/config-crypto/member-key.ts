@@ -12,12 +12,12 @@
  * member, the CEK generation and the member-key generation. The member opens the seal at the next
  * unlock with the private key one of their slots unwraps, and re-wraps their slots under the new CEK.
  *
- * The verification code lets an admin compare a member's public key out of band: the first 40 bits
- * of SHA-256("rediacc-member-code-v1" || spki || userId || 0x00 || storeId), 8 symbols of the
- * pairing alphabet in two groups (`XXXX-XXXX`).
+ * A CEK is sealed only to a {@link ComparedMemberKey}: a key whose code a person compared, or the caller's own
+ * (compared-key.ts).
  */
 
 import { aesDecryptFromString, aesEncryptToString, fromBase64, toBase64 } from './aes.js';
+import { type ComparedMemberKey, comparedSpki } from './compared-key.js';
 import { cekHandoffDecrypt, cekHandoffEncrypt } from './handoff.js';
 import type { SlotKdfParams } from './slots.js';
 import type { CekHandoffBlob } from './types.js';
@@ -29,12 +29,6 @@ const MEMBER_KEY_WRAP_SALT = 'rediacc-member-key-salt-v1';
 const MEMBER_KEY_WRAP_AAD = 'rediacc-member-key-wrap-aad-v1';
 /** Domain prefix of the binding a CEK seal is sealed under (handoff v2). */
 export const CEK_SEAL_BINDING = 'rediacc-cek-seal-v1';
-/** Domain prefix of the member verification code digest. */
-export const MEMBER_CODE_DOMAIN = 'rediacc-member-code-v1';
-
-/** 32 symbols, 5 bits each, without the letters that read like 0 and 1 (handoff.ts uses the same). */
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CODE_SYMBOLS = 8;
 
 function buf(data: Uint8Array): ArrayBuffer {
   if (data.byteOffset === 0 && data.byteLength === data.buffer.byteLength) {
@@ -189,17 +183,17 @@ export function cekSealBinding(ctx: CekSealContext): string {
 }
 
 /**
- * Seal CEK bytes to a member's public key (handoff v2, bound to {@link cekSealBinding}). Returns
+ * Seal CEK bytes to a member's compared key (handoff v2, bound to {@link cekSealBinding}). Returns
  * the JSON-serialized blob `cek_seals.sealed_cek` stores.
  */
 export async function sealCekToMember(
   cekRaw: Uint8Array,
-  memberSpki: string,
+  member: ComparedMemberKey,
   ctx: CekSealContext
 ): Promise<string> {
   const blob = await cekHandoffEncrypt(
     cekRaw,
-    await importMemberPublicKey(memberSpki),
+    await importMemberPublicKey(comparedSpki(member, ctx.userId)),
     cekSealBinding(ctx)
   );
   return JSON.stringify(blob);
@@ -223,38 +217,4 @@ export function openCekSeal(
     return Promise.reject(error);
   }
   return cekHandoffDecrypt(blob, memberPrivateKey, cekSealBinding(ctx));
-}
-
-/**
- * The member verification code: the first 40 bits of
- * SHA-256(domain || spki bytes || userId || 0x00 || storeId), formatted `XXXX-XXXX`.
- */
-export async function memberVerificationCode(
-  spki: string,
-  userId: string,
-  storeId: string
-): Promise<string> {
-  const parts = [
-    encoder.encode(MEMBER_CODE_DOMAIN),
-    fromBase64(spki),
-    encoder.encode(userId),
-    new Uint8Array([0]),
-    encoder.encode(storeId),
-  ];
-  const total = parts.reduce((n, p) => n + p.byteLength, 0);
-  const input = new Uint8Array(total);
-  let offset = 0;
-  for (const part of parts) {
-    input.set(part, offset);
-    offset += part.byteLength;
-  }
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buf(input)));
-  let symbols = '';
-  for (let i = 0; i < CODE_SYMBOLS; i++) {
-    const bit = i * 5;
-    const byte = bit >> 3;
-    const window = (digest[byte] << 8) | digest[byte + 1];
-    symbols += CODE_ALPHABET[(window >> (11 - (bit & 7))) & 0x1f];
-  }
-  return `${symbols.slice(0, 4)}-${symbols.slice(4)}`;
 }

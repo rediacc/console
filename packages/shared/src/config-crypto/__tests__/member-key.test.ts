@@ -10,8 +10,8 @@ import {
   generateMemberKeyPair,
   MemberKeySlotRefError,
   memberKeySlotRef,
-  memberVerificationCode,
   openCekSeal,
+  ownMemberKey,
   randomBytes,
   sealCekToMember,
   toBase64,
@@ -60,7 +60,11 @@ describe('member key wraps', () => {
 
     const cek = await generateCek();
     const raw = await exportAesKey(cek);
-    const sealed = await sealCekToMember(raw, pair.spki, sealCtx(ALICE));
+    const sealed = await sealCekToMember(
+      raw,
+      await ownMemberKey(pair.privateKey, ALICE),
+      sealCtx(ALICE)
+    );
     expect(toBase64(await openCekSeal(sealed, opened, sealCtx(ALICE)))).toBe(toBase64(raw));
   });
 
@@ -73,7 +77,11 @@ describe('member key wraps', () => {
     const moved = await wrapMemberPrivateKey(opened, recoverySecret, wrapCtx(recoveryRef));
     const again = await unwrapMemberPrivateKey(moved, recoverySecret, wrapCtx(recoveryRef));
     const raw = await exportAesKey(await generateCek());
-    const sealed = await sealCekToMember(raw, pair.spki, sealCtx(ALICE));
+    const sealed = await sealCekToMember(
+      raw,
+      await ownMemberKey(pair.privateKey, ALICE),
+      sealCtx(ALICE)
+    );
     expect(toBase64(await openCekSeal(sealed, again, sealCtx(ALICE)))).toBe(toBase64(raw));
   });
 
@@ -101,7 +109,11 @@ describe('CEK seals', () => {
     const alice = await generateMemberKeyPair();
     const bob = await generateMemberKeyPair();
     const raw = await exportAesKey(await generateCek());
-    const sealed = await sealCekToMember(raw, alice.spki, sealCtx(ALICE));
+    const sealed = await sealCekToMember(
+      raw,
+      await ownMemberKey(alice.privateKey, ALICE),
+      sealCtx(ALICE)
+    );
 
     expect(toBase64(await openCekSeal(sealed, alice.privateKey, sealCtx(ALICE)))).toBe(
       toBase64(raw)
@@ -122,26 +134,12 @@ describe('CEK seals', () => {
   it('a seal presented for another member or generation fails', async () => {
     const alice = await generateMemberKeyPair();
     const raw = await exportAesKey(await generateCek());
-    const sealed = await sealCekToMember(raw, alice.spki, sealCtx(ALICE, 2));
+    const sealed = await sealCekToMember(
+      raw,
+      await ownMemberKey(alice.privateKey, ALICE),
+      sealCtx(ALICE, 2)
+    );
     await expect(openCekSeal(sealed, alice.privateKey, sealCtx(BOB, 2))).rejects.toThrow();
     await expect(openCekSeal(sealed, alice.privateKey, sealCtx(ALICE, 3))).rejects.toThrow();
-  });
-});
-
-describe('memberVerificationCode', () => {
-  // A fixed X25519 SPKI (RFC 7748 section 6.1, Alice's public key) so the vector never moves.
-  const SPKI = 'MCowBQYDK2VuAyEAhSDwCYkwp1R0i33ctD73Wg2/Og0mOBr066SpjqqbTmo=';
-
-  it('matches the fixed vector', async () => {
-    expect(await memberVerificationCode(SPKI, ALICE, STORE)).toBe('KC9J-FNP2');
-  });
-
-  it('is two groups of four symbols and changes with the key, the user and the store', async () => {
-    const code = await memberVerificationCode(SPKI, ALICE, STORE);
-    expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
-    const other = await generateMemberKeyPair();
-    expect(await memberVerificationCode(other.spki, ALICE, STORE)).not.toBe(code);
-    expect(await memberVerificationCode(SPKI, BOB, STORE)).not.toBe(code);
-    expect(await memberVerificationCode(SPKI, ALICE, 'store-2')).not.toBe(code);
   });
 });

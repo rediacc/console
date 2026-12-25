@@ -9,6 +9,7 @@
  * only inside its window; an admin must sign in at least once per horizon or members run out.
  */
 
+import { type ComparedMemberKey, comparedSpki } from '../config-crypto/compared-key.js';
 import { cekHandoffDecrypt, cekHandoffEncrypt } from '../config-crypto/handoff.js';
 import { importMemberPublicKey } from '../config-crypto/member-key.js';
 import type { CekHandoffBlob } from '../config-crypto/types.js';
@@ -204,14 +205,14 @@ export function authoritySealBinding(ctx: AuthoritySealContext): string {
  */
 export async function sealAuthorityToAdmin(
   authorityPrivateKey: CryptoKey,
-  adminMemberSpki: string,
+  admin: ComparedMemberKey,
   ctx: AuthoritySealContext
 ): Promise<string> {
   const seed = await exportEd25519Seed(authorityPrivateKey);
   try {
     const blob = await cekHandoffEncrypt(
       seed,
-      await importMemberPublicKey(adminMemberSpki),
+      await importMemberPublicKey(comparedSpki(admin, ctx.userId)),
       authoritySealBinding(ctx)
     );
     return JSON.stringify(blob);
@@ -240,8 +241,7 @@ export async function openAuthoritySeal(
 
 /** An admin the authority is sealed to. */
 export interface AuthoritySealTarget {
-  userId: string;
-  spki: string;
+  key: ComparedMemberKey;
   memberKeyGeneration: number;
 }
 
@@ -269,16 +269,16 @@ export async function resealAuthority(
     for (const t of targets) {
       const blob = await cekHandoffEncrypt(
         seed,
-        await importMemberPublicKey(t.spki),
+        await importMemberPublicKey(comparedSpki(t.key, t.key.userId)),
         authoritySealBinding({
           storeId: ctx.storeId,
-          userId: t.userId,
+          userId: t.key.userId,
           authorityGeneration: ctx.authorityGeneration,
           memberKeyGeneration: t.memberKeyGeneration,
         })
       );
       seals.push({
-        userId: t.userId,
+        userId: t.key.userId,
         memberKeyGeneration: t.memberKeyGeneration,
         sealedPrivateKey: JSON.stringify(blob),
       });

@@ -82,6 +82,16 @@ export {
   generateFckSalt,
   verifyCommitment,
 } from './commitments.js';
+// Keys a person compared, and the codes they compare (Design C1)
+export {
+  ComparedMemberKey,
+  codeMatches,
+  comparedSpki,
+  compareMemberKey,
+  ownMemberCode,
+  ownMemberKey,
+  vaultCode,
+} from './compared-key.js';
 // Per-config content keys (envelope v4, D56)
 export type { ConfigContentKey, ConfigKeyBinding } from './config-key.js';
 export {
@@ -284,12 +294,10 @@ export {
   cekSealBinding,
   generateMemberKeyPair,
   importMemberPublicKey,
-  MEMBER_CODE_DOMAIN,
   MEMBER_KEY_WRAP_INFO,
   MemberKeySlotRefError,
   memberKeySlotRef,
   memberKeyWrapAad,
-  memberVerificationCode,
   openCekSeal,
   sealCekToMember,
   unwrapMemberPrivateKey,
@@ -416,7 +424,6 @@ export {
   unwrapCekForSlot,
   wrapCekForSlot,
 } from './slots.js';
-
 // Types
 export type {
   AesEncryptResult,
@@ -453,3 +460,9 @@ export {
   UnattendedSliceError,
   unattendedScopeDigest,
 } from './unattended-slice.js';
+export {
+  isCurrentVaultClient,
+  VAULT_CLIENT_HEADER,
+  VAULT_CLIENT_OUTDATED,
+  VAULT_CLIENT_VERSION,
+} from './vault-client.js';
