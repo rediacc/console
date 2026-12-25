@@ -41,6 +41,7 @@ import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
+import { argvHashOf } from '../ai/approvals.js';
 import { type AiToolGate, MCP_GATE } from '../ai/guards/pipeline.js';
 import { requestOf, runAiTool } from '../ai/tools.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
@@ -56,7 +57,7 @@ import type { BusyCounter } from './busy.js';
 import type { DispatchOutcome } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import { JOB_WAIT_CEILING_MS, JOB_WAIT_INTERVAL_MS } from './job-wait-limits.js';
-import { APPROVAL_WAIT_MS, approvedCallGate, askPerson } from './mcp-approval.js';
+import { APPROVAL_WAIT_MS, approvedCallGate, askPerson, pinnedArgs } from './mcp-approval.js';
 import { dispatcher, HandedBack, WindowPassed } from './mcp-call-dispatch.js';
 import {
   type Envelope,
@@ -104,6 +105,7 @@ function jobWaitIntervalMs(): number {
 interface CallContext {
   deps: ServeDeps;
   options: McpCallRouteOptions;
+  /** Replaced when the connection is opened anew after a person's yes ({@link approvedRun}). */
   handle: AgentGrantHandle;
   entry: McpToolEntry;
   requestId: string;
@@ -154,7 +156,7 @@ async function guarded(
   command: ContractCommand,
   request: ReturnType<typeof requestOf>,
   toolArgs: Record<string, unknown>,
-  gate: AiToolGate = MCP_GATE
+  gate: AiToolGate
 ): Promise<Ran> {
   const { handle, entry } = call;
   const waited = Date.now() - call.startedAt;
@@ -210,21 +212,48 @@ async function afterHold(
   const asked = { entry: command, request: { params, positionals } };
   const askable =
     answer.status === 'approval_required' && answer.code === NEEDS_PERSON && gate === MCP_GATE;
-  if (!askable) return { result: refusedCall(answer, asked) };
+  const pinned = askable && (await pinnedArgs(command, toolArgs, call.handle.config));
+  if (!pinned) return { result: refusedCall(answer, asked) };
+  const signed = requestOf(call.entry, command, pinned);
   const said = await askPerson(sessionsOf(call), {
     grantId: call.handle.grantId,
     secret: call.secret,
     entry: command,
-    params,
-    positionals,
+    params: signed.params,
+    positionals: signed.positionals,
     waitMs: Math.min(APPROVAL_WAIT_MS, call.attachMs),
   });
-  if (said.kind === 'approved') {
-    const yes = approvedCallGate({ pathKey: command.pathKey, params, positionals });
-    return await guarded(call, command, request, toolArgs, yes);
-  }
+  if (said.kind === 'approved') return await approvedRun(call, command, toolArgs, pinned);
   const notAsked = said.kind === 'not-asked' ? said.why : undefined;
-  return { result: personAnswer(said, asked) ?? refusedCall(answer, asked, notAsked) };
+  const shown = { entry: command, request: signed };
+  return { result: personAnswer(said, shown) ?? refusedCall(answer, asked, notAsked) };
+}
+
+/**
+ * Run the call the person approved. The connection is opened anew first, so it is judged by the config, the policy
+ * and the rights of this moment and not by those from before the wait: a withdrawn connection runs nothing. The call
+ * runs as it was made, since the rights of a connection name a repository as the call does; it has to mean the very
+ * repository the person signed (`pinned`), or the yes does not cover it.
+ */
+async function approvedRun(
+  call: CallContext,
+  command: ContractCommand,
+  toolArgs: Record<string, unknown>,
+  pinned: Record<string, unknown>
+): Promise<Ran> {
+  const opened = await openGrant(sessionsOf(call), call.handle.grantId, call.secret);
+  if (!('handle' in opened)) return { result: GRANT_ENDED };
+  call.handle = opened.handle;
+  const now = await pinnedArgs(command, toolArgs, call.handle.config);
+  const commandOf = (args: Record<string, unknown>) => {
+    const { params, positionals } = requestOf(call.entry, command, args);
+    return { pathKey: command.pathKey, params, positionals };
+  };
+  if (!now || argvHashOf(commandOf(now)) !== argvHashOf(commandOf(pinned))) {
+    const asked = { entry: command, request: commandOf(pinned) };
+    return { result: personAnswer({ kind: 'spent' }, asked) ?? GRANT_ENDED };
+  }
+  return await checkedRun(call, command, toolArgs, approvedCallGate(commandOf(toolArgs)));
 }
 
 /** The grant sessions the route was registered with (`registerMcpCallRoute` serves nothing without them). */
@@ -233,21 +262,38 @@ function sessionsOf({ deps }: CallContext): NonNullable<ServeDeps['agentGrants']
   return deps.agentGrants;
 }
 
+/** The refusal of a tool the grant does not list. */
+const outsideScope = (tool: string): CallToolResult =>
+  toolError('POLICY_DENIED', `The tool ${tool} is outside this grant's scope.`);
+
 /** Steps 3 to 5 for one call. */
 async function runTool(call: CallContext, args: Record<string, unknown>): Promise<Ran> {
-  const { entry, handle } = call;
+  const { entry } = call;
   const command = getCommand(entry.command);
   if (!command) {
     return { result: toolError('INVALID_REQUEST', `There is no tool named ${entry.name}.`) };
   }
   // A `confirm` an AI fills in is nobody's word (mcp-refusal.ts): the call is judged without it.
-  const toolArgs = omitKey(omitKey(args, 'page'), 'confirm');
+  return await checkedRun(call, command, omitKey(omitKey(args, 'page'), 'confirm'), MCP_GATE);
+}
+
+/** The grant's scope for one call, then steps 4 and 5. */
+async function checkedRun(
+  call: CallContext,
+  command: ContractCommand,
+  toolArgs: Record<string, unknown>,
+  gate: AiToolGate
+): Promise<Ran> {
+  const { entry, handle } = call;
+  if (!scopeAdmitsTool(handle.scope, entry)) {
+    return { result: outsideScope(entry.name) };
+  }
   const request = requestOf(entry, command, toolArgs);
   const refusal = await globRefusal(handle.scope, command, request, handle.config);
   if (refusal) {
     return { result: toolError('POLICY_DENIED', refusal.reason, { missing: refusal.missing }) };
   }
-  return await guarded(call, command, request, toolArgs);
+  return await guarded(call, command, request, toolArgs, gate);
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -378,16 +424,23 @@ export function registerMcpCallRoute(
     if (!('handle' in opened)) return c.json(opened.body, opened.status);
     const { handle } = opened;
     if (!scopeAdmitsTool(handle.scope, entry)) {
-      const outside = toolError('POLICY_DENIED', `The tool ${tool} is outside this grant's scope.`);
-      return c.json({ result: outside });
+      return c.json({ result: outsideScope(tool) });
     }
-    const answer = await answerCall(
-      { deps, options, handle, entry, requestId, attachMs, secret, startedAt: Date.now() },
-      args
-    );
+    const startedAt = Date.now();
+    const call: CallContext = {
+      deps,
+      options,
+      handle,
+      entry,
+      requestId,
+      attachMs,
+      secret,
+      startedAt,
+    };
+    const answer = await answerCall(call, args);
     // A grant run changes only its own copy of the document. The change never leaves in clear: it is sealed under the
     // grant's intent key and waits on the account server for its person's approval, or is dropped, and the call says which.
-    const configIntents = sliceRecorderOf(handle.config)?.intents();
+    const configIntents = sliceRecorderOf(call.handle.config)?.intents();
     if (!configIntents) return c.json(answer);
     const change = await postAgentGrantIntents(
       sessions,

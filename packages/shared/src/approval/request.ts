@@ -113,6 +113,8 @@ export const ActionRequestSummarySchema = z.object({
   grand: z.boolean(),
   requesterLabel: z.string().max(200),
   deviceLabel: z.string().max(200).nullable(),
+  /** The team whose config the command runs on, or `null` for the organization's; the account server fills it in, for a grant's request only. */
+  configTeam: z.string().max(200).nullable().optional(),
 });
 type ActionRequestSummary = z.infer<typeof ActionRequestSummarySchema>;
 

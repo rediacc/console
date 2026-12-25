@@ -28,6 +28,8 @@ export const GRANT_APPROVAL_LIMITS = {
   /** New requests one grant may raise within {@link ACTION_REQUEST_TTL_MS}. */
   raises: 5,
   windowMs: ACTION_REQUEST_TTL_MS,
+  /** After this many declined ones in that time the grant asks for nothing until it is over. */
+  declines: 2,
 } as const;
 
 /** Why a call cannot be put to the person: what it does is out of reach over MCP, or the page could not show all of it. */
@@ -36,6 +38,9 @@ export type CannotAsk = 'command' | 'hidden-value';
 function isSet(value: unknown): boolean {
   return value !== undefined && value !== null && value !== false;
 }
+
+/** Options that let a run overwrite what it should stop at, or act on more than the one repository it names. */
+const WIDENING_PARAMS = ['force', 'all', 'include-forks'] as const;
 
 /** Whether the page would draw a placeholder for one of these values. */
 function hides(
@@ -51,7 +56,8 @@ function hides(
 
 /**
  * Whether a held call may be put to the person, or why not. Out of reach whatever the person says: a delete, a
- * command that cannot be undone or whose way back is unknown, a key, slot, policy or machine-secret change, and a
+ * command that cannot be undone or whose way back is unknown, one that can lose data only a backup brings back
+ * (`needsRecoveryPoint`: merge, pull, restore), any `--force`, a run over every repository, a key, slot, policy or machine-secret change, and a
  * reveal, whose result would go through the AI. A value the page would draw as a placeholder (a shell command, a
  * free name) is not asked about either, since the person would approve what they cannot read.
  *
@@ -65,7 +71,9 @@ export function grantMayAsk(
   if (!entry || !undoable || isDeleteCommand(entry.pathKey)) return { ok: false, why: 'command' };
   const run = { params: slots.params ?? {}, positionals: slots.positionals ?? {} };
   const out = new Set(['delete', 'secret-reveal', 'key-change', 'machine-secret']);
-  if (gateReasons(entry, run).some((reason) => out.has(reason))) {
+  const loses = entry.reversibility?.needsRecoveryPoint === true;
+  const wide = WIDENING_PARAMS.some((name) => isSet(run.params[name]));
+  if (loses || wide || gateReasons(entry, run).some((reason) => out.has(reason))) {
     return { ok: false, why: 'command' };
   }
   const hidden = hides(entry, 'params', run.params) || hides(entry, 'positionals', run.positionals);

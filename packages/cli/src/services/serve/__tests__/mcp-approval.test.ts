@@ -60,6 +60,7 @@ interface Row {
   /** What the person signed; another digest than the row's is a hostile account server. */
   signed?: string;
   receiptFor?: string;
+  receiptId?: string;
 }
 
 /** The action-request routes as the account server answers them, with the person's hand in `decide`. */
@@ -70,7 +71,7 @@ function requestServer() {
     off: false,
     switchedOff: (): boolean => server.off,
     /** Runs before a poll is answered: the person deciding while the call waits. */
-    beforePoll: (): void => undefined,
+    beforePoll: (): void | Promise<void> => undefined,
     decide(status: 'approved' | 'declined', over: Partial<Row> = {}) {
       const row = rows[rows.length - 1] as Row;
       Object.assign(row, { status, nonce: newApprovalNonce(), signed: row.digest, ...over });
@@ -79,7 +80,7 @@ function requestServer() {
       const body: unknown = JSON.parse(init?.body as string);
       if (path === '/action-requests/grant') return await raise(body, init);
       const id = /^\/action-requests\/([^/]+)\/poll$/.exec(path)?.[1];
-      server.beforePoll();
+      await server.beforePoll();
       return await poll(id, (body as { pollSecret: string }).pollSecret);
     },
   };
@@ -136,7 +137,7 @@ function requestServer() {
     return json({
       status: 'consumed',
       receipt: {
-        requestId: row.id,
+        requestId: row.receiptId ?? row.id,
         digest: row.digest,
         userId: 'user-1',
         requesterId: row.receiptFor ?? row.grantId,
@@ -230,9 +231,10 @@ async function boot(over: Partial<Parameters<typeof makeGrant>[0]> = {}, ids = [
       matchCode?: string;
     };
   };
-  return { call, requests, executed };
+  return { call, requests, executed, sessions, account };
 }
 
+type World = Awaited<ReturnType<typeof boot>>;
 const DOWN = ['repo_down', { ref: 'demo' }] as const;
 
 beforeEach(() => {
@@ -250,7 +252,8 @@ describe('a call that changes an original', () => {
     expect(first.next?.url).toBe(`https://account.test/account/approve/${requests.rows[0]?.id}`);
     expect(first.message).toContain(first.next?.url);
     expect(first.message).toContain(first.matchCode);
-    expect(requests.rows[0]?.command).toBe('rdc repo down demo');
+    expect(requests.rows[0]?.command).toBe('rdc repo down demo:latest@machine-a');
+    expect(first.message).toContain('`rdc repo down demo:latest@machine-a`');
 
     // The same call again waits; without an answer it says so and asks nobody a second time.
     const again = await call(...DOWN);
@@ -320,10 +323,61 @@ describe('a call that changes an original', () => {
   });
 });
 
+describe('what changed while the call waited', () => {
+  it.each([
+    ['a push of the withdrawal', (w: World) => w.sessions.revoke('g_one')],
+    [
+      'the config store, which no longer knows the connection',
+      (w: World) => {
+        w.account.grants.delete('g_one');
+        w.account.refused.add('g_one');
+      },
+    ],
+  ])('a connection withdrawn during the wait runs nothing: %s', async (_what, withdraw) => {
+    const world = await boot();
+    await world.call(...DOWN);
+    world.requests.beforePoll = () => {
+      world.requests.decide('approved');
+      withdraw(world);
+    };
+    expect((await world.call(...DOWN)).code).toBe('REDIACC_GRANT_REVOKED');
+    expect(world.executed).toEqual([]);
+  });
+
+  it('a repository that moved while the call waited is not the one that was signed', async () => {
+    const world = await boot();
+    await world.call(...DOWN);
+    const config = structuredClone(configOf('cfg-g_one', MACHINE));
+    config.resources!.machines!['machine-b'] = { ip: '10.9.9.8', user: 'deploy', port: 22 };
+    config.resources!.repositories!.demo!.placement = { machine: 'machine-b' };
+    world.requests.beforePoll = async () => {
+      world.requests.decide('approved');
+      await world.account.bump('g_one', config);
+    };
+    const answer = await world.call(...DOWN);
+    expect(answer.message).toContain('ran nothing');
+    expect(world.executed).toEqual([]);
+  });
+
+  it('a yes for the original runs on that one only: the same name, moved to another machine, is another command', async () => {
+    const world = await boot();
+    await world.call(...DOWN);
+    world.requests.decide('approved');
+    const config = structuredClone(configOf('cfg-g_one', MACHINE));
+    config.resources!.machines!['machine-b'] = { ip: '10.9.9.8', user: 'deploy', port: 22 };
+    config.resources!.repositories!.demo!.placement = { machine: 'machine-b' };
+    await world.account.bump('g_one', config);
+    expect((await world.call(...DOWN)).code).toBe('PENDING_APPROVAL');
+    expect(world.requests.rows.at(-1)?.command).toBe('rdc repo down demo:latest@machine-b');
+    expect(world.executed).toEqual([]);
+  });
+});
+
 describe('a receipt that does not fit', () => {
   it.each([
     ['signed for another command', { signed: 'b'.repeat(64) }],
     ['made for another connection', { receiptFor: 'g_two' }],
+    ['the receipt of another request', { receiptId: 'another' }],
   ])('runs nothing when it was %s', async (_what, over) => {
     const { call, requests, executed } = await boot();
     await call(...DOWN);
@@ -348,6 +402,10 @@ describe('what is never put to the person', () => {
     ['repo_delete', { ref: 'demo' }],
     ['repo_exec', { ref: 'demo', cmd: 'rm -rf /data' }],
     ['machine_deprovision', { name: MACHINE }],
+    // Approved, each of these would lose data that only a backup brings back.
+    ['repo_merge', { ref: 'demo', from: 'demo:x', force: true }],
+    ['repo_pull', { ref: 'demo', from_machine: 'machine-a', force: true }],
+    ['repo_push', { ref: 'demo', to_machine: 'machine-a', force: true }],
   ])('%s', async (tool, args) => {
     const { call, requests, executed } = await boot();
     const answer = await call(tool, args);

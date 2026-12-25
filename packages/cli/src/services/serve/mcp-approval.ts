@@ -30,12 +30,35 @@ import {
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import { deriveAuthTag } from '@rediacc/shared/config-crypto';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { parseRef } from '@rediacc/shared/ref';
+import { placementViewFromConfig, resolveMachine } from '../addressing/resolve-machine.js';
 import { argvHashOf } from '../ai/approvals.js';
 import type { AiToolGate } from '../ai/guards/pipeline.js';
 import type { AgentGrantSessions } from './agent-grant-session.js';
 import { parseSecret } from './agent-grant-wire.js';
 
 const ROUTE = '/account/api/v1/action-requests';
+
+/**
+ * The call as the person signs it: its repository with name, tag and machine, so that the page shows which one it is
+ * and a name that comes to mean another repository later makes another command.
+ * Undefined when the call names no single repository of the config.
+ */
+export async function pinnedArgs(
+  { repoPositional }: Pick<ContractCommand, 'repoPositional'>,
+  args: Record<string, unknown>,
+  config: RdcConfig
+): Promise<Record<string, unknown> | undefined> {
+  const ref = repoPositional ? args[repoPositional] : undefined;
+  if (!repoPositional || typeof ref !== 'string') return undefined;
+  try {
+    const { tag, machine } = await resolveMachine(ref, placementViewFromConfig(config));
+    return { ...args, [repoPositional]: `${parseRef(ref).name}:${tag}@${machine}` };
+  } catch {
+    return undefined;
+  }
+}
 
 /** How long a repeated call waits for the person, so that a yes in time still leaves the run its share of the window. */
 export const APPROVAL_WAIT_MS = 30_000;
@@ -189,7 +212,7 @@ async function raiseBody(sessions: AgentGrantSessions, call: PersonCall, secret:
 /** The answer of a finished poll, or undefined while the person has not decided. */
 async function settled(
   reply: Reply | undefined,
-  expected: { digest: string; requesterId: string; now: number }
+  expected: { digest: string; requesterId: string; requestId: string; now: number }
 ): Promise<PersonAnswer | undefined> {
   // No answer, or asked too soon: the next poll tells.
   if (!reply || reply.status === 429 || reply.status >= 500) return undefined;
@@ -199,7 +222,9 @@ async function settled(
   if (status === 'declined') return { kind: 'declined' };
   if (status !== 'consumed') return { kind: 'spent' };
   const checked = await checkActionReceipt(receipt, expected);
-  return checked.ok ? { kind: 'approved' } : { kind: 'spent' };
+  // The account server names the approver; which person that is, this server cannot tell from anything it holds.
+  const own = (receipt as { requestId?: unknown }).requestId === expected.requestId;
+  return checked.ok && own ? { kind: 'approved' } : { kind: 'spent' };
 }
 
 /** Poll one request until the person decides or the call's wait is over. */
@@ -217,6 +242,7 @@ async function awaited(
     const answer = await settled(reply, {
       digest: raise.digest,
       requesterId: call.grantId,
+      requestId: request.id,
       now: clock.now(),
     });
     if (answer || clock.now() + POLL_EVERY_MS >= until) return answer;
