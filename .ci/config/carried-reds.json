@@ -67,6 +67,13 @@
         "ingest:local-root-grants"
       ],
       "reason": "Off-box state on bench, not code: since 2026-12-24T16:21Z the root-grants check reports `personal_org.ambiguous` on bench-eu, because the operator's bench account owns a second organization beside its own 35eb74dc. It is 0fd3a781, 'Premium bench', made at 12:00Z that day by the side session cyber for the first Premium chats and no longer needed. The other targets report no drift (`root_grants --target all --dry-run`, 2026-12-24T17:33Z: three AMBER operator items, which are allowed). Lift: drop this entry when the organization is gone and the next probe posts green."
+    },
+    {
+      "gate": "check:ci-ops-health",
+      "findings": [
+        "ingest:local-machine-l1vm"
+      ],
+      "reason": "State of a local test machine, not code: since 2026-12-25T08:42Z the health check of the ops VM l1vm (192.168.111.11) reports rediacc-netaudit.service running a replaced binary, after the proof of migration 0242 put another renet there. The session cyber runs its round with release 4.0.1 on this VM until its own word, so no service is restarted there now. Lift: drop this entry when that round has ended, the VM carries the branch's renet with restarted services and the next probe posts green."
     }
   ]
 }
