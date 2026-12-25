@@ -28,6 +28,8 @@ export interface CliExitErrorOptions {
    * (e.g. propagating a remote exit code verbatim) want an explicit value.
    */
   exitCode?: number;
+  /** Facts a program needs to act on the failure, the `data` of the JSON envelope. Never a secret. */
+  data?: Record<string, unknown>;
 }
 
 export class CliExitError extends Error {
@@ -37,6 +39,7 @@ export class CliExitError extends Error {
   readonly next?: NextAction;
   readonly retryable?: boolean;
   readonly guidance?: string;
+  readonly data?: Record<string, unknown>;
 
   constructor(code: string, message: string, options: CliExitErrorOptions = {}) {
     super(message);
@@ -47,6 +50,7 @@ export class CliExitError extends Error {
     this.next = options.next;
     this.retryable = options.retryable;
     this.guidance = options.guidance;
+    this.data = options.data;
   }
 }
 

@@ -41,6 +41,14 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   SSH_AUTH_FAILED: 'user',
   // An executor refused a machine with no pinned host key: the operator pins it (`rdc machine scan-keys`).
   SSH_HOST_KEY_UNPINNED: 'user',
+  // The first login of `machine add` with a password: the person checks the server, the password or the server's settings.
+  HOST_KEY_CHANGED: 'user',
+  PASSWORD_REFUSED: 'user',
+  PASSWORD_LOGIN_OFF: 'user',
+  SECOND_FACTOR: 'user',
+  PASSWORD_EXPIRED: 'user',
+  KEY_NOT_ACCEPTED: 'user',
+  UNREACHABLE: 'environment',
   // A push that sends a stored own SSH key was refused without consent (services/config/stored-key-consent.ts): the operator passes --allow-stored-key.
   STORED_KEY_CONSENT_REQUIRED: 'user',
   // An executor refused a command that asks before it acts, because the request was not confirmed (services/serve/command-dispatch.ts): the caller confirms it, or passes --yes.

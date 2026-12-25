@@ -46,6 +46,33 @@ export const ERROR_CODES = {
   DETACHED: 'DETACHED',
 } as const satisfies Record<ErrorCode, ErrorCode>;
 
+/**
+ * What the first login of `machine add` with a password answers with (services/machine/add-with-password.ts). The web
+ * console and the AI card tell the failures apart by these names, so a served command carries them on its result too.
+ */
+export type FirstLoginErrorCode =
+  | 'HOST_KEY_CHANGED'
+  | 'PASSWORD_REFUSED'
+  | 'PASSWORD_LOGIN_OFF'
+  | 'SECOND_FACTOR'
+  | 'PASSWORD_EXPIRED'
+  | 'KEY_NOT_ACCEPTED'
+  | 'UNREACHABLE';
+
+const FIRST_LOGIN_EXIT_CODES: Record<FirstLoginErrorCode, number> = {
+  HOST_KEY_CHANGED: EXIT_CODES.STATE_MISMATCH,
+  PASSWORD_REFUSED: EXIT_CODES.PERMISSION_DENIED,
+  PASSWORD_LOGIN_OFF: EXIT_CODES.PERMISSION_DENIED,
+  SECOND_FACTOR: EXIT_CODES.PERMISSION_DENIED,
+  PASSWORD_EXPIRED: EXIT_CODES.PERMISSION_DENIED,
+  KEY_NOT_ACCEPTED: EXIT_CODES.PERMISSION_DENIED,
+  UNREACHABLE: EXIT_CODES.NETWORK_ERROR,
+};
+
+export const FIRST_LOGIN_ERROR_CODES: ReadonlySet<string> = new Set(
+  Object.keys(FIRST_LOGIN_EXIT_CODES)
+);
+
 /** The exit codes a caller may retry as is: the network, a rate limit, the API. */
 const RETRYABLE_EXIT_CODES: ReadonlySet<number> = new Set([
   EXIT_CODES.NETWORK_ERROR,
@@ -95,6 +122,7 @@ export function errorToExitCode(code: string): number {
     [ERROR_CODES.INFRA_FAILED]: EXIT_CODES.INFRA_FAILED,
     [ERROR_CODES.BUSY]: EXIT_CODES.BUSY,
     [ERROR_CODES.DETACHED]: EXIT_CODES.DETACHED,
+    ...FIRST_LOGIN_EXIT_CODES,
   };
   return map[code] ?? EXIT_CODES.GENERAL_ERROR;
 }
@@ -133,4 +161,6 @@ export interface CliError {
   guidance?: string;
   /** Structured next-action hint, rendered in both JSON and TTY output. */
   next?: NextAction;
+  /** Facts a program needs to act on the failure; the JSON envelope carries them as its `data`. */
+  data?: Record<string, unknown>;
 }

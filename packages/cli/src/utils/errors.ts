@@ -14,6 +14,7 @@ import { errorOrigin } from '../types/error-origins.js';
 import {
   type CliError,
   ERROR_CODES,
+  FIRST_LOGIN_ERROR_CODES,
   isRetryableExitCode,
   type NextAction,
   ValidationError,
@@ -80,8 +81,11 @@ export function namedFailureOf(error: unknown): NamedFailure | undefined {
       ...(error.connectTarget && { connectTarget: error.connectTarget }),
     };
   }
-  // A provisioner refusal keeps its code across `rdc serve`, so a proxied caller can act on it.
-  if (error instanceof CliExitError && error.code.startsWith('RENET_')) {
+  // A provisioner refusal and a failed first login keep their code across `rdc serve`, so a served caller can act on it.
+  if (
+    error instanceof CliExitError &&
+    (error.code.startsWith('RENET_') || FIRST_LOGIN_ERROR_CODES.has(error.code))
+  ) {
     return { errorCode: error.code, guidance: error.guidance };
   }
   const named = sshConnectError(error);
@@ -115,7 +119,7 @@ function outputJsonError(cliError: CliError): void {
   const envelope = {
     success: false,
     command: outputService.getCommandName() ?? DEFAULTS.TELEMETRY.UNKNOWN,
-    data: null,
+    data: cliError.data ?? null,
     errors: [
       {
         code: cliError.code,
@@ -347,6 +351,17 @@ function namedCliError(error: unknown): CliError | undefined {
   return remoteConfigError(error) ?? sshConnectError(error) ?? accessError(error);
 }
 
+/** The fields a CliExitError sets beside its code, message and exit code. */
+function optionalFields(error: CliExitError): Partial<CliError> {
+  return {
+    ...(error.details?.length && { details: error.details }),
+    ...(error.retryable !== undefined && { retryable: error.retryable }),
+    ...(error.next && { next: error.next }),
+    ...(error.guidance && { guidance: error.guidance }),
+    ...(error.data && { data: error.data }),
+  };
+}
+
 /**
  * Normalize various error types into a consistent CliError structure.
  */
@@ -358,10 +373,7 @@ function normalizeError(error: unknown): CliError {
       code: error.code,
       message: error.message,
       exitCode: error.exitCode,
-      ...(error.details?.length && { details: error.details }),
-      ...(error.retryable !== undefined && { retryable: error.retryable }),
-      ...(error.next && { next: error.next }),
-      ...(error.guidance && { guidance: error.guidance }),
+      ...optionalFields(error),
     };
   }
 
