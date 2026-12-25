@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { commandsInstead, fieldsInstead } from '../meant.js';
 
 describe('a field that does not exist', () => {
-  const FIELDS = ['strategy', 'cron', 'datastore-path'];
+  const FIELDS = ['strategy', 'cron', 'datastore-path'] as const;
 
   it('hears its real name when only the spelling of the separator differs', () => {
     expect(fieldsInstead('datastore_path', FIELDS)).toBe('; its name is datastore-path');
@@ -24,7 +24,12 @@ describe('a field that does not exist', () => {
 });
 
 describe('a command that does not exist', () => {
-  const COMMANDS = ['backup strategy set', 'backup strategy bind', 'backup schedule', 'repo up'];
+  const COMMANDS = [
+    'backup strategy set',
+    'backup strategy bind',
+    'backup schedule',
+    'repo up',
+  ] as const;
 
   it('hears the commands beside it', () => {
     expect(commandsInstead('backup strategy create', COMMANDS)).toBe(
