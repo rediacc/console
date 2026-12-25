@@ -85,10 +85,7 @@ SCOPED_GROUPS = {
     "r2-lifecycle": ("Workers R2 Storage Write",),
     # `backup_d1`: `wrangler d1 export --remote` of the account databases.
     "backup-d1": ("D1 Write",),
-    # `backup_d1.export_sealed` (PLAN-d1-recovery-readiness Design 4): object write on d1-exports-{eu,us,asia} only, a per-bucket R2 token of the deploy profile (`cf-job-d1-export-write`); the token is created by box DR4, not here.
-    "d1-export-write": ("Workers R2 Storage Write",),
-    # `ops/d1_recover.py` (Design 6): object read on the same three buckets only (`cf-job-d1-export-read`), bound to the `d1-recover` profile alone.
-    "d1-recover": ("Workers R2 Storage Read",),
+    # The sealed exports have no row here: their two tokens reach the d1-exports-* buckets alone, as S3 key pairs (`cf-job-d1-export-write` and `-read` in private/account/scripts/rotation/cf-job-tokens.json), and a token minted here would reach every bucket of the account.
     # `cf_ai_gateway`: create, read and update the AI gateways, nothing else (the dashboard calls it AI Gateway Edit).
     "ai-gateway": ("AI Gateway Write",),
     # T4: POST .../workers/observability/telemetry/query names Workers Observability Write.

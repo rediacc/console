@@ -1,11 +1,12 @@
 """Recover rows lost from a production D1 database out of a plaintext export (agent/plans/PLAN-d1-recovery-readiness.md, box DR3).
 
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_recover fetch    --region eu [--key <object> --out <dir>]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_recover stage    --region eu --export <file> [--execute]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_recover diff     --scratch <name> --table T [--production <db>] [--out <dir>]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_recover apply    --plan <file> --plan-sha256 <hex> [--confirm-production]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.d1_recover teardown --scratch <name> [--execute]
 
-THE VERBS. `stage` imports an export into a scratch database `recover-<region>-<stamp>` (the same jurisdiction as the region), empties the token and session tables, and registers a two-hour TTL with the inventory registry. `diff` lists the primary keys that the scratch copy holds and production lacks, and writes a plan file (table, primary-key columns, keys, the export's sha256, both database names) whose own sha256 it prints. `apply` checks that sha256, refuses rows of a purged org or user, takes a D1 bookmark, writes `rollback.sql`, runs plain INSERTs (never OR REPLACE), re-reads every row and runs `PRAGMA foreign_key_check`. `teardown` deletes the scratch database.
+THE VERBS. `fetch` lists the sealed exports in the region's private bucket, and with `--key` downloads one, still sealed, into `--out`. `stage` imports an export into a scratch database `recover-<region>-<stamp>` (the same jurisdiction as the region), empties the token and session tables, and registers a two-hour TTL with the inventory registry. `diff` lists the primary keys that the scratch copy holds and production lacks, and writes a plan file (table, primary-key columns, keys, the export's sha256, both database names) whose own sha256 it prints. `apply` checks that sha256, refuses rows of a purged org or user, takes a D1 bookmark, writes `rollback.sql`, runs plain INSERTs (never OR REPLACE), re-reads every row and runs `PRAGMA foreign_key_check`. `teardown` deletes the scratch database.
 
 DRY RUN BY DEFAULT. `stage` and `teardown` change nothing without `--execute`, `apply` changes nothing without `--confirm-production`, and `diff` only reads and writes the plan file.
 
@@ -17,7 +18,7 @@ THE OPENER SEAM. `EXPORT_OPENER` turns what `--export` names into a plaintext fi
 
 THE BACKEND SEAM. `Backend` is the whole of the database access: `WranglerBackend` drives `wrangler d1` through `deploy.clone_d1` and the inventory registry, `SqliteBackend` serves the tests from local files.
 
-CREDENTIALS. The wrangler backend reads `CLOUDFLARE_API_TOKEN` from the environment, like `deploy.clone_d1`; the bench rehearsal (box DR6) supplies it through `bws_env exec`.
+CREDENTIALS. `fetch` reads the key pair of the token that can only read the export buckets, which the profile `d1-recover` alone binds. The wrangler backend reads `CLOUDFLARE_API_TOKEN` from the environment, like `deploy.clone_d1`; the bench rehearsal (box DR6) supplies it through `bws_env exec`.
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from rediacc_ci.deploy import clone_d1, deploy_record, deploy_signer
 from rediacc_ci.housekeeping import cf_inventory
+from rediacc_ci.ops import backup_d1
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Sequence
@@ -66,6 +68,7 @@ ORG_COLUMNS = ("org_id",)
 USER_COLUMNS = ("user_id", "owner_user_id")
 IDENT = re.compile(r"\A[A-Za-z_][A-Za-z0-9_]*\Z")
 REGION = re.compile(r"\A[a-z][a-z0-9-]*\Z")
+EXPORT_KEY = re.compile(r"\A[A-Za-z0-9-]+/[A-Za-z0-9-]+\.rdx\Z")
 HEX64 = re.compile(r"\A[0-9a-f]{64}\Z")
 CREATE_TABLE = re.compile(
     r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[\"`\[]?([A-Za-z_][A-Za-z0-9_]*)", re.IGNORECASE
@@ -383,6 +386,38 @@ def _has_table(backend: Backend, db: str, table: str) -> bool:
 # ---- verbs -------------------------------------------------------------------
 
 
+def cmd_fetch(args: argparse.Namespace, transport: backup_d1.Transport | None = None) -> int:
+    pair = (
+        os.environ.get("CLOUDFLARE_JOB_D1_EXPORT_READ_ACCESS_KEY_ID", ""),
+        os.environ.get("CLOUDFLARE_JOB_D1_EXPORT_READ_SECRET_ACCESS_KEY", ""),
+    )
+    if not all(pair):
+        raise RecoverError("the read key pair is not set; run under the profile d1-recover")
+    extra = {"transport": transport} if transport else {}
+    try:
+        bucket, _ = backup_d1.export_bucket(args.region)
+        if not args.key:
+            answer = backup_d1.s3_request("GET", bucket, "?list-type=2", pair, **extra).decode()
+            keys = re.findall(r"<Key>([^<]+)</Key>", answer)
+            for key in keys:
+                say(key)
+            more = "<IsTruncated>true</IsTruncated>" in answer
+            say("fetch: %s: %d export(s)%s" % (bucket, len(keys), ", and more" if more else ""))
+            return 0
+        if not EXPORT_KEY.fullmatch(args.key):
+            raise RecoverError("--key is not the name of a sealed export")
+        body = backup_d1.s3_request("GET", bucket, args.key, pair, **extra)
+    except backup_d1.ExportError as exc:
+        raise RecoverError(str(exc)) from None
+    out = pathlib.Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / args.key.rsplit("/", maxsplit=1)[1]
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as handle:
+        handle.write(body)
+    say("fetch: %s, sha256 %s" % (path, hashlib.sha256(body).hexdigest()))
+    return 0
+
+
 def cmd_stage(args: argparse.Namespace, backend: Backend, now: Callable[[], str]) -> int:
     if not REGION.fullmatch(args.region):
         raise RecoverError("--region is not a region name")
@@ -611,6 +646,10 @@ def build_parser() -> argparse.ArgumentParser:
         prog="d1_recover", description=(__doc__ or "").split("\n", maxsplit=1)[0]
     )
     sub = p.add_subparsers(dest="verb", required=True)
+    f = sub.add_parser("fetch")
+    f.add_argument("--region", required=True)
+    f.add_argument("--key")
+    f.add_argument("--out", default=".backups/d1-recover")
     s = sub.add_parser("stage")
     s.add_argument("--region", required=True)
     s.add_argument("--export", required=True)
@@ -642,6 +681,8 @@ def main(
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 2
     try:
+        if args.verb == "fetch":
+            return cmd_fetch(args)
         be = backend or WranglerBackend()
         if args.verb == "stage":
             return cmd_stage(args, be, now)

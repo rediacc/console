@@ -20,6 +20,7 @@ import dataclasses
 import datetime
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,8 @@ import typing
 from rediacc_ci import log, paths
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
+from rediacc_ci.deploy import set_account_worker_secrets
+from rediacc_ci.drills import wire
 from rediacc_ci.ops import bench_preflight, cf_auth, export_seal
 
 ACCOUNT_ID = cf_auth.DEFAULT_ACCOUNT_ID
@@ -123,6 +126,9 @@ EXPORT_BUCKETS = {
     "asia": ("d1-exports-asia", None),
 }
 STAGE_ROOT = pathlib.Path("/dev/shm")
+S3_TIMEOUT_S = 600.0
+# (method, url, body, headers) -> (status, body bytes); raises OSError on a transport failure.
+Transport = typing.Callable[[str, str, bytes | None, dict[str, str]], tuple[int, bytes]]
 
 
 class ExportError(Exception):
@@ -156,8 +162,67 @@ def export_bucket(region: str) -> tuple[str, str | None]:
         raise ExportError("no export bucket for region %r" % region) from None
 
 
-def upload_export(bucket: str, object_key: str, path: pathlib.Path, env: dict[str, str]) -> None:
-    """`wrangler r2 object put` of one sealed file into its private bucket. Its output is not echoed; a failure names the exit status only."""
+def _send(method: str, url: str, body: bytes | None, headers: dict[str, str]) -> tuple[int, bytes]:
+    return wire.http_bytes(method, url, body, headers, json_body=False, timeout=S3_TIMEOUT_S)
+
+
+def s3_request(
+    method: str,
+    bucket: str,
+    path: str,
+    pair: tuple[str, str],
+    body: bytes | None = None,
+    *,
+    transport: Transport = _send,
+) -> bytes:
+    """One signed request to an export bucket on R2's S3 endpoint, the only API that takes a token limited to buckets. `path` is an object key or a `?query`; `pair` is (access key id, secret). One attempt: the buckets are locked, so a repeat of an upload whose answer was lost would be refused as an overwrite. A failure names the status and R2's error code, never the key pair."""
+    jurisdiction = next((j for b, j in EXPORT_BUCKETS.values() if b == bucket), None)
+    base = set_account_worker_secrets.apply_jurisdiction(
+        "https://%s%s" % (ACCOUNT_ID, set_account_worker_secrets.R2_HOST), jurisdiction or ""
+    )
+    url = "%s/%s%s" % (base, bucket, path if path.startswith("?") else "/" + path)
+    headers = wire.sigv4_headers(method, url, body or b"", "auto", *pair)
+    if body is not None:
+        headers["Content-Type"] = "application/octet-stream"
+    try:
+        status, answer = transport(method, url, body, headers)
+    except OSError as exc:
+        raise ExportError(
+            "%s on %s got no answer (%s)" % (method, bucket, type(exc).__name__)
+        ) from None
+    if not 200 <= status < 300:
+        code = re.search(rb"<Code>(\w+)</Code>", answer)
+        raise ExportError(
+            "%s on %s answered HTTP %d%s"
+            % (method, bucket, status, " " + code.group(1).decode() if code else "")
+        )
+    return answer
+
+
+def write_pair() -> tuple[str, str] | None:
+    """The key pair of the token limited to the export buckets (`cf-job-d1-export-write`), or None when this process has none. Half a pair is an error: falling back would hide a broken binding."""
+    key_id = os.environ.get("CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID", "")
+    secret = os.environ.get("CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY", "")
+    if bool(key_id) != bool(secret):
+        raise ExportError(
+            "only one of CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID and CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY is set"
+        )
+    return (key_id, secret) if key_id else None
+
+
+def upload_export(
+    bucket: str,
+    object_key: str,
+    path: pathlib.Path,
+    env: dict[str, str],
+    *,
+    transport: Transport = _send,
+) -> None:
+    """Upload one sealed file into its private bucket: over S3 with the token limited to the export buckets when this process has its key pair, else `wrangler r2 object put` with the token of `env`, which needs R2 rights on the whole account. Wrangler's output is not echoed; a failure names the status only."""
+    pair = write_pair()
+    if pair:
+        s3_request("PUT", bucket, object_key, pair, path.read_bytes(), transport=transport)
+        return
     jurisdiction = next((j for b, j in EXPORT_BUCKETS.values() if b == bucket), None)
     argv = [*wrangler.ARGV, "r2", "object", "put", "%s/%s" % (bucket, object_key)]
     argv += ["--file=%s" % path, "--remote", "--content-type=application/octet-stream"]

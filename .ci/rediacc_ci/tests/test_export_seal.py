@@ -251,3 +251,101 @@ def test_bucket_per_region() -> None:
     assert backup_d1.export_bucket("asia") == ("d1-exports-asia", None)
     with pytest.raises(backup_d1.ExportError):
         backup_d1.export_bucket("mars")
+
+
+# ------------------------------------------------------------ the upload with the token limited to the export buckets
+
+PAIR = {
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_ACCESS_KEY_ID": "id-1",
+    "CLOUDFLARE_JOB_D1_EXPORT_WRITE_SECRET_ACCESS_KEY": "secret-1",
+}
+
+
+def _bind(monkeypatch: pytest.MonkeyPatch, held: dict[str, str]) -> None:
+    for name in PAIR:
+        monkeypatch.delenv(name, raising=False)
+    for name, value in held.items():
+        monkeypatch.setenv(name, value)
+
+
+@pytest.mark.parametrize(
+    ("bucket", "label"), [("d1-exports-eu", ".eu"), ("d1-exports-us", ""), ("d1-exports-asia", "")]
+)
+def test_the_key_pair_uploads_over_s3_in_the_jurisdiction_of_the_bucket(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, bucket: str, label: str
+) -> None:
+    monkeypatch.setattr(subprocess, "run", lambda *_a, **_k: pytest.fail("wrangler was started"))
+    _bind(monkeypatch, PAIR)
+    path = tmp_path / "x.rdx"
+    path.write_bytes(b"sealed")
+    seen: list[tuple] = []
+
+    def send(method: str, url: str, body: bytes | None, headers: dict) -> tuple[int, bytes]:
+        seen.append((method, url, body, headers))
+        return 200, b""
+
+    backup_d1.upload_export(bucket, "account-x/a.rdx", path, {}, transport=send)
+    [(method, url, body, headers)] = seen
+    host = "https://%s%s.r2.cloudflarestorage.com" % (backup_d1.ACCOUNT_ID, label)
+    assert (method, url, body) == ("PUT", "%s/%s/account-x/a.rdx" % (host, bucket), b"sealed")
+    assert headers["x-amz-content-sha256"] == hashlib.sha256(b"sealed").hexdigest()
+    assert "Credential=id-1/" in headers["Authorization"]
+    assert "secret-1" not in str(seen)
+
+
+def test_a_refused_or_lost_upload_is_one_attempt_and_an_error(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _bind(monkeypatch, PAIR)
+    path = tmp_path / "x.rdx"
+    path.write_bytes(b"sealed")
+    calls: list[str] = []
+
+    def refused(*_a: object) -> tuple[int, bytes]:
+        calls.append("refused")
+        return 403, b"<Error><Code>AccessDenied</Code></Error>"
+
+    def lost(*_a: object) -> tuple[int, bytes]:
+        calls.append("lost")
+        raise OSError("reset")
+
+    with pytest.raises(backup_d1.ExportError, match="HTTP 403 AccessDenied"):
+        backup_d1.upload_export("d1-exports-us", "a/a.rdx", path, {}, transport=refused)
+    with pytest.raises(backup_d1.ExportError, match="got no answer"):
+        backup_d1.upload_export("d1-exports-us", "a/a.rdx", path, {}, transport=lost)
+    assert calls == ["refused", "lost"]
+
+
+def test_without_the_key_pair_wrangler_uploads_and_half_a_pair_is_refused(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "x.rdx"
+    path.write_bytes(b"sealed")
+    ran: list[list[str]] = []
+
+    def run(argv: list[str], **_k: object) -> subprocess.CompletedProcess[str]:
+        ran.append(argv)
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    _bind(monkeypatch, {})
+    backup_d1.upload_export("d1-exports-eu", "a/a.rdx", path, {})
+    assert "d1-exports-eu/a/a.rdx" in ran[0]
+    assert "--jurisdiction=eu" in ran[0]
+    for name, value in PAIR.items():
+        _bind(monkeypatch, {name: value})
+        with pytest.raises(backup_d1.ExportError, match="only one of"):
+            backup_d1.upload_export("d1-exports-eu", "a/a.rdx", path, {})
+    assert len(ran) == 1
+
+
+@pytest.mark.parametrize("slug", ["cf-job-d1-export-write", "cf-job-d1-export-read"])
+def test_the_tokens_reach_exactly_the_export_buckets(slug: str) -> None:
+    doc = json.loads((ROOT / "private/account/scripts/rotation/cf-job-tokens.json").read_text())
+    token = doc["tokens"][slug]
+    assert [(b["name"], b.get("jurisdiction")) for b in token["buckets"]] == list(
+        backup_d1.EXPORT_BUCKETS.values()
+    )
+    assert token["account"] == token["zone"] == []
+    source = pathlib.Path(backup_d1.__file__).with_name(token["jobs"][0].rsplit(".", 1)[1] + ".py")
+    assert all('"%s"' % name in source.read_text() for name in token["bitwardenSecretNames"])

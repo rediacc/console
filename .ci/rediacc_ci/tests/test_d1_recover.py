@@ -267,3 +267,36 @@ def test_teardown_refuses_a_non_scratch_name(world):
     _tmp, prod, _scratch, backend = world
     assert d1_recover.main(["teardown", "--scratch", "prod", "--execute"], backend=backend) != 0
     assert prod.exists()
+
+
+def test_fetch_lists_and_downloads_one_sealed_export(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    urls: list[str] = []
+
+    def send(method: str, url: str, body: bytes | None, _headers: dict) -> tuple[int, bytes]:
+        assert (method, body) == ("GET", None)
+        urls.append(url)
+        if "list-type" in url:
+            return 200, b"<ListBucketResult><Key>account-eu/a-1.rdx</Key></ListBucketResult>"
+        return 200, b"sealed"
+
+    def fetch(*argv: str) -> int:
+        return d1_recover.cmd_fetch(
+            d1_recover.build_parser().parse_args(["fetch", "--region", "eu", *argv]), send
+        )
+
+    with pytest.raises(d1_recover.RecoverError, match="profile d1-recover"):
+        fetch()
+    monkeypatch.setenv("CLOUDFLARE_JOB_D1_EXPORT_READ_ACCESS_KEY_ID", "id-1")
+    monkeypatch.setenv("CLOUDFLARE_JOB_D1_EXPORT_READ_SECRET_ACCESS_KEY", SECRET)
+    assert fetch() == 0
+    assert "account-eu/a-1.rdx" in capsys.readouterr().out
+    out = tmp_path / "out"
+    assert fetch("--key", "account-eu/a-1.rdx", "--out", str(out)) == 0
+    assert (out / "a-1.rdx").read_bytes() == b"sealed"
+    assert (out / "a-1.rdx").stat().st_mode & 0o777 == 0o600
+    assert all(".eu.r2.cloudflarestorage.com/d1-exports-eu" in url for url in urls)
+    with pytest.raises(d1_recover.RecoverError, match="not the name"):
+        fetch("--key", "../a.rdx", "--out", str(out))
+    assert SECRET not in capsys.readouterr().out
