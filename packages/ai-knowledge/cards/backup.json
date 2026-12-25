@@ -20,9 +20,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
     }
   },
   "backup cancel": {
@@ -125,8 +125,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-09",
-      "sourceHash": "83e4a4aac11373cf096e8308db4533720c88d3663e294bf4b89d93f7448f38b6"
+      "at": "2026-12-25",
+      "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
     }
   },
   "backup manifests": {
@@ -150,9 +150,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
     }
   },
   "backup reconcile": {
@@ -229,8 +229,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-09",
-      "sourceHash": "83e4a4aac11373cf096e8308db4533720c88d3663e294bf4b89d93f7448f38b6"
+      "at": "2026-12-25",
+      "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
     }
   },
   "backup retention preview": {
@@ -592,9 +592,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
     }
   },
   "backup verify": {
@@ -618,9 +618,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "72a5371637fde9e950b4479307ec2e9045ab4f49eb661e3b0c3592e93dbbbfa7"
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
     }
   }
 }
