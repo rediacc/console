@@ -7,7 +7,7 @@ order: 2
 language: en
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "7507efebf32a3cdb"
+sourceHash: "7c0660964b27a37c"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -944,6 +944,7 @@ rdc datastore delete <datastore> [options]
 |------|-------------|----------|---------|
 | `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.datastore.delete.forceOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--forget-record` | {{t:cli.commands.datastore.delete.forgetOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-datastore-delete-card"></a>
@@ -1479,6 +1480,10 @@ rdc machine restart-services <name> [options]
 
 - restart machine services
 - restart the Rediacc services
+
+**{{t:cliReference.cardLabels.notFor}}**
+
+- one app is to be restarted: stop its repository, then repo up {{t:cliReference.cardLabels.useInstead}}: [`rdc repo down`](#cli-local-repo-down)
 
 
 <a id="cli-local-machine-scan-keys"></a>

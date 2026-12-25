@@ -7970,6 +7970,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--forget-record",
+              "descriptionKey": "commands.datastore.delete.forgetOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,
