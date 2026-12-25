@@ -63,6 +63,12 @@ One MCP server runs per region. Each agent connects to the URL of one grant, whi
 
 The [tool reference](/en/docs/ai-agents-mcp-tools) lists every tool with its description and whether it is destructive, plus example conversations.
 
+When an agent connects, the server sends a short introduction: what an original and a fork are, what this connection may do, and what to do after a refusal. The `help` tool searches every `rdc` command and the English docs. It answers with the exact command line, the tool that runs it if there is one, and the docs page. Every connection has it, and it changes nothing.
+
+Some AI apps load every tool of a server at once. For those, choose **Fill in the 20 essential tools** when creating the grant. Apps that look tools up when they need them work best with the full list.
+
+A refused call says what is missing and, where a person can act, names the command or the page.
+
 ## Safety
 
 Grand (original) repositories stay closed to an agent unless a human opts in before the agent starts, and only where the organization policy allows it. Forks need no opt-in.

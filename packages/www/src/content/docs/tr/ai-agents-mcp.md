@@ -65,6 +65,12 @@ Her bölgede bir MCP sunucusu çalışır. Her ajan, bir yapılandırmayı, bir 
 
 [Araç başvurusu](/en/docs/ai-agents-mcp-tools), her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler.
 
+Bir ajan bağlandığında sunucu kısa bir tanıtım gönderir: özgün depo ve fork nedir, bu bağlantı neler yapabilir ve bir retten sonra ne yapılır. `help` aracı tüm `rdc` komutlarında ve İngilizce belgelerde arama yapar. Tam komut satırını, varsa onu çalıştıran aracı ve belge sayfasını verir. Her bağlantıda bulunur ve hiçbir şeyi değiştirmez.
+
+Bazı yapay zeka uygulamaları bir sunucunun tüm araçlarını aynı anda yükler. Bunlar için grant oluştururken **Temel 20 aracı doldur** seçeneğini kullanın. Araçları gerektiğinde arayan uygulamalar tam listeyle en iyi sonucu verir.
+
+Reddedilen bir çağrı neyin eksik olduğunu söyler ve bir insanın yapabileceği bir şey varsa komutu veya sayfayı belirtir.
+
 ## Güvenlik
 
 Grand (özgün) depolar, bir insan ajan başlamadan önce izin vermedikçe ve yalnızca organizasyon politikası buna izin verdiği yerde ajana kapalı kalır. Fork'lar için izin gerekmez.

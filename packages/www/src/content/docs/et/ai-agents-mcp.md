@@ -65,6 +65,12 @@ Igas regioonis töötab üks MCP server. Iga agent ühendub ühe loa URL-iga, mi
 
 [Tööriistade viide](/et/docs/ai-agents-mcp-tools) loetleb iga tööriista koos kirjeldusega ja märkega, kas see on hävitav, ning näidisvestlused.
 
+Kui agent ühendub, saadab server lühikese sissejuhatuse: mis on originaal ja fork, mida see ühendus tohib teha ja mida teha pärast keeldumist. Tööriist `help` otsib kõigist `rdc` käskudest ja ingliskeelsest dokumentatsioonist. See vastab täpse käsurea, seda käivitava tööriista (kui see on olemas) ja dokumentatsiooni lehega. See on igas ühenduses ega muuda midagi.
+
+Mõni tehisintellekti rakendus laadib kõik serveri tööriistad korraga. Nende jaoks vali granti loomisel **Täida 20 põhitööriista**. Rakendused, mis otsivad tööriistu vajaduse korral, töötavad kõige paremini täieliku loendiga.
+
+Keeldutud kutse ütleb, mis puudub, ja nimetab käsu või lehe, kui inimene saab midagi teha.
+
 ## Ohutus
 
 Grand (originaal) hoidlad jäävad agendile suletuks, kui inimene pole enne agendi käivitamist nõusolekut andnud, ja ainult seal, kus organisatsiooni poliitika seda lubab. Hargnemised ei vaja nõusolekut.

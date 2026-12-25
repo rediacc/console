@@ -65,6 +65,12 @@ Pro Region läuft ein MCP-Server. Jeder Agent verbindet sich mit der URL eines G
 
 Die [Tool-Referenz](/de/docs/ai-agents-mcp-tools) listet jedes Tool mit seiner Beschreibung und der Angabe, ob es destruktiv ist, sowie Beispielgespräche.
 
+Beim Verbinden sendet der Server dem Agenten eine kurze Einführung: was ein Original und ein Fork sind, was diese Verbindung darf und was nach einer Ablehnung zu tun ist. Das Tool `help` durchsucht alle `rdc`-Befehle und die englische Dokumentation. Es antwortet mit der genauen Befehlszeile, dem Tool, das sie ausführt, falls es eines gibt, und der Dokumentationsseite. Jede Verbindung hat es, und es ändert nichts.
+
+Manche KI-Apps laden alle Tools eines Servers auf einmal. Wählen Sie für diese beim Erstellen des Grants **Die 20 wichtigsten Werkzeuge eintragen**. Apps, die Tools bei Bedarf nachschlagen, arbeiten mit der vollständigen Liste am besten.
+
+Ein abgelehnter Aufruf sagt, was fehlt, und nennt den Befehl oder die Seite, wo ein Mensch etwas tun kann.
+
 ## Sicherheit
 
 Grand-Repositories (Originale) bleiben für einen Agenten geschlossen, solange sich kein Mensch vor dem Start des Agenten dafür entscheidet, und das nur dort, wo die Organisationsrichtlinie es erlaubt. Forks brauchen keine Zustimmung.

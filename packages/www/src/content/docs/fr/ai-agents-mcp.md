@@ -65,6 +65,12 @@ Un serveur MCP s'exécute par région. Chaque agent se connecte à l'URL d'une a
 
 La [référence des outils](/fr/docs/ai-agents-mcp-tools) liste chaque outil avec sa description et son caractère destructeur, ainsi que des exemples de conversations.
 
+Lorsqu'un agent se connecte, le serveur envoie une courte introduction : ce que sont un original et un fork, ce que cette connexion peut faire, et que faire après un refus. L'outil `help` cherche dans toutes les commandes `rdc` et dans la documentation anglaise. Il répond avec la ligne de commande exacte, l'outil qui l'exécute s'il existe, et la page de documentation. Chaque connexion en dispose, et il ne modifie rien.
+
+Certaines applications d'IA chargent tous les outils d'un serveur en une fois. Pour celles-ci, choisissez **Remplir les 20 outils essentiels** lors de la création du grant. Les applications qui cherchent les outils au besoin fonctionnent mieux avec la liste complète.
+
+Un appel refusé dit ce qui manque et, lorsqu'une personne peut agir, indique la commande ou la page.
+
 ## Sécurité
 
 Les dépôts grand (originaux) restent fermés à un agent tant qu'un humain n'a pas donné son accord avant le démarrage de l'agent, et seulement là où la politique de l'organisation l'autorise. Les forks n'exigent aucun accord.

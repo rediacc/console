@@ -65,6 +65,12 @@ Se ejecuta un servidor MCP por región. Cada agente se conecta a la URL de una c
 
 La [referencia de herramientas](/es/docs/ai-agents-mcp-tools) lista cada herramienta con su descripción y si es destructiva, además de conversaciones de ejemplo.
 
+Cuando un agente se conecta, el servidor envía una breve introducción: qué son un original y un fork, qué puede hacer esta conexión y qué hacer tras un rechazo. La herramienta `help` busca en todos los comandos de `rdc` y en la documentación en inglés. Responde con la línea de comando exacta, la herramienta que la ejecuta si existe, y la página de documentación. Todas las conexiones la tienen y no cambia nada.
+
+Algunas aplicaciones de IA cargan todas las herramientas de un servidor a la vez. Para ellas, elija **Rellenar las 20 herramientas esenciales** al crear el grant. Las aplicaciones que buscan las herramientas cuando las necesitan funcionan mejor con la lista completa.
+
+Una llamada rechazada dice qué falta y, cuando una persona puede actuar, indica el comando o la página.
+
 ## Seguridad
 
 Los repositorios grand (originales) permanecen cerrados para un agente salvo que una persona lo autorice antes de que el agente arranque, y solo donde la política de la organización lo permita. Los forks no necesitan autorización.
