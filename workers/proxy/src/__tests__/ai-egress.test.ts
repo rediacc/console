@@ -274,19 +274,16 @@ describe('AiEgress forward', () => {
       string,
       unknown
     >;
+    // Exactly these: the gateway keeps them until somebody deletes them, so none may name or lead to a person.
     expect(Object.keys(metadata).sort((a, b) => a.localeCompare(b))).toEqual([
       'company_id',
-      'conversation_id',
       'org_id',
       'price_version',
       'reservation_id',
-      'user_id',
     ]);
     expect(metadata).toMatchObject({
       company_id: COMPANY,
       org_id: ORG,
-      user_id: 'user-1',
-      conversation_id: 'conv-1',
       price_version: PRICE_TABLE_VERSION,
     });
     expect(metadata.reservation_id).toBe(

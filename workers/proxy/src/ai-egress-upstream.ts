@@ -31,8 +31,6 @@ interface Gateway {
 /** The ids of one call, for the gateway log the reconcile reads. */
 interface CallIds {
   orgId: string;
-  userId: string;
-  conversationId: string;
   reservationId: string;
   /** The company the Worker serves, or `shared` or `bench`: the gateway splits its spending limit by it. */
   companyId: string;
@@ -47,12 +45,14 @@ export function gatewayUrl(
   return `${gateway}/${endpoint === 'messages' ? 'anthropic/v1/messages' : 'compat/chat/completions'}`;
 }
 
-/** The `cf-aig-metadata` value of D7: six entries of at most ten, the join key of the reconcile and the company the gateway's spending limit is split by. */
+/**
+ * The `cf-aig-metadata` value of D7: the join key of the reconcile and the company the gateway's spending limit is
+ * split by. No user and no conversation: the gateway keeps its log until somebody deletes it, and our ledger knows both by the
+ * reservation.
+ */
 function aiMetadata(ids: CallIds): string {
   return JSON.stringify({
     org_id: ids.orgId,
-    user_id: ids.userId,
-    conversation_id: ids.conversationId,
     reservation_id: ids.reservationId,
     price_version: PRICE_TABLE_VERSION,
     company_id: ids.companyId,

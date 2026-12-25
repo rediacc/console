@@ -12,7 +12,7 @@
  *   4. a model absent from the price table, of a tier not offered here (`offeredTiers`), or called in the other format, is 403 `model-not-allowed`, and a Messages call on a Worker without the provider's key (`AI_ANTHROPIC_KEY`) is 503 `ai-unavailable`, both before any reservation (D2);
  *   5. `reserve` on the org's ledger holds the worst case; a refusal is answered with its ledger code (D5), and a ledger that cannot answer is 503 `ledger-unavailable` (fail closed);
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for an OpenAI stream, `stream_options.include_usage` forced on, so the final chunk always reports usage (a Messages stream always does);
- *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret `AI_GATEWAY_TOKEN` and, on a Messages call alone, carrying a second one, our provider key `AI_ANTHROPIC_KEY`, as `x-api-key`, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id`, `price_version` and `company_id` (D7; the last from this Worker's own config, never from the container), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
+ *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret `AI_GATEWAY_TOKEN` and, on a Messages call alone, carrying a second one, our provider key `AI_ANTHROPIC_KEY`, as `x-api-key`, with `cf-aig-metadata` carrying `org_id`, `reservation_id`, `price_version` and `company_id` (D7; no user or conversation, and the last from this Worker's own config, never from the container), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
  * The body streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released. A spent budget of our gateway is answered as 503 `ai-limit-reached`, any other refusal about our own key, payment or spend limit as 503 `ai-unavailable`, and one about our rate limit as 429 `ai-busy`, never in the provider's words (`readRefusal`); of the upstream's headers only the ones in `passedHeaders` go back.
  *
@@ -502,7 +502,7 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
       upstream = await askGateway(
         admitted.row.endpoint,
         gateway,
-        { orgId, userId, conversationId, reservationId, companyId },
+        { orgId, reservationId, companyId },
         request,
         clampedBody(admitted, reserved.maxTokens)
       );

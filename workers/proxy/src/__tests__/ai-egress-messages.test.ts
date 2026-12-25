@@ -77,6 +77,8 @@ describe('a Messages call leaving the egress', () => {
     // The Worker's key, never the one the container sent.
     expect(header('x-api-key')).toBe(ANTHROPIC_KEY);
     expect(JSON.parse(header('cf-aig-metadata') ?? '{}')).toMatchObject({ org_id: ORG });
+    // Who asks, and in which conversation, is for our ledger alone.
+    expect(JSON.stringify([...(sent?.headers ?? [])])).not.toMatch(/user-1|conv-1/);
     // The ledger keeps the id of the price row.
     expect(calls.reserves[0]?.request.model).toBe(PREMIUM);
   });
