@@ -11,6 +11,7 @@ Both are anti-vacuous by count: every stem `guards.stems()` names is compared or
 import importlib
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -194,11 +195,19 @@ def stub_guard(run):
     return types.SimpleNamespace(run=run)
 
 
+# An age counted in whole seconds moves on between the two runs: "is 2397 s old" and "is 2398 s old" (block_writer_brief, 2026-12-25). Its number is left out of the comparison, the words around it are not.
+AGE_RE = re.compile(r"\bis \d+ s old\b")
+
+
+def _ageless(value):
+    return AGE_RE.sub("is <age> s old", value) if isinstance(value, str) else value
+
+
 def divergence(label, want, got):
-    """None when the two `(rc, stdout, stderr)` triples are identical, else a message naming every field that differs."""
+    """None when the two `(rc, stdout, stderr)` triples are identical but for an age in seconds, else a message naming every field that differs."""
     lines = []
     for name, a, b in zip(("rc", "stdout", "stderr")[: len(want)], want, got, strict=True):
-        if a != b:
+        if _ageless(a) != _ageless(b):
             lines.append("  %s\n    process    %r\n    in-process %r" % (name, a, b))
     return (
         ("%s: the in-process answer differs from the real process\n" % label + "\n".join(lines))
@@ -326,6 +335,17 @@ def test_control_a_planted_divergence_is_reported(monkeypatch):
     assert "  rc\n" in problem, (
         "CONTROL FAILED: the plant was reported on the wrong field:\n%s" % problem
     )
+
+
+def test_an_age_in_seconds_is_no_divergence_and_every_other_difference_is():
+    want = (2, "", "the lease snapshot is 2397 s old (window 600 s)")
+    assert divergence("x", want, (2, "", "the lease snapshot is 2398 s old (window 600 s)")) is None
+    for other in (
+        (0, "", want[2]),
+        (2, "", "the lease snapshot is 2397 s old (window 700 s)"),
+        (2, "", "the lease snapshot is unreadable"),
+    ):
+        assert divergence("x", want, other) is not None
 
 
 def test_control_the_dispatcher_argv_is_the_only_one_answered_in_process():
