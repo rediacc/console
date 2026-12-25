@@ -1141,12 +1141,13 @@ Grow or shrink a datastore. This is an offline operation: the repositories insid
 
 ### rdc datastore delete <datastore>
 
-Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed.
+Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it.
 
 **Options:**
 
 - `-y, --yes`: Skip confirmation prompt
 - `--force`: Delete even though repositories still point at it. Their data goes with it.
+- `--forget-record`: Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Destroys a storage pool.

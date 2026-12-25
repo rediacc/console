@@ -43,10 +43,12 @@ import {
 import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { assertImagesNamed } from '../services/repo/orphan-repos.js';
-import { stateMismatch } from '../utils/cli-exit-error.js';
+import { ERROR_CODES } from '../types/errors.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
-import { askConfirm } from '../utils/prompt.js';
+import { askConfirm, askInPerson } from '../utils/prompt.js';
 import { assertMachineExists } from './_validate.js';
 
 interface DebugOpt {
@@ -795,6 +797,52 @@ function registerSnapshot(datastore: Command): void {
     });
 }
 
+interface DeleteOptions extends DebugOpt {
+  yes?: boolean;
+  force?: boolean;
+  forgetRecord?: boolean;
+}
+
+type Backend = Awaited<ReturnType<typeof getDatastore>>['backend'];
+
+/** Where the data of a datastore is, for a sentence that says it stays. */
+const placeOf = (backend: Backend): string =>
+  backend.kind === 'rbd'
+    ? `${backend.pool}/${backend.image}`
+    : `${backend.machine}:${backend.path}`;
+
+/** A detached datastore cannot be listed, so nobody knows whose repositories a delete would take. */
+function detachedRefusal(ref: string, backend: Backend): string {
+  const place = placeOf(backend);
+  const machine = backend.kind === 'local' ? backend.machine : '<machine>';
+  return [
+    t('services.destroyGuard.nobodyLooked', { what: `datastore "${ref}" (${place})` }),
+    t('errors.datastore.deleteDetached', { ref, place, machine }),
+  ].join(' ');
+}
+
+/** Take the record of a detached datastore out of the config and touch no data. A person decides, never an agent or --yes. */
+async function forgetRecordOnly(
+  ref: string,
+  backend: Backend,
+  host: string | undefined
+): Promise<void> {
+  if (isAgentEnvironment()) {
+    throw new CliExitError(
+      ERROR_CODES.PERMISSION_DENIED,
+      t('errors.datastore.forgetByAgent', { ref })
+    );
+  }
+  if (host) throw stateMismatch(t('errors.datastore.forgetAttached', { ref, machine: host }));
+  const place = placeOf(backend);
+  if (!(await askInPerson(t('commands.datastore.delete.forgetConfirm', { ref, place })))) {
+    outputService.info(t('commands.datastore.delete.aborted'));
+    return;
+  }
+  await forgetDatastore(ref);
+  outputService.success(t('commands.datastore.delete.forgotten', { ref, place }));
+}
+
 function registerMutators(datastore: Command): void {
   datastore
     .command('resize')
@@ -828,10 +876,11 @@ function registerMutators(datastore: Command): void {
     .argument('<datastore>', t('options.datastoreRef'))
     .option('-y, --yes', t('options.yes'))
     .option('--force', t('commands.datastore.delete.forceOption'))
+    .option('--forget-record', t('commands.datastore.delete.forgetOption'))
     .option('--debug', t('options.debug'))
-    .action(async (ref: string, options: { yes?: boolean; force?: boolean } & DebugOpt) => {
+    .action(async (ref: string, options: DeleteOptions) => {
       try {
-        await getDatastore(ref);
+        const { backend } = await getDatastore(ref);
 
         // Detach-before-unlink (03 hygiene rule 1): a datastore with repo records still pointing at it is not garbage, it is someone's data.
         const repos = await reposInDatastore(ref);
@@ -848,6 +897,12 @@ function registerMutators(datastore: Command): void {
             { details: children }
           );
         }
+        const host = at(await listDatastoreState(), ref)?.attachedTo;
+        if (options.forgetRecord) {
+          await forgetRecordOnly(ref, backend, host);
+          return;
+        }
+        if (!host) throw stateMismatch(detachedRefusal(ref, backend));
         if (!options.yes) {
           const ok = await askConfirm(t('commands.datastore.delete.confirm', { ref }));
           if (!ok) {
@@ -855,43 +910,34 @@ function registerMutators(datastore: Command): void {
             return;
           }
         }
-
-        const deleteState = at(await listDatastoreState(), ref);
-        const host = deleteState?.attachedTo;
-        if (host) {
-          // Before the detach, since a detached datastore cannot be listed. --force does not cover it: renet's own delete checks the attach state and the loop holders, never the repositories inside.
-          await assertImagesNamed(
-            host,
-            {
-              unnamed: (count, images) =>
-                t('errors.datastore.deleteUnnamedImages', { ref, count, images, machine: host }),
-              unlisted: (error) =>
-                t('errors.datastore.deleteImagesUnlisted', { ref, error, machine: host }),
-            },
-            { mount: namedDatastoreMount(ref), debug: options.debug }
-          );
-          // A failed detach fails the delete: never unlink a record whose pool is still mounted somewhere (03 rule 1).
-          // The detach is the ticket's job; clearing the routing hint and the unlink (`datastore_delete` on the same host, then the record) are the steps after it, so a ticket handed back early never unlinks a pool whose detach has not happened.
-          const outcome = await dispatchAsJob(
-            'datastore delete',
-            'datastore_detach',
-            host,
-            { name: ref },
-            [
-              planStep('setDatastoreState', { datastore: ref }),
-              planStep('deleteDatastoreTail', {
-                datastore: ref,
-                ...(options.debug && { debug: true }),
-              }),
-            ],
-            options.debug
-          );
-          settledPending(outcome);
-          return;
-        }
-        // Never attached: no machine holds it, so nothing runs as a job; only the record goes.
-        await forgetDatastore(ref);
-        outputService.success(t('commands.datastore.delete.deleted', { ref }));
+        // Before the detach, since a detached datastore cannot be listed. --force does not cover it: renet's own delete checks the attach state and the loop holders, never the repositories inside.
+        await assertImagesNamed(
+          host,
+          {
+            unnamed: (count, images) =>
+              t('errors.datastore.deleteUnnamedImages', { ref, count, images, machine: host }),
+            unlisted: (error) =>
+              t('errors.datastore.deleteImagesUnlisted', { ref, error, machine: host }),
+          },
+          { mount: namedDatastoreMount(ref), debug: options.debug }
+        );
+        // A failed detach fails the delete: never unlink a record whose pool is still mounted somewhere (03 rule 1).
+        // The detach is the ticket's job; clearing the routing hint and the unlink (`datastore_delete` on the same host, then the record) are the steps after it, so a ticket handed back early never unlinks a pool whose detach has not happened.
+        const outcome = await dispatchAsJob(
+          'datastore delete',
+          'datastore_detach',
+          host,
+          { name: ref },
+          [
+            planStep('setDatastoreState', { datastore: ref }),
+            planStep('deleteDatastoreTail', {
+              datastore: ref,
+              ...(options.debug && { debug: true }),
+            }),
+          ],
+          options.debug
+        );
+        settledPending(outcome);
       } catch (error) {
         handleError(error);
       }

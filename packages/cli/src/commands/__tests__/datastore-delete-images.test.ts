@@ -18,6 +18,11 @@ const m = vi.hoisted(() => ({
   forgotten: [] as string[],
   state: {} as Record<string, unknown>,
   own: [] as string[],
+  backend: {} as Record<string, string>,
+  agent: false,
+  answer: false,
+  asked: [] as string[],
+  said: [] as string[],
 }));
 
 vi.mock('../../services/config/config-datastores.js', () => ({
@@ -27,7 +32,7 @@ vi.mock('../../services/config/config-datastores.js', () => ({
     m.forgotten.push(ref);
     return Promise.resolve();
   },
-  getDatastore: () => Promise.resolve({}),
+  getDatastore: () => Promise.resolve({ backend: m.backend }),
   listDatastoreState: () => Promise.resolve(m.state),
   reposInDatastore: () => Promise.resolve(m.own),
   setDatastoreState: () => Promise.resolve(),
@@ -62,7 +67,20 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn() }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), print: vi.fn() },
+  outputService: {
+    info: vi.fn(),
+    success: (line: string) => m.said.push(line),
+    warn: vi.fn(),
+    print: vi.fn(),
+  },
+}));
+vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => m.agent }));
+vi.mock('../../utils/prompt.js', () => ({
+  askConfirm: () => Promise.resolve(true),
+  askInPerson: (question: string) => {
+    m.asked.push(question);
+    return Promise.resolve(m.answer);
+  },
 }));
 vi.mock('../../utils/errors.js', async (original) => ({
   ...(await original<typeof import('../../utils/errors.js')>()),
@@ -87,6 +105,11 @@ beforeEach(() => {
   m.forgotten = [];
   m.state = { 'pg:t1': { attachedTo: 'm1' } };
   m.own = [];
+  m.backend = { kind: 'rbd', pool: 'rbd', image: 'pg-t1' };
+  m.agent = false;
+  m.answer = false;
+  m.asked = [];
+  m.said = [];
   restore = installJobDeps((options) => {
     jobs.push(options.functionName);
     return Promise.resolve({
@@ -151,10 +174,47 @@ describe('control: datastore delete goes through', () => {
     expect(m.direct).toEqual(['datastore_delete']);
     expect(m.forgotten).toEqual(['pg:t1']);
   });
+});
 
-  it('a detached datastore: only its record goes, so nothing is listed', async () => {
+describe('datastore delete of a detached datastore, which nobody can look into', () => {
+  beforeEach(() => {
     m.state = {};
-    await remove();
-    expect([m.mounts, jobs, m.forgotten]).toEqual([[], [], ['pg:t1']]);
+  });
+
+  it('is refused and names the way to delete it and the way to forget it', async () => {
+    await refused(
+      /nobody could look into datastore "pg:t1" \(rbd\/pg-t1\).*attach pg:t1 --to <machine>.*--forget-record.*data on rbd\/pg-t1 stays/
+    );
+    m.backend = { kind: 'local', machine: 'm1', path: '/mnt/rediacc-ds/pg' };
+    await refused(/attach pg:t1 --to m1.*data on m1:\/mnt\/rediacc-ds\/pg stays/);
+    expect(m.said).toEqual([]);
+  });
+
+  it('--forget-record asks a person, whatever -y says, and calls nothing deleted', async () => {
+    await remove('--forget-record');
+    expect(m.asked).toEqual([expect.stringMatching(/Only the record.*data on rbd\/pg-t1 stays/)]);
+    expect(m.forgotten).toEqual([]);
+    m.answer = true;
+    await remove('--forget-record');
+    expect([m.forgotten, jobs, m.direct]).toEqual([['pg:t1'], [], []]);
+    expect(m.said).toEqual([
+      expect.stringMatching(/Nothing was deleted: the data on rbd\/pg-t1 stays/),
+    ]);
+  });
+
+  it('--forget-record is refused for an AI agent, and for an attached datastore', async () => {
+    m.answer = true;
+    m.agent = true;
+    await expect(remove('--forget-record')).rejects.toMatchObject({
+      code: 'PERMISSION_DENIED',
+      message: expect.stringMatching(/for a person to decide/),
+    });
+    m.agent = false;
+    m.state = { 'pg:t1': { attachedTo: 'm1' } };
+    await expect(remove('--forget-record')).rejects.toMatchObject({
+      exitCode: 12,
+      message: expect.stringMatching(/attached to m1/),
+    });
+    expect([m.asked, m.forgotten, jobs]).toEqual([[], [], []]);
   });
 });

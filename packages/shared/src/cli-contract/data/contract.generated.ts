@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '90f1ffe0d108bffa';
+export const CLI_CONTRACT_VERSION = 'f92330f13b8415b9';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "90f1ffe0d108bffa",
+  "version": "f92330f13b8415b9",
   "languages": [
     "en"
   ],
@@ -7416,7 +7416,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.delete.description",
-      "label": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed.",
+      "label": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it.",
       "summaryKey": "commands.datastore.delete.descriptionShort",
       "summary": "Destroy a datastore and everything in it",
       "severity": "destructive",
@@ -7443,6 +7443,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.datastore.delete.forceOption",
           "label": "Delete even though repositories still point at it. Their data goes with it."
+        },
+        {
+          "flags": "--forget-record",
+          "long": "forget-record",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.datastore.delete.forgetOption",
+          "label": "Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused"
         },
         {
           "flags": "--debug",

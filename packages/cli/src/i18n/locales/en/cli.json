@@ -1144,11 +1144,14 @@
       },
       "delete": {
         "descriptionShort": "Destroy a datastore and everything in it",
-        "description": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed.",
+        "description": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it.",
         "forceOption": "Delete even though repositories still point at it. Their data goes with it.",
         "confirm": "Destroy datastore \"{{ref}}\" and everything in it?",
         "aborted": "Nothing was deleted.",
-        "deleted": "Datastore \"{{ref}}\" deleted."
+        "deleted": "Datastore \"{{ref}}\" deleted.",
+        "forgetOption": "Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused",
+        "forgetConfirm": "Only the record of datastore \"{{ref}}\" leaves this config. The data on {{place}} stays, and this config no longer knows about it. Continue?",
+        "forgotten": "The record of datastore \"{{ref}}\" left this config. Nothing was deleted: the data on {{place}} stays."
       }
     },
     "repo": {
@@ -4379,6 +4382,9 @@
       "writesImmutable": "\"{{ref}}\" is already attached here with a different writes disposition. Writes are set at attach time: detach it first.",
       "writesOnNonFork": "\"{{ref}}\" is not a fork, so it has nowhere else to write. Drop --writes.",
       "deleteUnnamedImages": "Refused: datastore \"{{ref}}\" on {{machine}} holds {{count}} repository image(s) this config does not name: {{images}}. They may belong to another config or team, and nothing was deleted; --force does not cover this. Have their owner move or delete them with the config that names them, then run the command again.",
+      "deleteDetached": "Attach it with 'rdc datastore attach {{ref}} --to {{machine}}', then delete it again. To take only its record out of this config, use 'rdc datastore delete {{ref}} --forget-record'; the data on {{place}} stays then.",
+      "forgetAttached": "Refused: datastore \"{{ref}}\" is attached to {{machine}}, so its record is still needed. Nothing was changed. Delete it without --forget-record, which looks into it first, or detach it.",
+      "forgetByAgent": "Refused: whether the data of datastore \"{{ref}}\" may be left behind without a record is for a person to decide, not for an AI agent. Nothing was changed.",
       "deleteImagesUnlisted": "Refused: the repository images in datastore \"{{ref}}\" on {{machine}} could not be listed, so nothing was deleted; --force does not cover this: {{error}}. Make the machine reachable and the datastore attached, then run the command again."
     },
     "editor": {
@@ -4948,6 +4954,7 @@
       "notMounted": "the datastore at {{path}} is not mounted or cannot be read",
       "detached": "detached datastore(s) {{names}} cannot be read; attach or delete them first",
       "renetTooOld": "renet on {{machine}} is too old to say whether its datastores are mounted; update it with 'rdc machine setup {{machine}}'",
+      "nobodyLooked": "Refused: nobody could look into {{what}}, so nobody knows whose data it holds. Nothing was deleted.",
       "unreadable": "the repositories in the datastore at {{path}} cannot be read: {{error}}"
     }
   },

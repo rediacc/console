@@ -1650,7 +1650,7 @@
         "reason": "It runs only in a terminal, by a person."
       },
       "terms": [
-        "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed.",
+        "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it.",
         "delete a datastore",
         "destroy a datastore and its data",
         "delete a datastore",

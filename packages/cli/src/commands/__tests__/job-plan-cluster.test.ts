@@ -532,10 +532,10 @@ describe('datastore fork and delete (a second phase as a step)', () => {
     expect(m.forgetDatastore).toHaveBeenCalledExactlyOnceWith('tier1');
   });
 
-  it('delete of a detached datastore starts no job', async () => {
-    await run('delete', 'tier1', '-y');
+  it('delete of a detached datastore is refused: no job starts and the record stays', async () => {
+    await expect(run('delete', 'tier1', '-y')).rejects.toThrow(/nobodyLooked/);
     expect(executed).toHaveLength(0);
-    expect(m.forgetDatastore).toHaveBeenCalledExactlyOnceWith('tier1');
+    expect(m.forgetDatastore).not.toHaveBeenCalled();
   });
 
   it('a failed detach never unlinks', async () => {
