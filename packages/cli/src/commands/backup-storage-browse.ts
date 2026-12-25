@@ -94,7 +94,7 @@ export async function runBrowseAt(
   const { lineage = own } = resolve;
   // A store that fails for its own reasons (a 5xx, a refused grant) hands the listing to the next ranked one, and each store tried resolves the time inside itself.
   const pick = resolve.pick ?? (await pickStores(lineage, options.from));
-  const source = await sourceLineageParam(repo);
+  const source = await sourceLineageParam(repo, lineage);
   const failedMessage = t('commands.backup.browse.failed', { name: repoKey });
   const { result, snapshotId } = await executeWithStoreFallback(
     pick,

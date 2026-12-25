@@ -98,6 +98,11 @@ export const RestoredSchema = z.object({
   at: z.string(),
   /** The backup it was restored from; absent for a copy of an image. */
   snapshot: z.string().optional(),
+  /**
+   * The lineage that backup lies in. The first listings of the new repository can be sealed to its key. It is not always
+   * that of `from`: an app that was restored itself has its earlier backups with those of the app it came from.
+   */
+  lineage: z.string().optional(),
 });
 
 /**

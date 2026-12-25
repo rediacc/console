@@ -168,7 +168,7 @@ async function resolveTarget(repoRef: string, debug: boolean | undefined): Promi
     machineName,
     lineage: snapshot.lineage,
     store: snapshot.store,
-    source: await sourceLineageParam(repo),
+    source: await sourceLineageParam(repo, snapshot.lineage),
     snapshotId: snapshot.snapshotId,
     hasIndex: snapshot.hasIndex !== false,
     datastore: undefined,

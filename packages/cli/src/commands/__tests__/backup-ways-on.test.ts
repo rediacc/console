@@ -606,6 +606,9 @@ describe('a restored app, and the state from before its licence was its own', ()
       expect(idsRead()).toEqual([at ? EARLY.id : OWN.id]);
       expect(said).toMatch(/back becomes an app of its own.*up to 7G/);
       expect(said).not.toContain('could not be read');
+      // Where it was read is kept, for the key of its first listings.
+      const { restored } = w.added['back:latest'] as { restored: object };
+      expect(restored).toMatchObject({ from: APP2, lineage: at ? APP : APP2 });
     }
   });
 

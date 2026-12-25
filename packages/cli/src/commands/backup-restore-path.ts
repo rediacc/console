@@ -168,7 +168,7 @@ export async function runRestorePath(args: {
   const { lineage = own } = resolveIn;
   // Each store tried resolves the time inside itself, so a fallback reads the snapshot that store holds. A store that fails for its own reasons (a 5xx, a refused grant) hands the read to the next ranked one. renet fetches into a staging file and places under --to only afterwards, rolling back what it placed on failure, so a failed attempt leaves nothing under --to for the next one to meet.
   const pick = resolveIn.pick ?? (await pickStores(lineage, args.from));
-  const source = await sourceLineageParam(repo);
+  const source = await sourceLineageParam(repo, lineage);
   const failedMessage = t('commands.backup.restore.pathFailed', { name: repoKey });
   await executeWithStoreFallback(
     pick,

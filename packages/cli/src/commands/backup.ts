@@ -259,7 +259,7 @@ function registerBackupRestore(backup: Command): void {
             restored: {
               from: source.repositoryGuid,
               at: new Date().toISOString(),
-              ...(snapshot === undefined ? {} : { snapshot }),
+              ...(snapshot === undefined ? {} : { snapshot, lineage: readFrom }),
             },
             tag: targetTag,
             // The image bytes are the source's ciphertext, so the restored repo unlocks with the source's passphrase whatever GUID it lands under. Inherit, exactly as `repo fork` does; under a fresh GUID this is a NEW credential map entry (the map is keyed by GUID), not a second claim on the source's slot.

@@ -187,11 +187,21 @@ describe('backup check', () => {
     expect(mocks.info.mock.calls.join()).toContain('shop (');
   });
 
-  it('names the app a restored one came from to both reads', async () => {
+  it('names the second key to both reads: an early backup lies with those of the source', async () => {
     const restored = { from: 'source-guid', at: '2026-12-25T00:00:00Z' };
     mocks.getRepository.mockResolvedValue({ repositoryGuid: 'g1', credential: 'x', restored });
+    // The account finds a snapshot in its own lineage alone.
+    const answer = mocks.fetch.getMockImplementation() as (url: string) => Promise<unknown>;
+    mocks.fetch.mockImplementation((url: string) =>
+      /[?&]lineage=(?!lineage-1)/.test(url)
+        ? Promise.reject(Object.assign(new Error('none'), { status: 404 }))
+        : answer(url)
+    );
     await run(['check', 'shop']);
-    expect(calls().map((c) => c.params.source_lineage)).toEqual(['source-guid', 'source-guid']);
+    expect(calls().map((c) => c.params)).toEqual([
+      expect.objectContaining({ lineage: 'lineage-1', source_lineage: 'g1' }),
+      expect.objectContaining({ lineage: 'lineage-1', source_lineage: 'g1' }),
+    ]);
   });
 
   it('browses the newest snapshot with the passphrase, restores one file, and posts proven', async () => {

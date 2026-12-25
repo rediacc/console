@@ -47,20 +47,27 @@ async function streamRows(): Promise<StreamRow[]> {
 }
 
 /**
- * The lineage an app was restored from, when the config or the account server says that it was. The first listings of
- * such an app are sealed to the key of that lineage. The config names the source since rdc keeps it at the restore;
- * for an older one the account knows where its first backups lie.
+ * The second lineage whose key can have sealed a listing. renet tries the key of `readFrom`, the lineage the backup lies in, first.
+ *
+ * An early backup of a restored app lies with those of its source, and the machine can have had the key of the app itself by then: the
+ * schedule gives it that one, whatever the licence still names. The other way round, a machine keeps the key it was given, so the first
+ * backups in the app's own lineage can be sealed to the key of the source. The config names the lineage that the restore read, or at
+ * least the source; for an app that an older rdc restored, the account knows where its first backups lie.
  */
 export async function sourceLineageParam(
-  repo: RepositoryConfig
+  repo: RepositoryConfig,
+  readFrom: string
 ): Promise<{ source_lineage?: string }> {
   const own = repo.repositoryGuid;
-  if ((repo.grandGuid ?? own) !== own) return {};
-  const from = repo.restored?.from;
-  if (from !== undefined) {
+  const lineage = repo.grandGuid ?? own;
+  if (readFrom !== lineage) return { source_lineage: lineage };
+  if (lineage !== own) return {};
+  const { restored } = repo;
+  if (restored?.lineage !== undefined) return { source_lineage: restored.lineage };
+  if (restored !== undefined) {
     const all = await configService.listRepositories();
-    const source = all.find(({ config }) => config.repositoryGuid === from)?.config;
-    return { source_lineage: source?.grandGuid ?? from };
+    const source = all.find(({ config }) => config.repositoryGuid === restored.from)?.config;
+    return { source_lineage: source?.grandGuid ?? restored.from };
   }
   try {
     const rows = await streamRows();

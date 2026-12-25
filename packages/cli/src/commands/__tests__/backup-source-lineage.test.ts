@@ -15,7 +15,8 @@ vi.mock('../../services/core/output.js', () => ({
 const { sourceLineageParam } = await import('../backup-purge-others.js');
 
 const stream = (repositoryGuid: string, lineageGuid: string) => ({ repositoryGuid, lineageGuid });
-const of = (repo: object) => sourceLineageParam({ repositoryGuid: 'app', ...repo } as never);
+const of = (repo: object, readFrom = 'app') =>
+  sourceLineageParam({ repositoryGuid: 'app', ...repo } as never, readFrom);
 const restored = { from: 'source', at: '2026-12-25T00:00:00Z' };
 
 beforeEach(() => {
@@ -38,10 +39,27 @@ describe('the lineage a restored app came from', () => {
     expect(await of({})).toEqual({ source_lineage: 'source' });
   });
 
+  it('is the one that the restore read, where the config keeps it', async () => {
+    // The app it came from was restored itself, and the backup is from before its licence was its own.
+    m.repos = [{ name: 'x', config: { repositoryGuid: 'source' } }];
+    expect(await of({ restored: { ...restored, lineage: 'first' } })).toEqual({
+      source_lineage: 'first',
+    });
+  });
+
+  it('for an early backup, which lies with those of the source, it is its own', async () => {
+    // The schedule gives the machine the key of the app itself, whatever its licence still names.
+    expect(await of({ restored }, 'source')).toEqual({ source_lineage: 'app' });
+    expect(await of({}, 'source')).toEqual({ source_lineage: 'app' });
+    expect(m.fetch).not.toHaveBeenCalled();
+    // One restored by an older rdc has the lineage of its source in the config: one key opens all.
+    expect(await of({ grandGuid: 'grand' }, 'grand')).toEqual({});
+  });
+
   it('is none for an app that was not restored, for a fork, and when nobody answers', async () => {
     m.fetch.mockResolvedValue({ streams: [stream('app', 'app'), stream('other', 'source')] });
     expect(await of({})).toEqual({});
-    expect(await of({ grandGuid: 'grand' })).toEqual({});
+    expect(await of({ grandGuid: 'grand' }, 'grand')).toEqual({});
     m.fetch.mockRejectedValue(new Error('down'));
     expect(await of({})).toEqual({});
   });
