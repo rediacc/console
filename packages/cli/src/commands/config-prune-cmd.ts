@@ -208,7 +208,9 @@ async function mayPurgeArchive(options: PruneCommandOptions): Promise<boolean> {
 
 /** An app that nobody can find leaves its backup strategy only when a person says so. Without one it stays, and that is said. */
 async function mayDropIncludes(options: PruneCommandOptions): Promise<boolean> {
-  if (options.certsOnly || options.archivesOnly || !personIsHere()) return false;
+  // A run narrowed to other buckets changes no strategy (selectBuckets in config-prune.ts).
+  const others = [options.certsOnly, options.archivesOnly, options.goneMachineRepos];
+  if ((others.some(Boolean) && !options.refsOnly) || !personIsHere()) return false;
   const { keptRefs } = await analyzeConfigPrune({ ...options, dropIncludes: false });
   // One that is alone in its list stays in any case, so there is nothing to ask about it.
   const { keptRefs: always } = await analyzeConfigPrune({ ...options, dropIncludes: true });

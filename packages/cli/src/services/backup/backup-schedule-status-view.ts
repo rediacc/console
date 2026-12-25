@@ -136,7 +136,7 @@ function sayWhatIsMissing(
   }
   if (doubt === 'machine-unknown') {
     outputService.warn(
-      `The config does not know the machine code of ${machineName} yet, so backups of the same repositories from another machine count here too, and can hide one that has stopped. The code is written down with the next license for ${machineName}. Until then see "Backup Coverage" in: rdc machine status ${machineName}`
+      `The config does not know the machine code of ${machineName} yet, so backups of the same repositories from another machine count here too, and can hide one that has stopped. The config gets the code by itself with the next license for ${machineName}. Until then see "Backup Coverage" in: rdc machine status ${machineName}`
     );
   }
   if (doubt === 'unreadable') {

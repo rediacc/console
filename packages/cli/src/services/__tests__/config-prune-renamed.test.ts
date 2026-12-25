@@ -1,10 +1,10 @@
 /** `config prune` over a real config file, for an app that was given another name by hand. */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { getConfigDir } from '@rediacc/shared/paths';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { applyConfigPrune } from '../config/config-prune.js';
 import { configService } from '../config/config-resources.js';
@@ -42,6 +42,13 @@ const configWith = (resources: object, repos: object) => ({
   state: { repos },
 });
 const include = () => read().resources?.backupStrategies?.daily.include;
+
+afterAll(() => {
+  rmSync(FILE, { force: true });
+  configFileStorage.clearCache();
+  configService.setRuntimeConfig(null);
+  configService.resetResourceView();
+});
 
 describe('config prune, and an app that was renamed by hand', () => {
   it('keeps what can still prove the new name, and follows once it does', async () => {

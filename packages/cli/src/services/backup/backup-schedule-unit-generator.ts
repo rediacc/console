@@ -248,7 +248,9 @@ function cpuFlags(strategy: BackupStrategyConfig, cpuCount: number | undefined):
  * either must be resolved through the config first (strategyUnitSpecs), so this
  * default refuses rather than emitting names or widening to everything. The
  * default is datastore-wide, forks included, because only the config knows
- * which repositories are forks; every deployed unit gets its scope from there.
+ * which repositories are forks. No unit or run on demand reaches it: both
+ * callers (computeDesiredUnits, buildStrategyCommandsForMachine) pass the scope
+ * of a spec, which leaves the known forks out. A new caller has to do the same.
  */
 function unresolvedScope(strategy: BackupStrategyConfig): UnitScope {
   if (strategy.include?.length || strategy.exclude?.length) {

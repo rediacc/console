@@ -82,8 +82,16 @@ describe('an app would leave a backup strategy', () => {
     for (const options of w.applied) expect(options).not.toMatchObject({ dropIncludes: true });
   });
 
-  it('no strategy is looked at with --certs-only', async () => {
-    await prune('--certs-only');
-    expect(w.asked).toEqual([]);
+  it.each(['--certs-only', '--archives-only', '--gone-machine-repos'])(
+    'nobody is asked with %s, which changes no strategy',
+    async (flag) => {
+      await prune(flag);
+      expect(w.asked).toEqual([]);
+    }
+  );
+
+  it('--refs-only beside --gone-machine-repos does change them, so a person is asked', async () => {
+    await prune('--gone-machine-repos', '--refs-only');
+    expect(w.asked).toHaveLength(1);
   });
 });
