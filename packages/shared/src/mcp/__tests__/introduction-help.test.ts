@@ -61,6 +61,13 @@ describe('help', () => {
     expect(text).toContain('Runs here with the tool repo_create.');
   });
 
+  it('finds a command that says repo for a question that says repository', async () => {
+    for (const query of ['fork a repository', 'fork a repo', 'create a copy of a repository']) {
+      const { commands } = await publicKnowledge.search(query);
+      expect(commands[0]?.path, query).toBe('repo fork');
+    }
+  });
+
   it('says when this connection cannot run it, and where the person makes one that can', async () => {
     const text = await answerHelp(publicKnowledge, { query: 'create a repository' }, nowhere);
     expect(text).toContain('the person runs the line in their terminal');

@@ -4,11 +4,15 @@ const STOP_WORDS = new Set(
   )
 );
 
+/** Stems that mean the same: the commands say `repo` where people and the docs say `repository`. */
+const SAME_WORD: ReadonlyMap<string, string> = new Map([['repository', 'repo']]);
+
 /** The words of a text as BM25 counts them: lower case, stop words and single characters dropped. */
 export function tokens(text: string): string[] {
   return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
     .filter((word) => word.length > 1 && !STOP_WORDS.has(word))
-    .map(stem);
+    .map(stem)
+    .map((word) => SAME_WORD.get(word) ?? word);
 }
 
 /** Folds plural and verb endings, so `repos` meets `repo` and `upgrading` meets `upgrade`. */
