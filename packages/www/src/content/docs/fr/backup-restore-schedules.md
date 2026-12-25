@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: fr
-sourceHash: "19d4fe3b70afe469"
-sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
+sourceHash: "9abc81b10c621981"
+sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
 ---
 
 # Sauvegardes planifiées
@@ -46,7 +46,7 @@ Une stratégie liée à aucune machine n'est jamais déployée. La liaison ne mo
 
 1. Liez : `rdc backup strategy bind hourly-hot --machine server-1`. Annulez avec `unbind`.
 2. Prévisualisez : `rdc backup schedule -m server-1 --dry-run`. La commande liste chaque stratégie comme `created`, `updated`, `unchanged` ou `removed`.
-3. Déployez : `rdc backup schedule -m server-1`. Relancez après chaque modification de stratégie ou de liaison. Après la désactivation ou la dissociation de la dernière stratégie, cette commande retire les minuteurs de la machine. D'ici là, ils continuent de s'exécuter.
+3. Déployez : `rdc backup schedule -m server-1`. Relancez après chaque modification de stratégie ou de liaison. Après la désactivation ou la dissociation de la dernière stratégie, cette commande retire les minuteurs de la machine. D'ici là, ils continuent de s'exécuter. La commande demande d'abord confirmation, car cela arrête toutes les sauvegardes planifiées sur cette machine, et les minuteurs d'une autre configuration peuvent avoir la même apparence. Un script le confirme avec `--adopt-origin`.
 
 Le déploiement ne touche que les planifications dont le contenu a changé : une répétition ne fait donc rien. Si une sauvegarde est en cours pour une stratégie sur le point de changer, le déploiement s'arrête avec une indication pour l'annuler ou passer `--force`, qui applique la modification au prochain déclenchement sans tuer l'exécution. `--reset-failed` efface la trace des exécutions échouées antérieures sur la machine après un déploiement réussi, et est désactivé par défaut afin que les échecs antérieurs restent visibles pour les alertes.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: tr
-sourceHash: "19d4fe3b70afe469"
-sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
+sourceHash: "9abc81b10c621981"
+sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
 ---
 
 # Zamanlanmış Yedekler
@@ -46,7 +46,7 @@ Hiçbir makineye bağlı olmayan bir strateji asla dağıtılmaz. Bağlama yaln�
 
 1. Bağlayın: `rdc backup strategy bind hourly-hot --machine server-1`. `unbind` ile geri alın.
 2. Önizleyin: `rdc backup schedule -m server-1 --dry-run`. Her stratejiyi `created`, `updated`, `unchanged` veya `removed` olarak listeler.
-3. Dağıtın: `rdc backup schedule -m server-1`. Her strateji veya bağlama değişikliğinden sonra yeniden çalıştırın. Son strateji devre dışı bırakıldıktan veya bağlaması kaldırıldıktan sonra bu komut zamanlayıcıları makineden kaldırır. O zamana kadar çalışmaya devam ederler.
+3. Dağıtın: `rdc backup schedule -m server-1`. Her strateji veya bağlama değişikliğinden sonra yeniden çalıştırın. Son strateji devre dışı bırakıldıktan veya bağlaması kaldırıldıktan sonra bu komut zamanlayıcıları makineden kaldırır. O zamana kadar çalışmaya devam ederler. Komut önce sorar, çünkü bu işlem o makinedeki tüm zamanlanmış yedekleri durdurur ve başka bir yapılandırmanın zamanlayıcıları da aynı görünebilir. Bir betik bunu `--adopt-origin` ile onaylar.
 
 Dağıtım yalnızca içeriği değişen zamanlamalara dokunur; bu yüzden tekrarı hiçbir şey yapmaz. Değişmek üzere olan bir strateji için bir yedek çalışıyorsa dağıtım, onu iptal etmeyi ya da çalışmayı öldürmeden değişikliği bir sonraki tetiklenmede uygulayan `--force` vermeyi öneren bir ipucuyla durur. `--reset-failed`, başarılı bir dağıtımdan sonra makinenin önceki başarısız çalıştırmalara ilişkin kaydını temizler ve varsayılan olarak kapalıdır; böylece önceki hatalar uyarı sistemi için görünür kalır.
 

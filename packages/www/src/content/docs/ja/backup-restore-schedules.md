@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ja
-sourceHash: "19d4fe3b70afe469"
-sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
+sourceHash: "9abc81b10c621981"
+sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
 ---
 
 # スケジュールされたバックアップ
@@ -46,7 +46,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 1. 紐づけ：`rdc backup strategy bind hourly-hot --machine server-1`。`unbind`で元に戻します。
 2. プレビュー：`rdc backup schedule -m server-1 --dry-run`。各戦略を、`created`、`updated`、`unchanged`、`removed`として一覧表示します。
-3. デプロイ：`rdc backup schedule -m server-1`。戦略や紐づけを変更するたびに、再実行します。最後の戦略を無効化または紐づけ解除した後は、このコマンドがマシンからタイマーを削除します。それまでタイマーは動き続けます。
+3. デプロイ：`rdc backup schedule -m server-1`。戦略や紐づけを変更するたびに、再実行します。最後の戦略を無効化または紐づけ解除した後は、このコマンドがマシンからタイマーを削除します。それまでタイマーは動き続けます。このコマンドは事前に確認を求めます。この操作でそのマシンのスケジュールされたバックアップがすべて停止し、別のconfigのタイマーも同じように見えることがあるためです。スクリプトでは`--adopt-origin`を指定して確認します。
 
 デプロイが触れるのは内容が変わったスケジュールだけなので、繰り返しても何も起こりません。変更しようとしている戦略のバックアップが実行中の場合、デプロイは、キャンセルするか`--force`を渡すよう案内して停止します。`--force`は、実行中のものを強制終了せず、次のタイミングで変更を適用します。`--reset-failed`は、デプロイが成功した後にマシンに残る過去の失敗した実行の記録を消去します。以前の失敗がアラートから見えるよう、既定ではオフです。
 

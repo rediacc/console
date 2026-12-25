@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: pt
-sourceHash: "19d4fe3b70afe469"
-sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
+sourceHash: "9abc81b10c621981"
+sourceCommit: "b6bcdfd60d408f1e1fdb52e1d606f054f5ae3bb3"
 ---
 
 # Backups Agendados
@@ -46,7 +46,7 @@ Uma estratégia associada a nenhuma máquina nunca é implementada. A associaç�
 
 1. Associe: `rdc backup strategy bind hourly-hot --machine server-1`. Desfaça com `unbind`.
 2. Pré-visualize: `rdc backup schedule -m server-1 --dry-run`. Lista cada estratégia como `created`, `updated`, `unchanged` ou `removed`.
-3. Implemente: `rdc backup schedule -m server-1`. Repita depois de cada alteração de estratégia ou de associação. Depois de a última estratégia ser desativada ou desassociada, este comando remove os temporizadores da máquina. Até lá, continuam a correr.
+3. Implemente: `rdc backup schedule -m server-1`. Repita depois de cada alteração de estratégia ou de associação. Depois de a última estratégia ser desativada ou desassociada, este comando remove os temporizadores da máquina. Até lá, continuam a correr. O comando pergunta primeiro, porque isto para todos os backups agendados nessa máquina, e os temporizadores de outra configuração podem ter o mesmo aspeto. Um script confirma-o com `--adopt-origin`.
 
 A implementação só toca nos agendamentos cujo conteúdo mudou, pelo que repeti-la não faz nada. Se estiver a correr um backup de uma estratégia prestes a mudar, a implementação pára com uma indicação para o cancelar ou passar `--force`, que aplica a alteração no ciclo seguinte sem terminar a execução. O `--reset-failed` limpa o registo da máquina de execuções falhadas anteriores depois de uma implementação bem-sucedida e está desativado por omissão, para que as falhas anteriores continuem visíveis para os alertas.
 
