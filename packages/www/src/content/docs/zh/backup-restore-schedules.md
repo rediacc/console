@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: zh
-sourceHash: "d94f523d86d0b5ce"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "19d4fe3b70afe469"
+sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
 ---
 
 # 计划备份
@@ -46,7 +46,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 1. 绑定：`rdc backup strategy bind hourly-hot --machine server-1`。用 `unbind` 撤销。
 2. 预览：`rdc backup schedule -m server-1 --dry-run`。它把每个策略列为 `created`、`updated`、`unchanged` 或 `removed`。
-3. 部署：`rdc backup schedule -m server-1`。每次更改策略或绑定后都要重新运行。
+3. 部署：`rdc backup schedule -m server-1`。每次更改策略或绑定后都要重新运行。在最后一个策略被停用或解除绑定之后，该命令会从机器上移除定时器。在此之前，定时器会继续运行。
 
 部署只会改动内容发生变化的计划，所以重复执行不会产生任何影响。如果某个即将更改的策略有备份正在运行，部署会停止，并提示取消它或传入 `--force`，后者会在下一个周期应用更改，而不会终止正在运行的任务。`--reset-failed` 会在部署成功后清除机器上之前失败运行的记录，默认关闭，以便之前的失败仍能被告警看到。
 

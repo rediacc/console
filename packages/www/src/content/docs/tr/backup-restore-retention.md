@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: tr
-sourceHash: "d4e39079269c26f9"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceHash: "d9a509cf877e79ad"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Yedek Saklama ve Depolama
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Bir strateji, depoları için politikayı taşıyabilir: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`; `--retention none` onu kaldırır. Denetimlerini geçen anlık görüntüler de korunur, bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify).
 
-Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile silinir ve yalnızca onun kullandığı veriler bir sonraki çöp toplamayla serbest bırakılır. Bir fork'un anlık görüntüsü, uygulamasının adı altında reddedilir; bu yüzden fork'u `my-app:test` olarak adlandırın.
+Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile silinir ve yalnızca onun kullandığı veriler bir sonraki çöp toplamayla serbest bırakılır. Bir fork'un anlık görüntüsü, uygulamasının adı altında reddedilir; bu yüzden fork'u `my-app:test` olarak adlandırın. Bir anlık görüntünün deposu artık yapılandırmada yoksa, onu bir insan terminalde kimliğini yazarak siler. Uygulamadan yalnızca fork'lar kaldığında `rdc backup purge --lineage <id>` için de aynısı geçerlidir.
 
 ## Geciktirilmiş yok etme
 

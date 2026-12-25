@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "f609ba7aeb24106a"
-sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
+sourceHash: "70cf6bc2e8755039"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Sauvegarde et restauration
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Listez les identifiants d'instantanés avec `rdc backup manifests my-app`. La liste contient aussi les instantanés de ses forks et des machines sur lesquelles il se trouvait auparavant, chacun avec son dépôt et sa machine.
+1. Listez les identifiants d'instantanés complets avec `rdc backup manifests my-app -o json` ; le tableau en montre une forme abrégée. La liste contient aussi les instantanés de ses forks et des machines sur lesquelles il se trouvait auparavant, chacun avec son dépôt et sa machine.
 2. Choisissez le point dans le temps avec `--at`, qui accepte un identifiant d'instantané ou une heure RFC 3339. Une heure correspond à l'instantané le plus récent de ce dépôt sur cette machine à cet instant ou avant, et une heure sans instantané antérieur est refusée. Avant de lire quoi que ce soit, la restauration indique de quel dépôt, de quelle machine et de quel moment vient l'instantané. Si l'instantané est celui d'un autre dépôt, un fork par exemple, elle demande d'abord, et sans terminal elle s'arrête.
 3. Nommez le résultat avec `--as`. Une restauration sous un nouveau nom n'écrase rien, et un nom déjà existant est refusé.
 4. Ajoutez `--up` pour déployer le dépôt après le transfert.
@@ -61,6 +61,11 @@ Les secrets stockés dans Rediacc ne reviennent pas avec une restauration : omet
 | `--salvage` | Continuer au-delà des chunks perdus, avec `--as`. Voir [Vérification et réparation](/fr/docs/backup-restore-verify) |
 
 Le [stockage de configuration](/fr/docs/config-storage) restitue l'identifiant sur une machine neuve.
+
+Une sauvegarde ne s'ouvre qu'avec la phrase secrète du disque de son dépôt, et le compte ne la détient jamais sous une forme lisible. La phrase secrète se trouve dans la configuration du poste de travail qui a créé le dépôt.
+
+- **Avec le stockage de configuration.** Exécutez `rdc auth login`, puis `rdc vault enable`, ajoutez la nouvelle machine et restaurez. Une clé de déverrouillage ou le code de récupération ouvre le stockage.
+- **Sans lui.** Copiez le fichier de configuration de l'ancien poste de travail, ou une sauvegarde de ce fichier, dans le répertoire de configuration et désignez-le avec `--config <name>`. S'il ne reste aucune copie, personne ne peut ouvrir les sauvegardes. `rdc vault enable` évite cette situation, à condition d'avoir été exécuté avant la perte.
 
 ## Rétention
 

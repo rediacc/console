@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: de
-sourceHash: "d4e39079269c26f9"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceHash: "d9a509cf877e79ad"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Backup-Aufbewahrung und Speicher
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Eine Strategie kann die Richtlinie für ihre Repositories tragen: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, und `--retention none` entfernt sie. Snapshots, die ihre Prüfungen bestehen, sind zusätzlich geschützt, siehe [Verifizieren und reparieren](/de/docs/backup-restore-verify).
 
-Ein einzelner Snapshot verschwindet mit `rdc backup snapshots delete my-app <snapshot-id>`, und Daten, die nur er nutzte, gibt die nächste Garbage Collection frei. Ein Snapshot eines Forks wird unter dem Namen seiner App abgelehnt, nennen Sie also den Fork, als `my-app:test`.
+Ein einzelner Snapshot verschwindet mit `rdc backup snapshots delete my-app <snapshot-id>`, und Daten, die nur er nutzte, gibt die nächste Garbage Collection frei. Ein Snapshot eines Forks wird unter dem Namen seiner App abgelehnt, nennen Sie also den Fork, als `my-app:test`. Steht das Repository eines Snapshots nicht mehr in der Config, löscht ihn ein Mensch an einem Terminal und tippt dabei seine ID ein. Dasselbe gilt für `rdc backup purge --lineage <id>`, wenn von der App nur noch Forks übrig sind.
 
 ## Verzögerte Zerstörung
 

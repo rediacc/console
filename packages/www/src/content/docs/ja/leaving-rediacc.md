@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: ja
-sourceHash: "fd61711d8454a0fd"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "32684ab6f2bbbb28"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Rediaccの利用をやめる
@@ -45,11 +45,11 @@ rdc repo up my-app
 
 上の最後のコマンド`rdc repo up my-app`でアプリケーションを再び起動します。コピーはドライブ上の`server-1/my-app.latest.<time>.img`で、その後の変更は含まれません。最終的な移行では、最初の2つのコマンドをもう一度実行し、アプリケーションは停止したままにします。実行のたびに別のファイルが作られます。`--update`を付けると差分だけが送られ、新しいコピーが古いコピーに置き換わります。
 
-以前の状態が必要な場合は、ホスト型バックアップもダウンロードします。IDは、それぞれのリポジトリとマシンとともに`rdc backup manifests`で確認できます。
+以前の状態が必要な場合は、ホスト型バックアップもダウンロードします。IDは、それぞれのリポジトリとマシンとともに`rdc backup manifests -o json`で確認できます。
 
 ```bash
 export REDIACC_TOKEN=<api-token>
-rdc backup manifests my-app
+rdc backup manifests my-app -o json
 rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 

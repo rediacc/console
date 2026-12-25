@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: tr
-sourceHash: "f609ba7aeb24106a"
-sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
+sourceHash: "70cf6bc2e8755039"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Yedekleme ve Geri Yükleme
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Anlık görüntü kimliklerini `rdc backup manifests my-app` ile listeleyin. Listede fork'larının ve daha önce bulunduğu makinelerin anlık görüntüleri de, her biri deposu ve makinesiyle birlikte yer alır.
+1. Anlık görüntülerin tam kimliklerini `rdc backup manifests my-app -o json` ile listeleyin; tablo kısa bir biçim gösterir. Listede fork'larının ve daha önce bulunduğu makinelerin anlık görüntüleri de, her biri deposu ve makinesiyle birlikte yer alır.
 2. Zaman noktasını, bir anlık görüntü kimliği veya bir RFC 3339 zamanı alan `--at` ile seçin. Bir zaman, bu deponun bu makineden alınmış, o zamandaki veya öncesindeki en yeni anlık görüntüsüne çözülür; öncesinde anlık görüntüsü olmayan bir zaman reddedilir. Geri yükleme, herhangi bir şey okumadan önce anlık görüntünün hangi depodan, hangi makineden ve hangi zamandan olduğunu söyler. Anlık görüntü fork gibi başka bir depoya aitse önce sorar, terminal yoksa durur.
 3. Sonucu `--as` ile adlandırın. Yeni bir adla geri yükleme hiçbir şeyin üzerine yazmaz ve zaten var olan bir ad reddedilir.
 4. Aktarımdan sonra depoyu dağıtmak için `--up` ekleyin.
@@ -61,6 +61,11 @@ Rediacc'te saklanan gizli değerler geri yüklemeyle geri gelmez: `--up` seçene
 | `--salvage` | `--as` ile kayıp parçaların ötesine devam eder. Bkz. [Doğrulama ve onarım](/en/docs/backup-restore-verify) |
 
 [Yapılandırma depolama](/en/docs/config-storage), kimlik bilgisini yeni bir makinede geri getirir.
+
+Bir yedek yalnızca kendi deposunun disk parolasıyla açılır ve hesap bu parolaya hiçbir zaman okunabilir biçimde sahip olmaz. Parola, depoyu oluşturan iş istasyonunun yapılandırmasındadır.
+
+- **Yapılandırma depolama ile.** `rdc auth login`, ardından `rdc vault enable` komutunu çalıştırın, yeni makineyi ekleyin ve geri yükleyin. Depolamayı bir kilit açma anahtarı veya kurtarma kodu açar.
+- **Onsuz.** Eski iş istasyonunun yapılandırma dosyasını veya o dosyanın bir yedeğini yapılandırma dizinine kopyalayın ve `--config <name>` ile belirtin. Hiçbir kopya kalmadıysa yedekleri kimse açamaz. `rdc vault enable`, kayıptan önce çalıştırılmış olması koşuluyla bu durumu önler.
 
 ## Saklama
 

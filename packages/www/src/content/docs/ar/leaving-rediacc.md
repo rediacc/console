@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: ar
-sourceHash: "fd61711d8454a0fd"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "32684ab6f2bbbb28"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # مغادرة Rediacc
@@ -45,11 +45,11 @@ rdc repo up my-app
 
 شغّل التطبيق مجدداً بالأمر `rdc repo up my-app`، وهو آخر أمر أعلاه. النسخة هي `server-1/my-app.latest.<time>.img` على القرص، ولا تتضمن التغييرات اللاحقة. وللنقل النهائي، نفّذ أول أمرين مرة أخرى واترك التطبيق متوقفاً. يكتب كل تشغيل ملفاً خاصاً به. ومع `--update` يرسل الفروق فقط، وتحل النسخة الجديدة محل الأقدم.
 
-للحالات الأقدم، نزّل النسخ الاحتياطية المستضافة أيضاً. يعرض `rdc backup manifests` المعرّفات، كلٌّ مع مستودعه وجهازه:
+للحالات الأقدم، نزّل النسخ الاحتياطية المستضافة أيضاً. يعرض `rdc backup manifests -o json` المعرّفات، كلٌّ مع مستودعه وجهازه:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
-rdc backup manifests my-app
+rdc backup manifests my-app -o json
 rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 

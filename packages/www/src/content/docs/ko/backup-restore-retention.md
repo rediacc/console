@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ko
-sourceHash: "d4e39079269c26f9"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceHash: "d9a509cf877e79ad"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # 백업 보존과 스토리지
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 전략은 자신의 리포지토리에 대한 정책을 가질 수 있습니다. `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`이며 `--retention none`은 이를 제거합니다. 검사를 통과한 스냅샷도 보호됩니다. [검증과 복구](/en/docs/backup-restore-verify)를 참고하세요.
 
-스냅샷 하나는 `rdc backup snapshots delete my-app <snapshot-id>`로 삭제하며, 그것만 사용하던 데이터는 다음 가비지 컬렉션이 비웁니다. 포크의 스냅샷은 해당 앱의 이름으로는 거부되므로, `my-app:test`처럼 포크를 지정합니다.
+스냅샷 하나는 `rdc backup snapshots delete my-app <snapshot-id>`로 삭제하며, 그것만 사용하던 데이터는 다음 가비지 컬렉션이 비웁니다. 포크의 스냅샷은 해당 앱의 이름으로는 거부되므로, `my-app:test`처럼 포크를 지정합니다. 스냅샷의 리포지토리가 더 이상 구성에 없으면, 사람이 터미널에서 해당 id를 입력해 삭제합니다. 앱의 포크만 남은 경우의 `rdc backup purge --lineage <id>`도 마찬가지입니다.
 
 ## 지연된 파기
 

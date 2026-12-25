@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: zh
-sourceHash: "f609ba7aeb24106a"
-sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
+sourceHash: "70cf6bc2e8755039"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # 备份与恢复
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. 用 `rdc backup manifests my-app` 列出快照 ID。列表中还包括其分叉的快照，以及它以前所在机器上的快照，每个都附有所属仓库和机器。
+1. 用 `rdc backup manifests my-app -o json` 列出完整的快照 ID；表格中显示的是简短形式。列表中还包括其分叉的快照，以及它以前所在机器上的快照，每个都附有所属仓库和机器。
 2. 用 `--at` 选择时间点，它接受快照 ID 或 RFC 3339 时间。时间会解析为此仓库在此机器上不晚于该时间的最新快照，没有更早快照的时间会被拒绝。在读取任何内容之前，恢复会说明该快照来自哪个仓库、哪台机器和什么时间。如果快照属于另一个仓库（例如某个分叉），会先询问；没有终端时则停止。
 3. 用 `--as` 为结果命名。以新名称恢复不会覆盖任何内容，已存在的名称会被拒绝。
 4. 添加 `--up` 可在传输后部署仓库。
@@ -61,6 +61,11 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 | `--salvage` | 与 `--as` 一起使用，跳过丢失的数据块继续进行。参见[验证与修复](/zh/docs/backup-restore-verify) |
 
 [配置存储](/zh/docs/config-storage)可以在全新的机器上找回凭证。
+
+备份只能用其仓库的磁盘口令打开，账户从不以可读形式持有它。口令保存在创建该仓库的工作站的配置中。
+
+- **有配置存储时。** 运行 `rdc auth login`，再运行 `rdc vault enable`，添加新机器，然后恢复。解锁密钥或恢复码可以打开该存储。
+- **没有配置存储时。** 把旧工作站的配置文件，或该文件的备份，复制到配置目录，并用 `--config <name>` 指定它。如果没有任何副本留下，就没有人能打开这些备份。只要在丢失之前运行过 `rdc vault enable`，就可以避免这种情况。
 
 ## 保留策略
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: de
-sourceHash: "d94f523d86d0b5ce"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "19d4fe3b70afe469"
+sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
 ---
 
 # Geplante Backups
@@ -46,7 +46,7 @@ Eine Strategie, die an keine Maschine gebunden ist, wird nie bereitgestellt. Das
 
 1. Binden: `rdc backup strategy bind hourly-hot --machine server-1`. Rückgängig mit `unbind`.
 2. Vorschau: `rdc backup schedule -m server-1 --dry-run`. Sie listet jede Strategie als `created`, `updated`, `unchanged` oder `removed` auf.
-3. Bereitstellen: `rdc backup schedule -m server-1`. Wiederholen Sie es nach jeder Änderung an einer Strategie oder Bindung.
+3. Bereitstellen: `rdc backup schedule -m server-1`. Wiederholen Sie es nach jeder Änderung an einer Strategie oder Bindung. Wurde die letzte Strategie deaktiviert oder ihre Bindung gelöst, entfernt dieser Befehl die Timer von der Maschine. Bis dahin laufen sie weiter.
 
 Das Deployment berührt nur Zeitpläne, deren Inhalt sich geändert hat, eine Wiederholung bewirkt also nichts. Läuft ein Backup für eine Strategie, die sich ändern soll, hält das Deployment mit einem Hinweis an, es abzubrechen oder `--force` zu übergeben, was die Änderung beim nächsten Tick anwendet, ohne den Lauf zu beenden. `--reset-failed` löscht nach einem erfolgreichen Deployment die Aufzeichnung früherer fehlgeschlagener Läufe auf der Maschine und ist standardmäßig aus, damit frühere Fehler für die Alarmierung sichtbar bleiben.
 

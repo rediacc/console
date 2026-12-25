@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: es
-sourceHash: "f609ba7aeb24106a"
-sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
+sourceHash: "70cf6bc2e8755039"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Copia de seguridad y restauración
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Lista los ids de instantánea con `rdc backup manifests my-app`. La lista incluye también las instantáneas de sus forks y de las máquinas en las que estuvo antes, cada una con su repositorio y su máquina.
+1. Lista los ids de instantánea completos con `rdc backup manifests my-app -o json`; la tabla muestra una forma abreviada. La lista incluye también las instantáneas de sus forks y de las máquinas en las que estuvo antes, cada una con su repositorio y su máquina.
 2. Elige el momento con `--at`, que acepta un id de instantánea o una hora RFC 3339. Una hora se resuelve a la instantánea más reciente de este repositorio en esta máquina igual o anterior a ella, y una hora sin instantánea anterior se rechaza. Antes de leer nada, la restauración dice de qué repositorio, máquina y momento es la instantánea. Si la instantánea es de otro repositorio, como un fork, primero pregunta, y sin terminal se detiene.
 3. Da nombre al resultado con `--as`. Una restauración con un nombre nuevo no sobrescribe nada, y un nombre que ya existe se rechaza.
 4. Añade `--up` para desplegar el repositorio tras la transferencia.
@@ -61,6 +61,11 @@ Los secretos guardados en Rediacc no vuelven con una restauración: omite `--up`
 | `--salvage` | Continúa más allá de los fragmentos perdidos, con `--as`. Consulta [Verificar y reparar](/es/docs/backup-restore-verify) |
 
 El [almacenamiento de configuración](/es/docs/config-storage) recupera la credencial en una máquina nueva.
+
+Una copia de seguridad solo se abre con la frase de contraseña del disco de su repositorio, y la cuenta nunca la tiene en forma legible. La frase de contraseña está en la configuración de la estación de trabajo que creó el repositorio.
+
+- **Con almacenamiento de configuración.** Ejecuta `rdc auth login`, después `rdc vault enable`, añade la máquina nueva y restaura. Una clave de desbloqueo o el código de recuperación abre el almacenamiento.
+- **Sin él.** Copia el archivo de configuración de la estación de trabajo antigua, o una copia de seguridad de ese archivo, en el directorio de configuración e indícalo con `--config <name>`. Si no queda ninguna copia, nadie puede abrir las copias de seguridad. `rdc vault enable` evita esta situación, siempre que se haya ejecutado antes de la pérdida.
 
 ## Retención
 

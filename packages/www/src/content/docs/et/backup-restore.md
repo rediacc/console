@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: et
-sourceHash: "f609ba7aeb24106a"
-sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
+sourceHash: "70cf6bc2e8755039"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Varundamine ja taastamine
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Loetle hetktõmmiste ID-d käsuga `rdc backup manifests my-app`. Loendis on ka selle hargnemiste ja varasemate masinate hetktõmmised, igaüks koos hoidla ja masinaga.
+1. Loetle hetktõmmiste täielikud ID-d käsuga `rdc backup manifests my-app -o json`; tabel näitab lühikest kuju. Loendis on ka selle hargnemiste ja varasemate masinate hetktõmmised, igaüks koos hoidla ja masinaga.
 2. Vali ajahetk lipuga `--at`, mis võtab hetktõmmise ID või RFC 3339 aja. Aeg lahendub selle hoidla uusimaks sellest masinast pärit hetktõmmiseks selle ajaga või enne seda ning aja, millest varasemat hetktõmmist pole, lükatakse tagasi. Enne kui taastamine midagi loeb, ütleb ta, millisest hoidlast, masinast ja ajast hetktõmmis pärineb. Kui hetktõmmis kuulub teisele hoidlale, näiteks hargnemisele, küsib ta esmalt ja ilma terminalita peatub.
 3. Nimeta tulemus lipuga `--as`. Taastamine uue nime all ei kirjuta midagi üle ja juba olemasolevast nimest keeldutakse.
 4. Lisa `--up`, et hoidla pärast ülekannet juurutada.
@@ -61,6 +61,11 @@ Rediaccis hoitud saladused taastamisega tagasi ei tule: jäta `--up` ära, sea n
 | `--salvage` | Jätka üle kaotatud tükkide, koos `--as`. Vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify) |
 
 [Konfiguratsioonisalv](/et/docs/config-storage) toob mandaadi värskes masinas tagasi.
+
+Varukoopia avaneb ainult oma hoidla ketta salafraasiga ja kontol ei ole seda kunagi loetaval kujul. Salafraas on selle tööjaama konfiguratsioonis, millel hoidla loodi.
+
+- **Konfiguratsioonisalvega.** Käivita `rdc auth login`, seejärel `rdc vault enable`, lisa uus masin ja taasta. Avamisvõti või taastekood avab salve.
+- **Ilma selleta.** Kopeeri vana tööjaama konfiguratsioonifail või selle faili varukoopia konfiguratsioonikataloogi ja nimeta see lipuga `--config <name>`. Kui ühtki koopiat pole alles, ei saa keegi varukoopiaid avada. `rdc vault enable` hoiab selle ära, kui see käivitati enne kadu.
 
 ## Säilitus
 

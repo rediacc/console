@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: es
-sourceHash: "d94f523d86d0b5ce"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "19d4fe3b70afe469"
+sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
 ---
 
 # Copias de seguridad programadas
@@ -46,7 +46,7 @@ Una estrategia que no está vinculada a ninguna máquina nunca se despliega. Vin
 
 1. Vincula: `rdc backup strategy bind hourly-hot --machine server-1`. Se deshace con `unbind`.
 2. Vista previa: `rdc backup schedule -m server-1 --dry-run`. Lista cada estrategia como `created`, `updated`, `unchanged` o `removed`.
-3. Despliega: `rdc backup schedule -m server-1`. Vuelve a ejecutarlo tras cada cambio de estrategia o de vinculación.
+3. Despliega: `rdc backup schedule -m server-1`. Vuelve a ejecutarlo tras cada cambio de estrategia o de vinculación. Después de desactivar o desvincular la última estrategia, este comando quita los temporizadores de la máquina. Hasta entonces siguen ejecutándose.
 
 El despliegue solo toca las programaciones cuyo contenido cambió, así que repetirlo no hace nada. Si hay una copia en ejecución para una estrategia que va a cambiar, el despliegue se detiene con una sugerencia de cancelarla o de pasar `--force`, que aplica el cambio en el siguiente ciclo sin matar la ejecución. `--reset-failed` borra el registro de ejecuciones fallidas anteriores de la máquina tras un despliegue correcto, y está desactivado por defecto para que los fallos anteriores sigan siendo visibles para las alertas.
 

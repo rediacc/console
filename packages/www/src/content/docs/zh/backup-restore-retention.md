@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: zh
-sourceHash: "d4e39079269c26f9"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceHash: "d9a509cf877e79ad"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # 备份保留与存储
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 策略可以由备份策略为其仓库携带：`rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`，用 `--retention none` 可移除它。通过检查的快照也会受到保护，参见[验证与修复](/zh/docs/backup-restore-verify)。
 
-单个快照用 `rdc backup snapshots delete my-app <snapshot-id>` 删除，只有它使用的数据会在下一次垃圾回收时释放。以应用的名称操作分叉的快照会被拒绝，因此请指定分叉本身，例如 `my-app:test`。
+单个快照用 `rdc backup snapshots delete my-app <snapshot-id>` 删除，只有它使用的数据会在下一次垃圾回收时释放。以应用的名称操作分叉的快照会被拒绝，因此请指定分叉本身，例如 `my-app:test`。当快照所属的仓库已不在配置中时，需要由人在终端中输入快照 ID 来删除它。当应用只剩下分叉时，`rdc backup purge --lineage <id>` 也是如此。
 
 ## 延迟销毁
 

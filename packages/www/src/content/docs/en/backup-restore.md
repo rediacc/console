@@ -62,7 +62,7 @@ Secrets stored in Rediacc do not come back with a restore: leave out `--up`, set
 
 A backup opens only with the disk password of its repository, and the account never has it in readable form. The password is in the config of the workstation that made the repository.
 
-- **With config storage.** Run `rdc auth login`, then `rdc vault enable`, add the new machine, and restore.
+- **With config storage.** Run `rdc auth login`, then `rdc vault enable`, add the new machine, and restore. An unlock key or the recovery code opens the storage.
 - **Without it.** Copy the config file of the old workstation, or a backup of that file, into the config directory and name it with `--config <name>`. When no copy is left, nobody can open the backups. `rdc vault enable` prevents this, as long as it was run before the loss.
 
 ## Retention

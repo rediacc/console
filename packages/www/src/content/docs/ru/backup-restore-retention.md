@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ru
-sourceHash: "d4e39079269c26f9"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceHash: "d9a509cf877e79ad"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Хранение резервных копий и объём
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 Стратегия может нести политику для своих репозиториев: `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`, а `--retention none` её убирает. Снимки, прошедшие проверки, также защищены, см. [Проверка и восстановление](/ru/docs/backup-restore-verify).
 
-Отдельный снимок удаляется командой `rdc backup snapshots delete my-app <snapshot-id>`, а данные, которые использовал только он, освобождаются при следующей сборке мусора. Снимок форка под именем его приложения отклоняется, поэтому указывайте сам форк, как `my-app:test`.
+Отдельный снимок удаляется командой `rdc backup snapshots delete my-app <snapshot-id>`, а данные, которые использовал только он, освобождаются при следующей сборке мусора. Снимок форка под именем его приложения отклоняется, поэтому указывайте сам форк, как `my-app:test`. Когда репозитория снимка больше нет в конфигурации, снимок удаляет человек в терминале, вводя его идентификатор. То же относится к `rdc backup purge --lineage <id>`, когда от приложения остались только форки.
 
 ## Отложенное уничтожение
 

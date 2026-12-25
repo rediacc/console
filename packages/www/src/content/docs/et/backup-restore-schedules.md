@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: et
-sourceHash: "d94f523d86d0b5ce"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "19d4fe3b70afe469"
+sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
 ---
 
 # Ajastatud varukoopiad
@@ -46,7 +46,7 @@ Strateegiat, mis pole ühegi masinaga seotud, ei juurutata kunagi. Sidumine muud
 
 1. Seo: `rdc backup strategy bind hourly-hot --machine server-1`. Võta tagasi käsuga `unbind`.
 2. Eelvaade: `rdc backup schedule -m server-1 --dry-run`. See loetleb iga strateegia kui `created`, `updated`, `unchanged` või `removed`.
-3. Juuruta: `rdc backup schedule -m server-1`. Käivita uuesti pärast iga strateegia või sidumise muudatust.
+3. Juuruta: `rdc backup schedule -m server-1`. Käivita uuesti pärast iga strateegia või sidumise muudatust. Kui viimane strateegia on keelatud või lahti seotud, eemaldab see käsk taimerid masinast. Seni töötavad need edasi.
 
 Juurutamine puudutab ainult ajakavasid, mille sisu muutus, seega kordus ei tee midagi. Kui muutuva strateegia varukoopia töötab, peatub juurutamine vihjega see tühistada või anda `--force`, mis rakendab muudatuse järgmisel taktil käivitust tapmata. `--reset-failed` kustutab pärast edukat juurutamist masina kirje varasematest ebaõnnestunud käivitustest ja on vaikimisi väljas, et varasemad tõrked jääksid hoiatussüsteemile nähtavaks.
 

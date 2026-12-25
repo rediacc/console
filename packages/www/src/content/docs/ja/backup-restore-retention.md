@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ja
-sourceHash: "d4e39079269c26f9"
-sourceCommit: "6af98ba76691ef505c43b9c937049bc149addacc"
+sourceHash: "d9a509cf877e79ad"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # バックアップの保持期間とストレージ
@@ -42,7 +42,7 @@ rdc backup retention clear my-app
 
 戦略に、対象リポジトリのポリシーを持たせることもできます。`rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`で設定し、`--retention none`で削除します。チェックに合格したスナップショットも保護されます。[検証と修復](/ja/docs/backup-restore-verify)を参照してください。
 
-単一のスナップショットは`rdc backup snapshots delete my-app <snapshot-id>`で削除でき、そのスナップショットだけが使っていたデータは、次回のガベージコレクションで解放されます。フォークのスナップショットは、そのアプリの名前を指定した場合は拒否されるため、`my-app:test`の形でフォークを指定します。
+単一のスナップショットは`rdc backup snapshots delete my-app <snapshot-id>`で削除でき、そのスナップショットだけが使っていたデータは、次回のガベージコレクションで解放されます。フォークのスナップショットは、そのアプリの名前を指定した場合は拒否されるため、`my-app:test`の形でフォークを指定します。スナップショットのリポジトリがconfigにもうない場合は、人がターミナルで、そのIDを入力して削除します。アプリのフォークだけが残っている場合の`rdc backup purge --lineage <id>`も同様です。
 
 ## 破壊の遅延
 

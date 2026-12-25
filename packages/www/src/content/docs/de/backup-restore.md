@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: de
-sourceHash: "f609ba7aeb24106a"
-sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
+sourceHash: "70cf6bc2e8755039"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Backup & Wiederherstellung
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. Listen Sie Snapshot-IDs mit `rdc backup manifests my-app` auf. Die Liste enthält auch die Snapshots seiner Forks und der Maschinen, auf denen es früher lag, jeweils mit Repository und Maschine.
+1. Listen Sie die vollständigen Snapshot-IDs mit `rdc backup manifests my-app -o json` auf; die Tabelle zeigt eine Kurzform. Die Liste enthält auch die Snapshots seiner Forks und der Maschinen, auf denen es früher lag, jeweils mit Repository und Maschine.
 2. Wählen Sie den Zeitpunkt mit `--at`, das eine Snapshot-ID oder eine RFC-3339-Zeit akzeptiert. Eine Zeit wird zum neuesten Snapshot dieses Repositorys von dieser Maschine zu oder vor diesem Zeitpunkt aufgelöst, und eine Zeit ohne früheren Snapshot wird abgelehnt. Bevor die Wiederherstellung etwas liest, nennt sie Repository, Maschine und Zeit, von denen der Snapshot stammt. Gehört der Snapshot zu einem anderen Repository, etwa einem Fork, fragt sie zuerst nach, und ohne Terminal bricht sie ab.
 3. Benennen Sie das Ergebnis mit `--as`. Eine Wiederherstellung unter neuem Namen überschreibt nichts, und ein bereits vorhandener Name wird abgelehnt.
 4. Mit `--up` stellen Sie das Repository nach der Übertragung bereit.
@@ -61,6 +61,11 @@ In Rediacc gespeicherte Secrets kommen mit einer Wiederherstellung nicht zurück
 | `--salvage` | Mit `--as` über verlorene Chunks hinweg fortfahren. Siehe [Verifizieren und reparieren](/de/docs/backup-restore-verify) |
 
 [Config Storage](/de/docs/config-storage) bringt das Credential auf einer frischen Maschine zurück.
+
+Ein Backup lässt sich nur mit der Festplatten-Passphrase seines Repositorys öffnen, und das Konto hat sie nie in lesbarer Form. Die Passphrase steht in der Config des Arbeitsrechners, der das Repository angelegt hat.
+
+- **Mit Config Storage.** Führen Sie `rdc auth login` aus, dann `rdc vault enable`, fügen Sie die neue Maschine hinzu und stellen Sie wieder her. Ein Entsperrschlüssel oder der Recovery-Code öffnet den Config Storage.
+- **Ohne Config Storage.** Kopieren Sie die Config-Datei des alten Arbeitsrechners, oder eine Sicherung dieser Datei, in das Config-Verzeichnis und geben Sie sie mit `--config <name>` an. Ist keine Kopie mehr vorhanden, kann niemand die Backups öffnen. `rdc vault enable` beugt dem vor, sofern der Befehl vor dem Verlust ausgeführt wurde.
 
 ## Aufbewahrung
 

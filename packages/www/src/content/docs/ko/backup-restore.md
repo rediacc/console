@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: ko
-sourceHash: "f609ba7aeb24106a"
-sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
+sourceHash: "70cf6bc2e8755039"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # 백업 및 복원
@@ -42,7 +42,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. `rdc backup manifests my-app`으로 스냅샷 id를 나열합니다. 목록에는 해당 리포지토리의 포크와 이전에 있던 머신의 스냅샷도 각각의 리포지토리, 머신과 함께 표시됩니다.
+1. `rdc backup manifests my-app -o json`으로 전체 스냅샷 id를 나열합니다. 표에는 짧은 형태가 표시됩니다. 목록에는 해당 리포지토리의 포크와 이전에 있던 머신의 스냅샷도 각각의 리포지토리, 머신과 함께 표시됩니다.
 2. `--at`으로 시점을 고릅니다. 스냅샷 id 또는 RFC 3339 시각을 받습니다. 시각은 그 시점 이전에 이 머신에서 만든 이 리포지토리의 가장 최근 스냅샷으로 해석되며, 그보다 앞선 스냅샷이 없는 시각은 거부됩니다. 복원은 무엇이든 읽기 전에 스냅샷이 어느 리포지토리, 어느 머신, 어느 시각의 것인지 알려 줍니다. 스냅샷이 포크처럼 다른 리포지토리의 것이면 먼저 묻고, 터미널이 없으면 중단합니다.
 3. `--as`로 결과의 이름을 정합니다. 새 이름으로 하는 복원은 아무것도 덮어쓰지 않으며, 이미 있는 이름은 거부됩니다.
 4. 전송 후 리포지토리를 배포하려면 `--up`을 추가합니다.
@@ -61,6 +61,11 @@ Rediacc에 저장된 시크릿은 복원해도 돌아오지 않습니다. `--up`
 | `--salvage` | `--as`와 함께 잃어버린 청크를 넘겨 계속. [검증과 복구](/en/docs/backup-restore-verify)를 참고하세요 |
 
 [구성 스토리지](/en/docs/config-storage)는 새 머신에서 자격 증명을 되찾게 해 줍니다.
+
+백업은 해당 리포지토리의 디스크 암호가 있어야만 열립니다. 계정은 그 암호를 읽을 수 있는 형태로 갖지 않습니다. 암호는 리포지토리를 만든 워크스테이션의 구성에 있습니다.
+
+- **구성 스토리지가 있는 경우.** `rdc auth login`, 이어서 `rdc vault enable`를 실행하고, 새 머신을 추가한 뒤 복원합니다. 스토리지는 잠금 해제 키 또는 복구 코드로 엽니다.
+- **없는 경우.** 이전 워크스테이션의 구성 파일이나 그 파일의 백업을 구성 디렉터리에 복사하고 `--config <name>`으로 지정합니다. 남은 사본이 하나도 없으면 아무도 백업을 열 수 없습니다. 분실하기 전에 `rdc vault enable`를 실행해 두었다면 이런 상황을 막을 수 있습니다.
 
 ## 보존
 

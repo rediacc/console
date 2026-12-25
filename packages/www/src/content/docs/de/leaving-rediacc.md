@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 7.4
 language: de
-sourceHash: "fd61711d8454a0fd"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "32684ab6f2bbbb28"
+sourceCommit: "40f8fc93310ad83b65425f5bbaf96d61ceaf756e"
 ---
 
 # Rediacc verlassen
@@ -45,11 +45,11 @@ rdc repo up my-app
 
 Starten Sie die Anwendung mit `rdc repo up my-app` wieder, dem letzten Befehl oben. Die Kopie liegt als `server-1/my-app.latest.<time>.img` auf dem Laufwerk; spätere Änderungen sind nicht darin. Für den endgültigen Umzug führen Sie die ersten beiden Befehle noch einmal aus und lassen die Anwendung gestoppt. Jeder Lauf schreibt eine eigene Datei. Mit `--update` überträgt er nur die Unterschiede, und die neue Kopie ersetzt die ältere.
 
-Für ältere Stände laden Sie auch gehostete Backups herunter. Die IDs zeigt der Befehl `rdc backup manifests`, jede mit Repository und Maschine:
+Für ältere Stände laden Sie auch gehostete Backups herunter. Die IDs zeigt der Befehl `rdc backup manifests -o json`, jede mit Repository und Maschine:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
-rdc backup manifests my-app
+rdc backup manifests my-app -o json
 rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 

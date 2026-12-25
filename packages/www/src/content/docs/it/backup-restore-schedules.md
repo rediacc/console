@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: it
-sourceHash: "d94f523d86d0b5ce"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "19d4fe3b70afe469"
+sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
 ---
 
 # Backup pianificati
@@ -46,7 +46,7 @@ Una strategia non associata ad alcuna macchina non viene mai distribuita. L'asso
 
 1. Associa: `rdc backup strategy bind hourly-hot --machine server-1`. Annulla con `unbind`.
 2. Anteprima: `rdc backup schedule -m server-1 --dry-run`. Elenca ogni strategia come `created`, `updated`, `unchanged` o `removed`.
-3. Distribuisci: `rdc backup schedule -m server-1`. Ripeti dopo ogni modifica a una strategia o a un'associazione.
+3. Distribuisci: `rdc backup schedule -m server-1`. Ripeti dopo ogni modifica a una strategia o a un'associazione. Dopo che l'ultima strategia è stata disabilitata o slegata, questo comando rimuove i timer dalla macchina. Fino ad allora continuano a girare.
 
 Il deploy tocca solo le pianificazioni il cui contenuto è cambiato, quindi una ripetizione non fa nulla. Se è in corso un backup per una strategia che sta per cambiare, il deploy si ferma con un suggerimento di annullarlo oppure di passare `--force`, che applica la modifica al tick successivo senza terminare l'esecuzione. `--reset-failed` azzera il registro della macchina delle esecuzioni fallite in precedenza dopo un deploy riuscito, ed è disattivato per impostazione predefinita così gli errori precedenti restano visibili agli avvisi.
 

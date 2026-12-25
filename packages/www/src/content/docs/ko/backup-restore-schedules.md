@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ko
-sourceHash: "d94f523d86d0b5ce"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "19d4fe3b70afe469"
+sourceCommit: "b70acf67f20854557eb8d638019653151e5c5dcf"
 ---
 
 # 예약 백업
@@ -46,7 +46,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 1. 묶기: `rdc backup strategy bind hourly-hot --machine server-1`. `unbind`로 되돌립니다.
 2. 미리 보기: `rdc backup schedule -m server-1 --dry-run`. 각 전략이 `created`, `updated`, `unchanged`, `removed`로 나열됩니다.
-3. 배포: `rdc backup schedule -m server-1`. 전략이나 묶기가 바뀔 때마다 다시 실행하세요.
+3. 배포: `rdc backup schedule -m server-1`. 전략이나 묶기가 바뀔 때마다 다시 실행하세요. 마지막 전략을 비활성화하거나 묶기를 해제한 뒤에는 이 명령이 머신에서 타이머를 제거합니다. 그전까지 타이머는 계속 실행됩니다.
 
 배포는 내용이 바뀐 일정만 건드리므로 반복해도 아무 일도 일어나지 않습니다. 바뀔 전략의 백업이 실행 중이면 배포가 취소하거나 `--force`를 주라는 힌트와 함께 멈추며, `--force`는 실행을 죽이지 않고 다음 틱에 변경을 적용합니다. `--reset-failed`는 배포가 성공한 뒤 머신에 남은 이전 실패 실행 기록을 지우며 기본값은 꺼짐이므로 이전 실패가 알림에 계속 보입니다.
 

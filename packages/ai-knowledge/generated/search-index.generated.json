@@ -6025,7 +6025,7 @@
       "title": "Backup & Restore",
       "heading": "Restore",
       "url": "/en/docs/backup-restore#restore",
-      "text": "- **With config storage.** Run `rdc auth login`, then `rdc vault enable`, add the new machine, and restore.\n- **Without it.** Copy the config file of the old workstation, or a backup of that file, into the config directory and name it with `--config <name>`. When no copy is left, nobody can open the backups. `rdc vault enable` prevents this, as long as it was run before the loss."
+      "text": "- **With config storage.** Run `rdc auth login`, then `rdc vault enable`, add the new machine, and restore. An unlock key or the recovery code opens the storage.\n- **Without it.** Copy the config file of the old workstation, or a backup of that file, into the config directory and name it with `--config <name>`. When no copy is left, nobody can open the backups. `rdc vault enable` prevents this, as long as it was run before the loss."
     },
     {
       "title": "Backup & Restore",
