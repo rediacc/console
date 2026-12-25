@@ -156,6 +156,12 @@ def proof_owner(label: str) -> str:
     return "%s+%s@%s" % (PROOF_OWNER_LOCAL, label, INFRA_DOMAIN)
 
 
+def is_proof_owner(address: str) -> bool:
+    """Whether `address` is an owner `proof_owner` makes, that is, nobody's own: only for such a one may a script accept a legal text (operator, 2026-12-25)."""
+    shape = r"%s\+[a-z0-9][a-z0-9-]*@%s" % (re.escape(PROOF_OWNER_LOCAL), re.escape(INFRA_DOMAIN))
+    return re.fullmatch(shape, address) is not None
+
+
 def proof_lookup_domain(label: str) -> str:
     """The lookup domain of proof company `label`, on the reserved `.example` domain (RFC 2606): the add writes its www lookup entry under it, and the lab's remove names it again so the entry is deleted, since the control row does not hold it."""
     return "%s.example" % label

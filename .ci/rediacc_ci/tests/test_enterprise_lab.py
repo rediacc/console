@@ -28,7 +28,7 @@ from rediacc_ci.enterprise import cli, lab, onboarding, proof, registry
 from rediacc_ci.housekeeping import cf_leftovers
 from rediacc_ci.ops import enterprise_lookup
 from rediacc_ci.release import rings_run
-from rediacc_ci.well_known import BENCH_ORIGIN, GH_API_BASE, PRODUCT_DOMAIN
+from rediacc_ci.well_known import BENCH_ORIGIN, GH_API_BASE, INFRA_DOMAIN, PRODUCT_DOMAIN
 
 REAL_URLOPEN = https.urlopen
 REAL_CREATE_CONNECTION = socket.create_connection
@@ -1532,6 +1532,7 @@ def test_a_kind_with_no_probe_is_a_lab_error():
 HOST_A = "proof-a.%s" % PRODUCT_DOMAIN
 
 
+OWNER_A = proof.proof_owner("proof-a")
 TERMS_CURRENT = {"version": "2026-11-01", "sha256": "a" * 64}
 
 
@@ -1553,7 +1554,9 @@ class AccountV6:
         accept_status=201,
         step_up="confirm",
         step_up_status=200,
+        owner=OWNER_A,
     ):
+        self.owner = owner
         # A server-minted owner link has no browser binding, so the verify answers a step-up (`None` is a trusted click, the control).
         self.step_up = step_up
         self.step_up_status = step_up_status
@@ -1578,7 +1581,7 @@ class AccountV6:
     def query(self, database, sql, params):
         self.queries.append((database, sql, list(params)))
         if sql == lab.OWNER_SQL:
-            return [{"email": "owner@proof-a.example"}]
+            return [{"email": self.owner}]
         if sql == lab.LINK_SQL:
             # An older link for the same owner, from before the request, stays in the table.
             old = "Sign in: https://%s/account/magic-link/verify?token=tok-old\n" % HOST_A
@@ -1708,10 +1711,10 @@ def test_the_owner_signs_in_through_the_owner_mail_and_its_captured_link():
     ((url, key, body),) = acct.posts
     assert url == "https://%s/account/api/v1/subscriptions/enterprise/owner-mail" % HOST_A
     assert key == "key-c0000000a"
-    assert body == {"companyId": "c0000000a", "ownerEmail": "owner@proof-a.example"}
+    assert body == {"companyId": "c0000000a", "ownerEmail": OWNER_A}
     link = next(q for q in acct.queries if q[1] == lab.LINK_SQL)
     assert link[0] == "account-proof-a"
-    assert link[2] == ["owner@proof-a.example"]
+    assert link[2] == [OWNER_A]
     method, verify_url, _headers, doc = acct.calls[0]
     assert (method, verify_url, doc) == (
         "POST",
@@ -1765,6 +1768,32 @@ def test_an_owner_who_accepted_the_terms_is_not_asked_again():
     assert session_v6(acct) == "sess-a"
     paths = [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls]
     assert paths == [lab.VERIFY_PATH, lab.STEP_UP_PATH, lab.TERMS_PATH]
+
+
+REAL_PEOPLE = [
+    "someone@rediacc.com",
+    "ent@%s" % INFRA_DOMAIN,
+    "ent+@%s" % INFRA_DOMAIN,
+    "agent+proof-a@%s" % INFRA_DOMAIN,
+    OWNER_A + ".example",
+    OWNER_A + "\n",
+]
+
+
+@pytest.mark.parametrize("owner", REAL_PEOPLE)
+def test_no_script_accepts_the_terms_for_a_person(owner):
+    """2026-12-25: a run on a bench company whose owner is a real person left an acceptance in their name."""
+    acct = AccountV6(owner=owner)
+    with pytest.raises(proof.LabError, match="signs in to the portal and accepts them") as err:
+        session_v6(acct)
+    assert not acct.terms_accepted
+    assert lab.TERMS_ACCEPT_PATH not in [c[1].split(PRODUCT_DOMAIN, 1)[1] for c in acct.calls]
+    assert owner.strip() not in str(err.value)
+
+
+def test_a_person_who_accepted_the_terms_themselves_is_signed_in():
+    acct = AccountV6(owner="someone@rediacc.com", terms_accepted=True)
+    assert session_v6(acct) == "sess-a"
 
 
 def test_a_refused_terms_acceptance_is_a_lab_error_naming_the_code():
@@ -2339,7 +2368,7 @@ def test_a_config_token_opens_the_store_through_its_recovery_slot_under_a_second
     assert crypto.ops[0]["recoveryCode"] == RECOVERY
     assert acct.disabled_with
     assert acct.enable_code not in ("", acct.disabled_with)
-    assert ("account-proof-a", lab.REAUTH_SQL, ["owner@proof-a.example"]) in acct.queries
+    assert ("account-proof-a", lab.REAUTH_SQL, [OWNER_A]) in acct.queries
 
 
 def test_a_refused_bootstrap_still_drops_the_second_factor_and_names_the_refusal():

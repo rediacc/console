@@ -1568,7 +1568,7 @@ def owner_session(
     for cookie in answer.header_values("Set-Cookie"):
         got = ACCESS_COOKIE.search(cookie)
         if got:
-            accept_terms(company, host, got.group(1), call=call)
+            accept_terms(company, host, got.group(1), owner, call=call)
             return got.group(1)
     raise proof.LabError("company %s: the magic-link verify set no access_token" % company)
 
@@ -1595,8 +1595,12 @@ def _confirm_step_up(company: str, host: str, challenge: dict, call: Call) -> Ht
     return answer
 
 
-def accept_terms(company: str, host: str, cookie: str, *, call: Call = http_call) -> bool:
-    """Accept the Terms in force for the signed-in owner, as the portal checkbox does; True when it accepted, False when the owner already satisfied them. The account answers every gated route, `POST /api-tokens` and `/configs` among them, with 403 TERMS_ACCEPTANCE_REQUIRED until then (private/account/src/middleware/terms.ts `requireCurrentTerms`), and the owner `ensureOwner` creates has never seen them. A status or acceptance that is not the documented shape is a `LabError` naming the status."""
+def accept_terms(
+    company: str, host: str, cookie: str, owner: str, *, call: Call = http_call
+) -> bool:
+    """Accept the Terms in force for the signed-in owner, as the portal checkbox does; True when it accepted, False when the owner already satisfied them. The account answers every gated route, `POST /api-tokens` and `/configs` among them, with 403 TERMS_ACCEPTANCE_REQUIRED until then (private/account/src/middleware/terms.ts `requireCurrentTerms`), and the owner `ensureOwner` creates has never seen them. A status or acceptance that is not the documented shape is a `LabError` naming the status.
+
+    Only for an owner a proof made (`proof.is_proof_owner`): anybody else reads the Terms and accepts them in the portal, so an open acceptance of theirs is a `LabError` and nothing is posted."""
     jar = {"Cookie": "access_token=%s" % cookie}
     read = call("GET", "https://%s%s" % (host, TERMS_PATH), jar, None)
     status = read.json()
@@ -1606,6 +1610,11 @@ def accept_terms(company: str, host: str, cookie: str, *, call: Call = http_call
         )
     if status["satisfied"]:
         return False
+    if not proof.is_proof_owner(owner):
+        raise proof.LabError(
+            "company %s: its owner has not accepted the Terms in force, and is not one of our proof addresses, so no script accepts them: the owner signs in to the portal and accepts them, or the proof runs on a company added with the owner proof.proof_owner(<company>)"
+            % company
+        )
     try:
         body = terms_notice.accept_body(status)
     except ValueError as exc:
