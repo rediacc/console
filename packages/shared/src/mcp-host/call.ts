@@ -13,6 +13,8 @@ import {
   inputRequired,
   isInputRequiredResult,
 } from '@modelcontextprotocol/server';
+import { answerHelp, HELP_TOOL, type HelpContext } from '../mcp/help.js';
+import { publicKnowledge } from '../mcp/knowledge/source.js';
 import { getMcpTool, type McpToolEntry } from '../mcp/registry.js';
 import { type Confirmation, hashArgs } from './confirm.js';
 import type { ExecutorBinding, McpCallAnswer, McpCallForward } from './executor.js';
@@ -48,6 +50,8 @@ export interface CallDeps {
   newRequestId?: () => string;
   /** The page where the user authorizes `grantId` again; the URL carries the grant id and nothing else. */
   reauthUrl: (grantId: string) => string;
+  /** The page where a person makes a connection with other rights; it names no grant. */
+  connectionsUrl: string;
   /** The per-grant limits (Design 8); without it a call is not limited, which only a test or a Worker deployed without the binding runs. */
   rate?: RateLimiter;
   /** Seals and opens confirmation state (Design 6); without it the `confirm` argument serves every client. */
@@ -434,7 +438,7 @@ async function forwardCall(
   if ('refused' in forwarded) return forwarded.refused;
   const { outcome, grant } = forwarded;
   if (outcome === 'window-passed') return windowPassed(entry.name);
-  const result = fromAnswer(entry, outcome.answer);
+  const result = withWhere(fromAnswer(entry, outcome.answer), deps.connectionsUrl);
   if (!(needsConfirmation(result) && input.elicitation)) {
     return needsConfirmation(result) ? confirmByArgument(entry.name, result) : result;
   }
@@ -465,6 +469,67 @@ function configRefusal(
   return undefined;
 }
 
+/** The refusal of a tool the grant does not admit: which right is missing and where a person gives it. */
+function outsideRights(
+  { scope }: GrantContext,
+  entry: McpToolEntry,
+  connectionsUrl: string
+): CallToolResult {
+  const readOnly = scope.readOnly && !entry.annotations.readOnlyHint;
+  const why = readOnly
+    ? `This connection is read-only, so it cannot run ${entry.name}.`
+    : `This connection was made without the tool ${entry.name}.`;
+  return toolError(
+    'POLICY_DENIED',
+    `${why} Nothing was changed. The person can make a connection that has it at ${connectionsUrl}, or run rdc ${entry.command} in their terminal; the help tool gives the exact line.`,
+    { missing: readOnly ? 'write' : 'tool', next: { url: connectionsUrl } }
+  );
+}
+
+/** The rights a person can give a connection, as the executor's refusal names the missing one. */
+const GIVABLE: ReadonlySet<unknown> = new Set(['machine', 'repository', 'original']);
+
+/** The executor does not know the portal's address, so a refusal for a right a person can give gets it here. */
+function withWhere(result: CallToolResult, connectionsUrl: string): CallToolResult {
+  const said = structured(result);
+  if (result.isError !== true || !GIVABLE.has(said.missing)) return result;
+  const where = `The person can make a connection that allows it at ${connectionsUrl}.`;
+  const next = isRecord(said.next) ? said.next : {};
+  return toolError(String(said.code), `${messageOf(result, 'Refused.')} ${where}`, {
+    ...said,
+    message: `${messageOf(result, 'Refused.')} ${where}`,
+    next: { ...next, url: connectionsUrl },
+  });
+}
+
+/** `help`: answered here from public knowledge, so it wakes no container and needs no right of the grant. */
+async function helpAnswer(
+  deps: CallDeps,
+  grant: GrantContext,
+  args: Record<string, unknown>
+): Promise<CallToolResult> {
+  const context: HelpContext = {
+    reachOf: (tool) => {
+      const entry = getMcpTool(tool);
+      return entry?.surface === 'proxy' && scopeAdmitsTool(grant.scope, entry)
+        ? 'here'
+        : 'not-here';
+    },
+    connectionsUrl: deps.connectionsUrl,
+  };
+  try {
+    const text = await answerHelp(publicKnowledge, args, context);
+    return text === undefined
+      ? toolError(
+          'INVALID_REQUEST',
+          'help takes a query of a few words, and kind: any, commands or docs.'
+        )
+      : { content: [{ type: 'text', text }], isError: false };
+  } catch {
+    return toolError('SERVER_ERROR', 'The help could not be read; retry shortly.');
+  }
+}
+
 /** The tool the call names, or the refusal that answers it before anything is spent. */
 function admit(
   deps: CallDeps,
@@ -478,7 +543,7 @@ function admit(
     return toolError('INVALID_REQUEST', `There is no tool named ${name} on this server.`);
   }
   if (!scopeAdmitsTool(grant.scope, entry)) {
-    return toolError('POLICY_DENIED', `The tool ${name} is outside this grant's scope.`);
+    return outsideRights(grant, entry, deps.connectionsUrl);
   }
   const outOfConfig = configRefusal(grant, args);
   if (outOfConfig) return outOfConfig;
@@ -513,6 +578,25 @@ function withoutConfirm(args: Record<string, unknown>): Record<string, unknown> 
   return rest;
 }
 
+/** An admitted call that holds its slot: the confirmation it echoes opened, then forwarded. */
+async function admittedCall(
+  deps: CallDeps,
+  caller: GrantCaller,
+  entry: McpToolEntry,
+  args: Record<string, unknown>,
+  input: CallInput
+): Promise<CallToolResult | InputRequiredResult> {
+  // A client that can be asked never skips the user's yes by sending `confirm` itself: the value reaches the executor only through the sealed state.
+  let forwardArgs = input.elicitation ? withoutConfirm(args) : args;
+  if (input.requestState !== undefined) {
+    // After the slot, so a call over budget does not burn the state it carries.
+    const opened = await openConfirmation(deps, caller.grant, entry.name, args, input);
+    if ('refused' in opened) return opened.refused;
+    forwardArgs = { ...args, confirm: opened.value };
+  }
+  return await forwardCall(deps, caller, entry, args, forwardArgs, input);
+}
+
 /** One `tools/call` under `caller`'s grant. Never throws: every failure is an `isError` result with a code. The result is `input_required` only when `input.elicitation` is set. */
 export async function callToolStep(
   deps: CallDeps,
@@ -522,20 +606,15 @@ export async function callToolStep(
   input: CallInput
 ): Promise<CallToolResult | InputRequiredResult> {
   const { grant } = caller;
-  const entry = admit(deps, grant, name, args);
-  if ('content' in entry) return entry;
+  const asksHelp = name === HELP_TOOL && grant.state === 'active';
+  const entry = asksHelp ? undefined : admit(deps, grant, name, args);
+  if (entry && 'content' in entry) return entry;
   const slot = await takeSlot(deps, grant.grantId);
   if ('refused' in slot) return slot.refused;
   try {
-    // A client that can be asked never skips the user's yes by sending `confirm` itself: the value reaches the executor only through the sealed state.
-    let forwardArgs = input.elicitation ? withoutConfirm(args) : args;
-    if (input.requestState !== undefined) {
-      // After the slot, so a call over budget does not burn the state it carries.
-      const opened = await openConfirmation(deps, grant, name, args, input);
-      if ('refused' in opened) return opened.refused;
-      forwardArgs = { ...args, confirm: opened.value };
-    }
-    return await forwardCall(deps, caller, entry, args, forwardArgs, input);
+    return entry
+      ? await admittedCall(deps, caller, entry, args, input)
+      : await helpAnswer(deps, grant, args);
   } finally {
     // A release that fails costs the slot its lease (src/rate.ts SLOT_LEASE_MS), never the answer.
     await slot.release?.().catch(() => undefined);

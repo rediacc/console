@@ -31,6 +31,7 @@ describe('rate limits on tools/call', () => {
     let now = 1_000_000;
     const deps: CallDeps = {
       executor: { call: async () => OK },
+      connectionsUrl: 'https://account.test/account/agent-grants',
       reauthUrl: () => 'https://account.test/reauth',
       rate: new MemoryRateLimiter(() => now),
     };
@@ -63,6 +64,7 @@ describe('rate limits on tools/call', () => {
             waiting.push(() => resolve(OK));
           }),
       },
+      connectionsUrl: 'https://account.test/account/agent-grants',
       reauthUrl: () => 'https://account.test/reauth',
       rate: new MemoryRateLimiter(),
     };
@@ -100,6 +102,7 @@ describe('rate limits on tools/call', () => {
           return Promise.resolve(OK);
         },
       },
+      connectionsUrl: 'https://account.test/account/agent-grants',
       reauthUrl: () => 'https://account.test/reauth',
       rate: new MemoryRateLimiter(() => 1_000_000),
     };
@@ -116,6 +119,7 @@ describe('rate limits on tools/call', () => {
   it('does not spend budget on a call refused by scope', async () => {
     const deps: CallDeps = {
       executor: { call: async () => OK },
+      connectionsUrl: 'https://account.test/account/agent-grants',
       reauthUrl: () => 'https://account.test/reauth',
       rate: new MemoryRateLimiter(() => 1_000_000),
     };
@@ -140,6 +144,7 @@ describe('rate limits on tools/call', () => {
           return Promise.resolve(OK);
         },
       },
+      connectionsUrl: 'https://account.test/account/agent-grants',
       reauthUrl: () => 'https://account.test/reauth',
       rate: {
         acquire: () => Promise.reject(new Error('durable object unreachable')),

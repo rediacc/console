@@ -1,6 +1,7 @@
 import type { ServerOptions, Transport } from '@modelcontextprotocol/server';
 import { McpServer } from '@modelcontextprotocol/server';
 import { type StdioServerHandle, serveStdio } from '@modelcontextprotocol/server/stdio';
+import { serverInstructions } from '@rediacc/shared/mcp/instructions';
 import { writeStderr } from '../../services/core/request-context.js';
 import { VERSION } from '../../version.js';
 import { verifyConfirmState } from './executor.js';
@@ -17,6 +18,7 @@ export interface McpServerOptions {
  */
 export const MCP_SERVER_OPTIONS: ServerOptions = {
   capabilities: { tools: {} },
+  instructions: serverInstructions(),
   requestState: { verify: verifyConfirmState },
 };
 

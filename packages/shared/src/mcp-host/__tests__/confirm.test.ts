@@ -49,6 +49,7 @@ function setup(options: { withConfirm?: boolean } = {}) {
         return Promise.resolve(forward.args.confirm === undefined ? NEEDS : DONE);
       },
     },
+    connectionsUrl: 'https://account.test/account/agent-grants',
     reauthUrl: () => 'https://account.test/reauth',
     rate,
     confirm:

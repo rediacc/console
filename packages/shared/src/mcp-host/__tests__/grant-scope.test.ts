@@ -306,6 +306,7 @@ describe('one config per grant (D55)', () => {
   function setup() {
     const forwards: McpCallForward[] = [];
     const deps = {
+      connectionsUrl: 'https://account.test/account/agent-grants',
       reauthUrl: (id: string) => `${ACCOUNT}/account/mcp/authorize?grant=${id}`,
       executor: {
         call: (_routing: unknown, forward: McpCallForward) => {

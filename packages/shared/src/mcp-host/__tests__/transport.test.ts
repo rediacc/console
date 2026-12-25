@@ -55,6 +55,21 @@ async function connect(
   return client;
 }
 
+/**
+ * The local server's listing without `confirm`: there the person's yes reaches the command, here none is ever granted
+ * (serve/mcp-refusal.ts), so the field is not offered.
+ */
+const HOSTED = snapshot.map(({ inputSchema, ...tool }) => {
+  const properties = Object.entries(inputSchema.properties as Record<string, unknown>);
+  return {
+    ...tool,
+    inputSchema: {
+      ...inputSchema,
+      properties: Object.fromEntries(properties.filter(([name]) => name !== 'confirm')),
+    },
+  };
+});
+
 function byCodeUnits(a: string, b: string): number {
   if (a < b) return -1;
   return a > b ? 1 : 0;
@@ -66,8 +81,18 @@ describe('the hosted MCP transport', () => {
     expect(client.getProtocolEra()).toBe('modern');
     expect(client.getNegotiatedProtocolVersion()).toBe(MODERN);
     const { tools } = await client.listTools();
-    expect(tools).toEqual(snapshot);
+    expect(tools).toEqual(HOSTED);
     await client.close();
+  });
+
+  it('introduces itself in both eras, with what this grant may do and where that is changed', async () => {
+    for (const mode of [{ pin: MODERN }, 'legacy'] as const) {
+      const client = await connect(transportWith(), mode);
+      const said = client.getInstructions() ?? '';
+      expect(said).toContain('Never guess an rdc command');
+      expect(said).toMatch(/This connection: may change forks.*\/account\/agent-grants\./);
+      await client.close();
+    }
   });
 
   it('a 2025-11-25 client opens with initialize on the stateless leg and lists the same tools', async () => {
@@ -77,7 +102,7 @@ describe('the hosted MCP transport', () => {
     expect(client.getNegotiatedProtocolVersion()).toBe(LEGACY);
     expect(sent.some((r) => r.body.includes('"initialize"'))).toBe(true);
     const { tools } = await client.listTools();
-    expect(tools).toEqual(snapshot);
+    expect(tools).toEqual(HOSTED);
     await client.close();
   });
 
@@ -175,6 +200,7 @@ describe('the hosted MCP transport', () => {
     const listed = await connect(transportWith({ ...FULL, tools: allow }), { pin: MODERN });
     const names = (await listed.listTools()).tools.map((t) => t.name);
     await listed.close();
-    expect(names).toEqual(['backup_browse', 'repo_list']);
+    // `help` reads public documentation only, so no allowlist takes it away.
+    expect(names).toEqual(['backup_browse', 'help', 'repo_list']);
   });
 });

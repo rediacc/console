@@ -64,9 +64,7 @@ describe('the mcp serve server on SDK v2', () => {
     const listed = await client.listTools();
     const names = listed.tools.map((t) => t.name).sort((a, b) => a.localeCompare(b));
     expect(names).toEqual(
-      buildAllTools()
-        .map((t) => t.name)
-        .sort((a, b) => a.localeCompare(b))
+      ['help', ...buildAllTools().map((t) => t.name)].sort((a, b) => a.localeCompare(b))
     );
     const containers = listed.tools.find((t) => t.name === 'machine_containers');
     expect(containers?.inputSchema.type).toBe('object');

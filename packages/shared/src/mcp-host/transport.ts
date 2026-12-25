@@ -15,6 +15,7 @@ import {
   Server,
 } from '@modelcontextprotocol/server';
 import { deriveAuthTag } from '../config-crypto/agent-grant.js';
+import { CONNECTIONS_PATH, connectionNote, serverInstructions } from '../mcp/instructions.js';
 import { type CallDeps, callToolStep, type GrantCaller } from './call.js';
 import type { Confirmation } from './confirm.js';
 import {
@@ -102,6 +103,7 @@ function buildServer(caller: GrantCaller, serverVersion: string, deps: CallDeps)
     { name: 'rdc', version: serverVersion },
     {
       capabilities: { tools: {} },
+      instructions: serverInstructions(connectionNote(caller.grant.scope, deps.connectionsUrl)),
       cacheHints: {
         'tools/list': { ttlMs: LIST_TTL_MS, cacheScope: 'private' },
         'server/discover': { ttlMs: LIST_TTL_MS, cacheScope: 'private' },
@@ -220,6 +222,7 @@ export function createMcpTransport(options: McpTransportOptions): McpTransport {
     executor: options.executor,
     newRequestId: options.newRequestId,
     reauthUrl: (grantId) => reauthUrlFor(options.accountUrl, grantId),
+    connectionsUrl: `${options.accountUrl.replace(/\/+$/, '')}${CONNECTIONS_PATH}`,
     rate: options.rate,
     confirm: options.confirm,
     refreshGrant: options.refreshGrant && refreshWith(options.refreshGrant),

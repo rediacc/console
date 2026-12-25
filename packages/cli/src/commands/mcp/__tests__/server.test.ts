@@ -30,7 +30,9 @@ describe('MCP server', () => {
 
     registerAllTools(mockServer as never, { defaultTimeoutMs: 120_000 });
 
-    expect(registeredTools.length).toBe(TOOLS.length);
+    // The registry's tools and `help`, which starts no rdc.
+    expect(registeredTools.length).toBe(TOOLS.length + 1);
+    expect(registeredTools).toContain('help');
     for (const tool of TOOLS) {
       expect(registeredTools, `missing tool: ${tool.name}`).toContain(tool.name);
     }
@@ -39,9 +41,9 @@ describe('MCP server', () => {
   it('tool handler calls executor and returns result', async () => {
     let capturedHandler: ((args: Record<string, unknown>) => Promise<unknown>) | null = null;
     const mockServer = {
-      registerTool: (_name: string, _config: unknown, handler: unknown) => {
-        // Capture the first tool's handler
-        capturedHandler ??= handler as typeof capturedHandler;
+      registerTool: (name: string, _config: unknown, handler: unknown) => {
+        // Capture the first tool's handler that runs rdc
+        if (name !== 'help') capturedHandler ??= handler as typeof capturedHandler;
       },
     };
 
@@ -90,8 +92,8 @@ describe('MCP server', () => {
 
     let capturedHandler: ((args: Record<string, unknown>) => Promise<unknown>) | null = null;
     const mockServer = {
-      registerTool: (_name: string, _config: unknown, handler: unknown) => {
-        capturedHandler ??= handler as typeof capturedHandler;
+      registerTool: (name: string, _config: unknown, handler: unknown) => {
+        if (name !== 'help') capturedHandler ??= handler as typeof capturedHandler;
       },
     };
 
@@ -177,8 +179,8 @@ describe('MCP server', () => {
 
     let capturedHandler: ((args: Record<string, unknown>) => Promise<unknown>) | null = null;
     const mockServer = {
-      registerTool: (_name: string, _config: unknown, handler: unknown) => {
-        capturedHandler ??= handler as typeof capturedHandler;
+      registerTool: (name: string, _config: unknown, handler: unknown) => {
+        if (name !== 'help') capturedHandler ??= handler as typeof capturedHandler;
       },
     };
 

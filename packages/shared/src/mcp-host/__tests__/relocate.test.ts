@@ -26,6 +26,7 @@ function setup(
         return Promise.resolve(answerFor(routing));
       },
     },
+    connectionsUrl: 'https://account.test/account/agent-grants',
     reauthUrl: () => 'https://account.test/reauth',
     refreshGrant: () => {
       refreshes.push(1);
@@ -150,6 +151,7 @@ describe('EXECUTOR_RELOCATED', () => {
               : Promise.resolve(OK);
           },
         },
+        connectionsUrl: 'https://account.test/account/agent-grants',
         reauthUrl: () => 'https://account.test/reauth',
         refreshGrant: lookup,
       };

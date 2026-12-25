@@ -163,7 +163,7 @@ describe('tools/call forwarding', () => {
       resultAnswer({ content: [{ type: 'text', text: 'ran' }], isError: false })
     );
     const result = await callTool(
-      { executor, reauthUrl },
+      { executor, connectionsUrl: 'https://account.test/account/agent-grants', reauthUrl },
       caller({ ...FULL, readOnly: true }),
       'repo_delete',
       { ref: 'shop' }
@@ -202,7 +202,12 @@ describe('the 50-second window', () => {
     const { executor, calls } = fakeExecutor(() =>
       delayed(EXECUTOR_ATTACH_MS, { ok: true, answer: { job: { jobId: 'job-42', machine: 'm1' } } })
     );
-    const pending = callTool({ executor, reauthUrl }, caller(), 'repo_up', { ref: 'shop' });
+    const pending = callTool(
+      { executor, connectionsUrl: 'https://account.test/account/agent-grants', reauthUrl },
+      caller(),
+      'repo_up',
+      { ref: 'shop' }
+    );
     const { settled, value } = await settledAfter(pending, EXECUTOR_ATTACH_MS);
     expect(settled).toBe(true);
     expect(calls[0].forward.attachMs).toBe(EXECUTOR_ATTACH_MS);
@@ -217,7 +222,12 @@ describe('the 50-second window', () => {
   it('an executor that says nothing gets TIMEOUT at the window, naming job_list', async () => {
     vi.useFakeTimers();
     const { executor } = fakeExecutor(() => new Promise<McpCallAnswer>(() => undefined));
-    const pending = callTool({ executor, reauthUrl }, caller(), 'repo_up', { ref: 'shop' });
+    const pending = callTool(
+      { executor, connectionsUrl: 'https://account.test/account/agent-grants', reauthUrl },
+      caller(),
+      'repo_up',
+      { ref: 'shop' }
+    );
     expect((await settledAfter(pending, ATTACH_WINDOW_MS - 1)).settled).toBe(false);
     const { settled, value } = await settledAfter(pending, 1);
     expect(settled).toBe(true);
@@ -231,9 +241,18 @@ describe('the 50-second window', () => {
       delayed(EXECUTOR_ATTACH_MS, { ok: true, answer: { result: status } })
     );
     const answered = await settledAfter(
-      callTool({ executor: answering.executor, reauthUrl }, caller(), 'job_wait', {
-        'job-id': 'j1',
-      }),
+      callTool(
+        {
+          executor: answering.executor,
+          connectionsUrl: 'https://account.test/account/agent-grants',
+          reauthUrl,
+        },
+        caller(),
+        'job_wait',
+        {
+          'job-id': 'j1',
+        }
+      ),
       EXECUTOR_ATTACH_MS
     );
     expect(answered.settled).toBe(true);
@@ -241,7 +260,16 @@ describe('the 50-second window', () => {
 
     const silent = fakeExecutor(() => new Promise<McpCallAnswer>(() => undefined));
     const waited = await settledAfter(
-      callTool({ executor: silent.executor, reauthUrl }, caller(), 'job_wait', { 'job-id': 'j1' }),
+      callTool(
+        {
+          executor: silent.executor,
+          connectionsUrl: 'https://account.test/account/agent-grants',
+          reauthUrl,
+        },
+        caller(),
+        'job_wait',
+        { 'job-id': 'j1' }
+      ),
       50_000
     );
     expect(waited.settled).toBe(true);
@@ -260,6 +288,7 @@ describe('an ended grant with an unusable account origin', () => {
     const result = await callTool(
       {
         executor: undefined,
+        connectionsUrl: 'https://account.test/account/agent-grants',
         reauthUrl: () => {
           throw new TypeError('Invalid URL');
         },
@@ -279,6 +308,7 @@ describe('an ended grant with an unusable account origin', () => {
 describe('executor refusals', () => {
   const deps = (answer: () => Promise<McpCallAnswer>): CallDeps => ({
     executor: { call: answer },
+    connectionsUrl: 'https://account.test/account/agent-grants',
     reauthUrl,
   });
 
@@ -303,7 +333,16 @@ describe('executor refusals', () => {
     expect(thrown.structuredContent).toMatchObject({ code: 'SERVER_ERROR' });
     // A throw can follow delivery, so the text must not read as "never ran".
     expect(JSON.stringify(thrown.content)).toContain('may have run');
-    const unbound = await callTool({ executor: undefined, reauthUrl }, caller(), 'repo_list', {});
+    const unbound = await callTool(
+      {
+        executor: undefined,
+        connectionsUrl: 'https://account.test/account/agent-grants',
+        reauthUrl,
+      },
+      caller(),
+      'repo_list',
+      {}
+    );
     expect(unbound.structuredContent).toMatchObject({ code: 'SERVER_ERROR' });
     const shapeless = await callTool(
       deps(() => Promise.resolve({ ok: true, answer: { nothing: 1 } })),
@@ -340,5 +379,76 @@ describe('executor refusals', () => {
       executorCode: 'INVALID_REQUEST',
       executorStatus: 400,
     });
+  });
+});
+
+describe('a refusal leads on, and help answers here', () => {
+  const connectionsUrl = 'https://account.test/account/agent-grants';
+  const depsWith = (executor: ExecutorBinding): CallDeps => ({
+    executor,
+    reauthUrl,
+    connectionsUrl,
+  });
+  const never = fakeExecutor(() => Promise.reject(new Error('not forwarded')));
+
+  it('says which right is missing and where a person gives it, and forwards nothing', async () => {
+    const readOnly = { ...FULL, readOnly: true };
+    const write = await callTool(depsWith(never.executor), caller(readOnly), 'repo_create', {
+      name: 'x',
+    });
+    expect(write.structuredContent).toMatchObject({
+      code: 'POLICY_DENIED',
+      missing: 'write',
+      next: { url: connectionsUrl },
+    });
+    expect(write.structuredContent).toMatchObject({
+      message: expect.stringMatching(/read-only.*rdc repo create/),
+    });
+    const tool = await callTool(
+      depsWith(never.executor),
+      caller({ ...FULL, tools: ['repo_list'] }),
+      'repo_status',
+      {}
+    );
+    expect(tool.structuredContent).toMatchObject({ missing: 'tool' });
+    expect(never.calls).toEqual([]);
+  });
+
+  it("adds the page to the executor's refusal for a right a person can give, and to no other", async () => {
+    const refused = (missing?: string) =>
+      fakeExecutor(() =>
+        resultAnswer({
+          isError: true,
+          content: [{ type: 'text', text: 'Not covered.' }],
+          structuredContent: {
+            code: 'POLICY_DENIED',
+            message: 'Not covered.',
+            next: { run: 'rdc x' },
+            ...(missing ? { missing } : {}),
+          },
+        })
+      );
+    const wide = await callTool(depsWith(refused('machine').executor), caller(), 'repo_list', {});
+    expect(wide.structuredContent).toMatchObject({ next: { run: 'rdc x', url: connectionsUrl } });
+    expect((wide.content[0] as { text: string }).text).toContain(connectionsUrl);
+    const other = await callTool(depsWith(refused().executor), caller(), 'repo_list', {});
+    expect(JSON.stringify(other)).not.toContain(connectionsUrl);
+  });
+
+  it('answers help without the executor, under a grant that admits one other tool, and not once it ended', async () => {
+    const narrow = caller({ ...FULL, readOnly: true, tools: ['repo_list'] });
+    const answer = await callTool(depsWith(never.executor), narrow, 'help', {
+      query: 'create repository',
+    });
+    const [first] = answer.content as { text: string }[];
+    expect(answer.isError).toBe(false);
+    expect(first?.text).toContain('Not available in this connection');
+    expect(first?.text).toContain(connectionsUrl);
+    const wrong = await callTool(depsWith(never.executor), narrow, 'help', {});
+    expect(wrong.structuredContent).toMatchObject({ code: 'INVALID_REQUEST' });
+    const ended = { ...narrow, grant: { ...narrow.grant, state: 'revoked' as const } };
+    const gone = await callTool(depsWith(never.executor), ended, 'help', { query: 'x' });
+    expect(gone.structuredContent).toMatchObject({ code: 'REDIACC_GRANT_REVOKED' });
+    expect(never.calls).toEqual([]);
   });
 });

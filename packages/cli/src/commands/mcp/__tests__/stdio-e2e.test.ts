@@ -150,22 +150,36 @@ describe.skipIf(SKIP_WIN32)('the mcp serve stdio server, driven by the SDK v2 cl
     const { tools } = await client.listTools();
     const all = buildAllTools();
     expect(tools.map((t) => t.name).sort((a, b) => a.localeCompare(b))).toEqual(
-      all.map((t) => t.name).sort((a, b) => a.localeCompare(b))
+      ['help', ...all.map((t) => t.name)].sort((a, b) => a.localeCompare(b))
     );
-    const proxy = new Set(all.filter((t) => t.surface.kind === 'proxy').map((t) => t.name));
+    const served = all.filter((t) => t.surface.kind === 'proxy').map((t) => t.name);
+    const proxy = new Set(['help', ...served]);
     const surface = tools
       .filter((t) => proxy.has(t.name))
       .map((t) => ({
         name: t.name,
+        title: t.title,
         description: t.description,
         inputSchema: t.inputSchema,
         annotations: t.annotations,
+        ...(t._meta ? { _meta: t._meta } : {}),
       }))
       .sort((a, b) => byCodeUnits(a.name, b.name));
     // Control: the slice is a real subset (the local-only tools drop out) and not empty.
     expect(surface.length).toBeGreaterThan(20);
     expect(surface.length).toBeLessThan(tools.length);
     await expect(biomeJson(surface)).toMatchFileSnapshot(SNAPSHOT);
+  });
+
+  it('introduces itself and answers help from public knowledge, with no child rdc', async () => {
+    expect(client.getInstructions()).toContain('Never guess an rdc command');
+    const result = await client.callTool({
+      name: 'help',
+      arguments: { query: 'create repository' },
+    });
+    const [first] = result.content as { text: string }[];
+    expect(first?.text).toMatch(/^rdc repo create <name>/m);
+    expect(first?.text).toContain('Runs here with the tool repo_create.');
   });
 
   it('a read tool (machine_list) answers from the config through the child rdc', async () => {

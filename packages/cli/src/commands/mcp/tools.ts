@@ -5,6 +5,9 @@ import type {
   ServerContext,
 } from '@modelcontextprotocol/server';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { answerHelp, HELP_TOOL_WIRE } from '@rediacc/shared/mcp/help';
+import { publicKnowledge } from '@rediacc/shared/mcp/knowledge/source';
+import { wireDescription, wireFieldDescription, wireTitle } from '@rediacc/shared/mcp/wire';
 import { z } from 'zod';
 import { pageOf, RESULT_PAGE_CHARS } from '../../services/serve/result-page.js';
 import { CUSTOM_TOOLS } from './custom-tools.js';
@@ -142,15 +145,58 @@ async function executeTool(
   return pageOf(JSON.stringify(result, null, 2), page, tool.pageable === true, !result.success);
 }
 
+/** A field with the short words both servers use (shared mcp/wire.ts); an optional one carries its text inside. */
+function withShortText(field: z.ZodType): z.ZodType {
+  if (field.description === undefined && field instanceof z.ZodOptional) {
+    return withShortText(field.unwrap() as z.ZodType).optional();
+  }
+  const text = field.description ?? '';
+  const short = wireFieldDescription(text);
+  return short === text ? field : field.describe(short);
+}
+
+function withShortFields(schema: ToolDef['schema']): ToolDef['schema'] {
+  return Object.fromEntries(
+    Object.entries(schema).map(([name, field]) => [name, withShortText(field as z.ZodType)])
+  ) as ToolDef['schema'];
+}
+
+/** `help`, the same tool the hosted server has: it reads public knowledge in this process and starts no child. */
+function registerHelp(server: McpServer, offered: ReadonlySet<string>): void {
+  const { name, title, description, annotations, _meta, inputSchema } = HELP_TOOL_WIRE;
+  const { query, kind } = inputSchema.properties;
+  server.registerTool(
+    name,
+    {
+      title,
+      description,
+      annotations,
+      _meta,
+      inputSchema: z.object({
+        query: z.string().min(query.minLength).max(query.maxLength).describe(query.description),
+        kind: z.enum(['any', 'commands', 'docs']).optional().describe(kind.description),
+      }),
+    },
+    async (args: Record<string, unknown>): Promise<CallToolResult> => {
+      const text = await answerHelp(publicKnowledge, args, {
+        reachOf: (tool) => (offered.has(tool) ? 'here' : 'not-here'),
+      });
+      return { content: [{ type: 'text', text: text ?? 'help takes a query of a few words.' }] };
+    }
+  );
+}
+
 export function registerAllTools(server: McpServer, options: McpServerOptions): void {
   const allTools = buildAllTools();
 
+  registerHelp(server, new Set(allTools.map((tool) => tool.name)));
   for (const tool of allTools) {
     server.registerTool(
       tool.name,
       {
-        description: tool.description,
-        inputSchema: z.object(tool.schema),
+        title: wireTitle(tool.name),
+        description: wireDescription(tool.description),
+        inputSchema: z.object(withShortFields(tool.schema)),
         annotations: toolAnnotations(tool),
       },
       async (args: Record<string, unknown>, ctx: ServerContext) =>
