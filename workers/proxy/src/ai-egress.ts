@@ -283,7 +283,7 @@ type AnswerEnd = 'closed' | 'broken' | 'cancelled';
 /** A provider silent for this long is hanging, whoever ends the call: Anthropic sends pings while it thinks (https://platform.claude.com/docs/en/build-with-claude/streaming, read 2026-12-24). */
 const HANGING_MS = 60_000;
 
-/** How the provider did with an answer that ended so, when it had been asked for its next part for `silentMs`; undefined when the reader hung up on one still coming. */
+/** How the provider did with an answer that ended so, when it had been asked for the next event of a stream for `silentMs`; undefined when the reader hung up on one still coming. */
 function outcomeOf(
   end: AnswerEnd,
   facts: AnswerFacts,
@@ -297,9 +297,14 @@ function outcomeOf(
   return complete && end !== 'broken' ? { kind: 'ok' } : { kind: 'failed', status };
 }
 
-/** Whether a call without an answer is the provider's doing: a caller that hung up soon says nothing about it. */
-function leftWaiting(request: Request, sentAtMs: number): boolean {
-  return !request.signal.aborted || Date.now() - sentAtMs >= HANGING_MS;
+/**
+ * Whether a call without an answer is the provider's doing. A streamed call owes its first event soon, so a caller who
+ * gave up after a minute of nothing was left hanging. A call that is not streamed owes nothing before the whole answer
+ * is made, so a caller who gives up on one says nothing about the provider, however long it was: only the gateway's
+ * own limit does (FIRST_PART_TIMEOUT_MS), which answers 504.
+ */
+function leftWaiting(request: Request, streamed: boolean, sentAtMs: number): boolean {
+  return !request.signal.aborted || (streamed && Date.now() - sentAtMs >= HANGING_MS);
 }
 
 /**
@@ -331,7 +336,12 @@ function meterBody(
     else if (!overflow) facts = bodyFacts(buffered);
     settle(
       bookedUsage(facts, maxTokens),
-      outcomeOf(end, facts, response.status, askedAt === undefined ? 0 : Date.now() - askedAt)
+      outcomeOf(
+        end,
+        facts,
+        response.status,
+        streaming && askedAt !== undefined ? Date.now() - askedAt : 0
+      )
     );
   };
   const observe = (chunk: Uint8Array) => {
@@ -498,7 +508,8 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
       );
     } catch {
       release();
-      if (leftWaiting(request, sentAtMs)) report({ kind: 'failed', status: 0 });
+      if (leftWaiting(request, admitted.body.stream === true, sentAtMs))
+        report({ kind: 'failed', status: 0 });
       return refuseAi('upstream-unreachable', 502, method, url);
     }
     if (!upstream.ok) {

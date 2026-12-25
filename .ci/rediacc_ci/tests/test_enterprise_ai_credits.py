@@ -565,15 +565,37 @@ def test_wherever_a_refund_dies_the_same_command_ends_it_once(run):
         assert [json.loads(r["detail"])["refunded"] for r in done] == [700], point
 
 
-def test_wherever_a_grant_by_hand_dies_the_same_command_makes_no_second_one(run):
-    argv = ["--credits", "500", "--reason", "Welcome", "--by", "Kim"]
-    for world, point in _every_death(argv, lambda _w: None):
-        begun = [json.loads(r["detail"])["key"] for r in world.rows()]
+BY_HAND = ["--credits", "500", "--reason", "Welcome", "--by", "Kim"]
+
+
+def _earlier(run, count):
+    """That many equal grants, done before."""
+
+    def prepare(world):
+        for _ in range(count):
+            assert run(*BY_HAND, "--again", w=world)[0] == 0
+
+    return prepare
+
+
+@pytest.mark.parametrize("earlier", [0, 1, 2])
+def test_wherever_a_grant_by_hand_dies_the_same_command_makes_no_second_one(run, earlier):
+    """Also beside equal grants that were finished before, where --again says that one more is meant."""
+    argv = [*BY_HAND, "--again"] if earlier else BY_HAND
+    for world, point in _every_death(argv, _earlier(run, earlier)):
+        begun = [json.loads(r["detail"])["key"] for r in world.rows()][3 * earlier :]
         rc, said = run(*argv, w=world)
-        assert (rc == 1) is bool(begun), (point, said)
-        if begun and "is not finished" in said:
-            assert run("--repeat", begun[0], *LEE, w=world)[0] == 0, point
-        assert len(world.lots) == 1, point
+        if "is not finished" in said:
+            assert rc == 1
+            rc, said = run("--repeat", begun[0], *LEE, w=world)
+            assert rc == 0, (point, said)
+        elif not begun:
+            assert rc == 0, (point, said)
+        elif not earlier:
+            assert "add --again" in said, (point, said)
+        # The run that died after its last row was done, and --again made the next one.
+        done = earlier + 1 + (bool(earlier) and len(begun) == 3)
+        assert len(world.lots) == done, point
 
 
 # --- a run that goes on --------------------------------------------------------------------
@@ -717,16 +739,24 @@ def test_a_call_that_is_on_its_way_keeps_the_line(run, monkeypatch):
     assert any("may still arrive" in s for s in said)
 
 
-def test_two_equal_grants_by_hand_at_once_make_one(run, monkeypatch):
+@pytest.mark.parametrize("earlier", [0, 1])
+def test_two_equal_grants_by_hand_at_once_make_one(run, monkeypatch, earlier):
     _quiet(monkeypatch)
-    argv = ["--credits", "500", "--reason", "Welcome", "--by", "Kim"]
+    argv = [*BY_HAND, "--again"] if earlier else BY_HAND
 
     def check(world, point):
-        assert len(world.lots) <= 1, point
-        run(*argv, w=world)
-        assert len(world.lots) == 1, point
+        assert len(world.lots) <= earlier + 1, point
+        if len(world.lots) == earlier:
+            assert run(*argv, w=world)[0] == 0, point
+        assert len(world.lots) == earlier + 1, point
 
-    _every_point(argv, lambda _w: None, lambda w: run(*argv, w=w), check)
+    # One after the other --again allows both, since it is two commands then. So the second one comes in between.
+    def meanwhile(world):
+        steps = [r["action"] for r in world.rows()][3 * earlier :]
+        if not earlier or (steps and steps[-1] != "credits-granted"):
+            run(*argv, w=world)
+
+    _every_point(argv, _earlier(run, earlier), meanwhile, check)
 
 
 # --- a step that fails ----------------------------------------------------------------------
@@ -860,7 +890,11 @@ def test_a_refund_takes_back_the_unused_part_once(world, run):
     assert json.loads(last["detail"])["refunded"] == 700
     calls = len(world.calls)
     assert "were refunded already" in run(*argv)[1]
-    # And the refunded line is not granted a second time.
+    # And the refunded line is not granted a second time, to nobody: the right company gets a grant with a reason.
+    assert run("--credits", "1000", *INVOICE, company="globex")[0] == 1
+    why = ["--credits", "1000", "--reason", "RDC-EU-2026-0012, line 1", "--by", "Kim"]
+    assert run(*why, company="globex")[0] == 0
+    calls += 1
     assert "granted 1000 credits already" in run("--credits", "1000", *INVOICE)[1]
     assert len(world.calls) == calls
 

@@ -239,8 +239,27 @@ describe('a caller that hangs up', () => {
           new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode(sse(...events))) })
         ),
     });
-  const readOnceAndCancel = async ({ egress, settle }: ReturnType<typeof setup>, afterMs = 0) => {
-    const response = await egress.fetch(streamed());
+  /** What is told of a call whose caller gives up after `ms`, before any answer has begun. */
+  const givenUpAfter = async (ms: number, call: Request) => {
+    const gone = new AbortController();
+    const run = setup({
+      upstream: () => {
+        vi.spyOn(Date, 'now').mockReturnValue(Date.now() + ms);
+        gone.abort();
+        return Promise.reject(new DOMException('aborted', 'AbortError'));
+      },
+    });
+    await run.egress.fetch(new Request(call, { signal: gone.signal }));
+    await run.settle();
+    vi.mocked(Date.now).mockRestore();
+    return run.calls.reports.map((r) => r.outcome);
+  };
+  const readOnceAndCancel = async (
+    { egress, settle }: ReturnType<typeof setup>,
+    afterMs = 0,
+    call = streamed()
+  ) => {
+    const response = await egress.fetch(call);
     const reader = response.body?.getReader();
     await reader?.read();
     // A part that is there already is taken now, so what still waits after this is owed by the provider.
@@ -278,17 +297,34 @@ describe('a caller that hangs up', () => {
     await readOnceAndCancel(run, 61_000);
     expect(run.calls.reports.map((r) => r.outcome)).toEqual([{ kind: 'failed', status: 200 }]);
 
-    const gone = new AbortController();
-    const waiting = setup({
-      upstream: () => {
-        vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
-        gone.abort();
-        return Promise.reject(new DOMException('aborted', 'AbortError'));
-      },
+    expect(await givenUpAfter(61_000, streamed())).toEqual([{ kind: 'failed', status: 0 }]);
+  });
+
+  it('on an answer that is not streamed says nothing, since a long one begins as late as it ends', async () => {
+    expect(await givenUpAfter(240_000, messages())).toEqual([]);
+    // The gateway has a limit of its own, and that is the provider's doing.
+    const { reports } = await told(() =>
+      Response.json(
+        { success: false, error: [{ code: 2014, message: 'timeout' }] },
+        { status: 504 }
+      )
+    );
+    expect(reports.map((r) => r.outcome)).toEqual([{ kind: 'failed', status: 504 }]);
+  });
+
+  it('while the body of an answer that is not streamed is on its way says nothing either', async () => {
+    const run = setup({
+      upstream: () =>
+        new Response(
+          new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode('{')) }),
+          {
+            headers: { 'content-type': 'application/json' },
+          }
+        ),
     });
-    await waiting.egress.fetch(new Request(messages(), { signal: gone.signal }));
-    await waiting.settle();
-    expect(waiting.calls.reports.map((r) => r.outcome)).toEqual([{ kind: 'failed', status: 0 }]);
+    await readOnceAndCancel(run, 61_000, messages());
+    expect(run.calls.commits).toHaveLength(1);
+    expect(run.calls.reports).toEqual([]);
   });
 });
 

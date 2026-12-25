@@ -22,7 +22,7 @@ OUR PROVIDER BALANCE is checked after the claim and before the server is asked, 
 
 WHILE REDIACC AI IS SWITCHED OFF on the company's server (`REDIACC_AI` in its config) a grant still works, and the printed line says that the credits cannot be used yet.
 
-A REFUND returns the unused part of one grant, once.
+A REFUND returns the unused part of one grant, once. The line stays used, also when it was granted to the wrong company: what that company spent before the refund was paid for with it. The right company then gets its credits with `--reason`, which names the invoice line for the customer.
 """
 
 from __future__ import annotations
@@ -582,7 +582,10 @@ def repeat(
             "company %s is %s, not active, so it gets nothing new. %s"
             % (company.id, company.state, _settle(ctx, company, first.grant, by))
         )
-    return _go(ctx, company, first.grant, by, holds, post)
+    # An equal grant that was finished before is no rival: this one was begun beside it, with --again.
+    done = [h for h in _by_hand_alike(rows, company, first.grant) if h.state == GRANTED]
+    seen = frozenset(h.grant.key for h in done)
+    return _go(ctx, company, first.grant, by, holds, post, seen=seen)
 
 
 def _settle(ctx: lifecycle.Context, company: lifecycle.Target, asked: Grant, by: str) -> str:

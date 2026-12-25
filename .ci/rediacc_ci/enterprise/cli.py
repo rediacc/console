@@ -638,7 +638,11 @@ def _credits_parser() -> argparse.ArgumentParser:
         metavar="KEY",
         help="finish a grant that was never answered, or free its line; a removed company is named by its id",
     )
-    what.add_argument("--refund", metavar="KEY", help="take back the unused part of a grant")
+    what.add_argument(
+        "--refund",
+        metavar="KEY",
+        help="take back the unused part of a grant; its invoice line stays used, so credits that went to the wrong company are granted to the right one with --reason",
+    )
     what.add_argument("--list", action="store_true", help="what the registry holds of the company")
     ap.add_argument("--invoice", default="", help="the invoice the credits are bought with")
     ap.add_argument("--line", type=int, default=None, help="its line, from 1")
