@@ -330,6 +330,39 @@ describe('write intents', () => {
     checkWriteIntents(set('/machines/a~0b'), new Set(['/machines/a~0b']), cut);
   });
 
+  it('drops archive records one by one, so one archived meanwhile keeps its disk key', () => {
+    const record = (n: number) => ({
+      name: `r${n}`,
+      tag: 'latest',
+      repositoryGuid: `guid-${n}`,
+      deletedAt: `2026-0${n}-01T00:00:00.000Z`,
+      credential: `key-${n}`,
+    });
+    const cut = { ...sections, deletedRepositories: [record(1), record(2)] };
+    const intents = diffSections(cut, { ...cut, deletedRepositories: [record(2)] });
+    expect(intents).toEqual([
+      {
+        op: 'purge',
+        pointer: '/deletedRepositories',
+        repositoryGuid: 'guid-1',
+        deletedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ]);
+    const raw = { v: 1, storeId: 's', configId: 'c', teamId: null, baseVersion: 1, intents };
+    expect(parseWriteIntents(JSON.parse(JSON.stringify(raw))).intents).toEqual(intents);
+    checkWriteIntents(intents, new Set(['/deletedRepositories']), cut);
+    expect(() => checkWriteIntents(intents, slice, cut)).toThrow(WriteIntentRefusedError);
+    const newest = { deletedRepositories: [record(1), record(2), record(3)] };
+    expect(applyWriteIntents(newest, intents)).toEqual({
+      deletedRepositories: [record(2), record(3)],
+    });
+    // The last record goes with its section, and a record already gone is no change.
+    expect(applyWriteIntents({ deletedRepositories: [record(1)] }, intents)).toEqual({});
+    expect(applyWriteIntents({ deletedRepositories: [record(3)] }, intents)).toEqual({
+      deletedRepositories: [record(3)],
+    });
+  });
+
   it('keeps the entries a section got after the slice was cut', () => {
     const newest = { clusters: { c1: { provider: 'x' } }, deletedRepositories: [{ name: 'gone' }] };
     for (const intent of [

@@ -20,6 +20,8 @@
  * slice into the archive. The client builds the record from its own newest copy (the tag's record,
  * its family's placement and its runtime under `/state/repos`) and drops that runtime, so the run
  * supplies no content, learns none it was not given, and can name no repository outside its slice.
+ * A run that drops records from an archive its slice carries (an expiry, a restore) says `purge` for
+ * each, by GUID and time of the delete, so a record another writer archived meanwhile stays.
  */
 
 import { leafPointer, leafSegments } from '../config-crypto/leaf-keys.js';
@@ -38,12 +40,25 @@ export interface ArchiveIntent {
   deletedAt: string;
 }
 
+/** Drop one record of the archive; a record it no longer holds is no change. */
+export interface PurgeIntent {
+  op: 'purge';
+  /** The archive's leaf. */
+  pointer: '/deletedRepositories';
+  repositoryGuid: string;
+  deletedAt: string;
+}
+
 export type WriteIntent =
   | { op: 'set'; pointer: string; value: unknown }
   | { op: 'delete'; pointer: string }
-  | ArchiveIntent;
+  | ArchiveIntent
+  | PurgeIntent;
+
+type LeafIntent = Exclude<WriteIntent, ArchiveIntent | PurgeIntent>;
 
 const ARCHIVE_SECTION = 'deletedRepositories';
+const ARCHIVE_POINTER = '/deletedRepositories';
 const REPOSITORIES_SECTION = 'repositories';
 /** The leaf of every repository's runtime, `{ <name>: { <tag>: runtime } }`. */
 const RUNTIME_POINTER = leafPointer('state', 'repos');
@@ -129,21 +144,21 @@ function familyTags(
 }
 
 /**
- * The archive's change as `archive` intents, or undefined when it is anything but tags of `before`
- * moved into it (a purge, a restore, an expiry): that change is the whole leaf's.
+ * The archive's change as `archive` and `purge` intents, or undefined when it is anything but tags of
+ * `before` moved into it and records dropped from it: that change is the whole leaf's.
  */
 function archiveIntents(
   before: Record<string, unknown>,
   after: Record<string, unknown>
-): ArchiveIntent[] | undefined {
+): (ArchiveIntent | PurgeIntent)[] | undefined {
   const was = new Map(archiveOf(before).map((record) => [archiveKeyOf(record), record]));
-  const intents: ArchiveIntent[] = [];
-  let kept = 0;
+  const intents: (ArchiveIntent | PurgeIntent)[] = [];
+  const kept = new Set<string>();
   for (const record of archiveOf(after)) {
     const known = was.get(archiveKeyOf(record));
     if (known) {
       if (canonical(known) !== canonical(record)) return undefined;
-      kept++;
+      kept.add(archiveKeyOf(record));
       continue;
     }
     const pointer = leafPointer(REPOSITORIES_SECTION, record.name);
@@ -157,7 +172,17 @@ function archiveIntents(
       deletedAt: record.deletedAt,
     });
   }
-  return kept === was.size ? intents : undefined;
+  const purges = [...was]
+    .filter(([key]) => !kept.has(key))
+    .map(
+      ([, { repositoryGuid, deletedAt }]): PurgeIntent => ({
+        op: 'purge',
+        pointer: ARCHIVE_POINTER,
+        repositoryGuid,
+        deletedAt,
+      })
+    );
+  return [...purges, ...intents];
 }
 
 /**
@@ -208,14 +233,25 @@ export function checkWriteIntents(
 ): void {
   const present = new Set(leafPointersOf(cut));
   for (const intent of intents) {
-    const admitted =
-      intent.op === 'archive'
-        ? slice.has(intent.pointer) && segmentsOf(intent.pointer)[0] === REPOSITORIES_SECTION
-        : !isOtherAiForm(intent, intents, cut) &&
-          !coversOtherLeaves(intent, slice, cut) &&
-          (slice.has(intent.pointer) || !present.has(intent.pointer) || isStructural(intent, cut));
-    if (!admitted) throw new WriteIntentRefusedError(intent.pointer);
+    if (!isAdmitted(intent, intents, slice, cut, present)) {
+      throw new WriteIntentRefusedError(intent.pointer);
+    }
   }
+}
+
+function isAdmitted(
+  intent: WriteIntent,
+  intents: readonly WriteIntent[],
+  slice: ReadonlySet<string>,
+  cut: Record<string, unknown>,
+  present: ReadonlySet<string>
+): boolean {
+  if (intent.op === 'purge') return slice.has(ARCHIVE_POINTER);
+  if (intent.op === 'archive') {
+    return slice.has(intent.pointer) && segmentsOf(intent.pointer)[0] === REPOSITORIES_SECTION;
+  }
+  if (isOtherAiForm(intent, intents, cut) || coversOtherLeaves(intent, slice, cut)) return false;
+  return slice.has(intent.pointer) || !present.has(intent.pointer) || isStructural(intent, cut);
 }
 
 const holdsEntries = (value: unknown): boolean => isPlainObject(value) && !isEmptyObject(value);
@@ -227,7 +263,7 @@ const holdsEntries = (value: unknown): boolean => isPlainObject(value) && !isEmp
  * would pass as an addition.
  */
 function coversOtherLeaves(
-  intent: Exclude<WriteIntent, ArchiveIntent>,
+  intent: LeafIntent,
   slice: ReadonlySet<string>,
   cut: Record<string, unknown>
 ): boolean {
@@ -245,7 +281,7 @@ function coversOtherLeaves(
  * would pass as an addition and could replace a provider the run never saw. Leaving no provider is no such case.
  */
 function isOtherAiForm(
-  intent: Exclude<WriteIntent, ArchiveIntent>,
+  intent: LeafIntent,
   intents: readonly WriteIntent[],
   cut: Record<string, unknown>
 ): boolean {
@@ -262,10 +298,7 @@ function isOtherAiForm(
 }
 
 /** Whether an intent only replaces, or removes, an empty section (see the header). */
-function isStructural(
-  intent: Exclude<WriteIntent, ArchiveIntent>,
-  cut: Record<string, unknown>
-): boolean {
+function isStructural(intent: LeafIntent, cut: Record<string, unknown>): boolean {
   return (
     segmentsOf(intent.pointer)[1] === undefined &&
     isEmptyObject(valueAt(cut, intent.pointer)) &&
@@ -274,7 +307,7 @@ function isStructural(
 }
 
 /**
- * Apply intents to sections, archives first, then deletes; the input is not mutated. An `archive` of
+ * Apply intents to sections, purges first, then archives, then deletes; the input is not mutated. An `archive` of
  * a tag that holds another GUID in these sections is refused, unless the archive already has the
  * named one; a tag they no longer hold was removed by another writer first, and is no change.
  */
@@ -284,6 +317,7 @@ export function applyWriteIntents(
 ): Record<string, unknown> {
   const out: Record<string, unknown> = structuredClone(sections);
   const ordered = [
+    ...intents.filter((intent) => intent.op === 'purge'),
     ...intents.filter((intent) => intent.op === 'archive'),
     ...intents.filter((intent) => intent.op === 'delete'),
     ...intents.filter((intent) => intent.op === 'set'),
@@ -371,16 +405,24 @@ function applyOne(out: Record<string, unknown>, intent: WriteIntent): void {
     applyArchive(out, intent);
     return;
   }
+  if (intent.op === 'purge') {
+    applyPurge(out, intent);
+    return;
+  }
   const [section, child] = segmentsOf(intent.pointer);
   if (child === undefined) applyToSection(out, section, intent);
   else applyToChild(out, section, child, intent);
 }
 
-function applyToSection(
-  out: Record<string, unknown>,
-  section: string,
-  intent: Exclude<WriteIntent, ArchiveIntent>
-): void {
+/** Drop one archive record, in place. An archive left empty is removed. */
+function applyPurge(out: Record<string, unknown>, intent: PurgeIntent): void {
+  const gone = archiveKeyOf(intent);
+  const kept = archiveOf(out).filter((record) => archiveKeyOf(record) !== gone);
+  if (kept.length > 0) out[ARCHIVE_SECTION] = kept;
+  else delete out[ARCHIVE_SECTION];
+}
+
+function applyToSection(out: Record<string, unknown>, section: string, intent: LeafIntent): void {
   if (holdsEntries(out[section])) {
     if (intent.op === 'delete' || isEmptyObject(intent.value)) return;
     throw new WriteIntentRefusedError(intent.pointer);
@@ -393,7 +435,7 @@ function applyToChild(
   out: Record<string, unknown>,
   section: string,
   child: string,
-  intent: Exclude<WriteIntent, ArchiveIntent>
+  intent: LeafIntent
 ): void {
   const current = out[section] ?? {};
   if (!isPlainObject(current)) throw new WriteIntentRefusedError(intent.pointer);
@@ -439,7 +481,17 @@ function parseIntent(intent: unknown): WriteIntent {
     return { op: 'set', pointer: intent.pointer, value: intent.value };
   }
   if (intent.op === 'archive') return parseArchive(intent.pointer, intent);
-  throw new Error('A write intent is a set with a value, a delete or an archive.');
+  if (intent.op === 'purge') return parsePurge(intent.pointer, intent);
+  throw new Error('A write intent is a set with a value, a delete, an archive or a purge.');
+}
+
+function parsePurge(pointer: string, raw: Record<string, unknown>): PurgeIntent {
+  const { repositoryGuid, deletedAt } = raw;
+  if (pointer !== ARCHIVE_POINTER) throw new Error('A purge intent names the archive.');
+  if (typeof repositoryGuid !== 'string' || typeof deletedAt !== 'string') {
+    throw new Error('A purge intent names a repository GUID and the time of its delete.');
+  }
+  return { op: 'purge', pointer, repositoryGuid, deletedAt };
 }
 
 function parseArchive(pointer: string, raw: Record<string, unknown>): ArchiveIntent {
