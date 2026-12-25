@@ -36,6 +36,7 @@ import {
 import {
   type AnswerFacts,
   bookedUsage,
+  type CreditTokenCounts,
   isRecord,
   NO_FACTS,
   streamFacts,
@@ -99,17 +100,6 @@ export interface CreditReserveRequest {
 export type CreditReserveAnswer =
   | { ok: true; reservationId: string; credits: number; maxTokens: number; priceVersion: number }
   | { ok: false; code: CreditRefusalCode };
-
-export interface CreditTokenCounts {
-  promptTokens: number;
-  completionTokens: number;
-  /** `usage.prompt_tokens_details.cached_tokens`: prompt tokens read from the provider's cache. */
-  cacheReadTokens?: number;
-  /** `usage.prompt_tokens_details.cache_write_tokens`: prompt tokens written to it. */
-  cacheWriteTokens?: number;
-  /** The model declined the call before any output: nothing is charged, and the ledger counts it. */
-  declined?: boolean;
-}
 
 /** The `CreditLedgerGate` entrypoint as the `CREDITS` service binding exposes it: reserve, commit and release, how a provider answered, and nothing that grants. */
 export interface CreditsRpc extends Rpc.WorkerEntrypointBranded {

@@ -15,8 +15,8 @@ import {
   AiEgress,
   type CreditReserveAnswer,
   type CreditReserveRequest,
-  type CreditTokenCounts,
 } from '../../ai-egress';
+import type { CreditTokenCounts } from '../../ai-egress-answer';
 import { executorName } from '../../placement';
 
 export const ORG = 'org-a';

@@ -6,9 +6,21 @@
  * reports the prompt in `message_start`, its cached tokens beside the fresh ones, and the output so far
  * in each `message_delta`, whose counts are cumulative
  * (https://platform.claude.com/docs/en/build-with-claude/streaming, read 2026-12-23).
+ *
+ * This file imports nothing of the Workers runtime, not even a type: scripts/ops/ai-gateway-logs.ts reaches it through
+ * ai-gateway-log.ts, and scripts/tsconfig.json checks it without the Workers types.
  */
 
-import type { CreditTokenCounts } from './ai-egress';
+export interface CreditTokenCounts {
+  promptTokens: number;
+  completionTokens: number;
+  /** `usage.prompt_tokens_details.cached_tokens`: prompt tokens read from the provider's cache. */
+  cacheReadTokens?: number;
+  /** `usage.prompt_tokens_details.cache_write_tokens`: prompt tokens written to it. */
+  cacheWriteTokens?: number;
+  /** The model declined the call before any output: nothing is charged, and the ledger counts it. */
+  declined?: boolean;
+}
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
