@@ -131,13 +131,27 @@ export function syncedDocument(config: RdcConfig): Record<string, unknown> {
 
 /**
  * The two stored forms of the AI provider profiles. In the document they stand at `/ai/providers` in both. The
- * older form seals them all in the one leaf `/ai/providers`. The newer one has a section with one leaf per
- * provider, so a reader can be given one provider's key without the others. Both are read.
+ * older form seals them all in the one leaf `/ai/providers`. The present one has a section with one leaf per
+ * provider, so a reader can be given one provider's key without the others. Both are read, and a config of the
+ * older form gets the present one when it is next written.
  */
 const AI_PROVIDERS_SECTION = 'aiProviders';
 const AI_PROVIDERS_LEAF = '/ai/providers';
 const isOwnProviderLeaf = (pointer: string): boolean =>
   pointer.startsWith(`/${AI_PROVIDERS_SECTION}/`);
+
+/** The document's `ai` root as blob sections. With no provider, the empty `providers` stays in the root. */
+function encodeAi(synced: Record<string, unknown>): Record<string, unknown> {
+  const { ai, ...others } = synced;
+  if (!isPlainObject(ai)) return synced;
+  const { providers, ...root } = ai;
+  if (!isPlainObject(providers) || Object.keys(providers).length === 0) return synced;
+  return {
+    ...others,
+    ...(Object.keys(root).length > 0 ? { ai: root } : {}),
+    [AI_PROVIDERS_SECTION]: providers,
+  };
+}
 
 /** The document's `ai` root from either stored form. */
 function decodeAi(ai: unknown, providers: unknown): Record<string, unknown> {
@@ -191,7 +205,7 @@ function encodeBlobSections(synced: Record<string, unknown>): Record<string, unk
     }
     out[key] = value;
   };
-  for (const [key, value] of Object.entries(synced)) {
+  for (const [key, value] of Object.entries(encodeAi(synced))) {
     if (key === 'id') continue; // the envelope carries it
     if ((HOISTED_ROOTS as readonly string[]).includes(key) && isPlainObject(value)) {
       for (const [child, childValue] of Object.entries(value)) put(child, childValue);

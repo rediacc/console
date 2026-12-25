@@ -11,6 +11,7 @@ import {
   generateCek,
   generateConfigKey,
   generateSdkMaster,
+  leafPointer,
   sdkDerive,
   selectiveDecryptSlice,
   selectiveEncrypt,
@@ -21,8 +22,10 @@ import {
   buildCommitEntries,
   buildConfigPushPayload,
   decryptConfigPullPayload,
+  envelopeConfigKeyWrap,
   fromFullConfig,
   leavesAsStored,
+  type PushPrior,
   storedLeavesOf,
   toFullConfig,
   UnknownStoredFormError,
@@ -73,13 +76,14 @@ beforeAll(async () => {
   k = { cek: await generateCek(), sdkDerived: await sdkDerive(generateSdkMaster(), 1) };
 });
 
-const push = (config: RdcConfig) =>
+const push = (config: RdcConfig, prior?: PushPrior) =>
   buildConfigPushPayload(config, {
     ...k,
     storeId: BINDING.storeId,
     version: 2,
     sdkEpoch: 1,
     cekGeneration: 1,
+    ...(prior ? { prior } : {}),
   });
 const open = (payload: EncryptedConfigPayload) =>
   decryptConfigPullPayload(payload, { ...k, binding: BINDING });
@@ -166,6 +170,18 @@ describe('one sealed leaf per provider', () => {
   });
 });
 
+describe('what a build writes', () => {
+  it('is one leaf per provider, also for a config read in the older form', async () => {
+    const config = configWith({ providers, default: 'own' });
+    const each = Object.keys(providers).map((name) => leafPointer('aiProviders', name));
+    for (const read of [config, fromFullConfig(await open(await pushAs('together', config)))]) {
+      const stored = storedLeavesOf(await open(await push(read)));
+      expect(stored).toEqual(expect.arrayContaining(['/ai/default', ...each]));
+      expect(stored).not.toContain('/ai/providers');
+    }
+  });
+});
+
 describe('keys are cut for the leaves a config really holds', () => {
   const config = configWith({ providers, default: 'own' });
   const NAMED = [
@@ -202,5 +218,34 @@ describe('keys are cut for the leaves a config really holds', () => {
     const { leaves } = cuttableLeaves(leafPointersOf(sections), sections);
     const stored = storedLeavesOf(await open(await push(config)));
     expect(leavesAsStored(leaves, stored)).toEqual(leaves);
+  });
+});
+
+describe('a build that does not know the present form', () => {
+  /** What a build before 2026-12-25 makes of it: the section it does not know stays, and no provider shows. */
+  const readByOldBuild = (decrypted: FullConfig): RdcConfig => {
+    const { aiProviders, ...known } = decrypted as FullConfig & { aiProviders?: unknown };
+    return { ...fromFullConfig(known as FullConfig), aiProviders } as unknown as RdcConfig;
+  };
+
+  it('keeps the providers when it writes, and leaves out their commitments, which the server refuses', async () => {
+    const stored = await push(configWith({ providers, default: 'own' }));
+    const seen = readByOldBuild(await open(stored));
+    expect(seen.ai).toEqual({ default: 'own' });
+    const configKey = envelopeConfigKeyWrap(stored.envelope);
+    if (!configKey) throw new Error('no content-key wrap');
+    const { fckSalt } = stored.envelope.commitments;
+    const written = await push(seen, { envelopeVersion: 5, fckSalt, base: seen, configKey });
+    expect(fromFullConfig(await open(written)).ai).toEqual({ providers, default: 'own' });
+    // The server's rule (config.service.ts `checkCommitmentContinuity`): a stored field is committed again or
+    // proven deleted. This write does neither for the three secrets, so nothing of it is stored.
+    const { fields, removed = {} } = written.envelope.commitments as {
+      fields: object;
+      removed?: object;
+    };
+    const dropped = Object.keys(stored.envelope.commitments.fields).filter(
+      (key) => !(key in fields) && !(key in removed)
+    );
+    expect(dropped).toHaveLength(3);
   });
 });
