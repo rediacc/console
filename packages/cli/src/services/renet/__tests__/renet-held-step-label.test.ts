@@ -20,7 +20,7 @@ vi.mock('../../backup/backup-store-universe.js', () => ({
 }));
 
 const { provisionAndVerify } = await import('../../executor/local-executor-provision.js');
-const { buildTimingBars, getDoneLine } = await import('../../../utils/timeline.js');
+const { buildTimingBars, getDoneLine, getDoneText } = await import('../../../utils/timeline.js');
 
 async function renetStep(uploaded: boolean) {
   h.acquire.mockResolvedValue({ remotePath: '/r/renet', uploaded, drift: null });
@@ -50,6 +50,10 @@ afterEach(() => {
 });
 
 describe('the renet step of a held run', () => {
+  it('takes a detail that names no outcome as plain text', () => {
+    expect(getDoneText('renet_provision', 'constructor')).toBe('Renet provisioned: constructor');
+  });
+
   it('says the renet was left unchanged, never that it was provisioned', async () => {
     const step = await renetStep(false);
     expect(getDoneLine(step.name, step.detail)).toBe('Renet left unchanged');

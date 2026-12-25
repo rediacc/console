@@ -150,7 +150,7 @@ class VersionNotDeployedError(SecretsError):
     """Cloudflare refused a secret change because the newest uploaded version of the Worker is not the deployed one; a deploy clears it."""
 
 
-# What `wrangler_push` returns for that refusal (Cloudflare's error code); no process exit status reaches this value.
+# What `wrangler_push` returns for that refusal, whichever of the two codes Cloudflare gave; no process exit status reaches this value.
 VERSION_NOT_DEPLOYED_RC = 10215
 # The sentence wrangler prints for codes 10214 and 10215.
 VERSION_NOT_DEPLOYED_SAID = "latest version of your Worker isn't currently deployed"
@@ -160,8 +160,8 @@ def _push_error(company_id: str, what: str, rc: int) -> SecretsError:
     """The refusal of a failed push. Wrangler's output stays withheld, so the one known cause is named here."""
     if rc == VERSION_NOT_DEPLOYED_RC:
         return VersionNotDeployedError(
-            "company %s: %s was refused: the newest uploaded version of the Worker is not the deployed one (Cloudflare code %d, left by a rolled-back deploy); a deploy clears it, and `enterprise reapply` deploys first"
-            % (company_id, what, rc)
+            "company %s: %s was refused: the newest uploaded version of the Worker is not the deployed one (Cloudflare code 10214 or 10215, left by a rolled-back deploy); a deploy clears it, and `enterprise reapply` deploys first"
+            % (company_id, what)
         )
     return SecretsError(
         "company %s: %s exited %d; its output is withheld because it names the Worker"

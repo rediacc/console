@@ -152,7 +152,8 @@ export function getDoneLabel(name: string): string {
  */
 export function getDoneText(name: string, detail?: string): string {
   if (detail === STEP_FAILED_DETAIL) return getFailedLabel(name);
-  const outcome = detail ? outcomeLabels[name]?.[detail] : undefined;
+  const outcomes = Object.hasOwn(outcomeLabels, name) ? outcomeLabels[name] : {};
+  const outcome = detail && Object.hasOwn(outcomes, detail) ? outcomes[detail] : undefined;
   if (outcome) return outcome;
   const label = getDoneLabel(name);
   return detail && detail !== PARALLEL_STEP_DETAIL ? `${label}: ${detail}` : label;
