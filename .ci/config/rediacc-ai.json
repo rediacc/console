@@ -21,6 +21,10 @@
     "3": {
       "sha256": "9cbb6d3e0ca65397a380cb992d47ce256fd903fc84ec6c095cef7bc689fe8333",
       "final": "2026-12-25 operator: consent text version 3 is the final text"
+    },
+    "4": {
+      "sha256": "8617631236538e9c55c52d90269fd1ac61e5364eb4f1fe20d1c9af8c4e2f4090",
+      "final": "2026-12-25 operator: consent text version 4 is the final text"
     }
   }
 }
