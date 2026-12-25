@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Mapping, Sequence
 from typing import NamedTuple
 
@@ -67,6 +68,11 @@ class Completed(NamedTuple):
 
 
 Runner = Callable[..., Completed]
+
+
+# What wrangler prints when the connection to Cloudflare broke before an answer, and the waits before a reading statement is asked again.
+DROPPED = "fetch failed"
+READ_PAUSES_S = (2.0, 5.0)
 
 
 class ControlDbError(RuntimeError):
@@ -398,8 +404,15 @@ def ensure_database(
 
 
 def query(database: str, sql: str, params: Sequence[object], *, runner: Runner) -> list[dict]:
-    """The rows of one statement on a remote D1 database. Raises ControlDbError (a RuntimeError, so the registry names the region)."""
-    done = _call(runner, execute_argv(database, sql=bind(sql, list(params))))
+    """The rows of one statement on a remote D1 database. Raises ControlDbError (a RuntimeError, so the registry names the region). A SELECT whose connection dropped is asked again; a statement that writes is sent once, since it may have arrived."""
+    argv = execute_argv(database, sql=bind(sql, list(params)))
+    done = _call(runner, argv)
+    for pause in READ_PAUSES_S:
+        dropped = done.rc != 0 and DROPPED in (done.stderr + done.stdout).lower()
+        if not dropped or not sql.lstrip().upper().startswith("SELECT"):
+            break
+        time.sleep(pause)
+        done = _call(runner, argv)
     if done.rc != 0:
         raise _failure("wrangler d1 execute on %s" % database, done, params)
     answer = parse_json(done.stdout)

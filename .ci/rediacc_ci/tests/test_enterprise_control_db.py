@@ -298,6 +298,35 @@ def test_an_unreachable_database_raises_and_the_registry_names_it():
     assert err.value.regions == ["us"]
 
 
+@pytest.mark.parametrize(
+    ("sql", "drops", "asked", "fails"),
+    [
+        ("SELECT id FROM companies", 1, 2, False),
+        ("SELECT id FROM companies", 9, 3, True),
+        ("UPDATE companies SET state = 'x'", 1, 1, True),
+    ],
+)
+def test_only_a_reading_statement_is_asked_again_after_a_dropped_connection(
+    monkeypatch, sql, drops, asked, fails
+):
+    monkeypatch.setattr(control_db.time, "sleep", lambda _s: None)
+    calls: list[list[str]] = []
+
+    def runner(argv, *, cwd=None):
+        del cwd
+        calls.append(argv)
+        if len(calls) <= drops:
+            return control_db.Completed(1, "", "fetch failed")
+        return control_db.Completed(0, '[{"results": [{"id": "a"}]}]', "")
+
+    if fails:
+        with pytest.raises(control_db.ControlDbError):
+            control_db.query("control-asia", sql, [], runner=runner)
+    else:
+        assert control_db.query("control-asia", sql, [], runner=runner) == [{"id": "a"}]
+    assert len(calls) == asked
+
+
 def test_a_failed_statement_is_a_control_db_error():
     fake = FakeWrangler({"control-eu": "u"})
     with pytest.raises(control_db.ControlDbError, match="control-eu"):
