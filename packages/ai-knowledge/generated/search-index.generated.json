@@ -5935,7 +5935,7 @@
       "title": "Scheduled Backups",
       "heading": "Run, inspect and cancel",
       "url": "/en/docs/backup-restore-schedules#run-inspect-and-cancel",
-      "text": "```bash\nrdc backup run weekly-cold -m server-1\nrdc backup status -m server-1\nrdc backup cancel weekly-cold -m server-1\n```\n\n`run` starts a backup now, even when no timers are deployed. `status` shows timers, recent results and one row per destination, and names every repository whose own backup has stopped. Omit the strategy name to act on all of them.\n\nKeep large repositories out of frequent strategies: A large, fully regenerable repository, or one whose backup would outlast the interval, belongs in a weekly strategy through `--include`, since an overrun drops every timer fire during it ([Cold snapshots](/en/docs/backup-restore-cold)). Backing up only the raw sources is often enough."
+      "text": "```bash\nrdc backup run weekly-cold -m server-1\nrdc backup status -m server-1\nrdc backup cancel weekly-cold -m server-1\n```\n\n`run` starts a backup now, even when no timers are deployed. `status` shows timers, recent results and one row per destination, and names every repository whose own backup has stopped. A fork that no schedule covers is listed as optional and is no finding. Omit the strategy name to act on all of them.\n\nKeep large repositories out of frequent strategies: A large, fully regenerable repository, or one whose backup would outlast the interval, belongs in a weekly strategy through `--include`, since an overrun drops every timer fire during it ([Cold snapshots](/en/docs/backup-restore-cold)). Backing up only the raw sources is often enough."
     },
     {
       "title": "Scheduled Backups",
@@ -8173,13 +8173,13 @@
       "title": "Pruning",
       "heading": "Config prune",
       "url": "/en/docs/pruning#config-prune",
-      "text": "`rdc config prune` works only on the local config file, with no SSH. It cleans three buckets:\n\n1. **Certificate cache entries** whose repository, machine or GUID is no longer in the config.\n2. **Expired archived repositories**, deleted more than 90 days ago. Younger entries are kept and reported with days remaining, because each holds the disk key that opens the backups of its repository.\n3. **Dangling references**: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists.\n\n```bash\nrdc config prune --dry-run\nrdc config prune\nrdc config prune --certs-only\nrdc config prune --archives-only\nrdc config prune --refs-only\n```\n\n| Flag | Effect |\n|------|--------|\n| `--purge-archived` | Delete every archived repository with its disk key, regardless of grace. Backups of these repositories can then no longer be opened. Asks first, and agents are refused |\n| `--orphan-repos` | Remove repository entries placed on no machine. Their credentials are lost for good, so run `rdc config reconcile` first |\n| `--gone-machine-repos` | Archive entries placed on a machine no longer in the config. Selects only this bucket |"
+      "text": "`rdc config prune` works only on the local config file, with no SSH. It cleans three buckets:\n\n1. **Certificate cache entries** whose repository, machine or GUID is no longer in the config.\n2. **Expired archived repositories**, deleted more than 90 days ago. Younger entries are kept and reported with days remaining, because each holds the disk key that opens the backups of its repository.\n3. **Dangling references**: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists. A repository in the `--include` list of a backup strategy is taken out only when it was deleted, or after a question, because an app that was renamed would lose its backup. When its new name is certain, the list follows it. The last name of a list always stays, since an empty list means every repository.\n\n```bash\nrdc config prune --dry-run\nrdc config prune\nrdc config prune --certs-only\nrdc config prune --archives-only\nrdc config prune --refs-only\n```"
     },
     {
       "title": "Pruning",
       "heading": "Config prune",
       "url": "/en/docs/pruning#config-prune",
-      "text": "Active resources, credentials, the account block and known hosts are never touched."
+      "text": "| Flag | Effect |\n|------|--------|\n| `--purge-archived` | Delete every archived repository with its disk key, regardless of grace. Backups of these repositories can then no longer be opened. Asks first, and agents are refused |\n| `--orphan-repos` | Remove repository entries placed on no machine. Their credentials are lost for good, so run `rdc config reconcile` first |\n| `--gone-machine-repos` | Archive entries placed on a machine no longer in the config. Selects only this bucket |\n\nActive resources, credentials, the account block and known hosts are never touched."
     },
     {
       "title": "Pruning",

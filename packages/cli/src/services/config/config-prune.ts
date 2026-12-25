@@ -26,7 +26,13 @@ import { parseRepoRef } from '../../utils/config-schema.js';
 import { ValidationError } from '../../utils/errors.js';
 import { type ConfigAnchors, pruneCertsByAnchor } from '../account/cert-cache.js';
 import { currentRequestConfig } from '../core/request-context.js';
-import { type DroppedRef, pruneDanglingRefs } from './config-refs-prune.js';
+import {
+  type DroppedRef,
+  type FollowedRef,
+  type KeptRef,
+  pruneDanglingRefs,
+  type RefsPruneResult,
+} from './config-refs-prune.js';
 import { configService } from './config-resources.js';
 import { ARCHIVE_RETENTION_DAYS } from './config-resources-archive.js';
 import { buildArchivedRecord } from './config-resources-resolve.js';
@@ -57,6 +63,8 @@ export interface ConfigPruneOptions {
    * dropped: the credential stays restorable until the archive grace expires.
    */
   goneMachineRepos?: boolean;
+  /** A person has said that apps nobody can find leave the backup strategies. */
+  dropIncludes?: boolean;
 }
 
 export interface CertPruneEntry {
@@ -81,7 +89,11 @@ export interface ConfigPruneAnalysis {
   graceArchives: ArchiveGraceEntry[];
   /** Cross-reference values that would be (or were) dropped. */
   droppedRefs: DroppedRef[];
-  /** Soft warnings: references flagged rather than auto-removed (none since the storages family was retired). */
+  /** Names in a strategy that follow their app to its new name. */
+  followedRefs: FollowedRef[];
+  /** Names in an include list that stay although nothing answers to them. */
+  keptRefs: KeptRef[];
+  /** What to say about the names that stay. */
   warnings: string[];
   /**
    * Repository entries placed on no machine. Always reported; only removed when
@@ -277,6 +289,8 @@ const EMPTY_ANALYSIS: ConfigPruneAnalysis = {
   expiredArchives: [],
   graceArchives: [],
   droppedRefs: [],
+  followedRefs: [],
+  keptRefs: [],
   warnings: [],
   orphanRepos: [],
   orphanStateRepos: [],
@@ -310,6 +324,7 @@ function selectBuckets(options: ConfigPruneOptions): {
 function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnalysis {
   const { wantCerts, wantArchives, wantRefs } = selectBuckets(options);
 
+  const archive = [...(cfg.resources?.deletedRepositories ?? [])];
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
   const arch = wantArchives
     ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived))
@@ -320,21 +335,25 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   const goneMachineState = wantRefs || options.goneMachineRepos ? pruneGoneMachineState(cfg) : [];
 
   const staleCerts = wantCerts ? pruneCertCacheBuckets(cfg, buildConfigAnchors(cfg)) : [];
-  const refs = wantRefs
-    ? pruneDanglingRefs(cfg)
-    : { dropped: [] as DroppedRef[], warnings: [] as string[] };
+  archive.push(...(cfg.resources?.deletedRepositories ?? []));
+  const refs: Omit<RefsPruneResult, 'cleaned'> = wantRefs
+    ? pruneDanglingRefs(cfg, { dropIncludes: options.dropIncludes, archive })
+    : { dropped: [], followed: [], kept: [], warnings: [] };
 
   // Reported whichever bucket filter is active: an orphan repo entry is worth surfacing even when the operator asked for a narrower run, because it is the one leftover that silently carries secrets.
   const orphanRepos = findOrphanRepos(cfg);
   if (options.orphanRepos) removeOrphanRepos(cfg, orphanRepos);
   // Runs after removal so entries dropped above have their state records collected in the same pass rather than needing a second invocation.
-  const orphanStateRepos = pruneOrphanStateRepos(cfg);
+  // A name that stays in a strategy keeps its record: the network id in it can still show where the app went.
+  const orphanStateRepos = pruneOrphanStateRepos(cfg, namedByStrategies(cfg));
 
   return {
     staleCerts,
     expiredArchives: arch.expired,
     graceArchives: arch.inGrace,
     droppedRefs: refs.dropped,
+    followedRefs: refs.followed,
+    keptRefs: refs.kept,
     warnings: refs.warnings,
     orphanRepos,
     orphanStateRepos,
@@ -342,6 +361,13 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
     goneMachineState,
   };
 }
+
+const namedByStrategies = (cfg: RdcConfig): Set<string> =>
+  new Set(
+    Object.values(cfg.resources?.backupStrategies ?? {})
+      .flatMap(({ include }) => include ?? [])
+      .map((ref) => parseRepoRef(ref).name)
+  );
 
 /**
  * Refuse a run on the config of an agent grant. A grant opens the base sections and the machines and
@@ -430,11 +456,14 @@ function removeOrphanRepos(cfg: RdcConfig, orphans: OrphanRepoEntry[]): void {
  * collects them, and each one strands a `networkId` in the allocation space
  * that no live repo owns.
  */
-export function pruneOrphanStateRepos(cfg: RdcConfig): OrphanStateRepo[] {
+export function pruneOrphanStateRepos(
+  cfg: RdcConfig,
+  stillNamed: ReadonlySet<string> = new Set()
+): OrphanStateRepo[] {
   const stateRepos = cfg.state?.repos;
   if (!stateRepos) return [];
 
-  const live = new Set(Object.keys(cfg.resources?.repositories ?? {}));
+  const live = new Set([...Object.keys(cfg.resources?.repositories ?? {}), ...stillNamed]);
   const dropped: OrphanStateRepo[] = [];
 
   for (const name of Object.keys(stateRepos)) {

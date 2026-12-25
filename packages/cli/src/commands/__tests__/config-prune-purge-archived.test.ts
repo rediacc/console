@@ -14,6 +14,8 @@ const analysis = {
   expiredArchives: [],
   graceArchives: [],
   droppedRefs: [],
+  followedRefs: [],
+  keptRefs: [],
   orphanRepos: [],
   orphanStateRepos: [],
   goneMachineRepos: [],

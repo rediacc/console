@@ -17,6 +17,7 @@ import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
+import { personConfirms, personIsHere } from '../utils/person-here.js';
 import { assertPersonPurges, purgeAllQuestion, purgeRefusal } from './repo-archive-purge.js';
 
 interface PruneCommandOptions extends ConfigPruneOptions {
@@ -112,6 +113,9 @@ function renderGoneMachineState(analysis: ConfigPruneAnalysis, verb: string): vo
 }
 
 function renderRefs(analysis: ConfigPruneAnalysis, verb: string): void {
+  for (const { path, from, to } of analysis.followedRefs) {
+    outputService.info(`${path}: "${from}" ${verb} changed to "${to}", the name its app has now`);
+  }
   if (analysis.droppedRefs.length === 0) return;
   outputService.info(
     t('commands.config.prune.droppedRefs', { count: analysis.droppedRefs.length, verb })
@@ -147,6 +151,7 @@ function countChanges(
     analysis.staleCerts.length +
     analysis.expiredArchives.length +
     analysis.droppedRefs.length +
+    analysis.followedRefs.length +
     analysis.orphanStateRepos.length +
     analysis.goneMachineState.length +
     (archivingGoneMachineRepos ? analysis.goneMachineRepos.length : 0) +
@@ -201,6 +206,23 @@ async function mayPurgeArchive(options: PruneCommandOptions): Promise<boolean> {
   return false;
 }
 
+/** An app that nobody can find leaves its backup strategy only when a person says so. Without one it stays, and that is said. */
+async function mayDropIncludes(options: PruneCommandOptions): Promise<boolean> {
+  if (options.certsOnly || options.archivesOnly || !personIsHere()) return false;
+  const { keptRefs } = await analyzeConfigPrune({ ...options, dropIncludes: false });
+  // One that is alone in its list stays in any case, so there is nothing to ask about it.
+  const { keptRefs: always } = await analyzeConfigPrune({ ...options, dropIncludes: true });
+  const isAlways = (ref: (typeof always)[number]) =>
+    always.some(({ strategy, value }) => strategy === ref.strategy && value === ref.value);
+  const asked = keptRefs.filter((ref) => !isAlways(ref));
+  if (asked.length === 0) return false;
+  const names = asked.map(({ strategy, value }) => `"${value}" (${strategy})`).join(', ');
+  const answer = await personConfirms(
+    `Backup strategies name apps that are not in this config any more: ${names}. If one was renamed, answer no and give the strategy its new name; without that it is not backed up. Take them out of the strategies?`
+  );
+  return answer === true;
+}
+
 export function registerPruneCommand(config: Command): void {
   config
     .command('prune')
@@ -228,7 +250,7 @@ export function registerPruneCommand(config: Command): void {
 
         const analysis = dryRun
           ? await analyzeConfigPrune(options)
-          : await applyConfigPrune(options);
+          : await applyConfigPrune({ ...options, dropIncludes: await mayDropIncludes(options) });
 
         renderAnalysis(
           analysis,
