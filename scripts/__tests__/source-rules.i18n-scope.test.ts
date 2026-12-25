@@ -4,6 +4,7 @@
  * (vitest does not run at the repository root, so the assertions are plain node:assert.)
  */
 import assert from 'node:assert/strict';
+import { noUndefinedCliFlags } from '../../eslint-rules/i18n/no-undefined-cli-flags.js';
 import {
   ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS,
   i18nJsonInstances,
@@ -121,5 +122,33 @@ assert.deepEqual(
   RULE_INSTANCES.filter((r) => r.ruleId === 'i18n/cli-flag-consistency').map((r) => r.files),
   [[`${ACCOUNT_WEB_DIR}/**/*.json`]]
 );
+
+// (7) flags of virsh pass inside a quoted `sudo virsh` command only
+function flagsReported(text: string): string[] {
+  const rule = cliRules.find((r) => r.ruleId === 'i18n/no-undefined-cli-flags');
+  const found: string[] = [];
+  const context = {
+    options: rule?.options ?? [],
+    report: ({ data }: { data: { flag: string } }) => found.push(data.flag),
+  };
+  const member = {
+    type: 'Member',
+    name: { type: 'String', value: 'k' },
+    value: { type: 'String', value: text },
+  };
+  const visit = noUndefinedCliFlags.create(context as never) as {
+    Document: (node: unknown) => void;
+  };
+  visit.Document({ body: { type: 'Object', members: [member] } });
+  return found;
+}
+assert.deepEqual(flagsReported("run 'sudo virsh undefine <vm> --remove-all-storage --nvram'"), []);
+for (const text of [
+  'pass --nvram',
+  "run 'rdc cluster destroy --nvram'",
+  "'sudo virsh list' --nvram",
+]) {
+  assert.deepEqual(flagsReported(text), ['--nvram'], text);
+}
 
 console.log('source-rules i18n scope controls: ok');

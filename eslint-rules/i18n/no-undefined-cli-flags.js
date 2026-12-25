@@ -88,11 +88,15 @@ function flagOf(token) {
 
 /** Report every unregistered `--flag` token in one locale string. */
 function checkStringValue(env, value, fullPath) {
-  const { context, exemptFlags, exemptKeyPrefixes, validFlags } = env;
+  const { context, exemptFlags, exemptKeyPrefixes, foreignCommands, validFlags } = env;
   if (exemptKeyPrefixes.some((prefix) => fullPath.startsWith(prefix))) return;
 
   const reported = new Set();
-  for (const token of value.value.split(/\s+/)) {
+  // A quoted command of another program, 'sudo virsh ...', carries that program's flags.
+  const text = value.value.replace(/'([^']*)'/g, (quoted, command) =>
+    foreignCommands.some((start) => command.startsWith(`${start} `)) ? '' : quoted
+  );
+  for (const token of text.split(/\s+/)) {
     const flag = flagOf(token);
     if (!flag) continue;
     if (validFlags.has(flag) || exemptFlags.has(flag)) continue;
@@ -141,6 +145,12 @@ export const noUndefinedCliFlags = {
             description:
               'Flags to treat as valid even though they are not in command-tree.json (e.g. external-tool flags shown in examples).',
           },
+          foreignCommands: {
+            type: 'array',
+            items: { type: 'string' },
+            description:
+              "Starts of another program's commands. Flags inside a single-quoted command with such a start are not read.",
+          },
           exemptKeyPrefixes: {
             type: 'array',
             items: { type: 'string' },
@@ -162,7 +172,8 @@ export const noUndefinedCliFlags = {
     const exemptKeyPrefixes = options.exemptKeyPrefixes || [];
     const validFlags = loadValidFlags();
 
-    const env = { context, exemptFlags, exemptKeyPrefixes, validFlags };
+    const foreignCommands = options.foreignCommands || [];
+    const env = { context, exemptFlags, exemptKeyPrefixes, foreignCommands, validFlags };
 
     return {
       Document(node) {
