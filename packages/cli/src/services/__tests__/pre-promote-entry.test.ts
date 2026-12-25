@@ -40,9 +40,9 @@ async function seed(tags: Record<string, object>, archived: object[] = []): Prom
 /** Every entry of the family but the original, by tag, as the file has it. */
 async function entries(): Promise<Record<string, string>> {
   configFileStorage.clearCache();
-  const { latest: _, ...tags } =
-    (await configFileStorage.load(NAME)).resources?.repositories?.shop.tags ?? {};
-  return Object.fromEntries(Object.entries(tags).map(([tag, r]) => [tag, r.repositoryGuid]));
+  const tags = (await configFileStorage.load(NAME)).resources?.repositories?.shop.tags ?? {};
+  const others = Object.entries(tags).filter(([tag]) => tag !== 'latest');
+  return Object.fromEntries(others.map(([tag, record]) => [tag, record.repositoryGuid]));
 }
 
 const promote = async (ref: string, id: string) =>
