@@ -14,13 +14,13 @@ featured: false
 language: de
 audience: "Teams, die einen KI-Agenten ihre Server bedienen lassen wollen, ohne ihm eine Shell oder Generalzugangsdaten zu geben"
 readerProblem: "Ein mit der Infrastruktur verbundener Agent erbt meist weit mehr Zugriff, als die Aufgabe braucht, und durchgesickerte Zugangsdaten eines Agenten können alles öffnen."
-benefit: "Ein Agent erreicht genau eine Config, mit den Rechten der Person, die ihn angelegt hat, und nicht mehr, und eine durchgesickerte URL läuft von selbst ab."
+benefit: "Ein Agent erreicht genau eine Config, mit den Rechten der Person, die ihn angelegt hat, und nicht mehr, und der Zugriff endet von selbst."
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "a2f7c3dddedc7cd8"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5631188ab1518d45"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -72,7 +72,7 @@ Diese Grenzen setzt der Dienst durch, und sie sind in der [Referenz zu Remote MC
 
 ## Grenzen
 
-- **Eine durchgesickerte URL handelt wie ihre Person.** Bis sie abläuft oder widerrufen wird, kann sie auf dieser einen Config alles tun, was ihr Ersteller tun konnte. Sie öffnet keine andere Config der Organisation und nichts außerhalb des Executors ihrer Region.
+- **Ein durchgesickerter Zugangsnachweis handelt wie seine Person.** Die URL allein öffnet nichts. Bis der Grant abläuft oder widerrufen wird, kann ein durchgesickerter Zugangsnachweis auf dieser einen Config alles tun, was sein Ersteller tun konnte. Er öffnet keine andere Config der Organisation und nichts außerhalb des Executors seiner Region.
 - **Werkzeugausgaben gehen an den Modellanbieter.** Alles, was der Agent liest, geht an den KI-Anbieter, den der Nutzer verbindet. Rediacc wählt diesen Anbieter nicht aus.
 - **Vor diesem Release gespeicherte Policy wird abgelehnt.** Ein Owner oder Admin muss sie neu schreiben. Schreibvorgänge an Configs über den gehosteten Executor werden vor dem Speichern gegen die Policy-Obergrenze geprüft.
 - **Lokale Agenten behalten dieselbe Obergrenze.** `REDIACC_ALLOW_CONFIG_EDIT` schaltet einen lokalen Agenten weiterhin für Config-Änderungen an den genannten Einträgen frei, und zwar nur innerhalb dessen, was die Policy erlaubt.

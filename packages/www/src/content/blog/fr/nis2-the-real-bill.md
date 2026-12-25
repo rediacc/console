@@ -7,10 +7,10 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - guide-acheteur
-  - conformite
-  - cout
-  - marche-intermediaire
+  - buyer-guide
+  - compliance
+  - cost
+  - mid-market
 featured: false
 language: fr
 audience: "Les DAF, RSSI et acheteurs d'entités NIS2 de taille intermédiaire qui renouvellent des contrats de sauvegarde, de reprise après sinistre, de données de test ou de conformité."
@@ -90,7 +90,7 @@ Un scénario d'illustration. L'entreprise et tous les chiffres sont fictifs, pou
 
 **Après :**
 
-- Un abonnement Rediacc pour les charges de travail auto-hébergées (les offres figurent sur la [page des tarifs](/fr/pricing))
+- Un abonnement Rediacc pour les charges de travail auto-hébergées (les forfaits figurent sur la [page des tarifs](/fr/pricing))
 - Les serveurs IaaS existants pour le site principal et le site secondaire, déjà au budget
 - Le test d'intrusion et la plateforme GRC restent inchangés
 - Le script de données de test est abandonné, et la demi-journée bimensuelle de l'ingénieur passe à un exercice hebdomadaire sur une copie fraîche de la production
@@ -114,7 +114,7 @@ La colonne de droite est plus longue que celle de gauche. C'est la forme honnêt
 | Licence de données de test ou de masquage | Formation et sensibilisation du personnel (Article 21(2)(g)) |
 | Licence de restauration instantanée chez l'éditeur de sauvegarde | MFA à l'échelle de l'entreprise ; Rediacc propose une 2FA par application d'authentification pour son propre portail, pas une plateforme de MFA d'entreprise |
 | | Tests d'intrusion ; Rediacc fournit l'environnement cible, pas les tests |
-| | SIEM et SOC pour l'Article 23 ; sur les offres payantes, Rediacc ajoute des enregistrements de flux, une chronologie d'incident et des brouillons signés des rapports successifs, pas la couche opérationnelle de notification |
+| | SIEM et SOC pour l'Article 23 ; sur les forfaits payants, Rediacc ajoute des enregistrements de flux, une chronologie d'incident et des brouillons signés des rapports successifs, pas la couche opérationnelle de notification |
 | | Le fournisseur IaaS ; Rediacc tourne sur l'infrastructure, pas à sa place |
 | | Les personnes qui pilotent le programme |
 

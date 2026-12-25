@@ -19,7 +19,7 @@
       "text": "Nüüd registreerime serveri CLI-s -- esitades selle nime, IP-aadressi ja SSH kasutajanime. Hosti võtmeid skanneeritakse automaatselt usaldusväärse juurdepääsu jaoks.",
       "afterText": "Server registreeritud. Hosti võtmed skanneeriti automaatselt.",
       "cardLabel": "Seadista masin",
-      "prose": "Seadista server. See installib renet-i ja loob krüpteeritud andmesalve."
+      "prose": "Seadista server. See paigaldab Rediacci agendi ja loob krüpteeritud andmesalve."
     },
     {
       "id": "tutorial-add-server-03",
@@ -50,7 +50,7 @@
     "intro": "Esimese serveri lisamine",
     "two-tool-architecture": "Kuidas Rediacc sinu serveriga ühendub",
     "cast-step-0": "1. samm: Registreeri server",
-    "cast-step-1": "2. samm: Seadista renet",
+    "cast-step-1": "2. samm: Paigalda Rediacci agent",
     "cast-step-2": "3. samm: Vaata konfiguratsioonifaili",
     "outro": "Järgmine: Esimese repository loomine"
   }

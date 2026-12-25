@@ -7,9 +7,9 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - guida-acquisto
-  - conformita
-  - costi
+  - buyer-guide
+  - compliance
+  - cost
   - mid-market
 featured: false
 language: it

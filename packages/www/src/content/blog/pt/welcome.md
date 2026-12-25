@@ -6,8 +6,8 @@ publishedDate: 2025-01-20
 updatedDate: 2026-12-17
 category: announcement
 tags:
-  - anúncio
-  - boas-vindas
+  - announcement
+  - welcome
 featured: true
 language: pt
 audience: "Equipas que gerem os seus próprios servidores e querem menos noites más"

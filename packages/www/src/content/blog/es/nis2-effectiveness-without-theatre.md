@@ -14,8 +14,8 @@ tags:
   - nis2
   - sre
   - dr-testing
-  - efectividad
-  - notificacion-incidentes
+  - effectiveness
+  - incident-reporting
 featured: false
 language: es
 audience: "Responsables de SRE, jefes de operaciones e ingenieros de seguridad de entidades esenciales o importantes bajo NIS2 que realizan simulacros de recuperación y de parches."

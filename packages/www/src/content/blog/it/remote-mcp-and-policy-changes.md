@@ -14,13 +14,13 @@ featured: false
 language: it
 audience: "Team che vogliono far gestire i propri server a un agente IA senza consegnargli una shell o una credenziale principale"
 readerProblem: "Un agente collegato all'infrastruttura di solito eredita molti più accessi di quelli richiesti dal compito, e una credenziale dell'agente trapelata può aprire tutto."
-benefit: "Un agente raggiunge una sola configurazione, con i diritti di chi lo ha creato e niente di più, e un URL trapelato scade da solo."
+benefit: "Un agente raggiunge una sola configurazione, con i diritti di chi lo ha creato e niente di più, e l'accesso termina da solo."
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "a2f7c3dddedc7cd8"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5631188ab1518d45"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -72,7 +72,7 @@ Questi limiti sono applicati dal servizio e documentati nel [riferimento dell'MC
 
 ## Limiti
 
-- **Un URL trapelato agisce come la sua persona.** Finché non scade o non viene revocato, può fare ciò che il suo creatore poteva fare su quell'unica configurazione. Non apre nessun'altra configurazione dell'organizzazione e niente al di fuori dell'executor della sua regione.
+- **Una credenziale trapelata agisce come la sua persona.** L'URL da solo non apre nulla. Finché il grant non scade o non viene revocato, una credenziale trapelata può fare ciò che il suo creatore poteva fare su quell'unica configurazione. Non apre nessun'altra configurazione dell'organizzazione e niente al di fuori dell'executor della sua regione.
 - **L'output degli strumenti arriva al provider del modello.** Tutto ciò che l'agente legge va al provider IA che l'utente collega. Rediacc non sceglie quel provider.
 - **La policy salvata prima di questa release viene rifiutata.** Un proprietario o un admin la riscrive. Le scritture di configurazione fatte tramite l'executor ospitato vengono confrontate con il tetto di policy prima di essere salvate.
 - **Gli agenti locali mantengono lo stesso tetto.** `REDIACC_ALLOW_CONFIG_EDIT` abilita ancora un agente locale alle modifiche di configurazione per le voci che indica, e solo entro ciò che la policy consente.

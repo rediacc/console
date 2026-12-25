@@ -116,7 +116,7 @@ curl -s localhost:9200/_nodes/jvm | jq '.nodes[].jvm.input_arguments | map(selec
 | `python3` için kontrol taraması | Beklenen yerlerde bulundu |
 | Canlı ortamda yapılan değişiklikler | Yok |
 
-İş, oturum başlamadan önce operatörün verdiği erişimle `rdc` üzerinden çalışan bir yapay zeka ajanı (Claude Code) tarafından yürütüldü. Sunucudaki her adım bir okumaydı.
+İş, oturum başlamadan önce operatörün verdiği erişimle `rdc` üzerinden çalışan bir yapay zekâ ajanı (Claude Code) tarafından yürütüldü. Sunucudaki her adım bir okumaydı.
 
 ## Sınırlar
 

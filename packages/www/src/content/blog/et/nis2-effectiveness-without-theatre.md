@@ -8,9 +8,9 @@ category: guide
 tags:
   - nis2
   - sre
-  - dr-testid
-  - tõhusus
-  - intsidentide-teatamine
+  - dr-testing
+  - effectiveness
+  - incident-reporting
 featured: false
 language: et
 audience: "SRE juhid, operatsioonijuhid ja turvainsenerid NIS2 oluliste või tähtsate üksuste juures, kes korraldavad taaste- ja paikamisharjutusi."

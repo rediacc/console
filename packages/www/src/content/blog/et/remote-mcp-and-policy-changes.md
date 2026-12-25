@@ -14,13 +14,13 @@ featured: false
 language: et
 audience: "Meeskonnad, kes tahavad, et AI agent haldaks nende servereid, andmata talle shelli või peamandaati"
 readerProblem: "Infrastruktuuriga ühendatud agent pärib tavaliselt palju rohkem ligipääsu, kui ülesanne vajab, ja lekkinud agendimandaat võib kõik avada."
-benefit: "Agent jõuab ühe konfiguratsioonini, oma looja õigustega ja mitte rohkemaga, ning lekkinud URL aegub iseenesest."
+benefit: "Agent jõuab ühe konfiguratsioonini, oma looja õigustega ja mitte rohkemaga, ning juurdepääs lõpeb iseenesest."
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "a2f7c3dddedc7cd8"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5631188ab1518d45"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -72,7 +72,7 @@ Neid piiranguid jõustab teenus ja need on kirjas [kaug-MCP viites](/et/docs/ai-
 
 ## Piirid
 
-- **Lekkinud URL tegutseb oma inimesena.** Kuni see aegub või tühistatakse, saab see teha seda, mida selle looja sai teha selles ühes konfiguratsioonis. See ei ava ühtegi teist organisatsiooni konfiguratsiooni ega midagi väljaspool oma piirkonna täiturit.
+- **Lekkinud juurdepääsumandaat tegutseb oma inimesena.** URL üksi ei ava midagi. Kuni luba aegub või tühistatakse, saab lekkinud juurdepääsumandaat teha seda, mida selle looja sai teha selles ühes konfiguratsioonis. See ei ava ühtegi teist organisatsiooni konfiguratsiooni ega midagi väljaspool oma piirkonna täiturit.
 - **Tööriistade väljund jõuab mudelipakkujani.** Mida iganes agent loeb, läheb AI pakkujale, kelle kasutaja ühendab. Rediacc seda pakkujat ei vali.
 - **Enne seda väljalaset salvestatud poliitika lükatakse tagasi.** Omanik või administraator kirjutab selle uuesti. Majutatud täituri kaudu tehtud konfiguratsioonikirjutusi kontrollitakse enne salvestamist poliitikalae vastu.
 - **Kohalikel agentidel on sama lagi.** `REDIACC_ALLOW_CONFIG_EDIT` annab kohalikule agendile endiselt nõusoleku muuta konfiguratsioonis kirjeid, mida see nimetab, ja ainult selle piires, mida poliitika lubab.

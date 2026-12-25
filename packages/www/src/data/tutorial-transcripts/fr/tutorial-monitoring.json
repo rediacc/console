@@ -46,7 +46,7 @@
       "text": "Et enfin le contrôle de diagnostic pour une vérification locale sur votre ordinateur. Node, clé SSH, renet, Docker, tout ce dont la ligne de commande elle-même dépend. C'est la série complète. De l'installation à la surveillance, tout depuis votre terminal.",
       "afterText": "Tout au vert signifie que votre CLI locale est en bonne santé.",
       "cardLabel": "Doctor",
-      "prose": "Exécutez rdc doctor pour une vérification locale sur votre ordinateur. Il vérifie Node, la clé SSH, renet et Docker, toutes les dépendances dont le CLI lui-même dépend."
+      "prose": "Exécutez rdc doctor pour une vérification locale sur votre ordinateur. Il vérifie Node, la clé SSH, l'agent Rediacc et Docker."
     }
   ],
   "narrations": [

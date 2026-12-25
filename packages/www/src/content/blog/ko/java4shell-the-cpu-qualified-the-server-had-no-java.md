@@ -65,7 +65,7 @@ rdc term connect my-server -c "lscpu | grep -o -w -E 'avx512f|avx512bw|avx512vbm
 
 ### 2. 패치할 Java가 있는가?
 
-두 번째 고리는 영향받는 JDK입니다. `rdc term connect <repo>`로 리포지토리를 하나씩 열어 각 리포지토리의 컨테이너에 물었습니다.
+두 번째 고리는 영향받는 JDK입니다. `rdc term connect <repo>`로 리포지터리를 하나씩 열어 각 리포지터리의 컨테이너에 물었습니다.
 
 ```bash
 for c in $(docker ps --format '{{.Names}}'); do
@@ -74,7 +74,7 @@ for c in $(docker ps --format '{{.Names}}'); do
 done
 ```
 
-`libjvm.so` 검색은 `PATH`에 없고 앱 폴더 안에 번들된 JVM까지 잡아냅니다. 일부 제품은 이런 방식으로 JDK를 함께 배포합니다. 실행 중인 컨테이너 43개 모두에서 결과는 비어 있었습니다. 호스트에도 Java가 없었고, 중지된 리포지토리에도 Java 이미지가 없었습니다.
+`libjvm.so` 검색은 `PATH`에 없고 앱 폴더 안에 번들된 JVM까지 잡아냅니다. 일부 제품은 이런 방식으로 JDK를 함께 배포합니다. 실행 중인 컨테이너 43개 모두에서 결과는 비어 있었습니다. 호스트에도 Java가 없었고, 중지된 리포지터리에도 Java 이미지가 없었습니다.
 
 ### 3. 빈 결과를 증명하기
 
@@ -127,4 +127,4 @@ curl -s localhost:9200/_nodes/jvm | jq '.nodes[].jvm.input_arguments | map(selec
 
 ## 다음 단계
 
-Rediacc는 이런 노출 점검을 팀별, 리포지토리별로 실행합니다. 보안 권고가 판정에 이르는 과정은 [보안 권고 가이드](/ko/docs/security-advisories)에 나와 있습니다.
+Rediacc는 이런 노출 점검을 팀별, 리포지터리별로 실행합니다. 보안 권고가 판정에 이르는 과정은 [보안 권고 가이드](/ko/docs/security-advisories)에 나와 있습니다.

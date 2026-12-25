@@ -7,10 +7,10 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - chaine-approvisionnement
-  - auto-heberge
-  - souverainete
-  - conformite
+  - supply-chain
+  - self-hosted
+  - sovereignty
+  - compliance
 featured: false
 language: fr
 audience: "Les RSSI et responsables achats d'entités essentielles ou importantes au sens de NIS2 qui renouvellent des contrats de sauvegarde, de reprise après sinistre ou de traitement de données."
@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -54,7 +54,7 @@ Quand un produit de sauvegarde SaaS écrit un enregistrement, quatre couches y t
 3. **La garde des clés par le fournisseur.** Les clés qui protègent les données au repos. Généralement détenues par le fournisseur ; les « clés gérées par le client » résident souvent dans un KMS cloud que l'IAM du fournisseur peut appeler.
 4. **Les sous-traitants du fournisseur.** CDN, observabilité, facturation et outils de support, qui peuvent transporter les données ou des métadonnées les concernant.
 
-Chaque couche est une entrée de registre avec son propre historique d'incidents. Renouveler le contrat SaaS renouvelle les quatre, et seule la première est négociable. Les produits de sauvegarde SaaS modernes ont amélioré la séparation des clés et proposent des clés fournies par le client (BYOK) dans leurs offres supérieures, mais la structure à quatre couches reste la même : une intrusion à n'importe quel niveau atteint tous les clients à la fois, car les données de chaque client sont du même côté de la frontière.
+Chaque couche est une entrée de registre avec son propre historique d'incidents. Renouveler le contrat SaaS renouvelle les quatre, et seule la première est négociable. Les produits de sauvegarde SaaS modernes ont amélioré la séparation des clés et proposent des clés fournies par le client (BYOK) dans leurs forfaits supérieurs, mais la structure à quatre couches reste la même : une intrusion à n'importe quel niveau atteint tous les clients à la fois, car les données de chaque client sont du même côté de la frontière.
 
 ## Ce qui change
 
@@ -63,8 +63,8 @@ Avec Rediacc, le plan de données tourne sur des serveurs que le client contrôl
 Pour le registre, trois conséquences en découlent :
 
 - **Aucun cloud Rediacc sur le chemin des données.** Les sauvegardes vont vers une deuxième machine que le client contrôle, ou vers un stockage de sauvegarde hébergé par Rediacc qui ne reçoit que des données chiffrées.
-- **La clé reste chez le client.** L'identifiant de chiffrement de chaque dépôt est conservé dans la configuration de l'opérateur et n'est jamais envoyé à Rediacc ([Fichier de configuration](/fr/docs/architecture-config)). Il n'y a pas de séquestre de clés, ce qui signifie aussi que Rediacc ne peut pas récupérer un identifiant perdu.
-- **Le stockage de configuration ne peut pas lire la configuration.** Quand la configuration est synchronisée via le serveur de comptes, elle est chiffrée côté client et le serveur stocke des données qu'il ne peut pas ouvrir ([Stockage de la configuration](/fr/docs/config-storage)).
+- **La clé reste chez le client.** L'identifiant de chiffrement de chaque dépôt est conservé dans la configuration de l'opérateur et, avec l'outil en ligne de commande utilisé comme décrit ici, n'est jamais envoyé à Rediacc sous forme lisible ([Fichier de configuration](/fr/docs/architecture-config)). Il n'y a pas de séquestre de clés, ce qui signifie aussi que Rediacc ne peut pas récupérer un identifiant perdu.
+- **Le stockage de configuration ne peut pas lire la configuration.** Quand la configuration est synchronisée via le serveur de compte, elle est chiffrée côté client et le serveur stocke des données qu'il ne peut pas ouvrir ([Stockage de la configuration](/fr/docs/config-storage)).
 
 Pour les opérateurs auto-hébergés, la relation avec Rediacc est une licence logicielle, pas un accord de traitement des données. Un fournisseur SaaS peut proposer des clés gérées par le client ; il ne peut pas proposer « nous ne sommes pas sur le chemin des données ».
 
@@ -78,7 +78,7 @@ Une ligne de registre d'illustration, rédigée pour montrer la forme du changem
 | Niveau | Critique |
 | Données traitées | Base de données de production, données personnelles des clients, données financières |
 | Sous-traitants | AWS (eu-central-1), Datadog, Stripe, Zendesk |
-| Garde des clés | Gérée par le fournisseur (clés fournies par le client absentes de l'offre actuelle) |
+| Garde des clés | Gérée par le fournisseur (clés fournies par le client absentes du forfait actuel) |
 | Plan de sortie | « Export des données en CSV sous 30 jours après la résiliation » |
 
 | Champ | Après : auto-hébergé chez un fournisseur IaaS |
@@ -105,7 +105,7 @@ L'auto-hébergement change la liste des fournisseurs ; il ne la supprime pas.
 - **D'autres fournisseurs demeurent.** Le fournisseur de matériel ou d'IaaS, l'hyperviseur, le système d'exploitation, le registre de conteneurs et chaque image de base restent des entrées du registre.
 - **Pas encore de certifications.** Rediacc ne détient aujourd'hui ni ISO 27001, ni SOC 2, ni BSI C5. L'argument du chemin des données réduit ce que ces certifications couvriraient, mais ne les remplace pas pour un acheteur qui les exige.
 - **La GRC reste à l'équipe.** Rediacc tient un journal local chaîné par hachage des changements de configuration, des refus et des révélations effectués via `rdc`, que vérifie `rdc config audit verify` ([Journal d'audit](/fr/docs/ai-agents-safety-audit)). Il ne fournit ni registre des fournisseurs, ni cadre de contrôle, ni collecte de preuves ; ceux-ci viennent toujours d'une plateforme GRC.
-- **Les options hébergées sont un choix.** Les équipes qui optent pour le stockage de sauvegarde hébergé par Rediacc ou pour la console hébergée ajoutent Rediacc comme prestataire de services pour cette partie, même si les données restent chiffrées.
+- **Les options hébergées sont un choix.** Les équipes qui optent pour le stockage de sauvegarde hébergé par Rediacc ou pour la console hébergée ajoutent Rediacc comme prestataire de services pour cette partie. Les sauvegardes hébergées restent chiffrées. La console hébergée [ouvre des parties de la configuration](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et traite les commandes et leurs résultats sous forme lisible pendant qu'elle travaille.
 - **Un identifiant perdu est perdu.** Sans séquestre, la sauvegarde des identifiants revient au client.
 
 ### Six questions à poser à tout fournisseur « prêt pour NIS2 »

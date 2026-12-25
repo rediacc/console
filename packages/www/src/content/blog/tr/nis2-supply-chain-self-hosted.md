@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -63,7 +63,7 @@ Rediacc ile veri katmanı, müşterinin kontrol ettiği sunucularda çalışır.
 Kayıt açısından bundan üç şey çıkar:
 
 - **Veri yolunda Rediacc bulutu yok.** Yedekler müşterinin kontrol ettiği ikinci bir makineye ya da yalnızca şifreli veri alan, Rediacc tarafından barındırılan yedekleme depolamasına gider.
-- **Anahtar müşteride kalır.** Her deponun şifreleme kimlik bilgisi operatörün yapılandırmasında tutulur ve hiçbir zaman Rediacc'a gönderilmez ([Yapılandırma dosyası](/tr/docs/architecture-config)). Anahtar emaneti yoktur; bu da Rediacc'ın kaybolan bir kimlik bilgisini kurtaramayacağı anlamına gelir.
+- **Anahtar müşteride kalır.** Her deponun şifreleme kimlik bilgisi operatörün yapılandırmasında tutulur ve komut satırı aracı burada anlatıldığı gibi kullanıldığında Rediacc'a hiçbir zaman okunabilir biçimde gönderilmez ([Yapılandırma dosyası](/tr/docs/architecture-config)). Anahtar emaneti yoktur; bu da Rediacc'ın kaybolan bir kimlik bilgisini kurtaramayacağı anlamına gelir.
 - **Yapılandırma deposu yapılandırmayı okuyamaz.** Yapılandırma hesap sunucusu üzerinden eşitlendiğinde istemcide şifrelenir ve sunucu açamadığı bir veriyi saklar ([Yapılandırma depolaması](/tr/docs/config-storage)).
 
 Self-hosted operatörler için Rediacc ile ilişki bir veri işleme sözleşmesi değil, bir yazılım lisansıdır. Bir SaaS tedarikçisi müşteri tarafından yönetilen anahtarlar sunabilir; "veri yolunda değiliz" diyemez.
@@ -105,7 +105,7 @@ Self-hosting tedarikçi listesini değiştirir; ortadan kaldırmaz.
 - **Diğer tedarikçiler kalır.** Donanım ya da IaaS sağlayıcısı, hipervizör, işletim sistemi, konteyner kayıt deposu ve her temel imaj hâlâ kayıt girdisidir.
 - **Henüz sertifika yok.** Rediacc bugün ISO 27001, SOC 2 ya da BSI C5 belgesine sahip değil. Veri yolu argümanı bu sertifikaların kapsayacağı alanı daraltır, ancak sertifikayı şart koşan bir alıcı için onların yerini tutmaz.
 - **GRC ekipte kalır.** Rediacc, `rdc` üzerinden yapılan yapılandırma değişikliklerinin, retlerin ve gösterimlerin özet zinciriyle bağlanmış yerel bir günlüğünü tutar ve `rdc config audit verify` bunu kontrol eder ([Denetim günlüğü](/tr/docs/ai-agents-safety-audit)). Bir tedarikçi kaydı, bir kontrol çerçevesi ya da kanıt toplama sunmaz; bunlar hâlâ bir GRC platformundan gelir.
-- **Barındırılan seçenekler bir tercihtir.** Rediacc tarafından barındırılan yedekleme depolamasını ya da barındırılan konsolu seçen ekipler, veri şifreli kalsa da o kısım için Rediacc'ı bir hizmet sağlayıcısı olarak ekler.
+- **Barındırılan seçenekler bir tercihtir.** Rediacc tarafından barındırılan yedekleme depolamasını ya da barındırılan konsolu seçen ekipler, o kısım için Rediacc'ı bir hizmet sağlayıcısı olarak ekler. Barındırılan yedekler şifreli kalır. Barındırılan konsol [yapılandırmanın bölümlerini açar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve çalışırken komutları ve sonuçlarını okunabilir biçimde işler.
 - **Kaybolan kimlik bilgisi kaybolmuştur.** Emanet olmadığı için kimlik bilgisinin yedeği müşterinin sorumluluğundadır.
 
 ### "NIS2'ye hazır" her tedarikçiye altı soru
@@ -113,7 +113,7 @@ Self-hosting tedarikçi listesini değiştirir; ortadan kaldırmaz.
 1. **Durağan verimizin anahtarı nerede?** "Bizim HSM'imizde" ya da "çağırabildiğimiz bir KMS'te" cevabı, tedarikçiyi anahtar zincirine sokar.
 2. **Sözleşmeyi bir kenara bırakırsak, tedarikçide kim teknik olarak verimizi okuyabilir?** Kimin izinli olduğu değil; denetim günlüğü kapalıyken kimin okuyabileceği.
 3. **Geri yükleme gerçek bir canlı ortam kopyasında mı, yoksa sentetik veride mi test ediliyor?** İkincisi kurtarmayı değil, dosya bütünlüğünü test eder (bkz. [sürekli etkinlik](/tr/blog/nis2-effectiveness-without-theatre)).
-4. **Denetim izi, işlemi bir insanın mı yoksa bir yapay zeka ajanının mı yaptığını söylüyor mu?** Ajan etkinliği hızla artıyor ve ikisini ayırt edemeyen bir günlük bir açık olarak okunur.
+4. **Denetim izi, işlemi bir insanın mı yoksa bir yapay zekâ ajanının mı yaptığını söylüyor mu?** Ajan etkinliği hızla artıyor ve ikisini ayırt edemeyen bir günlük bir açık olarak okunur.
 5. **Hangi alt işleyenlerin, üst veri dahil, mantıksal erişimi var?** Faturalama, gözlemlenebilirlik ve destek araçları genellikle üst veriyi görür; bu da asıl içerik şifreli olsa bile yapıyı sızdırabilir.
 6. **Tedarikçi AB dışından bir alıcı tarafından satın alınırsa veri yoluna ne olur?** Bugünkü bir veri yerleşimi iddiası, üç yıl sonrası için bir söz değildir.
 

@@ -1,6 +1,6 @@
 ---
 title: "Rediacc'ı PocketOS Olayına Karşı Test Ettik"
-description: "Bir yapay zeka ajanı PocketOS'un canlı veritabanını 9 saniyede sildi. Aynı türden bir testi kendi canlı sunucumuzda yaptık: neyin dayandığı, 7,2 saniyelik fork ve neyin ekibin işi olarak kaldığı."
+description: "Bir yapay zekâ ajanı PocketOS'un canlı veritabanını 9 saniyede sildi. Aynı türden bir testi kendi canlı sunucumuzda yaptık: neyin dayandığı, 7,2 saniyelik fork ve neyin ekibin işi olarak kaldığı."
 author: Rediacc
 publishedDate: 2026-04-28
 updatedDate: 2026-12-17
@@ -12,8 +12,8 @@ tags:
   - case-study
 featured: true
 language: tr
-audience: "Yapay zeka kodlama ajanlarının canlı veri barındıran sunucularda çalışmasına izin veren ekipler"
-readerProblem: "Geniş yetkili bir kimlik bilgisine sahip bir yapay zeka ajanının tek bir yanlış çağrısı, canlı ortamı ve yedeklerini saniyeler içinde silebilir."
+audience: "Yapay zekâ kodlama ajanlarının canlı veri barındıran sunucularda çalışmasına izin veren ekipler"
+readerProblem: "Geniş yetkili bir kimlik bilgisine sahip bir yapay zekâ ajanının tek bir yanlış çağrısı, canlı ortamı ve yedeklerini saniyeler içinde silebilir."
 benefit: "Ajanlar yaklaşık 7 saniyede hazırlanan taze bir canlı ortam kopyasında çalışır; bir insan önceden izin vermedikçe canlı depo onları reddeder."
 proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
@@ -26,7 +26,7 @@ translatedFrom: en
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
 
-> **Özet.** Bir yapay zeka ajanı PocketOS'un canlı veritabanını 9 saniyede sildi ve yedekleri de onunla birlikte gitti. Ajanların canlı ortama yaklaşmasına izin veren bir ekibin, ajanın bir kopya üzerinde çalışmasına ve ajan dil dökerek içeri girmeye çalışsa bile canlı ortamın onu reddetmesine ihtiyacı vardır. Bu testi kendi canlı sunucumuzda yaptık: ajan canlı depoda reddedildi, kendi geçersiz kılma ayarını yaptığında yine reddedildi ve üzerinde çalışmak için **7,2 saniyede** 128 GB'lık tam bir kopya aldı.
+> **Özet.** Bir yapay zekâ ajanı PocketOS'un canlı veritabanını 9 saniyede sildi ve yedekleri de onunla birlikte gitti. Ajanların canlı ortama yaklaşmasına izin veren bir ekibin, ajanın bir kopya üzerinde çalışmasına ve ajan dil dökerek içeri girmeye çalışsa bile canlı ortamın onu reddetmesine ihtiyacı vardır. Bu testi kendi canlı sunucumuzda yaptık: ajan canlı depoda reddedildi, kendi geçersiz kılma ayarını yaptığında yine reddedildi ve üzerinde çalışmak için **7,2 saniyede** 128 GB'lık tam bir kopya aldı.
 >
 > - Altı koruma dayandı.
 > - O sırada bulduğumuz açık, yani uygulamanın verisinin içindeki canlı kimlik bilgileri, artık yerleşik bir çözüme sahip: fork'ların devralmadığı depo başına gizli anahtarlar.
@@ -50,12 +50,12 @@ Ajanın kuralları, açık bir istek olmadan asla yıkıcı komut çalıştırma
 
 ## Ne değişir
 
-- **Canlı ortam ajanı reddeder.** CLI bir yapay zeka ajanını tanır ve canlı bir depodaki değişiklikleri reddeder. Ret bir istemden değil, aracın kendisinden gelir.
+- **Canlı ortam ajanı reddeder.** CLI bir yapay zekâ ajanını tanır ve canlı bir depodaki değişiklikleri reddeder. Ret bir istemden değil, aracın kendisinden gelir.
 - **Ajan kendine erişim veremez.** Bir ajana yalnızca bir insan, ajan başlamadan önce ve yalnızca kendi adını verdiği depolar için izin verebilir.
 - **Ajan bir kopya üzerinde çalışır.** Fork, uygulamanın verisiyle birlikte tam bir kopyasıdır; canlı ortam çalışmayı sürdürürken saniyeler içinde hazır olur. Fork'taki bir hatanın bedeli yeni bir fork'tur.
 - **Kimlik bilgileri kopyanın dışında kalabilir.** Depo başına gizli anahtarlar uygulamanın verisinden ayrı tutulur; böylece bir fork hiç gizli anahtar olmadan başlar.
 
-Kurallar [Yapay Zeka Ajanı Güvenliği](/tr/docs/ai-agents-safety) sayfasında belgeleniyor.
+Kurallar [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety) sayfasında belgeleniyor.
 
 ## Nasıl görünür
 

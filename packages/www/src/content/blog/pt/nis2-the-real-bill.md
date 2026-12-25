@@ -7,10 +7,10 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - guia-de-compra
-  - conformidade
-  - custo
-  - mercado-intermedio
+  - buyer-guide
+  - compliance
+  - cost
+  - mid-market
 featured: false
 language: pt
 audience: "CFOs, CISOs e compradores em entidades NIS2 do mercado intermédio que estão a renovar contratos de cópias de segurança, DR, dados de teste ou conformidade."

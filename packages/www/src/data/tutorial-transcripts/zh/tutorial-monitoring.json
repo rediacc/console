@@ -46,7 +46,7 @@
       "text": "最后是诊断检查，对笔记本进行本地健康检查。Node、SSH 密钥、renet、Docker，命令行工具自身所依赖的一切。这就是完整的系列教程，从安装到监控，全从终端完成。",
       "afterText": "全部为绿表示你的本地 CLI 运行良好。",
       "cardLabel": "诊断",
-      "prose": "在笔记本电脑上运行 rdc doctor 进行本地健全性检查。它会验证 Node、SSH 密钥、renet 和 Docker，即 CLI 自身依赖的所有组件。"
+      "prose": "在笔记本电脑上运行 rdc doctor 进行本地健全性检查。它会验证 Node、SSH 密钥、Rediacc 代理和 Docker。"
     }
   ],
   "narrations": [

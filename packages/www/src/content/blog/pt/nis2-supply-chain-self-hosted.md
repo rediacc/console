@@ -7,10 +7,10 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - cadeia-de-abastecimento
-  - auto-alojamento
-  - soberania
-  - conformidade
+  - supply-chain
+  - self-hosted
+  - sovereignty
+  - compliance
 featured: false
 language: pt
 audience: "CISOs e responsáveis de procurement em entidades essenciais ou importantes ao abrigo da NIS2 que estão a renovar contratos de cópias de segurança, de DR ou de tratamento de dados."
@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -63,8 +63,8 @@ Com o Rediacc, o plano de dados corre em servidores que o cliente controla. A fe
 Para o registo, daqui resultam três coisas:
 
 - **Nenhuma cloud do Rediacc no caminho dos dados.** As cópias de segurança vão para uma segunda máquina que o cliente controla, ou para o armazenamento de cópias de segurança alojado pelo Rediacc, que só recebe dados encriptados.
-- **A chave fica com o cliente.** A credencial de encriptação de cada repositório é guardada na configuração do operador e nunca é enviada ao Rediacc ([Ficheiro de configuração](/pt/docs/architecture-config)). Não há custódia de chaves por terceiros, o que também significa que o Rediacc não consegue recuperar uma credencial perdida.
-- **O armazenamento da configuração não consegue ler a configuração.** Quando a configuração é sincronizada através do servidor de contas, é encriptada no cliente e o servidor guarda dados que não consegue abrir ([Armazenamento da configuração](/pt/docs/config-storage)).
+- **A chave fica com o cliente.** A credencial de encriptação de cada repositório é guardada na configuração do operador e, com a ferramenta de linha de comandos utilizada como aqui descrito, nunca é enviada ao Rediacc em forma legível ([Ficheiro de configuração](/pt/docs/architecture-config)). Não há custódia de chaves por terceiros, o que também significa que o Rediacc não consegue recuperar uma credencial perdida.
+- **O armazenamento da configuração não consegue ler a configuração.** Quando a configuração é sincronizada através do servidor de conta, é encriptada no cliente e o servidor guarda dados que não consegue abrir ([Armazenamento da configuração](/pt/docs/config-storage)).
 
 Para os operadores em auto-alojamento, a relação com o Rediacc é uma licença de software, não um acordo de tratamento de dados. Um fornecedor SaaS pode oferecer chaves geridas pelo cliente; não pode oferecer "não estamos no caminho dos dados".
 
@@ -105,7 +105,7 @@ O auto-alojamento muda a lista de fornecedores; não a elimina.
 - **Os outros fornecedores continuam lá.** O fornecedor de hardware ou de IaaS, o hipervisor, o sistema operativo, o registo de contentores e cada imagem base continuam a ser entradas no registo.
 - **Ainda sem certificações.** O Rediacc não tem hoje ISO 27001, SOC 2 nem BSI C5. O argumento do caminho dos dados reduz o que essas certificações teriam de cobrir, mas não as substitui para um comprador que as exige como condição.
 - **A GRC fica com a equipa.** O Rediacc mantém um log local encadeado por hash das alterações de configuração, recusas e revelações feitas através do `rdc`, que o `rdc config audit verify` verifica ([Log de auditoria](/pt/docs/ai-agents-safety-audit)). Não fornece um registo de fornecedores, um quadro de controlos nem recolha de provas; isso continua a vir de uma plataforma de GRC.
-- **As opções alojadas são uma escolha.** As equipas que optam pelo armazenamento de cópias de segurança alojado pelo Rediacc ou pela consola alojada acrescentam o Rediacc como prestador de serviços para essa parte, mesmo que os dados continuem encriptados.
+- **As opções alojadas são uma escolha.** As equipas que optam pelo armazenamento de cópias de segurança alojado pelo Rediacc ou pela consola alojada acrescentam o Rediacc como prestador de serviços para essa parte. Os backups alojados continuam encriptados. A consola alojada [abre partes da configuração](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e trata comandos e os seus resultados em forma legível enquanto trabalha.
 - **Uma credencial perdida está perdida.** Sem custódia por terceiros, a cópia de segurança das credenciais é responsabilidade do cliente.
 
 ### Seis perguntas para qualquer fornecedor "preparado para a NIS2"

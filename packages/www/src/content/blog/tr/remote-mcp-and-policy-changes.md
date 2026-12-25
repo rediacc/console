@@ -1,6 +1,6 @@
 ---
 title: "Uzak MCP: Yalnızca Sahibinin Okuyabildiğini Okuyabilen Bir Ajan"
-description: "Bir yapay zeka ajanına terminal yerine bir URL verin; ajan onu oluşturan kişiyle aynı haklarla hareket eder: tek bir yapılandırma, tek bir bölge, kısa ömürlü token'lar."
+description: "Bir yapay zekâ ajanına terminal yerine bir URL verin; ajan onu oluşturan kişiyle aynı haklarla hareket eder: tek bir yapılandırma, tek bir bölge, kısa ömürlü token'lar."
 author: Rediacc
 publishedDate: 2026-11-25
 updatedDate: 2026-12-17
@@ -12,19 +12,19 @@ tags:
   - policy
 featured: false
 language: tr
-audience: "Bir yapay zeka ajanına kabuk ya da ana kimlik bilgisi vermeden sunucularını yönettirmek isteyen ekipler"
+audience: "Bir yapay zekâ ajanına kabuk ya da ana kimlik bilgisi vermeden sunucularını yönettirmek isteyen ekipler"
 readerProblem: "Altyapıya bağlanan bir ajan genellikle işin gerektirdiğinden çok daha fazla erişim devralır ve sızan bir ajan kimlik bilgisi her şeyi açabilir."
-benefit: "Ajan tek bir yapılandırmaya, oluşturan kişinin haklarıyla ve fazlası olmadan ulaşır; sızan bir URL de kendiliğinden süresi dolarak geçersiz olur."
+benefit: "Ajan tek bir yapılandırmaya, oluşturan kişinin haklarıyla ve fazlası olmadan ulaşır ve erişim kendiliğinden sona erer."
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "a2f7c3dddedc7cd8"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5631188ab1518d45"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
-> **Özet.** Bir yapay zeka ajanının sunucularında çalışmasını isteyen ekiplerin endişesi basittir: ajan bağlandıktan sonra neyi görebilir ve neyi değiştirebilir? Uzak MCP ile ajan, tek bir yapılandırmaya ulaşan bir URL alır, onu oluşturan kişinin haklarıyla hareket eder ve en fazla 1 saat geçerli token'lar taşır.
+> **Özet.** Bir yapay zekâ ajanının sunucularında çalışmasını isteyen ekiplerin endişesi basittir: ajan bağlandıktan sonra neyi görebilir ve neyi değiştirebilir? Uzak MCP ile ajan, tek bir yapılandırmaya ulaşan bir URL alır, onu oluşturan kişinin haklarıyla hareket eder ve en fazla 1 saat geçerli token'lar taşır.
 >
 > - Bir grant **tek bir bölgede** **tek bir yapılandırmaya** ulaşır.
 > - Erişim token'ları en fazla **1 saat**, yenileme token'ları en fazla **30 gün** geçerlidir ve hiçbiri grant'ten uzun yaşamaz.
@@ -32,13 +32,13 @@ translatedFrom: en
 
 ## Sorun
 
-Altyapıyı yöneten bir yapay zeka ajanının bir kimlik bilgisine ihtiyacı vardır. Olağan seçenekler zayıftır: bir sunucuda kabuk hesabı ya da kapsamı işin gerektirdiğinden çok daha geniş bir API token'ı. Her iki durumda da ajan, operatörünün hiç paylaşmak istemediği şeyleri okuyabilir ve kopyalanan bir kimlik bilgisi biri fark edene kadar çalışmaya devam eder.
+Altyapıyı yöneten bir yapay zekâ ajanının bir kimlik bilgisine ihtiyacı vardır. Olağan seçenekler zayıftır: bir sunucuda kabuk hesabı ya da kapsamı işin gerektirdiğinden çok daha geniş bir API token'ı. Her iki durumda da ajan, operatörünün hiç paylaşmak istemediği şeyleri okuyabilir ve kopyalanan bir kimlik bilgisi biri fark edene kadar çalışmaya devam eder.
 
 Bir güvenlik liderinin sorduğu soru ajanın nasıl bağlandığı değildir. Bağlandıktan sonra neye ulaşabildiği ve bir sızıntının neye mal olduğudur.
 
 ## Ne değişir
 
-Ajan bir makineye değil, bir URL'ye bağlanır. İstekleri MCP (Model Context Protocol, yapay zeka istemcilerinin araç çağırmasının standart yolu) taşır ve araç çağrıları bir dizüstü bilgisayarda değil, kuruluşun yürütücüsünde çalışır.
+Ajan bir makineye değil, bir URL'ye bağlanır. İstekleri MCP (Model Context Protocol, yapay zekâ istemcilerinin araç çağırmasının standart yolu) taşır ve araç çağrıları bir dizüstü bilgisayarda değil, kuruluşun yürütücüsünde çalışır.
 
 - **Ajan, sahibiymiş gibi değerlendirilir.** Takım politikasıyla daraltılan kuruluş politikası tavanı belirler. Ajan yalnızca hem o tavanın hem de bir insanın verdiği iznin olanak tanıdığı yerlerde hareket eder. Politikayı düzenleyemez, gizli anahtar değerlerini okuyamaz ya da kendi grant'ini genişletemez.
 - **Erişim tek bir yapılandırmayla sınırlıdır.** Üç yapılandırması olan bir kullanıcı üç grant oluşturur. Başka bir yapılandırmayı adlandıran bir çağrı, herhangi bir şey çalışmadan önce reddedilir.
@@ -72,8 +72,8 @@ Bu sınırlar servis tarafından uygulanır ve [uzak MCP başvurusunda](/tr/docs
 
 ## Sınırlar
 
-- **Sızan bir URL sahibi gibi hareket eder.** Süresi dolana ya da iptal edilene kadar, oluşturan kişinin o tek yapılandırmada yapabildiği her şeyi yapabilir. Kuruluşun başka hiçbir yapılandırmasını ve kendi bölgesinin yürütücüsü dışında hiçbir şeyi açmaz.
-- **Araç çıktısı model sağlayıcısına ulaşır.** Ajanın okuduğu her şey, kullanıcının bağladığı yapay zeka sağlayıcısına gider. O sağlayıcıyı Rediacc seçmez.
+- **Sızan bir kimlik bilgisi sahibi gibi hareket eder.** URL tek başına hiçbir şey açmaz. Grant'in süresi dolana ya da grant iptal edilene kadar, sızan bir kimlik bilgisi oluşturan kişinin o tek yapılandırmada yapabildiği her şeyi yapabilir. Kuruluşun başka hiçbir yapılandırmasını ve kendi bölgesinin yürütücüsü dışında hiçbir şeyi açmaz.
+- **Araç çıktısı model sağlayıcısına ulaşır.** Ajanın okuduğu her şey, kullanıcının bağladığı yapay zekâ sağlayıcısına gider. O sağlayıcıyı Rediacc seçmez.
 - **Bu sürümden önce kaydedilen politika reddedilir.** Bir sahip ya da yönetici onu yeniden yazar. Barındırılan yürütücü üzerinden yapılan yapılandırma yazmaları, kaydedilmeden önce politika tavanına göre kontrol edilir.
 - **Yerel ajanlar aynı tavanı korur.** `REDIACC_ALLOW_CONFIG_EDIT`, yerel bir ajana adlandırdığı girdiler için ve yalnızca politikanın izin verdiği sınırlar içinde yapılandırma düzenleme izni vermeye devam eder.
 

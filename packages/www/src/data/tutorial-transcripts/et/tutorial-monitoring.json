@@ -46,7 +46,7 @@
       "text": "Ja lõpuks CLI doctor kohaliku tervise kontrolliks sülearvutis. Node, SSH võti, renet, Docker -- kõik asjad, millest CLI ise sõltub. See on terve sari. Paigaldamisest monitoorimiseni, kõik sinu terminalist.",
       "afterText": "Kõik roheline tähendab, et su kohalik CLI on terve.",
       "cardLabel": "Doctor",
-      "prose": "Käivita rdc doctor, et teha kohalik tervisekontroll oma sülearvutil. See kontrollib Node, SSH võtit, renet ja Docker'it, kõiki sõltuvusi, millele CLI ise toetub."
+      "prose": "Käivita rdc doctor, et teha kohalik tervisekontroll oma sülearvutil. See kontrollib Node'i, SSH võtit, Rediacci agenti ja Dockerit."
     }
   ],
   "narrations": [

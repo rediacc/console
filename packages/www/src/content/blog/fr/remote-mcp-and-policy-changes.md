@@ -14,13 +14,13 @@ featured: false
 language: fr
 audience: "Les équipes qui veulent confier l'exploitation de leurs serveurs à un agent IA sans lui remettre un shell ou un identifiant maître"
 readerProblem: "Un agent connecté à l'infrastructure hérite généralement de bien plus d'accès que la tâche n'en demande, et un identifiant d'agent qui fuit peut tout ouvrir."
-benefit: "Un agent n'atteint qu'une configuration, avec les droits de son créateur et rien de plus, et une URL qui fuit expire d'elle-même."
+benefit: "Un agent n'atteint qu'une configuration, avec les droits de son créateur et rien de plus, et l'accès prend fin de lui-même."
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "a2f7c3dddedc7cd8"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5631188ab1518d45"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 > **En bref.** Pour les équipes qui veulent qu'un agent IA travaille sur leurs serveurs, l'inquiétude est simple : une fois connecté, que peut-il voir et modifier ? Avec le MCP distant, l'agent reçoit une URL qui donne accès à une seule configuration, il agit avec les droits de la personne qui l'a créée, et ses jetons durent au plus 1 heure.
@@ -71,7 +71,7 @@ Ces limites sont appliquées par le service et documentées dans la [référence
 
 ## Limites
 
-- **Une URL qui fuit agit comme sa personne.** Tant qu'elle n'a pas expiré ou n'a pas été révoquée, elle peut faire ce que son créateur pouvait faire sur cette configuration. Elle n'ouvre aucune autre configuration de l'organisation, ni rien en dehors de l'exécuteur de sa région.
+- **Un identifiant d'accès qui fuit agit comme sa personne.** L'URL seule n'ouvre rien. Tant que l'autorisation n'a pas expiré ou n'a pas été révoquée, un identifiant d'accès qui a fuité peut faire ce que son créateur pouvait faire sur cette seule configuration. Il n'ouvre aucune autre configuration de l'organisation, ni rien en dehors de l'exécuteur de sa région.
 - **La sortie des outils parvient au fournisseur du modèle.** Tout ce que l'agent lit part chez le fournisseur d'IA que l'utilisateur connecte. Rediacc ne choisit pas ce fournisseur.
 - **Une politique enregistrée avant cette version est refusée.** Un propriétaire ou un administrateur doit la réécrire. Les écritures de configuration faites via l'exécuteur hébergé sont vérifiées par rapport au plafond de politique avant d'être enregistrées.
 - **Les agents locaux gardent le même plafond.** `REDIACC_ALLOW_CONFIG_EDIT` autorise toujours un agent local à modifier la configuration pour les entrées qu'il désigne, et seulement dans les limites de la politique.

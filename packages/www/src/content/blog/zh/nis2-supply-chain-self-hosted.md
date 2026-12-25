@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -54,7 +54,7 @@ translatedFrom: en
 3. **供应商的密钥托管。** 保护静态数据的密钥。通常由供应商持有；所谓“客户管理的密钥”，往往仍放在供应商的 IAM 可以调用的云 KMS 里。
 4. **供应商的分包处理方。** CDN、可观测性、计费和客服工具，它们可能接触到数据或与数据相关的元数据。
 
-每一层都是一个登记条目，都有各自的事故历史。续签 SaaS 合同就等于续签全部四层，而只有第一层可以谈判。现代 SaaS 备份产品在密钥隔离上有所改进，并在高级套餐里提供客户自带密钥（BYOK），但四层结构没有变：任何一层被攻破，都会同时波及所有客户，因为所有客户的数据都在边界的同一侧。
+每一层都是一个登记条目，都有各自的事故历史。续签 SaaS 合同就等于续签全部四层，而只有第一层可以谈判。现代 SaaS 备份产品在密钥隔离上有所改进，并在高级方案里提供客户自带密钥（BYOK），但四层结构没有变：任何一层被攻破，都会同时波及所有客户，因为所有客户的数据都在边界的同一侧。
 
 ## 带来的改变
 
@@ -63,7 +63,7 @@ translatedFrom: en
 对登记册来说，这带来三点变化：
 
 - **数据路径上没有 Rediacc 的云。** 备份发往客户控制的第二台机器，或者发往只接收加密数据的 Rediacc 托管备份存储。
-- **密钥留在客户手里。** 每个仓库的加密凭证保存在运维人员的配置中，从不发送给 Rediacc（[配置结构](/zh/docs/architecture-config)）。没有密钥托管，这也意味着 Rediacc 无法找回丢失的凭证。
+- **密钥留在客户手里。** 每个仓库的加密凭证保存在运维人员的配置中，按本文所述使用命令行工具时，从不以可读形式发送给 Rediacc（[配置结构](/zh/docs/architecture-config)）。没有密钥托管，这也意味着 Rediacc 无法找回丢失的凭证。
 - **配置存储读不了配置。** 当配置通过账户服务器同步时，它在客户端加密，服务器存放的是它自己打不开的数据（[配置存储](/zh/docs/config-storage)）。
 
 对自托管的运维人员来说，与 Rediacc 的关系是一份软件许可，而不是一份数据处理协议。SaaS 供应商可以提供客户管理的密钥，但无法提供“我们不在数据路径上”。
@@ -78,7 +78,7 @@ translatedFrom: en
 | 等级 | 关键 |
 | 处理的数据 | 生产数据库、客户个人身份信息、财务记录 |
 | 分包处理方 | AWS (eu-central-1)、Datadog、Stripe、Zendesk |
-| 密钥托管 | 由供应商管理（当前套餐不支持客户自带密钥） |
+| 密钥托管 | 由供应商管理（当前方案不支持客户自带密钥） |
 | 退出计划 | “合同终止后 30 天内以 CSV 格式导出数据” |
 
 | 字段 | 之后：在 IaaS 提供商上自托管 |
@@ -105,7 +105,7 @@ translatedFrom: en
 - **其他供应商仍然存在。** 硬件或 IaaS 提供商、虚拟化层、操作系统、容器镜像仓库以及每一个基础镜像，仍然都是登记条目。
 - **暂无认证。** Rediacc 目前尚未取得 ISO 27001、SOC 2 或 BSI C5 认证。数据路径这一论点缩小了这些认证需要覆盖的范围，但对于以证书为准入门槛的买方，它不能替代认证。
 - **GRC 仍由团队负责。** Rediacc 会为通过 `rdc` 进行的配置变更、拒绝和明文查看保留一份哈希链接的本地日志，并由 `rdc config audit verify` 校验（[审计日志](/zh/docs/ai-agents-safety-audit)）。它不提供供应商登记册、控制框架或证据收集；这些仍需要 GRC 平台。
-- **托管选项是一种选择。** 选择使用 Rediacc 托管备份存储或托管控制台的团队，会在这部分把 Rediacc 加为服务提供商，即使数据始终是加密的。
+- **托管选项是一种选择。** 选择使用 Rediacc 托管备份存储或托管控制台的团队，会在这部分把 Rediacc 加为服务提供商。托管备份保持加密。托管控制台[会打开配置的部分内容](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)，并在工作期间以可读形式处理命令及其结果。
 - **丢失的凭证就是丢了。** 没有密钥托管，凭证的备份由客户自己负责。
 
 ### 问任何一家“NIS2 就绪”供应商的六个问题

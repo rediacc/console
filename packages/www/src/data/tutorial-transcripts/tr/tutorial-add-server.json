@@ -19,7 +19,7 @@
       "text": "Şimdi sunucuyu komut satırına kaydediyoruz: adını, IP adresini ve SSH kullanıcısını belirtiyoruz. Host anahtarları güvenilir erişim için otomatik olarak taranıyor.",
       "afterText": "Sunucu kaydedildi. Host anahtarları otomatik olarak tarandı.",
       "cardLabel": "Makineyi Kur",
-      "prose": "Sunucuyu hazırlayın. Bu işlem renet'i yükler ve şifreli veri deposunu oluşturur."
+      "prose": "Sunucuyu hazırlayın. Bu işlem Rediacc ajanını yükler ve şifreli veri deposunu oluşturur."
     },
     {
       "id": "tutorial-add-server-03",
@@ -50,7 +50,7 @@
     "intro": "İlk Sunucunuzu Ekleme",
     "two-tool-architecture": "Rediacc Sunucunuza Nasıl Bağlanır",
     "cast-step-0": "Adım 1: Sunucuyu Kaydedin",
-    "cast-step-1": "Adım 2: renet'i Hazırlayın",
+    "cast-step-1": "Adım 2: Rediacc ajanını kurun",
     "cast-step-2": "Adım 3: Yapılandırma Dosyasını İnceleyin",
     "outro": "Sonraki: İlk Repository'nizi Oluşturun"
   }

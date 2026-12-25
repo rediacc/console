@@ -60,7 +60,7 @@ With Rediacc, the data plane runs on servers the customer controls. The command-
 For the register, three things follow:
 
 - **No Rediacc cloud in the data path.** Backups go to a second machine the customer controls, or to Rediacc-hosted backup storage that receives only encrypted data.
-- **The key stays with the customer.** Each repository's encryption credential is kept in the operator's config and never sent to Rediacc ([Config file](/en/docs/architecture-config)). There is no key escrow, which also means Rediacc cannot recover a lost credential.
+- **The key stays with the customer.** Each repository's encryption credential is kept in the operator's config and, with the command-line tool used as described here, never sent to Rediacc in readable form ([Config file](/en/docs/architecture-config)). There is no key escrow, which also means Rediacc cannot recover a lost credential.
 - **The config store cannot read the config.** When the config is synced through the account server, it is encrypted on the client and the server stores data it cannot open ([Config storage](/en/docs/config-storage)).
 
 For self-hosted operators, the relationship with Rediacc is a software licence, not a data processing agreement. A SaaS vendor can offer customer-managed keys; it cannot offer "we are not in the data path".
@@ -102,7 +102,7 @@ Self-hosting changes the supplier list; it does not delete it.
 - **Other suppliers remain.** The hardware or IaaS provider, the hypervisor, the operating system, the container registry and every base image are still register entries.
 - **No certifications yet.** Rediacc does not hold ISO 27001, SOC 2 or BSI C5 today. The data-path argument narrows what those certifications would cover, but it does not replace them for a buyer who gates on certificates.
 - **GRC stays with the team.** Rediacc keeps a hash-chained local log of config changes, refusals and reveals made through `rdc`, which `rdc config audit verify` checks ([Audit log](/en/docs/ai-agents-safety-audit)). It does not provide a supplier register, a control framework or evidence collection; those still come from a GRC platform.
-- **The hosted options are a choice.** Teams that opt in to Rediacc-hosted backup storage or the hosted console add Rediacc as a service provider for that part, even though the data stays encrypted.
+- **The hosted options are a choice.** Teams that opt in to Rediacc-hosted backup storage or the hosted console add Rediacc as a service provider for that part. Hosted backups stay encrypted. The hosted console [opens parts of the config](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and handles commands and their results in readable form while it works.
 - **A lost credential is lost.** Without escrow, the customer owns credential backup.
 
 ### Six questions for any "NIS2-ready" vendor

@@ -1,5 +1,5 @@
 ---
-title: "Bir Yapay Zeka Ajanının ya da Bir Ekip Arkadaşının Çalışan Bir Uygulamada Neyi Değiştirdiğini Kabul Etmeden Önce Görün"
+title: "Bir Yapay Zekâ Ajanının ya da Bir Ekip Arkadaşının Çalışan Bir Uygulamada Neyi Değiştirdiğini Kabul Etmeden Önce Görün"
 description: "rdc repo diff, bir fork'un değiştirdiği her dosyayı git status biçiminde listeler; böylece çalışan bir uygulamadaki değişiklik canlı ortama ulaşmadan önce incelenir."
 author: Rediacc
 publishedDate: 2026-05-28T00:00:00.000Z
@@ -12,7 +12,7 @@ tags:
   - cli
 featured: false
 language: tr
-audience: "Yapay zeka ajanlarının ya da ekip arkadaşlarının canlı ortamın kopyalarını değiştirmesine izin veren ve sonucu yayına girmeden önce incelemesi gereken ekipler"
+audience: "Yapay zekâ ajanlarının ya da ekip arkadaşlarının canlı ortamın kopyalarını değiştirmesine izin veren ve sonucu yayına girmeden önce incelemesi gereken ekipler"
 readerProblem: "Bir ajan ya da bir meslektaş çalışan bir uygulamanın kopyası üzerinde çalıştıktan sonra, tam olarak hangi dosyaların, ayarların ya da verilerin değiştiğini kimse söyleyemez."
 benefit: "Bir fork'un değiştirdiği her şeyin git tarzı bir dosya listesi; maliyeti uygulamanın boyutuna değil, değişikliğin boyutuna bağlıdır."
 proofSource:
@@ -24,11 +24,11 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
 
-> **Özet.** Bir yapay zeka ajanının ya da bir meslektaşın canlı ortamın bir kopyası üzerinde çalışmasına izin veren ekipler, sonunda hep aynı soruyla karşılaşır: tam olarak ne değişti? `rdc repo diff` bu soruyu git kullanıcılarının zaten okuduğu dosya listesiyle (A, M, D, R) cevaplar. Maliyeti değişikliğe bağlıdır; aynı düzenlemelere sahip 1 GB'lık ve 100 GB'lık bir uygulama aynı sürede karşılaştırılır.
+> **Özet.** Bir yapay zekâ ajanının ya da bir meslektaşın canlı ortamın bir kopyası üzerinde çalışmasına izin veren ekipler, sonunda hep aynı soruyla karşılaşır: tam olarak ne değişti? `rdc repo diff` bu soruyu git kullanıcılarının zaten okuduğu dosya listesiyle (A, M, D, R) cevaplar. Maliyeti değişikliğe bağlıdır; aynı düzenlemelere sahip 1 GB'lık ve 100 GB'lık bir uygulama aynı sürede karşılaştırılır.
 
 ## Sorun
 
-Çalışan bir uygulamanın fork'u, riskli bir değişiklik için güvenli yerdir: bir yapay zeka ajanı bir düzeltme dener, bir ekip arkadaşı bir yükseltmeyi test eder, bir geri yükleme kontrol için oraya iner. Zor kısım sonra gelir. Herhangi bir şey canlı ortama geri dönmeden önce, birinin bu çalışmanın neye dokunduğunu bilmesi gerekir.
+Çalışan bir uygulamanın fork'u, riskli bir değişiklik için güvenli yerdir: bir yapay zekâ ajanı bir düzeltme dener, bir ekip arkadaşı bir yükseltmeyi test eder, bir geri yükleme kontrol için oraya iner. Zor kısım sonra gelir. Herhangi bir şey canlı ortama geri dönmeden önce, birinin bu çalışmanın neye dokunduğunu bilmesi gerekir.
 
 Bir diff olmadan seçenekler zayıftır. İki kopyayı da bağlayıp her dosyayı elle karşılaştırmak, uygulama büyüdükçe daha uzun sürer. Ajanın kendi özetine güvenmek, kanıta değil bir iddiaya güvenmektir. Ya da incelemeyi atlayıp yayına almak; "küçük bir düzeltme" kimsenin görmediği değişmiş bir yapılandırmayı böyle yayına taşır.
 

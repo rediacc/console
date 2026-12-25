@@ -14,13 +14,13 @@ featured: false
 language: pt
 audience: "Equipas que querem que um agente de IA opere os seus servidores sem lhe entregar uma shell nem uma credencial mestra"
 readerProblem: "Um agente ligado à infraestrutura herda normalmente muito mais acesso do que a tarefa precisa, e uma credencial de agente que vaze pode abrir tudo."
-benefit: "Um agente chega a uma única config, com os direitos de quem o criou e nada mais, e um URL que vaze expira sozinho."
+benefit: "Um agente chega a uma única config, com os direitos de quem o criou e nada mais, e o acesso termina sozinho."
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "a2f7c3dddedc7cd8"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5631188ab1518d45"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -72,7 +72,7 @@ Estes limites são impostos pelo serviço e estão documentados na [referência 
 
 ## Limites
 
-- **Um URL que vaze age como a sua pessoa.** Até expirar ou ser revogado, pode fazer o que o seu criador podia fazer nessa única config. Não abre nenhuma outra config da organização nem nada fora do executor da sua região.
+- **Uma credencial que vaze age como a sua pessoa.** O URL sozinho não abre nada. Até a concessão expirar ou ser revogada, uma credencial que vaze pode fazer o que o seu criador podia fazer nessa única config. Não abre nenhuma outra config da organização nem nada fora do executor da sua região.
 - **O resultado das ferramentas chega ao fornecedor do modelo.** Tudo o que o agente lê vai para o fornecedor de IA que o utilizador liga. O Rediacc não escolhe esse fornecedor.
 - **A política guardada antes desta versão é recusada.** Um proprietário ou administrador volta a escrevê-la. As escritas de config feitas através do executor alojado são verificadas contra o teto de política antes de serem guardadas.
 - **Os agentes locais mantêm o mesmo teto.** O `REDIACC_ALLOW_CONFIG_EDIT` continua a autorizar um agente local a editar a config nas entradas que indica, e apenas dentro do que a política permite.

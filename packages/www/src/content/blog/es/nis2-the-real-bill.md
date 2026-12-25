@@ -11,9 +11,9 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - guia-comprador
-  - cumplimiento
-  - coste
+  - buyer-guide
+  - compliance
+  - cost
   - mid-market
 featured: false
 language: es

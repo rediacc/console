@@ -9,8 +9,8 @@ tags:
   - nis2
   - supply-chain
   - self-hosted
-  - sovranita
-  - conformita
+  - sovereignty
+  - compliance
 featured: false
 language: it
 audience: "CISO e responsabili degli acquisti di soggetti essenziali o importanti NIS2 che rinnovano contratti di backup, DR o trattamento dei dati."
@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -63,7 +63,7 @@ Con Rediacc il piano dei dati gira su server controllati dal cliente. Lo strumen
 Per il registro ne derivano tre cose:
 
 - **Nessun cloud Rediacc nel percorso dei dati.** I backup vanno su una seconda macchina controllata dal cliente, oppure sullo storage di backup ospitato da Rediacc, che riceve solo dati cifrati.
-- **La chiave resta al cliente.** La credenziale di cifratura di ogni repository è conservata nella configurazione dell'operatore e non viene mai inviata a Rediacc ([File di configurazione](/it/docs/architecture-config)). Non esiste un deposito delle chiavi, il che significa anche che Rediacc non può recuperare una credenziale persa.
+- **La chiave resta al cliente.** La credenziale di cifratura di ogni repository è conservata nella configurazione dell'operatore e, con lo strumento a riga di comando usato come descritto qui, non viene mai inviata a Rediacc in forma leggibile ([File di configurazione](/it/docs/architecture-config)). Non esiste un deposito delle chiavi, il che significa anche che Rediacc non può recuperare una credenziale persa.
 - **Chi conserva la configurazione non può leggerla.** Quando la configurazione viene sincronizzata tramite l'account server, è cifrata sul client e il server conserva dati che non può aprire ([Archiviazione della configurazione](/it/docs/config-storage)).
 
 Per gli operatori self-hosted, il rapporto con Rediacc è una licenza software, non un accordo per il trattamento dei dati. Un fornitore SaaS può offrire chiavi gestite dal cliente; non può offrire "non siamo nel percorso dei dati".
@@ -105,7 +105,7 @@ Il self-hosting cambia l'elenco dei fornitori; non lo cancella.
 - **Gli altri fornitori restano.** Il provider dell'hardware o dell'IaaS, l'hypervisor, il sistema operativo, il registry dei container e ogni immagine di base restano voci del registro.
 - **Ancora nessuna certificazione.** Oggi Rediacc non ha ISO 27001, SOC 2 o BSI C5. L'argomento del percorso dei dati restringe ciò che quelle certificazioni dovrebbero coprire, ma non le sostituisce per un acquirente che le richiede come condizione.
 - **La GRC resta al team.** Rediacc tiene un log locale concatenato tramite hash delle modifiche di configurazione, dei rifiuti e delle rivelazioni fatte tramite `rdc`, che `rdc config audit verify` controlla ([Registro di audit](/it/docs/ai-agents-safety-audit)). Non fornisce un registro dei fornitori, un framework di controlli o la raccolta delle evidenze; queste vengono ancora da una piattaforma GRC.
-- **Le opzioni ospitate sono una scelta.** I team che scelgono lo storage di backup ospitato da Rediacc o la console ospitata aggiungono Rediacc come fornitore di servizi per quella parte, anche se i dati restano cifrati.
+- **Le opzioni ospitate sono una scelta.** I team che scelgono lo storage di backup ospitato da Rediacc o la console ospitata aggiungono Rediacc come fornitore di servizi per quella parte. I backup ospitati restano cifrati. La console ospitata [apre parti della configurazione](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e gestisce i comandi e i loro risultati in forma leggibile mentre lavora.
 - **Una credenziale persa è persa.** Senza deposito delle chiavi, il backup delle credenziali spetta al cliente.
 
 ### Sei domande per qualsiasi fornitore "pronto per NIS2"

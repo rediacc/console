@@ -6,8 +6,8 @@ publishedDate: 2025-01-20
 updatedDate: 2026-12-17
 category: announcement
 tags:
-  - annuncio
-  - benvenuto
+  - announcement
+  - welcome
 featured: true
 language: it
 audience: "Team che gestiscono i propri server e vogliono meno notti difficili"

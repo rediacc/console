@@ -46,7 +46,7 @@
       "text": "마지막으로 노트북에서 로컬 상태를 점검하는 진단 검사입니다. Node, SSH 키, renet, Docker 등 CLI가 의존하는 모든 항목을 확인합니다. 이것으로 전체 시리즈가 완료됩니다. 설치부터 모니터링까지, 모두 터미널에서 진행됩니다.",
       "afterText": "모두 녹색이면 로컬 CLI가 정상이라는 뜻입니다.",
       "cardLabel": "진단",
-      "prose": "노트북에서 로컬 상태를 점검하려면 rdc doctor를 실행하세요. Node, SSH 키, renet, Docker 등 CLI가 의존하는 모든 종속성을 검증합니다."
+      "prose": "노트북에서 로컬 상태를 점검하려면 rdc doctor를 실행하세요. Node, SSH 키, Rediacc 에이전트, Docker를 검증합니다."
     }
   ],
   "narrations": [

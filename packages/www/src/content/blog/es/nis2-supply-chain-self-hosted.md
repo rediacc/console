@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -63,7 +63,7 @@ Con Rediacc, el plano de datos se ejecuta en servidores que controla el cliente.
 Para el registro, de ahí salen tres cosas:
 
 - **No hay nube de Rediacc en la ruta de los datos.** Las copias de seguridad van a una segunda máquina que controla el cliente, o a un almacenamiento de copias de seguridad alojado por Rediacc que solo recibe datos cifrados.
-- **La clave se queda con el cliente.** La credencial de cifrado de cada repositorio se guarda en la configuración del operador y nunca se envía a Rediacc ([Estructura de la configuración](/es/docs/architecture-config)). No hay depósito de claves, lo que también significa que Rediacc no puede recuperar una credencial perdida.
+- **La clave se queda con el cliente.** La credencial de cifrado de cada repositorio se guarda en la configuración del operador y, con la herramienta de línea de comandos usada como se describe aquí, nunca se envía a Rediacc en forma legible ([Estructura de la configuración](/es/docs/architecture-config)). No hay depósito de claves, lo que también significa que Rediacc no puede recuperar una credencial perdida.
 - **El almacén de configuración no puede leer la configuración.** Cuando la configuración se sincroniza a través del servidor de cuentas, se cifra en el cliente y el servidor guarda datos que no puede abrir ([Almacenamiento de configuración](/es/docs/config-storage)).
 
 Para los operadores autoalojados, la relación con Rediacc es una licencia de software, no un acuerdo de tratamiento de datos. Un proveedor SaaS puede ofrecer claves gestionadas por el cliente; no puede ofrecer "no estamos en la ruta de los datos".
@@ -105,7 +105,7 @@ El autoalojamiento cambia la lista de proveedores; no la elimina.
 - **Siguen quedando otros proveedores.** El proveedor de hardware o IaaS, el hipervisor, el sistema operativo, el registro de contenedores y cada imagen base siguen siendo entradas del registro.
 - **Todavía sin certificaciones.** Rediacc no tiene hoy ISO 27001, SOC 2 ni BSI C5. El argumento de la ruta de los datos acota lo que cubrirían esas certificaciones, pero no las sustituye para un comprador que exige certificados.
 - **El GRC sigue siendo del equipo.** Rediacc mantiene un log local encadenado por hash de los cambios de configuración, rechazos y revelaciones hechos con `rdc`, que `rdc config audit verify` comprueba ([Registro de auditoría](/es/docs/ai-agents-safety-audit)). No ofrece un registro de proveedores, un marco de controles ni recopilación de evidencias; eso sigue viniendo de una plataforma GRC.
-- **Las opciones alojadas son una elección.** Los equipos que optan por el almacenamiento de copias de seguridad alojado por Rediacc o por la consola alojada añaden a Rediacc como prestador de servicios para esa parte, aunque los datos sigan cifrados.
+- **Las opciones alojadas son una elección.** Los equipos que optan por el almacenamiento de copias de seguridad alojado por Rediacc o por la consola alojada añaden a Rediacc como prestador de servicios para esa parte. Las copias de seguridad alojadas permanecen cifradas. La consola alojada [abre partes de la configuración](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y maneja los comandos y sus resultados en forma legible mientras trabaja.
 - **Una credencial perdida se pierde.** Sin depósito de claves, la copia de seguridad de las credenciales es responsabilidad del cliente.
 
 ### Seis preguntas para cualquier proveedor "preparado para NIS2"

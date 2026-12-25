@@ -46,7 +46,7 @@
       "text": "Y por último el doctor del CLI para una verificación local en tu laptop. Node, clave SSH, renet, Docker: todo de lo que depende el CLI. Esa es la serie completa. Desde la instalación hasta el monitoreo, todo desde tu terminal.",
       "afterText": "Todo en verde significa que tu CLI local está saludable.",
       "cardLabel": "Doctor",
-      "prose": "Ejecuta rdc doctor para una verificación local en tu laptop. Verifica Node, la clave SSH, renet y Docker, todas las dependencias de las que depende el propio CLI."
+      "prose": "Ejecuta rdc doctor para una verificación local en tu laptop. Verifica Node, la clave SSH, el agente de Rediacc y Docker."
     }
   ],
   "narrations": [

@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -63,7 +63,7 @@ Mit Rediacc läuft die Datenebene auf Servern, die der Kunde kontrolliert. Das K
 Für das Register folgen daraus drei Dinge:
 
 - **Keine Rediacc-Cloud im Datenpfad.** Backups gehen auf eine zweite Maschine, die der Kunde kontrolliert, oder in einen von Rediacc gehosteten Backup-Speicher, der nur verschlüsselte Daten erhält.
-- **Der Schlüssel bleibt beim Kunden.** Die Verschlüsselungs-Zugangsdaten jedes Repositorys liegen in der Konfiguration des Betreibers und werden nie an Rediacc gesendet ([Konfigurationsdatei](/de/docs/architecture-config)). Es gibt keine Schlüsselhinterlegung, was auch bedeutet, dass Rediacc verlorene Zugangsdaten nicht wiederherstellen kann.
+- **Der Schlüssel bleibt beim Kunden.** Die Verschlüsselungs-Zugangsdaten jedes Repositorys liegen in der Konfiguration des Betreibers und werden, wenn das Kommandozeilenwerkzeug wie hier beschrieben verwendet wird, nie in lesbarer Form an Rediacc gesendet ([Konfigurationsdatei](/de/docs/architecture-config)). Es gibt keine Schlüsselhinterlegung, was auch bedeutet, dass Rediacc verlorene Zugangsdaten nicht wiederherstellen kann.
 - **Der Konfigurationsspeicher kann die Konfiguration nicht lesen.** Wird die Konfiguration über den Kontoserver synchronisiert, ist sie auf dem Client verschlüsselt, und der Server speichert Daten, die er nicht öffnen kann ([Konfigurationsspeicher](/de/docs/config-storage)).
 
 Für Betreiber, die selbst hosten, ist die Beziehung zu Rediacc eine Softwarelizenz und kein Auftragsverarbeitungsvertrag. Ein SaaS-Anbieter kann kundenverwaltete Schlüssel anbieten; „wir sind nicht im Datenpfad“ kann er nicht anbieten.
@@ -105,7 +105,7 @@ Self-Hosting verändert die Lieferantenliste; es löscht sie nicht.
 - **Andere Lieferanten bleiben.** Der Hardware- oder IaaS-Anbieter, der Hypervisor, das Betriebssystem, die Container-Registry und jedes Basis-Image sind weiterhin Registereinträge.
 - **Noch keine Zertifizierungen.** Rediacc ist derzeit weder nach ISO 27001 noch nach SOC 2 oder BSI C5 zertifiziert. Das Argument des Datenpfads engt ein, was diese Zertifizierungen abdecken müssten, ersetzt sie aber nicht für einen Käufer, der Zertifikate voraussetzt.
 - **GRC bleibt beim Team.** Rediacc führt ein lokales, hash-verkettetes Log der Konfigurationsänderungen, Ablehnungen und Offenlegungen über `rdc`, das `rdc config audit verify` prüft ([Audit-Log](/de/docs/ai-agents-safety-audit)). Ein Lieferantenregister, ein Kontroll-Framework oder eine Nachweissammlung liefert es nicht; diese kommen weiterhin aus einer GRC-Plattform.
-- **Die gehosteten Optionen sind eine Wahl.** Teams, die sich für den von Rediacc gehosteten Backup-Speicher oder die gehostete Konsole entscheiden, nehmen Rediacc für diesen Teil als Dienstleister auf, auch wenn die Daten verschlüsselt bleiben.
+- **Die gehosteten Optionen sind eine Wahl.** Teams, die sich für den von Rediacc gehosteten Backup-Speicher oder die gehostete Konsole entscheiden, nehmen Rediacc für diesen Teil als Dienstleister auf. Gehostete Backups bleiben verschlüsselt. Die gehostete Konsole [öffnet Teile der Config](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) und verarbeitet Befehle und ihre Ergebnisse in lesbarer Form, während sie arbeitet.
 - **Verlorene Zugangsdaten sind verloren.** Ohne Hinterlegung ist der Kunde selbst für die Sicherung seiner Zugangsdaten verantwortlich.
 
 ### Sechs Fragen an jeden Anbieter, der sich „NIS2-ready“ nennt

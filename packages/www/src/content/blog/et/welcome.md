@@ -6,8 +6,8 @@ publishedDate: 2025-01-20
 updatedDate: 2026-12-17
 category: announcement
 tags:
-  - teadaanne
-  - tere tulemast
+  - announcement
+  - welcome
 featured: true
 language: et
 audience: "Meeskonnad, kes käitavad oma servereid ja tahavad vähem halbu öid"

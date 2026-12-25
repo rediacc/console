@@ -14,7 +14,7 @@ featured: false
 language: en
 audience: "Teams that want an AI agent to operate their servers without handing it a shell or a master credential"
 readerProblem: "An agent connected to infrastructure usually inherits far more access than the task needs, and a leaked agent credential can open everything."
-benefit: "An agent reaches one config, with its creator's rights and no more, and a leaked URL expires on its own."
+benefit: "An agent reaches one config, with its creator's rights and no more, and the access ends on its own."
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
@@ -69,7 +69,7 @@ These limits are enforced by the service and documented in the [remote MCP refer
 
 ## Limits
 
-- **A leaked URL acts as its person.** Until it expires or is revoked, it can do what its creator could do on that one config. It opens no other config of the organization and nothing outside the executor of its region.
+- **A leaked credential acts as its person.** The URL alone opens nothing. Until the grant expires or is revoked, a leaked credential can do what its creator could do on that one config. It opens no other config of the organization and nothing outside the executor of its region.
 - **Tool output reaches the model provider.** Whatever the agent reads goes to the AI provider the user connects. Rediacc does not choose that provider.
 - **Policy saved before this release is refused.** An owner or admin writes it again. Config writes made through the hosted executor are checked against the policy ceiling before they are saved.
 - **Local agents keep the same ceiling.** `REDIACC_ALLOW_CONFIG_EDIT` still opts a local agent in to config edits for the entries it names, and only inside what policy allows.

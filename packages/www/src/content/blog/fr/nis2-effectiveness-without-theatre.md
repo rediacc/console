@@ -8,9 +8,9 @@ category: guide
 tags:
   - nis2
   - sre
-  - test-reprise
-  - efficacite
-  - notification-incident
+  - dr-testing
+  - effectiveness
+  - incident-reporting
 featured: false
 language: fr
 audience: "Les responsables SRE, responsables des opérations et ingénieurs sécurité d'entités essentielles ou importantes au sens de NIS2 qui mènent des exercices de reprise et de correctifs."
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Sur les offres payantes, un incident déclaré lance les comptes à rebours de 24 heures, 72 heures et un mois, et Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
+Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures, 72 heures et un mois, et Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
 
 ## Preuves
 
@@ -136,8 +136,8 @@ Sur les offres payantes, un incident déclaré lance les comptes à rebours de 2
 | Une copie fraîche et isolée de la production pour chaque exercice | Le test d'intrusion lui-même : une red team ou un cabinet spécialisé fait toujours les tests |
 | Des tests de restauration qui marquent un snapshot `proven` | Les tests de fumée et ce que « fonctionner » signifie pour chaque application |
 | Un historique daté de chaque commande lancée via la console web ou `--proxy` | Les runbooks : quand forker, basculer, prévenir les clients, appeler les forces de l'ordre |
-| Des comptes à rebours d'incident et des brouillons signés des rapports successifs (offres payantes) | Décider si un incident doit être notifié, et le déclarer auprès de l'autorité |
-| Des enregistrements de flux et des alertes d'anomalie sur les dépôts où la capture est activée (offres payantes) | Un SIEM et un SOC 24h/24, 7j/7 : aucun connecteur Splunk, Datadog ou Sentinel n'est fourni aujourd'hui |
+| Des comptes à rebours d'incident et des brouillons signés des rapports successifs (forfaits payants) | Décider si un incident doit être notifié, et le déclarer auprès de l'autorité |
+| Des enregistrements de flux et des alertes d'anomalie sur les dépôts où la capture est activée (forfaits payants) | Un SIEM et un SOC 24h/24, 7j/7 : aucun connecteur Splunk, Datadog ou Sentinel n'est fourni aujourd'hui |
 
 Deux autres limites. Un fork partage le noyau de l'hôte ; les mises à jour du noyau et du système d'exploitation ne sont donc pas testées ainsi. Et une copie faite pendant que l'application tourne est cohérente comme après un crash, dans le même état qu'après une coupure de courant : la récupération de la base de données au démarrage fait donc partie de ce que l'exercice teste.
 

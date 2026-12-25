@@ -14,13 +14,13 @@ featured: false
 language: zh
 audience: "希望让 AI 智能体运维自己的服务器，又不想交给它 shell 或主凭证的团队"
 readerProblem: "接入基础设施的智能体，通常会继承远超任务所需的权限，而一份泄露的智能体凭证就可能打开一切。"
-benefit: "智能体只能触及一个 config，权限与其创建者相同，不多一分，泄露的 URL 也会自行过期。"
+benefit: "智能体只能触及一个 config，权限与其创建者相同，不多一分，访问权限也会自行结束。"
 proofSource:
   - packages/www/src/content/docs/en/ai-agents-mcp-remote.md
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/security-model.md
-sourceHash: "a2f7c3dddedc7cd8"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "5631188ab1518d45"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -72,7 +72,7 @@ translatedFrom: en
 
 ## 局限
 
-- **泄露的 URL 会以其负责人的身份行事。** 在过期或被撤销之前，它能在那一个 config 上做创建者能做的事。它打不开组织的其他 config，也触及不到其所在区域执行器之外的任何东西。
+- **泄露的凭据会以其负责人的身份行事。** 仅凭 URL 什么也打不开。在授权过期或被撤销之前，泄露的凭据能在那一个 config 上做创建者能做的事。它打不开组织的其他 config，也触及不到其所在区域执行器之外的任何东西。
 - **工具输出会发送给模型提供商。** 智能体读取的任何内容，都会发送给用户所连接的 AI 提供商。这个提供商不由 Rediacc 选择。
 - **本次发布之前保存的策略会被拒绝。** 需要所有者或管理员重新写入。通过托管执行器进行的配置写入，在保存之前会对照策略上限进行检查。
 - **本地智能体受同样的上限约束。** `REDIACC_ALLOW_CONFIG_EDIT` 仍然可以让本地智能体对其指定的条目进行配置编辑，但只能在策略允许的范围之内。

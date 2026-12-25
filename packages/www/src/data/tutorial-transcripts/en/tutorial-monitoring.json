@@ -57,7 +57,7 @@
       "text": "And finally the diagnostic check for a local sanity check on your laptop. Node, SSH key, renet, Docker. All the things the CLI itself depends on. That is the full series. From install to monitoring, all from your terminal.",
       "afterText": "All green means your local CLI is healthy.",
       "cardLabel": "Doctor",
-      "prose": "Run rdc doctor for a local sanity check on your laptop. It verifies Node, SSH key, renet, and Docker, every dependency the CLI itself relies on."
+      "prose": "Run rdc doctor for a local sanity check on your laptop. It verifies Node, the SSH key, the Rediacc agent and Docker."
     }
   ],
   "narrations": [

@@ -9,8 +9,8 @@ tags:
   - nis2
   - sre
   - dr-testing
-  - wirksamkeit
-  - vorfallsmeldung
+  - effectiveness
+  - incident-reporting
 featured: false
 language: de
 audience: "SRE-Leads, Betriebsleiter und Sicherheitsingenieure bei wesentlichen oder wichtigen Einrichtungen nach NIS2, die Wiederherstellungs- und Patch-Übungen durchführen."

@@ -7,10 +7,10 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - ostjajuhend
-  - vastavus
-  - kulu
-  - keskturg
+  - buyer-guide
+  - compliance
+  - cost
+  - mid-market
 featured: false
 language: et
 audience: "Finantsjuhid, CISO-d ja ostjad keskturu NIS2 üksustes, kes uuendavad varundus-, avariitaaste-, testandmete- või vastavuslepinguid."

@@ -114,7 +114,7 @@ rdc repo expand website --size 12G
 | Çevrim içi depo büyütme, 8 GB'tan 12 GB'a | 3,9 sn |
 | Sonrasında başarısız sağlık kontrolü olmadan çalışan konteynerler | 43'te 43 |
 
-Güvenlik bildirimlerini okumaktan son kontrole kadar tüm süreç, oturum başlamadan önce operatörün verdiği canlı ortam erişimiyle `rdc` üzerinden çalışan bir yapay zeka ajanı (Claude Code) tarafından yürütüldü. Ajan deneylerini kopyalar üzerinde yaptı; canlı ortam yalnızca zaten işe yaramış adımları gördü.
+Güvenlik bildirimlerini okumaktan son kontrole kadar tüm süreç, oturum başlamadan önce operatörün verdiği canlı ortam erişimiyle `rdc` üzerinden çalışan bir yapay zekâ ajanı (Claude Code) tarafından yürütüldü. Ajan deneylerini kopyalar üzerinde yaptı; canlı ortam yalnızca zaten işe yaramış adımları gördü.
 
 ## Sınırlar
 

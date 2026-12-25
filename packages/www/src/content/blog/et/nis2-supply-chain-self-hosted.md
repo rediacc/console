@@ -7,10 +7,10 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - tarneahel
-  - ise-majutamine
-  - andmesuveräänsus
-  - vastavus
+  - supply-chain
+  - self-hosted
+  - sovereignty
+  - compliance
 featured: false
 language: et
 audience: "CISO-d ja hankejuhid NIS2 oluliste või tähtsate üksuste juures, kes uuendavad varundus-, avariitaaste- või andmetöötluslepinguid."
@@ -23,8 +23,8 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "bc1c3269ecdff1ae"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
@@ -63,7 +63,7 @@ Rediacciga töötab andmetasand serverites, mida klient kontrollib. Käsureatö�
 Registri jaoks tuleneb sellest kolm asja:
 
 - **Andmeteel pole Rediacci pilve.** Varukoopiad lähevad teise masinasse, mida klient kontrollib, või Rediacci majutatud varundussalvestusse, mis saab ainult krüpteeritud andmeid.
-- **Võti jääb kliendile.** Iga hoidla krüpteerimismandaati hoitakse operaatori konfiguratsioonis ja seda ei saadeta kunagi Rediaccile ([Konfiguratsioonifail](/et/docs/architecture-config)). Võtmehoiustamist ei ole, mis tähendab ka, et Rediacc ei saa kadunud mandaati taastada.
+- **Võti jääb kliendile.** Iga hoidla krüpteerimismandaati hoitakse operaatori konfiguratsioonis ja siin kirjeldatud viisil kasutatava käsurea tööriista korral ei saadeta seda kunagi loetaval kujul Rediaccile ([Konfiguratsioonifail](/et/docs/architecture-config)). Võtmehoiustamist ei ole, mis tähendab ka, et Rediacc ei saa kadunud mandaati taastada.
 - **Konfiguratsioonisalv ei saa konfiguratsiooni lugeda.** Kui konfiguratsioon sünkroonitakse kontoserveri kaudu, krüpteeritakse see kliendi poolel ja server hoiab andmeid, mida ta avada ei saa ([Konfiguratsioonisalv](/et/docs/config-storage)).
 
 Ise majutavate operaatorite jaoks on suhe Rediacciga tarkvaralitsents, mitte andmetöötlusleping. SaaS-tarnija saab pakkuda kliendi hallatavaid võtmeid; ta ei saa pakkuda lauset „me ei ole andmeteel".
@@ -105,7 +105,7 @@ Ise majutamine muudab tarnijate nimekirja; see ei kustuta seda.
 - **Teised tarnijad jäävad.** Riistvara- või IaaS-pakkuja, hüperviisor, operatsioonisüsteem, konteineriregister ja iga baastõmmis on endiselt registrikirjed.
 - **Sertifikaate veel pole.** Rediaccil ei ole täna ISO 27001, SOC 2 ega BSI C5 sertifikaati. Andmetee argument kitsendab seda, mida need sertifikaadid kataksid, kuid ei asenda neid ostjale, kelle jaoks sertifikaat on eeltingimus.
 - **GRC jääb meeskonnale.** Rediacc peab `rdc` kaudu tehtud seadistusmuudatuste, keeldumiste ja paljastamiste kohta räsiahelaga kohalikku logi, mida kontrollib `rdc config audit verify` ([Auditilogi](/et/docs/ai-agents-safety-audit)). See ei paku tarnijate registrit, kontrolliraamistikku ega tõendite kogumist; need tulevad endiselt GRC platvormilt.
-- **Majutatud valikud on valik.** Meeskonnad, kes valivad Rediacci majutatud varundussalvestuse või majutatud konsooli, lisavad Rediacci selle osa jaoks teenuseosutajana, kuigi andmed jäävad krüpteerituks.
+- **Majutatud valikud on valik.** Meeskonnad, kes valivad Rediacci majutatud varundussalvestuse või majutatud konsooli, lisavad Rediacci selle osa jaoks teenuseosutajana. Majutatud varukoopiad jäävad krüpteerituks. Majutatud konsool [avab konfiguratsiooni osi](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ning käsitleb oma töötamise ajal käske ja nende tulemusi loetaval kujul.
 - **Kadunud mandaat on kadunud.** Ilma hoiustamiseta vastutab mandaatide varundamise eest klient.
 
 ### Kuus küsimust igale „NIS2-valmis" tarnijale

@@ -46,7 +46,7 @@
       "text": "Und schließlich die Diagnoseprüfung für eine lokale Plausibilitätsprüfung auf Ihrem Laptop. Node, SSH-Schlüssel, renet, Docker, alles, wovon die CLI selbst abhängt. Das ist die vollständige Serie. Von der Installation bis zum Monitoring, alles aus Ihrem Terminal.",
       "afterText": "Alles grün heißt, deine lokale CLI ist gesund.",
       "cardLabel": "Doctor",
-      "prose": "Führen Sie rdc doctor für eine lokale Überprüfung auf Ihrem Laptop aus. Es prüft Node, SSH-Schlüssel, renet und Docker, alle Abhängigkeiten, auf die die CLI selbst angewiesen ist."
+      "prose": "Führen Sie rdc doctor für eine lokale Überprüfung auf Ihrem Laptop aus. Es prüft Node, den SSH-Schlüssel, den Rediacc-Agenten und Docker."
     }
   ],
   "narrations": [

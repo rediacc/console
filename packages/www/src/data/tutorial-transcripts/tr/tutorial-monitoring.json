@@ -46,7 +46,7 @@
       "text": "Son olarak dizüstü bilgisayarınızda yerel doğruluk kontrolü için tanı denetimi. Node, SSH anahtarı, renet, Docker; CLI'nin bağımlı olduğu her şey. Seri tamamlandı. Kurulumdan izlemeye kadar, hepsi terminalinizden.",
       "afterText": "Hepsi yeşilse yerel CLI'nız sağlıklı demektir.",
       "cardLabel": "Doctor",
-      "prose": "Dizüstü bilgisayarınızda yerel bir kontrol için rdc doctor çalıştırın. Node, SSH anahtarı, renet ve Docker'ı, yani CLI'nin bağımlı olduğu tüm bileşenleri doğrular."
+      "prose": "Dizüstü bilgisayarınızda yerel bir kontrol için rdc doctor çalıştırın. Node'u, SSH anahtarını, Rediacc ajanını ve Docker'ı doğrular."
     }
   ],
   "narrations": [

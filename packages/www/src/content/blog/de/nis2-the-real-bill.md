@@ -7,10 +7,10 @@ updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - einkaufsführer
+  - buyer-guide
   - compliance
-  - kosten
-  - mittelstand
+  - cost
+  - mid-market
 featured: false
 language: de
 audience: "CFOs, CISOs und Einkäufer bei mittelständischen NIS2-Einrichtungen, die Verträge für Backup, Notfallwiederherstellung, Testdaten oder Compliance verlängern."
