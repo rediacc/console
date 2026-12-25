@@ -29,6 +29,8 @@ REGION = "eu"
 ENVIRONMENT = "bench"
 # The switch of Rediacc AI: the credit ledger refuses every call unless this is "on" (.ci/config/rediacc-ai.json).
 REDIACC_AI = "on"
+# Whether an outside AI may ask its person for an approval (packages/shared/src/approval/grant-approval.ts). A production config does not carry it yet, which is off.
+REDIACC_MCP_APPROVALS = "on"
 OPS_HEALTH_INGEST_URL = "https://ops-health.rediacc.com/v1/ingest"
 ALLOWED_EMAIL_DOMAINS = "rediacc.com,rediacc.io"
 WEBAUTHN_RP_ID = "bench-eu.rediacc.cloud"

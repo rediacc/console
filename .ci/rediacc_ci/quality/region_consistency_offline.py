@@ -118,6 +118,7 @@ CHANNEL_VARS: dict[str, dict[str, str | None]] = {
         "TURNSTILE_ENABLED": "false",
         "EMAIL_CAPTURE_D1": "true",
         "REDIACC_AI": "on",
+        "REDIACC_MCP_APPROVALS": "on",
         "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
     },
 }
