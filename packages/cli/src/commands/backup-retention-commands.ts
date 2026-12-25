@@ -11,6 +11,7 @@ import { accountServerFetch } from '../services/account/account-client.js';
 import { ownerOfSnapshot } from '../services/backup/backup-lines.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
 import type { OutputFormat } from '../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
@@ -297,6 +298,8 @@ async function confirmById(whose: string, snapshotId: string): Promise<void> {
 
 async function runSnapshotDelete(repoRef: string, snapshotId: string): Promise<void> {
   await assertSnapshotOfRepo(repoRef, snapshotId);
+  // An agent gets here only with a backup of this very repository, also an early one that lies with those of its source.
+  await assertAgentMayTakeBackups(await resolveLineage(repoRef));
   const result = await accountServerFetch<{
     deleted: string[];
     delayed?: boolean;
@@ -439,6 +442,7 @@ export function registerBackupRetention(backup: Command): void {
     .action(async (repoRef: string, options: Record<string, string | undefined>) => {
       try {
         const { body, declared } = retentionSetBody(await resolveLineage(repoRef), options);
+        await assertAgentMayTakeBackups(String(body.lineageGuid));
         const result = await accountServerFetch<BackupRetentionResponse>(
           '/account/api/v1/backups/retention',
           { method: 'PUT', body }
@@ -468,6 +472,7 @@ export function registerBackupRetention(backup: Command): void {
     .action(async (repoRef: string, options: { stream?: string }) => {
       try {
         const lineage = await resolveLineage(repoRef);
+        await assertAgentMayTakeBackups(lineage);
         const streamQuery = options.stream ? `&stream=${encodeURIComponent(options.stream)}` : '';
         const result = await accountServerFetch<BackupRetentionResponse>(
           `/account/api/v1/backups/retention?lineage=${encodeURIComponent(lineage)}${streamQuery}`,

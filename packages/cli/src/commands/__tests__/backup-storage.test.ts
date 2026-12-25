@@ -1,6 +1,8 @@
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// What an agent is refused is in backup-taken-away.test.ts.
+vi.mock('../../services/policy/lineage-owner.js', () => ({ assertAgentMayTakeBackups: vi.fn() }));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,

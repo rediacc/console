@@ -27,6 +27,7 @@ import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
+import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
 import { listRepoGuids } from '../services/repo/repo-mount-check.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
@@ -140,6 +141,9 @@ async function retireOne(
   if (entry && !entry.deleted && licence.freshness !== 'hard_expired' && !options.force) {
     throw new ValidationError(t('commands.plan.retire.inConfig', { name, state }));
   }
+
+  // An expired license gives nothing any more. One that is in force lets its repository be backed up.
+  if (licence.freshness !== 'hard_expired') await assertAgentMayTakeBackups(guid);
 
   if (!options.yes && !(await confirmRetire(name, guid, state))) {
     outputService.info(t('status.cancelled'));

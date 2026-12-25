@@ -1,6 +1,8 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const guard = vi.hoisted(() => ({ ask: vi.fn() }));
+vi.mock('../../services/policy/lineage-owner.js', () => ({ assertAgentMayTakeBackups: guard.ask }));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string) => key,
 }));
@@ -18,6 +20,14 @@ vi.mock('../../services/config/config-resources.js', () => ({
     listBackupStrategies: () => Promise.resolve({}),
     listMachines: () => Promise.resolve([]),
     getLocalConfig: () => Promise.resolve({ repositories: {}, machines: {} }),
+    getCurrent: () => {
+      const tags = {
+        latest: { repositoryGuid: 'one' },
+        copy: { repositoryGuid: 'f', grandGuid: 'one' },
+      };
+      const shop = { grand: 'latest', placement: { machine: 'm1' }, tags };
+      return Promise.resolve({ resources: { machines: { m1: {} }, repositories: { shop } } });
+    },
   },
 }));
 const out = vi.hoisted(() => ({ info: vi.fn(), success: vi.fn(), warn: vi.fn() }));
@@ -39,7 +49,17 @@ async function setRetention(): Promise<void> {
 
 beforeEach(() => {
   retention.push.mockReset();
+  guard.ask.mockReset();
   out.warn.mockReset();
+});
+
+describe('strategy set --retention', () => {
+  it('asks for every history it covers whether an agent may, before it replaces a rule', async () => {
+    guard.ask.mockRejectedValue(new Error('refused'));
+    await expect(setRetention()).rejects.toThrow('refused');
+    expect(guard.ask).toHaveBeenCalledWith('one');
+    expect(retention.push).not.toHaveBeenCalled();
+  });
 });
 
 describe('strategy set --retention push failures', () => {

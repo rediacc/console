@@ -13,6 +13,7 @@ import {
   hasAccountToken,
   pushStrategyRetention,
   retentionCronMismatches,
+  strategyLineages,
 } from '../services/backup/backup-retention.js';
 import {
   defaultKeepWithin,
@@ -32,6 +33,7 @@ import {
   unbindBackupStrategy,
 } from '../services/config/config-strategy-binding.js';
 import { outputService } from '../services/core/output.js';
+import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
 import type { BackupStrategyConfig } from '../types/index.js';
 import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
@@ -317,6 +319,11 @@ async function applyRetentionNow(name: string): Promise<void> {
   if (!hasAccountToken()) {
     outputService.warn(t('commands.backup.strategy.set.retentionNotPushed', { strategy: name }));
     return;
+  }
+  // It replaces the rule of every repository it covers, as `backup retention set` does for one.
+  const config = await configService.getCurrent();
+  for (const lineage of config ? strategyLineages(strategy, config) : []) {
+    await assertAgentMayTakeBackups(lineage);
   }
   try {
     const { pushed } = await pushStrategyRetention(strategy, { overwrite: true });

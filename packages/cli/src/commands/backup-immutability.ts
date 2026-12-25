@@ -13,6 +13,8 @@ import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { outputService } from '../services/core/output.js';
+import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 
 /** The longest window the account accepts; it bounds how long an erasure request takes. */
@@ -75,9 +77,19 @@ async function runShow(): Promise<void> {
   reportWindow(state);
 }
 
+/** A longer wait only protects. A shorter one is for whoever may delete the backups, and the account says how long it is now. */
+async function assertAgentMayShorten(days: number): Promise<void> {
+  if (!isAgentEnvironment()) return;
+  const now = await accountServerFetch<ImmutabilityResponse>(
+    '/account/api/v1/backups/immutability'
+  );
+  if (days < now.immutableDays) await assertAgentMayTakeBackups();
+}
+
 async function runSet(rawDays: string): Promise<void> {
   const days = parseDays(rawDays);
   assertHostedBackupAccount();
+  await assertAgentMayShorten(days);
   const state = await accountServerFetch<ImmutabilityResponse>(
     '/account/api/v1/backups/immutability',
     { method: 'PUT', body: { immutableDays: days } }
