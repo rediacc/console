@@ -189,7 +189,7 @@ def tool_configs(root: pathlib.Path, tool: str) -> list[str]:
     names = TOOL_CONFIGS.get(tool, ())
 
     def subdirs(d: pathlib.Path, skip: tuple[str, ...] = ()) -> list[pathlib.Path]:
-        # `scandir` knows a directory from the listing itself. `Path.is_dir` stats every entry, and the path trace then reads a leftover report beside them as an input.
+        # `scandir` knows a plain file from the listing itself (a symlink, or a file system that names no types, is still stat'ed). `Path.is_dir` stats every entry, and the path trace then reads a leftover report beside them as an input.
         try:
             with os.scandir(d) as entries:
                 return sorted(

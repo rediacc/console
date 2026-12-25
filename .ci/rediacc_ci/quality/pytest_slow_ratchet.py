@@ -36,6 +36,8 @@ if typing.TYPE_CHECKING:
     from xml.etree import ElementTree
 
 THRESHOLD_S = 10.0
+# How far over the threshold a reading may lie that only busy re-times support, before it is a finding all the same.
+UNCONFIRMED_SLACK = 0.05
 ALLOW_NAME = "pytest-slow-allow.json"
 JUNIT_RELPATH = ".ci/cache/quality-pytest/junit.xml"
 # A file whose shared fixture setup totals more than this is named in the information lines; below it the line is noise.
@@ -369,6 +371,26 @@ def describe_load(node: str, timing: Timing) -> str:
     )
 
 
+def split_unconfirmed(
+    slow: list[tuple[str, float]], timing: Timing, threshold: float
+) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
+    """`(findings, readings that prove nothing)`. A reading at most `UNCONFIRMED_SLACK` over the threshold whose every re-time ran under a recorded load is contention or a test at the limit, and a full run is not repeated for it. One quiet re-time, an unknown load or a larger reading keeps the finding."""
+
+    def unproven(node: str, seconds: float) -> bool:
+        loads = timing.retime_loads.get(node) or []
+        return (
+            seconds <= threshold * (1 + UNCONFIRMED_SLACK)
+            and bool(loads)
+            and all(o is not None and lim is not None for o, lim in loads)
+            and not any(pytest_slow_quiet.is_quiet(*load) for load in loads)
+        )
+
+    return (
+        [item for item in slow if not unproven(*item)],
+        [item for item in slow if unproven(*item)],
+    )
+
+
 def finding_key(rule: str, node: str) -> str:
     key = "%s:%s" % (rule, _KEY_UNSAFE_RE.sub("#", node))
     if len(key) > 200:
@@ -419,6 +441,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     for problem in problems:
         print("pytest-slow-ratchet: %s: %s" % (allow_path, problem), file=sys.stderr)
     slow, stale = over_threshold(durations, allowed, args.threshold)
+    slow, unproven = split_unconfirmed(slow, timing, args.threshold)
+    for node, _seconds in unproven:
+        print(
+            "pytest-slow-ratchet: info: %s took %s, barely over %g s%s; no finding"
+            % (node, describe_time(node, timing), args.threshold, describe_load(node, timing))
+        )
     for node, _seconds in slow:
         print(
             "pytest-slow-ratchet: %s took %s (> %g s)%s; make it fast, or list it in %s with a reason"

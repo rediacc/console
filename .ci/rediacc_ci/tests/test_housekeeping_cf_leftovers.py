@@ -463,6 +463,30 @@ def _http(code: int, body: bytes = b"<html>x</html>"):
     return urllib.error.HTTPError("u", code, "x", email.message.Message(), io.BytesIO(body))
 
 
+@pytest.mark.parametrize(("method", "asked", "fails"), [("GET", 2, False), ("DELETE", 1, True)])
+def test_only_a_get_is_asked_again_after_a_dropped_connection(monkeypatch, method, asked, fails):
+    monkeypatch.setattr(cfl.time, "sleep", lambda _s: None)
+    calls: list[str] = []
+
+    class Answer(io.BytesIO):
+        status = 200
+
+    def urlopen(req, timeout=None):
+        del timeout
+        calls.append(req.get_method())
+        if len(calls) == 1:
+            raise urllib.error.URLError("Temporary failure in name resolution")
+        return Answer(b'{"success": true, "result": []}')
+
+    monkeypatch.setattr(cfl.https, "urlopen", urlopen)
+    if fails:
+        with pytest.raises(cfl.CfError, match="name resolution"):
+            cfl.request(method, "/zones", "t")
+    else:
+        assert cfl.request(method, "/zones", "t")["success"] is True
+    assert calls == [method] * asked
+
+
 def test_a_persistent_429_raises_after_the_last_attempt(monkeypatch):
     """Review e4e6087d.1: three pauses, four calls, then the error."""
     calls = {"n": 0}

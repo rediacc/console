@@ -409,7 +409,8 @@ def query(database: str, sql: str, params: Sequence[object], *, runner: Runner) 
     done = _call(runner, argv)
     for pause in READ_PAUSES_S:
         dropped = done.rc != 0 and DROPPED in (done.stderr + done.stdout).lower()
-        if not dropped or not sql.lstrip().upper().startswith("SELECT"):
+        reads = sql.lstrip().upper().startswith("SELECT") and ";" not in sql.strip().rstrip(";")
+        if not dropped or not reads:
             break
         time.sleep(pause)
         done = _call(runner, argv)

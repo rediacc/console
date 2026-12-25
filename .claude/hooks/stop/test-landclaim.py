@@ -136,7 +136,7 @@ class Fx:
         self._plant()
 
     def _plant(self):
-        """A copy of the one console `_build` made: `git submodule add` for each case took most of the suite's computing time. The copies share the submodule's URL and nothing else."""
+        """A copy of the one console `_build` made: `git submodule add` for each case took most of the suite's computing time. The copies share the submodule's URL, which stays the template's origin: no case pushes or fetches through it."""
         if self.tmp.name == TEMPLATE_NAME:
             self._build()
             return
@@ -145,7 +145,7 @@ class Fx:
                 _TEMPLATE.append(Fx(TEMPLATE_NAME))
         shutil.copytree(_TEMPLATE[0].origin, self.origin, symlinks=True)
         shutil.copytree(_TEMPLATE[0].root, self.root, symlinks=True)
-        # A copied file has another inode, so the index is told once that nothing changed.
+        # A copied file has another inode, so the index takes the new stat data once.
         self.git(self.root, "update-index", "-q", "--refresh")
 
     def git(self, cwd, *args, ok=True):

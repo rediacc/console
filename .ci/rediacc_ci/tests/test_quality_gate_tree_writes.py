@@ -407,3 +407,22 @@ def test_resolve_script_never_reads_a_record_directory_path(tmp_path):
         assert a.resolve_script("g.py", "agent/s1/tracked.sh") is None
         assert a.resolve_script("g.py", "tools/real.sh") == "tools/real.sh"
     assert not [s for s in seen if "/agent/" in s]
+
+
+def test_the_walk_for_tool_configs_never_asks_about_a_plain_file(tmp_path, monkeypatch):
+    """A leftover report beside the configs, asked with a stat, reads as an input of the gate in a path trace."""
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "astro.config.ts").write_text("", encoding="utf-8")
+    (tmp_path / "audit-report.json").write_text("{}", encoding="utf-8")
+    asked: list[str] = []
+    real = pathlib.Path.stat
+
+    def stat(self, **kw):
+        asked.append(self.name)
+        return real(self, **kw)
+
+    monkeypatch.setattr(pathlib.Path, "stat", stat)
+    monkeypatch.setattr(pathlib.Path, "is_dir", lambda self, **kw: bool(stat(self, **kw)))
+    found = gate.tool_configs(tmp_path, "astro")
+    assert found == ["pkg/astro.config.ts"]
+    assert "audit-report.json" not in asked

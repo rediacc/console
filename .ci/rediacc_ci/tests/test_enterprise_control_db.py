@@ -304,6 +304,7 @@ def test_an_unreachable_database_raises_and_the_registry_names_it():
         ("SELECT id FROM companies", 1, 2, False),
         ("SELECT id FROM companies", 9, 3, True),
         ("UPDATE companies SET state = 'x'", 1, 1, True),
+        ("SELECT 1; DELETE FROM companies", 1, 1, True),
     ],
 )
 def test_only_a_reading_statement_is_asked_again_after_a_dropped_connection(

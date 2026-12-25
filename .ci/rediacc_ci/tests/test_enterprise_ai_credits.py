@@ -802,6 +802,8 @@ class Stepped:
 
     def __init__(self, world, work):
         self.world, self.said = world, ""
+        # Whether the work ended by itself: another exception leaves it False, and no test may read an empty `said` as an answer.
+        self.ended = False
         self._go, self._stood = threading.Semaphore(0), threading.Semaphore(0)
         self.done = False
         ctx = world.context(None, bench=False)
@@ -822,6 +824,9 @@ class Stepped:
                 self.said = work(ctx, step(world.post))
             except ai_credits.CreditsError as exc:
                 self.said = str(exc)
+                self.ended = True
+            else:
+                self.ended = True
             finally:
                 self.done = True
                 self._stood.release()
@@ -839,6 +844,7 @@ class Stepped:
             assert self._stood.acquire(timeout=20)
         if self.done:
             self._thread.join(20)
+            assert self.ended, "the command crashed; its traceback is above"
         return self
 
 

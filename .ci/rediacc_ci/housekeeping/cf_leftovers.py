@@ -82,10 +82,18 @@ PAGE = 100
 class CfError(Exception):
     """A Cloudflare call that failed, a read or a DELETE; the message names the path and Cloudflare's own errors."""
 
-    def __init__(self, message: str, status: int | None = None, retry_after: float | None = None):
+    def __init__(
+        self,
+        message: str,
+        status: int | None = None,
+        retry_after: float | None = None,
+        dropped: bool = False,
+    ):
         super().__init__(message)
         self.status = status
         self.retry_after = retry_after
+        # The connection broke: no answer of any status arrived.
+        self.dropped = dropped
 
 
 WORKER_DOMAIN_PATH = "/workers/domains/"
@@ -125,11 +133,12 @@ def request(method: str, path: str, token: str, jurisdiction: str | None = None)
         try:
             return _request_once(method, path, token, jurisdiction)
         except CfError as exc:
-            if exc.status not in RETRY_STATUSES:
+            # No status: the connection broke before an answer. Only a GET is asked again, since nobody knows whether a write arrived.
+            if exc.status not in RETRY_STATUSES and not (exc.dropped and method == "GET"):
                 if method == "DELETE" and exc.status == 404 and server_error_seen:
                     return {"success": True, "result": None}
                 raise
-            server_error_seen = server_error_seen or exc.status != 429
+            server_error_seen = server_error_seen or exc.status not in (429, None)
             time.sleep(backoff_s(exc, pause))
     try:
         return _request_once(method, path, token, jurisdiction)
@@ -171,7 +180,7 @@ def _request_once(method: str, path: str, token: str, jurisdiction: str | None =
             exc.close()
     except OSError as exc:
         # URLError, a timeout and a connection reset while reading the body are all OSErrors.
-        raise CfError("%s %s: %s" % (method, path, exc)) from None
+        raise CfError("%s %s: %s" % (method, path, exc), dropped=True) from None
     else:
         # The Worker custom-domain DELETE answers 200 with an empty body; that is success, not a garbled answer. Every other path keeps the JSON rule, so an empty answer there is still a failure.
         if (
