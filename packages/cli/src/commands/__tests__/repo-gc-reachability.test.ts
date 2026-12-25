@@ -265,8 +265,10 @@ describe('what a promote has replaced is no commit', () => {
         .map(([line]) => String(line))
         .filter((l) => l.includes(NAME));
       expect(lines).toHaveLength(1);
-      expect(lines[0]).toContain(named.name);
-      expect(lines[0]).toContain('rdc repo delete <name>');
+      // The whole name each time: `rdc repo delete shop` would delete the live app.
+      const commands = lines[0].split('\n').filter((l) => l.includes('repo delete'));
+      expect(commands).toEqual([`  rdc repo delete ${NAME}`, `  rdc repo delete ${named.name}`]);
+      expect(lines[0]).not.toContain('<name>');
     }
   );
 

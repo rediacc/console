@@ -235,14 +235,19 @@ function assertListSafePath(path: string): void {
   }
 }
 
-/** Name what promotes have left on the machine. gc keeps it, and it takes space until a person deletes it. */
+/**
+ * Name what promotes have left on the machine. gc keeps it, and it takes space until a person deletes it. Each command has
+ * the whole name: without the part after the colon it would mean the live app.
+ */
 function sayPrePromotes(repos: RepoEntry[], present: Map<string, { mounted: boolean }>): void {
   const names = repos
     .filter(({ name, config }) => isPrePromote(name) && present.has(config.repositoryGuid))
     .map(({ name }) => name);
   if (names.length === 0) return;
   outputService.info(
-    `Kept, since a promote saved what production held before in them: ${names.join(', ')}. To delete one that is not needed any more: rdc repo delete <name>`
+    `Kept, since a promote saved what production held before in them. To delete one that is not needed any more:\n${names
+      .map((name) => `  rdc repo delete ${name}`)
+      .join('\n')}`
   );
 }
 
