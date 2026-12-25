@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "9b262da1febb7d04"
+sourceHash: "07363a9a4d1aebb3"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -29,7 +29,7 @@ Eine bearbeitete Nachricht behält die frühere Version, und die Versionspfeile 
 
 ## KI-Anbieter
 
-Die Liste unter **/account/console/ai-providers** legt fest, welche Modelle der Assistent nutzen kann. Ein Anbieter ist ein Profil: ein Preset (etwa Anthropic oder ein eigener Endpunkt), eine Basis-URL, ein Modell, eine maximale Ausgabegröße und ein optionaler Standard-Effort. Schlüssel werden in die verschlüsselte Config geschrieben und nie an Rediacc gesendet.
+Die Liste unter **/account/console/ai-providers** legt fest, welche Modelle der Assistent nutzen kann. Ein Anbieter ist ein Profil: ein Preset (etwa Anthropic oder ein eigener Endpunkt), eine Basis-URL, ein Modell, eine maximale Ausgabegröße und ein optionaler Standard-Effort. Schlüssel werden in die verschlüsselte Config geschrieben. Wenn Sie unseren gehosteten Befehlsdienst nutzen, öffnet er sie in seinem Arbeitsspeicher, um Ihren Anbieter aufzurufen; unser Kontoserver speichert sie nur in verschlüsselter Form. Wenn Sie Ihren eigenen Dienst betreiben, bleiben sie auf Ihren Servern.
 
 1. Wählen Sie **Add provider**, füllen Sie das Profil aus und speichern Sie. Edit ändert ein bestehendes Profil, und ein leerer Schlüssel behält den gespeicherten.
 2. Wählen Sie **Test**. Ein echter Aufruf muss ein Test-Tool verwenden und antworten. Das Ergebnis zeigt bestanden oder fehlgeschlagen mit Grund, den HTTP-Status, die Latenz und die beobachteten Fähigkeiten (Streaming, Tools).

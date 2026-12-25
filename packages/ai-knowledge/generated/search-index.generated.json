@@ -5545,7 +5545,13 @@
       "title": "AI in the Web Portal",
       "heading": "AI Providers",
       "url": "/en/docs/ai-console#ai-providers",
-      "text": "The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config and are never sent to Rediacc.\n\n1. Select **Add provider**, fill in the profile and save. Edit changes an existing profile, and a blank key keeps the stored one.\n2. Select **Test**. A real call must use a test tool and answer. The result shows pass or fail with a reason, the HTTP status, the latency and the observed capabilities (streaming, tools).\n3. Select **Make default** to set the profile the assistant starts with. **Remove** deletes it from the config.\n\nProviders are scoped to a config. Organization providers apply to every team without its own, and team providers take precedence for that team. Owners and admins manage the organization's providers, and team admins manage their team's. The model policy block on the same page restricts which models members may use."
+      "text": "The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config. The hosted command service opens them in its working memory to call the provider; the account server stores them only in encrypted form. With a self-hosted command service they stay on the organization's own servers.\n\n1. Select **Add provider**, fill in the profile and save. Edit changes an existing profile, and a blank key keeps the stored one.\n2. Select **Test**. A real call must use a test tool and answer. The result shows pass or fail with a reason, the HTTP status, the latency and the observed capabilities (streaming, tools).\n3. Select **Make default** to set the profile the assistant starts with. **Remove** deletes it from the config."
+    },
+    {
+      "title": "AI in the Web Portal",
+      "heading": "AI Providers",
+      "url": "/en/docs/ai-console#ai-providers",
+      "text": "Providers are scoped to a config. Organization providers apply to every team without its own, and team providers take precedence for that team. Owners and admins manage the organization's providers, and team admins manage their team's. The model policy block on the same page restricts which models members may use."
     },
     {
       "title": "AI in the Web Portal",

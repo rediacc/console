@@ -2778,7 +2778,7 @@
           },
           "byoAiKey": {
             "label": "La tua chiave IA",
-            "tip": "Usa la tua chiave di Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, di un gateway IA o di LiteLLM. Rediacc non vede mai la chiave e non addebita nulla per il suo uso. Senza account la chiave funziona solo nella CLI rdc e in MCP in locale."
+            "tip": "Usa la tua chiave di Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, di un gateway IA o di LiteLLM. Rediacc conserva la chiave solo cifrata e non addebita nulla per il suo uso. Nel portale, il nostro servizio di comandi ospitato apre la chiave nella sua memoria di lavoro per chiamare il tuo fornitore. Con la CLI rdc e MCP in locale, la chiave resta a te. Senza account la chiave funziona solo nella CLI rdc e in MCP in locale."
           },
           "checkpoints": {
             "label": "Checkpoint (rdc repo commit)",

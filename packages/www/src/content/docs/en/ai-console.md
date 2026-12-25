@@ -27,7 +27,7 @@ An edited message keeps the earlier version, and the version arrows move between
 
 ## AI Providers
 
-The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config and are never sent to Rediacc.
+The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config. The hosted command service opens them in its working memory to call the provider; the account server stores them only in encrypted form. With a self-hosted command service they stay on the organization's own servers.
 
 1. Select **Add provider**, fill in the profile and save. Edit changes an existing profile, and a blank key keeps the stored one.
 2. Select **Test**. A real call must use a test tool and answer. The result shows pass or fail with a reason, the HTTP status, the latency and the observed capabilities (streaming, tools).

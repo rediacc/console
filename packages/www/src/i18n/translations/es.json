@@ -2770,7 +2770,7 @@
           },
           "byoAiKey": {
             "label": "Tu clave de IA",
-            "tip": "Usa tu propia clave de Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, una pasarela de IA o LiteLLM. Rediacc nunca ve la clave y no cobra nada por su uso. Sin cuenta, la clave solo funciona en la CLI rdc y el MCP locales."
+            "tip": "Usa tu propia clave de Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, una pasarela de IA o LiteLLM. Rediacc guarda la clave solo cifrada y no cobra nada por su uso. En el portal, nuestro servicio de comandos alojado abre la clave en su memoria de trabajo para llamar a tu proveedor. Con la CLI rdc y el MCP locales, la clave se queda contigo. Sin cuenta, la clave solo funciona en la CLI rdc y el MCP locales."
           },
           "checkpoints": {
             "label": "Puntos de control (rdc repo commit)",

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "9b262da1febb7d04"
+sourceHash: "07363a9a4d1aebb3"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -29,7 +29,7 @@ Un messaggio modificato conserva la versione precedente, e le frecce di versione
 
 ## Provider AI
 
-L'elenco su **/account/console/ai-providers** decide quali modelli può usare l'assistente. Un provider è un profilo: un preset (come Anthropic o un endpoint personalizzato), un URL di base, un modello, una dimensione massima di output e un effort predefinito facoltativo. Le chiavi vengono scritte nella configurazione cifrata e non vengono mai inviate a Rediacc.
+L'elenco su **/account/console/ai-providers** decide quali modelli può usare l'assistente. Un provider è un profilo: un preset (come Anthropic o un endpoint personalizzato), un URL di base, un modello, una dimensione massima di output e un effort predefinito facoltativo. Le chiavi vengono scritte nella configurazione cifrata. Se usi il nostro servizio di comandi ospitato, le apre nella sua memoria di lavoro per chiamare il tuo fornitore; il nostro server account le conserva solo in forma cifrata. Se gestisci un tuo servizio, restano sui tuoi server.
 
 1. Seleziona **Add provider**, compila il profilo e salva. Edit modifica un profilo esistente, e una chiave lasciata vuota mantiene quella memorizzata.
 2. Seleziona **Test**. Una chiamata reale deve usare uno strumento di prova e rispondere. Il risultato mostra esito positivo o negativo con un motivo, lo stato HTTP, la latenza e le capacità osservate (streaming, strumenti).

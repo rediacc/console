@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "9b262da1febb7d04"
+sourceHash: "07363a9a4d1aebb3"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -29,7 +29,7 @@ Düzenlenen bir mesaj önceki sürümü saklar ve sürüm okları dallar arasın
 
 ## Yapay Zeka Sağlayıcıları
 
-**/account/console/ai-providers** adresindeki liste, asistanın hangi modelleri kullanabileceğine karar verir. Sağlayıcı bir profildir: bir ön ayar (Anthropic veya özel bir uç nokta gibi), bir temel URL, bir model, en büyük çıktı boyutu ve isteğe bağlı bir varsayılan çaba. Anahtarlar şifreli yapılandırmaya yazılır ve Rediacc'a asla gönderilmez.
+**/account/console/ai-providers** adresindeki liste, asistanın hangi modelleri kullanabileceğine karar verir. Sağlayıcı bir profildir: bir ön ayar (Anthropic veya özel bir uç nokta gibi), bir temel URL, bir model, en büyük çıktı boyutu ve isteğe bağlı bir varsayılan çaba. Anahtarlar şifreli yapılandırmaya yazılır. Barındırılan komut hizmetimizi kullanırsanız, hizmet sağlayıcınızı çağırmak için onları çalışma belleğinde açar; hesap sunucumuz onları yalnızca şifreli biçimde saklar. Kendi hizmetinizi çalıştırıyorsanız sunucularınızda kalırlar.
 
 1. **Add provider**'ı seçin, profili doldurun ve kaydedin. Edit mevcut bir profili değiştirir; boş bırakılan anahtar, saklı olanı korur.
 2. **Test**'i seçin. Gerçek bir çağrı bir test aracı kullanmalı ve yanıt vermelidir. Sonuç; geçti veya kaldı bilgisini nedeniyle, HTTP durumunu, gecikmeyi ve gözlemlenen yetenekleri (akış, araçlar) gösterir.

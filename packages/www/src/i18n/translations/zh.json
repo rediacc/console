@@ -2745,7 +2745,7 @@
           },
           "byoAiKey": {
             "label": "你的 AI 密钥",
-            "tip": "使用你自己的 Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AI 网关或 LiteLLM 密钥。Rediacc 永远看不到该密钥，也不对其使用收取任何费用。没有账户时，该密钥仅可在本地 rdc CLI 和 MCP 中使用。"
+            "tip": "使用你自己的 Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AI 网关或 LiteLLM 密钥。Rediacc 仅以加密形式存储该密钥，也不对其使用收取任何费用。在门户中，我们的托管命令服务会在其工作内存中打开该密钥，以调用你的提供商。使用本地 rdc CLI 和 MCP 时，密钥留在你手中。没有账户时，该密钥仅可在本地 rdc CLI 和 MCP 中使用。"
           },
           "checkpoints": {
             "label": "检查点（rdc repo commit）",

@@ -2765,7 +2765,7 @@
           },
           "byoAiKey": {
             "label": "ご自身のAIキー",
-            "tip": "Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AIゲートウェイ、LiteLLMのご自身のキーを使えます。Rediaccがキーを見ることはなく、その利用に料金もかかりません。アカウントがない場合、キーはローカルのrdc CLIとMCPでのみ使えます。"
+            "tip": "Anthropic、OpenAI、Gemini、Mistral、DeepSeek、OpenRouter、AIゲートウェイ、LiteLLMのご自身のキーを使えます。Rediaccはキーを暗号化した形でのみ保存し、その利用に料金はかかりません。ポータルでは、当社のホスト型コマンドサービスが、プロバイダーを呼び出すためにキーを作業メモリ内で開きます。ローカルのrdc CLIとMCPでは、キーはお客様の手元に残ります。アカウントがない場合、キーはローカルのrdc CLIとMCPでのみ使えます。"
           },
           "checkpoints": {
             "label": "チェックポイント（rdc repo commit）",

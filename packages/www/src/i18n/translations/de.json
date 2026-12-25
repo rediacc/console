@@ -2774,7 +2774,7 @@
           },
           "byoAiKey": {
             "label": "Ihr KI-Schlüssel",
-            "tip": "Nutzen Sie Ihren eigenen Schlüssel von Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, einem KI-Gateway oder LiteLLM. Rediacc sieht den Schlüssel nie und berechnet nichts für seine Nutzung. Ohne Konto funktioniert der Schlüssel nur in der lokalen rdc CLI und im lokalen MCP."
+            "tip": "Nutzen Sie Ihren eigenen Schlüssel von Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, einem KI-Gateway oder LiteLLM. Rediacc speichert den Schlüssel nur verschlüsselt und berechnet nichts für seine Nutzung. Im Portal öffnet unser gehosteter Befehlsdienst den Schlüssel in seinem Arbeitsspeicher, um Ihren Anbieter aufzurufen. Mit der lokalen rdc CLI und dem lokalen MCP bleibt der Schlüssel bei Ihnen. Ohne Konto funktioniert der Schlüssel nur in der lokalen rdc CLI und im lokalen MCP."
           },
           "checkpoints": {
             "label": "Checkpoints (Befehl rdc repo commit)",

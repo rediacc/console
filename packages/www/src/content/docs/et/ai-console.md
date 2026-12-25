@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "9b262da1febb7d04"
+sourceHash: "07363a9a4d1aebb3"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -29,7 +29,7 @@ Muudetud sõnum säilitab varasema versiooni ning versiooninooled liiguvad harud
 
 ## AI pakkujad
 
-Loend aadressil **/account/console/ai-providers** otsustab, milliseid mudeleid assistent kasutada saab. Pakkuja on profiil: eelseadistus (näiteks Anthropic või kohandatud lõpp-punkt), baas-URL, mudel, maksimaalne väljundi suurus ja valikuline vaikepingutus. Võtmed kirjutatakse krüptitud konfiguratsiooni ja neid ei saadeta kunagi Rediaccile.
+Loend aadressil **/account/console/ai-providers** otsustab, milliseid mudeleid assistent kasutada saab. Pakkuja on profiil: eelseadistus (näiteks Anthropic või kohandatud lõpp-punkt), baas-URL, mudel, maksimaalne väljundi suurus ja valikuline vaikepingutus. Võtmed kirjutatakse krüptitud konfiguratsiooni. Kui kasutad meie majutatud käsuteenust, avab see need oma töömälus, et pöörduda sinu pakkuja poole; meie kontoserver salvestab neid ainult krüptitud kujul. Kui käitad oma teenust, jäävad need sinu serveritesse.
 
 1. Vali **Add provider**, täida profiil ja salvesta. Edit muudab olemasolevat profiili ja tühi võti säilitab salvestatud.
 2. Vali **Test**. Päris kutse peab kasutama testitööriista ja vastama. Tulemus näitab läbimist või ebaõnnestumist koos põhjuse, HTTP-oleku, latentsuse ja täheldatud võimekustega (voogedastus, tööriistad).

@@ -2767,7 +2767,7 @@
           },
           "byoAiKey": {
             "label": "내 AI 키",
-            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, AI 게이트웨이 또는 LiteLLM의 내 키를 쓸 수 있어요. Rediacc는 키를 볼 수 없으며 사용 요금도 받지 않아요. 계정이 없으면 키는 로컬 rdc CLI와 MCP에서만 작동해요."
+            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, AI 게이트웨이 또는 LiteLLM의 내 키를 쓸 수 있어요. Rediacc는 키를 암호화된 상태로만 저장하고 사용 요금은 받지 않아요. 포털에서는 당사의 호스팅 명령 서비스가 공급자를 호출하기 위해 작업 메모리에서 키를 열어요. 로컬 rdc CLI와 MCP에서는 키가 내 쪽에 남아요. 계정이 없으면 키는 로컬 rdc CLI와 MCP에서만 작동해요."
           },
           "checkpoints": {
             "label": "체크포인트(rdc repo commit)",

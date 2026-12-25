@@ -2752,7 +2752,7 @@
           },
           "byoAiKey": {
             "label": "Yapay zeka anahtarınız",
-            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, bir yapay zeka ağ geçidi veya LiteLLM'den aldığınız kendi anahtarınızı kullanın. Rediacc anahtarı asla görmez ve kullanımı için ücret almaz. Hesap olmadan anahtar yalnızca yerel rdc CLI ve MCP ile çalışır."
+            "tip": "Anthropic, OpenAI, Gemini, Mistral, DeepSeek, OpenRouter, bir yapay zekâ ağ geçidi veya LiteLLM'den aldığınız kendi anahtarınızı kullanın. Rediacc anahtarı yalnızca şifreli olarak saklar ve kullanımı için ücret almaz. Portalda, barındırılan komut hizmetimiz sağlayıcınızı çağırmak için anahtarı çalışma belleğinde açar. Yerel rdc CLI ve MCP ile anahtar sizde kalır. Hesap olmadan anahtar yalnızca yerel rdc CLI ve MCP ile çalışır."
           },
           "checkpoints": {
             "label": "Kontrol noktaları (rdc repo commit)",

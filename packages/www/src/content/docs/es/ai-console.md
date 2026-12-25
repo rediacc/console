@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: es
-sourceHash: "9b262da1febb7d04"
+sourceHash: "07363a9a4d1aebb3"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -29,7 +29,7 @@ Un mensaje editado conserva la versión anterior, y las flechas de versión perm
 
 ## Proveedores de IA
 
-La lista en **/account/console/ai-providers** decide qué modelos puede usar el asistente. Un proveedor es un perfil: un preajuste (como Anthropic o un endpoint personalizado), una URL base, un modelo, un tamaño máximo de salida y un esfuerzo predeterminado opcional. Las claves se escriben en la configuración cifrada y nunca se envían a Rediacc.
+La lista en **/account/console/ai-providers** decide qué modelos puede usar el asistente. Un proveedor es un perfil: un preajuste (como Anthropic o un endpoint personalizado), una URL base, un modelo, un tamaño máximo de salida y un esfuerzo predeterminado opcional. Las claves se escriben en la configuración cifrada. Si usas nuestro servicio de comandos alojado, este las abre en su memoria de trabajo para llamar a tu proveedor; nuestro servidor de cuentas solo las guarda cifradas. Si ejecutas tu propio servicio, permanecen en tus servidores.
 
 1. Selecciona **Add provider**, rellena el perfil y guarda. Edit modifica un perfil existente, y dejar la clave en blanco conserva la almacenada.
 2. Selecciona **Test**. Una llamada real debe usar una herramienta de prueba y responder. El resultado muestra si ha pasado o fallado con un motivo, el estado HTTP, la latencia y las capacidades observadas (streaming, herramientas).

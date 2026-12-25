@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fr
-sourceHash: "9b262da1febb7d04"
+sourceHash: "07363a9a4d1aebb3"
 sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
@@ -29,7 +29,7 @@ Un message modifié conserve la version précédente, et les flèches de version
 
 ## Fournisseurs d'IA
 
-La liste à l'adresse **/account/console/ai-providers** détermine quels modèles l'assistant peut utiliser. Un fournisseur est un profil : un préréglage (comme Anthropic ou un point de terminaison personnalisé), une URL de base, un modèle, une taille de sortie maximale et un effort par défaut facultatif. Les clés sont écrites dans la configuration chiffrée et ne sont jamais envoyées à Rediacc.
+La liste à l'adresse **/account/console/ai-providers** détermine quels modèles l'assistant peut utiliser. Un fournisseur est un profil : un préréglage (comme Anthropic ou un point de terminaison personnalisé), une URL de base, un modèle, une taille de sortie maximale et un effort par défaut facultatif. Les clés sont écrites dans la configuration chiffrée. Si vous utilisez notre service de commandes hébergé, il les ouvre dans sa mémoire vive pour appeler votre fournisseur ; notre serveur de comptes ne les stocke que sous forme chiffrée. Si vous exploitez votre propre service, elles restent sur vos serveurs.
 
 1. Sélectionnez **Ajouter un fournisseur**, renseignez le profil et enregistrez. Modifier change un profil existant, et une clé laissée vide conserve la clé stockée.
 2. Sélectionnez **Tester**. Un véritable appel doit utiliser un outil de test et répondre. Le résultat indique la réussite ou l'échec avec un motif, le statut HTTP, la latence et les capacités observées (diffusion en continu, outils).

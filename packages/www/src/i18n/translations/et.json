@@ -2759,7 +2759,7 @@
           },
           "byoAiKey": {
             "label": "Sinu AI-võti",
-            "tip": "Kasuta oma võtit, mille oled saanud teenusest Anthropic, OpenAI, Gemini, Mistral, DeepSeek või OpenRouter, AI-lüüsist või LiteLLM-ist. Rediacc ei näe võtit kunagi ega võta selle kasutamise eest tasu. Ilma kontota töötab võti ainult kohalikus rdc CLI-s ja MCP-s."
+            "tip": "Kasuta oma võtit, mille oled saanud teenusest Anthropic, OpenAI, Gemini, Mistral, DeepSeek või OpenRouter, AI-lüüsist või LiteLLM-ist. Rediacc hoiab võtit ainult krüpteeritult ega võta selle kasutamise eest tasu. Portaalis avab meie majutatud käsuteenus võtme oma töömälus, et pöörduda sinu pakkuja poole. Kohaliku rdc CLI ja MCP puhul jääb võti sinu kätte. Ilma kontota töötab võti ainult kohalikus rdc CLI-s ja MCP-s."
           },
           "checkpoints": {
             "label": "Kontrollpunktid (rdc repo commit)",
