@@ -1,0 +1,35 @@
+---
+/** What a reader must see before the first fact: information only, no advice, no guarantee, the day, whom to ask. */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { type GuideLink, guideDate } from '../../utils/business-guide';
+
+interface Props {
+  lang: Language;
+  checked: string;
+  offices?: GuideLink[];
+}
+
+const { lang, checked, offices = [] } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.businessGuide';
+---
+
+<aside class="bg-notice" role="note" aria-labelledby="guide-notice-title">
+  <h2 id="guide-notice-title">{t(`${ns}.notice.title`)}</h2>
+  <ul>
+    <li>{t(`${ns}.notice.noAdvice`)}</li>
+    <li>{t(`${ns}.notice.law`)}</li>
+    <li>
+      {offices.length > 0 ? t(`${ns}.notice.ask`) : t(`${ns}.notice.askOverview`)}{' '}
+      {
+        offices.map((office) => (
+          <a href={office.url} rel="noopener" class="bg-office">
+            <bdi>{office.name}</bdi>
+          </a>
+        ))
+      }
+    </li>
+  </ul>
+  <p class="bg-checked">{t(`${ns}.notice.checked`, { date: guideDate(lang, checked) })}</p>
+</aside>

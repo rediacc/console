@@ -1,0 +1,318 @@
+/* The careers area: /<lang>/work-with-us and its role listings. Same rhythm as the partner page; buttons, cards
+   and eyebrows are the primitives of main.css. Logical properties only, for the right-to-left locale. */
+
+.cw-page {
+  color: var(--color-text);
+}
+
+.cw-hero {
+  padding: calc(var(--nav-top-offset, 3.5rem) + var(--space-8)) 0 var(--space-12);
+  text-align: center;
+  background: linear-gradient(180deg, var(--color-bg-alt) 0%, var(--color-bg) 100%);
+}
+
+.cw-hero .cw-breadcrumb {
+  --breadcrumb-margin-bottom: var(--space-10);
+}
+
+.cw-hero h1 {
+  max-width: var(--container-md);
+  margin: var(--space-4) auto;
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.cw-hero-sub {
+  max-width: var(--container-sm);
+  margin: 0 auto var(--space-8);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+}
+
+.cw-hero-note {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.cw-section {
+  padding: var(--space-16) 0;
+  background: var(--color-bg);
+}
+
+.cw-section--alt {
+  background: var(--color-bg-alt);
+}
+
+.cw-section--alt .card:not(.card--raised) {
+  background: var(--color-bg);
+}
+
+/* The questions sit on the default sheet; after a section on that same sheet they take the raised one. */
+.cw-section:not(.cw-section--alt) + .faq-section {
+  background: var(--color-bg-alt);
+}
+
+.cw-section:not(.cw-section--alt) + .faq-section .faq-item {
+  background: var(--color-bg);
+}
+
+.cw-facts {
+  padding-top: var(--space-8);
+}
+
+.cw-section h2:not(.cw-card-title) {
+  margin: 0 0 var(--space-8);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+  text-align: center;
+}
+
+.cw-section .cw-lede {
+  max-width: var(--container-sm);
+  margin: calc(var(--space-4) * -1) auto var(--space-8);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.cw-center {
+  text-align: center;
+}
+
+.cw-center > .eyebrow {
+  margin-bottom: var(--space-4);
+}
+
+.cw-grid {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--container-lg);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.cw-grid--four {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.cw-grid--three {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.cw-grid--two {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.cw-item h3,
+.cw-role h3,
+.cw-card-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cw-item p,
+.cw-role p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.cw-role h3 {
+  font-size: var(--font-size-2xl);
+}
+
+.cw-role-status {
+  align-self: flex-start;
+}
+
+.cw-role-link {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.cw-after-grid {
+  margin-top: var(--space-8);
+}
+
+.cw-facts-guide {
+  margin: var(--space-8) 0 0;
+  text-align: center;
+}
+
+/* The one example */
+.cw-example {
+  max-width: var(--container-sm);
+  margin: 0 auto;
+}
+
+.cw-example-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-6);
+  align-items: end;
+  margin: 0;
+}
+
+.cw-example-pair dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.cw-example-pair dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  text-wrap: balance;
+}
+
+.cw-example-pair .cw-example-fee {
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.cw-example-note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.cw-example-warning {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cw-example-table {
+  max-width: var(--container-sm);
+  margin: var(--space-6) auto 0;
+}
+
+/* Does and does not, and who can join */
+.cw-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-list li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.cw-list svg {
+  flex: 0 0 auto;
+  margin-top: 0.15em;
+}
+
+.cw-list--yes svg {
+  color: var(--color-brand-primary);
+}
+
+.cw-list--no svg {
+  color: var(--color-text-secondary);
+}
+
+.cw-who {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Four steps */
+.cw-steps {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--container-sm);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-step {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.cw-step-num {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
+  font-weight: var(--font-weight-bold);
+}
+
+.cw-step h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cw-step p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* Closing band. The fill keeps its colour in dark theme, so the button on it is white in both. */
+.cw-final {
+  padding: var(--space-16) 0;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
+}
+
+.cw-final h2 {
+  margin: 0 0 var(--space-3);
+  color: inherit;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.cw-final p {
+  margin: 0 0 var(--space-8);
+  color: inherit;
+}
+
+.cw-final .cw-final-btn {
+  --btn-fill: var(--color-on-brand);
+  --btn-fill-hover: var(--color-on-brand);
+  --btn-ink: var(--color-brand-fill);
+  --btn-ink-hover: var(--color-brand-fill);
+}
+
+.cw-final .cw-final-btn:hover {
+  text-decoration: underline;
+}
+
+.cw-final .cw-final-btn:focus-visible {
+  outline-color: var(--color-on-brand);
+}
+
+@media (max-width: 48rem) {
+  .cw-hero h1 {
+    font-size: var(--font-size-3xl);
+  }
+
+  .cw-section {
+    padding: var(--space-12) 0;
+  }
+
+  /* A long label in some languages must wrap, not push the page wider than the phone. */
+  .cw-page .btn {
+    white-space: normal;
+  }
+}

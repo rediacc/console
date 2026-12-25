@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CareersFacts from '../../components/careers/CareersFacts.astro';
+import PartnerCountries from '../../components/availability/PartnerCountries.astro';
+import Sentences from '../../components/Sentences.astro';
+import { CAREERS_ROLES, careersHref } from '../../config/careers';
+import { careersStaticPaths } from '../../config/careers-switch';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import '../../components/careers/careers.css';
+
+export const getStaticPaths = () => careersStaticPaths();
+
+const { lang } = Astro.params as { lang: Language };
+const { t } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t(`${ns}.breadcrumb`), url: careersHref(lang) },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.meta.title`)}
+  description={t(`${ns}.meta.description`)}
+  ogType="website"
+>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <h1>{t(`${ns}.hero.title`)}</h1>
+        <p class="cw-hero-sub"><Sentences text={t(`${ns}.hero.subtitle`)} lang={lang} /></p>
+        <PartnerCountries lang={lang} />
+      </div>
+    </header>
+
+    <CareersFacts lang={lang} />
+
+    <section class="cw-section cw-section--alt">
+      <div class="container">
+        <h2>{t(`${ns}.list.title`)}</h2>
+        <p class="cw-lede"><Sentences text={t(`${ns}.list.lede`)} lang={lang} /></p>
+        <ul class="cw-grid cw-grid--two" role="list">
+          {
+            CAREERS_ROLES.map((role, index) => (
+              <li class={`card cw-role${index === 0 ? ' card--raised' : ''}`}>
+                <span class="eyebrow cw-role-status">
+                  {t(`${ns}.roles.${role.id}.card.status`)}
+                </span>
+                <h3>{t(`${ns}.roles.${role.id}.card.title`)}</h3>
+                <p>
+                  <Sentences text={t(`${ns}.roles.${role.id}.card.body`)} lang={lang} />
+                </p>
+                <a
+                  href={careersHref(lang, role.id)}
+                  class={`btn ${index === 0 ? 'btn--primary' : 'btn--secondary'} cw-role-link`}
+                  aria-label={`${t(`${ns}.list.cta`)}: ${t(`${ns}.roles.${role.id}.card.title`)}`}
+                  data-track="cta_click"
+                  data-track-label="careers-role"
+                  data-track-dest={role.slug}
+                >
+                  {t(`${ns}.list.cta`)}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="cw-section">
+      <div class="container cw-center">
+        <h2>{t(`${ns}.product.title`)}</h2>
+        <p class="cw-lede"><Sentences text={t(`${ns}.product.body`)} lang={lang} /></p>
+        <a href={`/${lang}/solutions`} class="btn btn--secondary">{t(`${ns}.product.cta`)}</a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

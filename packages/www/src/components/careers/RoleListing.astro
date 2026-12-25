@@ -1,0 +1,201 @@
+---
+/** One role listing. The referral listing leads to the portal's join page, the agent listing to an invitation. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../Breadcrumb.astro';
+import FAQSection from '../FAQSection.astro';
+import Sentences from '../Sentences.astro';
+import PartnerCountries from '../availability/PartnerCountries.astro';
+import AgentInvitation from './AgentInvitation.astro';
+import AgentTalk from './AgentTalk.astro';
+import CareersFacts from './CareersFacts.astro';
+import ReferralExample from './ReferralExample.astro';
+import { type CareersItem, type CareersRole, careersHref } from '../../config/careers';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { partnerJoinUrl } from '../../utils/countries';
+import '../../styles/pricing-page.css';
+import './careers.css';
+
+interface Props {
+  lang: Language;
+  role: CareersRole;
+}
+
+const { lang, role } = Astro.props;
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+
+const does = ta(`${ns}.roles.${role.id}.does`);
+const doesNot = ta(`${ns}.roles.${role.id}.doesNot`);
+const steps = ta(`${ns}.roles.${role.id}.steps`) as unknown as CareersItem[];
+const who = ta(`${ns}.roles.${role.id}.who`);
+const rules = ta(`${ns}.roles.${role.id}.rules.items`) as unknown as CareersItem[];
+const faqs = ta(`${ns}.roles.${role.id}.faq`) as unknown as Array<{
+  question: string;
+  answer: string;
+}>;
+
+const isReferral = role.id === 'referral';
+const ctaHref = isReferral ? partnerJoinUrl() : careersHref(lang, 'referral');
+const ctaDest = isReferral ? 'partner-join' : 'referral-partner';
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t(`${ns}.breadcrumb`), url: careersHref(lang) },
+  { name: t(`${ns}.roles.${role.id}.card.title`), url: careersHref(lang, role.id) },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.roles.${role.id}.meta.title`)}
+  description={t(`${ns}.roles.${role.id}.meta.description`)}
+  ogType="website"
+>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <span class="eyebrow">{t(`${ns}.roles.${role.id}.card.status`)}</span>
+        <h1>{t(`${ns}.roles.${role.id}.hero.title`)}</h1>
+        <p class="cw-hero-sub">
+          <Sentences text={t(`${ns}.roles.${role.id}.hero.subtitle`)} lang={lang} />
+        </p>
+        <PartnerCountries lang={lang} />
+        <a
+          href={ctaHref}
+          class="btn btn--primary"
+          data-track="cta_click"
+          data-track-label={`careers-${role.id}-hero`}
+          data-track-dest={ctaDest}
+        >
+          {t(`${ns}.roles.${role.id}.hero.cta`)}
+        </a>
+        <p class="cw-hero-note">
+          <Sentences text={t(`${ns}.roles.${role.id}.hero.note`)} lang={lang} />
+        </p>
+      </div>
+    </header>
+
+    <CareersFacts lang={lang} />
+
+    {isReferral ? <ReferralExample lang={lang} /> : <AgentInvitation lang={lang} />}
+
+    <section class="cw-section">
+      <div class="container">
+        <div class="cw-grid cw-grid--two">
+          <div class="card">
+            <h2 class="cw-card-title">{t(`${ns}.listing.doesLabel`)}</h2>
+            <ul class="cw-list cw-list--yes" role="list">
+              {
+                does.map((line) => (
+                  <li>
+                    <svg class="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M5 10l3 3 7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>{line}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="card">
+            <h2 class="cw-card-title">{t(`${ns}.listing.doesNotLabel`)}</h2>
+            <ul class="cw-list cw-list--no" role="list">
+              {
+                doesNot.map((line) => (
+                  <li>
+                    <svg class="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" stroke-linecap="round" />
+                    </svg>
+                    <span>{line}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cw-section cw-section--alt">
+      <div class="container">
+        <h2>{t(`${ns}.listing.stepsTitle`)}</h2>
+        <ol class="cw-steps" role="list">
+          {
+            steps.map((step, index) => (
+              <li class="cw-step">
+                <span class="cw-step-num" aria-hidden="true">{index + 1}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>
+                    <Sentences text={step.body} lang={lang} />
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    {!isReferral && <AgentTalk lang={lang} />}
+
+    <section class:list={['cw-section', { 'cw-section--alt': !isReferral }]}>
+      <div class="container">
+        <h2>{t(`${ns}.listing.whoTitle`)}</h2>
+        <ul class="cw-list cw-list--yes cw-who" role="list">
+          {
+            who.map((line) => (
+              <li>
+                <svg class="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 10l3 3 7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>{line}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class:list={['cw-section', { 'cw-section--alt': isReferral }]}>
+      <div class="container">
+        <h2>{t(`${ns}.listing.rulesTitle`)}</h2>
+        <p class="cw-lede">
+          <Sentences text={t(`${ns}.roles.${role.id}.rules.lede`)} lang={lang} />
+        </p>
+        <ul class="cw-grid cw-grid--two" role="list">
+          {
+            rules.map((rule) => (
+              <li class="card cw-item">
+                <h3>{rule.title}</h3>
+                <p>
+                  <Sentences text={rule.body} lang={lang} />
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <FAQSection lang={lang} faqs={faqs} heading={t(`${ns}.listing.faqTitle`)} />
+
+    <section class="cw-final">
+      <div class="container cw-center">
+        <h2>{t(`${ns}.roles.${role.id}.final.title`)}</h2>
+        <p><Sentences text={t(`${ns}.roles.${role.id}.final.body`)} lang={lang} /></p>
+        <a
+          href={ctaHref}
+          class="btn cw-final-btn"
+          data-track="cta_click"
+          data-track-label={`careers-${role.id}-final`}
+          data-track-dest={ctaDest}
+        >
+          {t(`${ns}.roles.${role.id}.final.cta`)}
+        </a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

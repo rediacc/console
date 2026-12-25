@@ -63,7 +63,12 @@ const strings = JSON.stringify({
 </div>
 
 <script>
+  import { COUNTRIES } from '../../utils/countries';
   import { safeUrl } from './safe-url';
+
+  const countryNames: Record<string, string> = Object.fromEntries(
+    COUNTRIES.map((c) => [c.code, c.name])
+  );
 
   interface DirectoryEntry {
     id: string;
@@ -115,9 +120,14 @@ const strings = JSON.stringify({
     let optionsBuilt = false;
     let request = 0;
 
-    function fillOptions(select: HTMLSelectElement, values: Set<string>) {
-      for (const value of [...values].sort((a, b) => a.localeCompare(b))) {
-        const option = el('option', undefined, value);
+    function fillOptions(
+      select: HTMLSelectElement,
+      values: Set<string>,
+      names?: Record<string, string>
+    ) {
+      const label = (value: string) => names?.[value] ?? value;
+      for (const value of [...values].sort((a, b) => label(a).localeCompare(label(b)))) {
+        const option = el('option', undefined, label(value));
         option.value = value;
         select.append(option);
       }
@@ -151,7 +161,7 @@ const strings = JSON.stringify({
       item.append(head);
       if (entry.description) item.append(el('p', 'pd-desc', entry.description));
       for (const row of [
-        line(strings.countries, entry.countries),
+        line(strings.countries, entry.countries, countryNames),
         line(strings.languages, entry.languages),
         line(strings.servicesLabel, entry.services, strings.services),
       ]) {
@@ -189,7 +199,7 @@ const strings = JSON.stringify({
         // The options come from the first unfiltered response, even one a newer request has superseded, so a filter changed mid-flight never narrows the lists.
         if (!optionsBuilt && !query) {
           optionsBuilt = true;
-          fillOptions(country, new Set(body.partners.flatMap((p) => p.countries)));
+          fillOptions(country, new Set(body.partners.flatMap((p) => p.countries)), countryNames);
           fillOptions(language, new Set(body.partners.flatMap((p) => p.languages)));
         }
         if (mine !== request) return;

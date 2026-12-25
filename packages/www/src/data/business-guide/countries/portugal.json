@@ -1,0 +1,102 @@
+{
+  "code": "PT",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Autoridade Tributária e Aduaneira, Portal das Finanças",
+      "url": "https://www.portaldasfinancas.gov.pt/at/html/index.html"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You register an activity with the tax office (abrir atividade nas Finanças) before you start, also next to a job.",
+        "Only one single piece of work (ato isolado) is free from this."
+      ],
+      "links": [
+        {
+          "name": "Como abrir atividade nas Finanças",
+          "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/abrir-atividade-e-prestacao-de-servicos"
+        },
+        {
+          "name": "Abrir atividade nas finanças",
+          "url": "https://www.gov.pt/servicos/abrir-atividade-nas-financas"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register online in the Portal das Finanças, or in person at a tax office.",
+        "You give your activity code, expected sales and bank account.",
+        "The tax office informs the social insurance (Segurança Social) for you."
+      ],
+      "links": [
+        {
+          "name": "Início de atividade, Portal das Finanças",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Cidadaos/Atividade_profissional/Declaracoes_de_atividade/Inicio_de_atividade/Paginas/default.aspx"
+        },
+        {
+          "name": "Como abrir atividade nas Finanças",
+          "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/abrir-atividade-e-prestacao-de-servicos"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": false,
+      "text": ["Self-employed people must have insurance against accidents at work."],
+      "links": [
+        {
+          "name": "Como abrir atividade nas Finanças",
+          "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/abrir-atividade-e-prestacao-de-servicos"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "Up to 200,000 euros a year, the simplified scheme (regime simplificado) taxes only a percentage of your income.",
+        "The VAT limit for small businesses in 2026 is 15,000 euros a year.",
+        "Even below it, services to businesses in other EU countries need a VAT number and a special list (declaração recapitulativa)."
+      ],
+      "links": [
+        {
+          "name": "Como abrir atividade nas Finanças",
+          "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/abrir-atividade-e-prestacao-de-servicos"
+        },
+        {
+          "name": "Obrigações fiscais e pagamentos",
+          "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/obrigacoes-fiscais-e-pagamentos-impostos-e-contribuicoes"
+        },
+        {
+          "name": "VAT identification numbers",
+          "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-identification-numbers_en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You need not pay social insurance contributions in the first 12 months.",
+        "In 2026 you can stay exempt with a job at another company that pays at least 537.13 euros a month.",
+        "For this, your relevant self-employed income must be below 2,148.52 euros a month on average.",
+        "Citizens of non-EU countries need a visa or residence permit for self-employed work."
+      ],
+      "links": [
+        {
+          "name": "Obrigações fiscais e pagamentos",
+          "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/obrigacoes-fiscais-e-pagamentos-impostos-e-contribuicoes"
+        },
+        {
+          "name": "Perguntas Frequentes, Novo regime dos trabalhadores independentes",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmdddzytm006agq2y1ci6tibc?dswid=7549"
+        },
+        {
+          "name": "Como abrir atividade nas Finanças",
+          "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria-guia-para-trabalhadores-independentes/abrir-atividade-e-prestacao-de-servicos"
+        }
+      ]
+    }
+  }
+}

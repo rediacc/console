@@ -1,0 +1,154 @@
+/*
+ * PartnerApplicationForm. Imported by the component, unscoped on purpose: the React island renders
+ * client-side, so Astro's scoped-style hash never reaches its DOM. Class names are namespaced under
+ * `partner-form` to avoid collisions.
+ */
+
+.partner-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Direction-neutral. `left: -9999px` hid this by pushing it off the LEFT edge, which
+   under dir="rtl" is the TRAILING edge, so on every Arabic page it made the document
+   9999px wider instead of hiding anything. clip-path hides it in both directions and
+   keeps it reachable to the bots the honeypot is there to catch. */
+.partner-form-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.partner-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.partner-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.partner-form-field label,
+.partner-form-fieldset legend {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.partner-form-field input,
+.partner-form-field select,
+.partner-form-field textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.partner-form-field input:focus-visible,
+.partner-form-field select:focus-visible,
+.partner-form-field textarea:focus-visible,
+.partner-form-checkbox input:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 1px;
+}
+
+.partner-form-field textarea {
+  resize: vertical;
+}
+
+.partner-form-fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin: 0;
+}
+
+.partner-form-fieldset legend {
+  padding: 0 var(--space-2);
+}
+
+.partner-form-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.partner-form-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.partner-form-checkbox input {
+  margin-top: 0.15em;
+  flex: 0 0 auto;
+}
+
+.partner-form-checkbox--block {
+  padding: var(--space-1) 0;
+}
+
+.partner-form-error {
+  color: var(--color-error, #dc2626);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.partner-form-submit {
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-brand-fill);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.partner-form-submit:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.partner-form-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.partner-form-success {
+  text-align: center;
+  padding: var(--space-6) 0;
+}
+
+.partner-form-success-icon {
+  color: var(--color-brand-primary);
+  margin-bottom: var(--space-4);
+}
+
+.partner-form-success h3 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--space-2);
+}
+
+.partner-form-success p {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .partner-form-row {
+    grid-template-columns: 1fr;
+  }
+}

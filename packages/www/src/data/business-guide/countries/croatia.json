@@ -1,0 +1,106 @@
+{
+  "code": "HR",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "e-Obrt",
+      "url": "https://e-obrt.gov.hr/"
+    },
+    {
+      "name": "Porezna uprava",
+      "url": "https://porezna-uprava.gov.hr/"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "Independent, lasting work for income is a trade (obrt), and you enter it in the trades register (Obrtni registar).",
+        "Services done only by your own work can instead be a side occupation (sporedno zanimanje), which needs an approval."
+      ],
+      "links": [
+        {
+          "name": "Zakon o obrtu",
+          "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2013_12_143_3065.html"
+        },
+        {
+          "name": "Otvaranje obrta u Hrvatskoj",
+          "url": "https://gov.hr/hr/otvaranje-obrta-u-hrvatskoj/1356"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register a trade online with e-Obrt or START, or in person at the county or City of Zagreb office.",
+        "Within 8 days after your entry, you report to the tax office (Porezna uprava)."
+      ],
+      "links": [
+        {
+          "name": "Otvaranje obrta u Hrvatskoj",
+          "url": "https://gov.hr/hr/otvaranje-obrta-u-hrvatskoj/1356"
+        },
+        {
+          "name": "Obrtnici paušalisti",
+          "url": "https://porezna-uprava.gov.hr/hr/obrtnici-pausalisti/4564"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "Opening a trade is free of charge.",
+        "The chamber contribution (komorski doprinos) is 11.40 euros a month, but a first trade is free for two years."
+      ],
+      "links": [
+        {
+          "name": "Vodič za poslovanje u obrtu 2026.",
+          "url": "https://www.hok.hr/sites/default/files/page-docs/2026-03/Vodic_za_poslovanje_u_obrtu_2026.pdf"
+        },
+        {
+          "name": "Komorski doprinos",
+          "url": "https://www.hok.hr/gospodarstvo-i-savjetovanje/obrtnicka-pocetnica/komorski-doprinos"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "With receipts up to 60,000 euros a year, a trade can pay a flat income tax (203.40 to 1,080 euros in 2026).",
+        "The VAT limit for small businesses is also 60,000 euros a year.",
+        "Even below it, you must ask for a VAT number if you sell services to businesses in other EU countries."
+      ],
+      "links": [
+        {
+          "name": "Obrtnici paušalisti",
+          "url": "https://porezna-uprava.gov.hr/hr/obrtnici-pausalisti/4564"
+        },
+        {
+          "name": "Posebni postupak oporezivanja za male porezne obveznike – SME",
+          "url": "https://porezna-uprava.gov.hr/hr/posebni-postupak-oporezivanja-za-male-porezne-obveznike-sme/4809"
+        },
+        {
+          "name": "Mišljenja SU",
+          "url": "https://porezna-uprava.gov.hr/Misljenja/Detaljno/2585"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You can run a trade next to a job, but you pay pension and health contributions for both.",
+        "Citizens of non-EU countries (outside the European Economic Area) need a work permit and a valid certificate of residence."
+      ],
+      "links": [
+        {
+          "name": "Vodič za poslovanje u obrtu 2026.",
+          "url": "https://www.hok.hr/sites/default/files/page-docs/2026-03/Vodic_za_poslovanje_u_obrtu_2026.pdf"
+        },
+        {
+          "name": "Otvaranje obrta u Hrvatskoj",
+          "url": "https://gov.hr/hr/otvaranje-obrta-u-hrvatskoj/1356"
+        }
+      ]
+    }
+  }
+}

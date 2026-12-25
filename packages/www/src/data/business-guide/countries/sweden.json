@@ -1,0 +1,97 @@
+{
+  "code": "SE",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Verksamt.se",
+      "url": "https://verksamt.se/"
+    },
+    {
+      "name": "Skatteverket",
+      "url": "https://www.skatteverket.se/foretag/drivaforetag/startaochregistrera/fordigsomvillstartaforetag.4.6e8a1495181dad540842251.html"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You run a business (näringsverksamhet) if you work independently, regularly and to make a profit.",
+        "A few single jobs do not count as a business.",
+        "A sole trader should normally be approved for F-tax (F-skatt)."
+      ],
+      "links": [
+        {
+          "name": "Vad är näringsverksamhet?",
+          "url": "https://www.skatteverket.se/foretag/drivaforetag/startaochregistrera/vadarnaringsverksamhet.4.6efe6285127ab4f1d25800025792.html"
+        },
+        {
+          "name": "F- och FA-skatt",
+          "url": "https://www.skatteverket.se/foretag/drivaforetag/startaochregistrera/fochfaskatt.4.58d555751259e4d661680006355.html"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register with the tax agency (Skatteverket) at verksamt.se. You need an electronic ID.",
+        "If you also have a job, you can apply for FA-tax (FA-skatt), which covers both."
+      ],
+      "links": [
+        {
+          "name": "F- och FA-skatt",
+          "url": "https://www.skatteverket.se/foretag/drivaforetag/startaochregistrera/fochfaskatt.4.58d555751259e4d661680006355.html"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["In 2026 it costs nothing to apply for F-tax or to register for VAT."],
+      "links": [
+        {
+          "name": "För dig som vill starta företag",
+          "url": "https://www.skatteverket.se/foretag/drivaforetag/startaochregistrera/fordigsomvillstartaforetag.4.6e8a1495181dad540842251.html"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "You pay income tax and your own social fees (egenavgifter) on the profit. The full fees are 28.97% in 2026.",
+        "Up to 120,000 kronor of sales in a calendar year, you usually do not have to register for VAT.",
+        "You must register if you sell services to other EU countries and have to report them (periodisk sammanställning)."
+      ],
+      "links": [
+        {
+          "name": "Egenavgifter och särskild löneskatt",
+          "url": "https://www.skatteverket.se/foretag/drivaforetag/foretagsformer/enskildnaringsverksamhet/egenavgifterochsarskildloneskatt.4.361dc8c15312eff6fd1f678.html"
+        },
+        {
+          "name": "Registrera ditt företag för moms",
+          "url": "https://www.skatteverket.se/foretag/moms/momsregistrering/registreradittforetagformoms.4.deeebd105a602bfe38000256.html"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Business owners normally get no unemployment benefit. One exception is a small business you ran for at least six months beside a job.",
+        "Profit from a business counts as income for student aid (CSN).",
+        "With a work permit you may run a business beside your job, but the job must stay your main reason to stay."
+      ],
+      "links": [
+        {
+          "name": "Lag (2024:506) om arbetslöshetsförsäkring",
+          "url": "https://data.riksdagen.se/dokument/sfs-2024-506.html"
+        },
+        {
+          "name": "Vad räknas som inkomst?",
+          "url": "https://www.csn.se/fragor-och-svar/vad-raknas-som-inkomst.html"
+        },
+        {
+          "name": "Migrationsverket",
+          "url": "https://www.migrationsverket.se/du-har-fatt-beslut/arbeta/du-har-fatt-ja-pa-din-ansokan.html"
+        }
+      ]
+    }
+  }
+}

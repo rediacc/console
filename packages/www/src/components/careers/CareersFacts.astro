@@ -1,0 +1,39 @@
+---
+/** What a reader must know before anything else on a careers page: not a job, no salary, pay only on payment. */
+import Sentences from '../Sentences.astro';
+import type { CareersItem } from '../../config/careers';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { guideHref } from '../../utils/business-guide';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+const items = ta(`${ns}.facts.items`) as unknown as CareersItem[];
+---
+
+<section class="cw-section cw-facts">
+  <div class="container">
+    <h2>{t(`${ns}.facts.title`)}</h2>
+    <ul class="cw-grid cw-grid--four" role="list">
+      {
+        items.map((item) => (
+          <li class="card cw-item">
+            <h3>{item.title}</h3>
+            <p>
+              <Sentences text={item.body} lang={lang} />
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="cw-facts-guide">
+      {t(`${ns}.facts.guide.text`)}{' '}
+      <a href={guideHref(lang)}>{t(`${ns}.facts.guide.link`)}</a>
+    </p>
+  </div>
+</section>

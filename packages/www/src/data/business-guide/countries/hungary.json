@@ -1,0 +1,112 @@
+{
+  "code": "HU",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Nemzeti Adó- és Vámhivatal (NAV)",
+      "url": "https://nav.gov.hu"
+    },
+    {
+      "name": "Magyar Kereskedelmi és Iparkamara (MKIK)",
+      "url": "https://mkik.hu/vallalkozoi-regisztracio"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "For regular work for profit and at your own risk, you register as a sole trader (egyéni vállalkozó).",
+        "You can start on the day you are entered in the register.",
+        "You must be an adult."
+      ],
+      "links": [
+        {
+          "name": "Fogalmak",
+          "url": "https://nav.gov.hu/Elethelyzetek-adozasa/vallalkozas/egyeni-vallalkozok-nyilvantartasa/fogalmak"
+        },
+        {
+          "name": "Gyakran ismételt kérdések",
+          "url": "https://nav.gov.hu/Elethelyzetek-adozasa/vallalkozas/egyeni-vallalkozok-nyilvantartasa/gyakran-ismetelt-kerdesek"
+        },
+        {
+          "name": "Az egyéni vállalkozás elkezdése",
+          "url": "https://nav.gov.hu/Elethelyzetek-adozasa/vallalkozas/egyeni-vallalkozok-nyilvantartasa/az-egyeni-vallalkozas-elkezdese"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register with the tax office (NAV), online with your state login (ügyfélkapu) or in person at a customer office.",
+        "You also register with your regional chamber of commerce within 5 working days."
+      ],
+      "links": [
+        {
+          "name": "Egyéni vállalkozás indítása",
+          "url": "https://nav.gov.hu/Elethelyzetek-adozasa/vallalkozas/Egyeni-vallalkozas-inditasa"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "Registering as a sole trader is free.",
+        "The yearly chamber contribution (kamarai hozzájárulás) is 5,000 forints."
+      ],
+      "links": [
+        {
+          "name": "Egyéni vállalkozás indítása",
+          "url": "https://nav.gov.hu/Elethelyzetek-adozasa/vallalkozas/Egyeni-vallalkozas-inditasa"
+        },
+        {
+          "name": "Vállalkozói regisztráció",
+          "url": "https://mkik.hu/vallalkozoi-regisztracio"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "With flat-rate tax (átalányadózás) you can usually deduct 45 percent of income as costs, up to 38,736,000 forints of income in 2026.",
+        "The VAT limit is 20 million forints a year in 2026 and 22 million in 2027.",
+        "Even below it, you need an EU VAT number (közösségi adószám) to sell services to a business in another EU country."
+      ],
+      "links": [
+        {
+          "name": "Az egyéni vállalkozók átalányadózásának alapvető szabályai",
+          "url": "https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F100.-az-egyeni-vallalkozok-atalanyadozasanak-alapveto-szabalyai-2026.-01.-14"
+        },
+        {
+          "name": "Tovább emelkedik az alanyi adómentesség határa",
+          "url": "https://nav.gov.hu/sajtoszoba/hirek/Jo_hir_a_kkv-knak_tovabb_emelkedik_az_alanyi_adomentesseg_hatara"
+        },
+        {
+          "name": "Tájékoztató a közösségi adószámról",
+          "url": "https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F27.-Tajekoztato-a-kozossegi-adoszamrol-2026.01.29"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Next to a job of at least 36 hours a week, you pay social insurance only on the income you really have.",
+        "In 2026 the small flat tax (kata) ends when a business pays you, also one abroad.",
+        "Unemployment benefit normally stops when you become a sole trader."
+      ],
+      "links": [
+        {
+          "name": "Egyéni vállalkozók szja- és járulékkötelezettsége",
+          "url": "https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F03.-Az-egyeni-vallalkozok-szja--es-jarulekkotelezettsege-2026.-02.-20.-copy1"
+        },
+        {
+          "name": "Kisadózó vállalkozók tételes adója",
+          "url": "https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F99.-Kisadozo-vallalkozok-teteles-adoja-kata-2026.-02.-20"
+        },
+        {
+          "name": "1991. évi IV. törvény",
+          "url": "https://njt.jog.gov.hu/jogszabaly/1991-4-00-00"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "code": "NL",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "KVK",
+      "url": "https://www.kvk.nl/en/"
+    },
+    {
+      "name": "Belastingdienst",
+      "url": "https://www.belastingdienst.nl/wps/wcm/connect/en/business/business"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You must register if you work independently, earn from it and regularly serve people other than family and friends.",
+        "You register at the latest one week after you start."
+      ],
+      "links": [
+        {
+          "name": "KVK: When do you have a business?",
+          "url": "https://www.kvk.nl/en/starting/do-you-need-to-register-your-business-with-kvk/"
+        },
+        {
+          "name": "Registration at the Netherlands Chamber of Commerce KVK",
+          "url": "https://business.gov.nl/starting-your-business/registering-your-business/registration-at-the-netherlands-chamber-of-commerce-kvk/"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You fill in the online form of the Chamber of Commerce (KVK) and then visit an office with your identity document.",
+        "KVK passes your details to the tax office (Belastingdienst), which writes to you within about two weeks."
+      ],
+      "links": [
+        {
+          "name": "Registration at the Netherlands Chamber of Commerce KVK",
+          "url": "https://business.gov.nl/starting-your-business/registering-your-business/registration-at-the-netherlands-chamber-of-commerce-kvk/"
+        },
+        {
+          "name": "KVK: When do you have a business?",
+          "url": "https://www.kvk.nl/en/starting/do-you-need-to-register-your-business-with-kvk/"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["You pay 85.15 euros once (2026)."],
+      "links": [
+        {
+          "name": "KVK: Registration fee",
+          "url": "https://www.kvk.nl/en/registration/registration-fee/"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "If the tax office sees you as an entrepreneur, you declare your profit for income tax before 1 May.",
+        "With the small business scheme (KOR) you charge no VAT up to a turnover of 20,000 euros a year.",
+        "With foreign customers you may still have to file a single VAT return.",
+        "EU rules also ask for a VAT number if your business customer in another EU country owes the VAT on your service."
+      ],
+      "links": [
+        {
+          "name": "Income tax and healthcare insurance premium",
+          "url": "https://business.gov.nl/regulations/income-tax-healthcare-insurance-premium/"
+        },
+        {
+          "name": "Belastingdienst: Kleineondernemersregeling",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/hoe_werkt_de_btw/kleineondernemersregeling/kleineondernemersregeling"
+        },
+        {
+          "name": "KVK: Kleineondernemersregeling (KOR)",
+          "url": "https://www.kvk.nl/geldzaken/kleineondernemersregeling-gebruiken/"
+        },
+        {
+          "name": "VAT identification numbers",
+          "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-identification-numbers_en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You also pay an income-based health insurance contribution (Zvw) on your profit.",
+        "With unemployment benefit (WW), you report all hours for your business every month, and they can lower your benefit."
+      ],
+      "links": [
+        {
+          "name": "Income tax and healthcare insurance premium",
+          "url": "https://business.gov.nl/regulations/income-tax-healthcare-insurance-premium/"
+        },
+        {
+          "name": "UWV: Bedrijf starten vanuit een WW-uitkering",
+          "url": "https://www.uwv.nl/nl/eigen-bedrijf-starten/bedrijf-vanuit-ww"
+        }
+      ]
+    }
+  }
+}

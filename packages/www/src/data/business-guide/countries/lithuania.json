@@ -1,0 +1,81 @@
+{
+  "code": "LT",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Valstybinė mokesčių inspekcija (VMI)",
+      "url": "https://www.vmi.lt/evmi/registravimas-/-i%C5%A1registravimas1"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You must tell the tax office (VMI) at least one working day before you begin an individual activity (individuali veikla).",
+        "This means you work independently, again and again, and want to earn money.",
+        "A chance deal without a business character does not count."
+      ],
+      "links": [
+        {
+          "name": "Individualios veiklos, vykdomos pagal pažymą, ypatumai",
+          "url": "https://www.vmi.lt/evmi/documents/20142/391098/KD-0001778+leidinys+individualios+veiklos+pagal+pa%C5%BEym%C4%85+ypatumai.pdf/968b944a-689a-ff44-bec0-625574837d52?t=1767782328447"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You send the request online in the VMI self-service (VMI Savitarna), by phone, or at an office with an appointment.",
+        "The certificate (pažyma) is ready within five working days."
+      ],
+      "links": [
+        {
+          "name": "Registravimas / išregistravimas",
+          "url": "https://www.vmi.lt/evmi/registravimas-/-i%C5%A1registravimas1"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": false,
+      "text": [],
+      "links": []
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "In 2026 income tax is in effect 5% on a yearly profit up to 20,000 euros, then rises to 20%.",
+        "You can deduct your real costs, or simply 30% of your income.",
+        "You must register for VAT when your sales in Lithuania go above 45,000 euros in this or the last calendar year.",
+        "Services supplied in another EU country can also bring this duty, whatever your sales."
+      ],
+      "links": [
+        {
+          "name": "Kokius mokesčius reikia mokėti?",
+          "url": "https://www.vmi.lt/evmi/kokius-mokes%C4%8Dius-reikia-mok%C4%97ti-"
+        },
+        {
+          "name": "Kada atsiranda prievolė registruotis PVM mokėtoju?",
+          "url": "https://www.vmi.lt/evmi/kada-atsiranda-prievole-registruotis-pvm-moketoju-"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You also pay social insurance and health insurance on this income.",
+        "Without a job or state insurance you pay health insurance every month, 80.48 euros in 2026.",
+        "If you are not from an EU or EFTA country, you need a valid Lithuanian residence permit to register."
+      ],
+      "links": [
+        {
+          "name": "Ketinantiems kurti verslą: verslo liudijimas ir individuali veikla pagal pažymą",
+          "url": "https://www.vmi.lt/evmi/documents/20142/391071/IVP_VL_2024-01-23.pdf/3a58ec2f-250e-eaec-9227-9afb5e8b943e?t=1705909136329"
+        },
+        {
+          "name": "Registravimas / išregistravimas",
+          "url": "https://www.vmi.lt/evmi/registravimas-/-i%C5%A1registravimas1"
+        }
+      ]
+    }
+  }
+}

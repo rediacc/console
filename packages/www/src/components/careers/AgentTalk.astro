@@ -1,0 +1,35 @@
+---
+/** The questions a candidate answers: a short talk with an AI or in writing, and a person who decides. */
+import Sentences from '../Sentences.astro';
+import type { CareersItem } from '../../config/careers';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+const items = ta(`${ns}.roles.agent.talk.items`) as unknown as CareersItem[];
+---
+
+<section class="cw-section">
+  <div class="container">
+    <h2>{t(`${ns}.roles.agent.talk.title`)}</h2>
+    <p class="cw-lede"><Sentences text={t(`${ns}.roles.agent.talk.lede`)} lang={lang} /></p>
+    <ul class="cw-grid cw-grid--three" role="list">
+      {
+        items.map((item) => (
+          <li class="card cw-item">
+            <h3>{item.title}</h3>
+            <p>
+              <Sentences text={item.body} lang={lang} />
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
