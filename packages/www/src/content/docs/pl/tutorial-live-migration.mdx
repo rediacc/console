@@ -1,0 +1,62 @@
+---
+title: "Migracja na żywo"
+description: "Przenieś działające repozytorium, razem z kontenerami, bazą danych i pamięcią procesów, na inną maszynę jednym poleceniem i z minimalnym przestojem."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: pl
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: migracja na żywo](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migracja na żywo
+
+Serwery się wymienia: sprzęt się starzeje, zmieniają się dostawcy i regiony. `rdc repo migrate` przenosi działające repozytorium na inną maszynę jednym poleceniem, a z `--checkpoint` przenosi się nawet pamięć procesów. Aplikacja demonstracyjna `pulse` trzyma licznik w pamięci RAM; po przeniesieniu liczy dalej, zamiast zaczynać od początku.
+
+## Jak przebiega przenoszenie
+
+![Dwie fazy, minimalny przestój](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Faza pierwsza kopiuje większość danych, gdy aplikacja nadal działa. Faza druga tworzy punkt kontrolny działających procesów (CRIU, dla kontenerów z etykietą `rediacc.checkpoint=true`), przenosi ostatnią różnicę wraz ze stanem procesów i wznawia wszystko na nowej maszynie. Przestój zależy od różnicy, nie od ilości danych.
+
+## Krok 1: Dowód, czyli licznik w pamięci RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` i rośnie, o jeden co pięć sekund. Licznik istnieje tylko w pamięci procesu. Gdyby proces uruchomił się ponownie, zacząłby od jedynki.
+
+## Krok 2: Migracja na żywo
+
+<TutorialStep number={2} />
+
+Komunikaty opisują kolejne etapy: faza pierwsza przesyła 2 GB głównych danych, gdy źródło pozostaje online, a potem wiersz przełączenia podaje faktyczny `DOWNTIME`. Tutaj było to około 4 sekund, w których skopiowano około 23 MB, przy repozytorium o rozmiarze dwóch gigabajtów.
+
+## Krok 3: Sprawdź nowe miejsce
+
+<TutorialStep number={3} />
+
+Na maszynie docelowej `pulse` jest zamontowane, Docker działa, kontenery są uruchomione.
+
+## Krok 4: Źródło jest zatrzymane
+
+<TutorialStep number={4} />
+
+Maszyna źródłowa nadal wymienia repozytorium, ale z jego faktycznym stanem: niezamontowane, bez Dockera, zero kontenerów. Nic już tam nie działa. Obraz jest celowo zachowywany jako podstawa dla następnego [przesyłania przyrostowego](/pl/docs/tutorial-delta-transfer), więc przyszłe przesłanie z powrotem będzie tanie.
+
+## Krok 5: Licznik liczy dalej
+
+<TutorialStep number={5} />
+
+`memory counter=17`, potem 18, 19, 20... Ruszył dokładnie od miejsca, w którym zamroził go punkt kontrolny, zamiast wrócić do jedynki. To właśnie przeniesiona pamięć procesu; aplikacja nawet nie zauważyła, że zmieniła maszynę.
+
+> Bez `--checkpoint` migracja nadal przenosi dysk i kontenery; na maszynie docelowej kontenery uruchamiają się od nowa, zamiast wznowić pracę w miejscu przerwania.
+
+---
+
+Dalej: [Przesyłanie przyrostowe](/pl/docs/tutorial-delta-transfer).

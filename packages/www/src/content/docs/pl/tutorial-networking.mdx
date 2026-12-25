@@ -1,0 +1,69 @@
+---
+title: "Sieć i domeny"
+description: "Udostępnij aplikację w internecie z domeną, automatycznym TLS i reverse proxy Traefik."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: pl
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: sieć i domeny](/assets/tutorials/tutorial-networking.cast)
+
+# Sieć i domeny
+
+Twoja aplikacja działa, ale nikt jeszcze nie może się z nią połączyć. W tym samouczku skonfigurujesz prawdziwą domenę, automatyczny TLS przez Let's Encrypt i proxy Traefik, które samo wykrywa twoje kontenery. Potrzebujesz domeny w Cloudflare i tokenu API.
+
+## Cztery kroki
+
+![Token, konfiguracja, wysłanie, wdrożenie](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Pobierz** token API Cloudflare.
+2. **Skonfiguruj** infrastrukturę w `rdc`.
+3. **Wyślij** ją na serwer.
+4. **Wdróż** proxy.
+
+## Krok 1: Token API Cloudflare
+
+W panelu Cloudflare przejdź do **My Profile → API Tokens** i utwórz token z uprawnieniem **Zone DNS Edit**. Skopiuj wartość tokenu. Zobaczysz ją tylko raz.
+
+## Krok 2: Skonfiguruj infrastrukturę
+
+Podaj `rdc` swój publiczny adres IP, domenę bazową, adres e-mail do certyfikatów i token. `--cert-email` i `--cf-dns-token` są wspólne dla wszystkich twoich maszyn, więc ustawiasz je tylko raz.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Krok 3: Wyślij na serwer
+
+<TutorialStep number={3} />
+
+To automatycznie tworzy rekordy DNS w Cloudflare i przygotowuje konfigurację proxy na serwerze.
+
+## Krok 4: Wdróż proxy
+
+Samo proxy jeszcze nie działa. Wdróż je z wbudowanego szablonu `proxy`, w małym repozytorium o nazwie `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+To wszystko. Traefik już działa. Twoja aplikacja jest dostępna pod adresem:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik co 5 sekund wykrywa twoje kontenery. Certyfikaty TLS z Let's Encrypt są pobierane automatycznie. Ręczna konfiguracja proxy nie jest potrzebna.
+
+---
+
+Dalej: [Tryb produkcyjny](/pl/docs/tutorial-production-mode).

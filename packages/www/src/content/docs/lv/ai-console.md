@@ -1,0 +1,62 @@
+---
+title: MI tīmekļa portālā
+description: Konsoles asistenta tērzēšana, MI sniedzēju saraksts un MI izmantošanas un kredītu lapa Rediacc tīmekļa portālā.
+category: Guides
+tags:
+  - account
+  - ai-agents
+subcategory: account
+order: 17
+language: lv
+sourceHash: "99be1229ad320713"
+---
+
+Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc AI kredītu atlikums. Tērzēšana savu MI profilu lasa no šifrētās konfigurācijas, tāpēc, kamēr konfigurācija ir bloķēta, sūtīšana nav pieejama ([Konfigurāciju krātuve](/lv/docs/config-storage)).
+
+## Asistenta tērzēšana
+
+Tērzēšana adresē **/account/console/ai** ir saruna ar modeli, kas var lasīt un pārvaldīt organizācijas infrastruktūru ar tām pašām komandām kā [tīmekļa konsole](/lv/docs/web-console). Tā atbild uz jautājumiem, piemēram, kuri repozitoriji darbojas, kad pēdējo reizi veidota katra rezerves kopija un vai viss ir kārtībā, un pēc tam attiecīgi rīkojas.
+
+1. Atveriet tērzēšanu un ierakstiet jautājumu vai norādījumu. Apturēšanas poga pārtrauc atbildi, kas vēl tiek straumēta.
+2. Lai nebūtu jānosauc resurss, atveriet tērzēšanu no ierīces vai repozitorija lapas, un resurss tiks pievienots kā konteksts.
+3. Ja vajag, izvēlieties modeli un piepūles līmeni. Pēc noklusējuma abus ņem no sniedzēja profila, un tie attiecas uz nākamo ziņu.
+4. Pārbaudiet katru komandu, ko tērzēšana aiztur apstiprināšanai. Tērzēšana parāda pilnu komandu, un apstiprinājums to izpilda vienu reizi. Dažiem apstiprinājumiem vajag pieskārienu piekļuves atslēgai. Režīms „Atļaut ar risku” neattiecas uz komandām, ko piedāvā MI ([Apstiprinājumi](/lv/docs/config-storage#approvals)).
+
+MI var kļūdīties. Pirms dažiem soļiem tas jautā, bet citi soļi var notikt bez jautājuma: tas lasa žurnālus un failus, veido rezerves momentuzņēmumus, veido atzarojumus un veic atzarojumā izmaiņas, kuras var atsaukt. Čaulas komanda, kas atzarojumā ir atļauta, var tur izdzēst failus. Pirms sākat, sagatavojiet pārbaudītu rezerves kopiju.
+
+Rediģētai ziņai saglabājas iepriekšējā versija, un versiju bultiņas pārslēdz zarus. Sarunas ir sakārtotas pēc nesenās izmantošanas, un tās var piespraust, atvērt atkārtoti un dzēst. Lai atvērtu saglabātu sarunu, konfigurācijai jābūt atbloķētai. Skaitītāji pie atbildes rāda ievades un izvades tekstvienības, un, ja sniedzējs ir Rediacc AI, kredītu nozīmīte rāda atlikumu.
+
+## MI sniedzēji
+
+Saraksts adresē **/account/console/ai-providers** nosaka, kurus modeļus asistents var izmantot. Sniedzējs ir profils: sagatave (piemēram, Anthropic vai pielāgots galapunkts), pamata URL, modelis, maksimālais izvades apjoms un neobligāts noklusējuma piepūles līmenis. Atslēgas ieraksta šifrētajā konfigurācijā, un kontu serveris tās glabā tikai šifrētā veidā. Tērzēšanai mitinātais komandu pakalpojums savā darba atmiņā atver tikai izmantotā pakalpojumu sniedzēja atslēgu ([ko tas atver un uz cik ilgu laiku](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). Ja komandu pakalpojums ir pašu uzturēts, Rediacc tās atvērt nevar.
+
+1. Izvēlieties **Pievienot sniedzēju**, aizpildiet profilu un saglabājiet. Rediģēšana maina esošu profilu, un, ja atslēgas lauku atstāj tukšu, saglabājas iepriekšējā atslēga.
+2. Izvēlieties **Pārbaudīt**. Īstā izsaukumā modelim jāizmanto testa rīks un jāatbild. Rezultātā redzams, vai pārbaude izdevās, tās iemesls, HTTP statuss, aizkave un novērotās iespējas (straumēšana, rīki).
+3. Izvēlieties **Noteikt kā noklusējumu**, lai norādītu profilu, ar kuru asistents sāk. **Noņemt** to izdzēš no konfigurācijas.
+
+Sniedzēji attiecas uz konkrētu konfigurāciju. Organizācijas sniedzēji attiecas uz visām komandām, kurām nav savu, un komandas sniedzējiem šajā komandā ir priekšroka. Organizācijas sniedzējus pārvalda īpašnieki un administratori, komandas sniedzējus pārvalda komandas administratori. Modeļu politikas bloks tajā pašā lapā ierobežo, kurus modeļus dalībnieki drīkst lietot.
+
+## Rediacc AI
+
+Ar Rediacc AI organizācijai nav vajadzīga sava pakalpojumu sniedzēja atslēga. Modeli izvēlas Rediacc, un par pieprasījumiem maksā ar kredītiem. To piedāvā Enterprise plānā tajās valstīs, kuras atļauj modeļa pakalpojumu sniedzējs.
+
+1. Īpašnieks vai administrators atver **/account/ai-credits** un organizācijas vārdā pieņem tekstu par Rediacc AI. Dalībnieki var tekstu izlasīt.
+2. Piekrišanu var atsaukt tajā pašā lapā vai ar e-pastu uz [contact@rediacc.com](mailto:contact@rediacc.com). Pēc tam Rediacc AI organizācijai tiek izslēgts.
+
+Anthropic Ireland, Limited atbild tērzēšanā, un Cloudflare, Inc. to pārsūta. Tie ir Rediacc apakšapstrādātāji, un tie ir nosaukti [Datu apstrādes līgumā](/lv/data-processing-agreement). Zināmie noslēpumi pirms tam tiek maskēti; nezināmi noslēpumi un personas dati netiek maskēti. Noslēpumi, kuros ir mazāk par sešām rakstzīmēm, ne vienmēr tiek maskēti. Nelietojiet Rediacc AI ar īpašu kategoriju personas datiem (piemēram, veselības datiem) vai informāciju, uz kuru attiecas profesionālais noslēpums. Cik ilgi glabā tekstu un ierakstus, norādīts [Privātuma politikā](/lv/privacy-policy).
+
+## MI izmantošana un kredīti
+
+Lapā **/account/ai-credits**, kas redzama kā MI cilne konta iestatījumos, ir pārskats par modeļu izmantošanu un Rediacc AI kredītu atlikumu.
+
+1. Izvēlieties periodu. Tas nosaka laika logu visām tabulām.
+2. Apskatiet izmantošanu pa dienām, modeļiem un dalībniekiem: izsaukumi, neizdevušies izsaukumi, ievades, izvades un kešotās tekstvienības. Īpašnieki un administratori redz visus dalībniekus, dalībnieki redz tikai savus datus.
+3. Izvēlieties **Eksportēt CSV**, lai lejupielādētu periodu.
+
+Plānos, kuros ietilpst Rediacc AI, kredītu partijās redzams, cik piešķirts, kad katrai beidzas termiņš, un tās stāvoklis (aktīva, beigusies vai atmaksāta). Zems atlikums tiek atzīmēts, un kredītus pievieno atbalsta dienests. Ja Rediacc AI organizācijai ir izslēgts vai visiem apturēts, tas ir norādīts lapā. Šeit redzama arī izmantošana ar organizācijas pašas sniedzēju atslēgām.
+
+## Saistītās lapas
+
+- [Aģentu darbības](/lv/docs/agentic-operations)
+- [Tīmekļa konsole](/lv/docs/web-console)
+- [Konfigurāciju krātuve](/lv/docs/config-storage)

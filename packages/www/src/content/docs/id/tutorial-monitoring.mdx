@@ -1,0 +1,64 @@
+---
+title: "Pemantauan"
+description: "Lihat kesehatan server dan status repositori Anda secara langsung dari laptop dengan perintah rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: id
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Pemantauan](/assets/tutorials/tutorial-monitoring.cast)
+
+# Pemantauan
+
+Aplikasi Anda sudah di-deploy dan dicadangkan. Sekarang jaga agar tetap sehat. Itulah tugas rdc. `rdc` memberi Anda gambaran lengkap server mana pun (kesehatan, kontainer, repositori) dari laptop Anda.
+
+## Tiga hal yang dapat Anda periksa
+
+![Health, containers, repos](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Kesehatan: informasi sistem
+
+<TutorialStep number={1} />
+
+Anda akan melihat uptime sistem, pemakaian disk, dan status penyimpanan. Jika ada yang salah, Anda akan menemukannya.
+
+## Kontainer
+
+<TutorialStep number={2} />
+
+Untuk setiap kontainer, Anda mendapat nama, status, kesehatan, CPU, dan memori, serta repositori pemiliknya.
+
+## Repositori
+
+<TutorialStep number={3} />
+
+Anda melihat setiap repositori: ukurannya, status pemasangan, status Docker, dan pemakaian disk.
+
+## Semuanya sekaligus
+
+<TutorialStep number={4} />
+
+`rdc machine status` tanpa flag memberi Anda gambaran lengkap: informasi sistem, repositori, dan kontainer. Tambahkan `--system`, `--containers`, `--repositories`, `--services`, `--network`, atau `--block-devices` untuk membatasinya pada bagian itu saja.
+
+## Pemeriksaan lokal
+
+`rdc doctor` memeriksa penyiapan lokal Anda (Node, kunci SSH, agen Rediacc, Docker), terlepas dari server tertentu:
+
+<TutorialStep number={5} />
+
+## Dasar-dasarnya sudah selesai
+
+Sekarang Anda dapat menginstal, mengonfigurasi, men-deploy, membuat fork, membuka aplikasi untuk publik, mengatur autostart, mencadangkan, dan memantau: semuanya dari terminal Anda, semuanya di server Anda sendiri.
+
+Jalur lanjutan dimulai berikutnya: kelola versi repositori Anda seperti kode.
+
+---
+
+Berikutnya: [Branching: Commit & Rollback](/id/docs/tutorial-branching).

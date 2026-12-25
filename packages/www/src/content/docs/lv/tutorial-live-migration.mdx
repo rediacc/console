@@ -1,0 +1,62 @@
+---
+title: "Migrācija darbības laikā"
+description: "Ar vienu komandu un minimālu dīkstāvi pārceliet strādājošu repozitoriju, ieskaitot konteinerus, datubāzi un procesu atmiņu, uz citu ierīci."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: lv
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: migrācija darbības laikā](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migrācija darbības laikā
+
+Serverus nomaina: aparatūra noveco, pakalpojumu sniedzēji mainās, reģioni pārvietojas. `rdc repo migrate` ar vienu komandu pārceļ strādājošu repozitoriju uz citu ierīci, un ar `--checkpoint` līdzi dodas pat procesu atmiņa. Demonstrācijas lietotne `pulse` tur skaitītāju RAM; pēc pārcelšanas tā turpina skaitīt, nevis sāk no sākuma.
+
+## Kā notiek pārcelšana
+
+![Divas fāzes, minimāla dīkstāve](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Pirmajā fāzē pamata apjoms tiek nokopēts, kamēr lietotne turpina darboties. Otrajā fāzē tiek izveidoti aktīvo procesu kontrolpunkti (CRIU, konteineriem ar etiķeti `rediacc.checkpoint=true`), pārsūtīta galīgā delta kopā ar procesu stāvokli, un viss tiek atsākts jaunajā ierīcē. Dīkstāve ir atkarīga no deltas, nevis no datu apjoma.
+
+## 1. solis: pierādījums, skaitītājs RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` un aug par vienu ik pēc piecām sekundēm. Skaitītājs atrodas tikai procesa atmiņā. Ja process tiktu restartēts, tas sāktu no viena.
+
+## 2. solis: migrējiet darbības laikā
+
+<TutorialStep number={2} />
+
+Izvade soli pa solim rāda pārcelšanu: pirmajā fāzē tiek pārsūtīti 2 GB pamata datu, kamēr avots turpina darboties, un pēc tam pārslēgšanās rindā izdrukāts faktiskais `DOWNTIME`. Šeit divu gigabaitu repozitorijam tas bija aptuveni 4 sekundes, kurās tika nokopēti aptuveni 23 MB.
+
+## 3. solis: pārbaudiet jauno mājvietu
+
+<TutorialStep number={3} />
+
+Mērķa ierīcē `pulse` ir piemontēts, Docker darbojas, konteineri strādā.
+
+## 4. solis: avots ir apturēts
+
+<TutorialStep number={4} />
+
+Avots joprojām rāda repozitoriju, bet ar tā īsto stāvokli: nav piemontēts, Docker nedarbojas, nav neviena konteinera. Tur vairs nekas nedarbojas. Attēls apzināti paturēts kā bāze nākamajai [delta pārraidei](/lv/docs/tutorial-delta-transfer), tāpēc vēlāka nosūtīšana atpakaļ ir ātra un prasa maz datu.
+
+## 5. solis: skaitītājs turpināja skaitīt
+
+<TutorialStep number={5} />
+
+`memory counter=17`, tad 18, 19, 20... Tas turpināja tieši tur, kur kontrolpunkts to iesaldēja, nevis atiestatījās uz vienu. Tā procesu atmiņa dodas līdzi; lietotne nemaz nepamanīja, ka nomainījusi ierīci.
+
+> Bez `--checkpoint` migrate tik un tā pārceļ disku un konteinerus; mērķa ierīcē tie startē no jauna, nevis turpina no iesaldētās vietas.
+
+---
+
+Tālāk: [Delta pārraide](/lv/docs/tutorial-delta-transfer).

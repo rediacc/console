@@ -1,0 +1,54 @@
+---
+title: "Atitiktis BDAR"
+description: "Kaip savo serveriuose diegiama Rediacc architektūra atitinka BDAR duomenų apsaugos ir privatumo reikalavimus."
+category: "Legal"
+tags:
+  - compliance
+subcategory: regulations
+order: 1
+language: lt
+sourceHash: "a3a5a5b88f3b079d"
+---
+
+Bendrasis duomenų apsaugos reglamentas (BDAR) nustato, kaip renkami, tvarkomi ir saugomi ES esančių asmenų asmens duomenys. Visas tekstas: [Reglamentas (ES) 2016/679](https://gdpr-info.eu/).
+
+Rediacc diegiama kliento serveriuose, todėl saugyklų duomenys lieka jo įrenginiuose, o klientas sprendžia, kas juose yra. Šiame puslapyje atitinkami straipsniai susiejami su produkto veikimu. Teisinė atsakomybė lieka duomenų valdytojui.
+
+## Straipsnių atitikmenys
+
+| Straipsnis | Reikalavimas | Rediacc galimybė |
+|---------|-------------|--------------------|
+| [5 str.](https://gdpr-info.eu/art-5-gdpr/), principai | Duomenų kiekio mažinimas, vientisumas, konfidencialumas | Atšakos kuriamos tame pačiame įrenginyje neperduodant duomenų tinklu. Kiekviena saugykla ramybės būsenoje šifruojama savo raktu. |
+| [17 str.](https://gdpr-info.eu/art-17-gdpr/), ištrynimas | Paprašius ištrinti asmens duomenis | `rdc repo delete` pašalina saugyklą ir jos duomenis iš įrenginio. Apie atsargines kopijas žr. skyrių „Ištrynimas“ toliau. |
+| [25 str.](https://gdpr-info.eu/art-25-gdpr/), pritaikytoji duomenų apsauga | Privatumas pagal numatytuosius nustatymus | Šifravimas visada įjungtas. Saugyklos izoliuotos viena nuo kitos. Konfigūracijų duomenų saugykla šifruojama kliento pusėje. |
+| [28 str.](https://gdpr-info.eu/art-28-gdpr/), duomenų tvarkytojas | Trečiųjų šalių atliekamas tvarkymas | Atšakos ir klonai lieka kliento įrenginiuose. Atsarginės kopijos siunčiamos į kliento pasirinktas paskirties vietas; Rediacc debesijos duomenų saugykla veikia JAV įmonės Cloudflare infrastruktūroje ir gauna jas užšifruotas. To, ką perskaito debesijos komandų paslauga ir DI pokalbis, tvarkytojas yra Rediacc. |
+| [30 str.](https://gdpr-info.eu/art-30-gdpr/), įrašai | Duomenų tvarkymo veiklos įrašai | Audito žurnalas apima autentifikavimą, API žetonus, konfigūracijų duomenų saugyklos operacijas, licencijavimą ir įrenginių operacijas; iš portalo veiklos puslapio jį galima eksportuoti JSON formatu. |
+| [32 str.](https://gdpr-info.eu/art-32-gdpr/), saugumas | Tinkamos techninės priemonės | Šifravimas ramybės būsenoje, saugyklų izoliavimas, prieiga prie įrenginių tik per SSH, apibrėžtos apimties API žetonai ir pasirenkamas dviejų veiksnių autentifikavimas. |
+| [33 str.](https://gdpr-info.eu/art-33-gdpr/), pranešimas apie pažeidimą | Pranešimas per 72 valandas | Incidento laikmačiai skaičiuoja 72 valandas nuo sužinojimo, o etapinėse ataskaitose laukai susieti su 33 straipsnio 3 dalimi. |
+
+## Ištrynimas
+
+`rdc repo delete` pašalina saugyklos tomą įrenginyje. Du dalykai lieka, jei jais nepasirūpinama:
+
+- **Debesijos atsarginės kopijos** baigia galioti pagal savo tvarkaraštį. Kad jos būtų ištrintos anksčiau, pridėkite `--purge-backups`: trynimas prasideda, kai baigiasi paskyrai taikomas [trynimo atidėjimas](/lt/docs/backup-restore-retention#delayed-destruction), pagal numatytuosius nustatymus po 7 dienų. Kai atidėjimas yra 0, trynimas prasideda iš karto.
+- **Archyvuoti konfigūracijos įrašai.** Ištrintos atšakos konfigūracijos įrašą galima atkurti, kol jis negrįžtamai nepašalinamas su `rdc repo admin archive purge <name>`; ši komanda ištrina ir jos disko raktą.
+
+Kopijas kituose įrenginiuose, atsargines kopijas kitose paskirties vietose ir eksportuotus failus turi pašalinti pats klientas.
+
+## Pranešimas apie pažeidimą
+
+Mokamuose planuose funkcija Incident Response įrašo pasirinktų saugyklų tinklo srautų duomenis, pateikia tyrimo eigą laiko tvarka ir, paskelbus incidentą, paleidžia 24 valandų, 72 valandų ir vieno mėnesio laikmačius. Srautų įrašai rodo duomenų kiekį ir paskirtį, bet ne turinį. Ar apie pažeidimą reikia pranešti ir kas pateikiama, sprendžia duomenų valdytojas. Žr. [Incidentų ataskaitos](/lt/docs/incident-reports).
+
+## Ne gamybinės kopijos
+
+Gamybinės aplinkos atšakoje yra gamybiniai duomenys. Po atšakos sukūrimo Rediaccfile funkcija `up()` gali paleisti valymo scenarijus, pavyzdžiui, pašalinti asmens duomenis iš duomenų bazių ir žetonus iš seansų, kad kūrimo kopijose liktų struktūra be tapatybių. Rediacc tokių scenarijų automatiškai nepaleidžia; juos rengia pats klientas.
+
+## Duomenų valdytojas ir tvarkytojas
+
+Saugyklų duomenų atžvilgiu klientas yra ir valdytojas, ir tvarkytojas. To, ką [debesijos komandų paslauga](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ir DI pokalbis perskaito iš saugyklų, tvarkytojas yra Rediacc. Jei organizacija yra priėmusi tekstą apie Rediacc AI, į pokalbį kaip Rediacc pagalbinis duomenų tvarkytojas atsako Anthropic Ireland, Limited, o Cloudflare, Inc. jį perduoda. Rediacc valdo paskyrų paslaugą, kuri tvarko paskyros duomenis, pavyzdžiui, narių el. pašto adresus, licencijavimo įrašus ir audito įvykius, ir laiko konfigūracijas bei debesijos atsargines kopijas, užšifruotas kliento turimais raktais. Ši paslauga veikia JAV įmonės Cloudflare infrastruktūroje, nebent klientas ją paleidžia savo serveryje. Regiono pasirinkimas yra galutinis: žr. [Duomenų regionai](/lt/docs/data-regions).
+
+## Susiję puslapiai
+
+- [Atitikties apžvalga](/lt/docs/legal-overview)
+- [Duomenų suverenitetas](/lt/docs/legal-data-sovereignty)
+- [Konfigūracijų duomenų saugykla](/lt/docs/config-storage)

@@ -1,0 +1,62 @@
+---
+title: "Live migratie"
+description: "Verplaats een draaiende repository, inclusief containers, database en procesgeheugen, met één opdracht en minimale downtime naar een andere machine."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: nl
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: live migratie](/assets/tutorials/tutorial-live-migration.cast)
+
+# Live migratie
+
+Servers worden vervangen: hardware veroudert, providers veranderen, regio's verhuizen. `rdc repo migrate` verplaatst een draaiende repository met één opdracht naar een andere machine, en met `--checkpoint` reist zelfs het procesgeheugen mee. De demo-app, `pulse`, houdt een teller in het RAM-geheugen bij; na de verhuizing telt die door in plaats van opnieuw te beginnen.
+
+## Hoe de verhuizing verloopt
+
+![Twee fasen, minimale downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Fase één kopieert het grootste deel terwijl de app blijft draaien. Fase twee maakt een checkpoint van de draaiende processen (CRIU, voor containers met het label `rediacc.checkpoint=true`), brengt de laatste delta en de procestoestand over en hervat alles op de nieuwe machine. De downtime is de delta, niet de gegevens.
+
+## Stap 1: het bewijs, een teller in het geheugen
+
+<TutorialStep number={1} />
+
+`memory counter=6` en oplopend, één tik per vijf seconden. De teller staat alleen in het procesgeheugen. Zou het proces opnieuw starten, dan begon hij weer bij één.
+
+## Stap 2: verhuis de app live
+
+<TutorialStep number={2} />
+
+De uitvoer vertelt wat er gebeurt: fase één draagt het grootste deel van 2 GB over terwijl de bron online blijft, en daarna toont de regel van de overschakeling de werkelijke `DOWNTIME`. Hier was dat ongeveer 4 seconden, waarin ongeveer 23 MB werd gekopieerd, voor een repository van twee gigabyte.
+
+## Stap 3: controleer de nieuwe plek
+
+<TutorialStep number={3} />
+
+Op de doelmachine is `pulse` aangekoppeld, Docker is actief en de containers draaien.
+
+## Stap 4: de bron is gestopt
+
+<TutorialStep number={4} />
+
+De bron toont de repository nog wel, maar met de echte status: niet aangekoppeld, geen Docker, nul containers. Daar draait niets meer. De image wordt bewust bewaard als basis voor de volgende [deltaoverdracht](/nl/docs/tutorial-delta-transfer), zodat later terugpushen goedkoop is.
+
+## Stap 5: de teller telde door
+
+<TutorialStep number={5} />
+
+`memory counter=17`, dan 18, 19, 20... De teller ging precies verder waar het checkpoint hem had bevroren, in plaats van terug naar één te gaan. Dat is procesgeheugen dat meereist; de app heeft niet gemerkt dat hij van machine wisselde.
+
+> Zonder `--checkpoint` verhuist migrate nog steeds de schijf en de containers; die starten dan opnieuw op de doelmachine in plaats van midden in hun werk door te gaan.
+
+---
+
+Volgende: [Deltaoverdracht](/nl/docs/tutorial-delta-transfer).

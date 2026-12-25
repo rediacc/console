@@ -1,0 +1,62 @@
+---
+title: "Élő átköltöztetés"
+description: "Költöztessen át egy futó adattárat konténerekkel, adatbázissal és a folyamatok memóriájával együtt egy másik gépre, egyetlen paranccsal és minimális leállással."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: hu
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: élő átköltöztetés](/assets/tutorials/tutorial-live-migration.cast)
+
+# Élő átköltöztetés
+
+A kiszolgálókat lecserélik: a hardver elöregszik, a szolgáltatók és a régiók változnak. Az `rdc repo migrate` egyetlen paranccsal átköltöztet egy futó adattárat egy másik gépre, a `--checkpoint` kapcsolóval pedig még a folyamatok memóriája is átkerül. A `pulse` demóalkalmazás a RAM-ban tart egy számlálót; az átköltöztetés után folytatja a számolást, nem kezdi elölről.
+
+## Hogyan költözik
+
+![Két fázis, minimális leállás](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Az első fázis átmásolja az adatok nagy részét, miközben az alkalmazás tovább fut. A második fázis ellenőrzőpontot készít az élő folyamatokról (CRIU, a `rediacc.checkpoint=true` címkéjű konténereknél), átviszi a végső deltát a folyamatállapottal együtt, és az új gépen mindent folytat. A leállás a deltától függ, nem az adatmennyiségtől.
+
+## 1. lépés: a bizonyíték, egy számláló a RAM-ban
+
+<TutorialStep number={1} />
+
+`memory counter=6`, és emelkedik, öt másodpercenként egy ütem. A számláló csak a folyamat memóriájában él. Ha a folyamat újraindulna, egytől kezdené.
+
+## 2. lépés: költöztesse át, élőben
+
+<TutorialStep number={2} />
+
+A kimenet végigköveti a költözést: az első fázis átviszi a 2 GB-os adattömeget, miközben a forrás online marad, majd az átállási sor kiírja a tényleges `DOWNTIME` értéket. Itt nagyjából 4 másodperc volt, amely alatt körülbelül 23 MB másolódott át, egy kétgigabájtos adattárnál.
+
+## 3. lépés: ellenőrizze az új helyet
+
+<TutorialStep number={3} />
+
+A célgépen a `pulse` csatolva van, a Docker fut, a konténerek futnak.
+
+## 4. lépés: a forrás leállt
+
+<TutorialStep number={4} />
+
+A forrás továbbra is felsorolja az adattárat, de a valós állapotában: nincs csatolva, nincs Docker, nulla konténer. Ott már semmi nem fut. A lemezképet szándékosan megtartjuk a következő [delta-átvitel](/hu/docs/tutorial-delta-transfer) alapjául, így egy későbbi visszaküldés olcsó.
+
+## 5. lépés: a számláló tovább számolt
+
+<TutorialStep number={5} />
+
+`memory counter=17`, majd 18, 19, 20... Pontosan ott folytatta, ahol az ellenőrzőpont befagyasztotta, nem indult újra egytől. Így költözik a folyamat memóriája is; az alkalmazás észre sem vette, hogy gépet váltott.
+
+> A `--checkpoint` nélkül a migrate továbbra is átviszi a lemezt és a konténereket; ezek a célgépen újonnan indulnak, nem a megszakított állapotból folytatódnak.
+
+---
+
+Következő: [Delta-átvitel](/hu/docs/tutorial-delta-transfer).

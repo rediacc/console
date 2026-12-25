@@ -1,0 +1,52 @@
+---
+title: "Uw eerste repository aanmaken"
+description: "Maak een versleutelde repository op uw server aan en open die in VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: nl
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: uw eerste repository aanmaken](/assets/tutorials/tutorial-create-repo.cast)
+
+# Uw eerste repository aanmaken
+
+Een Rediacc-repository is dus één versleuteld bestand op uw server. Koppel het en u krijgt een map met een eigen Docker-daemon en eigen applicatiegegevens, afgeschermd van al het andere op de machine.
+
+Zie het als een USB-stick voor productie: op de schijf een bestand, in gebruik een server.
+
+## Een bestand op de schijf, een omgeving na het aankoppelen
+
+![Een versleuteld bestand wordt als geïsoleerde map aangekoppeld](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Op de schijf is het versleuteld met een eigen sleutel. Na het aankoppelen krijgt u:
+
+- Een eigen Docker-daemon (los van die van de host)
+- Applicatiegegevens in het versleutelde volume
+- Eigen IP-adressen die niet botsen met iets anders op de machine
+
+Repository's zijn verplaatsbaar. Kopieer er een tussen machines, maak er een back-up van of fork die (forks zijn bijna direct klaar en kosten altijd evenveel tijd: een repo van 100 GB forkt net zo snel als een van 1 GB). Elke repo is afgeschermd van elke andere repo op dezelfde server. Die isolatie is waar het om draait.
+
+## Er een aanmaken
+
+<TutorialStep number={1} />
+
+Dit maakt een versleutelde repository van 2 GB aan en koppelt die aan. Controleer:
+
+<TutorialStep number={2} />
+
+## Openen in VS Code
+
+<TutorialStep number={3} />
+
+VS Code opent via SSH in de repository. De werkruimte is in het begin bewust leeg. Alles wat u hier aanmaakt, staat in het versleutelde volume en is onzichtbaar voor elke andere repo op de machine.
+
+---
+
+Volgende: [Uw eerste app deployen](/nl/docs/tutorial-deploy-app).

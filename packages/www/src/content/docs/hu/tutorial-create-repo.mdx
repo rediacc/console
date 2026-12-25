@@ -1,0 +1,52 @@
+---
+title: "Az első adattár létrehozása"
+description: "Hozzon létre egy titkosított adattárat a kiszolgálón, és nyissa meg a VS Code-ban."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: hu
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: az első adattár létrehozása](/assets/tutorials/tutorial-create-repo.cast)
+
+# Az első adattár létrehozása
+
+Egy Rediacc-adattár egyetlen titkosított fájl a kiszolgálón. Csatolja, és kap egy mappát saját Docker-démonnal és saját alkalmazásadatokkal, a gépen lévő minden mástól elzárva.
+
+Gondoljon rá úgy, mint egy pendrive-ra az éles üzemhez: nyugalomban fájl, futás közben kiszolgáló.
+
+## Lemezen fájl, csatolva környezet
+
+![A titkosított fájl elkülönített mappaként csatolódik](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+A lemezen saját kulccsal titkosított. Csatoláskor ezt kapja:
+
+- Dedikált Docker-démon (a gazdagépétől elkülönítve)
+- Alkalmazásadatok a titkosított köteten belül
+- Saját IP-címek, amelyek nem ütköznek semmivel a gépen
+
+Az adattárak mozgathatók. Másolhatja gépek között, menthet róla, vagy forkolhatja (a forkolás szinte azonnali, és mindig ugyanannyi ideig tart: egy 100 GB-os adattár ugyanolyan gyorsan forkolható, mint egy 1 GB-os). Minden adattár el van zárva a kiszolgáló többi adattárától. Ez az elkülönítés a lényeg.
+
+## Hozzon létre egyet
+
+<TutorialStep number={1} />
+
+Ez létrehoz egy 2 GB-os titkosított adattárat, és csatolja. Ellenőrizze:
+
+<TutorialStep number={2} />
+
+## Nyissa meg a VS Code-ban
+
+<TutorialStep number={3} />
+
+A VS Code SSH-n keresztül az adattáron belül nyílik meg. A munkaterület szándékosan üresen indul. Bármi, amit itt létrehoz, a titkosított köteten belül marad, és a gép egyetlen másik adattára sem látja.
+
+---
+
+Következő: [Az első alkalmazás telepítése](/hu/docs/tutorial-deploy-app).

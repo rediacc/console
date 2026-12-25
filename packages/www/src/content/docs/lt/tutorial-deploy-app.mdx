@@ -1,0 +1,58 @@
+---
+title: "Pirmosios programos diegimas"
+description: "Paleiskite konteineriuose veikiančią programą iš įtaisyto šablono naudodami `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: lt
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: pirmosios programos diegimas](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Pirmosios programos diegimas
+
+Turite tuščią saugyklą. `rdc` turi įtaisytų šablonų, todėl tikras programas galite paleisti nerašydami `docker-compose` nuo nulio. Pasirinkite šabloną, pritaikykite jį ir paleiskite.
+
+## Pasirinkti, pritaikyti, paleisti
+
+![Pasirinkite šabloną, pritaikykite ir paleiskite](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## 1 žingsnis: pasirinkite
+
+<TutorialStep number={1} />
+
+Rasite paruoštų sprendimų įprastoms programoms: Postgres, Redis, žiniatinklio serveriams ir kitoms.
+
+## 2 žingsnis: pritaikykite
+
+<TutorialStep number={2} />
+
+Atlikta. Šablono failai nukopijuojami į saugyklą.
+
+## 3 žingsnis: pažiūrėkite, kas atsirado
+
+<TutorialStep number={3} />
+
+Du failai: `docker-compose.yml`, aprašantis konteinerius, ir `Rediaccfile`, apibrėžiantis, kas vyksta programą paleidžiant ir stabdant (jos `up` ir `down` gyvavimo ciklo kabliai). `2>/dev/null` paslepia prisijungimo žurnalus, todėl rodomas tik failų sąrašas.
+
+## 4 žingsnis: paleiskite
+
+<TutorialStep number={4} />
+
+CLI paleidžia konteinerius, prijungia šifruotą tomą ir paruošia šios saugyklos izoliuotą Docker demoną. (Jau esate saugyklos smėliadėžėje per VS Code? `renet dev up` yra lygiavertė alternatyva smėliadėžės viduje.)
+
+## 5 žingsnis: patikrinkite
+
+<TutorialStep number={5} />
+
+`docker ps` čia išvardija tik šios saugyklos konteinerius. Kitos saugyklos tame pačiame serveryje naudoja atskirus Docker demonus: jų konteineriai iš čia visiškai nematomi. Tam ši izoliacija ir skirta: galite laisvai bandyti neliesdami gretimų paslaugų.
+
+---
+
+Toliau: [Darbas su saugykla](/lt/docs/tutorial-work-with-repo).

@@ -1,0 +1,58 @@
+---
+title: "Instalasi"
+description: "Instal CLI rdc di laptop Anda dengan satu perintah dan verifikasi dengan rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: id
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Instalasi](/assets/tutorials/tutorial-installation.cast)
+
+# Instalasi
+
+Menginstal `rdc` terdiri dari tiga langkah: buka halaman instalasi, pilih sistem operasi Anda, tempel perintahnya ke terminal. Semuanya biasanya selesai dalam satu atau dua menit.
+
+## Tiga langkah
+
+![Three steps overview](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Buka [halaman instalasi](/id/install).
+2. Pilih sistem operasi Anda.
+3. Salin perintah instalasi dan tempelkan ke terminal Anda.
+
+## Langkah 1: Instal CLI
+
+<TutorialStep number={1} />
+
+Halaman instalasi membuat perintah yang tepat untuk Anda. Di Windows (PowerShell), perintah satu baris yang setara adalah:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## Langkah 2: Verifikasi instalasi
+
+<TutorialStep number={2} />
+
+Jalankan `rdc doctor` untuk memeriksa Node, SSH, dan dependensi `rdc` lainnya serta melaporkan kekurangan yang ada.
+
+## Mengapa `rdc` ada di laptop Anda
+
+![rdc on your laptop, the Rediacc agent on the server](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` adalah CLI di laptop Anda. Server menjalankan agen Rediacc, yang diinstal dan dikendalikan oleh `rdc` lewat SSH. Anda tidak pernah perlu masuk ke server lewat SSH secara manual. `rdc` yang menanganinya. Itulah modelnya: satu alat di mesin Anda, tanpa apa pun yang perlu dikelola langsung di server.
+
+Penyiapan server dibahas dalam dua tutorial berikutnya. Prosesnya lebih rumit daripada instalasi CLI, tetapi Anda hanya melakukannya sekali per mesin.
+
+Setiap tutorial berdiri sendiri: mesin, konfigurasi, dan repositori yang dipakai disiapkan di dalamnya, dan tidak ada sisa dari satu tutorial yang terbawa ke tutorial berikutnya.
+
+---
+
+Berikutnya: [Konfigurasi Kunci SSH](/id/docs/tutorial-ssh-keys).

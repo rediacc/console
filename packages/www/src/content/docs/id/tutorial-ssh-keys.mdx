@@ -1,0 +1,51 @@
+---
+title: "Konfigurasi Kunci SSH"
+description: "Konfigurasikan kunci SSH Anda agar rdc dapat terhubung ke server tanpa kata sandi."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: id
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Konfigurasi kunci SSH](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Konfigurasi Kunci SSH
+
+Kunci SSH memungkinkan Anda mengakses server tanpa kata sandi. Ini SSH biasa, tidak bergantung pada `rdc`: Anda membuat satu kunci di laptop, lalu mengizinkannya di setiap server.
+
+## Cara kerjanya
+
+![Buat kunci, lalu izinkan di setiap server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Buat** kunci SSH di laptop Anda. Cukup sekali untuk seterusnya.
+2. **Izinkan** kunci itu di setiap server dengan `ssh-copy-id`. Ulangi untuk setiap server.
+
+## Langkah 1: Buat kunci
+
+Jika Anda sudah punya kunci yang ingin dipakai, lewati langkah ini. Jika belum:
+
+<TutorialStep number={1} />
+
+`ed25519` adalah default modern: kecil, cepat, dan didukung dengan baik.
+
+## Langkah 2: Izinkan di server pertama Anda
+
+<TutorialStep number={2} />
+
+Ganti `<user>` dan `<server-ip>` dengan pengguna SSH dan IP server Anda. Anda akan diminta memasukkan kata sandi server untuk terakhir kali. Setelah itu, autentikasi kata sandi tidak diperlukan lagi.
+
+## Langkah 3: Izinkan di server lainnya
+
+<TutorialStep number={3} />
+
+Ulangi `ssh-copy-id` untuk setiap mesin yang Anda kelola. Hanya itu yang dibutuhkan SSH. Di tutorial berikutnya, `rdc` memakai kunci ini secara otomatis.
+
+---
+
+Berikutnya: [Menambahkan Server Pertama Anda](/id/docs/tutorial-add-server).

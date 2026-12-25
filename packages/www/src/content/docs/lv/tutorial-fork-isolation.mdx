@@ -1,0 +1,52 @@
+---
+title: "Atzarojumu izolācija darbībā"
+description: "Atzarojiet strādājošu PostgreSQL + pgAdmin lietotni un rediģējiet to līdzās oriģinālam: uzskatāms pierādījums, ka atzarojumi ir neatkarīgi."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: lv
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: atzarojumu izolācija darbībā](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Atzarojumu izolācija darbībā
+
+[Atzarošanas pamācībā](/lv/docs/tutorial-forking) bija redzamas komandas. Šajā redzams, ko tās nozīmē: strādājošu datubāzes lietotni nokopē dažās sekundēs un brīvi rediģē pārlūkā, bet oriģināls paliek neskarts.
+
+## Sākuma stāvoklis
+
+![Strādājoša datubāze un tās dvīne](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Īsts PostgreSQL ar pgAdmin saskarni, kas darbojas serverī. Atzarojums ir tūlītējs visa tā dvīnis: izveides brīdī dati ir tie paši, pēc tam katrs dzīvo pilnīgi atsevišķi.
+
+## 1. solis: strādājošā lietotne
+
+<TutorialStep number={1} />
+
+## 2. solis: atzarojiet to
+
+<TutorialStep number={2} />
+
+Video abus pgAdmin atver pārlūkā. Oriģināls prasa pierakstīties, jo produkcijas vide paliek aizsargāta. Atzarojums atveras uzreiz darba vidē: atzarojumi ir vienreizlietojamas smilškastes, tāpēc pierakstīšanās nav vajadzīga (to izlemj pats repozitorijs pēc tā, vai tas ir atzarojums).
+
+## 3. solis: divas pasaules, viens serveris
+
+<TutorialStep number={3} />
+
+Atzarojumā rediģējiet, dzēsiet, salauziet jebko. Oriģināls turpina darboties. Atzarošanas brīdī tabulas ir tās pašas, pēc tam tās ir neatkarīgas.
+
+## 4. solis: izmetiet to
+
+<TutorialStep number={4} />
+
+Izveide aizņem sekundes, izmešana arī. Tāpēc „klonēt produkcijas vidi, neko nesalauzt” kļūst par ikdienas ieradumu, nevis īpašu notikumu.
+
+---
+
+Tālāk: [Noslēpumu pārvaldība](/lv/docs/tutorial-managing-secrets).

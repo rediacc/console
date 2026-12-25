@@ -1,0 +1,60 @@
+---
+title: "Praca z repozytorium"
+description: "Przekieruj port tunelem do przeglądarki, uruchamiaj polecenia w piaskownicy i synchronizuj pliki między laptopem a repozytorium."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: pl
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: praca z repozytorium](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Praca z repozytorium
+
+Twoja aplikacja działa, ale na razie widać ją tylko przez `docker ps`. Codzienną pracę obsługują trzy polecenia: **tunnel**, aby zobaczyć aplikację w przeglądarce, **term**, aby uruchamiać polecenia w piaskownicy, i **sync**, aby przenosić pliki między laptopem a repozytorium.
+
+## Trzy codzienne polecenia
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: otwórz aplikację w przeglądarce.
+2. **Term**: uruchom polecenie w piaskownicy.
+3. **Sync**: przenoś pliki w obie strony.
+
+## Tunnel: zobacz aplikację w przeglądarce
+
+Aplikacja działa na serwerze, nie na laptopie. Przekieruj port kontenera przez SSH:
+
+<TutorialStep number={1} />
+
+Otwórz w przeglądarce adres, który wypisze polecenie, na przykład `localhost:3000`. Twoja aplikacja jest na miejscu. Gdy skończysz, naciśnij `Ctrl+C`.
+
+## Term: uruchamiaj polecenia w repozytorium
+
+Gdy potrzebujesz tylko powłoki, obejdź się bez VS Code. Wejdź do piaskownicy repozytorium i uruchamiaj dowolne polecenia na jego demonie Docker:
+
+<TutorialStep number={2} />
+
+Widzisz tylko kontenery `my-app`, tak samo jak w VS Code.
+
+## Sync: przenoś pliki między laptopem a repozytorium
+
+Jeśli nie masz pewności, najpierw zrób podgląd. `--dry-run` pokazuje, co by się zmieniło, bez faktycznego kopiowania:
+
+<TutorialStep number={3} />
+
+Gdy podgląd wygląda dobrze, wykonaj właściwe przesyłanie:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Trzy polecenia obsługują codzienny cykl pracy.
+
+---
+
+Dalej: [VS Code w przeglądarce](/pl/docs/tutorial-vscode-browser).

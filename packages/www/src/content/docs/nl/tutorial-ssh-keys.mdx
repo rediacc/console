@@ -1,0 +1,51 @@
+---
+title: "SSH-sleutel configureren"
+description: "Configureer uw SSH-sleutel, zodat rdc zonder wachtwoorden met uw servers kan verbinden."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: nl
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: SSH-sleutel configureren](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# SSH-sleutel configureren
+
+Met SSH-sleutels bereikt u uw servers zonder wachtwoorden. Dit is gewoon SSH, los van `rdc`: u genereert één sleutel op uw laptop en autoriseert die daarna op elke server.
+
+## Hoe het werkt
+
+![Genereer een sleutel en autoriseer die op elke server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Genereer** een SSH-sleutel op uw laptop. Eén keer, voorgoed.
+2. **Autoriseer** die op elke server met `ssh-copy-id`. Herhaal dit voor elke server.
+
+## Stap 1: genereer een sleutel
+
+Heeft u al een sleutel die u wilt gebruiken, sla deze stap dan over. Anders:
+
+<TutorialStep number={1} />
+
+`ed25519` is de moderne standaard: klein, snel en goed ondersteund.
+
+## Stap 2: autoriseer uw eerste server
+
+<TutorialStep number={2} />
+
+Vervang `<user>` en `<server-ip>` door de SSH-gebruiker en het IP-adres van uw server. U wordt nog één keer om het wachtwoord van de server gevraagd. Daarna is authenticatie met een wachtwoord niet meer nodig.
+
+## Stap 3: autoriseer eventuele andere servers
+
+<TutorialStep number={3} />
+
+Herhaal `ssh-copy-id` voor elke machine die u beheert. Meer heeft SSH niet nodig. In de volgende tutorial gebruikt `rdc` deze sleutel automatisch.
+
+---
+
+Volgende: [Uw eerste server toevoegen](/nl/docs/tutorial-add-server).

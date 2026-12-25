@@ -1,0 +1,62 @@
+---
+title: "Migrasi Langsung"
+description: "Pindahkan repositori yang sedang berjalan, termasuk kontainer, database, dan memori proses, ke mesin lain dengan satu perintah dan waktu henti minimal."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: id
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Migrasi langsung](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migrasi Langsung
+
+Server pasti diganti: perangkat keras menua, penyedia berganti, wilayah dipindah. `rdc repo migrate` memindahkan repositori yang sedang berjalan ke mesin lain dengan satu perintah, dan dengan `--checkpoint` bahkan memori proses ikut berpindah. Aplikasi demo, `pulse`, menyimpan penghitung di RAM; setelah pemindahan, hitungannya berlanjut, tidak mulai dari awal.
+
+## Cara pemindahannya
+
+![Dua tahap, waktu henti minimal](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Tahap satu menyalin sebagian besar data selagi aplikasi tetap berjalan. Tahap dua membuat checkpoint proses yang hidup (CRIU, untuk kontainer berlabel `rediacc.checkpoint=true`), membawa delta terakhir beserta keadaan proses, dan melanjutkan semuanya di mesin baru. Waktu hentinya adalah delta, bukan seluruh data.
+
+## Langkah 1: Buktinya, sebuah penghitung di RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` dan terus naik, satu detak setiap lima detik. Penghitung hanya hidup di memori proses. Jika proses dimulai ulang, hitungan akan kembali ke satu.
+
+## Langkah 2: Migrasikan selagi berjalan
+
+<TutorialStep number={2} />
+
+Keluarannya menampilkan jalannya pemindahan: tahap satu mentransfer data utama sebesar 2 GB selagi sumber tetap online, lalu baris peralihan mencetak `DOWNTIME` yang sebenarnya. Di sini sekitar 4 detik, dan selama itu sekitar 23 MB disalin, untuk repositori berukuran dua gigabyte.
+
+## Langkah 3: Verifikasi tempat barunya
+
+<TutorialStep number={3} />
+
+Di mesin tujuan, `pulse` sudah terpasang, Docker aktif, kontainer berjalan.
+
+## Langkah 4: Sumber sudah dihentikan
+
+<TutorialStep number={4} />
+
+Sumber masih mencantumkan repositori itu, dengan keadaan yang sebenarnya: tidak terpasang, tanpa Docker, nol kontainer. Tidak ada lagi yang berjalan di sana. Image-nya sengaja disimpan sebagai dasar untuk [transfer delta](/id/docs/tutorial-delta-transfer) berikutnya, sehingga push kembali ke sana nanti hanya perlu mentransfer sedikit data.
+
+## Langkah 5: Penghitung terus menghitung
+
+<TutorialStep number={5} />
+
+`memory counter=17`, lalu 18, 19, 20... Hitungan berlanjut persis dari titik checkpoint membekukannya, bukan kembali ke satu. Itulah memori proses yang ikut berpindah; aplikasi tidak pernah menyadari bahwa mesinnya telah berganti.
+
+> Tanpa `--checkpoint`, migrate tetap memindahkan disk dan kontainer; keduanya dimulai ulang dari awal di tujuan, bukan dilanjutkan dari keadaan terakhirnya.
+
+---
+
+Berikutnya: [Transfer Delta](/id/docs/tutorial-delta-transfer).

@@ -1,0 +1,62 @@
+---
+title: "Perkėlimas veikiant"
+description: "Viena komanda ir su minimalia prastova perkelkite veikiančią saugyklą į kitą įrenginį kartu su konteineriais, duomenų baze ir procesų atmintimi."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: lt
+sourceHash: "b42edd3ee26b13f0"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: perkėlimas veikiant](/assets/tutorials/tutorial-live-migration.cast)
+
+# Perkėlimas veikiant
+
+Serveriai keičiami: aparatinė įranga sensta, keičiasi teikėjai, keliamasi į kitus regionus. `rdc repo migrate` viena komanda perkelia veikiančią saugyklą į kitą įrenginį, o su `--checkpoint` persikelia net procesų atmintis. Demonstracinė programa `pulse` laiko skaitiklį RAM; po perkėlimo ji skaičiuoja toliau, o ne pradeda iš naujo.
+
+## Kaip vyksta perkėlimas
+
+![Du etapai, minimali prastova](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Pirmas etapas nukopijuoja pagrindinę duomenų dalį, kol programa veikia toliau. Antras etapas padaro veikiančių procesų kontrolinį tašką (CRIU, konteineriams su žyma `rediacc.checkpoint=true`), perkelia galutinį skirtumą kartu su procesų būsena, ir naujame įrenginyje viskas tęsiama toliau. Prastova trunka tiek, kiek perkeliamas skirtumas, o ne visi duomenys.
+
+## 1 žingsnis: įrodymas, skaitiklis RAM
+
+<TutorialStep number={1} />
+
+`memory counter=6` ir didėja, po vieną kas penkias sekundes. Skaitiklis gyvena tik proceso atmintyje. Jei procesas būtų paleistas iš naujo, skaičiavimas prasidėtų nuo vieneto.
+
+## 2 žingsnis: perkelkite veikiančią
+
+<TutorialStep number={2} />
+
+Išvestyje matyti perkėlimo eiga: pirmas etapas perkelia 2 GB pagrindinę dalį, kol šaltinis tebeveikia, o tada perjungimo eilutė parodo tikrąją prastovą `DOWNTIME`. Šį kartą, perkeliant dviejų gigabaitų saugyklą, ji truko maždaug 4 sekundes, per kurias nukopijuota apie 23 MB.
+
+## 3 žingsnis: patikrinkite naują vietą
+
+<TutorialStep number={3} />
+
+Paskirties įrenginyje `pulse` prijungta, Docker veikia, konteineriai paleisti.
+
+## 4 žingsnis: šaltinis sustabdytas
+
+<TutorialStep number={4} />
+
+Šaltinis vis dar rodo saugyklą sąraše, bet sąžiningai: neprijungta, be Docker, nulis konteinerių. Ten niekas nebeveikia. Atvaizdas tyčia paliekamas kaip pagrindas kitam [delta perkėlimui](/lt/docs/tutorial-delta-transfer), todėl būsimas siuntimas atgal bus pigus.
+
+## 5 žingsnis: skaitiklis skaičiavo toliau
+
+<TutorialStep number={5} />
+
+`memory counter=17`, tada 18, 19, 20... Skaičiavimas tęsėsi būtent nuo ten, kur jį sustabdė kontrolinis taškas, o ne grįžo prie vieneto. Tai persikėlusi proceso atmintis; programa net nepastebėjo, kad pakeitė įrenginį.
+
+> Be `--checkpoint` migrate vis tiek perkelia diską ir konteinerius; paskirties įrenginyje jie paleidžiami iš naujo, o ne tęsia nuo tos vietos, kur sustojo.
+
+---
+
+Toliau: [Delta perkėlimas](/lt/docs/tutorial-delta-transfer).

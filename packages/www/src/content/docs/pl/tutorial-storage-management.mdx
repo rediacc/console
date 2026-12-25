@@ -1,0 +1,58 @@
+---
+title: "Zarządzanie pamięcią masową"
+description: "Powiększaj repozytoria bez przestoju, odzyskuj miejsce po usuniętych danych poleceniem trim i powierz oba zadania automatycznej zasadzie."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: pl
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: zarządzanie pamięcią masową](/assets/tutorials/tutorial-storage-management.cast)
+
+# Zarządzanie pamięcią masową
+
+Niech już nigdy nie zabraknie ci miejsca na dysku. Powiększ pełne repozytorium, gdy jego kontenery nadal działają, oddaj usunięte bloki do puli, a potem naucz maszynę robić jedno i drugie automatycznie.
+
+## Jedna pula, rosnące repozytoria
+
+![Jedna pula, rosnące repozytoria](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Każde repozytorium to plik w jednej wspólnej puli magazynu danych. Repozytoria rosną bez wyłączania, a samo usunięcie danych w repozytorium niczego nie zwalnia. To **trim** oddaje bloki do puli.
+
+## Powiększanie bez przestoju
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Odzyskiwanie miejsca poleceniem trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Włącz automatykę
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Teraz maszyna sama powiększa repozytorium po przekroczeniu progu (do wskazanej przez ciebie górnej granicy) i wykonuje trim według harmonogramu, który realizuje timer storage-maintain. Nie potrzebujesz własnego crona.
+
+## Widok stanu
+
+<TutorialStep number={8} />
+
+Zużycie przez każde repozytorium, stan puli i to, ile oszczędzasz dzięki danym współdzielonym między forkami, w jednym poleceniu.
+
+## To już wszystko
+
+Osiemnaście samouczków: instalujesz, łączysz, wdrażasz, edytujesz z dowolnego miejsca, forkujesz bez obaw, chronisz sekrety, robisz prawdziwe kopie zapasowe, publikujesz, monitorujesz, wersjonujesz, przenosisz, synchronizujesz i nigdy nie zostajesz bez miejsca. Twoje serwery znów są twoje.

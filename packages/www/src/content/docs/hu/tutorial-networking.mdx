@@ -1,0 +1,69 @@
+---
+title: "Hálózatkezelés és domainek"
+description: "Tegye elérhetővé alkalmazását az interneten domainnel, automatikus TLS-sel és Traefik fordított proxyval."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: hu
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: Hálózatkezelés és domainek](/assets/tutorials/tutorial-networking.cast)
+
+# Hálózatkezelés és domainek
+
+Az alkalmazása fut, de még senki sem éri el. Ez az oktatóanyag valódi domaint, Let's Encrypten keresztül automatikus TLS-t és a konténereit automatikusan felismerő Traefik proxyt ad Önnek. Ehhez egy Cloudflare-en lévő domain és egy API-token szükséges.
+
+## Négy lépés
+
+![Token, beállítás, feltöltés, telepítés](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Szerezze be** a Cloudflare API-tokent.
+2. **Állítsa be** az infrastruktúrát az `rdc` paranccsal.
+3. **Töltse fel** a kiszolgálójára.
+4. **Telepítse** a proxyt.
+
+## 1. lépés: Cloudflare API-token
+
+A Cloudflare irányítópultján nyissa meg a **My Profile → API Tokens** menüt, és hozzon létre egy tokent **Zone DNS Edit** jogosultsággal. Másolja ki a token értékét. Csak egyszer láthatja.
+
+## 2. lépés: Az infrastruktúra beállítása
+
+Adja meg az `rdc` számára a nyilvános IP-címét, az alapdomaint, a tanúsítvány e-mail-címét és a tokent. A `--cert-email` és a `--cf-dns-token` minden gépén közös, így csak egyszer kell beállítania.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## 3. lépés: Feltöltés a kiszolgálóra
+
+<TutorialStep number={3} />
+
+Ez automatikusan létrehozza a DNS-rekordokat a Cloudflare-en, és előkészíti a proxy konfigurációját a kiszolgálóján.
+
+## 4. lépés: A proxy telepítése
+
+Maga a proxy még nem fut. Telepítse a beépített `proxy` sablonból, egy `infra` nevű kis adattárban:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Ennyi. A Traefik fut. Az alkalmazása itt érhető el:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+A Traefik 5 másodpercenként megkeresi a konténereit. A TLS-tanúsítványok automatikusan a Let's Encrypttől érkeznek. Kézi proxybeállítás nem szükséges.
+
+---
+
+Következő: [Éles üzemmód](/hu/docs/tutorial-production-mode).

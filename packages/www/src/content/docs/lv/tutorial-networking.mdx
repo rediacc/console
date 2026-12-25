@@ -1,0 +1,69 @@
+---
+title: "Tīkls un domēni"
+description: "Padariet lietotni pieejamu internetā ar domēnu, automātisku TLS un Traefik reverso starpniekserveri."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: lv
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: tīkls un domēni](/assets/tutorials/tutorial-networking.cast)
+
+# Tīkls un domēni
+
+Jūsu lietotne darbojas, bet neviens tai vēl nevar piekļūt. Šajā pamācībā iegūsiet īstu domēnu, automātisku TLS ar Let's Encrypt un Traefik starpniekserveri, kas pats atklāj jūsu konteinerus. Vajag domēnu Cloudflare un API pilnvaru.
+
+## Četri soļi
+
+![Pilnvara, konfigurēšana, nosūtīšana, izvietošana](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Iegūstiet** Cloudflare API pilnvaru.
+2. **Konfigurējiet** infrastruktūru ar `rdc`.
+3. **Nosūtiet** to uz serveri.
+4. **Izvietojiet** starpniekserveri.
+
+## 1. solis: Cloudflare API pilnvara
+
+Cloudflare informācijas panelī atveriet **My Profile → API Tokens** un izveidojiet pilnvaru ar atļauju **Zone DNS Edit**. Nokopējiet pilnvaras vērtību. To redzēsiet tikai vienu reizi.
+
+## 2. solis: konfigurējiet infrastruktūru
+
+Norādiet `rdc` savu publisko IP, bāzes domēnu, sertifikātu e-pastu un pilnvaru. `--cert-email` un `--cf-dns-token` ir kopīgi visām jūsu ierīcēm, tāpēc tos iestata tikai vienreiz.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## 3. solis: nosūtiet uz serveri
+
+<TutorialStep number={3} />
+
+Tas automātiski izveido DNS ierakstus Cloudflare un sagatavo starpniekservera konfigurāciju jūsu serverī.
+
+## 4. solis: izvietojiet starpniekserveri
+
+Pats starpniekserveris vēl nedarbojas. Izvietojiet to no iebūvētās veidnes `proxy` nelielā repozitorijā ar nosaukumu `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Gatavs. Traefik tagad darbojas. Jūsu lietotne ir pieejama adresē:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik atklāj jūsu konteinerus ik pēc 5 sekundēm. TLS sertifikātus automātiski saņem no Let's Encrypt. Starpniekserveris manuāli nav jākonfigurē.
+
+---
+
+Tālāk: [Produkcijas režīms](/lv/docs/tutorial-production-mode).

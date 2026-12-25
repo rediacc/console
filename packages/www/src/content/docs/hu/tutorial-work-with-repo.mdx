@@ -1,0 +1,60 @@
+---
+title: "Munka az adattárral"
+description: "Irányítson át egy portot a böngészőjébe, futtasson parancsokat a sandboxban, és szinkronizáljon fájlokat a laptopja és az adattár között."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: hu
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: munka az adattárral](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Munka az adattárral
+
+Az alkalmazás fut, de eddig csak a `docker ps` kimenetében látta. A napi munkához három parancs elég: **tunnel**, hogy böngészőben lássa az alkalmazást, **term**, hogy parancsokat futtasson a sandboxban, és **sync**, hogy fájlokat mozgasson a laptopja és az adattár között.
+
+## A napi három
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: az alkalmazás megnyitása böngészőben.
+2. **Term**: parancs futtatása a sandboxban.
+3. **Sync**: fájlok mozgatása befelé és kifelé.
+
+## Tunnel: az alkalmazás a böngészőben
+
+Az alkalmazás a kiszolgálón fut, nem a laptopján. Irányítsa át egy konténer portját SSH-n keresztül:
+
+<TutorialStep number={1} />
+
+Nyissa meg a böngészőben a parancs által kiírt címet, például ezt: `localhost:3000`. Ott látja az alkalmazást. Ha végzett, nyomja meg a `Ctrl+C` billentyűket.
+
+## Term: parancsok futtatása az adattárban
+
+Ha csak egy shellre van szüksége, hagyja ki a VS Code-ot. Lépjen be az adattár sandboxába, és futtasson bármit annak Docker-démonján:
+
+<TutorialStep number={2} />
+
+Csak a `my-app` konténereit látja, ugyanazt a nézetet, mint a VS Code-ban.
+
+## Sync: fájlok mozgatása a laptop és az adattár között
+
+Ha bizonytalan, előbb kérjen előnézetet. A `--dry-run` megmutatja, mi változna, anélkül, hogy bármit másolna:
+
+<TutorialStep number={3} />
+
+Ha az előnézet rendben van, futtassa a valódi feltöltést:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. A napi munkához ez a három parancs elég.
+
+---
+
+Következő: [VS Code a böngészőben](/hu/docs/tutorial-vscode-browser).

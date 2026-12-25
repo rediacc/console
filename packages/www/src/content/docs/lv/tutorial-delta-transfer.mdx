@@ -1,0 +1,54 @@
+---
+title: "Delta pārraide"
+description: "Pirmā nosūtīšana uz citu ierīci nokopē visu; katra nākamā automātiski pārraida tikai mainītos blokus."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: lv
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: delta pārraide](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Delta pārraide
+
+Nosūtiet repozitoriju uz citu ierīci divas reizes. Pirmā nosūtīšana pārraida visu. Otrā pārraida tikai to, kas mainījies: tā pati komanda, bez karodziņiem, bez uzskaites. Un tam nav jātic uz vārda, jo nosūtīšanas izvade precīzi parāda, cik daudz tika pārraidīts.
+
+## Bloki, nevis baiti
+
+![Bloki, nevis baiti](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Pēc pirmās nosūtīšanas CLI abās ierīcēs glabā identisku, nemainīgu bāzes attēlu. Nākamā nosūtīšana salīdzina blokus ar šo bāzi un nosūta tikai atšķirības.
+
+## 1. solis: sākotnējā nosūtīšana
+
+<TutorialStep number={1} />
+
+Izvade to pasaka skaidri: `2.0 GB transferred in 44.4s (full)`. Tika pārraidīts viss attēls, un abās pusēs saglabāta identiska delta bāze.
+
+## 2. solis: nedaudz mainiet
+
+<TutorialStep number={2} />
+
+## 3. solis: nosūtiet atšķirības
+
+<TutorialStep number={3} />
+
+Tā pati komanda, pavisam cita rinda: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Mainījās piecdesmit megabaiti, tāpēc no divu gigabaitu attēla tika pārraidīti aptuveni piecdesmit megabaiti.
+
+## 4. solis: sinhronizēts dažās sekundēs
+
+<TutorialStep number={4} />
+
+Abās ierīcēs ir viens un tas pats repozitorijs, kas atsvaidzināts par izmaiņu, nevis lieluma cenu. Stundas rezerves kopijas no ierīces uz ierīci vairs nav dārgas.
+
+> Vajag precīzu kontroli? `--delta-base <guid>` nosaka konkrētu salīdzināšanas bāzi, un `--strategy` izvēlas bloku delta algoritmu. Pēc noklusējuma abus nosaka automātiski.
+
+---
+
+Tālāk: [Krātuves pārvaldība](/lv/docs/tutorial-storage-management).

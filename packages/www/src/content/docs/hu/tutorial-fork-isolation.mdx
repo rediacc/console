@@ -1,0 +1,52 @@
+---
+title: "A fork elkülönítése a gyakorlatban"
+description: "Készítsen forkot egy futó PostgreSQL + pgAdmin alkalmazásból, és szerkessze az eredeti mellett: szemmel látható bizonyíték, hogy a forkok függetlenek."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: hu
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: a fork elkülönítése a gyakorlatban](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# A fork elkülönítése a gyakorlatban
+
+A [forkolásról szóló oktatóanyag](/hu/docs/tutorial-forking) a parancsokat mutatta be. Ez azt mutatja meg, mit jelentenek: egy futó adatbázis-alkalmazást másodpercek alatt lemásol, majd szabadon szerkeszt a böngészőben, miközben az eredeti ebből semmit nem vesz észre.
+
+## A kiinduló helyzet
+
+![Egy futó adatbázis és az ikertestvére](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Egy valódi PostgreSQL pgAdmin felülettel, élesben a kiszolgálón. A fork az egész azonnali ikertestvére: születésekor ugyanazok az adatok, utána teljesen külön élet.
+
+## 1. lépés: a futó alkalmazás
+
+<TutorialStep number={1} />
+
+## 2. lépés: fork készítése
+
+<TutorialStep number={2} />
+
+A videó mindkét pgAdmint megnyitja a böngészőben. Az eredeti bejelentkezést kér, mert az éles rendszer védett marad. A fork egyenesen a munkafelületre nyílik: a forkok eldobható sandboxok, ezért itt nem kell bejelentkezni (az adattár ezt maga dönti el az alapján, hogy fork-e).
+
+## 3. lépés: két világ, egy kiszolgáló
+
+<TutorialStep number={3} />
+
+Szerkesszen, töröljön, rontson el bármit a forkban. Az eredeti tovább működik. A forkolás pillanatában ugyanazok a táblák, utána örökre függetlenek.
+
+## 4. lépés: dobja el
+
+<TutorialStep number={4} />
+
+Másodpercek alatt létrehozható, másodpercek alatt eldobható. Így lesz az „éles rendszer klónozása kár nélkül” különleges esemény helyett mindennapos szokás.
+
+---
+
+Következő: [Titkok kezelése](/hu/docs/tutorial-managing-secrets).

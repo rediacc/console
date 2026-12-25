@@ -1,0 +1,61 @@
+---
+title: "VS Code a böngészőben"
+description: "Nyisson meg teljes VS Code-ot bármely adattáron bármely böngészőből, helyi telepítés nélkül, és lássa, hogyan tartja a kernel sandboxa az adattáron belül."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: hu
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: VS Code a böngészőben](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code a böngészőben
+
+Inkább szerkesztőt használna, mint terminált? Egyetlen parancs teljes VS Code-ot szolgál ki az adattár sandboxán belülről, bármely böngészőből elérhetően: Linuxon, macOS-en, Windowson, akár táblagépen is. Helyben semmit nem kell telepíteni.
+
+## Hogyan működik
+
+![A szerkesztő a sandboxban fut](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+A szerkesztő nem a laptopján fut. A kiszolgálón, **az adattár sandboxában** fut, és a böngészője SSH-alagúton éri el. A fájlfa, a beépített terminál és minden, amit onnan elindít, pontosan azt látja, amit az adattár, és semmi mást.
+
+## 1. lépés: csatlakozás
+
+<TutorialStep number={1} />
+
+Az első csatlakozás telepíti a gépre a nyílt forráskódú szerkesztőkiszolgálót (ellenőrzőösszeggel ellenőrizve, csak olvashatóan megosztva). Ezután az újracsatlakozások a már futó kiszolgálót használják.
+
+Bármikor kezelheti:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## 2. lépés: munka a böngészőben
+
+Hozzon létre mappákat és fájlokat, szerkessze és mentse őket. Minden közvetlenül az adattárba kerül. A beépített terminál is működik, és ugyanannak a sandboxnak engedelmeskedik, mint az `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## 3. lépés: a falak valódiak
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+A megtagadások a kerneltől származnak, nem a konfigurációból. Bármi fut a sandboxban (szerkesztők, terminálok, buildeszközök, AI-ügynökök), az adattár falain nem jut túl.
+
+> **Helyi VS Code?** Az `rdc vscode connect my-app` (a `--browser` nélkül) ugyanazt az adattárat a telepített VS Code-ban nyitja meg Remote-SSH-n keresztül.
+
+---
+
+Következő: [Adattár forkolása](/hu/docs/tutorial-forking).

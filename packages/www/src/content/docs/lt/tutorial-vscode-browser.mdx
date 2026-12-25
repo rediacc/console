@@ -1,0 +1,61 @@
+---
+title: "VS Code naršyklėje"
+description: "Atverkite visą VS Code bet kurioje saugykloje iš bet kurios naršyklės, nieko nediegiant savo kompiuteryje, ir pamatykite, kaip branduolio smėliadėžė neleidžia redaktoriui išeiti už saugyklos ribų."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: lt
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: VS Code naršyklėje](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code naršyklėje
+
+Redaktorius jums patogesnis už terminalą? Viena komanda paleidžia visą VS Code iš jūsų saugyklos smėliadėžės, pasiekiamą iš bet kurios naršyklės: Linux, macOS, Windows, net planšetėje. Savo kompiuteryje nieko diegti nereikia.
+
+## Kaip tai veikia
+
+![Redaktorius veikia smėliadėžėje](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Redaktorius veikia ne jūsų nešiojamajame kompiuteryje. Jis veikia serveryje, **saugyklos smėliadėžėje**, o naršyklė jį pasiekia per SSH tunelį. Failų medis, integruotas terminalas ir viskas, ką iš jo paleidžiate, mato tiksliai tai, ką mato saugykla, ir nieko daugiau.
+
+## 1 žingsnis: prisijunkite
+
+<TutorialStep number={1} />
+
+Pirmą kartą prisijungiant įrenginyje įdiegiamas atvirojo kodo redaktoriaus serveris (patikrinta kontrolinė suma, bendrinamas tik skaitymui). Vėliau prisijungiant naudojamas jau veikiantis serveris.
+
+Valdyti jį galima bet kada:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## 2 žingsnis: dirbkite naršyklėje
+
+Kurkite aplankus ir failus, redaguokite, įrašykite. Viskas patenka tiesiai į saugyklą. Integruotas terminalas taip pat veikia ir paklūsta tai pačiai smėliadėžei kaip `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## 3 žingsnis: sienos tikros
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Draudžia branduolys, o ne konfigūracija. Viskas, kas veikia smėliadėžėje (redaktoriai, terminalai, kūrimo įrankiai, DI agentai), baigiasi ties saugyklos sienomis.
+
+> **Vietinis VS Code?** `rdc vscode connect my-app` (be `--browser`) atveria tą pačią saugyklą jūsų įdiegtame VS Code per Remote-SSH.
+
+---
+
+Toliau: [Saugyklos atšakos kūrimas](/lt/docs/tutorial-forking).

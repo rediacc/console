@@ -1,0 +1,52 @@
+---
+title: "Izolacja forków w praktyce"
+description: "Utwórz fork działającej aplikacji PostgreSQL + pgAdmin i edytuj go obok oryginału: wizualny dowód, że forki są niezależne."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: pl
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: izolacja forków w praktyce](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Izolacja forków w praktyce
+
+[Samouczek o forkach](/pl/docs/tutorial-forking) pokazał polecenia. Ten pokazuje, co one oznaczają: działająca aplikacja z bazą danych, skopiowana w kilka sekund, swobodnie edytowana w przeglądarce, a oryginał niczego nie zauważa.
+
+## Przygotowanie
+
+![Działająca baza danych i jej bliźniak](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Prawdziwy PostgreSQL z interfejsem pgAdmin, działający na serwerze. Fork to natychmiastowy bliźniak całości: te same dane w chwili powstania, potem całkowicie osobne życie.
+
+## Krok 1: Działająca aplikacja
+
+<TutorialStep number={1} />
+
+## Krok 2: Utwórz fork
+
+<TutorialStep number={2} />
+
+Film otwiera obie instancje pgAdmin w przeglądarce. Oryginał prosi o zalogowanie, bo produkcja pozostaje chroniona. Fork otwiera od razu obszar roboczy: forki to jednorazowe piaskownice, więc logowanie jest pomijane (repozytorium samo o tym decyduje, sprawdzając, czy jest forkiem).
+
+## Krok 3: Dwa światy, jeden serwer
+
+<TutorialStep number={3} />
+
+Edytuj, usuwaj i psuj w forku, co chcesz. Oryginał nadal obsługuje ruch. Te same tabele w chwili tworzenia forka, potem już na zawsze niezależne.
+
+## Krok 4: Wyrzuć go
+
+<TutorialStep number={4} />
+
+Sekundy na utworzenie, sekundy na usunięcie. Dzięki temu „sklonuj produkcję i niczego nie zepsuj” staje się codziennym nawykiem, a nie wyjątkowym wydarzeniem.
+
+---
+
+Dalej: [Zarządzanie sekretami](/pl/docs/tutorial-managing-secrets).

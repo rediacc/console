@@ -1,0 +1,51 @@
+---
+title: "SSH atslēgas konfigurēšana"
+description: "Konfigurējiet savu SSH atslēgu, lai rdc varētu savienoties ar jūsu serveriem bez parolēm."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: lv
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: SSH atslēgas konfigurēšana](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# SSH atslēgas konfigurēšana
+
+SSH atslēgas ļauj piekļūt serveriem bez parolēm. Tas ir parasts SSH, neatkarīgi no `rdc`: klēpjdatorā izveidojat vienu atslēgu un tad autorizējat to katrā serverī.
+
+## Kā tas darbojas
+
+![Izveidojiet atslēgu un tad autorizējiet to katrā serverī](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Izveidojiet** SSH atslēgu klēpjdatorā. Vienu reizi uz visiem laikiem.
+2. **Autorizējiet** to katrā serverī ar `ssh-copy-id`. Atkārtojiet katram serverim.
+
+## 1. solis: izveidojiet atslēgu
+
+Ja jums jau ir atslēga, ko vēlaties izmantot, izlaidiet šo soli. Citādi:
+
+<TutorialStep number={1} />
+
+`ed25519` ir mūsdienīga noklusējuma izvēle: atslēga ir maza, ātra un plaši atbalstīta.
+
+## 2. solis: autorizējiet pirmo serveri
+
+<TutorialStep number={2} />
+
+Aizstājiet `<user>` un `<server-ip>` ar sava servera SSH lietotāju un IP adresi. Pēdējo reizi tiks prasīta servera parole. Pēc tam paroles autentifikācija vairs nav vajadzīga.
+
+## 3. solis: autorizējiet pārējos serverus
+
+<TutorialStep number={3} />
+
+Atkārtojiet `ssh-copy-id` katrai ierīcei, ko pārvaldāt. Vairāk SSH neko nevajag. Nākamajā pamācībā `rdc` šo atslēgu izmanto automātiski.
+
+---
+
+Tālāk: [Pirmā servera pievienošana](/lv/docs/tutorial-add-server).
