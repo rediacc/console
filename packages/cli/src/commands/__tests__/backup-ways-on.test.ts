@@ -64,6 +64,12 @@ const w = vi.hoisted(() => ({
   /** What the person picks from a list, by a part of its text, and says to a question. */
   picks: '',
   agrees: true,
+  /** What the person types where an id is asked for. */
+  types: '',
+  /** The records have no disk password. */
+  noPassword: false,
+  /** A new workstation: nothing of `shop` is in its config. */
+  unknown: false,
   asked: [] as string[],
   said: [] as string[],
   /** Every snapshot that was read, as `<command> <id> on <machine>`. */
@@ -103,17 +109,22 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getLocalMachine: (name: string) => Promise.resolve(machines[name as 'web']),
     getRepository: (key: string) => {
       const [name, tag = 'latest'] = key.split(':');
+      if (w.unknown) return Promise.resolve(undefined);
       const known: Record<string, typeof REPOS> = { shop: REPOS, shop2: RESTORED };
       // A bare name goes to what is left of the family, as the grand pointer does.
       const own = w.deleted && name === 'shop' && tag === 'latest' ? 'test' : tag;
       const record = known[name]?.[own] as (typeof REPOS)[string] | undefined;
-      return Promise.resolve(record && { ...record, tag: own, placement });
+      const secret = w.noPassword ? { credential: undefined } : {};
+      return Promise.resolve(record && { ...record, ...secret, tag: own, placement });
     },
     listArchivedRepositories: () =>
       Promise.resolve(w.archived ? [{ name: 'shop', tag: 'latest', repositoryGuid: APP }] : []),
     getEffectiveConfigName: () => 'mine',
     getRepositoryGuidMap: () =>
-      Promise.resolve({ [APP]: 'shop:latest', [TEST]: 'shop:test', [APP2]: 'shop2:latest' }),
+      Promise.resolve({
+        ...(w.deleted ? {} : { [APP]: 'shop:latest' }),
+        ...{ [TEST]: 'shop:test', [APP2]: 'shop2:latest' },
+      }),
     listRepositories: () => Promise.resolve([]),
     allocateNetworkId: () => Promise.resolve(4242),
     addRepository: (key: string, record: unknown) => {
@@ -289,6 +300,10 @@ vi.mock('../../utils/prompt.js', async (original) => ({
     w.asked.push([question, ...choices.map(({ name }) => name)].join('\n'));
     return Promise.resolve(choices.find(({ name }) => name.includes(w.picks))?.value ?? '');
   },
+  askInput: (question: string) => {
+    w.asked.push(question);
+    return Promise.resolve(w.types);
+  },
   askConfirm: (question: string) => {
     w.asked.push(question);
     return Promise.resolve(w.agrees);
@@ -318,6 +333,7 @@ beforeEach(() => {
   Object.assign(w, {
     ...{ streams: [LAST, FORK, OLD_COPY], codes: {}, dead: ['web'], picks: LAST.id, agrees: true },
     ...{ asked: [], said: [], read: [], added: {} },
+    ...{ types: '', unknown: false, noPassword: false },
     ...{ deletedIds: [], deleted: false, archived: true, ranked: ['home'], journal: '' },
   });
   as('a script');
@@ -424,16 +440,26 @@ describe('the machine has died, and the config is from 4.0.1', () => {
   });
 
   it.each(NAMES)(
-    '%s: an agent gets the list and is told to ask, and no command to go on by itself',
+    '%s: an agent gets the list, is told to ask, and has the command for the person',
     async (name) => {
       as('an agent');
       const text = await rdc(typed(COMMANDS[name]));
       expect(text).toContain(LAST.id);
       expect(text).toMatch(/question for the person: show them this list and ask/);
-      expect(text.slice(text.lastIndexOf('Nothing was read.'))).not.toMatch(
-        /--at|--any-stream|rdc /
-      );
       expect(w.read).toEqual([]);
+      const isRestore = name.startsWith('restore');
+      expect(text.includes('An id from you is refused')).toBe(isRestore);
+      const ways = waysIn(text, name).filter((way) => way.includes('--at'));
+      expect(ways.length, text).toBeGreaterThan(0);
+      for (const way of ways) {
+        w.dead = way.includes('backup browse') ? [] : ['web'];
+        as('an agent');
+        await rdc(typed(way, LAST.id));
+        expect(idsRead(), way).toEqual(isRestore ? [] : [LAST.id]);
+        as('a person');
+        await rdc(typed(way, LAST.id));
+        expect(idsRead(), way).toEqual([LAST.id]);
+      }
     }
   );
 
@@ -442,6 +468,20 @@ describe('the machine has died, and the config is from 4.0.1', () => {
     const text = await rdc(`${COMMANDS.restore} --at ${LAST.id} --any-stream`);
     expect(text).toContain('question for the person');
     expect([w.read, w.added]).toEqual([[], {}]);
+    for (const [line, { id }] of [
+      [`${COMMANDS.restore} --at ${LAST.id}`, LAST],
+      [`${COMMANDS.restore} --at ${FORK.id} --any-stream`, FORK],
+      [`rdc backup browse shop --at ${FORK.id}`, FORK],
+      [typed(`${COMMANDS.download} --at ${FORK.id}`), FORK],
+    ] as const) {
+      as('an agent');
+      const [way] = waysIn(await rdc(line), 'restore');
+      expect(way, line).toContain(id);
+      as('a person');
+      w.dead = [];
+      await rdc(typed(way));
+      expect(idsRead(), way).toEqual([id]);
+    }
   });
 });
 
@@ -588,6 +628,19 @@ describe('a restored app, and the state from before its licence was its own', ()
     }
   });
 
+  it('the listing says where its early one is, also before the server calls it at rest', async () => {
+    for (const replaced of [true, false, undefined]) {
+      w.streams = [LAST, { ...EARLY, replaced }];
+      const said = await rdc('rdc backup manifests shop2');
+      expect(said).toContain(
+        'Its earlier backups are stored with those of the app it was restored from'
+      );
+      const [way] = /rdc backup restore .*/.exec(said) ?? [];
+      await rdc(typed(String(way)).replace('<time>', THEN));
+      expect(idsRead(), way).toEqual([EARLY.id]);
+    }
+  });
+
   it('an older server has only the early line: it is the newest there is', async () => {
     w.streams = [LAST, FORK, { ...EARLY, replaced: undefined }];
     await rdc('rdc backup restore shop2@web -m fresh --as back');
@@ -624,11 +677,31 @@ describe('the app was deleted, and its fork was not', () => {
     }
   });
 
-  it('its record is gone too: it is said what is missing, and no command that cannot work', async () => {
+  it('its record is gone too: the fork has its password, and the printed command brings the app back', async () => {
     w.archived = false;
+    w.streams = [LAST, OLD_COPY, FORK];
+    for (const reader of ['a person', 'a script', 'an agent'] as const) {
+      as(reader);
+      const text = await rdc('rdc backup restore shop@web -m fresh --as back');
+      expect(text).not.toMatch(/archive restore|password was/);
+      const ways = text.match(/rdc backup restore .*?--any-stream/g) ?? [];
+      expect(ways, text).toHaveLength(2);
+      if (reader === 'an agent') as('a person');
+      for (const [i, { id }] of [LAST, OLD_COPY].entries()) {
+        await rdc(typed(ways[i]));
+        expect(idsRead(), ways[i]).toEqual([id]);
+        expect(w.added).toEqual({ 'again:latest': expect.objectContaining({ credential: 'c' }) });
+        w.added = {};
+      }
+    }
+  });
+
+  it('the fork has no password either: it is said that it is missing, and no command that cannot work', async () => {
+    w.archived = false;
+    w.noPassword = true;
     const text = await rdc('rdc backup restore shop@web -m fresh --as back');
-    expect(text).toContain('not in the archive');
-    expect(text).not.toContain('archive restore');
+    expect(text).toContain('its disk password was in that record');
+    expect(text).not.toMatch(/rdc backup restore|archive restore/);
   });
 
   it('the fork by its name is read as before', async () => {
@@ -666,6 +739,18 @@ describe('two stores', () => {
     ]) {
       await rdc(typed(line));
       expect([idsRead(), w.stores], line).toEqual([[NOW_THERE.id], ['office']]);
+    }
+  });
+
+  it('an id that is in both: every command says from which one it was read', async () => {
+    w.streams = [LAST, { ...LAST, store: 'office' }];
+    for (const line of [
+      `rdc backup restore shop@web -m fresh --as back --at ${LAST.id}`,
+      `rdc backup restore shop@web --at ${LAST.id} --path etc/hosts`,
+      `rdc backup browse shop --at ${LAST.id}`,
+      `rdc backup download shop --store --to <directory> --at ${LAST.id}`,
+    ]) {
+      expect(await rdc(typed(line)), line).toContain('Read from backup store home');
     }
   });
 
@@ -805,10 +890,41 @@ describe('a snapshot is deleted by its id', () => {
     expect(w.deletedIds).toEqual([]);
   });
 
-  it('the app is gone, and its fork is not: refused', async () => {
-    w.deleted = true;
-    expect(await remove('shop', FORK)).toContain('is not in this config any more');
+  it('the app is gone, and its fork is not: refused, and the printed way deletes the one of the app', async () => {
+    Object.assign(w, { deleted: true, archived: false });
+    const text = await remove('shop', LAST);
+    expect(text).toContain('is not in this config any more');
     expect(w.deletedIds).toEqual([]);
+    const [way] = /rdc backup snapshots delete \S+ \S+[0-9a-f]/.exec(text) ?? [];
+    as('a person');
+    w.types = LAST.id;
+    await rdc(String(way));
+    expect(w.deletedIds, text).toEqual([LAST.id]);
+  });
+
+  describe('one that no name in the config leads to', () => {
+    const line = `rdc backup snapshots delete shop ${STRANGER.id}`;
+    beforeEach(() => void (w.streams = [LAST, STRANGER]));
+
+    it.each(['a script', 'an agent'] as const)('%s is refused', async (reader) => {
+      as(reader);
+      w.types = STRANGER.id;
+      expect(await rdc(line)).toMatch(/Nothing was deleted\. .*a person .*types the id/s);
+      expect([w.deletedIds, w.asked]).toEqual([[], []]);
+    });
+
+    it('a person types its id, and nothing else is taken for a yes', async () => {
+      as('a person');
+      for (const types of ['', 'yes', LAST.id]) {
+        w.types = types;
+        expect(await rdc(line)).toContain('Nothing was deleted');
+        expect(w.deletedIds).toEqual([]);
+      }
+      w.types = STRANGER.id;
+      await rdc(line);
+      expect(w.deletedIds).toEqual([STRANGER.id]);
+      expect(w.asked[0]).toContain(GONE);
+    });
   });
 });
 
@@ -821,4 +937,94 @@ it('a restore test reads the snapshot from the store that has it', async () => {
     restores.find(([line]) => line.startsWith('backup_restore')),
     said
   ).toEqual([`backup_restore ${inOffice.id} on web`, 'office']);
+});
+
+describe('what a refusal prints is not refused in its turn', () => {
+  const codes = { web: { machineCode: 'code-b' }, old: { machineCode: 'code-old' } };
+  const NEW = stream(APP, 'code-new', '2026-12-24T12:00:00.000Z', '5');
+  const EARLY = { ...stream(APP2, 'code-b', '2026-12-05T02:00:00.000Z', 'b'), replaced: true };
+  const STATES: Record<string, object> = {
+    'the config is from 4.0.1': {},
+    'another machine is known': { codes: { old: codes.old } },
+    'a machine nobody knows has newer ones': {
+      ...{ codes, streams: [LAST, OLD_COPY, NEW], dead: ['web', 'old'] },
+    },
+    'the same, and only one is known': { codes: { web: codes.web }, streams: [LAST, NEW] },
+    'only a fork has one': { streams: [FORK] },
+    'only one without a name has one': { streams: [STRANGER] },
+    'no backup from its machine': { codes, streams: [OLD_COPY, FORK] },
+    'two stores': { streams: [LAST, { ...OLD_COPY, store: 'office' }] },
+    'the app is deleted': { deleted: true, archived: false, streams: [LAST, OLD_COPY, FORK] },
+    'the family has an early one of another app': { streams: [LAST, OLD_COPY, EARLY] },
+  };
+  /** Every whole command, the repeated ones, and those with another machine. */
+  function printed(text: string, name: Name): string[] {
+    const last = text.slice(text.search(/Nothing was (?:read|done)\./));
+    const [, places = ''] = /Or name the machine: ([^.]*)/.exec(last) ?? [];
+    const elsewhere = places.split(', ').filter(Boolean);
+    return [
+      ...(last.match(/rdc backup [a-z]+ [^.,"()]*?(?=\. |, or |, |; | \(|\.?$)/gm) ?? []),
+      ...waysIn(text, name).filter((way) => !last.includes(way)),
+      ...elsewhere.map((ref) => COMMANDS[name].replace('shop@web', ref)),
+    ];
+  }
+
+  /** What each id of the list comes to with this command. */
+  async function outcomesOf(way: string, ids: string[]): Promise<string[]> {
+    const outcomes: string[] = [];
+    for (const id of way.includes('<id>') ? new Set(ids) : ['']) {
+      w.added = {};
+      const said = await rdc(typed(way, id));
+      outcomes.push(goes(said) ? 'goes' : said);
+    }
+    return outcomes;
+  }
+  /** It read, or it was on its way to a machine that is dead. A refusal can also tell that a machine did not answer. */
+  const goes = (said: string) =>
+    w.read.length > 0 ||
+    (said.includes('no route to host') && !/Nothing was (?:read|done)\./.test(said));
+
+  describe.each(Object.entries(STATES))('%s', (_state, state) => {
+    it.each(NAMES.flatMap((name) => [[name, 'a script'] as const, [name, 'an agent'] as const]))(
+      '%s, %s',
+      async (name, reader) => {
+        Object.assign(w, state);
+        as(reader);
+        const text = await rdc(typed(COMMANDS[name]));
+        if (goes(text)) return;
+        const ways = printed(text, name);
+        expect(ways.length, text).toBeGreaterThan(0);
+        // A restore that an agent gets is for the person.
+        if (reader === 'an agent') as('a person');
+        const ids = text.match(/\d{8}T\d{6}Z-[0-9a-f]{16}/g) ?? [];
+        for (const way of ways) {
+          expect(await outcomesOf(way, ids), `${way}\n${text}`).toContain('goes');
+        }
+      }
+    );
+  });
+});
+
+describe('a new workstation, whose config has never had the app', () => {
+  it.each([
+    ...Object.values(COMMANDS),
+    `rdc backup restore shop@web --at ${NOW} --path etc/hosts`,
+    'rdc backup verify shop --restore-test',
+  ])('%s: it says what is missing, where it can be, and how it comes back', async (line) => {
+    w.unknown = true;
+    w.archived = false;
+    const text = await rdc(typed(line));
+    expect(w.read).toEqual([]);
+    expect(text).toContain('"shop" is not in this config');
+    expect(text).toMatch(/disk password.*not in the account/s);
+    expect(text).toMatch(/mine\.json/);
+    for (const step of ['rdc auth login', 'rdc vault enable']) expect(text).toContain(step);
+  });
+
+  it('it was deleted here: its record comes back first', async () => {
+    w.unknown = true;
+    const text = await rdc(COMMANDS.restore);
+    expect(text).toContain(`rdc repo admin archive restore ${APP}`);
+    expect(text).not.toContain('vault enable');
+  });
 });

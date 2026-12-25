@@ -40,7 +40,7 @@ rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snaps
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 
-1. List snapshot ids with `rdc backup manifests my-app`. The list also has the snapshots of its forks and of machines it was on before, each with its repository and machine.
+1. List the whole snapshot ids with `rdc backup manifests my-app -o json`; the table shows a short form. The list also has the snapshots of its forks and of machines it was on before, each with its repository and machine.
 2. Pick the point in time with `--at`, which takes a snapshot id or an RFC 3339 time. A time resolves to the newest snapshot of this repository from this machine at or before it, and a time with no earlier snapshot is refused. Before it reads anything, the restore says which repository, machine and time the snapshot is from. If the snapshot is of another repository, such as a fork, it asks first, and without a terminal it stops.
 3. Name the result with `--as`. A restore under a new name overwrites nothing, and a name that already exists is refused.
 4. Add `--up` to deploy the repository after the transfer.
@@ -59,6 +59,11 @@ Secrets stored in Rediacc do not come back with a restore: leave out `--up`, set
 | `--salvage` | Continue past lost chunks, with `--as`. See [Verify and repair](/en/docs/backup-restore-verify) |
 
 [Config storage](/en/docs/config-storage) brings the credential back on a fresh machine.
+
+A backup opens only with the disk password of its repository, and the account never has it in readable form. The password is in the config of the workstation that made the repository.
+
+- **With config storage.** Run `rdc auth login`, then `rdc vault enable`, add the new machine, and restore.
+- **Without it.** Copy the config file of the old workstation, or a backup of that file, into the config directory and name it with `--config <name>`. When no copy is left, nobody can open the backups. `rdc vault enable` prevents this, as long as it was run before the loss.
 
 ## Retention
 

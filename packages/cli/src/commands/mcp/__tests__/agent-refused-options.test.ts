@@ -69,6 +69,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'refuses command text (direct renet, file writes) given to term connect, no option',
   },
+  'backup-named.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'refuses a name for everybody; an agent is told that the printed restore is for the person',
+  },
   'feedback.ts': {
     sites: 1,
     refuses: [],

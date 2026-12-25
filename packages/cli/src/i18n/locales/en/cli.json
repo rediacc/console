@@ -2212,7 +2212,7 @@
       "restore": {
         "atNoSnapshot": "No snapshot was taken at or before {{at}}.",
         "atResolved": "Resolved {{at}} to snapshot {{snapshot}} (taken {{created}}).",
-        "atUnparsable": "--at \"{{at}}\" is neither a snapshot id nor a time. Pass a snapshot id from `rdc backup manifests`, or an RFC3339 time such as 2026-08-14T12:00:00Z.",
+        "atUnparsable": "--at \"{{at}}\" is neither a snapshot id nor a time. Pass a whole snapshot id from `rdc backup manifests -o json`, or an RFC3339 time such as 2026-08-14T12:00:00Z.",
         "datastoreUnattached": "Datastore \"{{datastore}}\" is not attached to any machine. Attach it first: rdc datastore attach {{datastore}} --to <machine>.",
         "deployFailed": "Deploy of restored {{name}} failed",
         "deployed": "Deployed {{name}} on {{machine}}",
@@ -2242,9 +2242,8 @@
         "pulling": "Pulling {{name}} from {{place}}...",
         "restored": "Restored {{name}} onto {{machine}}",
         "restoringSnapshot": "Restoring {{name}} from snapshot {{snapshot}}...",
-        "sourceUnknown": "No repository named \"{{name}}\" is known in this config, so its backup artifact cannot be located.",
         "targetExists": "\"{{name}}\" already exists. Restore under another name (--as).",
-        "streamUnknown": "Cannot tell which backup stream is this repo on its source machine (its backup verify failed, or it reports no committed snapshot that the index lists). Nothing was read. Name one snapshot with --at <id>: rdc backup manifests lists them.",
+        "streamUnknown": "Cannot tell which backup stream is this repo on its source machine (its backup verify failed, or it reports no committed snapshot that the index lists). Nothing was read. Name one snapshot with --at <id>: rdc backup manifests -o json lists the whole ids.",
         "stats": "Restore fetched {{fetched}} chunks ({{bytes}}), reused {{reused}}, trusted {{known}} cells from the anchor and punched {{punched}} stale cells (cell size {{cellBytes}}).",
         "statsSeed": "Seed: started from the {{seed}} image of {{guid}} (probe read {{probe}}).",
         "statsSeedSkipped": "Seed skipped: {{skipped}}",
@@ -2550,11 +2549,11 @@
       },
       "snapshots": {
         "description": "Manage stored snapshots",
-        "snapshotIdArgument": "Snapshot id (see rdc backup manifests)",
+        "snapshotIdArgument": "Whole snapshot id (see rdc backup manifests -o json)",
         "delete": {
           "descriptionShort": "Delete one stored snapshot; its exclusive data is freed by the next garbage collection",
           "description": "Delete one stored snapshot; its exclusive data is freed by the next garbage collection.",
-          "notInRepo": "Snapshot {{snapshot}} is not in the stored history of {{name}}. List its ids with: rdc backup manifests {{name}}",
+          "notInRepo": "Snapshot {{snapshot}} is not in the stored history of {{name}}. List the whole ids with: rdc backup manifests {{name}} -o json",
           "success": "Deleted {{count}} snapshot(s) of {{name}}, including {{snapshot}}.",
           "delayed": "The delete of snapshot {{snapshot}} of \"{{name}}\" is delayed: it still restores and is removed on {{when}} (UTC). Cancel with: rdc backup undelete {{snapshot}}"
         }

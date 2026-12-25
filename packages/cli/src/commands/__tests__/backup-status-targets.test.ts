@@ -26,7 +26,7 @@ vi.mock('../../utils/errors.js', async () => {
 });
 
 const { renderBackupScheduleStatus } = await import('../../services/backup/backup-schedule.js');
-const { copyLag, expandStatusRows, summarizeStatus } = await import(
+const { copyLag, expandStatusRows, summarizeStatus, summarizeUnits } = await import(
   '../../services/backup/backup-store-pick.js'
 );
 
@@ -243,6 +243,73 @@ describe('summarizeStatus', () => {
     );
     expect(process.exitCode).toBe(1);
     process.exitCode = 0;
+  });
+});
+
+describe('the two cases of the proof on the VMs of 2026-12-25', () => {
+  const SHOP = stream('home', {
+    ...{ machineId: 'vm1', lastRunAt: '2026-12-25T08:43:39Z', lastRunStatus: 'stored' },
+    newestSnapshotAt: '2026-12-25T08:43:39Z',
+  });
+  /** Restored from it on vm2, and still in its lineage. */
+  const RESTORED = stream('home', {
+    ...{ repositoryGuid: 'R', machineId: 'vm2', lastRunAt: '2026-12-25T08:46:12Z' },
+    ...{ lastRunStatus: null, newestSnapshotAt: null, lastVerifyStatus: null },
+  });
+
+  it.each([[['vm1']], [[]]])(
+    'the original on vm1 shows its own run, and not that of the restored app on vm2 (codes %j)',
+    (codes) => {
+      const { home } = summarizeStatus(
+        { streams: [SHOP, RESTORED] },
+        [{ name: 'shop', guid: 'L1' }],
+        codes
+      );
+      expect(home).toMatchObject({
+        ...{ lastRunAt: SHOP.lastRunAt, lastRunStatus: 'stored' },
+        newestSnapshotAt: SHOP.newestSnapshotAt,
+      });
+    }
+  );
+
+  it('two strategies on one machine: each shows the run of its own repositories', () => {
+    const response = {
+      streams: [
+        stream('home', {
+          machineId: 'vm2',
+          lastRunAt: '2026-12-25T03:00:00Z',
+          lastRunStatus: 'stored',
+        }),
+        stream('home', {
+          ...{ repositoryGuid: 'E', machineId: 'vm2', lastRunAt: '2026-12-01T03:00:00Z' },
+          ...{ lastRunStatus: 'failed', newestSnapshotAt: '2026-11-30T03:00:00Z', overdue: true },
+        }),
+      ],
+    };
+    const repositories = [
+      { name: 'shop', guid: 'L1' },
+      { name: 'mail', guid: 'E' },
+    ];
+    const units = summarizeUnits(
+      response,
+      repositories,
+      ['vm2'],
+      [
+        { unitName: 'b', repoGuids: ['L1'] },
+        { unitName: 'e', repoGuids: ['E'] },
+      ]
+    );
+    const rows = ['b', 'e'].map((unit) => ({ strategy: unit, unit, status: 'scheduled' }));
+    const byStrategy = { b: ['home'], e: ['home'] };
+    const stores = summarizeStatus(response, repositories, ['vm2']);
+    const out = expandStatusRows(rows, { byStrategy, stores, units });
+    expect(out.map((r) => ({ ...r }))).toEqual([
+      expect.objectContaining({ lastRun: '2026-12-25T03:00:00Z', result: 'stored', stopped: '-' }),
+      expect.objectContaining({
+        ...{ lastRun: '2026-12-01T03:00:00Z', result: 'failed', stopped: 'mail' },
+        newestSnapshot: '2026-11-30T03:00:00Z',
+      }),
+    ]);
   });
 });
 

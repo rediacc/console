@@ -158,9 +158,7 @@ export async function runRestorePath(args: {
 }): Promise<void> {
   const { repoKey, machineName, at, path, to, debug, resolveSnapshot } = args;
   const repo = await configService.getRepository(repoKey);
-  if (!repo) {
-    throw new ValidationError(t('commands.backup.restore.sourceUnknown', { name: repoKey }));
-  }
+  if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);
   if (!repo.credential) {
     throw new ValidationError(t('commands.backup.restore.pathNeedsCredential', { name: repoKey }));
   }

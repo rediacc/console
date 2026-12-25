@@ -530,7 +530,7 @@ describe('an app that was restored from another one', () => {
       });
     }
     expect(await backupsElsewhere('app2', 'app2')).toEqual([
-      { machine: 'B', machineName: 'B', isReplaced: true, newest: idOf(EARLY, night(12)) },
+      { machine: 'B', machineName: 'B', isEarly: true, newest: idOf(EARLY, night(12)) },
     ]);
     expect(await backupsElsewhere(LINEAGE, 'app')).toEqual([]);
     expect(await otherLineageOf(RESTORED, idOf(EARLY, night(12)))).toBe(LINEAGE);

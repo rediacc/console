@@ -52,21 +52,42 @@ interface Offer {
   others: BackupLine[];
   /** The others by their names in the config. */
   forks: string[];
+  /**
+   * Machines that a command can name and be understood: not where one that nobody knows has a newer backup, because then the name of
+   * a machine is in doubt every time. Its code never is.
+   */
+  certain: Set<string>;
+}
+
+/** The machines whose name settles it, although the list has lines of unknown ones. */
+function certainMachines(own: Choice[]): Set<string> {
+  const isNewer = (a: Choice, b: Choice) =>
+    Date.parse(a.snapshot.createdAt) > Date.parse(b.snapshot.createdAt);
+  const strangers = own.filter(({ line }) => line.isUnknownMachine);
+  return new Set(
+    own.flatMap((choice) => {
+      const name = choice.line.machineName;
+      return name && !strangers.some((other) => isNewer(other, choice)) ? [name] : [];
+    })
+  );
 }
 
 const download = (repo: string): string =>
   `rdc backup download ${repo} --store --to <directory> --at <id>`;
 /** Without an id: the newest of that machine, tonight and every other night. */
-const nightly = (repo: string, { machineName, machineId }: BackupLine): string =>
-  `rdc backup download ${repo}@${machineName ?? shortCode(String(machineId))} --store --to <directory>`;
+const nightly = (
+  repo: string,
+  { machineName = '', machineId }: BackupLine,
+  certain: Set<string>
+): string =>
+  `rdc backup download ${repo}@${certain.has(machineName) ? machineName : shortCode(String(machineId))} --store --to <directory>`;
 const browse = (repo: string): string => `rdc backup browse ${repo} --at <id>`;
 const restore = ({ key, machine = '<machine>' }: NamedRepository): string =>
   `rdc backup restore ${withoutLatest(key)}@${machine} -m <machine> --as <name> --at <id>`;
 
-function waysOfRestore({ named, own, others }: Offer): string[] {
+function waysOfRestore({ named, own, others, certain }: Offer): string[] {
   const name = withoutLatest(named.key);
-  const places = own.flatMap(({ machineName }) => (machineName ? [machineName] : []));
-  const elsewhere = [...new Set(places)].filter((place) => place !== named.machine);
+  const elsewhere = [...certain].filter((place) => place !== named.machine);
   return [
     ...(own.length > 0 ? [`One of "${name}": repeat the command with --at <id>`] : []),
     ...(others.length > 0
@@ -83,7 +104,7 @@ export const waysToEarlier = (named: NamedRepository, id: string): string =>
   `${restore(named)}, or ${download(withoutLatest(named.key))}`.replaceAll('<id>', id);
 
 /** `browse`, `check` and `download` name the repository itself. The first two read on its machine, which may be the one that has died. */
-function waysOfReading({ named, own, others, forks }: Offer): string[] {
+function waysOfReading({ named, own, others, forks, certain }: Offer): string[] {
   const name = withoutLatest(named.key);
   const command = named.command === 'download' ? download : browse;
   const repositories = [...(own.length > 0 ? [name] : []), ...forks];
@@ -94,7 +115,7 @@ function waysOfReading({ named, own, others, forks }: Offer): string[] {
     ...(earlier ? [`One of its earlier backups: ${waysToEarlier(named, '<id>')}`] : []),
     ...(named.command === 'download' && own.length > 0
       ? [
-          `For a script, name the machine once, and it goes on by itself: ${[...new Set(own.map((line) => nightly(name, line)))].join(', or ')}`,
+          `For a script, name the machine once, and it goes on by itself: ${[...new Set(own.map((line) => nightly(name, line, certain)))].join(', or ')}`,
         ]
       : []),
     ...(onMachine
@@ -111,16 +132,58 @@ function waysOfReading({ named, own, others, forks }: Offer): string[] {
  * backup-ways-on.test.ts runs every one of them.
  */
 function waysOn(named: NamedRepository, choices: Choice[]): string {
-  if (isAgentEnvironment()) {
-    return 'Which one is meant is a question for the person: show them this list and ask.';
-  }
   const lines = choices.map(({ line }) => line);
   const others = lines.filter((line) => line.repositoryGuid !== named.guid);
   const offer: Offer = {
     ...{ named, others, own: lines.filter((line) => line.repositoryGuid === named.guid) },
     forks: [...new Set(others.flatMap(({ key }) => (key ? [withoutLatest(key)] : [])))],
+    certain: certainMachines(choices.filter(({ line }) => line.repositoryGuid === named.guid)),
   };
-  return (named.command === 'restore' ? waysOfRestore : waysOfReading)(offer).join('. ');
+  if (!isAgentEnvironment()) {
+    return (named.command === 'restore' ? waysOfRestore : waysOfReading)(offer).join('. ');
+  }
+  const ask = 'Which one is meant is a question for the person: show them this list and ask';
+  if (named.command === 'restore') {
+    return `${ask}. ${FOR_THE_PERSON}: ${restoresOf(offer).join('. ')}`;
+  }
+  const ways = waysOfReading(offer);
+  // A restore reads what it is told for good, so there an agent's id does not do.
+  const andRestore = ways.some((way) => way.includes('rdc backup restore'))
+    ? '. A restore by its id is for them to run, in a terminal of their own'
+    : '';
+  return `${ask}. With their answer: ${ways.join('. ')}${andRestore}`;
+}
+
+export const FOR_THE_PERSON =
+  'An id from you is refused, so give them the command, to run in a terminal of their own';
+
+/** Whole commands, for somebody who has not typed the first one. That of a path has more in it than is known here. */
+function restoresOf({ named, own, others }: Offer): string[] {
+  const line = named.withItsLicence ? 'the same command with --at <id>' : restore(named);
+  return [
+    ...(own.length > 0 ? [`One of "${withoutLatest(named.key)}": ${line}`] : []),
+    ...(others.length > 0 ? [`One of another repository: ${line} --any-stream`] : []),
+  ];
+}
+
+/** An agent has typed the id of a backup that is not known to be meant: what the person runs, when it is. */
+export function runByThePerson(
+  named: NamedRepository,
+  line: BackupLine | undefined,
+  id: string
+): string {
+  const isOwn = line?.repositoryGuid === named.guid;
+  const key = isOwn ? named.key : line?.key;
+  const read = named.command === 'download' ? download : browse;
+  const whole = named.withItsLicence ? 'the same command' : restore(named);
+  const way =
+    named.command === 'restore' || key === undefined
+      ? `${whole}${isOwn ? '' : ' --any-stream'}`
+      : read(withoutLatest(key));
+  return `Which one is meant is a question for the person: ask them. ${FOR_THE_PERSON}: ${way}`.replaceAll(
+    '<id>',
+    id
+  );
 }
 
 const NONE_CHOSEN = 'No snapshot was chosen';

@@ -1,5 +1,5 @@
 {
-  "version": "17f87cd886bf84d2",
+  "version": "9e2a15f35506711a",
   "languages": [
     "en"
   ],
@@ -2613,7 +2613,7 @@
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.backup.snapshots.snapshotIdArgument",
-          "label": "Snapshot id (see rdc backup manifests)"
+          "label": "Whole snapshot id (see rdc backup manifests -o json)"
         }
       ],
       "hasSubcommands": false,
@@ -3405,7 +3405,7 @@
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.backup.snapshots.snapshotIdArgument",
-          "label": "Snapshot id (see rdc backup manifests)"
+          "label": "Whole snapshot id (see rdc backup manifests -o json)"
         }
       ],
       "hasSubcommands": false,

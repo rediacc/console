@@ -366,7 +366,7 @@ async function restorePathRoute(
   }
   const sourceMachine = place.type === 'cluster' ? (options.machine as string) : place.name;
   const repoKey = ref.tag ? `${ref.name}:${ref.tag}` : ref.name;
-  await assertNamesTheApp(repoKey);
+  await assertNamesTheApp(repoKey, { reads: true });
   const machineName = options.machine ?? sourceMachine;
   await runRestorePath({
     repoKey,
@@ -453,11 +453,9 @@ async function resolveRestoreTarget(
   // is that repo under its GUID (06 §6.5). Look it up to learn the GUID we pull, then register the restored name as a fresh live record.
   // The TAG is part of the source: a bare name resolves to the family's grand, so `observability:lab@m` pulled and probed the GRAND's GUID on a machine that only holds the lab fork's pushed image.
   const sourceKey = ref.tag ? `${ref.name}:${ref.tag}` : ref.name;
-  await assertNamesTheApp(sourceKey);
+  await assertNamesTheApp(sourceKey, { reads: true });
   const source = await configService.getRepository(sourceKey);
-  if (!source) {
-    throw new ValidationError(t('commands.backup.restore.sourceUnknown', { name: sourceKey }));
-  }
+  if (!source) throw new ValidationError(`Repository "${sourceKey}" not found in this config.`);
   return { ref: { ...ref, place: ref.place }, targetName, source, sourceKey };
 }
 

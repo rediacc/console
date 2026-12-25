@@ -225,7 +225,7 @@ describe('backup manifests', () => {
     mockAccountServerFetch.mockResolvedValue({ manifests: [] });
     const newest = '20261212T020000Z-aaaaaaaaaaaaaaaa';
     mockElsewhere.mockResolvedValue([
-      { machine: 'web', machineName: 'web', isReplaced: true, newest },
+      { machine: 'web', machineName: 'web', isEarly: true, newest },
     ]);
     const { outputService } = await import('../../services/core/output.js');
     await run(['manifests', 'shop2']);

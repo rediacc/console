@@ -4,6 +4,7 @@ import { machineCodesOf } from '../services/account/machine-codes.js';
 import { machineOf } from '../services/backup/backup-lines.js';
 import { replicateDestinations } from '../services/backup/backup-replication.js';
 import { hasAccountToken, pushStrategyRetention } from '../services/backup/backup-retention.js';
+import type { ExpectedScheduleUnit } from '../services/backup/backup-schedule-status.js';
 import {
   HOME_STORE,
   type OwnRepository,
@@ -267,13 +268,13 @@ async function cancelBackup(
  */
 async function readStatusTargets(
   machineName: string,
-  strategies: string[]
+  expected: ExpectedScheduleUnit[]
 ): Promise<StatusTargets> {
   const byStrategy: Record<string, string[]> = {};
   const replicas: Record<string, Record<string, string>> = {};
   try {
     const bound = await configService.listBackupStrategies();
-    for (const name of new Set(strategies)) {
+    for (const name of new Set(expected.map((u) => u.strategyName))) {
       const destinations = bound[name]?.destinations ?? [];
       const enabled = destinations.filter((d) => d.enabled !== false);
       byStrategy[name] = [...new Set(enabled.map((d) => d.target ?? HOME_STORE))];
@@ -299,9 +300,9 @@ async function readStatusTargets(
     // An unreadable repository list leaves the per-store listing empty.
   }
   const codes = await machineCodesOf(machineName).catch(() => []);
-  const stores = await readStoreStatuses(repositories, codes);
-  const targets = { byStrategy, replicas, stores: stores ?? {} };
-  if (stores === undefined) return { ...targets, doubt: 'unreadable' };
+  const read = await readStoreStatuses(repositories, codes, expected);
+  const targets = { byStrategy, replicas, ...(read ?? { stores: {} }) };
+  if (read === undefined) return { ...targets, doubt: 'unreadable' };
   return codes.length > 0 ? targets : { ...targets, doubt: 'machine-unknown' };
 }
 
@@ -340,12 +341,7 @@ async function showBackupStatus(
       planStep('renderBackupStatus', {
         machine: machineName,
         expected: JSON.stringify(expected),
-        targets: JSON.stringify(
-          await readStatusTargets(
-            machineName,
-            expected.map((u) => u.strategyName)
-          )
-        ),
+        targets: JSON.stringify(await readStatusTargets(machineName, expected)),
       }),
     ]
   );

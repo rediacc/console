@@ -99,7 +99,7 @@ function storeUpdate(
 async function runStoreDownloadCommand(refs: string[], options: DownloadCliOptions): Promise<void> {
   assertStoreSelection(refs, options);
   const json = getOutputFormat() === 'json';
-  await assertNamesTheApp(refs[0]);
+  await assertNamesTheApp(refs[0], { reads: true });
   const { name, tag, repoKey, place } = await resolveRepoRefLocal(refs[0]);
   const dir = resolvePath(options.to);
   const update = storeUpdate(options.update, dir, name, tag);

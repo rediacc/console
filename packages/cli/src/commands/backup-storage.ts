@@ -374,7 +374,7 @@ function registerBackupBrowse(backup: Command): void {
             throw new ValidationError(t('commands.backup.browse.fromNeedsAt'));
           }
           // Without a time it lists the mounted image, which is no backup.
-          if (options.at) await assertNamesTheApp(repoRef);
+          if (options.at) await assertNamesTheApp(repoRef, { reads: true });
           const { repoKey, machineName } = await resolveRepoRef(repoRef);
           let snapshotId = '';
           let result: Awaited<ReturnType<typeof executeRepoFunction>>;

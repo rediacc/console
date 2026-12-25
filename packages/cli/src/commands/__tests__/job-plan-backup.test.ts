@@ -97,6 +97,8 @@ const TARGETS = {
       none: [],
     },
   },
+  // These units do not say which repositories they cover.
+  units: {},
 };
 
 const schedule = vi.hoisted(() => ({

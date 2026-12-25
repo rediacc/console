@@ -14,6 +14,7 @@ import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
+import { personIsHere } from '../utils/person-here.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import { assertNamesTheApp } from './backup-named.js';
 import { lineageOf, resolveLineage } from './backup-storage-browse.js';
@@ -255,7 +256,7 @@ export function registerBackupSnapshots(backup: Command): void {
 
 /** Refuse an id that is not of this very repository: its lineage also has its forks, and apps that were restored from it. */
 async function assertSnapshotOfRepo(repoRef: string, snapshotId: string): Promise<void> {
-  await assertNamesTheApp(repoRef);
+  await assertNamesTheApp(repoRef, { deletes: snapshotId });
   const { repoKey } = await resolveRepoRefLocal(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);
@@ -271,9 +272,27 @@ async function assertSnapshotOfRepo(repoRef: string, snapshotId: string): Promis
     owner.text === undefined
       ? `The account does not say whose backup ${snapshotId} is`
       : `${snapshotId} is a backup of ${owner.text}, and not of "${repoKey}"`;
-  const instead =
-    owner.key === undefined ? '' : ` If that one is meant, use its name: ${owner.key}`;
-  throw new ValidationError(`${whose}. Nothing was deleted.${instead}`);
+  if (owner.key !== undefined) {
+    const instead = `If that one is meant, use its name: ${owner.key}`;
+    throw new ValidationError(`${whose}. Nothing was deleted. ${instead}`);
+  }
+  await confirmById(whose, snapshotId);
+}
+
+/** No name in the config leads to it, so the id has to do, and it has to come from a person. */
+async function confirmById(whose: string, snapshotId: string): Promise<void> {
+  if (!personIsHere()) {
+    throw new ValidationError(
+      `${whose}. Nothing was deleted. No name in this config leads to it, so a person has to run this at a terminal, and types the id once more`
+    );
+  }
+  const { askInput } = await import('../utils/prompt.js');
+  const typed = await askInput(
+    `${whose}. It may be in use by somebody with another config. To delete it, type its id:`,
+    /[\s\S]*/
+  );
+  if (typed !== snapshotId)
+    throw new ValidationError(`That is not the id ${snapshotId}. Nothing was deleted.`);
 }
 
 async function runSnapshotDelete(repoRef: string, snapshotId: string): Promise<void> {

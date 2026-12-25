@@ -48,7 +48,7 @@ export async function sayWhatIsElsewhere(repoRef: string): Promise<void> {
   for (const line of await backupsElsewhere(lineageOf(repo), repo.repositoryGuid)) {
     // A machine without a name in the config is for the person to fill in.
     const machine = line.machineName ?? CLOUD_DEFAULTS.MACHINE_PLACEHOLDER;
-    const what = line.isReplaced
+    const what = line.isEarly
       ? 'Its earlier backups are stored with those of the app it was restored from'
       : 'Its backups since its licence is its own are stored under it';
     outputService.info(

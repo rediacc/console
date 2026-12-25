@@ -72,11 +72,11 @@ rdc repo up my-app
 
 Start the application again with `rdc repo up my-app`, the last command above. The copy is `server-1/my-app.latest.<time>.img` on the drive, and changes made after it are not in it. For the final move, run the first two commands once more and leave the application stopped. Each run writes a file of its own. With `--update` it sends only the differences, and the new copy replaces the older one.
 
-For older states, download hosted backups as well. `rdc backup manifests` lists the ids, each with its repository and machine:
+For older states, download hosted backups as well. `rdc backup manifests -o json` lists the ids, each with its repository and machine:
 
 ```bash
 export REDIACC_TOKEN=<api-token>
-rdc backup manifests my-app
+rdc backup manifests my-app -o json
 rdc backup download my-app --store --to /mnt/usb --at <snapshot-id>
 ```
 

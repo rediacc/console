@@ -319,7 +319,7 @@ async function indexedWhere(
 
 /** Every refusal that can be made before a copy is registered: credential, anchor and room. */
 async function planRestoreTest(repoRef: string, restoreTo?: string): Promise<RestoreTestPlan> {
-  await assertNamesTheApp(repoRef);
+  await assertNamesTheApp(repoRef, { reads: true });
   const { repoKey, machineName: sourceMachine } = await resolveRepoRef(repoRef);
   if (restoreTo !== undefined) await assertRestoreToMachine(restoreTo, sourceMachine);
   const machineName = restoreTo ?? sourceMachine;

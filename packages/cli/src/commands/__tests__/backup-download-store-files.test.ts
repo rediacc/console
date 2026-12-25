@@ -90,6 +90,8 @@ vi.mock('../backup-image-deps.js', async (orig) => ({
     now: () => new Date('2026-12-23T12:00:00Z'),
   }),
 }));
+// Whether the name is in the config: backup-named.test.ts.
+vi.mock('../backup-named.js', () => ({ assertNamesTheApp: () => Promise.resolve() }));
 vi.mock('../../utils/repo-ref-local.js', () => ({
   resolveRepoRefLocal: () =>
     Promise.resolve({ name: 'mail', tag: 'latest', repoKey: 'mail:latest' }),

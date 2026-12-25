@@ -613,7 +613,7 @@
       "properties": {
         "snapshot-id": {
           "type": "string",
-          "description": "Snapshot id (see rdc backup manifests)"
+          "description": "Whole snapshot id (see rdc backup manifests -o json)"
         }
       },
       "required": ["snapshot-id"]

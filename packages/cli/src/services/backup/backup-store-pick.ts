@@ -285,7 +285,7 @@ export async function executeWithStoreFallback(
     }
   );
   if (served.ok) {
-    if (served.store !== HOME_STORE || pick.explicit || fellBack) {
+    if (served.store !== HOME_STORE || pick.explicit || pick.stores.length > 1 || fellBack) {
       outputService.info(t('commands.backup.restore.storeServed', { store: served.store }));
     }
     return { result: served.value, store: served.store, snapshotId: served.snapshotId };
@@ -319,7 +319,10 @@ export interface OwnRepository {
 /** The destinations of each strategy (store ids) and what each store reports. */
 export interface StatusTargets {
   byStrategy: Record<string, string[]>;
+  /** Every repository of the machine together. */
   stores: Record<string, StoreStatus>;
+  /** Per unit, only the repositories that it covers: one that runs must not stand for another unit that does not. */
+  units?: Record<string, Record<string, StoreStatus>>;
   /** Per strategy, each replicate destination's target store mapped to the store it copies from. */
   replicas?: Record<string, Record<string, string>>;
   /** What the columns `stopped` and `noBackup` cannot say; absent when they can be believed. */
@@ -439,6 +442,22 @@ export function summarizeStatus(
   return out;
 }
 
+/** {@link summarizeStatus} for each unit whose repositories are known. */
+export function summarizeUnits(
+  response: StatusResponse,
+  repositories: OwnRepository[],
+  codes: string[],
+  units: { unitName: string; repoGuids?: string[] }[]
+): Record<string, Record<string, StoreStatus>> {
+  return Object.fromEntries(
+    units.flatMap(({ unitName, repoGuids }) => {
+      if (!repoGuids) return [];
+      const covered = repositories.filter(({ guid }) => repoGuids.includes(guid));
+      return [[unitName, summarizeStatus(response, covered, codes)]];
+    })
+  );
+}
+
 function withStream(known: StoreStatus, stream: StatusStream): StoreStatus {
   // Nothing is run, verified or expected there any more. What it has stored is still a backup of the repository.
   if (stream.replaced) {
@@ -460,15 +479,18 @@ function withStream(known: StoreStatus, stream: StatusStream): StoreStatus {
  */
 export async function readStoreStatuses(
   repositories: OwnRepository[],
-  codes: string[]
-): Promise<Record<string, StoreStatus> | undefined> {
+  codes: string[],
+  units: { unitName: string; repoGuids?: string[] }[]
+): Promise<Required<Pick<StatusTargets, 'stores' | 'units'>> | undefined> {
   try {
     const response = await accountServerFetch<StatusResponse | undefined>(
       '/account/api/v1/backups/status'
     );
-    return response && Array.isArray(response.streams)
-      ? summarizeStatus(response, repositories, codes)
-      : undefined;
+    if (!response || !Array.isArray(response.streams)) return undefined;
+    return {
+      stores: summarizeStatus(response, repositories, codes),
+      units: summarizeUnits(response, repositories, codes, units),
+    };
   } catch {
     return undefined;
   }
@@ -508,7 +530,8 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
     const { strategy, unit, ...rest } = row;
     const stores = targets?.byStrategy[strategy];
     return (stores && stores.length > 0 ? stores : [HOME_STORE]).map((store) => {
-      const known = targets?.stores[store];
+      const here = targets?.units?.[unit] ?? targets?.stores;
+      const known = here?.[store];
       const from = targets?.replicas?.[strategy]?.[store];
       const run = storeRun(known);
       return {
@@ -520,7 +543,7 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
         newestSnapshot: known?.newestSnapshotAt ?? '-',
         verify: known?.verify ?? '-',
         cleanup: known?.cleanup ?? CLEANUP_ENABLED,
-        copyLag: from === undefined ? '-' : copyLag(targets?.stores[from], known),
+        copyLag: from === undefined ? '-' : copyLag(here?.[from], known),
         stopped: known?.stopped?.join(', ') || '-',
         noBackup: known?.none?.join(', ') || '-',
       };

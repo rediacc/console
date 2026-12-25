@@ -147,7 +147,7 @@ interface CheckTarget {
 
 /** The repository, its credential and the newest snapshot, or a refusal that names the missing piece. */
 async function resolveTarget(repoRef: string, debug: boolean | undefined): Promise<CheckTarget> {
-  await assertNamesTheApp(repoRef);
+  await assertNamesTheApp(repoRef, { reads: true });
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);

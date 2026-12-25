@@ -108,7 +108,7 @@
         "at": "2026-12-25",
         "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
       },
-      "sourcesHash": "5a2fc615f6fee2b29bd5e3b9de6be0b616881a9085f3903f2a45836ca0129a2f"
+      "sourcesHash": "1bd1d89509405228e1a113c0d7b85840720dedfdba6ddb90c5e444384aaae708"
     },
     "backup cancel": {
       "purpose": "Cancels a backup that is currently running on a remote machine.",
@@ -135,7 +135,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "1345c9ad983cc4d6c71e7c48b61faac4dbcda25b74cf321114f0af6033395e59"
+      "sourcesHash": "3c9c004f760e12a3f578074fd18dc7a9122bbbce4a36c4e433a01e1183773e88"
     },
     "backup check": {
       "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
@@ -162,7 +162,7 @@
         "at": "2026-12-07",
         "sourceHash": "8d3fc439b6fcecc03cfc9692a7529b1276791da263af90c8f94e4a04a09e1c3f"
       },
-      "sourcesHash": "e80d201386f56594bbb93354eb5bfdf462af08550ea41423ef104c866673f265"
+      "sourcesHash": "844a5428b419766d0bb4deeb31fd7411d82a68ee41fedae8b9983cc6251b669a"
     },
     "backup immutability show": {
       "purpose": "Shows the delayed deletion window currently in force for stored backups.",
@@ -216,7 +216,7 @@
         "at": "2026-12-25",
         "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
       },
-      "sourcesHash": "ad097e8ace6aeea9fcb530b8dbbba523dbc2a86ca43cade9b9547dd7adbf68bf"
+      "sourcesHash": "264aef06043037a4c0ea44ff41634326b0ce4938383cfba0c46da09c9cbf9975"
     },
     "backup manifests": {
       "purpose": "Lists the backup snapshot manifests the server has recorded.",
@@ -243,7 +243,7 @@
         "at": "2026-12-25",
         "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
       },
-      "sourcesHash": "b2c1f0721749afcd7181b6009ef84ac544aee8f38abfdbefe3caad17ed9c1b5a"
+      "sourcesHash": "a1e06fc631925aaa9e802ee5dc515cf80fe839d36c9ce34cf87e866344bef68f"
     },
     "backup reconcile": {
       "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
@@ -324,7 +324,7 @@
         "at": "2026-12-25",
         "sourceHash": "ac89bfe940ff0d709a339d233c0e3fb62785eb4ffdfbc8606a872c6f9935bcc8"
       },
-      "sourcesHash": "b4e4a2e1a1283de5f9250a70379fdb8c2855f2d7603a02b0f9d551a9debfdb4a"
+      "sourcesHash": "a805f1693582bae57817af48ff7fa344ac786219e1dc67083c4861c97948b42c"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -351,7 +351,7 @@
         "at": "2026-12-07",
         "sourceHash": "9e13bfa367d4a778e3b984521e8f55c30c68eb7f88607147a460497782b48194"
       },
-      "sourcesHash": "facaba039ad8e324099d525c9741fbafa6c961b66ed028382ae1da309ecc0848"
+      "sourcesHash": "be1fc84619000e0def4f22170ea1345f50e9ca417da25adbd16b4607dc668e2a"
     },
     "backup run": {
       "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
@@ -378,7 +378,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "c53ab85373b8ad34ffc3323d9342d7529be868c5b185268f53da0a76058cb8a6"
+      "sourcesHash": "f3496e3b31bdf574e84a93c533c5d282f5372e4a418fe6c862fdac8813994eae"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule to the machine.",
@@ -405,7 +405,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "2fcb68ea5658e635aca3471b9599f099686366fb34021b0edd4ac9bf97101558"
+      "sourcesHash": "c6f04cba175a1e036ae3f35c2bdb463020e5fd7f824bb60b135e2afb4f1a4093"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -432,7 +432,7 @@
         "at": "2026-12-07",
         "sourceHash": "16e49a1b664a52529a18fe883d2ec0c96dc0c7dc50916d018d34c0e3f75d925b"
       },
-      "sourcesHash": "94cb2f368e96d9b4728fb29e07259790f1a3568e846f47e16630b7431ca1511b"
+      "sourcesHash": "6b95e691b485063fea030462de43d87c51a89fa3cba17511217aba8a1cc3da09"
     },
     "backup status": {
       "purpose": "Shows the backup status and the timer state on a remote machine.",
@@ -459,7 +459,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "9b909f7fe64e095f3b0fbddfb5b4678ff6f1110550497a977f450c3a5dd55319"
+      "sourcesHash": "b6ed351992bb2c70d241a8e5d3ec9b2fa8ad86c084ca136939cd95ba4fa33798"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
@@ -648,7 +648,7 @@
         "at": "2026-12-07",
         "sourceHash": "2fba3dbf02776d17ec586d74cba1182423232a9569555639303575cdce095105"
       },
-      "sourcesHash": "33f1958f089f6ec83c07b9ea42fa639c91108e523bfb7ae34fe92c1b30499d97"
+      "sourcesHash": "64e59d65e35ab15944bb1dd1fc04939d10f35515251b9f68d4c7af07f72ae7fc"
     },
     "backup undelete": {
       "purpose": "Cancels a delayed snapshot delete before it takes effect.",
@@ -702,7 +702,7 @@
         "at": "2026-12-25",
         "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
       },
-      "sourcesHash": "d91c276c45352092e0786bd1c5877ac475f9c708e7c65dce75eff281ea496b84"
+      "sourcesHash": "f8eefeca937b78ccad3293b000f611023b41d2cbf845a0b3fb493d34ad4f0ae3"
     },
     "backup verify": {
       "purpose": "Verifies a repository's backup anchor against the backup store.",
@@ -729,7 +729,7 @@
         "at": "2026-12-25",
         "sourceHash": "deeb233133197fcac07cbca7e5553a34e83d3b99a2ca70a508f7683fdeb8ff08"
       },
-      "sourcesHash": "f17825d56fa8f7b53999da92c570efa2947dcb5f78f290e43af173a64499e7e6"
+      "sourcesHash": "b1cec734947fe61f037e4ef4d385725a04c0c30b8803bd2c2e4ca1dcfe80ca83"
     },
     "cluster create": {
       "purpose": "Provisions a cluster from its configuration.",

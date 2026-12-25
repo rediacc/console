@@ -67,6 +67,7 @@ import {
   machineUnitSpecs,
   type ScheduledStrategy,
   type ScheduleUnitSpec,
+  specRepoGuids,
 } from './backup-schedule-targets.js';
 import {
   syncTocKeys,
@@ -440,7 +441,10 @@ export async function expectedScheduleUnits(machineName: string): Promise<Expect
       continue;
     }
     for (const spec of specs) {
-      expected.push({ unitName: spec.unitName, strategyName: name, schedule: spec.schedule });
+      expected.push({
+        ...{ unitName: spec.unitName, strategyName: name, schedule: spec.schedule },
+        repoGuids: specRepoGuids(spec, config, machineName),
+      });
     }
   }
   return expected;

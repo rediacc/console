@@ -17,6 +17,8 @@ export interface ExpectedScheduleUnit {
   unitName: string;
   strategyName: string;
   schedule: string;
+  /** The repositories it covers on the machine. Absent on a ticket that an older rdc has written, or when nobody can tell. */
+  repoGuids?: string[];
 }
 
 export interface ScheduleStatusRow {
@@ -34,12 +36,24 @@ export interface ScheduleStatusRow {
   reason?: string;
 }
 
+const TIMER_ONLY = new Set(['NextElapseUSecRealtime', 'LastTriggerUSec']);
+const SERVICE_ONLY = new Set(['ExecMainExitTimestamp']);
+
+/** Whether a unit with this id can have the property; before its `Id` is read, every unit can. */
+function fits(key: string, id = ''): boolean {
+  if (TIMER_ONLY.has(key)) return !id.endsWith('.service');
+  return !(SERVICE_ONLY.has(key) && id.endsWith('.timer'));
+}
+
 /**
  * Parse `systemctl show` records into a map keyed by `Id`. A record ends at a blank line OR where a key
  * repeats, because a job folds output lines into events and an empty line carries no `msg`, so the blank
  * separators between records do not survive the fold (hostinger, 2026-11-05: every record merged into one,
  * the last `Id` won, and a healthy timer read as "no timer"). Every record carries `Id`, so the repeat is a
  * reliable boundary whether or not the blank lines arrive.
+ *
+ * systemd prints what belongs to a timer or a service alone BEFORE `Id`, so the times of a second timer do not repeat a key of the
+ * service before it. They end that record all the same: without them the timer has no last run, and could never be called missed.
  */
 export function parseFoldedSystemctlShow(output: string): Map<string, Record<string, string>> {
   const result = new Map<string, Record<string, string>>();
@@ -56,7 +70,7 @@ export function parseFoldedSystemctlShow(output: string): Map<string, Record<str
     const eq = line.indexOf('=');
     if (eq <= 0) continue;
     const key = line.slice(0, eq);
-    if (key in props) flush();
+    if (key in props || !fits(key, props.Id)) flush();
     props[key] = line.slice(eq + 1).replace(/\r$/, '');
   }
   flush();

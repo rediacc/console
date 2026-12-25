@@ -77,6 +77,8 @@ vi.mock('../../utils/command-policy.js', () => ({
   CMD: { BACKUP_PURGE: 'backup purge' },
   enforceResolvedTarget: mockPolicy,
 }));
+const mockHere = vi.hoisted(() => vi.fn());
+vi.mock('../../utils/person-here.js', () => ({ personIsHere: mockHere }));
 vi.mock('../../utils/prompt.js', () => ({ askInput: mockAskInput }));
 
 import { registerBackupPurge } from '../backup-purge.js';
@@ -150,6 +152,7 @@ function deleteCalls(): unknown[][] {
 describe('backup purge', () => {
   beforeEach(() => {
     streams = [];
+    mockHere.mockReset().mockReturnValue(false);
     mockFetch.mockReset();
     mockInfo.mockReset();
     mockSuccess.mockReset();
@@ -450,12 +453,54 @@ describe('backup purge', () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
-    it('a fork in the config owns its grand lineage too', async () => {
-      repos.set('shop:fork', { repositoryGuid: 'fork-guid', grandGuid: LINEAGE });
-      await expect(run(['--lineage', LINEAGE, '-y'])).rejects.toThrow(
-        'commands.backup.purge.lineageOwned'
+    describe('its app is gone, and a fork of it is not', () => {
+      beforeEach(
+        () => void repos.set('shop:fork', { repositoryGuid: 'fork-guid', grandGuid: LINEAGE })
       );
-      expect(mockFetch).not.toHaveBeenCalled();
+
+      it('only a person at a terminal, who types the id', async () => {
+        for (const args of [['-y'], []]) {
+          await expect(run(['--lineage', LINEAGE, ...args])).rejects.toThrow(
+            /a person .*types the id/
+          );
+        }
+        expect(mockFetch).not.toHaveBeenCalled();
+        mockHere.mockReturnValue(true);
+        mockAskInput.mockResolvedValue('shop:fork');
+        await run(['--lineage', LINEAGE]);
+        expect(deleteCalls()).toHaveLength(0);
+        mockAskInput.mockResolvedValue(LINEAGE);
+        await run(['--lineage', LINEAGE]);
+        expect(deleteCalls()).toHaveLength(1);
+        expect(mockWarn).toHaveBeenCalledWith(expect.stringContaining('shop:fork'));
+      });
+
+      it('-y does not answer for the person', async () => {
+        mockHere.mockReturnValue(true);
+        mockAskInput.mockResolvedValue('');
+        await run(['--lineage', LINEAGE, '-y']);
+        expect(mockAskInput).toHaveBeenCalled();
+        expect(deleteCalls()).toHaveLength(0);
+      });
+
+      it('--dry-run is for everybody', async () => {
+        await run(['--lineage', LINEAGE, '--dry-run']);
+        expect(deleteCalls()).toHaveLength(0);
+        expect(mockTCalls.some((c) => c.key === 'commands.backup.purge.dryRun')).toBe(true);
+      });
+
+      it('by the name of the fork: the way by the lineage is said', async () => {
+        await expect(run(['shop:fork'])).rejects.toThrow(`rdc backup purge --lineage ${LINEAGE}`);
+        expect(mockFetch).not.toHaveBeenCalled();
+      });
+
+      it('with its app in the config the name of the app is said, whichever comes first', async () => {
+        repos.set('shop', { repositoryGuid: LINEAGE });
+        mockHere.mockReturnValue(true);
+        await expect(run(['--lineage', LINEAGE])).rejects.toThrow('lineageOwned');
+        const said = mockTCalls.findLast((c) => c.key === 'commands.backup.purge.lineageOwned');
+        expect(said?.params.name).toBe('shop');
+      });
     });
 
     it('a delayed purge names the cancel by lineage', async () => {

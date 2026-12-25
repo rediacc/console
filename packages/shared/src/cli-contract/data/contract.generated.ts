@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '17f87cd886bf84d2';
+export const CLI_CONTRACT_VERSION = '9e2a15f35506711a';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "17f87cd886bf84d2",
+  "version": "9e2a15f35506711a",
   "languages": [
     "en"
   ],
@@ -2621,7 +2621,7 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.backup.snapshots.snapshotIdArgument",
-          "label": "Snapshot id (see rdc backup manifests)"
+          "label": "Whole snapshot id (see rdc backup manifests -o json)"
         }
       ],
       "hasSubcommands": false,
@@ -3413,7 +3413,7 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.backup.snapshots.snapshotIdArgument",
-          "label": "Snapshot id (see rdc backup manifests)"
+          "label": "Whole snapshot id (see rdc backup manifests -o json)"
         }
       ],
       "hasSubcommands": false,

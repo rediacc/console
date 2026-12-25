@@ -31,6 +31,7 @@ import {
   ask,
   EARLIER,
   ownerText,
+  runByThePerson,
   waysToEarlier,
   why,
   whyInDoubt,
@@ -179,7 +180,7 @@ async function describe(
   };
 }
 
-async function placementOf(key: string): Promise<string | undefined> {
+export async function placementOf(key: string): Promise<string | undefined> {
   return machineOf((await configService.getRepository(key))?.placement);
 }
 
@@ -461,7 +462,9 @@ export async function sayWhose(
   const owner = line ? ownerText(line) : 'the account does not say of which repository and machine';
   outputService.info(`Snapshot ${snapshotId}: ${owner}, taken ${row.createdAt}.`);
   // `chosen` was taken from the list a moment ago, by a person.
-  if (!chosen && !(line && isNamed(line, named))) await assertMayRead(named, line, anyLine);
+  if (!chosen && !(line && isNamed(line, named))) {
+    await assertMayRead(named, line, anyLine, snapshotId);
+  }
   assertItsLicenceReads(named, lines, row);
   return row.lineage;
 }
@@ -490,14 +493,15 @@ const notOpened = (named: NamedRepository, name: string, snapshotId: string): st
 async function assertMayRead(
   named: NamedRepository,
   line: BackupLine | undefined,
-  anyLine: boolean
+  anyLine: boolean,
+  snapshotId: string
 ): Promise<void> {
   const { key, guid, machine } = named;
   const isOwn = line?.repositoryGuid === guid;
   const what = isOwn ? `a backup of "${key}" from "${machine}"` : `a backup of "${key}"`;
   if (isAgentEnvironment()) {
     throw new ValidationError(
-      `This is not known to be ${what}. Nothing was read. Which one is meant is a question for the person: ask them.`
+      `This is not known to be ${what}. Nothing was read. ${runByThePerson(named, line, snapshotId)}`
     );
   }
   if (anyLine || (isOwn && !personIsHere())) return;
@@ -640,12 +644,13 @@ export async function otherLineageOf(
 export async function backupsElsewhere(
   lineage: string,
   guid: string
-): Promise<(Pick<BackupLine, 'machine' | 'machineName' | 'isReplaced'> & { newest: string })[]> {
+): Promise<(Pick<BackupLine, 'machine' | 'machineName'> & { newest: string; isEarly: boolean })[]> {
   const lines = await linesOfFamily(lineage, guid).catch((): BackupLine[] => []);
   return lines
     .filter((line) => line.repositoryGuid === guid && line.lineage !== lineage)
-    .map(({ machine, machineName, isReplaced, anchors }) => ({
-      ...{ machine, machineName, isReplaced },
+    .map(({ machine, machineName, lineage: at, anchors }) => ({
+      // In a lineage that is not its own they are from before its licence was, whether or not the account calls them at rest.
+      ...{ machine, machineName, isEarly: at !== guid },
       // An id begins with its time.
       newest: Object.values(anchors).sort().at(-1) ?? '',
     }));
