@@ -23,6 +23,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
       return Promise.resolve();
     },
     getRepository: () => Promise.resolve({}),
+    getCurrent: () => Promise.resolve({ resources: {} }),
   },
 }));
 const out = vi.hoisted(() => ({ info: vi.fn(), report: vi.fn(), success: vi.fn(), warn: vi.fn() }));

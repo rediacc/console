@@ -57,6 +57,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [{ command: 'config prune', option: 'purge-archived' }],
   },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
+  'backup-strategy.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'refuses a retention by the repositories it covers, not by an option',
+  },
   'backup-immutability.ts': {
     sites: 1,
     refuses: [],

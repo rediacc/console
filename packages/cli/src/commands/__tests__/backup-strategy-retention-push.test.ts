@@ -1,6 +1,12 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const written = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+const who = vi.hoisted(() => ({ agent: true }));
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => who.agent,
+}));
 const guard = vi.hoisted(() => ({ ask: vi.fn() }));
 vi.mock('../../services/policy/lineage-owner.js', () => ({ assertAgentMayTakeBackups: guard.ask }));
 vi.mock('../../i18n/index.js', () => ({
@@ -16,7 +22,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getBackupStrategy: () => Promise.resolve({ schedule: '0 3 * * *', retention: { keepLast: 7 } }),
     getBackupStrategies: () => Promise.resolve({}),
-    setBackupStrategy: () => Promise.resolve(),
+    setBackupStrategy: written,
+    getRepository: () => Promise.resolve({}),
     listBackupStrategies: () => Promise.resolve({}),
     listMachines: () => Promise.resolve([]),
     getLocalConfig: () => Promise.resolve({ repositories: {}, machines: {} }),
@@ -26,7 +33,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
         copy: { repositoryGuid: 'f', grandGuid: 'one' },
       };
       const shop = { grand: 'latest', placement: { machine: 'm1' }, tags };
-      return Promise.resolve({ resources: { machines: { m1: {} }, repositories: { shop } } });
+      const mail = { ...shop, tags: { latest: { repositoryGuid: 'two' } } };
+      return Promise.resolve({ resources: { machines: { m1: {} }, repositories: { shop, mail } } });
     },
   },
 }));
@@ -41,24 +49,45 @@ vi.mock('../../utils/errors.js', async (orig) => ({
 
 const { registerBackupStrategyCommands } = await import('../backup-strategy.js');
 
-async function setRetention(): Promise<void> {
+async function set(...args: string[]): Promise<void> {
   const backup = new Command('backup').exitOverride();
   registerBackupStrategyCommands(backup);
-  await backup.parseAsync(['strategy', 'set', 's', '--retention', 'last=7'], { from: 'user' });
+  await backup.parseAsync(['strategy', 'set', 's', ...args], { from: 'user' });
 }
 
+const setRetention = () => set('--retention', 'last=7');
+
 beforeEach(() => {
+  who.agent = true;
+  written.mockClear();
   retention.push.mockReset();
   guard.ask.mockReset();
   out.warn.mockReset();
 });
 
 describe('strategy set --retention', () => {
-  it('asks for every history it covers whether an agent may, before it replaces a rule', async () => {
-    guard.ask.mockRejectedValue(new Error('refused'));
-    await expect(setRetention()).rejects.toThrow('refused');
-    expect(guard.ask).toHaveBeenCalledWith('one');
+  it('asks for every history it will cover whether an agent may, before anything is written', async () => {
+    const asked = async (...args: string[]) => {
+      guard.ask.mockReset().mockRejectedValueOnce(new Error('refused'));
+      await expect(set('--retention', 'last=1', ...args)).rejects.toThrow('refused');
+      return guard.ask.mock.calls[0][0];
+    };
+    expect(await asked()).toBe('one');
+    // What it covers can change with the same command.
+    expect(await asked('--include', 'mail')).toBe('two');
+    expect(written).not.toHaveBeenCalled();
     expect(retention.push).not.toHaveBeenCalled();
+  });
+
+  it('asks for all of them, and nothing when the retention stays or a person runs it', async () => {
+    await set('--retention', 'last=1');
+    expect(guard.ask.mock.calls).toEqual([['one'], ['two']]);
+    guard.ask.mockReset();
+    await set('--cron', '0 4 * * *');
+    who.agent = false;
+    await set('--retention', 'last=1');
+    expect(guard.ask).not.toHaveBeenCalled();
+    expect(written).toHaveBeenCalledTimes(3);
   });
 });
 
