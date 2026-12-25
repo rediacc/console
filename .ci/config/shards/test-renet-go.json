@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-20T06:50:03.363Z",
+  "generatedAt": "2026-12-25T18:28:49.277Z",
   "legs": [
     {
       "index": 1,
@@ -58,6 +58,7 @@
       "ids": [
         "github.com/rediacc/renet/cmd/detectwasm",
         "github.com/rediacc/renet/cmd/modelsign",
+        "github.com/rediacc/renet/pkg/ageflag",
         "github.com/rediacc/renet/pkg/apply/kube",
         "github.com/rediacc/renet/pkg/approval",
         "github.com/rediacc/renet/pkg/atomicjson",
@@ -96,6 +97,8 @@
         "github.com/rediacc/renet/pkg/infra/aptsources",
         "github.com/rediacc/renet/pkg/infra/ceph",
         "github.com/rediacc/renet/pkg/infra/cephpkg",
+        "github.com/rediacc/renet/pkg/infra/hostcmd",
+        "github.com/rediacc/renet/pkg/infra/hostcmd/hosttest",
         "github.com/rediacc/renet/pkg/infra/image",
         "github.com/rediacc/renet/pkg/infra/opsconfig",
         "github.com/rediacc/renet/pkg/infra/pkgset",
