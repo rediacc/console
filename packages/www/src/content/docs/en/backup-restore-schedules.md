@@ -8,6 +8,13 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: en
+proofs:
+  - id: fork-rule
+    ref: packages/cli/src/services/backup/backup-schedule-targets.ts#isKnownFork
+    hash: 9bb5a352dc50
+  - id: name-grammar
+    ref: packages/cli/src/services/backup/backup-schedule-targets.ts#tagsOf
+    hash: 4a303a45c244
 ---
 
 # Scheduled Backups
@@ -40,6 +47,8 @@ Unknown names are refused when the strategy is saved.
 List and inspect with `rdc backup strategy list` and `rdc backup strategy show <name>`. Remove with `rdc backup strategy remove <name>`, add `--unbind` to drop it from every machine, or `--destination <name>` to remove one destination only.
 
 ## Originals and forks
+
+<!-- proof: fork-rule, name-grammar -->
 
 A strategy backs up originals. A fork is a copy to work on, so its backup is optional. Without `--include`, a strategy covers everything on the datastore except the forks recorded in the config. A repository the config does not know stays covered.
 
