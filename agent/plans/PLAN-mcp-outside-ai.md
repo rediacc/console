@@ -57,7 +57,7 @@ Wire: none -- both servers answer with it as soon as they are deployed; nothing 
 
 | Exam, local model (Gemma 12B), one run each, 2026-12-25 | All tools at once | Client searches |
 |---|---|---|
-| Before (386ab3ccb6), 20 known questions | 8 | 8 |
+| Before the change, 20 known questions | 8 | 8 |
 | After, 20 known questions | 15 | 13 |
 | Before, 12 held-back questions | 5 of 11 (the run hit its time limit) | 2 |
 | After, 12 held-back questions | 10 | 6 |
