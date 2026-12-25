@@ -403,9 +403,9 @@ def same_major(have: str, want: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
-# `${CI_TEMP:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}` at toolchain.sh:258, in order.
+# `toolchain_cache_dir` of toolchain.sh: CI_TEMP, RUNNER_TEMP, then $HOME/.cache, then /tmp. TMPDIR is not among them: it is new for every lease and every full check, so a cache there downloaded the pinned tools each time.
 # `:-` treats an EMPTY value as unset, which `os.environ.get(...) or ...` also does; that is why the chain below is `or` and not a `in os.environ` test.
-CACHE_ENV_ORDER = ("CI_TEMP", "RUNNER_TEMP", "TMPDIR")
+CACHE_ENV_ORDER = ("CI_TEMP", "RUNNER_TEMP")
 CACHE_DIR_NAME = "rediacc-toolchain"
 
 # The SHA256 pins live in `.ci/config/constants.sh` rather than in `toolchain.env`, because the Dockerfile has no use for them. Only these two families are read here; the constants file holds others (nfpm, actionlint) that belong to other acquirers.
@@ -477,13 +477,16 @@ def lane(env: dict[str, str] | None = None) -> str:
 
 
 def cache_dir(env: dict[str, str] | None = None) -> pathlib.Path:
-    """`toolchain_cache_dir` (:257-259). Never created here, only named."""
+    """`toolchain_cache_dir` of toolchain.sh. Never created here, only named."""
     table = os.environ if env is None else env
     base = ""
     for key in CACHE_ENV_ORDER:
         base = table.get(key) or ""
         if base:
             break
+    home = table.get("HOME") or ""
+    if not base and home:
+        base = "%s/.cache" % home
     return pathlib.Path(base or "/tmp") / CACHE_DIR_NAME
 
 

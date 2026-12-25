@@ -671,12 +671,13 @@ def test_cache_dir_ignores_ci_temp_because_common_sh_overwrites_it(monkeypatch) 
     """
     monkeypatch.delenv("CI_TEMP", raising=False)
     monkeypatch.delenv("RUNNER_TEMP", raising=False)
-    monkeypatch.delenv("TMPDIR", raising=False)
+    monkeypatch.delenv("HOME", raising=False)
     assert str(port.cache_dir("1.0")) == "/tmp/actionlint-1.0"
     monkeypatch.setenv("CI_TEMP", "/c")
     assert str(port.cache_dir("1.0")) == "/tmp/actionlint-1.0", "CI_TEMP must be ignored"
+    monkeypatch.setenv("HOME", "/h")
     monkeypatch.setenv("TMPDIR", "/t")
-    assert str(port.cache_dir("1.0")) == "/t/actionlint-1.0"
+    assert str(port.cache_dir("1.0")) == "/h/.cache/rediacc-toolchain/actionlint-1.0"
     monkeypatch.setenv("RUNNER_TEMP", "/r")
     assert str(port.cache_dir("1.0")) == "/r/actionlint-1.0"
 

@@ -712,19 +712,31 @@ def test_lane_matches_the_twin(env: dict) -> None:
         {},
         {"CI_TEMP": "/a"},
         {"RUNNER_TEMP": "/b"},
-        {"TMPDIR": "/c"},
+        {"HOME": "/h", "TMPDIR": "/c"},
+        {"HOME": None},
+        {"HOME": ""},
         {"CI_TEMP": "", "RUNNER_TEMP": "/b"},
         {"CI_TEMP": "/a", "RUNNER_TEMP": "/b", "TMPDIR": "/c"},
         {"CI_TEMP": "", "RUNNER_TEMP": "", "TMPDIR": ""},
     ],
 )
 def test_cache_dir_matches_the_twin(env: dict) -> None:
-    """`toolchain_cache_dir` (:257-259): CI_TEMP, then RUNNER_TEMP, then TMPDIR."""
+    """`toolchain_cache_dir`: CI_TEMP, then RUNNER_TEMP, then $HOME/.cache, then /tmp."""
     overrides = {"CI_TEMP": None, "RUNNER_TEMP": None, "TMPDIR": None}
     overrides.update(env)
     shell_env = diff.env_for(**overrides)
     _rc, out, _err = diff.bash_streams("%s; toolchain_cache_dir" % SOURCE_SHIM, env=shell_env)
     assert out == str(toolchain.cache_dir(shell_env))
+
+
+def test_a_new_tmpdir_keeps_the_tool_cache() -> None:
+    """Every lease and every full check has a TMPDIR of its own; the pinned tools are downloaded once for all of them."""
+    first = toolchain.cache_dir({"HOME": "/h", "TMPDIR": "/run-1"})
+    assert first == toolchain.cache_dir({"HOME": "/h", "TMPDIR": "/run-2"})
+    assert first == pathlib.Path("/h/.cache/rediacc-toolchain")
+    assert toolchain.cache_dir({"HOME": "/h", "RUNNER_TEMP": "/r"}) == pathlib.Path(
+        "/r/rediacc-toolchain"
+    )
 
 
 @pytest.mark.parametrize("path_env", ["STUBS", "EMPTY", "REAL"])

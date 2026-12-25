@@ -272,8 +272,12 @@ _toolchain_need_checksums() {
     return 0
 }
 
+# On a workstation the pinned tools stay under $HOME/.cache: TMPDIR is new for
+# every lease and every full check, so a cache there downloaded them each time.
 toolchain_cache_dir() {
-    printf '%s/rediacc-toolchain' "${CI_TEMP:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}"
+    local base="${CI_TEMP:-${RUNNER_TEMP:-}}"
+    [[ -z "$base" && -n "${HOME:-}" ]] && base="$HOME/.cache"
+    printf '%s/rediacc-toolchain' "${base:-/tmp}"
 }
 
 # PORTABLE sha256, because macOS HAS NO sha256sum. Both download helpers below
