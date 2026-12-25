@@ -1228,7 +1228,9 @@
         "machinePositional": null,
         "repoPositional": null
       },
-      "sensitive": []
+      "sensitive": [
+        "password"
+      ]
     },
     {
       "command": "machine converge",
@@ -1258,6 +1260,22 @@
         "machineOption": null,
         "repoOption": null,
         "machinePositional": "name",
+        "repoPositional": null
+      },
+      "sensitive": []
+    },
+    {
+      "command": "machine fingerprint",
+      "path": [
+        "machine",
+        "fingerprint"
+      ],
+      "severity": "none",
+      "destructive": false,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
         "repoPositional": null
       },
       "sensitive": []

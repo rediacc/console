@@ -73,7 +73,9 @@ export const EXECUTOR_SERVED: Readonly<Record<string, string>> = {
   'machine access show':
     'Reads the session config held by the request scope, never another config on the executor.',
   'machine add':
-    'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
+    'Writes the session config through the request-scoped remote state, which pushes the change back to the store. With a password from a sealed request it first logs in to the new machine and puts the public key of the session config there.',
+  'machine fingerprint':
+    'Reads the host keys of the one address the request names and nothing of the caller; the hosted executor refuses an address that is not public.',
   'machine infra set':
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
   'machine infra show':

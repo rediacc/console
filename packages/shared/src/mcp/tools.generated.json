@@ -1744,7 +1744,7 @@
     {
       "name": "machine_add",
       "command": "machine add",
-      "description": "Register an existing machine you can reach over SSH.",
+      "description": "Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3890,13 +3890,18 @@
     "GENERAL_ERROR",
     "GRAND_REPO_DENIED",
     "HEALTH_GATE_FAILED",
+    "HOST_KEY_CHANGED",
     "INFRA_FAILED",
     "INVALID_REQUEST",
+    "KEY_NOT_ACCEPTED",
     "LICENSE_REQUIRED",
     "LOCAL_EXECUTION_FAILED",
     "NETWORK_ERROR",
     "NOT_FOUND",
     "ORG_TWO_FACTOR_REQUIRED",
+    "PASSWORD_EXPIRED",
+    "PASSWORD_LOGIN_OFF",
+    "PASSWORD_REFUSED",
     "PERMISSION_DENIED",
     "PRECONDITION_MISMATCH",
     "RENET_BUILD_UNVERIFIED",
@@ -3914,6 +3919,7 @@
     "REPO_LICENSE_ORG_MISMATCH",
     "REPO_LICENSE_REFRESH_REQUIRED",
     "REPO_LICENSE_REPOSITORY_MISMATCH",
+    "SECOND_FACTOR",
     "SERVER_ERROR",
     "SSH_AUTH_FAILED",
     "SSH_HANDSHAKE_TIMEOUT",
@@ -3924,6 +3930,7 @@
     "TIMEOUT",
     "UNCAUGHT_EXCEPTION",
     "UNCONFIRMED",
+    "UNREACHABLE",
     "VALIDATION_ERROR"
   ]
 }

@@ -229,6 +229,16 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       command: 'rdc machine add prod-1 --ip 203.0.113.10 --user admin --port 2222',
       descriptionKey: 'commands.machine.add.examples.customPort',
     },
+    {
+      command: 'rdc machine add prod-1 --ip 203.0.113.10 --user root --ask-password',
+      descriptionKey: 'commands.machine.add.examples.password',
+    },
+  ],
+  'machine fingerprint': [
+    {
+      command: 'rdc machine fingerprint --ip 203.0.113.10',
+      descriptionKey: 'commands.machine.fingerprint.examples.basic',
+    },
   ],
   'machine list': [
     { command: 'rdc machine list', descriptionKey: 'commands.machine.list.examples.basic' },

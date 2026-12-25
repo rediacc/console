@@ -98,15 +98,30 @@ Open a shell on a machine, or inside a repository with its Docker set up.
 
 ### rdc machine add <name>
 
-Register an existing machine you can reach over SSH.
+Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.
 
 **Options:**
 
 - `--ip <address>`: Machine IP address or hostname
 - `--user <username>`: SSH username
 - `--port <port>`: SSH port (default: 22)
+- `--ask-password`: Ask for the login password, use it once and put the SSH key of the config on the machine
+- `--password-env <var>`: Read the login password from this environment variable, use it once and put the SSH key of the config on the machine
+- `--password <value>`: Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env
+- `--host-key <fingerprint>`: SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other
 
 > MCP tool
+
+### rdc machine fingerprint
+
+Show the SSH host key fingerprints of a server before you add it, so you can compare them with the ones your provider shows. Changes nothing.
+
+**Options:**
+
+- `--ip <address>`: Address of the server
+- `--port <port>`: SSH port (default: 22)
+
+> MCP excluded: Shows a person the fingerprint they compare with their provider before a first login. The comparison is theirs, and an agent could use the command to find out which addresses answer.
 
 ### rdc machine remove <name>
 

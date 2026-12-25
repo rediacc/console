@@ -2252,14 +2252,14 @@
       "path": "machine add",
       "purpose": "Adds a machine to the current config.",
       "notFor": [],
-      "signature": "<name> --ip <address> --user <username>",
-      "example": "rdc machine add prod-1 --ip 203.0.113.10 --user root",
+      "signature": "<name> --ip <address> --user <username> [--password <value>] [--host-key <fingerprint>]",
+      "example": "rdc machine add <name> --ip <address> --user <username> [--password <value>] [--host-key <fingerprint>]",
       "run": {
         "kind": "tool",
         "tool": "machine_add"
       },
       "terms": [
-        "Register an existing machine you can reach over SSH.",
+        "Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.",
         "add a machine",
         "register a server",
         "add a machine",
@@ -2323,6 +2323,21 @@
         "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.",
         "add a server with a password",
         "first login to a new server"
+      ]
+    },
+    {
+      "path": "machine fingerprint",
+      "purpose": "Show the SSH host key fingerprints of an address",
+      "notFor": [],
+      "signature": "--ip <address>",
+      "example": "rdc machine fingerprint --ip 203.0.113.10",
+      "run": {
+        "kind": "handoff",
+        "line": "rdc machine fingerprint --ip 203.0.113.10",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+      },
+      "terms": [
+        "Show the SSH host key fingerprints of a server before you add it, so you can compare them with the ones your provider shows. Changes nothing."
       ]
     },
     {

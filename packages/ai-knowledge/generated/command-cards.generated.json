@@ -2025,7 +2025,7 @@
         "at": "2026-12-24",
         "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
-      "sourcesHash": "abf5a7e65cce9534a85636b9f37b2ccef9ff727e199a10f04d1b17187e85aad3"
+      "sourcesHash": "4d9d233d3a7f360f37c455d5768986ce0c05f6f41a7be47203d36e985673b273"
     },
     "machine converge": {
       "purpose": "Moves stale repository daemons onto the current runtime layout.",
@@ -2322,7 +2322,7 @@
         "at": "2026-12-24",
         "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
-      "sourcesHash": "c5b3166cbc637abbe02481f0434fbcdcb359c935a3c70fc8083ff0fa4e3e4463"
+      "sourcesHash": "5cdc7354ee8815b11eb81412ce2f77239724e6c7efb43a15d3ee982401f17fa6"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2408,7 +2408,7 @@
         "at": "2026-12-24",
         "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
-      "sourcesHash": "61e7674e6c27d808b00bfc3ef72ff5f147611bd5c705fb5e7ae10ace3372a41e"
+      "sourcesHash": "5ee0f12f27932e33097a1fc3690df8a3d7dcabbdd9c7b8a8077a9618cba51551"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2494,7 +2494,7 @@
         "at": "2026-12-24",
         "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
-      "sourcesHash": "aaf39d70d92fc6ced54bb6b57cb69c94ef06631b1815a84cdcef1445f243c4d2"
+      "sourcesHash": "4223a73491fcc138439ea54a56d55c07da37716dbab2450d77e36c01a29892a4"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2521,7 +2521,7 @@
         "at": "2026-12-24",
         "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
-      "sourcesHash": "e98f9c5cd3f48a579c7dce4f5d784a69844d77b4a1b77340e8ab4d1cfc1e226d"
+      "sourcesHash": "bb4eb73f41d15d5d4661c5a8928855ee569cb95a2e59f1bd5bb70090ff327d94"
     },
     "machine status": {
       "purpose": "Shows the status of a machine.",

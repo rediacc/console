@@ -153,9 +153,19 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
+  // A tool call has no place for a password, so the options of the first login are not in the tool.
   'machine add': {
     mcpSurface: PROXY,
-    mcp: { destructive: false, idempotent: false, timeout: 'write' },
+    mcp: {
+      destructive: false,
+      idempotent: false,
+      timeout: 'write',
+      excludeOptions: ['password', 'password-env', 'ask-password', 'host-key'],
+    },
+  },
+  'machine fingerprint': {
+    mcpExcludeReason:
+      'Shows a person the fingerprint they compare with their provider before a first login. The comparison is theirs, and an agent could use the command to find out which addresses answer.',
   },
   'machine remove': {
     mcpSurface: PROXY,

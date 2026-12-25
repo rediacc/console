@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'ad1551ab6ddaa999';
+export const CLI_CONTRACT_VERSION = '42bf5cfc90d4208c';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "ad1551ab6ddaa999",
+  "version": "42bf5cfc90d4208c",
   "languages": [
     "en"
   ],
@@ -9823,7 +9823,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "config",
       "descriptionKey": "commands.machine.add.description",
-      "label": "Register an existing machine you can reach over SSH.",
+      "label": "Register an existing machine you can reach over SSH. For a new server that only has a password, a password option logs in once, puts the public SSH key of the config on the machine and uses the key from then on. The password is not saved.",
       "summaryKey": "commands.machine.add.descriptionShort",
       "summary": "Add a machine to the current config",
       "severity": "caution",
@@ -9861,6 +9861,53 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.sshPort",
           "label": "SSH port"
+        },
+        {
+          "flags": "--ask-password",
+          "long": "ask-password",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "proxyCapable": false,
+          "descriptionKey": "commands.machine.add.optionAskPassword",
+          "label": "Ask for the login password, use it once and put the SSH key of the config on the machine"
+        },
+        {
+          "flags": "--password-env <var>",
+          "long": "password-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "proxyCapable": false,
+          "descriptionKey": "commands.machine.add.optionPasswordEnv",
+          "label": "Read the login password from this environment variable, use it once and put the SSH key of the config on the machine"
+        },
+        {
+          "flags": "--password <value>",
+          "long": "password",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "common",
+          "sensitive": true,
+          "descriptionKey": "commands.machine.add.optionPassword",
+          "label": "Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env"
+        },
+        {
+          "flags": "--host-key <fingerprint>",
+          "long": "host-key",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.machine.add.optionHostKey",
+          "label": "SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other"
         }
       ],
       "positionals": [
@@ -9874,6 +9921,17 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "password",
+            "password-env",
+            "ask-password"
+          ],
+          "required": false
+        }
+      ],
       "examples": [
         {
           "command": "rdc machine add prod-1 --ip 203.0.113.10 --user root",
@@ -9895,6 +9953,17 @@ export const CLI_CONTRACT: CliContract = {
           },
           "descriptionKey": "commands.machine.add.examples.customPort",
           "label": "Register a machine that uses a non-default SSH port."
+        },
+        {
+          "command": "rdc machine add prod-1 --ip 203.0.113.10 --user root --ask-password",
+          "values": {
+            "name": "prod-1",
+            "ip": "203.0.113.10",
+            "user": "root",
+            "ask-password": "true"
+          },
+          "descriptionKey": "commands.machine.add.examples.password",
+          "label": "Register a new server that has only a password."
         }
       ],
       "keywords": [
@@ -9912,7 +9981,11 @@ export const CLI_CONTRACT: CliContract = {
         "aiAccess": "tool",
         "permitKind": {
           "grand": "click",
-          "fork": "click"
+          "fork": "click",
+          "when": {
+            "condition": "first-login",
+            "tier": "tap"
+          }
         }
       },
       "timeout": "write",
@@ -10222,6 +10295,77 @@ export const CLI_CONTRACT: CliContract = {
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "fingerprint"
+      ],
+      "pathKey": "machine fingerprint",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "other",
+      "descriptionKey": "commands.machine.fingerprint.description",
+      "label": "Show the SSH host key fingerprints of a server before you add it, so you can compare them with the ones your provider shows. Changes nothing.",
+      "summaryKey": "commands.machine.fingerprint.descriptionShort",
+      "summary": "Show the SSH host key fingerprints of an address",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--ip <address>",
+          "long": "ip",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.machine.fingerprint.optionIp",
+          "label": "Address of the server"
+        },
+        {
+          "flags": "--port <port>",
+          "long": "port",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": "22",
+          "format": "port",
+          "tier": "advanced",
+          "descriptionKey": "options.sshPort",
+          "label": "SSH port"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc machine fingerprint --ip 203.0.113.10",
+          "values": {
+            "ip": "203.0.113.10"
+          },
+          "descriptionKey": "commands.machine.fingerprint.examples.basic",
+          "label": "Show the fingerprints of a new server."
+        }
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "mcpExcludeReason": "Shows a person the fingerprint they compare with their provider before a first login. The comparison is theirs, and an agent could use the command to find out which addresses answer.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
       "repoPositional": null
     },
     {
@@ -24219,11 +24363,19 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "environment"
     },
     {
+      "code": "HOST_KEY_CHANGED",
+      "origin": "user"
+    },
+    {
       "code": "INFRA_FAILED",
       "origin": "environment"
     },
     {
       "code": "INVALID_REQUEST",
+      "origin": "user"
+    },
+    {
+      "code": "KEY_NOT_ACCEPTED",
       "origin": "user"
     },
     {
@@ -24244,6 +24396,18 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "ORG_TWO_FACTOR_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "PASSWORD_EXPIRED",
+      "origin": "user"
+    },
+    {
+      "code": "PASSWORD_LOGIN_OFF",
+      "origin": "user"
+    },
+    {
+      "code": "PASSWORD_REFUSED",
       "origin": "user"
     },
     {
@@ -24315,6 +24479,10 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "user"
     },
     {
+      "code": "SECOND_FACTOR",
+      "origin": "user"
+    },
+    {
       "code": "SERVER_ERROR",
       "origin": "rediacc"
     },
@@ -24353,6 +24521,10 @@ export const CLI_CONTRACT: CliContract = {
     {
       "code": "UNCONFIRMED",
       "origin": "user"
+    },
+    {
+      "code": "UNREACHABLE",
+      "origin": "environment"
     },
     {
       "code": "VALIDATION_ERROR",

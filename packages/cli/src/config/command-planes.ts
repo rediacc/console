@@ -90,6 +90,8 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   'machine list': { plane: 'config' },
   'machine add': { plane: 'config' },
   'machine remove': { plane: 'config' },
+  // Reads the host keys of an address that is in no config; no machine of the config is reached, so there is no machine job.
+  'machine fingerprint': { plane: 'other' },
   provider: { plane: 'config' },
   'machine infra set': { plane: 'config' },
   'machine infra show': { plane: 'config' },

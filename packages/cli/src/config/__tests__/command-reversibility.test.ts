@@ -232,6 +232,11 @@ describe('approval tiers of the signed table', () => {
     expect(approvalTier(rowOf('config prune'), undefined, new Set(['preview']))).toBe('none');
   });
 
+  it('needs a tap for a machine add that logs in with a password, and a click for one that does not', () => {
+    expect(approvalTier(rowOf('machine add'), undefined, new Set(['first-login']))).toBe('tap');
+    expect(approvalTier(rowOf('machine add'), undefined)).toBe('click');
+  });
+
   it('counts an unresolvable or absent repo as a grand', () => {
     expect(approvalTier(rowOf('repo merge'), 'unresolved')).toBe('tap');
     expect(approvalTier(rowOf('repo up'), undefined)).toBe('click');
@@ -245,7 +250,9 @@ describe('approval tiers of the signed table', () => {
   it('follows the drafting rule for every other row', () => {
     for (const [pathKey, severity] of Object.entries(COMMAND_SEVERITY)) {
       if ((DISPUTED as readonly string[]).includes(pathKey)) continue;
-      expect(rowOf(pathKey).permitKind, pathKey).toEqual(draftedTiers(rowOf(pathKey), severity));
+      // A `when` is a fact of one run; the rule is about the tiers without it.
+      const { grand, fork } = rowOf(pathKey).permitKind;
+      expect({ grand, fork }, pathKey).toEqual(draftedTiers(rowOf(pathKey), severity));
     }
   });
 

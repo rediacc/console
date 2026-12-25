@@ -9,7 +9,6 @@ import { outputService } from '../../services/core/output.js';
 import { setExitCode } from '../../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
-import { addExistingMachine } from '../../services/machine/add-existing.js';
 import { machineConnections } from '../../services/machine/machine-connection.js';
 import { guardMachineRemoval } from '../../services/machine/machine-remove-guard.js';
 import { pushInfraConfig } from '../../services/provision/infra-provision.js';
@@ -27,7 +26,9 @@ import {
   scanHostKeys,
   shortFingerprint,
 } from '../../utils/host-keys.js';
+import { registerAdd } from './add.js';
 import { convergeAfterSetup } from './converge.js';
+import { registerFingerprint } from './fingerprint.js';
 import { reposOn, settleMachineRepos } from './provision.js';
 
 /** Exported for tests: re-deploy repo keys, re-apply access keys, and push infra after a successful setup. */
@@ -252,25 +253,6 @@ async function scanAllMachines(format: OutputFormat): Promise<void> {
   } else {
     outputService.print(rows, format);
   }
-}
-
-/** `machine add <name>`, register an existing SSH-reachable machine. */
-function registerAdd(machine: Command): void {
-  machine
-    .command('add')
-    .argument('<name>', t('options.name'))
-    .summary(t('commands.machine.add.descriptionShort'))
-    .description(t('commands.machine.add.description'))
-    .requiredOption('--ip <address>', t('options.machineIp'))
-    .requiredOption('--user <username>', t('options.sshUser'))
-    .option('--port <port>', t('options.sshPort'), '22')
-    .action(async (name: string, options: { ip: string; user: string; port: string }) => {
-      try {
-        await addExistingMachine(name, options);
-      } catch (error) {
-        handleError(error);
-      }
-    });
 }
 
 /** `machine remove <name>`, deregister a machine from the config. */
@@ -538,9 +520,10 @@ function registerSetup(machine: Command): void {
     });
 }
 
-/** Register `machine add/remove/list/scan-keys/setup` on the machine noun. */
+/** Register `machine add/fingerprint/remove/list/scan-keys/setup` on the machine noun. */
 export function registerMachineRegistrationCommands(machine: Command, program: Command): void {
-  registerAdd(machine);
+  registerAdd(machine, program);
+  registerFingerprint(machine, program);
   registerRemove(machine);
   registerList(machine, program);
   registerScanKeys(machine, program);

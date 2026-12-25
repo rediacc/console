@@ -176,8 +176,9 @@ describe('command plane coverage', () => {
     // 261 -> 265, other 62 -> 66: `plan machines list|remove|undo|extra` ask the account server and reach no machine (PLAN-license-machines LM6).
     // 265 -> 268, other 66 -> 69: `telemetry off|on|status` read and write one file of this device and reach no machine.
     // 268 -> 269, machine 135 -> 136: `repo admin orphan adopt` reads the list of a machine for a disk without an entry.
-    expect(COMMANDS.length).toBe(269);
-    expect(counts).toEqual({ config: 64, machine: 136, other: 69 });
+    // 269 -> 270, other 69 -> 70: `machine fingerprint` reads the host keys of an address that is in no config, so no machine of the config is reached.
+    expect(COMMANDS.length).toBe(270);
+    expect(counts).toEqual({ config: 64, machine: 136, other: 70 });
   });
 
   it('records the interactive commands', () => {

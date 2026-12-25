@@ -3,7 +3,14 @@
  * command-reversibility-table.ts assembles the slices and command-reversibility.ts holds the rules.
  */
 
-import { CLICK, FREE, type ReversibilityRow, row, TAP } from './command-reversibility-builders.js';
+import {
+  CLICK,
+  FIRST_LOGIN,
+  FREE,
+  type ReversibilityRow,
+  row,
+  TAP,
+} from './command-reversibility-builders.js';
 
 export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
   'datastore attach': row(
@@ -149,8 +156,8 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'machine add': row(
     'R machine tool',
-    CLICK,
-    'Add a machine to the current config. Changes state that its inverse command restores.'
+    FIRST_LOGIN,
+    'Add a machine to the current config. Changes state that its inverse command restores; with a password it also puts a key on the machine, which needs a tap.'
   ),
   'machine converge': row(
     'U machine tool',
@@ -166,6 +173,11 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
     'U machine handoff',
     CLICK,
     'Enrol a machine: one password login installs the trust line. Changes the machine in place.'
+  ),
+  'machine fingerprint': row(
+    'R machine handoff',
+    FREE,
+    'Show the SSH host key fingerprints of an address. Reads only.'
   ),
   'machine gpu list': row(
     'R machine tool',

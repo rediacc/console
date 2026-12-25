@@ -148,6 +148,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'machine access show': 'none',
   'machine enrol': 'caution',
   'machine add': 'caution',
+  'machine fingerprint': 'none',
   'machine converge': 'caution',
   'machine deprovision': 'destructive',
   'machine gpu list': 'none',
