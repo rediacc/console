@@ -103,6 +103,8 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "cephpkg.go": EXCLUDE,
     },
     "pkg/embed": HASH,
+    # Every program of setup and of the image builder starts through it, so what it does to a command line reaches the baked disk.
+    "pkg/infra/hostcmd": HASH,
     "pkg/infra/image": HASH,
     "pkg/infra/opsconfig": {
         "images.go": HASH,
