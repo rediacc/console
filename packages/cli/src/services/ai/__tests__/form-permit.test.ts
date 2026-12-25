@@ -166,6 +166,13 @@ describe('a permitted command', () => {
       values: { strategy: 'nightly', machine: 'server-1' },
     };
     expect(await ask(unbind('nightly'), unbind('weekly'), bind, deploy())).toBe('');
+    // A removal takes the binding on every machine with it, whether or not a form may carry it.
+    const remove = (strategy: string) => ({
+      ...{ pathKey: 'backup strategy remove', values: { strategy, unbind: true } },
+    });
+    expect(await ask(remove('nightly'), remove('weekly'), deploy())).toMatch(refused);
+    expect(await ask(remove('nightly'), unbind('weekly'), deploy())).toMatch(refused);
+    expect(await ask(remove('nightly'), deploy())).not.toMatch(refused);
     // Nothing is bound there: what an earlier unbind has left running would go.
     expect(await ask(deploy('spare-1'))).toMatch(/stops every backup of spare-1/);
   });

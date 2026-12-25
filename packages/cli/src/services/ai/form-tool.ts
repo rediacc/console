@@ -293,6 +293,8 @@ function changeSchedule(
   if (pathKey === 'backup strategy set' && isSwitched && !values.destination) {
     isOff.set(name, values.disable === true);
   }
+  // A removal goes through only with every binding of the strategy, on whichever machine.
+  if (pathKey === 'backup strategy remove') bound.delete(name);
   if (values.machine !== machine) return;
   if (pathKey === 'backup strategy bind') bound.add(name);
   if (pathKey === 'backup strategy unbind') bound.delete(name);
