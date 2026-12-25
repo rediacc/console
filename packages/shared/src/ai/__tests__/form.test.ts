@@ -38,7 +38,9 @@ describe('ask_form input', () => {
     expect(problems('datastore_path')).toEqual([
       'command 1 (machine setup) has no field datastore_path; its name is datastore-path',
     ]);
-    expect(problems('disk_path')).toEqual(['command 1 (machine setup) has no field disk_path']);
+    expect(problems('disk_path')[0]).toMatch(
+      /^command 1 \(machine setup\) has no field disk_path; its fields: name, datastore-path/
+    );
   });
 
   it('says that commands count from 0, before a link is written and when one counts from 1', () => {

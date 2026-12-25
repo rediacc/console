@@ -1,5 +1,6 @@
 /** Reading one tool call: the registry input split into the contract's request, its target, and the checked command. */
 
+import { fieldsInstead } from '@rediacc/shared/ai/meant';
 import { AI_TOOL_VIEWS } from '@rediacc/shared/ai/suggestion';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
@@ -30,6 +31,11 @@ export const VIEW_SWITCHES: Readonly<Record<string, Readonly<Record<string, true
       .filter(([, view]) => Object.keys(view.switches).length > 0)
       .map(([name, view]) => [name, view.switches])
   );
+
+/** The fields of a tool as the chat offers them: without the ones only the MCP servers take. */
+function chatFieldsOf(spec: AiToolSpec): string[] {
+  return Object.keys(spec.inputSchema.properties ?? {}).filter((name) => name !== 'confirm');
+}
 
 /** The first input field the tool's registry schema does not declare, or undefined. */
 function undeclaredField(spec: AiToolSpec, input: Record<string, unknown>): string | undefined {
@@ -118,7 +124,7 @@ export function prepareCall(
     return {
       status: 'refused',
       code: COMMAND_REJECTED,
-      reason: `The ${spec.name} tool has no ${extra} field.`,
+      reason: `The ${spec.name} tool has no ${extra} field${fieldsInstead(extra, chatFieldsOf(spec))}.`,
     };
   }
   const request = requestOf(spec, known, input);

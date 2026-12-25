@@ -338,7 +338,7 @@ export async function checkAskForm(
   }
   const input = parsed.data;
   // Every problem at once: a contract problem does not hide the config and policy problems of the same form.
-  const problems = [...formInputProblems(input, entryOf)];
+  const problems = [...formInputProblems(input, entryOf, [...CHAT_COMMANDS, ...permit])];
   for (let index = 0; index < input.commands.length; index++) {
     const own = [
       exclusionProblem(input, index, permit),

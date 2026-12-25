@@ -28,6 +28,7 @@ import {
   type AiFormValue,
   type AskFormInput,
   AskFormInputSchema,
+  contractFields,
   type FormCommandEntry,
   fieldOf,
   fitProblem,
@@ -37,6 +38,7 @@ import {
   targetKindOf,
 } from './form-base.js';
 import { AiFormLayoutSchema, mergeGroups } from './form-layout.js';
+import { commandsInstead, fieldsInstead } from './meant.js';
 
 /** The reason named when a blocked entry records none. */
 const NOT_PROXYABLE = 'not proxyable';
@@ -44,12 +46,6 @@ const NOT_PROXYABLE = 'not proxyable';
 export * from './form-answer.js';
 export * from './form-base.js';
 export * from './form-layout.js';
-
-/** The field an unknown name means: a tool of the chat writes the same option with underscores. */
-function meantField(entry: FormCommandEntry, name: string): string {
-  const dashed = name.replaceAll('_', '-');
-  return dashed !== name && fieldOf(entry, dashed) ? `; its name is ${dashed}` : '';
-}
 
 /** Why each prefilled value of a command is refused: undeclared, misfit, or a secret. */
 function valueProblems(
@@ -61,7 +57,8 @@ function valueProblems(
   for (const [name, value] of Object.entries(values)) {
     const field = fieldOf(entry, name);
     if (!field) {
-      problems.push(`${at} has no field ${name}${meantField(entry, name)}`);
+      const fields = contractFields(entry).map((known) => known.name);
+      problems.push(`${at} has no field ${name}${fieldsInstead(name, fields)}`);
       continue;
     }
     const misfit = fitProblem(field, value);
@@ -77,10 +74,13 @@ function valueProblems(
 function commandProblems(
   index: number,
   command: AskFormInput['commands'][number],
-  entry: FormCommandEntry | undefined
+  entry: FormCommandEntry | undefined,
+  known: readonly string[]
 ): string[] {
   const at = `command ${index + 1} (${command.pathKey})`;
-  if (!entry) return [`${at} is not a command of the CLI`];
+  if (!entry) {
+    return [`${at} is not a command of the CLI${commandsInstead(command.pathKey, known)}`];
+  }
   const problems: string[] = [];
   if (!entry.proxyCapable) {
     problems.push(
@@ -156,14 +156,16 @@ function chainProblems(
  */
 export function formInputProblems(
   input: AskFormInput,
-  entryOf: (pathKey: string) => FormCommandEntry | undefined
+  entryOf: (pathKey: string) => FormCommandEntry | undefined,
+  /** The commands a refusal may name in place of one that does not exist. */
+  known: readonly string[] = []
 ): string[] {
   const entries = input.commands.map((command) => entryOf(command.pathKey));
   const linked = (input.links ?? []).flatMap((group, g) =>
     linkProblems(input, entries, group, `link ${g + 1}`)
   );
   return [
-    ...input.commands.flatMap((command, index) => commandProblems(index, command, entries[index])),
+    ...input.commands.flatMap((command, index) => commandProblems(index, command, entries[index], known)),
     ...linked,
     ...chainProblems(input, entries, linked),
   ];
