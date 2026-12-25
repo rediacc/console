@@ -160,9 +160,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "a4bba24884c38a6e64e372b9a2930df3176ac341c83c011741e9e4b1d93c32cf"
+        "sourceHash": "e26e8e66bebe7a485b0af46e2a77ad4f3ffd0eaf98f2800877c959b4011a636c"
       },
-      "sourcesHash": "10b1849cc2baa8a5ccbf465654983f82b5515ce22e46693ecbd7c3cdf0f73823"
+      "sourcesHash": "f1f1877fb7a4249ef523a7c329d69612bf6b5d9e69c14608cb5c09d56465783e"
     },
     "backup immutability show": {
       "purpose": "Shows the delayed deletion window currently in force for stored backups.",
@@ -214,9 +214,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "985bd637e727fadec8956721a5194efa6943e84bdae696277336e72ff309e0de"
+        "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
       },
-      "sourcesHash": "0b4251e5a3804ae7b059befe494608a7d183d95fb1dd20257c241314dbd4e2ad"
+      "sourcesHash": "70b3fc4187f5322126bf97b2b767133b2d358f1624b3cad88705d1fda35bd95a"
     },
     "backup manifests": {
       "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
@@ -322,9 +322,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "985bd637e727fadec8956721a5194efa6943e84bdae696277336e72ff309e0de"
+        "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
       },
-      "sourcesHash": "0de61bb2d09c4fc62d2530535f1755a856c72ef4c13bb015e1e1b60e0269fb6a"
+      "sourcesHash": "a13b1786d5dfc3074b9121adc1bef84846ba685862cc945ebde656c95fdfaf74"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -484,9 +484,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
       },
-      "sourcesHash": "fcd212dac23716a68ff6f133b34fdb5e6f30d86e6311cdc6fa398eeb69a15b53"
+      "sourcesHash": "a54f1d464d0c2ffbda314acbefe77ac622c5b0a6de78f7a53c26be64177d1542"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -511,9 +511,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
       },
-      "sourcesHash": "c6f0f7d5dd01c53082864ac810d9d5f610be562b03d56c95bf61905d51f32df9"
+      "sourcesHash": "a05c74944fcc2d9acbbeeaaeb62632d446fc57fbe40f2ec14ba718813cb024dc"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
@@ -538,12 +538,12 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
       },
-      "sourcesHash": "11f7345b5c5d97bf9776e4bea0b7fd197ee468f3e5f3eab5c39e1cf90d097df5"
+      "sourcesHash": "ff23a4a118883faa490eb6114279066818835b88ba69b4ee8983c1617013eab3"
     },
     "backup strategy set": {
-      "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
+      "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it, and an AI agent is judged for each repository it reaches, also one added later with include or exclude.",
       "for": ["create a backup strategy", "change how often backups run"],
       "notFor": [],
       "questions": [
@@ -554,7 +554,7 @@
         "set the backup retention"
       ],
       "heldOut": [4],
-      "aiDescription": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
+      "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, or name:tag or name:* in include. retention deletes the rest: refused if served; an AI agent is judged per repository it reaches.",
       "cliOnly": null,
       "sources": [
         {
@@ -565,9 +565,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
       },
-      "sourcesHash": "ededaa27e52c4852c56a291f81d4f7364c443a01604df52eff3f56289b310276"
+      "sourcesHash": "3c079bd8c7e66fd16f2a57c0a16d9561207e13436a3b996e16a962a456ef44b1"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -592,9 +592,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
       },
-      "sourcesHash": "0119cda0b5a8fba741a23ad5a9d6f890a5c550dec1a1edbdab4ba22bf0ed1c49"
+      "sourcesHash": "eded5b4f0e8dd24d299e8826acbd7a31c74208c49820d1c7ce4902e60454ae2e"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
@@ -619,9 +619,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+        "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
       },
-      "sourcesHash": "e307521643c5bebfc59b8a5e2383c5ffba7865fa728a44199d0b7e4921863c02"
+      "sourcesHash": "1594c2fa3783c82abb8d84cac34e0b4dfeedcdfef4d44466735cca475157813e"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",

@@ -74,7 +74,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "a4bba24884c38a6e64e372b9a2930df3176ac341c83c011741e9e4b1d93c32cf"
+      "sourceHash": "e26e8e66bebe7a485b0af46e2a77ad4f3ffd0eaf98f2800877c959b4011a636c"
     }
   },
   "backup immutability show": {
@@ -126,7 +126,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "985bd637e727fadec8956721a5194efa6943e84bdae696277336e72ff309e0de"
+      "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
     }
   },
   "backup manifests": {
@@ -230,7 +230,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "985bd637e727fadec8956721a5194efa6943e84bdae696277336e72ff309e0de"
+      "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
     }
   },
   "backup retention preview": {
@@ -386,7 +386,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
     }
   },
   "backup strategy list": {
@@ -412,7 +412,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
     }
   },
   "backup strategy remove": {
@@ -438,11 +438,11 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
     }
   },
   "backup strategy set": {
-    "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
+    "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it, and an AI agent is judged for each repository it reaches, also one added later with include or exclude.",
     "for": ["create a backup strategy", "change how often backups run"],
     "notFor": [],
     "questions": [
@@ -453,7 +453,7 @@
       "set the backup retention"
     ],
     "heldOut": [4],
-    "aiDescription": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
+    "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, or name:tag or name:* in include. retention deletes the rest: refused if served; an AI agent is judged per repository it reaches.",
     "cliOnly": null,
     "sources": [
       {
@@ -464,7 +464,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
     }
   },
   "backup strategy show": {
@@ -490,7 +490,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
     }
   },
   "backup strategy unbind": {
@@ -516,7 +516,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
+      "sourceHash": "65361cda13ef2d40beaf137865c6c5402cacbc4087bdcb533efcfd0bac35f399"
     }
   },
   "backup toc-key sync": {

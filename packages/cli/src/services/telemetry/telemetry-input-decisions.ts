@@ -102,6 +102,8 @@ export const MASKED_OPTION_VALUES: ReadonlySet<string> = new Set([
   'destination',
   'device',
   'dir',
+  'discard-disks',
+  'discard-snapshots',
   'docker-registry',
   'domain',
   'editor',

@@ -632,7 +632,7 @@
     },
     {
       "path": "backup strategy set",
-      "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
+      "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it, and an AI agent is judged for each repository it reaches, also one added later with include or exclude.",
       "notFor": [],
       "signature": "<strategy> [--mode <mode>]",
       "example": "rdc backup strategy set nightly --cron \"0 3 * * *\" --mode hot",
