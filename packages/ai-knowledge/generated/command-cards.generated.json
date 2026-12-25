@@ -106,9 +106,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
+        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
       },
-      "sourcesHash": "1bd1d89509405228e1a113c0d7b85840720dedfdba6ddb90c5e444384aaae708"
+      "sourcesHash": "3c6080988410f65c286312b4e31e0c7c27a539551183dfba4097d0e5486d743f"
     },
     "backup cancel": {
       "purpose": "Cancels a backup that is currently running on a remote machine.",
@@ -133,9 +133,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
+        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
       },
-      "sourcesHash": "aac0bbe22e794bacbf36129c9c3e5449d85af5ecdafc3417b44b6caebfc1fa2d"
+      "sourcesHash": "e7b54d4a961e2d3d6bec55745b459db913b4f22ff7a5249b3a99cf1946487edd"
     },
     "backup check": {
       "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
@@ -241,9 +241,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
+        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
       },
-      "sourcesHash": "a1e06fc631925aaa9e802ee5dc515cf80fe839d36c9ce34cf87e866344bef68f"
+      "sourcesHash": "e1851d7bf42f5b132586f40cffe1bea8a8dcfe5ebf95bd292a1ce45a24435f8d"
     },
     "backup reconcile": {
       "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
@@ -376,12 +376,12 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
+        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
       },
-      "sourcesHash": "6ff7782df02066c744960b1b50f0ff81df03b64c00d5071178c10d2164a1fba7"
+      "sourcesHash": "5f5727536060183c75f5e8681551020198c1e598a0533b198aaceba78917e373"
     },
     "backup schedule": {
-      "purpose": "Deploys a machine's backup schedule; a fork only on request. With no enabled strategy bound it removes the timers, which an AI agent may not do on a real machine. dry_run previews.",
+      "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
       "for": ["install the backup schedule", "deploy scheduled backups to a machine"],
       "notFor": [],
       "questions": [
@@ -392,7 +392,7 @@
         "make backups run automatically"
       ],
       "heldOut": [4],
-      "aiDescription": "Deploys a machine's backup schedule; a fork only on request. With no enabled strategy bound it removes the timers, which an AI agent may not do on a real machine. dry_run previews.",
+      "aiDescription": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
       "cliOnly": null,
       "sources": [
         {
@@ -403,9 +403,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
+        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
       },
-      "sourcesHash": "35da955ed79de082d9d05ae8722348392c9717edfbb288160bc3d7cdc4fca70b"
+      "sourcesHash": "7236f665c91db7bb4b9f5b004e3fa310db60d9b699dc7477c992137896416364"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -457,9 +457,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "30179721fceeea59a599dcff5c0ed37d8a0651dcb9e4dc0139c61fc0561b89fc"
+        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
       },
-      "sourcesHash": "f4026d819816961962280faba93f2cd8224d900de18f0ea4a9dc8e8b952fa1c5"
+      "sourcesHash": "6001cf266b938a8a522bfd409a4ef895ba426d6fb4a747d3ab5211f466115792"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
@@ -484,9 +484,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
+        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
       },
-      "sourcesHash": "2ae3740f1efa88ffd4b7cc9681866e95228a9f02a3f8838fa7964ea995134643"
+      "sourcesHash": "fcd212dac23716a68ff6f133b34fdb5e6f30d86e6311cdc6fa398eeb69a15b53"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -511,9 +511,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
+        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
       },
-      "sourcesHash": "ea4452f92eb257b5ea63dd51094d259b816ad4cf013770240c6c53e22f3cdcc1"
+      "sourcesHash": "c6f0f7d5dd01c53082864ac810d9d5f610be562b03d56c95bf61905d51f32df9"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
@@ -538,9 +538,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
+        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
       },
-      "sourcesHash": "80a86389a36df2e730673e515c37dd33296b345e68b94a037cd656418077deb7"
+      "sourcesHash": "11f7345b5c5d97bf9776e4bea0b7fd197ee468f3e5f3eab5c39e1cf90d097df5"
     },
     "backup strategy set": {
       "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it.",
@@ -565,9 +565,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
+        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
       },
-      "sourcesHash": "82a9ca6c6f27fc35aa9fa4894417d8ac7e79d863cba4571e71d9728de6c2a95a"
+      "sourcesHash": "ededaa27e52c4852c56a291f81d4f7364c443a01604df52eff3f56289b310276"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -592,9 +592,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
+        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
       },
-      "sourcesHash": "319a82755e347d0cf70ce2f2b7d4937f3c1e468b888537df86a064da6397ab9a"
+      "sourcesHash": "0119cda0b5a8fba741a23ad5a9d6f890a5c550dec1a1edbdab4ba22bf0ed1c49"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
@@ -619,9 +619,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "b567346c0096caa1a059ae5748d67598968b3a7a99a9a5c694a8ab5c20752d19"
+        "sourceHash": "bb15f9ed67764a0f121506a0530503b89202ffb54da06e979405a6699299b80e"
       },
-      "sourcesHash": "778fd8d4f9a49b41f97fde4c74eaf8f1d3ce47f466fc59978bd013e9db5930cc"
+      "sourcesHash": "e307521643c5bebfc59b8a5e2383c5ffba7865fa728a44199d0b7e4921863c02"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
@@ -700,9 +700,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
+        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
       },
-      "sourcesHash": "f8eefeca937b78ccad3293b000f611023b41d2cbf845a0b3fb493d34ad4f0ae3"
+      "sourcesHash": "aaad84da1fa7b622fb0852a1278e5ea8bfb07895911a46437d8d2dfc7fc1b021"
     },
     "backup verify": {
       "purpose": "Verifies a repository's backup anchor against the backup store.",
@@ -727,9 +727,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "85a221d634c1b290f7819c400d9ffe29e08fadda1850d599647fbaf9402d80fe"
+        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
       },
-      "sourcesHash": "b1cec734947fe61f037e4ef4d385725a04c0c30b8803bd2c2e4ca1dcfe80ca83"
+      "sourcesHash": "a259d3e1cac798f79e78d2284cbe61fc5997e223dca3a63447652e1477349162"
     },
     "cluster create": {
       "purpose": "Provisions a cluster from its configuration.",
@@ -1078,7 +1078,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
+        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
       },
       "sourcesHash": "2f2be2837c4b576122884fa188e9b256630fa9a187e758e61556bedfa7a857fc"
     },
@@ -1186,7 +1186,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "f217e44b067cc30797fbb2f107706c488d2943d982022dd3384897b50dce87dc"
+        "sourceHash": "0d55a9eef13809915d694011da1ff99f99fcc3c1bfcc1e2453c65f0d2480ba20"
       },
       "sourcesHash": "689266d1ec9d8a944d915dcf9d8ae6d8400b22eada6d80e03ec8416a9de78703"
     },
@@ -1213,7 +1213,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
+        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
       },
       "sourcesHash": "75cc35bd73104021299f1b3ed7634edbc04994a42d3a6e5ad2c0c85580c10f7c"
     },
@@ -1240,7 +1240,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
+        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
       },
       "sourcesHash": "e05e81d0a02fbec4aa8307db37e1e1dac1915e5a39228590eaf7b39c602ba144"
     },
@@ -1267,7 +1267,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "00917f6208d4c198a53f8b4677f8b2a4affe7fb5801b0bd79eadec3675431463"
+        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
       },
       "sourcesHash": "30682ffd7c7072694dbbe6d3604632be3a4582165afe8bd0d51fc0407241533d"
     },

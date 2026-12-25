@@ -258,7 +258,7 @@
       "name": "proxy-proof-listed-orgexecutor",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company container",
-      "created_at": "2026-12-23T23:31:46Z",
+      "created_at": "2026-12-25T15:37:31Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -681,7 +681,7 @@
       "name": "account-proof-listed",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
-      "created_at": "2026-12-23T23:31:46Z",
+      "created_at": "2026-12-25T15:37:31Z",
       "ttl_hours": 336,
       "class": "lab"
     },
@@ -789,7 +789,7 @@
       "name": "proxy-proof-listed",
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
-      "created_at": "2026-12-23T23:31:46Z",
+      "created_at": "2026-12-25T15:37:31Z",
       "ttl_hours": 336,
       "class": "lab"
     },

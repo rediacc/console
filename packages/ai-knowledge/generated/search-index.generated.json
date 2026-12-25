@@ -492,7 +492,7 @@
     },
     {
       "path": "backup schedule",
-      "purpose": "Deploys a machine's backup schedule; a fork only on request. With no enabled strategy bound it removes the timers, which an AI agent may not do on a real machine. dry_run previews.",
+      "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
       "notFor": [],
       "signature": "--machine <name>",
       "example": "rdc backup schedule --machine <name>",
