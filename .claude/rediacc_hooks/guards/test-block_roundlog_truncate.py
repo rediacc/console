@@ -195,6 +195,22 @@ CASES = [
         "python3 - <<'EOF'\nimport glob, tempfile\nT = tempfile.mkdtemp()\nfor p in glob.glob('**', recursive=True):\n    if '**' not in p:\n        open(p, 'w').write('')\nEOF",
         True,
     ),
+    # A JSDoc line with a backtick in a text that is named before it is put in place (2026-12-25, an edit script over TypeScript files): the first was refused (rc 2) although the same text inline passed. A name that is also globbed, or handed over as a path, keeps the log in play.
+    (
+        "a named text with a JSDoc line, only replaced",
+        "python3 - <<'E'\ndef sub(p, *prs):\n    s = open(p).read()\n    for a, b in prs:\n        s = s.replace(a, b)\n    open(p, 'w').write(s)\nT = '''x\n  /** `a` text */\n'''\nsub('a.ts', (T, ''))\nE",
+        False,
+    ),
+    (
+        "the same named text, also globbed",
+        "python3 - <<'E'\nimport glob\ndef sub(p, *prs):\n    s = open(p).read()\n    for a, b in prs:\n        s = s.replace(a, b)\n    open(p, 'w').write(s)\nT = '''x\n  /** `a` text */\n'''\nsub('a.ts', (T, ''))\nfor p in glob.glob(T):\n    open(p, 'w').write('')\nE",
+        True,
+    ),
+    (
+        "a named text with a JSDoc line, also handed over as a path",
+        "python3 - <<'E'\ndef sub(p, *prs):\n    s = open(p).read()\n    for a, b in prs:\n        s = s.replace(a, b)\n    open(p, 'w').write(s)\nT = '''x\n  /** `a` text */\n'''\nsub('a.ts', (T, ''))\nsub(T, ('a', 'b'))\nE",
+        True,
+    ),
     # #740cad3d: a run of `git show` beside a comparison against `'**'` is not a log in play (refused rc 2 on 2026-12-12 before the fix); the controls keep the glob call and the shell-out that is handed the glob itself refused.
     (
         "a double star compared beside a git show run",
@@ -677,6 +693,14 @@ MUTANTS = [
     (
         "a slice of a partly known path keeps its file name",
         [("any(_UNKNOWN_DIR in text for text in value.lits or ())", "False")],
+    ),
+    (
+        "a named text is never followed to its uses",
+        [("    operands.extend(_bound_operands(tree, operands))\n", "")],
+    ),
+    (
+        "a named text is excused wherever it is read",
+        [("reads.get(node.id, True) and id(node) in places", "True")],
     ),
 ]
 

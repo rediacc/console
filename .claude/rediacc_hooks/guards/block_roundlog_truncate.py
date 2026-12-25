@@ -461,8 +461,23 @@ class _DropPatternGlobs(ast.NodeTransformer):
         return node
 
 
+def _bound_operands(tree, operands):
+    """The string constants bound to a plain name that is read in operand places alone (`old = '...'`, then `s.replace(old, new)` or `(old, new)`): naming a text first makes it no file name. A name read anywhere else (`open(old)`, `glob.glob(old)`), or never, brings none."""
+    places = {id(o) for o in operands}
+    reads: dict[str, bool] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            reads[node.id] = reads.get(node.id, True) and id(node) in places
+    return [
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and all(isinstance(t, ast.Name) and reads.get(t.id, False) for t in node.targets)
+    ]
+
+
 def _text_operand_offsets(text, family):
-    """The offsets of the python string constants that are source text being edited: an argument of a str method (`_TEXT_METHODS`), an item of a list or tuple (the old and new pairs handed to a helper), or a side of a `+`. Empty unless the program imports inert modules alone (and `glob` for written-out patterns, `_DropPatternGlobs`) and its code, every string emptied, holds no shell-out, computed name, other glob call or directory listing (`_EXPANDS`). A dict value or a plain binding is not one, since the name can be handed anywhere."""
+    """The offsets of the python string constants that are source text being edited: an argument of a str method (`_TEXT_METHODS`), an item of a list or tuple (the old and new pairs handed to a helper), or a side of a `+`, also by way of a name that is read there alone (`_bound_operands`). Empty unless the program imports inert modules alone (and `glob` for written-out patterns, `_DropPatternGlobs`) and its code, every string emptied, holds no shell-out, computed name, other glob call or directory listing (`_EXPANDS`). A dict value is not one, nor a name that is read elsewhere, since it can be handed anywhere."""
     if family != "python":
         return frozenset()
     try:
@@ -478,6 +493,7 @@ def _text_operand_offsets(text, family):
             operands.extend(node.elts)
         elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
             operands.extend((node.left, node.right))
+    operands.extend(_bound_operands(tree, operands))
     found = frozenset(
         _node_offset(text, starts, o)
         for o in operands
