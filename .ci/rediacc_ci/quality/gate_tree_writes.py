@@ -46,6 +46,7 @@ import ast
 import dataclasses
 import io
 import json
+import os
 import pathlib
 import posixpath
 import re
@@ -188,16 +189,17 @@ def tool_configs(root: pathlib.Path, tool: str) -> list[str]:
     names = TOOL_CONFIGS.get(tool, ())
 
     def subdirs(d: pathlib.Path, skip: tuple[str, ...] = ()) -> list[pathlib.Path]:
-        # The names are judged before `is_dir`, so a skipped directory is never even stat'ed.
+        # `scandir` knows a directory from the listing itself. `Path.is_dir` stats every entry, and the path trace then reads a leftover report beside them as an input.
         try:
-            return sorted(
-                p
-                for p in d.iterdir()
-                if p.name != "node_modules"
-                and not p.name.startswith(".")
-                and p.name not in skip
-                and p.is_dir()
-            )
+            with os.scandir(d) as entries:
+                return sorted(
+                    d / e.name
+                    for e in entries
+                    if e.name != "node_modules"
+                    and not e.name.startswith(".")
+                    and e.name not in skip
+                    and e.is_dir()
+                )
         except OSError:
             return []
 
