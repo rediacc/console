@@ -333,14 +333,29 @@ def test_live_add_gives_bootstrap_and_invite_the_companys_own_key_reader(monkeyp
         max_storage_gb=1,
         country="DE",
     )
-    opts = argparse.Namespace(bao_path="proj", lookup_namespace_id="ns")
+    opts = argparse.Namespace(bao_path="proj", lookup_namespace_id="ns", version="5.0.0")
     cli.live_add(req, opts)
+    assert seen["version"] == "5.0.0"
     assert seen["provision"] == ("provision", "proj")
     assert seen["api_key_of"] == ("api_key_of", "proj")
     seen.clear()
-    cli.live_add(req, argparse.Namespace(bao_path="", lookup_namespace_id="ns"))
+    cli.live_add(req, argparse.Namespace(bao_path="", lookup_namespace_id="ns", version="5.0.0"))
     assert seen["provision"] is None
     assert seen["api_key_of"] is None
+
+
+def test_a_production_add_without_a_release_stops_before_its_first_step(monkeypatch):
+    """`deploy_proxy` refuses a production deploy without --version, which stopped such an add half way, after the database and the buckets."""
+
+    def never(**_k: Any) -> None:
+        raise AssertionError("a step ran")
+
+    monkeypatch.setattr(cli.control_db, "ensure_all", never)
+    req = cli.onboarding.Request(name="acme", region="eu", owner="o@acme.example", storage_gb=5)
+    opts = argparse.Namespace(bao_path="proj", lookup_namespace_id="ns", version="")
+    outcome = cli.live_add(req, opts)
+    assert outcome.rc == 1
+    assert "--version" in outcome.error
 
 
 def test_remove_reaches_a_real_cloudflare_teardown(rig, monkeypatch):

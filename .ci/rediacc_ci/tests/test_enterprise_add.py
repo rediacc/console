@@ -1093,6 +1093,31 @@ def test_live_deploy_step_deploys_proxy_then_account_with_each_own_config(tmp_pa
     assert account_argv[account_argv.index("--company-id") + 1] == "c0123456789abcdef"
 
 
+@pytest.mark.parametrize("version", ["", "5.0.0"])
+def test_live_deploy_step_names_the_release_to_the_proxy_deploy_alone(tmp_path, version):
+    _tree(tmp_path)
+    ctx = _ctx(World(), {"d1": "11111111-2222-4333-8444-555555555555"})
+    onboarding.live_actions(runner=None, out_root=tmp_path)["configs"](ctx)
+    ran: list[list[str]] = []
+
+    def deploy(_module: str, argv: list[str]) -> int:
+        ran.append(argv)
+        return 0
+
+    onboarding.live_actions(
+        runner=None,
+        out_root=tmp_path,
+        portal=_portal_ok,
+        deploy=deploy,
+        root=tmp_path,
+        ensure_dns=lambda _c: "ok",
+        version=version,
+    )["deploy"](ctx)
+    named = [argv[argv.index("--version") + 1] for argv in ran if "--version" in argv]
+    assert named == ([version] if version else [])
+    assert ("--version" in ran[0]) is bool(version)
+
+
 def test_live_deploy_step_claims_the_wildcard_before_the_proxy_smoke_runs(tmp_path):
     """The proxy deploy smoke-tests the company's proxy host, whose record the wildcard claim creates: a first deploy cannot pass when the claim waits for the route step."""
     _tree(tmp_path)

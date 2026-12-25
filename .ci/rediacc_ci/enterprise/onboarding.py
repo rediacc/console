@@ -84,6 +84,7 @@ HTTP_SERVER_ERROR = 500
 MACHINES_PER_LICENSE = 5
 CF_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"  # ops.cf_auth.DEFAULT_ACCOUNT_ID
 MAX_DETAIL = 500
+VERSION_NEEDED = "the deploy of a production company needs --version, the release its console image is built from; run it in a checkout of that release, since the account Worker is built from the tree"
 # The module that switches a target's console executor on (`--enable` puts EXECUTOR_MODE=proxy and reads it back).
 EXECUTOR_SWITCH = "rediacc_ci.deploy.console_executor"
 
@@ -846,8 +847,9 @@ def live_actions(
     env: Mapping[str, str] | None = None,
     api_key_of: Callable[[str], str] | None = None,
     cf_rows: CfRows | None = None,
+    version: str = "",
 ) -> dict[str, Action]:
-    """The production action of every step, each external call through the seam its argument names."""
+    """The production action of every step, each external call through the seam its argument names. `version` is the release whose executor artifacts the proxy image of a production company is built from; a bench company's is built from the tree."""
     run_cmd = runner or run_captured
     control = control_runner or control_db.run_wrangler
     deploy_run = deploy or run_module
@@ -1169,7 +1171,11 @@ def live_actions(
             record = pathlib.Path(scratch) / "proxy-record.json"
             proxy_extra = ["--record", str(record)]
             steps: tuple[tuple[str, Any, list[str]], ...] = (
-                ("rediacc_ci.deploy.deploy_proxy", proxy_target, ["--defer-smoke", *proxy_extra]),
+                (
+                    "rediacc_ci.deploy.deploy_proxy",
+                    proxy_target,
+                    ["--defer-smoke", *(["--version", version] if version else []), *proxy_extra],
+                ),
                 ("rediacc_ci.deploy.deploy_account", account_target, []),
                 ("rediacc_ci.deploy.deploy_proxy", proxy_target, ["--smoke-only", *proxy_extra]),
                 (EXECUTOR_SWITCH, account_target, ["--enable"]),

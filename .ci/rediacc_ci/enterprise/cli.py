@@ -2,8 +2,8 @@
 
     ./run.sh enterprise add <company> --region <r> --owner <mail> --country <XX> --storage-gb <n>
         --max-machines <n> --max-storage-gb <n> [--allow-ip <ip|cidr>]... [--unlisted] [--lookup-domain <d>] [--bench]
-        [--bao-path enterprise/<company>] [--lookup-namespace-id <id>]
-    ./run.sh enterprise reapply <key> [--bao-path enterprise/<company>] [--deploy] [--dry-run] [--empty-allowlist] [--bench]
+        [--bao-path enterprise/<company>] [--lookup-namespace-id <id>] [--version <X.Y.Z>]
+    ./run.sh enterprise reapply <key> [--bao-path enterprise/<company>] [--deploy] [--version <X.Y.Z>] [--dry-run] [--empty-allowlist] [--bench]
     ./run.sh enterprise list [--all] [--bench]
     ./run.sh enterprise update <company> [--max-machines N] [--max-storage-gb N] [--max-expiry-days N]
         [--allow-ip <ip|cidr>]... [--clear-allow-ips] [--ring R --ring-reason T] [--bench]
@@ -124,11 +124,17 @@ def _add_parser() -> argparse.ArgumentParser:
         help="the OpenBao path company secrets live under: enterprise or enterprise/<company id>",
     )
     ap.add_argument("--lookup-namespace-id", default=enterprise_lookup.NAMESPACE_ID)
+    ap.add_argument(
+        "--version", default="", help="the release (X.Y.Z) a production company is deployed from"
+    )
     return ap
 
 
 def live_add(req: onboarding.Request, opts: argparse.Namespace) -> onboarding.Outcome:
     """The production add: every control database ensured, then the resumable run over the live steps."""
+    # Before the first step, or the run would stop half way, at `deploy`.
+    if not req.bench and not opts.version:
+        return onboarding.Outcome(1, "", (), "refused: %s" % onboarding.VERSION_NEEDED)
     try:
         control_db.ensure_all(bench=req.bench)
     except control_db.ControlDbError as exc:
@@ -138,6 +144,7 @@ def live_add(req: onboarding.Request, opts: argparse.Namespace) -> onboarding.Ou
         provision=provision,
         lookup_namespace=opts.lookup_namespace_id,
         api_key_of=onboarding.live_api_key(opts.bao_path) if opts.bao_path else None,
+        version=opts.version,
     )
     return onboarding.run(req, query=control_db.transport(), actions=actions)
 
@@ -188,6 +195,9 @@ def _reapply_parser() -> argparse.ArgumentParser:
         "--deploy", action="store_true", help="run configs and deploy even when the configs match"
     )
     ap.add_argument(
+        "--version", default="", help="the release (X.Y.Z) a production company is deployed from"
+    )
+    ap.add_argument(
         "--dry-run", action="store_true", help="print the steps it would run; write nothing"
     )
     ap.add_argument(
@@ -201,7 +211,7 @@ def _reapply_parser() -> argparse.ArgumentParser:
 def live_reapply(opts: argparse.Namespace) -> onboarding.Outcome:
     """The production reapply over the live steps; the control databases are read, never created."""
     provision = onboarding.live_provision(opts.bao_path) if opts.bao_path else None
-    actions = onboarding.live_actions(provision=provision)
+    actions = onboarding.live_actions(provision=provision, version=opts.version)
     return reapply.run(
         opts.key,
         query=control_db.transport(),
