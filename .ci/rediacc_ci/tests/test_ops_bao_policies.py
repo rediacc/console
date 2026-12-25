@@ -122,9 +122,18 @@ def rig(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(bao_env.client(), "request", fake.request)
     _plant(root, {})
+    remote = tmp_path / "remote"
+    remote.mkdir()
+    _git(remote, "init", "-q", "--bare", "-b", BRANCH)
     _git(root, "init", "-q", "-b", BRANCH)
+    _git(root, "config", "remote.origin.url", str(remote))
     _commit_and_push(root)
     return fake, cfg
+
+
+def _main(*argv: str) -> int:
+    """`main` told of an empty environment, so that the variables of the fakes do not refuse a write."""
+    return bao_policies.main(list(argv), {})
 
 
 def _no_token(text: str) -> None:
@@ -190,7 +199,7 @@ def test_apply_writes_only_the_differing_policies_with_the_root_token_and_reads_
     fake.policies["release"] = 'path "ci/data/release/*" {\n  capabilities = ["read"]\n}\n'
     del fake.policies["local-release"]
     fake.policies["admin"] = 'path "ci/*" {\n  capabilities = ["read"]\n}\n'
-    assert bao_policies.main(["apply", "--as", "root", "--write"]) == 0
+    assert _main("apply", "--as", "root", "--write") == 0
     out = capsys.readouterr().out
     puts = sorted(p for m, p in fake.calls if m == "PUT")
     assert puts == ["sys/policies/acl/local-release", "sys/policies/acl/release"]
@@ -216,7 +225,7 @@ def test_a_refused_write_names_the_policy(rig, capsys):
     fake, _ = rig
     fake.policies["release"] = 'path "ci/data/release/*" {\n  capabilities = ["read"]\n}\n'
     fake.writers = set()
-    assert bao_policies.main(["apply", "--as", "root", "--write"]) == 1
+    assert _main("apply", "--as", "root", "--write") == 1
     cap = capsys.readouterr()
     assert "release" in cap.err
     assert "credential" in cap.err
@@ -246,25 +255,65 @@ def _dirty_policy(root: Path) -> None:
     (root / bao_map.POLICY_DIR_REL / "policies" / "release.hcl").write_text('path "ci/*" {}\n')
 
 
+def _another_state(root: Path) -> None:
+    """Another role and its map in the working tree of `root`."""
+    _plant(root, {**ROLES, "main": {**ROLE, "token_ttl": 60}})
+
+
+def _track(root: Path) -> None:
+    """The tracking ref names HEAD, as after a fetch of the branch in that state."""
+    _git(root, "update-ref", "refs/remotes/origin/" + BRANCH, "HEAD")
+
+
 def _unpushed(root: Path) -> None:
-    (root / "more").write_text("x")
+    _another_state(root)
     _commit(root)
 
 
+def _stale_fetch(root: Path) -> None:
+    """The remote branch moved on after the last fetch, so the tracking ref still holds HEAD."""
+    _track(root)
+    elsewhere = root.parent / "elsewhere"
+    _git(root.parent, "clone", "-q", str(root.parent / "remote"), str(elsewhere))
+    _another_state(elsewhere)
+    _commit_and_push(elsewhere)
+
+
+def _behind(root: Path) -> None:
+    """The remote branch moved on and the tracking ref knows it."""
+    _stale_fetch(root)
+    _git(root, "fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*")
+
+
+def _fetch_fails(root: Path) -> None:
+    _track(root)
+    _git(root, "config", "remote.origin.url", str(root.parent / "nowhere"))
+
+
 def _no_remote_branch(root: Path) -> None:
-    _git(root, "update-ref", "-d", "refs/remotes/origin/" + BRANCH)
+    _track(root)
+    _git(root.parent / "remote", "update-ref", "-d", "refs/heads/" + BRANCH)
 
 
-def _local_upstream(root: Path) -> None:
-    """A local branch as the upstream holds the commit and proves no push."""
-    _git(root, "branch", "copy")
-    _unpushed(root)
-    _git(root, "branch", "-f", "copy", "HEAD")
-    _git(root, "branch", "--set-upstream-to=copy")
+def _feature_branch(root: Path) -> None:
+    """A branch pushed under its own name, with the development branch beside it."""
+    _git(root, "switch", "-q", "-c", "feature")
+    _another_state(root)
+    _commit(root)
+    _git(root, "push", "-q", "origin", "HEAD:refs/heads/feature")
+    _git(root, "update-ref", "refs/remotes/origin/feature", "HEAD")
+
+
+def _second_live_branch(root: Path) -> None:
+    _track(root)
+    _git(root, "branch", "0102-1")
 
 
 def _detached(root: Path) -> None:
-    _git(root, "checkout", "-q", "--detach")
+    _git(root, "switch", "-q", "--detach")
+
+
+DIFFERS = "HEAD differs from origin/%s, fetched just now, in " % BRANCH
 
 
 @pytest.mark.parametrize("verb", ["apply", "role-apply"])
@@ -272,9 +321,13 @@ def _detached(root: Path) -> None:
     ("change", "said"),
     [
         (_dirty_map, "bao-secret-map.json is not the committed one"),
-        (_unpushed, "not contained in refs/remotes/origin/" + BRANCH),
-        (_no_remote_branch, "has no upstream branch"),
-        (_local_upstream, "not contained in refs/remotes/origin/" + BRANCH),
+        (_unpushed, DIFFERS),
+        (_behind, DIFFERS),
+        (_stale_fetch, DIFFERS),
+        (_feature_branch, DIFFERS),
+        (_fetch_fails, "fetching %s from origin failed" % BRANCH),
+        (_no_remote_branch, "fetching %s from origin failed" % BRANCH),
+        (_second_live_branch, "several live branches"),
         (_detached, "HEAD is detached"),
     ],
 )
@@ -291,12 +344,66 @@ def test_a_write_of_an_unreviewed_state_is_refused_before_any_call(
     assert store.writes == []
 
 
+def test_commits_of_other_files_do_not_hold_a_write_up(roles):
+    store, root = roles
+    store.roles["main"]["token_ttl"] = 3600
+    (root / "more").write_text("x")
+    _commit(root)
+    assert _roles("role-apply", "--write") == 0
+    assert [n for n, _b in store.writes] == ["main"]
+
+
+def test_the_landing_branch_is_not_taken_for_the_development_branch(roles, monkeypatch):
+    """The main checkout's store holds the branch of the open PR as well; the landing record says which one that is."""
+    store, root = roles
+    store.roles["main"]["token_ttl"] = 3600
+    _git(root, "branch", "0102-1")
+    policy = bao_policies.spike.load_commit_policy()
+    record = {"path": str(root.parent / "landing"), "branch": "0102-1"}
+    monkeypatch.setattr(policy, "landing_record", lambda _root: record)
+    monkeypatch.setattr(bao_policies.spike, "load_commit_policy", lambda: policy)
+    assert _roles("role-apply", "--write") == 0
+
+
+def test_between_two_branches_the_reviewed_state_is_the_one_of_main(roles, capsys):
+    store, root = roles
+    store.roles["main"]["token_ttl"] = 3600
+    _git(root, "branch", "-m", "main")
+    _git(root, "push", "-q", "origin", "HEAD:refs/heads/main")
+    _unpushed(root)
+    assert _roles("role-apply", "--write") == 2
+    assert "HEAD differs from origin/main" in capsys.readouterr().err
+    assert store.writes == []
+    _git(root, "push", "-q", "origin", "HEAD:refs/heads/main")
+    assert _roles("role-apply", "--write") == 0
+
+
+@pytest.mark.parametrize("verb", ["apply", "role-apply"])
+@pytest.mark.parametrize("name", bao_policies.REDIRECTS)
+def test_a_redirecting_variable_refuses_a_write_before_any_call(roles, capsys, verb, name):
+    store, _root = roles
+    store.inner.policies["release"] = ""
+    store.roles["main"]["token_ttl"] = 3600
+    assert bao_policies.main([verb, "--as", "root", "--write"], {name: "x"}) == 2
+    assert "--write refuses while %s is set" % name in capsys.readouterr().err
+    assert store.inner.calls == []
+    assert store.writes == []
+
+
+def test_the_redirect_refusal_reads_the_real_environment_by_default(rig, capsys):
+    fake, _ = rig
+    assert bao_policies.main(["apply", "--as", "root", "--write"]) == 2
+    err = capsys.readouterr().err
+    assert "BAO_ENV_ROOT and BAO_ADDR" in err
+    assert fake.calls == []
+
+
 def test_a_policy_that_is_not_the_committed_one_is_refused(rig, capsys):
     fake, cfg = rig
     root = cfg.parents[1] / "root"
     _dirty_policy(root)
     for more in ([], ["--write"]):
-        assert bao_policies.main(["apply", "--as", "root", *more]) == 2
+        assert _main("apply", "--as", "root", *more) == 2
         assert "policies release are not the committed ones" in capsys.readouterr().err
     assert fake.calls == []
 
@@ -445,9 +552,9 @@ def _commit(root: Path) -> None:
 
 
 def _commit_and_push(root: Path) -> None:
-    """A commit the remote branch holds, as the tracking ref of the last fetch says it."""
+    """A commit the development branch holds on the scratch remote. The tracking ref is left as it is."""
     _commit(root)
-    _git(root, "update-ref", "refs/remotes/origin/" + BRANCH, "HEAD")
+    _git(root, "push", "-q", "origin", "HEAD:refs/heads/" + BRANCH)
 
 
 def _plant(root: Path, roles: dict) -> None:
@@ -472,7 +579,7 @@ def roles(rig, monkeypatch):
 
 
 def _roles(*argv: str) -> int:
-    return bao_policies.main([*argv, "--as", "root"])
+    return _main(*argv, "--as", "root")
 
 
 def test_role_check_is_green_when_every_live_role_is_the_committed_one(roles, capsys):

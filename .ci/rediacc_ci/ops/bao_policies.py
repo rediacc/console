@@ -13,7 +13,9 @@ WHAT IS COMPARED. A policy is parsed into its `path "..." { capabilities = [...]
   policy <name>: live only         a live ACL policy the map renders nothing for (`root` and `default` are built in and skipped)
   token <kind>: carries <live>, the map says <policy>   a `local_tokens` file bound to other policies; only a re-mint changes a token's policies
 
-BOTH WRITES LIST FIRST. `apply` and `role-apply` print what they would write and exit 1; only `--write` writes. Both take their text from the commit, never from the working tree: a policy, a role or, before a write, a map that differs from HEAD is refused before any call. `--write` also refuses a HEAD the upstream branch does not contain, as last fetched: a commit nobody else can see is one nobody has reviewed. Upstream is the configured remote branch, else `origin/<branch>`; a detached HEAD has none, so a lease or the proof tree never writes. The refusal names which of these it was.
+BOTH WRITES LIST FIRST. `apply` and `role-apply` print what they would write and exit 1; only `--write` writes. Both take their text from the commit, never from the working tree: a policy, a role or, before a write, a map that differs from HEAD is refused before any call.
+
+WHAT `--write` ASKS FOR BESIDES. It fetches the development branch from `origin` and refuses unless the map, `policies/` and `roles/` at HEAD are exactly those at the fetched tip: a checkout behind it would put an older policy over a newer one, and a push to another branch is no review. The development branch is the one live `MMDD-N` branch of the main checkout as `commit_policy.live_branches` reads it (the landing record takes the landing branch out), or `main` between two branches. A fetch that fails refuses, and so does a detached HEAD, so a lease or the proof tree never writes. A variable of REDIRECTS refuses as well.
 
 APPLY WRITES THE COMMITTED TEXT AND NOTHING ELSE. It PUTs the committed HCL for each managed policy whose live rules differ or are absent, reads each back and re-compares, and never deletes, never touches a live-only policy, `root` or `default`, and never creates, renews or revokes a token. `check` compares with the working tree.
 
@@ -21,9 +23,9 @@ THE LOGIN ROLES are the files under `.ci/config/bao-policies/roles/`, live at `a
 
 THE CREDENTIAL. `--as admin` (default) is `~/.config/rediacc/bao-admin-token`, `--as root` the `root_token` of `~/.config/rediacc/bao-init.json`, kept active as the recovery path until OB10 (ruling R9). The committed admin policy grants nothing on `sys/policies/acl` or `auth/gha/role`. An older live admin policy may, and an `apply` with it would lose that right the moment it writes `local-admin` and stop halfway, so `apply` and `role-apply` refuse any credential but root before any call. Both files must be 0600 in a 0700 directory. No token travels on argv, in the environment or in output.
 
-Exit 0 in sync or applied and verified, 1 drift or a refused write, 2 a refusal before any call (argv, a credential other than root for a write verb, a token file, the map, an uncommitted or unpushed change) or a live store that could not be read.
+Exit 0 in sync or applied and verified, 1 drift or a refused write, 2 a refusal before any call (argv, a credential other than root for a write verb, a token file, the map, an uncommitted change, or for `--write` one of the reasons above) or a live store that could not be read.
 
-Seams (tests only): BAO_ENV_ROOT, BAO_ADDR, BAO_RETRY_DELAYS, BAO_ACTION_DIR and XDG_CONFIG_HOME, all read through `rediacc_ci.core.bao_env`.
+Seams (tests only): BAO_ENV_ROOT, BAO_ADDR, BAO_RETRY_DELAYS, BAO_ACTION_DIR and XDG_CONFIG_HOME, all read through `rediacc_ci.core.bao_env`. The second argument of `main` is the environment the REDIRECTS refusal reads, so a test can write to its fake.
 """
 
 from __future__ import annotations
@@ -33,16 +35,22 @@ import json
 import os
 import re
 import stat
-import subprocess
 import sys
+from typing import TYPE_CHECKING
 
 from rediacc_ci.core import bao_env
+from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.quality import bao_map
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 TAG = "bao_policies: "
 BUILT_IN = ("root", "default")
 INIT_FILE = "bao-init.json"
 WRITE_VERBS = ("apply", "role-apply")
+# Each of these moves the tree that is read, the client that gets the root token, or the server that is written.
+REDIRECTS = ("BAO_ENV_ROOT", "BAO_ADDR", "BAO_ACTION_DIR", "REDIACC_CI_ROOT")
 _BLOCK_RE = re.compile(r'path\s+"([^"]+)"\s*\{(.*?)\}', re.DOTALL)
 _CAPS_RE = re.compile(r"capabilities\s*=\s*\[([^\]]*)\]")
 _COMMENT_RE = re.compile(r"^\s*#.*$", re.MULTILINE)
@@ -218,13 +226,9 @@ def check(doc: dict, token: str) -> int:
 # ------------------------------------------------------------------ what the commit says
 
 
-def _git(root: str, *argv: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", root, *argv], capture_output=True, text=True, check=False)
-
-
 def _at_head(root: str, rel: str) -> str | None:
     """The text of `rel` in the commit the tree stands on, None when that commit has no such file."""
-    done = _git(root, "show", "HEAD:%s" % rel)
+    done = spike.git(root, "show", "HEAD:%s" % rel)
     return done.stdout if done.returncode == 0 else None
 
 
@@ -266,8 +270,36 @@ def committed_texts(doc: dict, folder: str, suffix: str) -> dict[str, str]:
     return out
 
 
+def refuse_redirected(env: Mapping[str, str]) -> None:
+    """Raises RefusalError when `env` holds a variable of REDIRECTS."""
+    held = [name for name in REDIRECTS if env.get(name)]
+    if held:
+        raise bao_env.RefusalError(
+            "--write refuses while %s is set, because it can move what is read or where it is written. Unset it, then run this again"
+            % " and ".join(held)
+        )
+
+
+def development_branch(root: str) -> str:
+    """The one live `MMDD-N` branch of the main checkout, `main` when there is none. Raises RefusalError when several are live or the main checkout cannot be placed."""
+    policy = spike.load_commit_policy()
+    main_tree = policy.main_checkout(root)
+    if not main_tree:
+        raise bao_env.RefusalError(
+            "the main checkout of %s cannot be placed, so the development branch is unknown" % root
+        )
+    # The store also holds branches of other shapes, which other tools leave behind.
+    live = [b for b in policy.live_branches(main_tree, gh=False) if policy.BRANCH_SHAPE.match(b)]
+    if len(live) > 1:
+        raise bao_env.RefusalError(
+            "several live branches, so none is known to be the development branch: %s"
+            % ", ".join(live)
+        )
+    return live[0] if live else "main"
+
+
 def refuse_unreviewed() -> None:
-    """Raises RefusalError unless the map is the committed one and the upstream branch, as last fetched, contains HEAD."""
+    """Raises RefusalError unless the map is the committed one and HEAD holds the map, the policies and the roles of the development branch's tip on `origin`, fetched here."""
     root = bao_env.root()
     committed = _at_head(root, bao_env.MAP_REL)
     if committed is None or committed != _on_disk(root, bao_env.MAP_REL):
@@ -275,24 +307,38 @@ def refuse_unreviewed() -> None:
             "%s is not the committed one. Commit the change after its review, then run this again"
             % bao_env.MAP_REL
         )
-    branch = _git(root, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.strip()
-    if not branch:
+    if spike.git(root, "symbolic-ref", "--quiet", "HEAD").returncode != 0:
         raise bao_env.RefusalError(
-            "HEAD is detached, so no upstream branch says that this commit was pushed. Write from the checkout of the branch"
+            "HEAD is detached, as in a lease or the proof tree. Write from the checkout of the development branch"
         )
-    # A configured upstream can be a local branch, which proves nothing about a push.
-    upstream = _git(root, "rev-parse", "--symbolic-full-name", "@{upstream}").stdout.strip()
-    if not upstream.startswith("refs/remotes/"):
-        upstream = "refs/remotes/origin/" + branch
-    if _git(root, "rev-parse", "--verify", "--quiet", upstream + "^{commit}").returncode != 0:
+    branch = development_branch(root)
+    tip = "refs/remotes/origin/" + branch
+    fetched = spike.git(
+        root,
+        "fetch",
+        "--quiet",
+        "--no-tags",
+        "--no-recurse-submodules",
+        "origin",
+        "+refs/heads/%s:%s" % (branch, tip),
+    )
+    if fetched.returncode != 0:
         raise bao_env.RefusalError(
-            "the branch %s has no upstream branch here (%s is missing), so this commit was not pushed"
-            % (branch, upstream)
+            "fetching %s from origin failed, so nothing says what was reviewed: %s"
+            % (branch, fetched.stderr.strip() or "exit %d" % fetched.returncode)
         )
-    if _git(root, "merge-base", "--is-ancestor", "HEAD", upstream).returncode != 0:
+    folders = ["%s/%s" % (bao_map.POLICY_DIR_REL, name) for name in ("policies", "roles")]
+    diff = spike.git(
+        root, "diff-tree", "-r", "--name-only", tip, "HEAD", "--", bao_env.MAP_REL, *folders
+    )
+    if diff.returncode != 0:
         raise bao_env.RefusalError(
-            "HEAD is not contained in %s as last fetched, so this commit was not pushed. Push it for its review, then run this again"
-            % upstream
+            "HEAD cannot be compared with origin/%s: %s" % (branch, diff.stderr.strip())
+        )
+    if diff.stdout:
+        raise bao_env.RefusalError(
+            "HEAD differs from origin/%s, fetched just now, in %s. Pull when that branch is newer; push the change there for its review when it was made here. Then run this again"
+            % (branch, ", ".join(diff.stdout.splitlines()))
         )
 
 
@@ -505,7 +551,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     return args
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], env: Mapping[str, str] | None = None) -> int:
     refusal = bao_env.argv_refusal(argv, [])
     if refusal:
         print(TAG + "refused: " + refusal, file=sys.stderr)
@@ -523,6 +569,8 @@ def main(argv: list[str]) -> int:
         )
         return 2
     try:
+        if args.write:
+            refuse_redirected(os.environ if env is None else env)
         doc = bao_env.load_map()
         about_roles = args.verb.startswith("role-")
         roles = committed_roles(doc) if about_roles else {}
