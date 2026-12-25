@@ -369,7 +369,9 @@ describe('the recorded answers', () => {
     (name) => {
       const answer = recorded(name);
       expect(['recorded', 'documented']).toContain(answer.source);
-      expect(answer.from).toMatch(answer.source === 'recorded' ? /bench/ : /^https:\/\//);
+      expect(answer.from).toMatch(
+        answer.source === 'recorded' ? /bench/ : /^(?:platform|code)\.claude\.com\//
+      );
       const text = JSON.stringify(answer);
       expect(text).not.toMatch(/sk-ant|wrkspc_|cf-aig|set-cookie/);
       for (const mark of marksIn(text)) {

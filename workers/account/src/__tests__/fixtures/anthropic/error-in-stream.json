@@ -1,6 +1,6 @@
 {
   "source": "documented",
-  "from": "https://platform.claude.com/docs/en/build-with-claude/streaming#error-events, read 2026-12-24, after a recorded start",
+  "from": "platform.claude.com/docs/en/build-with-claude/streaming#error-events, read 2026-12-24, after a recorded start",
   "status": 200,
   "headers": {
     "content-type": "text/event-stream; charset=utf-8",

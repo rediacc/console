@@ -1,6 +1,6 @@
 {
   "source": "documented",
-  "from": "https://platform.claude.com/docs/en/api/rate-limits (the page names status and type, the message is ours), read 2026-12-24",
+  "from": "platform.claude.com/docs/en/api/rate-limits (the page names status and type, the message is ours), read 2026-12-24",
   "status": 429,
   "headers": {
     "content-type": "application/json",

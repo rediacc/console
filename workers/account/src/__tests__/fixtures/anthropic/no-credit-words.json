@@ -1,6 +1,6 @@
 {
   "source": "documented",
-  "from": "https://code.claude.com/docs/en/errors#credit-balance-is-too-low, read 2026-12-24",
+  "from": "code.claude.com/docs/en/errors#credit-balance-is-too-low, read 2026-12-24",
   "status": 400,
   "headers": {
     "content-type": "application/json",

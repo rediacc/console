@@ -1,6 +1,6 @@
 {
   "source": "documented",
-  "from": "https://platform.claude.com/docs/en/api/$shared#error_details, read 2026-12-24",
+  "from": "platform.claude.com/docs/en/api/$shared#error_details, read 2026-12-24",
   "status": 400,
   "headers": {
     "content-type": "application/json",
