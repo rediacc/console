@@ -133,9 +133,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "e7b54d4a961e2d3d6bec55745b459db913b4f22ff7a5249b3a99cf1946487edd"
+      "sourcesHash": "798e0c935112b3d336de57f8c0e6b1855ca08c64cfd7bbe1ed8d6639f91a6fa6"
     },
     "backup check": {
       "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
@@ -349,9 +349,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "bae5326fa2d97a5e6dc33302727279879aae48f820a822d42d4c5e1b139d5b74"
+        "sourceHash": "88b3caed4e891060cbae8b3f94254196d24a5f9c05347ecde37357946b3c84c7"
       },
-      "sourcesHash": "d59ed40d691cb7e455a78afd6239bd49ea9a2fa1b65963c53d3458a28abf7bf5"
+      "sourcesHash": "e129392ee902e068047443564ef74ef1294b2f566ffd08da06bb92e9cc586472"
     },
     "backup run": {
       "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
@@ -376,9 +376,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "5f5727536060183c75f5e8681551020198c1e598a0533b198aaceba78917e373"
+      "sourcesHash": "abbca21ecdae310a14b840d26a308d056746eb4a770b7785375403cbd34776e0"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
@@ -403,9 +403,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "7236f665c91db7bb4b9f5b004e3fa310db60d9b699dc7477c992137896416364"
+      "sourcesHash": "eb21add95716dd5dfe71a9ce7d2ac32fa845c40e6087984b233daeafaac07061"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -457,9 +457,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
       },
-      "sourcesHash": "6001cf266b938a8a522bfd409a4ef895ba426d6fb4a747d3ab5211f466115792"
+      "sourcesHash": "2b0b2f1d727e5d0e967f24ba74dda2861312cb681a5d78ee1bd16d7fa4e5499a"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
@@ -484,9 +484,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+        "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "40a85525d44594538272c73a34f8bc9dc56b108bf39ffc5abbbed81d2fb425b4"
+      "sourcesHash": "1bfdf2a6ef0e69e99ac0e6643bfecce2b46c7175ac27d2ae10095b6461678f1c"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -511,9 +511,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+        "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "33eb7fd35358244570d5cad416b73a2331defd952e5a3d0a4b14e1079f22f240"
+      "sourcesHash": "0357ea2e29cda1cda2b8092606206463310d554adf361b87ca3b46fe12b161a1"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
@@ -538,12 +538,12 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+        "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "cd7ae9aee2160819c6ff76d86857b23892d40a34af3e02a07c6778985b5622a5"
+      "sourcesHash": "0b830c77de3f8b333cb8aa80f5ec18f541263e4a7f580606f81b37c4a5d51d60"
     },
     "backup strategy set": {
-      "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it, and an AI agent is judged for each repository it reaches, also one added later with include or exclude.",
+      "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep of covered originals; two different rules for one app send neither, and a rule already on the server stays. A served request may not set it; an AI agent is judged for each repository it reaches, and the product AI may not widen it.",
       "for": ["create a backup strategy", "change how often backups run"],
       "notFor": [],
       "questions": [
@@ -554,7 +554,7 @@
         "set the backup retention"
       ],
       "heldOut": [4],
-      "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, or name:tag or name:* in include. retention deletes the rest: refused if served; an AI agent is judged per repository it reaches.",
+      "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, name:tag or name:*. retention deletes the rest; an AI agent may be refused it or more repositories. Differing rules send neither.",
       "cliOnly": null,
       "sources": [
         {
@@ -565,9 +565,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+        "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "07f82017cf31a957d17463a4a099e2aa0aaf076cbd614976c425e04667507a08"
+      "sourcesHash": "799bae02768eb96b0a2fb58219ed278a6e51e860aa1e512cb1e4d42c46955c94"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -592,9 +592,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+        "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "5a42162ba6cea9dcdacc2d70a6a645272af8a3c6b65e4a9602ec5935aea25630"
+      "sourcesHash": "a22c4f198e9337614bae2e31e6918dd81456d3f248c96cbbf3a722ff789dad0e"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
@@ -619,9 +619,9 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+        "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
       },
-      "sourcesHash": "e9bf9e7eece4e44da5bc1f0e10a7dd9b2d2d405ad2f3e78613e7134b0a4da1d4"
+      "sourcesHash": "2f649287bef43c2877182683b311e78242eb7d0664d4af033beb90f7202c8d60"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",

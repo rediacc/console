@@ -48,7 +48,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+      "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
     }
   },
   "backup check": {
@@ -256,7 +256,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-25",
-      "sourceHash": "bae5326fa2d97a5e6dc33302727279879aae48f820a822d42d4c5e1b139d5b74"
+      "sourceHash": "88b3caed4e891060cbae8b3f94254196d24a5f9c05347ecde37357946b3c84c7"
     }
   },
   "backup run": {
@@ -282,7 +282,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+      "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
     }
   },
   "backup schedule": {
@@ -308,7 +308,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+      "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
     }
   },
   "backup snapshot": {
@@ -360,7 +360,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e072da13e9f39dba9d96f276bb74a4877224a06c3f11b86c6f8beef9e7eac802"
+      "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
     }
   },
   "backup strategy bind": {
@@ -386,7 +386,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
     }
   },
   "backup strategy list": {
@@ -412,7 +412,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
     }
   },
   "backup strategy remove": {
@@ -438,11 +438,11 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
     }
   },
   "backup strategy set": {
-    "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep; a served request may not set it, and an AI agent is judged for each repository it reaches, also one added later with include or exclude.",
+    "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep of covered originals; two different rules for one app send neither, and a rule already on the server stays. A served request may not set it; an AI agent is judged for each repository it reaches, and the product AI may not widen it.",
     "for": ["create a backup strategy", "change how often backups run"],
     "notFor": [],
     "questions": [
@@ -453,7 +453,7 @@
       "set the backup retention"
     ],
     "heldOut": [4],
-    "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, or name:tag or name:* in include. retention deletes the rest: refused if served; an AI agent is judged per repository it reaches.",
+    "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, name:tag or name:*. retention deletes the rest; an AI agent may be refused it or more repositories. Differing rules send neither.",
     "cliOnly": null,
     "sources": [
       {
@@ -464,7 +464,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
     }
   },
   "backup strategy show": {
@@ -490,7 +490,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
     }
   },
   "backup strategy unbind": {
@@ -516,7 +516,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-25",
-      "sourceHash": "e205a750a667b2b0560cbe6b0c2413524ff00712d673524cb713656e511ba892"
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
     }
   },
   "backup toc-key sync": {
