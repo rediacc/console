@@ -82,12 +82,18 @@ describe('a credential below the pointer', () => {
     expect(m.write).toHaveBeenCalledTimes(1);
   });
 
-  it('is not removed with its parent, unless the parent is known', async () => {
+  it('is not removed with its parent, unless a person knows the parent', async () => {
+    m.agent = false;
     await expect(field('unset', FAMILY)).rejects.toThrow(`${RECORD}/credential`);
     expect(m.write).not.toHaveBeenCalled();
     const family = { grand: 'latest', tags: { latest: record } };
     await field('unset', FAMILY, '--current', json(family));
     expect(m.write).toHaveBeenCalledTimes(1);
+    // An agent could put it back with another tag behind the name, or placed elsewhere.
+    m.agent = true;
+    await expect(field('unset', FAMILY, '--current', json(family))).rejects.toThrow(
+      'fieldByPerson'
+    );
   });
 
   it('is compared with the real value of a sealed config, not with its placeholder', async () => {
@@ -189,6 +195,35 @@ describe('what counts as a fork', () => {
   it('is said by a person', async () => {
     m.agent = false;
     await field('set', `${RECORD}/grandGuid`, '--new', elsewhere);
+    expect(m.write).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('which repository a bare name means, and where it is placed', () => {
+  const tags = { latest: record, copy: { repositoryGuid: 'f', grandGuid: 'g', immutable: false } };
+  const family = { grand: 'latest', placement: { machine: 'prod' }, tags };
+  const moved = { ...family, grand: 'copy' };
+  const placed = { ...family, placement: { machine: 'dev-vm' } };
+
+  it.each([
+    ['the tag', `${FAMILY}/grand`, 'copy', 'latest'],
+    ['the tag, with the family', FAMILY, json(moved), json(family)],
+    ['the machine', `${FAMILY}/placement/machine`, 'dev-vm', 'prod'],
+    ['the machine, with the family', FAMILY, json(placed), json(family)],
+    [
+      'the placement as a whole',
+      `${FAMILY}/placement`,
+      json({ datastore: 'd' }),
+      json(family.placement),
+    ],
+  ])('is not changed by an agent: %s', async (_what, pointer, value, current) => {
+    m.config = { resources: { repositories: { shop: family } } };
+    await expect(field('set', pointer, '--new', value, '--current', current)).rejects.toThrow(
+      'fieldByPerson'
+    );
+    expect(m.write).not.toHaveBeenCalled();
+    m.agent = false;
+    await field('set', pointer, '--new', value, '--current', current);
     expect(m.write).toHaveBeenCalledTimes(1);
   });
 });

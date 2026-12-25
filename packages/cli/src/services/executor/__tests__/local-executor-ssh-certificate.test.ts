@@ -45,6 +45,7 @@ vi.mock('../../config/config-resources.js', () => ({
     getLocalConfig: mockGetLocalConfig,
     getLocalMachine: mockGetLocalMachine,
     getRepository: mockGetRepository,
+    getRepositoryKey: (ref: string) => Promise.resolve(`${ref}:copy`),
     listStorages: mockListStorages,
     listRepositories: mockListRepositories,
   },
@@ -192,5 +193,16 @@ describe('the member pass certificate in the local executor vault', () => {
   it('control: a plain stored key carries no certificate', async () => {
     const inputs = await vaultInputsFor({ sshPrivateKey: 'STORED_KEY' });
     expect(inputs.sshCertificate).toBeUndefined();
+  });
+});
+
+describe('the repository in the local executor vault', () => {
+  it('is the one a bare name was judged by, in a family of several', async () => {
+    mockListRepositories.mockResolvedValue([
+      { name: 'mail:latest', config: { repositoryGuid: GUID } },
+      { name: 'mail:copy', config: { repositoryGuid: 'copy', grandGuid: GUID } },
+    ]);
+    const inputs = await vaultInputsFor({ sshPrivateKey: 'STORED_KEY' });
+    expect(inputs.judgedKey).toBe('mail:copy');
   });
 });

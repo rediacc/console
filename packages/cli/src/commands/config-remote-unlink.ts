@@ -146,10 +146,30 @@ function isTestServer(serverUrl: string): boolean {
 }
 
 /**
+ * Whether what a stored config holds may leave the store without a person: only on a test server, and not where a policy
+ * governs it. `local` reads what this device recorded and needs no server; otherwise the server is asked.
+ */
+async function mayLeaveStore(
+  serverUrl: string,
+  local: boolean,
+  open: () => Promise<PolicySource>
+): Promise<boolean> {
+  if (!isTestServer(serverUrl)) return false;
+  const adapter = await open();
+  const context = await (local ? adapter.cachedPolicyContext() : adapter.policyContext());
+  return !context?.policy?.org && !context?.policy?.team;
+}
+
+async function adapterOf(remote: RemoteConfig, configName: string): Promise<RemoteConfigAdapter> {
+  const { RemoteConfigAdapter: Adapter } = await import('../adapters/remote-config-adapter.js');
+  const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
+  const { getSecureStorage } = await import('../utils/secure-storage.js');
+  return new Adapter(remote, configName, remoteTokenStorage, getSecureStorage());
+}
+
+/**
  * Refuse an agent and a served request the unlink of a stored config. The local copy holds its credentials without the
- * seal of the store, no policy governs it, and it takes any account server. Only a config of a test server may be
- * unlinked, and not where a policy governs it: `--local` works without the server and reads what this device recorded,
- * the other form asks.
+ * seal of the store, no policy governs it, and it takes any account server.
  */
 export async function assertAgentMayUnlink(
   configName: string,
@@ -158,11 +178,7 @@ export async function assertAgentMayUnlink(
   open: () => Promise<PolicySource>
 ): Promise<void> {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
-  if (isTestServer(serverUrl)) {
-    const adapter = await open();
-    const context = await (local ? adapter.cachedPolicyContext() : adapter.policyContext());
-    if (!context?.policy?.org && !context?.policy?.team) return;
-  }
+  if (await mayLeaveStore(serverUrl, local, open)) return;
   const cmd = rdcCommand(local ? 'vault disable --local' : 'vault disable', configName);
   throw new ValidationError(t('errors.agent.vaultDisable', { name: configName, cmd }));
 }
@@ -188,6 +204,24 @@ function assertUsableCopy(remote: RemoteConfig, configName: string): void {
   }
 }
 
+/**
+ * Refuse an agent and a served request a copy of a machine out of a config that a policy limits: in a config without one
+ * the limits would be gone. A config of a test server is judged as for an unlink, by what this device recorded.
+ */
+export async function assertAgentMayImport(
+  source: RdcConfig,
+  from: string,
+  open: (remote: RemoteConfig) => Promise<PolicySource> = (remote) => adapterOf(remote, from)
+): Promise<void> {
+  if (!isAgentEnvironment() && !currentRequestContext()) return;
+  const { remote } = source;
+  if (source.policy === undefined) {
+    if (remote === undefined) return;
+    if (await mayLeaveStore(remote.apiUrl, true, () => open(remote))) return;
+  }
+  throw new ValidationError(t('errors.agent.importLimited', { name: from }));
+}
+
 /** `vault disable --local`. See the module doc for the contract. */
 export async function disableLocal(configName: string, opts: { yes?: boolean }): Promise<void> {
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
@@ -196,12 +230,7 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
     throw new ValidationError(t('commands.vault.disable.notEnabled'));
   }
   const remote = linked.remote;
-  await assertAgentMayUnlink(configName, remote.apiUrl, true, async () => {
-    const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
-    const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
-    const { getSecureStorage } = await import('../utils/secure-storage.js');
-    return new RemoteConfigAdapter(remote, configName, remoteTokenStorage, getSecureStorage());
-  });
+  await assertAgentMayUnlink(configName, remote.apiUrl, true, () => adapterOf(remote, configName));
 
   assertUsableCopy(remote, configName);
   const version = String(remote.cachedVersion);

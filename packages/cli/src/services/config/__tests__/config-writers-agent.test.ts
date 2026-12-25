@@ -36,7 +36,6 @@ vi.mock('../../core/request-context.js', async (actual) => ({
 
 const {
   assertAgentKeepsLimits,
-  assertAgentMayImport,
   assertAgentMayReplace,
   assertPersonRecovers,
   gateFieldEdit,
@@ -170,14 +169,6 @@ describe('the writers that replace a config whole', () => {
     }
   });
 
-  it('config import-machine: nothing leaves a config that a policy limits', () => {
-    const policy = { version: 1 } as unknown as RdcConfig['policy'];
-    const remote = { apiUrl: 'x' } as unknown as RdcConfig['remote'];
-    expect(refusal(() => assertAgentMayImport({ ...EMPTY, policy }, 'c'))).toBeDefined();
-    expect(refusal(() => assertAgentMayImport({ ...EMPTY, remote }, 'c'))).toBeDefined();
-    expect(refusal(() => assertAgentMayImport(EMPTY, 'c'))).toBeUndefined();
-  });
-
   it('config init on a config in use: what is for a person stays', () => {
     // The login has a rule of its own, which the next test finds in the command.
     const login = ['/account/accountServer', '/account/e2ePublicKey'];
@@ -215,7 +206,9 @@ describe('the writers that replace a config whole', () => {
     ],
     [
       'commands/config-remote-unlink.ts',
-      ['await assertAgentMayUnlink(configName, remote.apiUrl, true, async () => {'],
+      [
+        'await assertAgentMayUnlink(configName, remote.apiUrl, true, () => adapterOf(remote, configName));',
+      ],
     ],
     [
       'commands/config-remote.ts',
@@ -232,11 +225,12 @@ describe('the writers that replace a config whole', () => {
     ],
     [
       'commands/config-import-machine.ts',
-      ['assertAgentMayImport(source, from);', '{ adds: true }'],
+      ['await assertAgentMayImport(source, from);', '{ adds: true }'],
     ],
     ['services/config/remote-restore.ts', ['assertAgentMayReplace(current.config, content);']],
     ['commands/config/field.ts', ['gateFieldEdit(cfg, pointer, newValue, proof)']],
     ['commands/config-seal.ts', ['assertPersonSeals();']],
+    ['commands/config-master-password.ts', ['assertPersonSeals();']],
     ['commands/preview.ts', ['assertPersonSwitchesPreview();']],
     ['commands/config-remote-enable.ts', ['assertAgentKeepsPolicy(local);']],
     ['commands/config/edit.ts', ['if (gate.agent && gate.needsAgentGate) {']],

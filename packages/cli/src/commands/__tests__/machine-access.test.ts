@@ -48,6 +48,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
       h.state.writes += 1;
       return Promise.resolve();
     }),
+    listMachines: () =>
+      Promise.resolve(Object.keys(h.state.machines).map((name) => ({ name, config: {} }))),
     getLocalMachine: vi.fn((name: string) => {
       const machine = h.state.machines[name];
       if (!machine) return Promise.reject(new Error(`Machine "${name}" not found`));

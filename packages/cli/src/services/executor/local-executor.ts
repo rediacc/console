@@ -64,7 +64,7 @@ import { prepareSessionVault, sessionConvergeDeps } from './session-converge.js'
 import { timedStep } from './timed-step.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
 import { applyVaultDirectives, asksNetworkId } from './vault-directives.js';
-import { loadContextRepositories, resolveKnownHosts } from './vault-inputs.js';
+import { judgedKeyOf, loadContextRepositories, resolveKnownHosts } from './vault-inputs.js';
 
 // The pieces split out of this module stay importable from it, so no caller had to move.
 export { needsLicenseRecovery } from './license-recovery.js';
@@ -340,6 +340,7 @@ class LocalExecutorService {
       extraMachines,
       repositoryCredentials,
       repositoryConfigs,
+      judgedKey: await judgedKeyOf(params, repositoryConfigs),
     };
     // A command kind carries no vault (section 14): renet builds its argv from `--args`, and a payload kind's blob rides the session.
     const vault = options.commandKind

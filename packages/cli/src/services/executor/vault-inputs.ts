@@ -62,3 +62,19 @@ export async function loadContextRepositories(): Promise<{
     return { credentials: undefined, configs: undefined };
   }
 }
+
+/**
+ * The config key a bare name was judged by (services/policy/target.ts), for a family of several repositories. The vault
+ * is built from it, so that the repository that runs is the one the policy saw.
+ */
+export function judgedKeyOf(
+  params: Record<string, unknown>,
+  configs: Record<string, LoadedRepoEntry> | undefined
+): Promise<string | undefined> {
+  const ref = params.repository;
+  if (typeof ref !== 'string' || ref === '' || ref in (configs ?? {})) {
+    return Promise.resolve(undefined);
+  }
+  const family = Object.keys(configs ?? {}).filter((key) => key.split(':')[0] === ref);
+  return family.length > 1 ? configService.getRepositoryKey(ref) : Promise.resolve(undefined);
+}

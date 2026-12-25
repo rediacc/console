@@ -31,6 +31,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getAccess: async () => m.access,
     updateAccess: m.updateAccess,
     getLocalMachine: async () => ({}),
+    listMachines: async () => ['prod', 'dev-vm'].map((name) => ({ name, config: {} })),
     addCloudProvider: m.addCloudProvider,
   },
 }));
@@ -53,7 +54,7 @@ const { registerAccessCommands } = await import('../config-access.js');
 const { assertAgentKeepsPolicy } = await import('../../services/config/field-gate.js');
 const { registerAccessCommands: registerMachineAccess } = await import('../machine/access.js');
 const { registerProviderCommands } = await import('../machine/provider.js');
-const { assertAgentMayUnlink } = await import('../config-remote-unlink.js');
+const { assertAgentMayImport, assertAgentMayUnlink } = await import('../config-remote-unlink.js');
 
 const KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7gIAHNNi3h3d3UbYWPMG9ICxHNb8WcMmfMGrYmop66';
 
@@ -102,6 +103,16 @@ describe('who may log in to a machine', () => {
     m.access = boundTo('prod');
     for (const args of commands('prod')) await run(...args);
     expect(changes()).toBe(14);
+  });
+
+  it('a binding to a machine that is gone from the config may be cleaned up', async () => {
+    m.access = boundTo('gone');
+    await run('config', 'access', 'remove', 'ops');
+    await run('machine', 'access', 'remove', 'gone', '--key', 'ops');
+    expect(changes()).toBe(2);
+    m.access = { keys: { ops: { publicKey: KEY, machines: { gone: {}, prod: {} } } } };
+    await expect(run('config', 'access', 'remove', 'ops')).rejects.toThrow('machineGuard prod');
+    expect(changes()).toBe(2);
   });
 
   it('a key bound to no machine, and a dry run, open nothing', async () => {
@@ -192,5 +203,40 @@ describe('vault disable', () => {
     m.served = false;
     await unlink(production, true, governed);
     await unlink(production, false, governed);
+  });
+});
+
+describe('config import-machine out of a config that a policy limits', () => {
+  const policy = { version: 1 };
+  const production = `https://${DEFAULT_REGION.domain}`;
+  const from = (source: object, recorded: unknown = { locked: [] }) =>
+    assertAgentMayImport(source as never, 'c', async () => ({
+      cachedPolicyContext: async () => (recorded ?? undefined) as never,
+      policyContext: () => Promise.reject(new Error('the server was asked')),
+    }));
+
+  it('is refused to an agent and to a served request', async () => {
+    for (const who of [{ agent: true }, { agent: false, served: true }]) {
+      Object.assign(m, who);
+      for (const source of [{ policy }, { remote: { apiUrl: production } }]) {
+        await expect(from(source)).rejects.toThrow('importLimited');
+      }
+      await from({});
+    }
+  });
+
+  it('is open on a test server, where no policy governs the config', async () => {
+    const remote = { apiUrl: WK_BENCH_ORIGIN };
+    await from({ remote });
+    await from({ remote }, null);
+    await expect(from({ remote }, { policy: { org: { version: 1 } } })).rejects.toThrow(
+      'importLimited'
+    );
+    await expect(from({ remote, policy })).rejects.toThrow('importLimited');
+  });
+
+  it('is open to a person', async () => {
+    m.agent = false;
+    await from({ policy, remote: { apiUrl: production } });
   });
 });

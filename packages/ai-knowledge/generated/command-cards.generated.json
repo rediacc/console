@@ -1053,7 +1053,7 @@
         "at": "2026-12-07",
         "sourceHash": "2087d92de7fe87701a7a5d82475cd6835a6eef6f1516cb4b363ad479332693f4"
       },
-      "sourcesHash": "ea1e43a07fea6df51f31d2a9a59ab2bee198bbb649f9ddde7e1ee8462df53e47"
+      "sourcesHash": "e64edfcfbbda1c798bc78e26ce4417a7bc1a6cf20f26e1b831ede23cb6394177"
     },
     "config clear": {
       "purpose": "Clears the defaults, either all of them or one named key.",
@@ -1944,7 +1944,7 @@
         "at": "2026-12-07",
         "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "1fe71cab558b2b80514797f6ede9b68686718572e86cd7b0d9cd8d595b59940f"
+      "sourcesHash": "2510be68efc145646d440d5d9cd269419f424aee67630b2a1f957ffea01cfee5"
     },
     "machine access set": {
       "purpose": "Binds an access key to a machine.",
@@ -1971,7 +1971,7 @@
         "at": "2026-12-07",
         "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "e437925eed1eae9c14b024c252056c771c5375fad5e394585472525bf5c990b2"
+      "sourcesHash": "d726169cd5dc7575cac4063b965a2d9a7b5813a5f595fc635878c0befde94a2a"
     },
     "machine access show": {
       "purpose": "Shows the access keys bound to a machine and the ranges each resolves to there.",
@@ -1998,7 +1998,7 @@
         "at": "2026-12-07",
         "sourceHash": "17bd6028eb7b49658146e7752f47b0379147ad5e6fe23f38246cd5671ee6b78d"
       },
-      "sourcesHash": "c5cb0754c6f07a2f327384cbd933226ae779cdfbdcbd6ade41336b0ea9d64f31"
+      "sourcesHash": "099a14b13083c05afb2bd06e76f4694aff304f9eefaa371299740f370a36f90b"
     },
     "machine add": {
       "purpose": "Adds a machine to the current config.",

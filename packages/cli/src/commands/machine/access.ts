@@ -168,7 +168,9 @@ function registerRemove(access: Command): void {
     .requiredOption('--key <key>', t('commands.machine.access.optionKey'))
     .action(async (machineName: string, options: { key: string }) => {
       try {
-        await assertAgentMachineAccess(machineName);
+        // A binding to a machine that the config no longer has opens nothing and closes nothing.
+        const known = await configService.listMachines();
+        if (known.some((m) => m.name === machineName)) await assertAgentMachineAccess(machineName);
         await configService.updateAccess((current) =>
           unbindAccessKey(current, machineName, options.key)
         );

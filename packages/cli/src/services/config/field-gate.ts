@@ -197,13 +197,6 @@ export function assertAgentMayReplace(
   throw new ValidationError(t('errors.agent.configReplace', { pointers: refused.join(', ') }));
 }
 
-/** A copy of a machine in a config without a policy would leave the limits of the config it came from behind. */
-export function assertAgentMayImport(source: RdcConfig, from: string): void {
-  if (!isAgentEnvironment() && !currentRequestContext()) return;
-  if (source.remote === undefined && source.policy === undefined) return;
-  throw new ValidationError(t('errors.agent.importLimited', { name: from }));
-}
-
 /** The backup of a config can hold an older policy, and the config it replaces can be too damaged to compare. */
 export function assertPersonRecovers(): void {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
@@ -217,7 +210,10 @@ export function assertPersonNamesSource(source: string | undefined, name: string
   throw new ValidationError(t('errors.agent.fieldByPerson', { pointers }));
 }
 
-/** The sealing of a config is the document's own plumbing, and taking it off writes its secrets in plain text. */
+/**
+ * How a config is sealed is for a person: without the seal its secrets lie in plain text, and with a master password that
+ * the person does not know the config is lost to them.
+ */
 export function assertPersonSeals(): void {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
   throw new ValidationError(t('errors.agent.fieldByPerson', { pointers: '/encryption' }));

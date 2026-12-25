@@ -51,6 +51,11 @@ vi.mock('../../utils/prompt.js', async (importOriginal) => ({
   askPassword: h.askPassword,
 }));
 vi.mock('../../utils/stdin.js', () => ({ readStdinValue: h.stdin }));
+const who = vi.hoisted(() => ({ agent: false }));
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => who.agent,
+}));
 vi.mock('../../services/core/output.js', () => ({
   outputService: { success: h.success, info: vi.fn(), warn: vi.fn(), print: vi.fn() },
 }));
@@ -306,5 +311,27 @@ describe('no verb takes a password on argv', () => {
     await expect(run('set', LOCAL, '--master-password', PASSWORD)).rejects.toThrow(
       /unknown option/
     );
+  });
+});
+
+describe('an agent', () => {
+  it('changes no master password, with or without the present one at hand', async () => {
+    vi.stubEnv('REDIACC_MASTER_PASSWORD', PASSWORD);
+    who.agent = true;
+    try {
+      const before = await fs.readFile(join(h.dir.current, `${LOCAL}.json`), 'utf-8');
+      for (const args of [
+        ['set', LOCAL],
+        ['change', LOCAL],
+        ['remove', LOCAL, '--yes'],
+      ]) {
+        await expect(run(...args), args[0]).rejects.toThrow('/encryption');
+      }
+      expect(await fs.readFile(join(h.dir.current, `${LOCAL}.json`), 'utf-8')).toBe(before);
+      expect(h.askPassword).not.toHaveBeenCalled();
+    } finally {
+      who.agent = false;
+      vi.unstubAllEnvs();
+    }
   });
 });

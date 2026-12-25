@@ -36,4 +36,19 @@ describe('buildRepositories bare-name addressing', () => {
     };
     expect(() => buildRepositories({ repository: 'app' }, configs)).toThrow(/has no GUID/);
   });
+
+  it('runs the repository that the command was judged by', () => {
+    const configs = {
+      'app:latest': entry('guid-grand', 'app'),
+      'app:copy': entry('guid-copy', 'app', 'guid-grand'),
+      'app:second': entry('guid-second', 'app'),
+    };
+    const run = (repository: string, judged?: string) =>
+      buildRepositories({ repository }, configs, judged).repoGuid;
+    expect(run('app')).toBe('guid-grand');
+    for (const [key, { guid }] of Object.entries(configs)) expect(run('app', key)).toBe(guid);
+    // A name that says which one it means is not judged by another key.
+    expect(run('app:copy', 'app:latest')).toBe('guid-copy');
+    expect(() => run('app', 'app:gone')).toThrow(/has no GUID/);
+  });
 });

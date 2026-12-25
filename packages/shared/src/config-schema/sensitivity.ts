@@ -516,10 +516,14 @@ export const PERSON_ONLY_POINTERS = [
  *
  * - The source of a cloud provider module is code that a later cluster run executes.
  * - The address of an AI provider is where its stored key is sent.
+ * - Which tag a repository's bare name means, and where it is placed, decide by which rules a command on it is judged.
  */
 export const PERSON_ONLY_TEMPLATES: ReadonlyMap<PointerTemplate, 'any' | 'once-set'> = new Map([
   ['/resources/cloudProviders/*/source', 'any'],
   ['/ai/providers/*/baseURL', 'once-set'],
+  ['/resources/repositories/*/grand', 'once-set'],
+  ['/resources/repositories/*/placement/machine', 'once-set'],
+  ['/resources/repositories/*/placement/datastore', 'once-set'],
 ]);
 
 /**

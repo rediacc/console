@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '468e64ba4ac25b79';
+export const CLI_CONTRACT_VERSION = 'fccf1eb4ebab4de3';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "468e64ba4ac25b79",
+  "version": "fccf1eb4ebab4de3",
   "languages": [
     "en"
   ],
@@ -5880,7 +5880,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.field.set.optionCurrent",
-          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin."
+          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
@@ -5941,7 +5941,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.field.set.optionCurrent",
-          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin."
+          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],

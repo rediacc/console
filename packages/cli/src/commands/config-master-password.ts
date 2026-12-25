@@ -12,6 +12,7 @@ import { usesKeyring } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { assertPersonSeals } from '../services/config/field-gate.js';
 import { outputService } from '../services/core/output.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { askPassword } from '../utils/prompt.js';
@@ -116,6 +117,7 @@ export function registerMasterPasswordCommands(config: Command): void {
     }
     cmd.action(async (name: string | undefined, options: PasswordOptions) => {
       try {
+        assertPersonSeals();
         await run(name ?? configService.getEffectiveConfigName(), options);
       } catch (error) {
         handleError(error);

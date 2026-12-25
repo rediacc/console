@@ -2216,7 +2216,7 @@ Write a config value at a JSON Pointer. Sensitive paths require --current (knowl
 
 - `--pointer <pointer>`: JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)
 - `--new <value>`: New value (parsed as JSON if it looks like JSON: {, [, ", true/false/null/number). Pass `-` to read it from stdin.
-- `--current <value>`: Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin.
+- `--current <value>`: Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin.
 
 ### rdc config field unset
 
@@ -2225,7 +2225,7 @@ Delete a config value at a JSON Pointer. Sensitive paths require --current.
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)
-- `--current <value>`: Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. Pass `-` to read it from stdin.
+- `--current <value>`: Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin.
 
 ### rdc config field rotate
 

@@ -94,6 +94,15 @@ async function assertAgentMayChangeAccess(keyName?: string): Promise<void> {
   for (const machine of machines) await assertAgentMachineAccess(machine);
 }
 
+/** The same for taking a key away. A binding to a machine that the config no longer has opens nothing and closes nothing. */
+async function assertAgentMayRemoveKey(keyName: string): Promise<void> {
+  const known = await configService.listMachines();
+  const bound = Object.keys((await configService.getAccess())?.keys?.[keyName]?.machines ?? {});
+  for (const machine of bound.filter((name) => known.some((m) => m.name === name))) {
+    await assertAgentMachineAccess(machine);
+  }
+}
+
 /** `--public-key` takes the key line itself, or a path to a file holding it. */
 async function readPublicKeyOption(value: string): Promise<string> {
   const inline = value.trim();
@@ -205,7 +214,7 @@ function registerRemove(access: Command): void {
     .action(async (name: string) => {
       try {
         // A key that is taken out here is gone from the machine with the next push, whoever makes it.
-        await assertAgentMayChangeAccess(name);
+        await assertAgentMayRemoveKey(name);
         const machines = Object.keys(
           (await configService.getAccess())?.keys?.[name]?.machines ?? {}
         );

@@ -422,6 +422,8 @@ interface BuildLocalVaultOptions {
   extraMachines?: Record<string, ExtraMachine>;
   repositoryCredentials?: Record<string, string>;
   repositoryConfigs?: Record<string, RepoEntryConfig>;
+  /** The config key that `params.repository` was judged by, for a bare name that could mean several. */
+  judgedKey?: string;
 }
 
 /**
@@ -475,7 +477,8 @@ export function buildLocalVault(opts: BuildLocalVaultOptions): string {
   );
   const { repoGuid, repoName, repositories } = buildRepositories(
     opts.params,
-    opts.repositoryConfigs
+    opts.repositoryConfigs,
+    opts.judgedKey
   );
 
   const vault = {
