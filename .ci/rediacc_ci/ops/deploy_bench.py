@@ -761,18 +761,13 @@ def _could_not_check_lines(stderr: str) -> list[str]:
     return lines
 
 
-def refuse_other_store(env: Mapping[str, str]) -> None:
-    """DeployError when the profiles bound in `env` are read from another store than Bitwarden: the rotation check compares with Bitwarden only, so its "in sync" would say nothing about the values this deploy pushes."""
+def deploy_store(env: Mapping[str, str]) -> str:
+    """The store the profiles bound in `env` are read from. The rotation check is told, since only that store's values are pushed. DeployError when the setting cannot be read."""
     bound = [p for p in env.get(bws_env.PROFILES_ENV, "").split(",") if p]
     try:
-        store, said_by = bws_env.chosen_store(bound, env)
+        return bws_env.chosen_store(bound, env)[0]
     except bws_env.RefusalError as exc:
         raise DeployError(str(exc)) from None
-    if store != bws_env.BITWARDEN:
-        raise DeployError(
-            "the deploy reads its secrets from %s (%s) and the rotation check compares with Bitwarden only, so nothing would be checked. Run this deploy with %s=%s"
-            % (store, said_by, bws_env.STORE_OVERRIDE_ENV, bws_env.BITWARDEN)
-        )
 
 
 def _rotation_check_env() -> dict[str, str]:
@@ -781,7 +776,8 @@ def _rotation_check_env() -> dict[str, str]:
     if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
         # The check reads Turnstile and the OTLP destinations with the deploy's cf-job token: resolveCloudflare does not read CF_JOB_TOKEN, and the Global API Key is break-glass.
         env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
-    if not env.get(bws_env.ACCESS_ENV):
+    env[bws_env.STORE_OVERRIDE_ENV] = store = deploy_store(env)
+    if store == bws_env.BITWARDEN and not env.get(bws_env.ACCESS_ENV):
         try:
             token = bws_env.read_token(env)
         except bws_env.RefusalError as exc:
@@ -1620,7 +1616,7 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     root = paths.repo_root()
     try:
         # Here and not beside the rotation check, which runs after the migrations and the Worker deploy: a refusal there leaves new code without its secrets.
-        refuse_other_store(os.environ)
+        deploy_store(os.environ)
     except DeployError as exc:
         log.error(str(exc))
         return 1

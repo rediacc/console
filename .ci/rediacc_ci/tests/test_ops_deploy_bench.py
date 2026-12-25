@@ -1109,8 +1109,8 @@ def test_the_rotation_check_hands_its_env_to_the_child(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("store", ["openbao", "bitwarden", "neither"])
-def test_a_deploy_that_reads_another_store_is_refused_before_its_first_step(monkeypatch, store):
-    """The rotation check compares with Bitwarden, and it runs after the migrations and the Worker deploy: a refusal there left new code without its secrets."""
+def test_a_deploy_whose_store_nobody_knows_is_refused_before_its_first_step(monkeypatch, store):
+    """The rotation check runs after the migrations and the Worker deploy: a refusal there left new code without its secrets, so the store is settled first. Both stores deploy."""
     monkeypatch.setenv("REDIACC_BWS_PROFILES", deploy_bench.PROFILE)
     monkeypatch.setenv("REDIACC_PROFILE_STORE", store)
     monkeypatch.setattr(deploy_bench.shutil, "which", lambda _c: "/bin/x")
@@ -1127,15 +1127,12 @@ def test_a_deploy_that_reads_another_store_is_refused_before_its_first_step(monk
     errors: list[str] = []
     monkeypatch.setattr(deploy_bench.log, "error", errors.append)
     rc = deploy_bench.main(["--region", "eu"])
-    if store == "bitwarden":
+    if store != "neither":
         assert (rc, called, errors) == (0, ["resolve", "deploy", "drop"], [])
         return
     assert rc == 1
     assert called == []
     assert "REDIACC_PROFILE_STORE" in errors[0]
-    assert ("Run this deploy with REDIACC_PROFILE_STORE=bitwarden" in errors[0]) == (
-        store == "openbao"
-    )
 
 
 def test_the_rotation_check_gets_the_token_from_the_file_when_not_exported(monkeypatch, tmp_path):
@@ -1148,6 +1145,22 @@ def test_the_rotation_check_gets_the_token_from_the_file_when_not_exported(monke
     assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "0.client.secret:key"
     monkeypatch.setenv("BWS_ACCESS_TOKEN", "exported")
     assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "exported"
+
+
+@pytest.mark.parametrize("store", ["openbao", "bitwarden"])
+def test_the_rotation_check_is_told_the_store_the_deploy_reads(monkeypatch, tmp_path, store):
+    """Under OpenBao the check compares OpenBao's value, and needs no Bitwarden token; until 2026-12-25 it knew Bitwarden alone, and the deploy refused."""
+    token_file = tmp_path / "bws-release-token"
+    monkeypatch.setenv("BWS_RELEASE_TOKEN_FILE", str(token_file))
+    monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
+    monkeypatch.setenv(deploy_bench.bws_env.STORE_OVERRIDE_ENV, store)
+    if store == "bitwarden":
+        token_file.write_text("0.client.secret:key\n", encoding="utf-8")
+        token_file.chmod(0o600)
+        tmp_path.chmod(0o700)
+    env = deploy_bench._rotation_check_env()
+    assert env[deploy_bench.bws_env.STORE_OVERRIDE_ENV] == store
+    assert ("BWS_ACCESS_TOKEN" in env) == (store == "bitwarden")
 
 
 def test_the_rotation_check_and_the_d1_reader_take_the_cf_job_token_as_the_bearer(monkeypatch):
