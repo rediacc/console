@@ -125,7 +125,7 @@ def refusal(
     if not new:
         return None
     return (
-        "%s: customers would get less than %d days' notice of %s. Set the dates with `python3 -m rediacc_ci.release.legal_dates --release-day <day> --write` (%s or later in %s)"
+        "%s: customers would get less than %d days' notice of %s. Set the dates with `PYTHONPATH=.ci python3 -m rediacc_ci.release.legal_dates --release-day <day> --write` (%s or later in %s)"
         % (
             target,
             NOTICE_DAYS,
