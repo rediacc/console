@@ -468,7 +468,7 @@ class Proc(NamedTuple):
 
 
 def release_refusal(version: str, root: pathlib.Path | None = None) -> str:
-    """Why a production company may not be deployed from this checkout as release VERSION; empty when it may. The proxy image takes its CLI and renet from the release and both Workers are built from the tree, so the tree must be that release: HEAD is the tag `v<version>`, and no tracked file or submodule differs from it."""
+    """Why a production company may not be deployed from this checkout as release VERSION; empty when it may. The proxy image takes its CLI and renet from the release and both Workers are built from the tree, so the tree must be that release: HEAD is the tag `v<version>`, no file or submodule differs from it, and there is no new file either: a stray migration would be applied. What a deploy writes itself is ignored by git (the company configs, dist, stage), so a second run does not refuse itself."""
     if not version:
         return VERSION_NEEDED
     if not RELEASE_RE.fullmatch(version):
@@ -485,9 +485,9 @@ def release_refusal(version: str, root: pathlib.Path | None = None) -> str:
         return "this checkout does not know the tag %s; fetch it first" % tag
     if git("rev-parse", "HEAD") != released:
         return "this checkout is not at %s; check that tag out, with its submodules" % tag
-    changed = git("status", "--porcelain", "--untracked-files=no")
+    changed = git("status", "--porcelain")
     if changed is None or changed:
-        return "this checkout of %s has changed files or submodules at another commit" % tag
+        return "this checkout of %s has changed or new files, or submodules at another commit" % tag
     return ""
 
 

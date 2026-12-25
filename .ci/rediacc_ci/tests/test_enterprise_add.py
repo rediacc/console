@@ -2466,9 +2466,30 @@ def test_a_production_company_is_deployed_from_a_checkout_of_its_release_alone(t
     assert "does not know the tag v5.0.0" in onboarding.release_refusal("5.0.0", tmp_path)
     git("tag", "-am", "release", "v5.0.0")
     assert onboarding.release_refusal("5.0.0", tmp_path) == ""
-    (tmp_path / "beside").write_text("untracked", encoding="utf-8")
-    assert onboarding.release_refusal("5.0.0", tmp_path) == ""
+    (tmp_path / "0999_stray.sql").write_text("DROP TABLE t;", encoding="utf-8")
+    assert "new files" in onboarding.release_refusal("5.0.0", tmp_path)
+    (tmp_path / "0999_stray.sql").unlink()
     (tmp_path / "f").write_text("2", encoding="utf-8")
-    assert "changed files" in onboarding.release_refusal("5.0.0", tmp_path)
+    assert "changed or new files" in onboarding.release_refusal("5.0.0", tmp_path)
     git("commit", "-qam", "two")
     assert "not at v5.0.0" in onboarding.release_refusal("5.0.0", tmp_path)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "workers/proxy/enterprise.acme.toml",
+        "workers/account/enterprise.acme.toml",
+        "workers/proxy/stage/renet",
+        "workers/account/dist/account/index.html",
+        "workers/account/.wrangler/tmp",
+        "workers/proxy/.wrangler/tmp",
+        ".ci/cache/live-deploys/x.json",
+    ],
+)
+def test_what_a_deploy_writes_into_the_tree_is_ignored_by_git(path):
+    """Else the second run of an `add` that stopped half way would refuse its own checkout."""
+    done = subprocess.run(
+        ["git", "check-ignore", "-q", path], cwd=onboarding.paths.repo_root(), check=False
+    )
+    assert done.returncode == 0

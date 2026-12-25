@@ -3,10 +3,11 @@
     "The switch of Rediacc AI (the AI that Rediacc provides and meters in credits) on every production server: the three shared account Workers and each Enterprise company's own. Benches and bench companies are always on.",
     "`production` is what their configs carry as the var REDIACC_AI, `off` or `on`; workers/account/wrangler.{eu,us,asia}.toml must say the same, and a company's config is generated with it. The credit ledger refuses every call while the var is anything but `on` (packages/shared/src/ai-credits/switch.ts).",
     "`contracts_in_place` must say, before `production` may be `on`, that the data contracts with the model companies are confirmed: the date, who confirmed it and which contracts, as `YYYY-MM-DD <who>: <which contracts>`. Empty means they are not. rediacc_ci.deploy.proxy_configs refuses the config otherwise, and also while the consent text is not the final one.",
-    "`log_cleanup_seen` must say, before `production` may be `on`, that the nightly deletion of old entries in the AI gateways' logs (a cron of the ai-costs Workers) was seen green in every region, as `YYYY-MM-DD <who>: seen green in eu, us and asia`. Empty means it was not. ops-health cannot say it: it judges a source from its first report on.",
+    "`log_cleanup_seen` must say, before `production` may be `on`, that the nightly deletion of old entries in the AI gateways' logs (a cron of the ai-costs Workers) was seen green in every region, as `YYYY-MM-DD <who>: seen green in eu, us and asia`, in exactly these words. Empty means it was not. ops-health cannot say it: it judges a source from its first report on. `production_since` is the day `production` went from off to on, as `YYYY-MM-DD`; the clean-up must have been seen within the 7 days before it. Neither line ages afterwards. Whoever switches off and on again writes both anew.",
     "`consent_texts` lists each version of the consent text (AI_CONSENT_VERSION in packages/shared/src/ai-credits/consent.ts) with the sha256 of all its languages, which the test beside that file computes, and `final`: empty until the operator has called it final, else the date, who confirmed that this is the final text and what, as `YYYY-MM-DD <who>: <what>`. A changed text is a new version: add an entry, never edit one."
   ],
   "production": "off",
+  "production_since": "",
   "contracts_in_place": "2026-12-25 operator: Anthropic Commercial Terms section C with the DPA, Cloudflare Self-Serve Agreement 6.1 with the DPA, in force by their terms",
   "log_cleanup_seen": "",
   "consent_texts": {

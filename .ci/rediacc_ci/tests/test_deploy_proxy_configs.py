@@ -5,6 +5,7 @@ CONTROL FIRST. The real tree must pass `--check`, and every unplanted config mus
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import shutil
@@ -729,7 +730,7 @@ def test_a_bench_target_owns_the_bench_token_and_its_own_region(key: str) -> Non
 CONTRACTS = "2027-01-10 the operator: the data contracts with the model companies"
 
 
-CLEANED = "2027-01-10 cyber: seen green in eu, us and asia"
+CLEANED = "2026-12-20 cyber: seen green in eu, us and asia"
 FINAL = {"2": {"sha256": "x", "final": "2027-01-10 the operator: the text of the lawyers"}}
 
 
@@ -742,6 +743,7 @@ def set_switch(
 ) -> None:
     doc = {
         "production": production,
+        "production_since": "2026-12-25",
         "contracts_in_place": contracts,
         "log_cleanup_seen": cleaned,
         "consent_texts": texts,
@@ -782,17 +784,26 @@ def test_production_needs_the_line_about_the_contracts(
     assert any("contracts_in_place is" in r and "wrangler.eu.toml" in r for r in pc.check(tree))
 
 
+GREEN = "seen green in eu, us and asia"
+REGION_IDS = ["eu", "us", "asia"]
+
+
 @pytest.mark.parametrize(
     "cleaned",
     [
         "",
         None,
         True,
-        "2027-01-10",
-        "cyber: seen green in eu, us and asia",
-        "2027-01-10 cyber: seen green in eu and us",
-        "2027-01-10 cyber: seen green in Europe, us and asia",
-        "2027-01-10 eu us asia: seen green",
+        "2026-12-20",
+        "cyber: " + GREEN,
+        "2026-12-20 cyber: not green in eu, us and asia",
+        "2026-12-20 cyber: not " + GREEN,
+        "2026-12-20 cyber: never " + GREEN,
+        "2026-12-20 cyber: " + GREEN + ", or not",
+        "2026-12-20 cyber: seen green in eu and us",
+        "2026-12-20 cyber: seen green in Europe, us and asia",
+        "2026-12-20 eu us asia: seen green",
+        "2026-02-30 cyber: " + GREEN,
     ],
 )
 def test_production_waits_until_the_log_cleanup_was_seen_in_every_region(
@@ -800,10 +811,36 @@ def test_production_waits_until_the_log_cleanup_was_seen_in_every_region(
 ) -> None:
     tree = copy_tree(tmp_path)
     set_switch(tree, "on", CONTRACTS, cleaned=cleaned)
-    with pytest.raises(pc.ConfigError, match=r"log_cleanup_seen is .* each of eu, us, asia"):
+    with pytest.raises(
+        pc.ConfigError, match=r"log_cleanup_seen is .*seen green in eu, us and asia"
+    ):
         pc.production_ai_switch(tree)
     set_switch(tree, "on", CONTRACTS)
     assert pc.production_ai_switch(tree) == "on"
+
+
+@pytest.mark.parametrize(
+    ("seen", "since", "today", "why"),
+    [
+        ("2026-12-26", "2026-12-26", "2026-12-26", ""),
+        ("2026-12-19", "2026-12-26", "2026-12-26", ""),
+        ("2026-12-18", "2026-12-26", "2026-12-26", "not within the 7 days"),
+        ("2026-12-27", "2026-12-26", "2026-12-26", "not within the 7 days"),
+        ("2026-12-26", "2026-12-27", "2026-12-26", "a day that has not come"),
+        ("2026-12-26", "", "2026-12-26", "not the day of the switch"),
+        ("2026-12-26", None, "2026-12-26", "not the day of the switch"),
+        ("2026-12-26", "tomorrow", "2026-12-26", "not the day of the switch"),
+        # A deploy long after the switch reads the same lines.
+        ("2026-12-26", "2026-12-26", "2027-09-01", ""),
+    ],
+)
+def test_the_look_at_the_log_cleanup_counts_to_the_day_of_the_switch(
+    seen: str, since: object, today: str, why: str
+) -> None:
+    doc = {"log_cleanup_seen": "%s cyber: %s" % (seen, GREEN), "production_since": since}
+    said = pc.cleanup_refusal(doc, REGION_IDS, datetime.date.fromisoformat(today))
+    assert why in said
+    assert bool(said) is bool(why)
 
 
 def test_with_that_line_production_may_be_on_and_must_be_on_everywhere(

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import datetime
 import ipaddress
 import json
 import pathlib
@@ -79,6 +80,8 @@ AI_CONSENT_REL = ("packages", "shared", "src", "ai-credits", "consent.ts")
 AI_CONSENT_VERSION_RE = re.compile(r"^export const AI_CONSENT_VERSION = (\d+);$", re.MULTILINE)
 # The date, who confirmed it and what: the line under which production may switch Rediacc AI on, for the contracts and for the consent text.
 CONFIRMED_RE = re.compile(r"\d{4}-\d{2}-\d{2} [^:]{2,}: \S.{4,}")
+# How old the look at the log clean-up may be on the day production switches Rediacc AI on.
+CLEANUP_SEEN_DAYS = 7
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
 TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
 CAP = "25"
@@ -719,6 +722,40 @@ def account_refusals(
     return out
 
 
+def _day(text: object) -> datetime.date | None:
+    """`text` as a day, only in the form YYYY-MM-DD."""
+    if not isinstance(text, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        return None
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def cleanup_refusal(doc: dict, regions: list[str], today: datetime.date | None = None) -> str:
+    """Why `log_cleanup_seen` and `production_since` do not carry production's `on`; empty when they do.
+
+    The consent text promises that the gateways' logs are deleted, and ops-health judges a source from its first report on, so a clean-up that never ran is silent there. Its age is counted to the day of the switch (`production_since`) and never to today: a deploy weeks after the switch reads the same two lines and passes."""
+    today = today or datetime.datetime.now(datetime.UTC).date()
+    seen, since = doc.get("log_cleanup_seen"), doc.get("production_since")
+    words = "seen green in %s and %s" % (", ".join(regions[:-1]), regions[-1])
+    head, _, what = seen.partition(": ") if isinstance(seen, str) else ("", "", "")
+    day = _day(head[:10])
+    if day is None or not CONFIRMED_RE.fullmatch(str(seen)) or what != words:
+        return "log_cleanup_seen is %r, not `YYYY-MM-DD <who>: %s`" % (seen, words)
+    start = _day(since)
+    if start is None:
+        return "production_since is %r, not the day of the switch as YYYY-MM-DD" % (since,)
+    if start > today:
+        return "production_since is %s, a day that has not come" % start
+    if not 0 <= (start - day).days <= CLEANUP_SEEN_DAYS:
+        return (
+            "the log clean-up was seen on %s, which is not within the %d days before the switch on %s"
+            % (day, CLEANUP_SEEN_DAYS, start)
+        )
+    return ""
+
+
 def production_ai_switch(root: pathlib.Path) -> str:
     """What every production account config carries as REDIACC_AI, from .ci/config/rediacc-ai.json: `on` only beside a line that says the contracts with the model companies are in place, and only once the consent text is the final one."""
     rel = "/".join(AI_SWITCH_REL)
@@ -736,17 +773,9 @@ def production_ai_switch(root: pathlib.Path) -> str:
             % (rel, contracts)
         )
     if value == "on":
-        # The consent text promises that the gateways' logs are deleted. ops-health judges a source from its first report on, so a clean-up that never ran is silent there.
-        cleaned = doc.get("log_cleanup_seen")
-        regions = [str(r["id"]) for r in load_regions(root)]
-        what = cleaned.partition(": ")[2] if isinstance(cleaned, str) else ""
-        if not (isinstance(cleaned, str) and CONFIRMED_RE.fullmatch(cleaned)) or not all(
-            re.search(r"\b%s\b" % re.escape(r), what) for r in regions
-        ):
-            raise ConfigError(
-                "%s switches Rediacc AI on in production, but log_cleanup_seen is %r: it must name the date, who saw it, and that the clean-up of the AI gateways' logs ran green in each of %s"
-                % (rel, cleaned, ", ".join(regions))
-            )
+        reason = cleanup_refusal(doc, [str(r["id"]) for r in load_regions(root)])
+        if reason:
+            raise ConfigError("%s switches Rediacc AI on in production, but %s" % (rel, reason))
         consent = "/".join(AI_CONSENT_REL)
         try:
             text = root.joinpath(*AI_CONSENT_REL).read_text(encoding="utf-8")
