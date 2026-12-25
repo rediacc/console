@@ -1,0 +1,111 @@
+/**
+ * What a prune may delete (finding #dc29a962): a hosted run sees one config of a machine that may hold images of
+ * others, so it deletes only what this config archived itself, past its grace time. A config part that cannot be
+ * read stops the prune, hosted or on a computer.
+ */
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  repos: () => Promise.resolve([] as unknown[]),
+  archived: () => Promise.resolve([] as unknown[]),
+  others: {} as Record<string, unknown>,
+  defaults: {} as { pruneGraceDays?: number },
+  warn: vi.fn(),
+}));
+
+vi.mock('../../config/config-resources.js', () => ({
+  configService: {
+    getCurrent: () => Promise.resolve({ defaults: mocks.defaults }),
+    getCurrentName: () => 'dev',
+    listRepositories: () => mocks.repos(),
+    listArchivedRepositories: () => mocks.archived(),
+  },
+}));
+vi.mock('../../../adapters/config-file-storage.js', () => ({
+  configFileStorage: {
+    list: () => Promise.resolve(['dev', ...Object.keys(mocks.others)]),
+    load: (name: string) => Promise.resolve(mocks.others[name]),
+  },
+}));
+vi.mock('../../core/output.js', () => ({
+  outputService: { info: vi.fn(), warn: mocks.warn, success: vi.fn() },
+}));
+
+import { createOutputState, runInRequestContext } from '../../core/request-context.js';
+import { analyzePrune } from '../prune.js';
+
+const LIVE = 'live';
+const EXPIRED = 'archived-long-ago';
+const RECENT = 'archived-now';
+const FOREIGN = 'of-another-team';
+const ALL = [LIVE, EXPIRED, RECENT, FOREIGN];
+const daysAgo = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
+const guids = (items: { guid: string }[]) => items.map((item) => item.guid);
+
+const hosted = <T>(fn: () => Promise<T>) =>
+  runInRequestContext({ output: createOutputState(), stdout: [], stderr: [] }, fn);
+
+beforeEach(() => {
+  mocks.warn.mockClear();
+  mocks.repos = () => Promise.resolve([{ name: 'app', config: { repositoryGuid: LIVE } }]);
+  mocks.archived = () =>
+    Promise.resolve([
+      { repositoryGuid: EXPIRED, deletedAt: daysAgo(30) },
+      { repositoryGuid: RECENT, deletedAt: daysAgo(1) },
+    ]);
+  mocks.others = {};
+  mocks.defaults = {};
+});
+
+describe('a hosted prune', () => {
+  it('deletes only what this config archived, past its grace time, and names the rest', async () => {
+    const result = await hosted(() => analyzePrune(ALL));
+    expect(guids(result.orphaned)).toEqual([EXPIRED]);
+    expect(result.protected.find((item) => item.guid === FOREIGN)?.reason).toBe(
+      'not known to this config'
+    );
+    expect(mocks.warn).toHaveBeenCalledTimes(1);
+    expect(mocks.warn.mock.calls[0][0]).toContain('on a computer with rdc');
+  });
+
+  it('no flag widens that', async () => {
+    const result = await hosted(() => analyzePrune(ALL, { force: true, graceDays: 0 }));
+    expect(guids(result.orphaned)).toEqual([EXPIRED]);
+    expect(JSON.stringify(result.protected)).not.toContain('--force');
+  });
+
+  it('control: a longer grace time asked for is kept, and nothing unknown means no sentence', async () => {
+    const result = await hosted(() => analyzePrune([LIVE, EXPIRED], { graceDays: 60 }));
+    expect(result.orphaned).toEqual([]);
+    expect(mocks.warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('a config that cannot be read', () => {
+  const broken = () => Promise.reject(new Error('bad archive'));
+
+  it.each(['archived', 'repos'] as const)('stops the prune: %s', async (part) => {
+    mocks[part] = broken;
+    await expect(analyzePrune(ALL)).rejects.toThrow(/no image was deleted: bad archive/);
+    await expect(hosted(() => analyzePrune(ALL))).rejects.toThrow(/bad archive/);
+  });
+});
+
+describe('control: a prune on a computer with several configs', () => {
+  it('deletes what no config names, and keeps what another one does', async () => {
+    mocks.others = {
+      other: {
+        resources: { repositories: { x: { tags: { latest: { repositoryGuid: FOREIGN } } } } },
+      },
+    };
+    expect(guids((await analyzePrune(ALL)).orphaned)).toEqual([EXPIRED]);
+    mocks.others = {};
+    expect(guids((await analyzePrune(ALL)).orphaned)).toEqual([EXPIRED, FOREIGN]);
+    expect(guids((await analyzePrune(ALL, { force: true })).orphaned)).toEqual([
+      EXPIRED,
+      RECENT,
+      FOREIGN,
+    ]);
+  });
+});

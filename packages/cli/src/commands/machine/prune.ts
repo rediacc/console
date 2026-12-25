@@ -7,13 +7,13 @@ import {
 } from '../../remote/vscode/index.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
-import { setExitCode } from '../../services/core/request-context.js';
+import { currentRequestContext, setExitCode } from '../../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { requireStepOutput } from '../../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import { deleteRepoImageByGuid } from '../../services/repo/orphan-repos.js';
 import type { PruneReport } from '../../services/repo/prune.js';
-import { getOutputFormat, handleError } from '../../utils/errors.js';
+import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { assertMachineExists } from '../_validate.js';
 import {
@@ -218,6 +218,9 @@ function filterMountedReposForDeletion<T extends MountableRepo>(
  * mounted on the machine (or has running Docker containers). The override
  * is `--force-delete-mounted`, distinct from `--force` (which controls the
  * archive grace period).
+ *
+ * A hosted run cannot see the other configs of the machine, so of the unknown
+ * images it deletes only those this config archived itself (`analyzePrune`).
  */
 async function pruneUnknownRepos(machineName: string, options: PruneOptions): Promise<void> {
   const { fetchMachineStatus } = await import('../../services/machine/machine-status.js');
@@ -236,14 +239,19 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
     return;
   }
 
-  const configRepos = await configService.listRepositories().catch(() => []);
+  // A failed read must stop here: with no entries every image would look unknown.
+  const configRepos = await configService.listRepositories();
   const configLookup = new Map<string, { grandGuid?: string }>();
   for (const rc of configRepos) {
     configLookup.set(rc.config.repositoryGuid, { grandGuid: rc.config.grandGuid });
   }
 
-  const unknownAll = repos.filter(
-    (r) => classifyRepoType({ is_fork: Boolean(r.is_fork) }, configLookup.get(r.name)) === 'unknown'
+  const unknownAll = await onlyDeletable(
+    repos.filter(
+      (r) =>
+        classifyRepoType({ is_fork: Boolean(r.is_fork) }, configLookup.get(r.name)) === 'unknown'
+    ),
+    options
   );
 
   if (unknownAll.length === 0) {
@@ -281,6 +289,26 @@ async function pruneUnknownRepos(machineName: string, options: PruneOptions): Pr
   if (deleted > 0) {
     outputService.success(t('commands.machine.prune.unknownCompleted', { count: deleted }));
   }
+}
+
+/** The unknown images this run may delete: all of them on a computer, only the config's own archived ones in a hosted run. */
+async function onlyDeletable<T extends { name: string }>(
+  unknown: T[],
+  options: PruneOptions
+): Promise<T[]> {
+  if (currentRequestContext() === undefined || unknown.length === 0) return unknown;
+  const { analyzePrune } = await import('../../services/repo/prune.js');
+  const analysis = await analyzePrune(
+    unknown.map((r) => r.name),
+    { graceDays: options.graceDays, quietUnknown: options.orphanedRepos }
+  );
+  if (!options.orphanedRepos) {
+    for (const left of analysis.protected) {
+      outputService.info(`  ${left.guid.slice(0, 8)}…: ${left.reason}`);
+    }
+  }
+  const deletable = new Set(analysis.orphaned.map((o) => o.guid));
+  return unknown.filter((r) => deletable.has(r.name));
 }
 
 /** Phase 2: Prune orphaned repos not in any config. */
@@ -436,6 +464,10 @@ export function registerPruneCommand(machine: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (machineName: string, options: PruneOptions) => {
       try {
+        // `--grace-days abc` parsed to NaN, which put every archived image past its grace time.
+        if (options.graceDays !== undefined && !(options.graceDays >= 0)) {
+          throw new ValidationError(t('commands.machine.prune.badGraceDays'));
+        }
         await assertMachineExists(machineName);
         await handlePrune(machineName, options);
       } catch (error) {

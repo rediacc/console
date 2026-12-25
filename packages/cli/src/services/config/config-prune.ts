@@ -21,8 +21,11 @@
 
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { ArchivedRepository, RdcConfig } from '@rediacc/shared/config-schema';
+import { t } from '../../i18n/index.js';
 import { parseRepoRef } from '../../utils/config-schema.js';
+import { ValidationError } from '../../utils/errors.js';
 import { type ConfigAnchors, pruneCertsByAnchor } from '../account/cert-cache.js';
+import { currentRequestConfig } from '../core/request-context.js';
 import { type DroppedRef, pruneDanglingRefs } from './config-refs-prune.js';
 import { configService } from './config-resources.js';
 import { ARCHIVE_RETENTION_DAYS } from './config-resources-archive.js';
@@ -341,12 +344,28 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
 }
 
 /**
+ * Refuse a run on the config of an agent grant. A grant opens the base sections and the machines and
+ * repositories it was approved for (config-slices `scopedPointers`), never the strategies or the archive, so
+ * the sweep would drop what it merely cannot see. The recorder of a grant's document names no slice; the one
+ * of a console run names the leaves of the whole document. The imports are lazy: a laptop run opens no slice.
+ */
+async function refuseGrantConfig(): Promise<void> {
+  const config = currentRequestConfig()?.config;
+  if (!config) return;
+  const { sliceRecorderOf } = await import('../serve/sliced-config.js');
+  if (sliceRecorderOf(config)?.pointers.size === 0) {
+    throw new ValidationError(t('commands.config.prune.refusedForGrant'));
+  }
+}
+
+/**
  * Compute the prune analysis without writing anything. Safe to call any
  * number of times.
  */
 export async function analyzeConfigPrune(
   options: ConfigPruneOptions = {}
 ): Promise<ConfigPruneAnalysis> {
+  await refuseGrantConfig();
   const config = await configService.getCurrent();
   if (!config) return structuredClone(EMPTY_ANALYSIS);
   // Deep-clone so the analysis pass leaves the in-memory config untouched.
@@ -523,6 +542,7 @@ function mutateAndExtractArchives(
 export async function applyConfigPrune(
   options: ConfigPruneOptions = {}
 ): Promise<ConfigPruneAnalysis> {
+  await refuseGrantConfig();
   let analysis = structuredClone(EMPTY_ANALYSIS);
   await updateSyncedConfig(configService.getEffectiveConfigName(), (cfg) => {
     analysis = prunePass(cfg, options);

@@ -252,6 +252,7 @@
         "orphanReposHint": "Run 'rdc config reconcile' to derive placement from your machines. Entries still listed after that are genuinely unplaced; remove them with 'rdc config prune --orphan-repos'.",
         "droppedStateRepos": "{{count}} orphaned state record(s) {{verb}} dropped (no matching repository entry):",
         "tooManyOnlyFlags": "Pass at most one of --certs-only / --archives-only / --refs-only.",
+        "refusedForGrant": "An agent grant sees only a part of the config, so it cannot tell what is stale. Run 'rdc config prune' in the web console or on a computer with rdc.",
         "scanning": "Scanning local config for stale leftovers...",
         "removedCerts": "{{count}} cert cache entry/entries {{verb}} removed:",
         "purgedArchives": "{{count}} expired archived repository/repositories {{verb}} removed:",
@@ -696,6 +697,7 @@
         "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
         "descriptionShort": "Prune orphaned resources and stale snapshots",
         "dryRunOption": "Show what would be removed without making changes",
+        "badGraceDays": "--grace-days needs a number of days, 0 or more.",
         "startingDatastore": "Scanning for orphaned datastore resources on {{machine}}...",
         "datastoreCompleted": "Datastore prune completed",
         "datastoreFailed": "Datastore prune failed",
@@ -4859,6 +4861,8 @@
     "prune": {
       "unreadableConfigs": "Cannot read {{count}} config(s): {{names}} (encrypted or corrupted)",
       "refusingPrune": "Refusing to prune: these configs may reference protected GUIDs. Use --force to override.",
+      "configUnreadable": "Could not read the repositories and the archive of this config, so no image was deleted: {{error}}",
+      "unknownLeft": "{{count}} image(s) not known to this config were left; for the full clean-up run 'rdc machine prune' on a computer with rdc, where all configs can be read.",
       "noOrphaned": "No orphaned entries found"
     }
   },

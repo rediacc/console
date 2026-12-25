@@ -15,6 +15,9 @@ import { currentRequestContext } from '../core/request-context.js';
 
 const DEFAULT_GRACE_DAYS = 7;
 
+/** The reason of an image a hosted run leaves because its config neither names nor archived it. */
+const NOT_KNOWN = 'not known to this config';
+
 interface PruneCandidate {
   guid: string;
   reason: string;
@@ -32,6 +35,8 @@ interface AnalyzeOptions {
   graceDays?: number;
   /** False for callers with no `--force` option (`repo admin orphan delete`): reasons then name real remedies only. */
   forceAvailable?: boolean;
+  /** Skip the hosted run's sentence about images it left: the same run said it already. */
+  quietUnknown?: boolean;
 }
 
 interface ConfigScanResult {
@@ -64,19 +69,27 @@ function addGuidSource(guidSources: Map<string, string[]>, guid: string, configN
   guidSources.set(guid, sources);
 }
 
+/** Read a part of the current config; a failed read stops the prune, since an empty answer would call living images orphans. */
+async function readCurrent<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    throw new Error(
+      t('services.prune.configUnreadable', {
+        error: error instanceof Error ? error.message : String(error),
+      })
+    );
+  }
+}
+
 /** Scan the current config for repository GUIDs via configService. */
 async function scanCurrentConfig(
   guidSources: Map<string, string[]>,
   currentConfigName: string
 ): Promise<void> {
-  try {
-    const repos = await configService.listRepositories();
-    for (const r of repos) {
-      const guid = r.config.repositoryGuid;
-      if (guid) addGuidSource(guidSources, guid, currentConfigName);
-    }
-  } catch {
-    // Current config unreadable, shouldn't happen but handle gracefully
+  for (const r of await readCurrent(() => configService.listRepositories())) {
+    const guid = r.config.repositoryGuid;
+    if (guid) addGuidSource(guidSources, guid, currentConfigName);
   }
 }
 
@@ -133,7 +146,7 @@ async function collectAllConfigGuids(): Promise<ConfigScanResult> {
 
   await scanCurrentConfig(guidSources, currentConfigName);
 
-  // Inside an executor request the session config is the caller's whole universe, and the other config files on the executor's disk belong to other callers: judging against them would protect an image for the wrong caller, and reading them would cross tenants.
+  // Inside an executor request the session config is the caller's whole universe, and the other config files on the executor's disk belong to other callers: reading them would cross tenants. So an image this config does not know may belong to one of them, and analyzePrune leaves it (`hostedPrune`).
   const configNames = currentRequestContext() ? [] : await configFileStorage.list();
   for (const name of configNames) {
     if (name === currentConfigName) continue;
@@ -148,20 +161,59 @@ async function collectAllConfigGuids(): Promise<ConfigScanResult> {
  */
 async function collectArchivedGuids(): Promise<Map<string, Date>> {
   const archived = new Map<string, Date>();
-  try {
-    const repos = await configService.listArchivedRepositories();
-    for (const repo of repos) {
-      recordArchived(archived, repo);
-    }
-  } catch {
-    // No archived repos or can't read
+  for (const repo of await readCurrent(() => configService.listArchivedRepositories())) {
+    recordArchived(archived, repo);
   }
   return archived;
 }
 
-/** Resolve the grace-day threshold from options or config. */
-function resolveGraceDays(options: AnalyzeOptions, config: RdcConfig | null): number {
-  return options.graceDays ?? config?.defaults?.pruneGraceDays ?? DEFAULT_GRACE_DAYS;
+/** Resolve the grace-day threshold from options or config. No flag shortens it in a hosted run. */
+function resolveGraceDays(
+  options: AnalyzeOptions,
+  config: RdcConfig | null,
+  hosted: boolean
+): number {
+  const configured = config?.defaults?.pruneGraceDays ?? DEFAULT_GRACE_DAYS;
+  const asked = options.graceDays ?? configured;
+  return hosted ? Math.max(asked, configured) : asked;
+}
+
+/**
+ * The verdicts of a hosted run. It reads one config, while the machine may hold images of other
+ * configs and teams, so only an image this config archived itself, past its grace time, is an orphan.
+ */
+function hostedPrune(
+  remoteGuids: string[],
+  scan: ConfigScanResult,
+  options: AnalyzeOptions,
+  cutoff: Date,
+  graceDays: number
+): PruneAnalysis {
+  const analysis: PruneAnalysis = { orphaned: [], protected: [] };
+  let unknown = 0;
+  for (const guid of remoteGuids) {
+    if (!scan.guidSources.has(guid) && !scan.archived.has(guid)) {
+      analysis.protected.push({ guid, reason: NOT_KNOWN });
+      unknown += 1;
+      continue;
+    }
+    const { isOrphaned, ...candidate } = classifyGuid(
+      guid,
+      scan.guidSources,
+      scan.archived,
+      configService.getCurrentName(),
+      cutoff,
+      graceDays,
+      false,
+      false
+    );
+    if (isOrphaned) analysis.orphaned.push({ guid, reason: 'archived, grace period over' });
+    else analysis.protected.push(candidate);
+  }
+  if (unknown > 0 && !options.quietUnknown) {
+    outputService.warn(t('services.prune.unknownLeft', { count: unknown }));
+  }
+  return analysis;
 }
 
 /** Classify a single GUID as orphaned or protected. */
@@ -222,21 +274,22 @@ function classifyGuid(
  * 2. In another config's repos -> protected unless --force
  * 3. In any config's deletedRepositories within grace period -> protected unless --force
  * 4. Otherwise -> orphaned (delete)
+ *
+ * A hosted run follows `hostedPrune` instead. A current config that cannot be read is an error.
  */
 export async function analyzePrune(
   remoteGuids: string[],
   options: AnalyzeOptions = {}
 ): Promise<PruneAnalysis> {
   const config = await configService.getCurrent();
-  const graceDays = resolveGraceDays(options, config);
+  const hosted = currentRequestContext() !== undefined;
+  const graceDays = resolveGraceDays(options, config, hosted);
   const cutoff = new Date(Date.now() - graceDays * 86400000);
   const currentConfigName = configService.getCurrentName();
 
-  const {
-    guidSources: allConfigGuids,
-    archived: archivedGuids,
-    unreadableConfigs,
-  } = await collectAllConfigGuids();
+  const scan = await collectAllConfigGuids();
+  if (hosted) return hostedPrune(remoteGuids, scan, options, cutoff, graceDays);
+  const { guidSources: allConfigGuids, archived: archivedGuids, unreadableConfigs } = scan;
 
   // Warn about unreadable configs, block deletion unless --force
   if (unreadableConfigs.length > 0) {
