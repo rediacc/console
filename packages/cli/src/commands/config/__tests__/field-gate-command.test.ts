@@ -312,6 +312,20 @@ describe('what a strategy with a rule covers', () => {
     expect(m.write).toHaveBeenCalledTimes(3);
   });
 
+  it('a rule that another strategy held back is asked about when an agent takes that one away', async () => {
+    const weekly = { ...nightly, retention: { keepLast: 9 } };
+    const both = configOf(nightly).resources;
+    m.config = {
+      resources: {
+        ...both,
+        machines: { m1: { backupStrategies: ['nightly', 'weekly'] } },
+        backupStrategies: { nightly, weekly },
+      },
+    };
+    await field('set', '/resources/backupStrategies/weekly/include', '--new', json(['mail']));
+    expect(m.judge.mock.calls.flat().sort()).toEqual(['one', 'two']);
+  });
+
   it('the product AI is refused in a served request, and a person in the web console is not', async () => {
     const served = (agent: boolean, value: unknown) =>
       runInRequestContext(

@@ -16,6 +16,14 @@ import { accountServerFetch } from '../account/account-client.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import {
+  forksIn,
+  isSameRule,
+  type RuleConflict,
+  ruleConflicts,
+  ruleLineages,
+  type SharedRepo,
+} from './strategy-lineages.js';
 
 export interface RetentionSpec {
   keepLast?: number;
@@ -144,38 +152,7 @@ export function retentionUnusedByCadence(
   return (retention.keepLast ?? 0) === 0 && (retention.keepWithinSeconds ?? 0) === 0;
 }
 
-/** Whether a repo ref list names `name` (every tag) or `name:tag` exactly. */
-function namesRepo(list: string[] | undefined, name: string, tag: string): boolean {
-  return (list ?? []).some((ref) => ref === name || ref === `${name}:${tag}`);
-}
-
-/** A family placed on another machine is out of scope; one with no machine placement is always in. */
-function onMachine(family: RepoFamily, machineName: string | undefined): boolean {
-  if (!machineName || !family.placement || !('machine' in family.placement)) return true;
-  return family.placement.machine === machineName;
-}
-
-/** The lineage (grand) GUIDs a strategy covers, resolved from the config's include/exclude names. */
-export function strategyLineages(
-  strategy: Pick<BackupStrategyConfig, 'include' | 'exclude'>,
-  config: RdcConfig,
-  machineName?: string
-): string[] {
-  const families: Record<string, RepoFamily> = config.resources?.repositories ?? {};
-  const covered = (name: string, tag: string): boolean =>
-    (!strategy.include?.length || namesRepo(strategy.include, name, tag)) &&
-    !namesRepo(strategy.exclude, name, tag);
-  const lineages = new Set<string>();
-  for (const [name, family] of Object.entries(families)) {
-    if (!onMachine(family, machineName)) continue;
-    for (const [tag, record] of Object.entries(family.tags)) {
-      if (covered(name, tag)) lineages.add(record.grandGuid ?? record.repositoryGuid);
-    }
-  }
-  return [...lineages].sort((x, y) => x.localeCompare(y));
-}
-
-interface ServerPolicyRow {
+interface ServerPolicyRow extends Partial<Record<RetentionKnob, number | null>> {
   lineageGuid: string;
   streamId?: string | null;
 }
@@ -187,13 +164,16 @@ export interface RetentionPushResult {
   kept: number;
 }
 
-/** Lineages that already carry a lineage-level policy (a stream-level row is not one). */
-async function declaredLineages(): Promise<Set<string>> {
+/** The lineage-level policies that the server has, by lineage (a stream-level row is not one). */
+async function standingRules(): Promise<Map<string, ServerPolicyRow>> {
   const existing = await accountServerFetch<{ policies: ServerPolicyRow[] }>(
     '/account/api/v1/backups/retention'
   );
-  return new Set(existing.policies.filter((row) => !row.streamId).map((row) => row.lineageGuid));
+  const ofLineages = existing.policies.filter((row) => !row.streamId);
+  return new Map(ofLineages.map((row) => [row.lineageGuid, row]));
 }
+
+type Standing = Map<string, ServerPolicyRow> | undefined;
 
 /** A rule as `--retention` takes it. */
 function specOf(rule: RetentionSpec): string {
@@ -217,6 +197,62 @@ function sayFirstRule(rule: RetentionSpec, lineages: string[], config: RdcConfig
   );
 }
 
+/**
+ * Say which repositories get no rule, since the strategy does not cover the original whose backups they share. A rule on the
+ * server that is the same as that of the strategy was most likely written by an older rdc, which did not look at that. It
+ * goes on deleting, and only a person can say whether it is meant. Any other rule there is somebody's own and is not named.
+ */
+function sayLeftOut(repos: SharedRepo[], rule: RetentionSpec, standing: Standing): void {
+  const isLeft = ({ lineage }: SharedRepo): boolean => {
+    const there = standing?.get(lineage);
+    return there !== undefined && isSameRule(there, rule);
+  };
+  const say = (of: SharedRepo[], rest: (repo: string) => string): void => {
+    if (of.length === 0) return;
+    outputService.warn(
+      `The strategy sets no rule about old backups for: ${of.map(({ ref }) => ref).join(', ')}. They share the backups of an original that it does not cover. ${rest(of[0].ref)}`
+    );
+  };
+  say(
+    repos.filter(isLeft),
+    (repo) =>
+      `But the same rule, ${specOf(rule)}, is on the server and deletes the others there. To take it away: rdc backup retention clear ${repo}`
+  );
+  say(
+    repos.filter((repo) => !isLeft(repo)),
+    (repo) =>
+      `What is in force: rdc backup retention ${repo}. To change it: rdc backup retention set ${repo}`
+  );
+}
+
+/** Say where two strategies have different rules, unless a person has set a third one there, which is what counts. */
+function sayConflicts(conflicts: RuleConflict[], config: RdcConfig, standing: Standing): void {
+  const rules = config.resources?.backupStrategies ?? {};
+  for (const { lineage, strategies } of conflicts) {
+    const there = standing?.get(lineage);
+    const isTheirs = strategies.some((name) =>
+      isSameRule(there ?? {}, rules[name]?.retention ?? {})
+    );
+    if (there && !isTheirs) continue;
+    const repo = namesOf([lineage], config);
+    outputService.warn(
+      `These strategies have different rules about old backups for ${repo}: ${strategies.join(', ')}. Neither is sent, and what is on the server stays: rdc backup retention ${repo}. Give them the same --retention, leave ${repo} out of one, or set its own rule: rdc backup retention set ${repo}`
+    );
+  }
+}
+
+/** Say that a rule takes the old backups of forks too. */
+export function sayForksShare(
+  lineages: readonly string[],
+  config: RdcConfig | null | undefined
+): void {
+  const forks = config ? forksIn(lineages, config) : [];
+  if (forks.length === 0) return;
+  outputService.info(
+    `The rule deletes old backups of these too, since they share the backups of their original: ${forks.join(', ')}`
+  );
+}
+
 /** The names a person knows the lineages by. */
 function namesOf(lineages: string[], config: RdcConfig): string {
   const families: Record<string, RepoFamily> = config.resources?.repositories ?? {};
@@ -236,6 +272,19 @@ function saysHowFar(error: unknown, done: string[], open: string[], config: RdcC
   return error;
 }
 
+async function sendRule(rule: RetentionSpec, lineages: string[], config: RdcConfig): Promise<void> {
+  for (const [index, lineageGuid] of lineages.entries()) {
+    try {
+      await accountServerFetch('/account/api/v1/backups/retention', {
+        method: 'PUT',
+        body: { lineageGuid, ...rule },
+      });
+    } catch (error) {
+      throw saysHowFar(error, lineages.slice(0, index), lineages.slice(index), config);
+    }
+  }
+}
+
 /**
  * Write a strategy's retention to the lineages it covers.
  *
@@ -243,36 +292,42 @@ function saysHowFar(error: unknown, done: string[], open: string[], config: RdcC
  * per-repo `retention set` is never undone by the next scheduled run. `overwrite: true` (the
  * explicit `strategy set --retention`) replaces every covered lineage's policy.
  *
+ * A lineage for which two strategies have different rules gets neither. `isRun` is for `backup run`, which can be somebody's
+ * nightly job: what does not change from one time to the next is said at a schedule and at `strategy set`, and not there.
+ *
  * `beforeWrite` gets every lineage that is about to be written, before the first one is. Its refusal ends the push.
  */
 export async function pushStrategyRetention(
   strategy: Pick<BackupStrategyConfig, 'include' | 'exclude' | 'retention'>,
   opts: {
+    name: string;
     overwrite: boolean;
     machineName?: string;
+    isRun?: boolean;
     beforeWrite?: (lineages: string[]) => Promise<void>;
   }
 ): Promise<RetentionPushResult> {
   const config = await configService.getCurrent();
   if (!strategy.retention || !config) return { pushed: 0, kept: 0 };
-  const lineages = strategyLineages(strategy, config, opts.machineName);
-  if (lineages.length === 0) return { pushed: 0, kept: 0 };
+  const { lineages, leftOut } = ruleLineages(strategy, config, opts.machineName);
+  if (lineages.length === 0 && (leftOut.length === 0 || opts.isRun)) return { pushed: 0, kept: 0 };
 
-  const declared = opts.overwrite ? new Set<string>() : await declaredLineages();
-  const missing = lineages.filter((lineage) => !declared.has(lineage));
+  const conflicts = ruleConflicts(opts.name, strategy, config).filter(({ lineage }) =>
+    lineages.includes(lineage)
+  );
+  const contested = new Set(conflicts.map(({ lineage }) => lineage));
+  const standing = opts.overwrite ? undefined : await standingRules();
+  if (!opts.isRun) {
+    sayLeftOut(leftOut, strategy.retention, standing);
+    sayConflicts(conflicts, config, standing);
+  }
+  const free = lineages.filter((lineage) => !contested.has(lineage));
+  const missing = free.filter((lineage) => !standing?.has(lineage));
   await opts.beforeWrite?.(missing);
   if (!opts.overwrite) sayFirstRule(strategy.retention, missing, config);
-  for (const [index, lineageGuid] of missing.entries()) {
-    try {
-      await accountServerFetch('/account/api/v1/backups/retention', {
-        method: 'PUT',
-        body: { lineageGuid, ...strategy.retention },
-      });
-    } catch (error) {
-      throw saysHowFar(error, missing.slice(0, index), missing.slice(index), config);
-    }
-  }
-  return { pushed: missing.length, kept: lineages.length - missing.length };
+  sayForksShare(missing, config);
+  await sendRule(strategy.retention, missing, config);
+  return { pushed: missing.length, kept: free.length - missing.length };
 }
 
 /** Whether an account token is available, so a push has something to authenticate with. */

@@ -160,7 +160,7 @@ export async function applyBackupStrategyOptions(
   const recheck =
     update.retention === undefined
       ? await assertAgentMayWiden(name, planned)
-      : await assertAgentMaySetRetention(planned);
+      : await assertAgentMaySetRetention(name, planned);
 
   // Order matters: upsertBackupDestination reads the stored strategy to merge destination defaults, so the strategy has to exist before the destination is attached. These cannot run in parallel.
   if (!targetsDestination || Object.keys(update).length > 0) {

@@ -49,8 +49,9 @@ vi.mock('../../services/backup/backup-runs-state.js', () => ({
 }));
 
 const mockGetRepository = vi.hoisted(() => vi.fn());
+const mockGetCurrent = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { getRepository: mockGetRepository },
+  configService: { getRepository: mockGetRepository, getCurrent: mockGetCurrent },
 }));
 
 const mockPrint = vi.hoisted(() => vi.fn());
@@ -534,6 +535,26 @@ describe('backup retention', () => {
     const body = init.body as Record<string, unknown>;
     // THE DEFECT: a flag mapped to the wrong field, or sent as a STRING. Zod would reject a string, but a mis-mapped field is accepted and silently changes which snapshots survive.
     expect(body).toEqual({ lineageGuid: 'lin-1', keepLast: 7, keepMonthly: 12 });
+  });
+
+  it('set says which forks go by the rule too, and nothing for the rule of one stream', async () => {
+    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'lin-1' });
+    mockAccountServerFetch.mockResolvedValue({ policies: [] });
+    const tags = {
+      latest: { repositoryGuid: 'lin-1' },
+      test: { repositoryGuid: 'fork-1', grandGuid: 'lin-1' },
+    };
+    mockGetCurrent.mockResolvedValue({
+      resources: { repositories: { shop: { grand: 'latest', tags } } },
+    });
+    const said = () => mockInfo.mock.calls.filter(([line]) => String(line).includes('shop:test'));
+    mockInfo.mockClear();
+    await run(['retention', 'set', 'shop', '--keep-last', '7', '--stream', 'st-1']);
+    expect(said()).toHaveLength(0);
+    await run(['retention', 'set', 'shop', '--keep-last', '7']);
+    expect(said()).toHaveLength(1);
+    mockGetCurrent.mockReset();
   });
 
   it('set --keep-within sends the window as whole seconds', async () => {

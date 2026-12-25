@@ -148,9 +148,10 @@ vi.mock('../../services/backup/backup-schedule-reconcile.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   resolveMachineCpuCount: () => Promise.resolve(8),
 }));
+const rule = vi.hoisted(() => ({ hasToken: false, push: vi.fn() }));
 vi.mock('../../services/backup/backup-retention.js', () => ({
-  hasAccountToken: () => false,
-  pushStrategyRetention: vi.fn(),
+  hasAccountToken: () => rule.hasToken,
+  pushStrategyRetention: rule.push,
 }));
 vi.mock('../../services/renet/renet-execution.js', () => ({
   acquireRemoteRenet: () => Promise.resolve({ remotePath: '/r/renet' }),
@@ -286,6 +287,20 @@ const clientStarts = (): string[] =>
   machine.commands.map((c) => c.command).filter((c) => /systemctl start|systemd-run/.test(c));
 
 describe('backup run on deployed units', () => {
+  it('a run sends the rule about old backups as a run, which can be a nightly job', async () => {
+    for (const unit of schedule.units) machine.deployed.add(unit);
+    Object.assign(rule, { hasToken: true });
+    Object.assign(STRATEGY, { retention: { keepLast: 7 } });
+    rule.push.mockResolvedValue({ pushed: 0, kept: 1 });
+    await rdcBackup('run', '-m', 'm1');
+    expect(rule.push).toHaveBeenCalledWith(
+      STRATEGY,
+      expect.objectContaining({ name: 'nightly', overwrite: false, machineName: 'm1', isRun: true })
+    );
+    Object.assign(rule, { hasToken: false });
+    Object.assign(STRATEGY, { retention: undefined });
+  });
+
   it('makes one backup-unit job for every unit of the strategy, and no systemctl start on the client', async () => {
     for (const unit of schedule.units) machine.deployed.add(unit);
 

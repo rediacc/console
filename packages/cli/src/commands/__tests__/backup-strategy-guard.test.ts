@@ -43,7 +43,7 @@ beforeEach(() => {
 
 describe('the retention of a strategy', () => {
   it('a person is asked nothing', async () => {
-    await assertAgentMaySetRetention({});
+    await assertAgentMaySetRetention('s', {});
     await assertAgentMayFillRetention(['one', 'two']);
     expect(m.judge).not.toHaveBeenCalled();
   });
@@ -51,7 +51,7 @@ describe('the retention of a strategy', () => {
   it('an agent is judged for every history that gets the rule, and the first refusal ends it', async () => {
     m.agent = true;
     await assertAgentMayFillRetention(['one', 'two']);
-    await assertAgentMaySetRetention({ exclude: ['shop'] });
+    await assertAgentMaySetRetention('s', { exclude: ['shop'] });
     expect(judged()).toEqual(['shop:latest', 'two', 'two']);
     m.judge.mockReset().mockRejectedValue(new Error('refused'));
     await expect(assertAgentMayFillRetention(['one', 'two'])).rejects.toThrow('refused');
@@ -60,7 +60,7 @@ describe('the retention of a strategy', () => {
 
   it('a served request sets none, also for a strategy that covers nothing yet', async () => {
     m.served = true;
-    await expect(assertAgentMaySetRetention({ include: ['none'] })).rejects.toThrow(
+    await expect(assertAgentMaySetRetention('s', { include: ['none'] })).rejects.toThrow(
       'The rule was not set'
     );
     await expect(assertAgentMayFillRetention(['one'])).rejects.toThrow('at a terminal');

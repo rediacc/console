@@ -42,7 +42,11 @@ import { assertAgentMayFillRetention } from './backup-strategy-guard.js';
  * policy of their own (a per-repo `backup retention set` stays). Best-effort: the schedule or run it
  * rides on matters more than the policy push, and the server enforces its default meanwhile.
  */
-async function seedStrategyRetention(names: string[], machineName: string): Promise<void> {
+async function seedStrategyRetention(
+  names: string[],
+  machineName: string,
+  isRun = false
+): Promise<void> {
   if (!hasAccountToken()) return;
   const all = await configService.listBackupStrategies();
   for (const name of names) {
@@ -50,8 +54,10 @@ async function seedStrategyRetention(names: string[], machineName: string): Prom
     if (!strategy?.retention) continue;
     try {
       const { pushed } = await pushStrategyRetention(strategy, {
+        name,
         overwrite: false,
         machineName,
+        isRun,
         beforeWrite: assertAgentMayFillRetention,
       });
       if (pushed > 0) {
@@ -111,7 +117,7 @@ async function runBackupNow(
   const repoKey = repoRef === undefined ? undefined : parseRepoRef(repoRef);
   const repoFullRef = repoKey === undefined ? undefined : `${repoKey.name}:${repoKey.tag}`;
 
-  await seedStrategyRetention(toTrigger, machineName);
+  await seedStrategyRetention(toTrigger, machineName, true);
 
   const sshPrivateKey =
     localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));

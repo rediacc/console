@@ -1,7 +1,9 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const stored = vi.hoisted(() => ({}) as { include?: string[]; retention?: object });
+const stored = vi.hoisted(
+  () => ({}) as { include?: string[]; exclude?: string[]; retention?: object }
+);
 type Check = (before: object, after: object) => void;
 const written = vi.hoisted(() =>
   vi.fn((_name: string, _update: object, _check?: Check) => Promise.resolve())
@@ -67,7 +69,7 @@ const setRetention = () => set('--retention', 'last=7');
 
 beforeEach(() => {
   who.agent = true;
-  Object.assign(stored, { include: undefined, retention: { keepLast: 7 } });
+  Object.assign(stored, { include: undefined, exclude: undefined, retention: { keepLast: 7 } });
   written.mockClear();
   retention.push.mockReset();
   guard.ask.mockReset();
@@ -115,6 +117,23 @@ describe('strategy set --retention', () => {
       );
     }
   );
+
+  it('judges the filters that are written: another device can have taken an exclusion away', async () => {
+    Object.assign(stored, { exclude: ['mail'] });
+    await setRetention();
+    const check = written.mock.calls[0][2];
+    const of = (guid: string) => ({ grand: 'latest', tags: { latest: { repositoryGuid: guid } } });
+    const config = (exclude: string[]) => ({
+      resources: {
+        repositories: { shop: of('one'), mail: of('two') },
+        backupStrategies: { s: { exclude, retention: { keepLast: 7 } } },
+      },
+    });
+    Object.assign(stored, { exclude: undefined });
+    expect(guard.ask.mock.calls).toEqual([['one']]);
+    expect(() => check?.(config(['mail']), config(['mail']))).not.toThrow();
+    expect(() => check?.(config([]), config([]))).toThrow('Repeat the command');
+  });
 
   it('asks for what a strategy with a rule covers from now on, and for nothing else', async () => {
     // A person's next schedule writes the rule that is stored to every history without one.
@@ -169,6 +188,19 @@ describe('strategy set --retention push failures', () => {
     await setRetention();
     const order = [retention.push, out.info, out.success].map((f) => f.mock.invocationCallOrder[0]);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('says so when it reaches no repository, as with a strategy that names only a fork', async () => {
+    retention.push.mockResolvedValue({ pushed: 0, kept: 0 });
+    await setRetention();
+    expect(out.warn.mock.calls.join()).toContain('was sent for no repository');
+    expect(out.info).not.toHaveBeenCalledWith('commands.backup.strategy.set.retentionPushed');
+  });
+
+  it('asks an agent nothing for a fork, which brings no rule to its app', async () => {
+    retention.push.mockResolvedValue({ pushed: 0, kept: 0 });
+    await set('--retention', 'last=1', '--include', 'shop:copy');
+    expect(guard.ask).not.toHaveBeenCalled();
   });
 
   it('only warns on a 429 or 408, which a later run gets past', async () => {

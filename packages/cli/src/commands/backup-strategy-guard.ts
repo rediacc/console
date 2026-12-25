@@ -7,13 +7,13 @@
  *   a served request    refused: `backup retention set` is not served either, and nobody there reads what a rule deletes
  */
 
-import { strategyLineages } from '../services/backup/backup-retention.js';
 import {
   assertAgentMayCoverMore,
   changedMeanwhile,
   isAgentCaller,
   type Recheck,
 } from '../services/backup/strategy-cover-guard.js';
+import { ruleLineages } from '../services/backup/strategy-lineages.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
@@ -35,15 +35,18 @@ function refuseServedRequest(): void {
  * where another device can have added a repository since.
  */
 export async function assertAgentMaySetRetention(
+  name: string,
   strategy: Partial<Pick<BackupStrategyConfig, 'include' | 'exclude'>>
 ): Promise<Recheck | undefined> {
   refuseServedRequest();
   if (!isAgentEnvironment()) return undefined;
   const config = await configService.getCurrent();
-  const asked = new Set(config ? strategyLineages(strategy, config) : []);
+  const asked = new Set(config ? ruleLineages(strategy, config).lineages : []);
   for (const lineage of asked) await assertAgentMayTakeBackups(lineage);
   return (_before, after) => {
-    if (strategyLineages(strategy, after).every((lineage) => asked.has(lineage))) return;
+    // As it is written: another device can have changed its filters too, and only the options of this command go over them.
+    const written = after.resources?.backupStrategies?.[name] ?? strategy;
+    if (ruleLineages(written, after).lineages.every((lineage) => asked.has(lineage))) return;
     throw changedMeanwhile();
   };
 }
@@ -57,7 +60,7 @@ export async function isWindowLeftOut(
   strategy: Partial<Pick<BackupStrategyConfig, 'include' | 'exclude'>>
 ): Promise<boolean> {
   try {
-    await assertAgentMaySetRetention(strategy);
+    await assertAgentMaySetRetention(name, strategy);
     return false;
   } catch {
     outputService.warn(

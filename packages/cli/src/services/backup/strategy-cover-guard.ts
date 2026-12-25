@@ -15,7 +15,15 @@ import { ValidationError } from '../../utils/errors.js';
 import { configService } from '../config/config-resources.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { assertAgentMayTakeBackups } from '../policy/lineage-owner.js';
-import { strategyLineages } from './backup-retention.js';
+import { ruleConflicts, ruleLineages } from './strategy-lineages.js';
+
+/** The histories that the rule of this strategy goes to. One where another strategy has a different rule gets neither. */
+function rulesOf(name: string, config: RdcConfig): string[] {
+  const strategy = config.resources?.backupStrategies?.[name];
+  if (!strategy?.retention) return [];
+  const contested = new Set(ruleConflicts(name, strategy, config).map(({ lineage }) => lineage));
+  return ruleLineages(strategy, config).lineages.filter((lineage) => !contested.has(lineage));
+}
 
 /**
  * The histories that a rule reaches after the change and did not before. One that is new to the config counts too: only a repository
@@ -23,11 +31,9 @@ import { strategyLineages } from './backup-retention.js';
  */
 function newlyCovered(before: RdcConfig, after: RdcConfig): string[] {
   const strategies = after.resources?.backupStrategies ?? {};
-  return Object.entries(strategies).flatMap(([name, strategy]) => {
-    if (!strategy.retention) return [];
-    const old = before.resources?.backupStrategies?.[name];
-    const had = new Set(old?.retention ? strategyLineages(old, before) : []);
-    return strategyLineages(strategy, after).filter((lineage) => !had.has(lineage));
+  return Object.keys(strategies).flatMap((name) => {
+    const had = new Set(rulesOf(name, before));
+    return rulesOf(name, after).filter((lineage) => !had.has(lineage));
   });
 }
 

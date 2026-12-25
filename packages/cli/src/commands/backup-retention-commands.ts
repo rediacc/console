@@ -9,6 +9,7 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { ownerOfSnapshot } from '../services/backup/backup-lines.js';
+import { sayForksShare } from '../services/backup/backup-retention.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
@@ -450,6 +451,9 @@ export function registerBackupRetention(backup: Command): void {
         outputService.success(
           t('commands.backup.retention.set.success', { name: repoRef, count: String(declared) })
         );
+        if (!options.stream) {
+          sayForksShare([String(body.lineageGuid)], await configService.getCurrent());
+        }
         const format = getOutputFormat();
         if (format !== 'table') {
           outputService.print(result, format);

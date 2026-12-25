@@ -5,6 +5,16 @@ import { hasAccountToken, pushStrategyRetention } from '../services/backup/backu
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 
+function sayPushed(name: string, pushed: number): void {
+  if (pushed > 0) {
+    outputService.info(t('commands.backup.strategy.set.retentionPushed', { count: pushed }));
+    return;
+  }
+  outputService.warn(
+    `The retention of strategy "${name}" is saved and was sent for no repository, so it deletes nothing now`
+  );
+}
+
 /**
  * Apply a just-saved strategy retention to the lineages the strategy covers. The config write has
  * already happened, so a server that cannot be reached is a warning, not a failed command.
@@ -17,8 +27,8 @@ export async function applyRetentionNow(name: string): Promise<void> {
     return;
   }
   try {
-    const { pushed } = await pushStrategyRetention(strategy, { overwrite: true });
-    outputService.info(t('commands.backup.strategy.set.retentionPushed', { count: pushed }));
+    const { pushed } = await pushStrategyRetention(strategy, { name, overwrite: true });
+    sayPushed(name, pushed);
   } catch (error) {
     // A 4xx is the server's verdict on this retention (plan limits, bad values): retrying cannot help, so it fails the command with the server's message. A 408 or 429 is not a verdict, a later run succeeds, so it warns like every other failure (an unreachable server, a 5xx, or a local error with no HTTP status).
     const status = (error as { status?: unknown } | null)?.status;

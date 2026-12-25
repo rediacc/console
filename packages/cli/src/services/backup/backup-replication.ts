@@ -15,8 +15,8 @@
 import type { RdcConfig } from '../../types/index.js';
 import { accountServerFetch } from '../account/account-client.js';
 import { configService } from '../config/config-resources.js';
-import { strategyLineages } from './backup-retention.js';
 import { destinationTarget, isReplicateDestination } from './backup-strategy-validate.js';
+import { strategyLineages } from './strategy-lineages.js';
 
 const STORES_PATH = '/account/api/v1/backups/stores';
 
