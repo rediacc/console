@@ -395,4 +395,55 @@ describe('RemoteResourceState persist', () => {
     );
     expect(mockConfigFileStorage.updateCache).not.toHaveBeenCalled();
   });
+
+  describe('an entry is the only place of a disk key', () => {
+    const OLD = '11111111-1111-4111-8111-aaaaaaaaaaaa';
+    const NEW = '11111111-1111-4111-8111-bbbbbbbbbbbb';
+    const guidsOf = (doc: RdcConfig) =>
+      Object.entries(doc.resources?.repositories ?? {}).flatMap(([name, family]) =>
+        Object.entries(family.tags).map(([tag, r]) => `${name}:${tag} ${r.repositoryGuid}`)
+      );
+
+    it('a record written under another key goes there, and not back under the tag it was read with', async () => {
+      const adapter = createAdapter();
+      adapter.push.mockResolvedValue({ version: 5 });
+      const state = loadState(adapter);
+      const repos = state.getRepositories();
+      expect(repos['rOld:latest'].tag).toBe('latest');
+      repos['rOld:kept'] = repos['rOld:latest'];
+      await state.setRepositories(repos);
+      const [doc] = adapter.push.mock.calls[0] as [RdcConfig];
+      expect(guidsOf(doc)).toEqual([`rOld:latest ${OLD}`, `rOld:kept ${OLD}`]);
+    });
+
+    it('no push takes a name over from another repository', async () => {
+      const adapter = createAdapter();
+      const state = loadState(adapter);
+      const repos = state.getRepositories();
+      repos['rOld:latest'] = { repositoryGuid: NEW };
+      await expect(state.setRepositories(repos)).rejects.toThrow('"rOld:latest" is the entry of');
+      expect(adapter.push).not.toHaveBeenCalled();
+      expect(state.getRepositories()['rOld:latest'].repositoryGuid).toBe(OLD);
+    });
+
+    it('nor does the replay, when another device has given the same name first', async () => {
+      const adapter = createAdapter();
+      adapter.push.mockRejectedValue(
+        new RemoteVersionConflictError('Version conflict: current is 5')
+      );
+      const theirs = structuredClone(baseConfig);
+      const theirApp = { grand: 'latest', tags: { latest: { repositoryGuid: OLD_BLOG } } };
+      Object.assign(theirs.resources?.repositories ?? {}, { blog: theirApp });
+      adapter.pull.mockResolvedValue({ config: theirs, version: 5, sdkEpoch: 1 });
+      const state = loadState(adapter);
+      const repos = state.getRepositories();
+      repos['blog:latest'] = { repositoryGuid: NEW };
+      await expect(state.setRepositories(repos)).rejects.toThrow(
+        `"blog:latest" is the entry of repository ${OLD_BLOG}`
+      );
+      expect(adapter.push).toHaveBeenCalledTimes(1);
+    });
+  });
 });
+
+const OLD_BLOG = '11111111-1111-4111-8111-cccccccccccc';

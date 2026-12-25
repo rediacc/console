@@ -120,12 +120,15 @@ interface FamilyGroup {
   placement?: Placement;
 }
 
-/** Group flat composite-keyed records by base name into (tags, runtime). */
+/**
+ * Group flat composite-keyed records by base name into (tags, runtime). The key says which tag a record has: one that was read
+ * under another key still carries the old tag, and written back under that it would take the place of what is there.
+ */
 function groupFlatRepos(flat: Record<string, RepositoryConfig>): Map<string, FamilyGroup> {
   const grouped = new Map<string, FamilyGroup>();
   for (const [key, cfg] of Object.entries(flat)) {
     const { base, tag: keyTag } = splitKey(key);
-    const tag = cfg.tag ?? keyTag ?? DEFAULTS.REPOSITORY.TAG;
+    const tag = keyTag ?? cfg.tag ?? DEFAULTS.REPOSITORY.TAG;
     const group = grouped.get(base) ?? { tags: {}, runtime: {} };
     group.tags[tag] = pickKeys<RepoRecord>(cfg, REPO_RECORD_KEYS);
     const runtime = pickKeys<RepoRuntime>(cfg, REPO_RUNTIME_KEYS);
@@ -272,6 +275,37 @@ function persistPatch(state: LocalState, cfg: RdcConfig, keepEmpty = false): Rdc
   };
 }
 
+/** A write would have taken over the entry of another repository (withoutLostEntry). Nothing was written. */
+class EntryTakenError extends Error {}
+
+/** The GUIDs in a document: of the live repositories by `name:tag`, and of all, the archived ones included. */
+function guidsIn(doc: RdcConfig): { live: Map<string, string>; all: Set<string> } {
+  const live = new Map<string, string>();
+  for (const [name, family] of Object.entries(doc.resources?.repositories ?? {})) {
+    for (const [tag, record] of Object.entries(family.tags)) {
+      live.set(`${name}:${tag}`, record.repositoryGuid);
+    }
+  }
+  const archived = (doc.resources?.deletedRepositories ?? []).map((r) => r.repositoryGuid);
+  return { live, all: new Set([...live.values(), ...archived]) };
+}
+
+/**
+ * `next` as it is, unless a name in it has got another repository than in `over`, the document it is written over, and the one
+ * it had is nowhere in `next`. An entry is the only place of the GUID and the disk key of its data, so no write takes it over:
+ * neither a caller's mistake nor another rdc that has given the same name at the same time.
+ */
+function withoutLostEntry(next: RdcConfig, over: RdcConfig): RdcConfig {
+  const before = guidsIn(over);
+  const after = guidsIn(next);
+  for (const [name, guid] of before.live) {
+    const now = after.live.get(name);
+    if (now === undefined || now === guid || after.all.has(guid)) continue;
+    throw new EntryTakenError(t('services.resourceState.entryTaken', { name, guid, other: now }));
+  }
+  return next;
+}
+
 /**
  * Say on stderr which commit pointers a write corrected. Older versions could store a commit's
  * pointer on a checkout of it; reads already take such a GUID as the commit (`grandTagsOf`), and the
@@ -359,6 +393,16 @@ export class LocalResourceState implements ResourceState {
     await this.persist();
   }
 
+  private rebased(cfg: RdcConfig): RdcConfig {
+    try {
+      return rebaseOnto(this.configName, this.base, this.state, cfg, cfg.version);
+    } catch (error) {
+      // The refused edit is not kept, or the next write of this process would carry it again.
+      if (error instanceof EntryTakenError) this.state = structuredClone(this.base);
+      throw error;
+    }
+  }
+
   /**
    * Single persist path (R2-F3). Writes through `configFileStorage.update`, spreading the loaded config so sibling buckets (clusters, cloudProviders, backupStrategies, datastores, and other `state.*`) survive untouched. The storage layer re-encrypts per field.
    *
@@ -369,7 +413,7 @@ export class LocalResourceState implements ResourceState {
     const replaced: { config?: RdcConfig } = {};
     const written = await configFileStorage.update(this.configName, (cfg) => {
       replaced.config = structuredClone(cfg);
-      const next = rebaseOnto(this.configName, this.base, this.state, cfg, cfg.version);
+      const next = this.rebased(cfg);
       // Re-seat on what is written, in its on-disk keys (a bare `name` is stored as `name:<default tag>`), so the next persist diffs like against like.
       this.state = loadLocalState(next);
       return next;
@@ -439,7 +483,8 @@ function rebaseOnto(
     Object.fromEntries(result.conflicts.map((c) => [c.pointer, 'local' as const]))
   ) as RdcConfig;
   // Written as a persist writes it, so the family keys (`grand`) are derived from the merged tags.
-  return persistPatch({ ...loadLocalState(merged), sshContent: ssh }, merged);
+  const written = persistPatch({ ...loadLocalState(merged), sshContent: ssh }, merged);
+  return withoutLostEntry(written, fresh);
 }
 
 /** A push attempt that lost the compare-and-swap, or the document it pushed. */
@@ -550,15 +595,25 @@ export class RemoteResourceState implements ResourceState {
 
   /** Push the mutation of the buckets, replaying version conflicts per the class doc. */
   private async persist(): Promise<void> {
+    try {
+      await this.pushEdits();
+    } catch (error) {
+      // The refused edit is not kept, or the next write of this process would carry it again.
+      if (error instanceof EntryTakenError) this.state = structuredClone(this.base);
+      throw error;
+    }
+    this.base = structuredClone(this.state);
+  }
+
+  private async pushEdits(): Promise<void> {
     await this.pushWithReplay(
-      (base) => persistPatch(this.state, base),
+      (base) => withoutLostEntry(persistPatch(this.state, base), base),
       (view) => {
         const next = rebaseOnto(this.configName, this.base, this.state, view, this.version);
         this.state = loadLocalState(next);
         this.base = loadLocalState(view);
       }
     );
-    this.base = structuredClone(this.state);
   }
 
   /**

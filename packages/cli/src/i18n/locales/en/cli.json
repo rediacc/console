@@ -4954,6 +4954,9 @@
     "cancelled": "Cancelled"
   },
   "services": {
+    "resourceState": {
+      "entryTaken": "The config was not changed: \"{{name}}\" is the entry of repository {{guid}}, the only place that has its disk key, and {{other}} would have taken its place. Choose another name."
+    },
     "prune": {
       "unreadableConfigs": "Refused: {{count}} config(s) on this computer could not be read and may name some of the images: {{names}}. Unlock, repair or remove them, then run the command again.",
       "sealedRepositories": "its repositories are sealed",
