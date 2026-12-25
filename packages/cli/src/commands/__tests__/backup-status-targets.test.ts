@@ -10,9 +10,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockPrint = vi.hoisted(() => vi.fn());
 const mockWarn = vi.hoisted(() => vi.fn());
+const mockInfo = vi.hoisted(() => vi.fn());
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
-    info: vi.fn(),
+    info: mockInfo,
     success: vi.fn(),
     warn: mockWarn,
     error: vi.fn(),
@@ -26,7 +27,7 @@ vi.mock('../../utils/errors.js', async () => {
 });
 
 const { renderBackupScheduleStatus } = await import('../../services/backup/backup-schedule.js');
-const { copyLag, expandStatusRows, summarizeStatus, summarizeUnits } = await import(
+const { copyLag, expandStatusRows, splitOptional, summarizeStatus, summarizeUnits } = await import(
   '../../services/backup/backup-store-pick.js'
 );
 
@@ -337,6 +338,50 @@ describe('the two cases of the proof on the VMs of 2026-12-25', () => {
         newestSnapshot: '2026-11-30T03:00:00Z',
       }),
     ]);
+  });
+});
+
+describe('a fork that no schedule covers', () => {
+  const repo = (key: string, guid: string, more = {}) => ({
+    ...{ name: key, config: { repositoryGuid: guid, tag: key.split(':')[1], ...more } },
+  });
+  const SHOP = repo('shop:latest', 'L1');
+  const TEST = repo('shop:test', 'T1', { grandGuid: 'L1' });
+  /** An older rdc gave a restored app the lineage of its source, so it looks like a fork. */
+  const RESTORED = repo('shop2:latest', 'R1', { grandGuid: 'L1' });
+  const names = (list: { name: string }[]) => list.map(({ name }) => name);
+
+  it('is optional, and an original never is, whatever its record looks like', () => {
+    const { counted, optional } = splitOptional([SHOP, TEST, RESTORED], [{ repoGuids: [] }]);
+    expect([names(counted), optional]).toEqual([['shop:latest', 'shop2:latest'], ['shop:test']]);
+  });
+
+  it('one that a schedule names counts like every other one', () => {
+    const { counted, optional } = splitOptional(
+      [SHOP, TEST],
+      [{ repoGuids: ['L1'] }, { repoGuids: ['T1'] }]
+    );
+    expect([names(counted), optional]).toEqual([['shop:latest', 'shop:test'], []]);
+  });
+
+  it('nobody can tell what a schedule covers: then it counts', () => {
+    expect(splitOptional([SHOP, TEST], [{ repoGuids: [] }, {}]).optional).toEqual([]);
+  });
+
+  it('is shown as such, without a warning and without an exit code', () => {
+    mockWarn.mockClear();
+    mockInfo.mockClear();
+    const stores = { home: known({ none: ['shop'] }) };
+    const targets = { byStrategy: { nightly: ['home'] }, stores, optional: ['shop:test'] };
+    renderBackupScheduleStatus('m1', [UNIT], SHOW, targets);
+    expect(mockInfo.mock.calls.flat().join()).toContain(
+      'Not scheduled (fork, optional): "shop:test"'
+    );
+    const warned = mockWarn.mock.calls.flat().join();
+    expect(warned).not.toContain('shop:test');
+    // The original without a backup stays loud.
+    expect(warned).toMatch(/NO BACKUP .*"shop" \(home\)/);
+    expect(process.exitCode ?? 0).toBe(0);
   });
 });
 

@@ -67,6 +67,11 @@ export function renderBackupScheduleStatus(
       `The backup of ${stopped.join(', ')} has stopped, whatever the newest snapshot in the table is: that is of any repository its schedule covers on ${machineName}`
     );
   }
+  if (targets?.optional?.length) {
+    outputService.info(
+      `Not scheduled (fork, optional): ${targets.optional.map((name) => `"${name}"`).join(', ')}`
+    );
+  }
   sayWhatIsMissing(machineName, withoutBackup(rows, targets), targets?.doubt);
   const unread = rows.filter((r) => r.unread);
   if (unread.length > 0) {

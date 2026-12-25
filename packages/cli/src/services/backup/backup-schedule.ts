@@ -387,14 +387,17 @@ export async function expectedScheduleUnits(machineName: string): Promise<Expect
     if (!(name in all)) continue;
     const strategy: ScheduledStrategy = all[name];
     if (strategy.enabled === false) continue;
-    let specs: ScheduleUnitSpec[];
+    let specs: ScheduleUnitSpec[] | undefined;
     try {
       specs = machineUnitSpecs([{ name, config: strategy }], config, machineName);
     } catch {
-      specs = [];
+      // It cannot be resolved, so nobody knows what it covers. One that covers nothing here is known to.
     }
-    if (specs.length === 0) {
-      expected.push({ unitName: name, strategyName: name, schedule: strategy.schedule });
+    if (!specs || specs.length === 0) {
+      expected.push({
+        ...{ unitName: name, strategyName: name, schedule: strategy.schedule },
+        ...(specs && { repoGuids: [] }),
+      });
       continue;
     }
     for (const spec of specs) {

@@ -35,6 +35,10 @@ const HOME_COLUMNS = {
   noBackup: '-',
 };
 
+/** Repositories on m1 beside gitlab. */
+const config = vi.hoisted(() => ({
+  more: [] as { name: string; config: Record<string, string> }[],
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getLocalConfig: () =>
@@ -54,6 +58,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
     listRepositories: () =>
       Promise.resolve([
         { name: 'gitlab:latest', config: { repositoryGuid: 'G1', placement: { machine: 'm1' } } },
+        ...config.more.map(({ name, config: record }) => ({
+          ...{ name, config: { ...record, placement: { machine: 'm1' } } },
+        })),
       ]),
   },
 }));
@@ -103,6 +110,7 @@ const TARGETS = {
 
 const schedule = vi.hoisted(() => ({
   units: ['nightly', 'nightly.ds.fast', 'nightly.repo.gitlab'],
+  covers: undefined as string[] | undefined,
   buildStrategyCommandsForMachine: vi.fn(),
   expectedStatusUnits: vi.fn(),
   renderBackupScheduleStatus: vi.fn(),
@@ -111,7 +119,10 @@ const schedule = vi.hoisted(() => ({
 vi.mock('../../services/backup/backup-schedule.js', () => ({
   expectedScheduleUnits: () =>
     Promise.resolve(
-      schedule.units.map((unitName) => ({ unitName, strategyName: 'nightly', schedule: '' }))
+      schedule.units.map((unitName) => ({
+        ...{ unitName, strategyName: 'nightly', schedule: '' },
+        ...(schedule.covers && { repoGuids: schedule.covers }),
+      }))
     ),
   buildStrategyCommandsForMachine: schedule.buildStrategyCommandsForMachine,
   expectedStatusUnits: schedule.expectedStatusUnits,
@@ -548,6 +559,22 @@ describe('backup status', () => {
     await rdcBackup('status', '-m', 'm1');
 
     expect(schedule.renderBackupScheduleStatus).toHaveBeenCalledWith('m1', EXPECTED, SHOW, TARGETS);
+  });
+
+  it('a fork that no unit covers is no finding: it goes apart, and an original without a backup does not', async () => {
+    answer = { ...FINISHED, stdout: SHOW };
+    schedule.covers = ['G1'];
+    config.more = [
+      { name: 'gitlab:test', config: { repositoryGuid: 'F1', grandGuid: 'G1', tag: 'test' } },
+      { name: 'mail:latest', config: { repositoryGuid: 'M1', tag: 'latest' } },
+    ];
+    await rdcBackup('status', '-m', 'm1').finally(() => {
+      schedule.covers = undefined;
+      config.more = [];
+    });
+    const targets = schedule.renderBackupScheduleStatus.mock.calls[0][3];
+    expect(targets.optional).toEqual(['gitlab:test']);
+    expect(targets.stores.home.none).toEqual(['mail']);
   });
 
   it('renders the units the job read, though the bindings changed after it started', async () => {

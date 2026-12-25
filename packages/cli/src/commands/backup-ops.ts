@@ -10,6 +10,7 @@ import {
   type OwnRepository,
   readStoreStatuses,
   type StatusTargets,
+  splitOptional,
 } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
@@ -289,19 +290,27 @@ async function readStatusTargets(
   } catch {
     // An unreadable strategy list leaves the store columns `-`; the status itself still prints.
   }
-  const repositories: OwnRepository[] = [];
+  const here: Awaited<ReturnType<typeof configService.listRepositories>> = [];
   try {
-    for (const { name, config } of await configService.listRepositories()) {
-      if ((await machineOf(config.placement)) === machineName) {
-        repositories.push({ name, guid: config.repositoryGuid });
-      }
+    for (const repo of await configService.listRepositories()) {
+      if ((await machineOf(repo.config.placement)) === machineName) here.push(repo);
     }
   } catch {
     // An unreadable repository list leaves the per-store listing empty.
   }
   const codes = await machineCodesOf(machineName).catch(() => []);
+  // Every unit of the machine, also when only one strategy is asked about: another one may cover the fork.
+  const { expectedScheduleUnits } = await import('../services/backup/backup-schedule.js');
+  const units = await expectedScheduleUnits(machineName).catch(() => [{}]);
+  const { counted, optional } = splitOptional(here, units);
+  const repositories: OwnRepository[] = counted.map(({ name, config }) => ({
+    ...{ name, guid: config.repositoryGuid },
+  }));
   const read = await readStoreStatuses(repositories, codes, expected);
-  const targets = { byStrategy, replicas, ...(read ?? { stores: {} }) };
+  const targets = {
+    ...{ byStrategy, replicas, ...(read ?? { stores: {} }) },
+    ...(optional.length > 0 && { optional }),
+  };
   if (read === undefined) return { ...targets, doubt: 'unreadable' };
   return codes.length > 0 ? targets : { ...targets, doubt: 'machine-unknown' };
 }
