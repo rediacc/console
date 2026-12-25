@@ -2440,7 +2440,12 @@
     "machine restart-services": {
       "purpose": "Restarts the Rediacc services onto the installed version.",
       "for": ["restart machine services", "restart the Rediacc services"],
-      "notFor": [],
+      "notFor": [
+        {
+          "use": "repo down",
+          "when": "one app is to be restarted: stop its repository, then repo up"
+        }
+      ],
       "questions": [
         "restart machine services",
         "restart the Rediacc services",

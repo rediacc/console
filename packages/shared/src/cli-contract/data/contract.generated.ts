@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'e2e3fa6fadfb7391';
+export const CLI_CONTRACT_VERSION = '90f1ffe0d108bffa';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "e2e3fa6fadfb7391",
+  "version": "90f1ffe0d108bffa",
   "languages": [
     "en"
   ],
@@ -11392,7 +11392,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.restartServices.description",
-      "label": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers.",
+      "label": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up).",
       "summaryKey": "commands.machine.restartServices.descriptionShort",
       "summary": "Restart the Rediacc services onto the installed version",
       "severity": "caution",

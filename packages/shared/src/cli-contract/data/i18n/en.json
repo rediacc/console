@@ -1438,7 +1438,7 @@
   "commands.machine.repair.windowInvalid": "Invalid maintenance window \"{{window}}\": use HH:MM-HH:MM in UTC, or off",
   "commands.machine.repair.windowSet": "Maintenance window of {{name}} set to {{window}} UTC",
   "commands.machine.restartServices.completed": "Renet daemons on '{{machine}}' run the installed binary.",
-  "commands.machine.restartServices.description": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers.",
+  "commands.machine.restartServices.description": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up).",
   "commands.machine.restartServices.descriptionShort": "Restart the Rediacc services onto the installed version",
   "commands.machine.restartServices.includeDockerOption": "Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers)",
   "commands.machine.restartServices.jsonOption": "Print the report as JSON",

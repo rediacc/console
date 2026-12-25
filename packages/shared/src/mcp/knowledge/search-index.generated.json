@@ -2615,7 +2615,12 @@
     {
       "path": "machine restart-services",
       "purpose": "Restarts the Rediacc services onto the installed version.",
-      "notFor": [],
+      "notFor": [
+        {
+          "use": "repo down",
+          "when": "one app is to be restarted: stop its repository, then repo up"
+        }
+      ],
       "signature": "<name> [--repo <name>]",
       "example": "rdc machine restart-services <name> [--repo <name>]",
       "run": {
@@ -2623,7 +2628,7 @@
         "tool": "machine_restart-services"
       },
       "terms": [
-        "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers.",
+        "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up).",
         "restart machine services",
         "restart the Rediacc services",
         "restart machine services",

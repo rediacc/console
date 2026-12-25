@@ -866,7 +866,7 @@
       },
       "restartServices": {
         "completed": "Renet daemons on '{{machine}}' run the installed binary.",
-        "description": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers.",
+        "description": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up).",
         "descriptionShort": "Restart the Rediacc services onto the installed version",
         "includeDockerOption": "Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers)",
         "jsonOption": "Print the report as JSON",
