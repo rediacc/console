@@ -1,6 +1,7 @@
 /** What an outside AI is told and can look up (operator order of 2026-12-25), the same on both servers. */
 import { describe, expect, it } from 'vitest';
 import { CLI_CONTRACT } from '../../cli-contract/index.js';
+import { WK_ACCOUNT_DEFAULT_ORIGIN } from '../../config/well-known.generated.js';
 import { ESSENTIAL_TOOLS } from '../essentials.js';
 import { answerHelp, type HelpContext } from '../help.js';
 import {
@@ -13,7 +14,7 @@ import { publicKnowledge } from '../knowledge/source.js';
 import { listMcpTools, listProxyTools } from '../registry.js';
 import { wireDescription, wireFieldDescription, wireTitle } from '../wire.js';
 
-const URL_ = 'https://eu.rediacc.cloud/account/agent-grants';
+const URL_ = `${WK_ACCOUNT_DEFAULT_ORIGIN}/account/agent-grants`;
 const FULL = { readOnly: false, tools: null, machines: null, repos: null };
 const LONGEST = connectionNote(
   { readOnly: true, tools: ['x'], machines: ['m'], repos: ['r'] },

@@ -71,7 +71,7 @@
       "packages/cli/src/services/executor/local-executor.ts:473",
       "packages/cli/src/services/executor/command-kind-session.ts:88",
       "packages/cli/src/services/executor/command-kind-session.ts:46",
-      "packages/cli/src/commands/backup-ops.ts:148",
+      "packages/cli/src/commands/backup-ops.ts:159",
       "packages/cli/src/services/jobs/plans-machine.ts:33",
       "private/renet/cmd/renet/job_commands.go:1073"
     ]

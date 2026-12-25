@@ -65,12 +65,12 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/cluster/cluster-provision.ts:329",
-      "packages/cli/src/services/cluster/cluster-provision.ts:344",
-      "packages/cli/src/services/cluster/cluster-provision.ts:354",
-      "packages/cli/src/services/cluster/cluster-provision.ts:359",
-      "packages/cli/src/services/cluster/cluster-provision.ts:361",
-      "packages/cli/src/services/cluster/cluster-provision.ts:367"
+      "packages/cli/src/services/cluster/cluster-provision.ts:254",
+      "packages/cli/src/services/cluster/cluster-provision.ts:269",
+      "packages/cli/src/services/cluster/cluster-provision.ts:279",
+      "packages/cli/src/services/cluster/cluster-provision.ts:284",
+      "packages/cli/src/services/cluster/cluster-provision.ts:286",
+      "packages/cli/src/services/cluster/cluster-provision.ts:292"
     ]
   }
 }

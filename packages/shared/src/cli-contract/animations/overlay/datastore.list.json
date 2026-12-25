@@ -40,6 +40,6 @@
     "read-only: lists the local config records and routing state, no job, no step events at all"
   ],
   "source": {
-    "files": ["packages/cli/src/commands/datastore.ts:376"]
+    "files": ["packages/cli/src/commands/datastore.ts:378"]
   }
 }

@@ -48,9 +48,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/config/field.ts:206",
-      "packages/cli/src/commands/config/field.ts:71",
-      "packages/cli/src/commands/config/field.ts:74"
+      "packages/cli/src/commands/config/field.ts:211",
+      "packages/cli/src/commands/config/field.ts:72",
+      "packages/cli/src/commands/config/field.ts:75"
     ]
   }
 }

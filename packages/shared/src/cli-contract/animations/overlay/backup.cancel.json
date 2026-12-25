@@ -64,8 +64,8 @@
       "packages/cli/src/services/executor/command-kind-session.ts:88",
       "packages/cli/src/services/executor/command-kind-session.ts:60",
       "private/renet/cmd/renet/job_command_kinds.go:131",
-      "packages/cli/src/commands/backup-ops.ts:174",
-      "packages/cli/src/commands/backup-ops.ts:202"
+      "packages/cli/src/commands/backup-ops.ts:185",
+      "packages/cli/src/commands/backup-ops.ts:213"
     ]
   }
 }

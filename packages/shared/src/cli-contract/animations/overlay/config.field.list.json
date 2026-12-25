@@ -38,8 +38,8 @@
   "backendGaps": ["Reads the built-in sensitivity registry, not the config file; no step events."],
   "source": {
     "files": [
-      "packages/cli/src/commands/config/field.ts:257",
-      "packages/cli/src/commands/config/field.ts:264"
+      "packages/cli/src/commands/config/field.ts:262",
+      "packages/cli/src/commands/config/field.ts:269"
     ]
   }
 }

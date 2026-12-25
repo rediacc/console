@@ -10,6 +10,7 @@ const CODE = 'RC1-7GV21VCB-YQ8C4CTM-FV1Z5KST-NVQVCMA9';
 
 describe('buildRecoveryKit', () => {
   const kit = buildRecoveryKit({
+    storeUrl: 'https://vault.acme.test/account/config-storage',
     storeName: 'Acme',
     userEmail: 'owner@acme.test',
     createdAt: new Date('2026-11-23T15:00:00Z'),
@@ -36,9 +37,15 @@ describe('buildRecoveryKit', () => {
     expect(kit.keepNotice).toMatch(/responsibility/);
   });
 
+  it('names the address of its own server, also in the step that says where to go', () => {
+    expect(kit.storeUrl).toBe('https://vault.acme.test/account/config-storage');
+    expect(kit.instructions.some((step) => step.includes(kit.storeUrl))).toBe(true);
+  });
+
   it('refuses an invalid code', () => {
     expect(() =>
       buildRecoveryKit({
+        storeUrl: 'https://vault.acme.test/account/config-storage',
         storeName: 'Acme',
         userEmail: 'owner@acme.test',
         createdAt: new Date(),

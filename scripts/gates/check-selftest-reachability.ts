@@ -233,7 +233,7 @@ function regexEnd(text: string, start: number): number {
 /**
  * `text` with its JS/TS comments blanked (newlines kept), found by one scan that tracks string state. A commented-out import is no edge; a `//` or `/*` inside a quoted string or template (a glob path, a URL) opens nothing; a `/*` inside a line comment opens nothing; `\r` does not stop a line comment from ending at its `\n`. A regex literal (a `/` where an expression may start) is copied whole, so `/https?:\/\//` opens no comment. A quote left open at a line end closes there, so a stray apostrophe in a regex literal cannot swallow the rest of the file.
  */
-export function stripJsComments(text: string): string {
+export function stripJsComments(text: string, onLookBack?: (chars: number) => void): string {
   let out = '';
   let i = 0;
   let quote = '';
@@ -248,6 +248,7 @@ export function stripJsComments(text: string): string {
   while (i < text.length) {
     const c = text[i] as string;
     const two = text.slice(i, i + 2);
+    if (c === '/' && !quote) onLookBack?.(tail.length);
     if (quote) {
       if (c === '\\') {
         emit(text.slice(i, i + 2));
@@ -558,24 +559,17 @@ function selftestCases(): ControlCase[] {
       ) && !stripJsComments("n = (a) / 2; // import './h.js'").includes("'./h.js'"),
   });
   cases.push({
-    name: 'regexAllowed reads backward: eight times the text costs far less than eight times squared',
+    name: 'regexAllowed looks back a few characters, however long the text is',
     ok: (() => {
-      // Linear cost scales ~8x from 5000 to 40000 lines, quadratic ~64x; a ratio holds on a loaded runner where a wall-clock limit would not.
-      // The two sizes are timed INTERLEAVED, best of 9 each: with best of 3 run back to back, a pre-push pool at 19 cores reddened this once (2026-10-19, rc=0 on three reruns alone) because the large size's three samples all landed in one contended stretch the small size never saw.
-      const small = 'x = a / 2;\n'.repeat(5000);
-      const large = 'x = a / 2;\n'.repeat(40000);
-      const time = (text: string): number => {
-        const t0 = process.hrtime.bigint();
-        stripJsComments(text);
-        return Number(process.hrtime.bigint() - t0) / 1e6;
+      // Counted, not timed: a ratio of two times went red twice on a full machine (2026-10-19, 2026-12-25).
+      const longest = (lines: number): number => {
+        let most = 0;
+        stripJsComments('x = a / 2;\n'.repeat(lines), (seen) => {
+          most = Math.max(most, seen);
+        });
+        return most;
       };
-      let bestSmall = Number.POSITIVE_INFINITY;
-      let bestLarge = Number.POSITIVE_INFINITY;
-      for (let k = 0; k < 9; k++) {
-        bestSmall = Math.min(bestSmall, time(small));
-        bestLarge = Math.min(bestLarge, time(large));
-      }
-      return bestLarge < 24 * Math.max(bestSmall, 1);
+      return longest(10) > 0 && longest(10) === longest(5000);
     })(),
   });
   expect('scripts/lib/prose-selftest.ts', true, 'a selftest named only in parenthesised prose');

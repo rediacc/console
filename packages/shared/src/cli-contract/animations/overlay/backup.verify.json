@@ -76,10 +76,10 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/backup-storage.ts:496",
-      "packages/cli/src/commands/backup-storage.ts:511",
-      "packages/cli/src/commands/backup-storage.ts:513",
-      "packages/cli/src/commands/backup-storage.ts:515",
+      "packages/cli/src/commands/backup-storage.ts:521",
+      "packages/cli/src/commands/backup-storage.ts:536",
+      "packages/cli/src/commands/backup-storage.ts:538",
+      "packages/cli/src/commands/backup-storage.ts:540",
       "packages/cli/src/commands/backup-store-verify.ts:40",
       "packages/cli/src/services/jobs/steps.ts:241",
       "packages/cli/src/services/jobs/steps.ts:273",

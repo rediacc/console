@@ -79,11 +79,11 @@
   "source": {
     "files": [
       "packages/cli/src/commands/backup-strategy.ts:85",
-      "packages/cli/src/commands/backup-strategy.ts:161",
       "packages/cli/src/commands/backup-strategy.ts:165",
-      "packages/cli/src/commands/backup-strategy.ts:178",
-      "packages/cli/src/commands/backup-strategy.ts:316",
-      "packages/cli/src/commands/backup-strategy.ts:394"
+      "packages/cli/src/commands/backup-strategy.ts:169",
+      "packages/cli/src/commands/backup-strategy.ts:182",
+      "packages/cli/src/commands/backup-strategy-apply.ts:20",
+      "packages/cli/src/commands/backup-strategy.ts:372"
     ]
   }
 }

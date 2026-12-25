@@ -52,6 +52,6 @@
     "One GET to /backups/usage on the account server; no step events and no machine leg."
   ],
   "source": {
-    "files": ["packages/cli/src/commands/backup-storage.ts:118"]
+    "files": ["packages/cli/src/commands/backup-storage.ts:120"]
   }
 }

@@ -61,9 +61,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/backup-strategy.ts:408",
-      "packages/cli/src/commands/backup-strategy.ts:414",
-      "packages/cli/src/commands/backup-strategy.ts:417"
+      "packages/cli/src/commands/backup-strategy.ts:386",
+      "packages/cli/src/commands/backup-strategy.ts:392",
+      "packages/cli/src/commands/backup-strategy.ts:395"
     ]
   }
 }

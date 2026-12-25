@@ -18,6 +18,8 @@ import { parseRecoveryCode } from './slots.js';
 export const KIT_CHECK_LENGTH = 4;
 
 export interface RecoveryKitInput {
+  /** The portal address of the store, on the server the kit is made on: one person can hold kits of several servers. */
+  storeUrl: string;
   /** The store's display name. */
   storeName: string;
   /** The user the recovery slot belongs to. */
@@ -29,6 +31,7 @@ export interface RecoveryKitInput {
 }
 
 export interface RecoveryKit {
+  storeUrl: string;
   storeName: string;
   userEmail: string;
   /** ISO 8601 date (YYYY-MM-DD, UTC) of creation. */
@@ -53,6 +56,7 @@ export interface RecoveryKit {
 export function buildRecoveryKit(input: RecoveryKitInput): RecoveryKit {
   const code = parseRecoveryCode(input.recoveryCode);
   return {
+    storeUrl: input.storeUrl,
     storeName: input.storeName,
     userEmail: input.userEmail,
     createdOn: input.createdAt.toISOString().slice(0, 10),
@@ -61,7 +65,7 @@ export function buildRecoveryKit(input: RecoveryKitInput): RecoveryKit {
     qrPayload: code,
     instructions: [
       `This kit unlocks the config store "${input.storeName}" for ${input.userEmail} when no passkey is available.`,
-      'Open the config store in the Rediacc portal and choose "Unlock with recovery code".',
+      `Open ${input.storeUrl}, sign in as ${input.userEmail} and choose "Unlock with recovery code".`,
       'Type the code below, or scan its QR code. Dashes, spaces and letter case do not matter.',
       'After unlocking, enroll a new passkey and generate a new kit; generating a new kit makes this one stop working.',
     ],
