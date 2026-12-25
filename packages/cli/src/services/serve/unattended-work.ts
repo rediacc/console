@@ -56,6 +56,8 @@ function configWork(
       executor: deps.executor,
       onEvent: () => undefined,
       config,
+      // A window outlives the request that opened it, so no yes is carried through it: nothing from the servers, no statistics.
+      telemetryOrg: { orgId: principal.orgId },
       ...callerOf(deps.mode, principal),
     });
   };

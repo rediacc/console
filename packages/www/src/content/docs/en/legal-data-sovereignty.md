@@ -18,13 +18,13 @@ This page lists the laws involved. Whether a given deployment satisfies a law de
 | Property | Hosted SaaS | Self-hosted Rediacc |
 |----------|-------------|---------------------|
 | Repository data location | Provider's data centers | The customer's machines |
-| Cross-border transfer for repository data | Depends on provider | None for the running data. Backups go to the account region or to the destination the customer picks |
-| Encryption credentials | Often provider-managed | Kept in the operator's local config |
+| Cross-border transfer for repository data | Depends on provider | None for the running data, except what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read. With Rediacc AI, chats go to Anthropic, which can process them in the United States, Europe, Asia and Australia, and stores data in the United States. Backups go to the account region or to the destination the customer picks |
+| Encryption credentials | Often provider-managed | Kept in the customer's config |
 | Staging copies | May leave the customer's control | Same-machine fork |
 
 ## What Is Not Local
 
-The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data, encrypted config blobs and, where Rediacc-hosted backup storage is used, encrypted backups. It cannot read the repository data in them. See [Data Regions](/en/docs/data-regions) for where each data type lives and which placements are guaranteed or best effort.
+The Rediacc account service (portal, licensing, audit log, optional config store) is hosted by Rediacc in the region chosen at sign-up. It holds account data, encrypted config blobs and, where Rediacc-hosted backup storage is used, encrypted backups. It cannot read the repository data in them. [The hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat are different: they process commands, their output and what they read in readable form while they work. See [Data Regions](/en/docs/data-regions) for where each data type lives and which placements are guaranteed or best effort.
 
 The service runs at Cloudflare, a US company, unless the customer runs it on its own server. In the EU region, configs, hosted backups and audit files are stored in the EU. Configs and backups are encrypted with keys the customer holds; account data is readable at Cloudflare. Every plan with an account can run the account service on its own server instead: see [On-Premise Installation](/en/docs/on-premise). Such a server needs a certificate that Rediacc signs. Once the certificate has lapsed, machines accept no new or renewed licenses from this server. Copying and moving repositories also waits until it is renewed. Running applications continue.
 
@@ -37,7 +37,7 @@ Each entry names the law and the kind of rule that self-hosting addresses. Check
 | European Union | [GDPR](https://gdpr-info.eu/) | Transfers outside the EU/EEA need a transfer mechanism. See [GDPR Compliance](/en/docs/legal-gdpr). |
 | China | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | Cross-border transfers can require a security assessment. |
 | Brazil | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | Security measures and restricted international transfers. |
-| India | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | Transfers can be restricted to listed countries. |
+| India | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | The government can restrict transfers to countries that it names. |
 | Turkiye | [KVKK](https://kvkk.gov.tr/en/) | International transfers are restricted. |
 | South Korea | [PIPA](https://www.pipc.go.kr/eng/index.do) | Encryption of personal data in storage and transmission. |
 | Japan | [APPI](https://www.ppc.go.jp/en/legal/) | Transfers need adequate protection at the recipient. |

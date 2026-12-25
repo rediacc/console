@@ -25,7 +25,7 @@ Below the sessions is the event history, with a type filter, the source and acto
 
 The history has two scopes. Personal shows only the member's own events. Organization shows every member's events to owners and admins, and a scope selector narrows it to the current team or to all teams.
 
-`rdc` adds its commands on machines to this history. Such an event holds the names of the machine and the app, the command, its result and, after a failure, an error text. It is kept for three months. On [an own account server](/en/docs/on-premise) they are kept as long as its other events.
+`rdc` adds its commands on machines to this history. Such an event holds the names of the machine and the app, the command, its result and, after a failure, an error text. It is kept for three months. On a [self-hosted account server](/en/docs/on-premise) it is kept as long as the other events there.
 
 ## Account settings
 

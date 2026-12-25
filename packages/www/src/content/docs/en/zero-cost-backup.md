@@ -37,7 +37,7 @@ Mehmet found Rediacc. With it:
 ![Backup Diagram](/img/backup-optimization.svg)
 
 ### Smart Backup Technology
-* **Full backups appear to be taken**, but only **changed data** is physically stored
+* Every backup can be restored like a **full backup**, but only **changed data** is physically stored
 * For example, if there are **average daily changes of 100 GB** in a 10 TB database, the system **records only those 100 GB**
 * Every snapshot **restores directly**, without a chain of increments. Secrets stored in Rediacc do not come back with it and are set again with `rdc repo secret set`
 
@@ -47,7 +47,7 @@ Mehmet found Rediacc. With it:
 * With **100 GB** of daily changes, a month of daily backups adds **about 3 TB** to the first 10 TB, instead of **300 TB** of daily full copies
 
 **2. Works With Any Stack**
-* Rediacc is not limited to SQL Server. It works compatibly with **MySQL, PostgreSQL, MongoDB**, and all other databases
+* Rediacc backs up the whole disk of a repository, so it works with any database that runs there, for example **MySQL, PostgreSQL, MongoDB** or SQL Server
 * No need for **separate know-how** for different systems
 
 **3. Faster Cycles, Less Hardware**

@@ -42,13 +42,9 @@ Checkpoint and restore is the known case: containers labelled `rediacc.checkpoin
 | Fedora, Oracle Linux | `nothing provides rediacc-cli` | Stale repository metadata. Run `sudo dnf clean all && sudo dnf makecache` |
 | openSUSE | `Repository 'rediacc' needs to be refreshed.` | Run `sudo zypper refresh rediacc` once |
 
-## Module btrfs not found
+## A kernel module is missing
 
-On RHEL 10, Rocky Linux 10 and AlmaLinux 10, `rdc machine setup` fails with:
-
-```
-Module btrfs not found
-```
+On RHEL 10, Rocky Linux 10 and AlmaLinux 10, `rdc machine setup` stops with a message that contains `failed to load` and `module`. A kernel module that Rediacc needs for its storage is missing.
 
 The stock RHEL 10 kernel ships without this module, which is a distribution decision and not a Rediacc fault. Use Oracle Linux 10 instead: its default Unbreakable Enterprise Kernel includes it. See [Requirements](/en/docs/requirements).
 

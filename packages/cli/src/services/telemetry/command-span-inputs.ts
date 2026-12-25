@@ -24,6 +24,8 @@ export interface CommandInputs {
   args: readonly string[];
   options: Readonly<Record<string, unknown>>;
   globals?: Readonly<Record<string, unknown>>;
+  /** Names in the config (machines, repositories, teams): never sent, only removed from texts. */
+  names?: readonly string[];
 }
 
 /** Commander's key for an option: the camelCase of its long name (`cf-dns-token` -> `cfDnsToken`). */
@@ -82,6 +84,7 @@ function typedValues(commandName: string, inputs: CommandInputs): string[] {
       .filter(([key, value]) => sent[key] !== value)
       .flatMap(([, value]) => stringsIn(value)),
     ...stringsIn(inputs.globals ?? {}),
+    ...(inputs.names ?? []),
   ];
 }
 
@@ -118,4 +121,23 @@ export function cleanText(text: string, commandName = '', inputs?: CommandInputs
   // A whole typed value goes from two characters on: `on` or `ai` may be the name of a customer or a project, and a sentence with a word too few is the smaller loss.
   const whole = removeAll(removeAll(text, values, 2), [...words, ...attached], 3);
   return removeAll(scrubText(whole, { homeDir: homedir() }), parts, 3);
+}
+
+let processCommand: { commandName: string; read: () => CommandInputs } | undefined;
+
+/** The one command this process runs, for a text that leaves by another way than a span (services/core/audit.ts). */
+export function setProcessCommand(commandName: string, read: () => CommandInputs): void {
+  processCommand = { commandName, read };
+}
+
+/** `cleanText` with the inputs of the command this process runs, and with `given`, what a step of it was given. */
+export function cleanProcessText(
+  text: string,
+  given: Readonly<Record<string, unknown>> = {}
+): string {
+  const inputs = processCommand?.read() ?? { args: [], options: {} };
+  return cleanText(text, processCommand?.commandName, {
+    ...inputs,
+    args: [...inputs.args, ...stringsIn(given)],
+  });
 }

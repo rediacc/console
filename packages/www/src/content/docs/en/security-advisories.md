@@ -34,7 +34,7 @@ The **Security advisories** card in settings sets a minimum severity, components
 | **Check now** | Runs the exposure check |
 | **Fix with AI** | The consent click that starts the model on the member's own provider |
 | **Claim** | Marks the member as working on it; others see the holder and join the chat |
-| **Skip with reason**, **Snooze** | Closes the case with a reason, or hides it for 1, 7 or 30 days |
+| **Skip**, **Snooze** | Closes the case with a reason, or hides it for 1, 7 or 30 days |
 
 ## Exposure check
 

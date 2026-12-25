@@ -1,6 +1,6 @@
 ---
 title: Storage and Encryption
-description: How repositories are encrypted at rest with a key that stays with the customer, the two datastore backends and Kubernetes repositories
+description: How repositories are encrypted at rest with a key kept in the customer's config, the two datastore backends and Kubernetes repositories
 category: Concepts
 tags:
   - repositories
@@ -12,15 +12,15 @@ language: en
 
 # Storage and encryption
 
-On both storage backends, each repository is encrypted at rest with its own key, and the key stays with the customer. Repositories live in a per-machine datastore. This page covers what the encryption protects, the two datastore backends and Kubernetes repositories. For the overall design, see [Architecture](/en/docs/architecture).
+On both storage backends, each repository is encrypted at rest with its own key, and the key is kept in the customer's config. Repositories live in a per-machine datastore. This page covers what the encryption protects, the two datastore backends and Kubernetes repositories. For the overall design, see [Architecture](/en/docs/architecture).
 
 Repositories are stored on the server's datastore (default `/mnt/rediacc`). Each repository:
 
-1. Has a randomly generated encryption passphrase, called the credential.
+1. Has a randomly generated passphrase, called the disk key.
 2. Is encrypted as a whole: application data, Docker images and volumes alike.
-3. Is unlocked only while it is mounted, and only with its credential.
+3. Is unlocked only while it is mounted, and only with its disk key.
 
-The credential is stored in the CLI config and **never** on the server, so without it the data cannot be read, not even by someone with root on the server or a copy of its disks. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See [Autostart](/en/docs/services-autostart).
+The disk key is stored in the CLI config and **never** on the server, so without it the data cannot be read, not even by someone with root on the server or a copy of its disks. With autostart enabled, a secondary key stays on the server so the repository mounts on boot. See [Autostart](/en/docs/services-autostart).
 
 ## Storage backends
 

@@ -82,7 +82,7 @@
     "devops",
     "rediacc"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "dist/index.js",
   "types": "dist/index.d.ts"
 }

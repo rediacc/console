@@ -130,3 +130,27 @@ describe('handleChannelSwitch', () => {
     expect(result).toBe(false);
   });
 });
+
+describe('the update command in a closed country', () => {
+  it.each([[['--check-only']], [[]]])('%j shows the reason and exits with 1', async (args) => {
+    mockOutputService.outputService.error.mockReset();
+    mockOutputService.outputService.success.mockReset();
+    const updater = await import('../../services/update/updater.js');
+    vi.spyOn(updater, 'checkForUpdate').mockResolvedValue({
+      updateAvailable: false,
+      currentVersion: '1.0.0',
+      refusal: 'We cannot offer updates in your country.',
+    });
+    const { registerUpdateCommand } = await import('../update.js');
+    const { Command } = await import('commander');
+    const program = new Command();
+    registerUpdateCommand(program);
+    await program.parseAsync(['node', 'rdc', 'update', ...args]);
+    expect(mockOutputService.outputService.error.mock.calls).toEqual([
+      ['We cannot offer updates in your country.'],
+    ]);
+    expect(mockOutputService.outputService.success).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+  });
+});

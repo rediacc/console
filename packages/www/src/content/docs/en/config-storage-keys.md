@@ -22,7 +22,7 @@ Each member opens the config with their own unlock keys and approves dangerous c
 | **Approval key** | Any passkey | Signs approvals for dangerous commands |
 | **Recovery code** | `RC1-` code from the recovery kit | Opens the config when no passkey is at hand |
 
-An organization that wants hardware-only unlock enables the **require passkey** policy, which allows only passkeys and recovery codes. Unlock keys are added and removed on the Config Storage page without re-encrypting anything.
+An organization can turn on **Require passkeys** on the Vault page. Members then unlock with a passkey, and the recovery code is the only other way. Unlock keys are added and removed on the Vault page without re-encrypting anything.
 
 ## Passkey compatibility
 
@@ -47,15 +47,15 @@ The server refuses to delete an unlock key, remove a member or accept a member l
 
 ## Members
 
-Manage members on **Config Storage → Members**.
+Manage members on the **Vault members** page of the portal.
 
 1. **Add.** The new member creates a key pair in the browser, and an admin's unlocked browser seals the organization key to it.
-2. **Verify.** Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. The portal shows both codes on the page with your unlock methods.
+2. **Verify.** Before the key is shared, the member reads the code from their own screen, over a call or in person, and the admin types it. The admin then reads out the vault code, and the member types it before opening the key. The portal shows both codes on the page of the unlock methods.
 3. **Remove.** The member's keys and tokens are deleted at once. Two-factor authentication and re-authentication are required.
 
 ## Change the organization key
 
-Use the Config Storage page or run:
+Use the Vault page or run:
 
 ```bash
 rdc vault rotate-key
@@ -67,7 +67,7 @@ rdc vault rotate-key
 - Removed members receive nothing.
 - Machine secrets and agent grants end and must be issued again.
 
-An organization can choose **re-invite after a key change** instead: the new key goes to the admin only, and every other member joins again through an invitation.
+An organization can choose **Re-invite after key change** instead: the new key goes to the admin only, and every other member joins again through an invitation.
 
 ## Related
 

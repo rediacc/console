@@ -8,6 +8,7 @@ const CONFIGURED = 'https://config.example.com';
 const mockConfiguredServer = vi.hoisted(() => vi.fn<() => string | undefined>());
 vi.mock('../account/subscription-auth.js', () => ({
   getConfiguredServerUrl: mockConfiguredServer,
+  getSubscriptionTokenState: () => ({ kind: 'missing' }),
   normalizeServerUrl: (url: string) => url.replace(/\/+$/, ''),
 }));
 
@@ -18,12 +19,21 @@ import {
   credentialsToBasicAuthToken,
   fetchCommandOtlpCredentials,
   fetchOtlpCredentials,
-  plainTelemetryConfig,
+  plainTelemetryLogin,
   resetOtlpCredentialsCache,
   serverOptionOf,
 } from '../telemetry/otlp-credentials.js';
+import { writeTelemetryAnswer } from '../telemetry/telemetry-switch.js';
 
 const mockedFetch = vi.mocked(accountServerFetch);
+
+// No yes means no fetch at all (telemetry-switch.test.ts); every case here is about the fetch.
+beforeEach(() => {
+  vi.stubEnv('CI', '');
+  vi.stubEnv('REDIACC_TELEMETRY_DISABLED', '');
+  writeTelemetryAnswer('on');
+});
+afterEach(() => vi.unstubAllEnvs());
 
 describe('fetchOtlpCredentials', () => {
   beforeEach(() => {
@@ -36,7 +46,7 @@ describe('fetchOtlpCredentials', () => {
     resetOtlpCredentialsCache();
   });
 
-  it('calls GET /account/api/v1/telemetry/config with noAuth=true', async () => {
+  it('calls GET /account/api/v1/telemetry/login with noAuth=true', async () => {
     mockedFetch.mockResolvedValue({
       otlp: { endpoint: 'otlp.rediacc.io', user: 'u', pass: 'p' },
     });
@@ -44,7 +54,7 @@ describe('fetchOtlpCredentials', () => {
     await fetchOtlpCredentials();
 
     expect(mockedFetch).toHaveBeenCalledTimes(1);
-    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/config', {
+    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/login', {
       noAuth: true,
       serverUrl: CONFIGURED,
     });
@@ -55,12 +65,12 @@ describe('fetchOtlpCredentials', () => {
     const plain = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ otlp }));
 
     expect(
-      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}/`, plainTelemetryConfig)
-    ).toEqual(otlp);
+      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}/`, plainTelemetryLogin)
+    ).toEqual({ ...otlp, servers: false });
 
     expect(plain).toHaveBeenCalledTimes(1);
     expect(plain.mock.calls[0]?.[0]).toBe(
-      `http://${WK_ACCOUNT_EGRESS_HOST}/account/api/v1/telemetry/config`
+      `http://${WK_ACCOUNT_EGRESS_HOST}/account/api/v1/telemetry/login`
     );
     expect(plain.mock.calls[0]?.[1]?.method ?? 'GET').toBe('GET');
     expect(mockedFetch).not.toHaveBeenCalled();
@@ -72,7 +82,7 @@ describe('fetchOtlpCredentials', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(Response.json({ error: 'refused' }, { status: 403 }));
     expect(
-      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}`, plainTelemetryConfig)
+      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}`, plainTelemetryLogin)
     ).toBeNull();
     plain.mockRestore();
   });
@@ -89,7 +99,7 @@ describe('fetchOtlpCredentials', () => {
 
     await fetchOtlpCredentials('http://192.168.111.254:4800/');
 
-    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/config', {
+    expect(mockedFetch).toHaveBeenCalledWith('/account/api/v1/telemetry/login', {
       noAuth: true,
       serverUrl: 'http://192.168.111.254:4800',
     });
@@ -106,6 +116,7 @@ describe('fetchOtlpCredentials', () => {
       endpoint: 'otlp.rediacc.io',
       user: 'otlp-eu-abc',
       pass: 'pass-xyz',
+      servers: false,
     });
   });
 
@@ -184,7 +195,6 @@ describe('fetchOtlpCredentials', () => {
 describe('credentialsToBasicAuthToken', () => {
   it('base64-encodes user:pass', () => {
     const encoded = credentialsToBasicAuthToken({
-      endpoint: 'otlp.rediacc.io',
       user: 'alice',
       pass: 'secret',
     });
@@ -193,7 +203,6 @@ describe('credentialsToBasicAuthToken', () => {
 
   it('handles passwords with special characters', () => {
     const encoded = credentialsToBasicAuthToken({
-      endpoint: 'otlp.rediacc.io',
       user: 'u',
       pass: 'p@ss:word!',
     });

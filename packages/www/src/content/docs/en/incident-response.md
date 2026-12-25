@@ -16,7 +16,7 @@ This workflow covers an incident inside a customer's own repositories. It reads 
 
 ## Access
 
-Investigation needs a paid plan and an owner or admin role. Opening one asks for a recent re-authentication and stays valid for 60 minutes. Every view is audited. Rediacc support sees the data only under a grant the customer issues, which lasts at most 7 days and can be revoked at any time.
+Investigation needs a paid plan and an owner or admin role. Opening an investigation asks for a recent re-authentication. The investigation then stays open for 60 minutes. Every view is audited. Rediacc support sees the data only under a grant the customer issues, which lasts at most 7 days and can be revoked at any time.
 
 CLI reads need the `forensics:read` scope, and declare and close need `incident:manage`. Owners and admins receive both after an elevated browser approval in the portal.
 

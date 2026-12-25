@@ -8,13 +8,14 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { isDevBuild } from '../../utils/platform.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
+import type { AgentTelemetry } from '../telemetry/otlp-credentials.js';
 import { type RenetEnv, type RenetLaunch, sudoRenet } from './renet-launch.js';
 
 /** The settings a renet launch carries, split by whether they may ride argv. */
 export interface RenetEnvParams {
   isDevelopment: boolean;
-  telemetryDisabled: boolean;
-  otlpCreds?: { user: string; pass: string } | null;
+  /** What otlp-credentials.ts `agentTelemetry` answered: null tells renet to send nothing. */
+  telemetry: AgentTelemetry;
   /**
    * Per-repo env-mode secrets, already prefixed `REDIACC_SECRET_<NAME>`.
    * Renet's `propagateDevEnvVars` forwards this prefix into the bash
@@ -34,11 +35,10 @@ export interface RenetEnvParams {
  * into a renet subprocess launched over SSH. Shared by the `renet execute`
  * path (buildRemoteRenetCommand), the detached `renet job start` path and the
  * `renet list all` path (machine-status.ts), so every invocation gets the same
- * telemetry handling: spans/metrics/logs when OTLP creds were fetched, or
- * default-deny when the user opted out via CI / REDIACC_TELEMETRY_DISABLED.
+ * telemetry handling: the login after the yes of the organization, else the off signal.
  */
 export function buildRenetEnv(params: RenetEnvParams): RenetEnv {
-  const { isDevelopment, telemetryDisabled, otlpCreds, envSecrets, kubeconfig } = params;
+  const { isDevelopment, telemetry, envSecrets, kubeconfig } = params;
   const envParts: string[] = [];
   const secrets: Record<string, string> = {};
   if (isDevelopment) {
@@ -48,12 +48,13 @@ export function buildRenetEnv(params: RenetEnvParams): RenetEnv {
   if (kubeconfig) {
     envParts.push(`KUBECONFIG=${shellQuote(kubeconfig)}`);
   }
-  if (telemetryDisabled) {
-    // Propagate the opt-out to renet. When set, renet skips its OTel SDK setup entirely (see pkg/telemetry/telemetry.go:disabled). We deliberately do NOT pass OTLP creds in this branch, even if the caller passed `otlpCreds`, ignoring them here matches the user's intent to send zero telemetry from any process.
+  if (telemetry) {
+    // Names of their own: a renet from before the question reads REDIACC_OTLP_USER and would send host and machine names, and a renet of today ignores a login that an older rdc hands over under that name.
+    secrets.REDIACC_OTLP_CONSENT_USER = telemetry.user;
+    secrets.REDIACC_OTLP_CONSENT_PASS = telemetry.pass;
+    secrets.REDIACC_OTLP_CONSENT_ORG = telemetry.orgId;
+  } else {
     envParts.push('REDIACC_TELEMETRY_DISABLED=1');
-  } else if (otlpCreds) {
-    secrets.REDIACC_OTLP_USER = otlpCreds.user;
-    secrets.REDIACC_OTLP_PASS = otlpCreds.pass;
   }
   if (envSecrets) {
     Object.assign(secrets, envSecrets);
@@ -66,12 +67,8 @@ export function buildRenetEnv(params: RenetEnvParams): RenetEnv {
  * on the target machine; its `stdinPrefix` goes ahead of the vault.
  *
  * Exported as a pure function so unit tests can exercise all combinations
- * of (telemetry disabled, OTLP creds present, events mode, dev environment)
+ * of (telemetry allowed or not, events mode, dev environment)
  * without constructing a full LocalExecutorService with SFTP mocks.
- *
- * When `telemetryDisabled` is true, `REDIACC_TELEMETRY_DISABLED=1` is
- * injected INSTEAD OF OTLP credentials, the user's opt-out takes
- * precedence over any credentials the caller may have pre-fetched.
  */
 export function buildRemoteRenetCommand(
   params: RenetEnvParams & { remoteRenetPath: string; eventsMode?: boolean; timeoutMs?: number }

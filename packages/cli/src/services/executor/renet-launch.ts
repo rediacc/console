@@ -28,7 +28,7 @@ export interface RenetLaunch {
 
 /**
  * The only names a secret may carry: the prefixes buildRenetEnv emits
- * (REDIACC_OTLP_USER / REDIACC_OTLP_PASS and the per-repo REDIACC_SECRET_*).
+ * (REDIACC_OTLP_CONSENT_USER / _PASS / _ORG and the per-repo REDIACC_SECRET_*).
  * Anything else (PATH, LD_PRELOAD, BASH_ENV, IFS) would be exported by a root
  * bash before renet starts, so it is refused here and again by the reader.
  */

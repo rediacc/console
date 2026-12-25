@@ -77,6 +77,6 @@ These commands run locally, not over SSH. See [Experimental VMs](/en/docs/experi
 
 ## Rediaccfile Note
 
-A `Rediaccfile` starts and stops its services with `renet compose -- ...`. Rediaccfile functions run on the server, where the command is already installed, so the same file works on every machine.
+A `Rediaccfile` starts and stops its services with `renet compose -- ...`, a command of the Rediacc agent. Rediaccfile functions run on the server, where the agent is already installed, so the same file works on every machine.
 
 From the workstation, start and stop workloads with `rdc repo up` and `rdc repo down`.

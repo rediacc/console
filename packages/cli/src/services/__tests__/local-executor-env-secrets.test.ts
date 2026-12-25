@@ -4,19 +4,22 @@ import { buildRemoteRenetCommand, buildRenetEnv } from '../executor/local-execut
 import { STDIN_ENV_READER } from '../executor/renet-launch.js';
 
 describe('buildRenetEnv: envSecrets', () => {
-  it('emits no prefix and no secrets when nothing is needed', () => {
+  it('emits the off signal and no secrets when nothing is needed', () => {
     expect(
       buildRenetEnv({
         isDevelopment: false,
-        telemetryDisabled: false,
+        telemetry: null,
       })
-    ).toEqual({ prefix: '', secrets: {} });
+    ).toEqual({
+      prefix: 'env REDIACC_TELEMETRY_DISABLED=1 ',
+      secrets: {},
+    });
   });
 
   it('keeps secret values verbatim and out of the prefix; tolerates spaces, $ and quotes', () => {
     const out = buildRenetEnv({
       isDevelopment: false,
-      telemetryDisabled: true,
+      telemetry: null,
       envSecrets: {
         REDIACC_SECRET_PLAIN: 'simple',
         REDIACC_SECRET_SPACE: 'with space',
@@ -36,7 +39,7 @@ describe('buildRenetEnv: envSecrets', () => {
   it('preserves newlines (multiline PEM secrets)', () => {
     const out = buildRenetEnv({
       isDevelopment: false,
-      telemetryDisabled: false,
+      telemetry: null,
       envSecrets: {
         REDIACC_SECRET_PEM: '-----BEGIN-----\nA\nB\n-----END-----',
       },
@@ -47,7 +50,7 @@ describe('buildRenetEnv: envSecrets', () => {
   it('telemetry disabled still forwards secrets', () => {
     const out = buildRenetEnv({
       isDevelopment: false,
-      telemetryDisabled: true,
+      telemetry: null,
       envSecrets: { REDIACC_SECRET_X: 'x' },
     });
     expect(out.prefix).toContain('REDIACC_TELEMETRY_DISABLED=1');
@@ -57,14 +60,14 @@ describe('buildRenetEnv: envSecrets', () => {
   it('OTLP creds and secrets travel together, off the prefix', () => {
     const out = buildRenetEnv({
       isDevelopment: false,
-      telemetryDisabled: false,
-      otlpCreds: { user: 'u', pass: 'p' },
+      telemetry: { user: 'u', pass: 'p', orgId: 'org-1' },
       envSecrets: { REDIACC_SECRET_X: 'x' },
     });
     expect(out.prefix).toBe('');
     expect(out.secrets).toEqual({
-      REDIACC_OTLP_USER: 'u',
-      REDIACC_OTLP_PASS: 'p',
+      REDIACC_OTLP_CONSENT_USER: 'u',
+      REDIACC_OTLP_CONSENT_PASS: 'p',
+      REDIACC_OTLP_CONSENT_ORG: 'org-1',
       REDIACC_SECRET_X: 'x',
     });
   });
@@ -75,7 +78,7 @@ describe('buildRemoteRenetCommand — envSecrets', () => {
     const launch = buildRemoteRenetCommand({
       remoteRenetPath: '/usr/bin/renet',
       isDevelopment: false,
-      telemetryDisabled: true,
+      telemetry: null,
       envSecrets: { REDIACC_SECRET_FOO: 'bar' },
     });
     expect(launch.command).toBe(
@@ -91,7 +94,7 @@ describe('buildRemoteRenetCommand — envSecrets', () => {
     const launch = buildRemoteRenetCommand({
       remoteRenetPath: '/usr/bin/renet',
       isDevelopment: false,
-      telemetryDisabled: true,
+      telemetry: null,
     });
     expect(launch).toEqual({
       command: "sudo env REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' execute --executor local",
@@ -104,7 +107,7 @@ describe('buildRemoteRenetCommand — envSecrets', () => {
       buildRemoteRenetCommand({
         remoteRenetPath: '/usr/bin/renet',
         isDevelopment: false,
-        telemetryDisabled: true,
+        telemetry: null,
         envSecrets: { 'BAD NAME': 'x' },
       })
     ).toThrow(/Refused secret name/);

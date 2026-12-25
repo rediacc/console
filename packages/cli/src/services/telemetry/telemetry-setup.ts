@@ -16,6 +16,7 @@ import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { UPDATE_DEFAULTS } from '@rediacc/shared/config/defaults';
 import { debugEnabled } from '../../utils/debug.js';
+import { deviceSwitchedOff } from './telemetry-switch.js';
 
 export interface SdkSetupResult {
   sdk: NodeSDK;
@@ -28,6 +29,17 @@ export interface SdkSetupResult {
   apiCallDuration: ReturnType<ReturnType<typeof metricsApi.getMeter>['createHistogram']>;
 }
 
+/** The last gate before the network: what is still queued when the device's switch goes off is dropped, not sent. */
+function dropWhenSwitchedOff<T, R extends { code: number }>(exporter: {
+  export(items: T, done: (result: R) => void): void;
+}): void {
+  const send = exporter.export.bind(exporter);
+  exporter.export = (items, done) => {
+    if (deviceSwitchedOff()) done({ code: 0 } as R);
+    else send(items, done);
+  };
+}
+
 export function setupOtelSdk(opts: {
   endpoint: string;
   serviceName: string;
@@ -36,8 +48,8 @@ export function setupOtelSdk(opts: {
   updateChannel?: string;
   region?: string;
   headers: Record<string, string>;
-  sessionId: string;
 }): SdkSetupResult {
+  // The resource also stands on the metrics, so it holds no ID.
   // Suppress OTel SDK diagnostic output unless debug is requested.
   if (!debugEnabled('otel')) {
     diag.setLogger(
@@ -56,7 +68,6 @@ export function setupOtelSdk(opts: {
     'os.type': process.platform,
     'runtime.name': 'nodejs',
     'runtime.version': process.version,
-    'session.id': opts.sessionId,
   });
 
   const traceExporter = new OTLPTraceExporter({
@@ -82,6 +93,10 @@ export function setupOtelSdk(opts: {
     headers: opts.headers,
     timeoutMillis: 5000,
   });
+
+  dropWhenSwitchedOff(traceExporter);
+  dropWhenSwitchedOff(metricExporter);
+  dropWhenSwitchedOff(logExporter);
 
   const sdk = new NodeSDK({
     resource,

@@ -60,6 +60,7 @@ import { opsExecutorService } from '../services/executor/ops-executor.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { REMOTE_RENET_PATH } from '../services/renet/renet-provisioner.js';
 import { knowsOrigin } from '../services/repo-migrate-license.js';
+import { childTelemetryEnv } from '../services/telemetry/telemetry-switch.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
@@ -490,6 +491,7 @@ function spawnRenetWithStdin(
 ): Promise<RenetRun> {
   return new Promise((resolve, reject) => {
     const child = spawn(renet, args, {
+      env: { ...process.env, ...childTelemetryEnv() },
       stdio: ['pipe', 'pipe', 'pipe'],
       signal,
       windowsHide: true,

@@ -16,7 +16,7 @@ export function configAccountOrigin(machineName: string): string {
   const origin = expectedAccountServerOrigin();
   if (origin) return origin;
   throw new Error(
-    `Cannot compare the licences on ${machineName} with this config's account server: "${getSubscriptionServerUrl()}" is not a URL`
+    `Cannot compare the licenses on ${machineName} with this config's account server: "${getSubscriptionServerUrl()}" is not a URL`
   );
 }
 

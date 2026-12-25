@@ -14,7 +14,7 @@ language: en
 
 The Hub provides per-user containerized environments behind OAuth2 sign-in. Users open one URL, authenticate with any OAuth2 provider and land in a personal container. Containers start on demand, each user gets an isolated Docker daemon, and idle sessions are checkpointed with CRIU so they resume in seconds.
 
-The Hub is configured entirely through labels on one service in a repository's `docker-compose.yml`. It runs as a service on the host, installed on the machine with `sudo renet hub install`.
+The Hub is configured entirely through labels on one service in a repository's `docker-compose.yml`. It runs as a service on the host, installed on the machine with `sudo renet hub install`, a command of the Rediacc agent on the machine.
 
 ## How it works
 
@@ -56,13 +56,15 @@ The Hub is configured entirely through labels on one service in a repository's `
 
    Each route needs its own Traefik router pointing at the Hub's port, 7112.
 
-2. Put the OAuth2 settings in `hub/.env` (see [Hub OAuth](/en/docs/hub-oauth)).
-3. Install the host unit, once, as root:
+2. Put the OAuth2 settings and `HUB_DOMAIN` in `hub/.env` (see [Hub OAuth](/en/docs/hub-oauth)). Set `HUB_ALLOWED_GROUPS` there as well, to the groups whose members may sign in, separated by commas: without it the Hub refuses every sign-in.
+3. Start the repository once with `rdc repo up`. Then install the host service on the machine, as root. Run the command in the folder of the compose file, because it reads the repository's settings from there:
 
    ```bash
-   sudo renet hub install /path/to/docker-compose.yml
-   systemctl daemon-reload && systemctl enable --now rediacc-hub
+   cd <folder of docker-compose.yml>
+   sudo env DOCKER_SOCKET="$DOCKER_SOCKET" REDIACC_NETWORK_ID="$REDIACC_NETWORK_ID" REDIACC_WORKING_DIR="$REDIACC_WORKING_DIR" renet hub install docker-compose.yml
    ```
+
+   `sudo env` takes along the settings that the shell already has, because `sudo` alone drops them. When a setting is missing without which the Hub cannot start, the command names it and writes nothing. Otherwise it also starts the Hub.
 
 ## Commands
 
@@ -71,8 +73,9 @@ The Hub is configured entirely through labels on one service in a repository's `
 | `sudo renet hub install <compose-file>` | Create the host service for the `install_as=systemd` services |
 | `sudo renet hub uninstall <compose-file>` | Remove the service. User data-roots are kept. |
 | `sudo renet hub gc <workspace-dir>` | Remove abandoned per-user data-roots (`--max-age`, `--dry-run`) |
-| `renet hub status` | JSON status of all containers |
-| `renet hub stop <username>` | Stop one user's container |
+| `sudo renet hub status` | JSON status of all containers |
+| `sudo renet hub stop <username>` | Stop one user's container |
+| `sudo renet hub signout <username>` | End one user's sign-in now. `--all` instead of the username ends every sign-in. |
 
 ## Start flags
 

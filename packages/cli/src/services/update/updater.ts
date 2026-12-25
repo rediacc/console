@@ -5,8 +5,10 @@ import { get as httpsGet } from 'node:https';
 import { dirname, join } from 'node:path';
 import { UPDATE_DEFAULTS } from '@rediacc/shared/config/defaults';
 import { WK_RELEASES_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import type { CliConsentTextName } from '@rediacc/shared/legal';
 import type { ReleaseChannel } from '@rediacc/shared/update/types';
 import { compareVersions } from '@rediacc/shared/utils';
+import { consentText } from '../../i18n/consent.js';
 import { type UpdateManifest } from '../../types/index.js';
 import { debugLog } from '../../utils/debug.js';
 import {
@@ -56,7 +58,24 @@ export function getManifestUrl(channel?: ReleaseChannel): string {
   return `${getReleasesBaseUrl()}/${ch}/manifest.json`;
 }
 
+/** A release host that refuses the country the request comes from. The message is the text the user reads. */
+class DownloadRefusedError extends Error {
+  constructor(public readonly textName: CliConsentTextName) {
+    super(consentText(textName));
+  }
+}
+
+/** The error of a download that was not answered with 200. */
+function httpError(status: number | undefined): Error {
+  if (status === 451) return new DownloadRefusedError('cliUpdateClosedPlace');
+  // A plain 403 is the block of the Cloudflare plan that allows no words of our own.
+  if (status === 403) return new DownloadRefusedError('cliDownloadRefused');
+  return new Error(`HTTP ${status}`);
+}
+
 export interface UpdateCheckResult {
+  /** The text of a refusal the user must see. Every other failed check stays silent. */
+  refusal?: string;
   updateAvailable: boolean;
   currentVersion: string;
   latestVersion?: string;
@@ -68,7 +87,10 @@ export interface UpdateResult {
   success: boolean;
   fromVersion: string;
   toVersion: string;
+  /** The i18n key of the failure, or the message of an error that has none. */
   error?: string;
+  /** The text of a refusal; it stands in the place of `error`. */
+  refusal?: string;
 }
 
 /**
@@ -92,7 +114,7 @@ function httpRequestBuffer(url: string, timeoutMs: number): Promise<Buffer> {
       }
 
       if (res.statusCode !== 200) {
-        reject(new Error(`HTTP ${res.statusCode}`));
+        reject(httpError(res.statusCode));
         return;
       }
 
@@ -143,7 +165,7 @@ export function downloadFile(
       }
 
       if (res.statusCode !== 200) {
-        reject(new Error(`HTTP ${res.statusCode}`));
+        reject(httpError(res.statusCode));
         return;
       }
 
@@ -223,6 +245,7 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
     // directions.
     //
     // Debug-only, so the user's experience is unchanged, but a broken manifest stops being undiagnosable.
+    if (err instanceof DownloadRefusedError) result.refusal = err.message;
     debugLog(`update check failed: ${err instanceof Error ? err.message : String(err)}`, 'update');
   }
 
@@ -431,6 +454,10 @@ function handleUpdateError(err: unknown): UpdateResult {
       toVersion: err.stagedVersion,
       error: 'commands.update.errors.binaryBusy',
     };
+  }
+  if (err instanceof DownloadRefusedError) {
+    telemetryService.trackEvent('update.manual.failed', { error: err.textName });
+    return { success: false, fromVersion: VERSION, toVersion: VERSION, refusal: err.message };
   }
   const message = err instanceof Error ? err.message : 'commands.update.errors.unknown';
   telemetryService.trackEvent('update.manual.failed', { error: message });

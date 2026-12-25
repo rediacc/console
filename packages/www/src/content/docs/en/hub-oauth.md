@@ -27,6 +27,9 @@ The Hub works with any standard OAuth2 provider. Settings are environment variab
 | `HUB_OAUTH_REDIRECT_URI` | Callback URL override, computed when empty | No |
 | `HUB_OAUTH_SCOPES` | Extra scopes, space-separated | No |
 | `HUB_SESSION_SECRET` | Hex string for signing session cookies, 32 bytes or more | Recommended |
+| `HUB_ALLOWED_GROUPS` | Groups whose members may sign in, separated by commas; `*` alone for everyone | Yes |
+| `HUB_OAUTH_GROUPS_PATH` | Dot path to the groups in the userinfo JSON, by default `groups` beside the username | No |
+| `HUB_ADMIN_USERS` | Usernames of administrators, separated by commas | No |
 
 The userinfo path is a dot-separated path into the JSON response. For `{"ocs":{"data":{"id":"alice"}}}`, use `ocs.data.id`.
 
@@ -60,7 +63,15 @@ HUB_OAUTH_USERINFO_PATH=login
 HUB_OAUTH_SCOPES=read:user
 ```
 
-Any user who can authenticate with the configured provider can open an environment. Restrict access at the provider, for example with a dedicated OAuth application or group policy.
+Signing in at the provider is not enough. The Hub lets a user in only when one of the user's groups is in `HUB_ALLOWED_GROUPS`. It reads the groups from the userinfo response, by default from the field `groups` beside the username. Without `HUB_ALLOWED_GROUPS` every sign-in is refused. The value `*` alone lets in everyone who can sign in at the provider.
+
+GitHub sends no groups in this response, so group names do not work with it, and `*` lets in every GitHub account. Use a provider that sends groups when access must be limited.
+
+A sign-in lasts 24 hours at most. It ends earlier at sign-out, with `sudo renet hub signout <username>` or `--all`, or when the Hub restarts with changed sign-in settings. Any other restart signs nobody out.
+
+Removing a user at the provider takes effect at the next sign-in. [Hub operations](/en/docs/hub-operations) shows how to end access now.
+
+Set `HUB_ALLOWED_GROUPS` in `hub/.env` first, then update the agent with `rdc machine setup <machine>`.
 
 ## Related
 

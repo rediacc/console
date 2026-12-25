@@ -24,12 +24,12 @@ proofs:
 
 # Portal Run Details
 
-Every stored run has a page at **/account/console/runs/:runId**, reached from the **Run details** link on a row of [Runs](/docs/portal-runs). Its title reads "command on machine", with the run id in small type below it.
+Every stored run has a page at **/account/console/runs/:runId**, reached from the **Run details** link on a row of [Runs](/en/docs/portal-runs). Its title reads "command on machine", with the run id in small type below it.
 
 ## Locked config
 <!-- proof: run-facts -->
 
-The output of a run is sealed under the organization's config key. While the config is locked, the page shows only a lock and **Unlock to view this run**, with the unlock prompt. Nothing about the run is read or drawn until the config is unlocked, because even the command and state would reveal what ran.
+The output of a run is encrypted with the organization's config key. While the config is locked, the page shows only a lock and **Unlock to view this run**, with the unlock prompt. Nothing about the run is read or drawn until the config is unlocked, because even the command and state would reveal what ran.
 
 ## Facts and steps
 <!-- proof: run-facts -->

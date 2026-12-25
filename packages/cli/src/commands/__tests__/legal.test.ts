@@ -238,6 +238,16 @@ describe('the legal command, human-readable output', () => {
     expect(out).toContain('commands.legal.notAccepted');
   });
 
+  it.each([
+    [{ registryCode: undefined, vatNumber: undefined }, 'commands.legal.entityNoNumbers'],
+    [{ registryCode: undefined }, 'commands.legal.entityNoCode'],
+    [{ vatNumber: undefined }, 'commands.legal.entityNoVat'],
+  ])('a record without a number gets the sentence without it: %o', async (absent, key) => {
+    const info = await collectLegalInfo();
+    const out = renderLegal({ ...info, entity: { ...info.entity, ...absent } });
+    expect(out).toContain(key);
+  });
+
   it('a document opens in the consent language, beside its English binding URL', async () => {
     setConsentLanguage('de');
     for (const doc of (await collectLegalInfo()).documents) {

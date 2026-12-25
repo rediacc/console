@@ -2,12 +2,17 @@
  * Profiling Service - Pyroscope continuous profiling for CLI.
  *
  * Lazy-loads @pyroscope/nodejs to avoid loading native modules when not needed.
- * Opt-out: Set REDIACC_TELEMETRY_DISABLED=1 to disable.
+ * Opt-out: telemetry-switch.ts decides, for the start and while the profiler runs.
  */
 
 import { createRequire } from 'node:module';
 import { DEFAULTS } from '@rediacc/shared/config';
 import { isDevBuild } from '../../utils/platform.js';
+import { deviceSwitchedOff, isTelemetryDisabled } from './telemetry-switch.js';
+
+/** How often a running profiler looks at the device's switch. Profiles are sent every 60 seconds. */
+const SWITCH_CHECK_MS = 5000;
+let switchCheck: NodeJS.Timeout | undefined;
 
 /** Minimal interface for @pyroscope/nodejs methods we use. */
 interface PyroscopeModule {
@@ -74,6 +79,7 @@ export function startProfiling(
   credentials: { user: string; pass: string },
   environment?: string
 ): void {
+  if (isTelemetryDisabled()) return;
   try {
     const pyroscope = loadPyroscope();
     if (!pyroscope) return;
@@ -93,6 +99,11 @@ export function startProfiling(
 
     pyroscope.startCpuProfiling();
     pyroscope.startHeapProfiling();
+    // A daemon outlives the command that started it, so the switch is read again while it runs. The library sends the profile it holds when it stops; nothing follows after that.
+    switchCheck = setInterval(() => {
+      if (deviceSwitchedOff()) void stopProfiling();
+    }, SWITCH_CHECK_MS);
+    switchCheck.unref();
   } catch {
     // Fail silently, native module may not be available
   }
@@ -102,6 +113,7 @@ export function startProfiling(
  * Stop profiling and flush data.
  */
 export async function stopProfiling(): Promise<void> {
+  clearInterval(switchCheck);
   try {
     const pyroscope = loadPyroscope();
     if (!pyroscope) return;

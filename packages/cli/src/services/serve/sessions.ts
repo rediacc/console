@@ -64,6 +64,8 @@ export interface SessionPrincipal {
   userId: string;
   userEmail: string;
   orgRole: 'owner' | 'admin' | 'member';
+  /** What the owner of the organization allows, as the account server reported it; absent means nothing. */
+  telemetry?: { servers?: boolean; statistics?: boolean };
   /** The token id the command was submitted under, for audit attribution. */
   tokenId?: string;
   /** The account server takes a daemon's account calls in the caller's name (a customer's own server says so). */

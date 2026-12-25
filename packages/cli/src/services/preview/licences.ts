@@ -44,17 +44,17 @@ export function buildLicenceListCommand(root = LICENSE_ROOT): string {
 /** Whether the blob's payload names a preview subscription; a payload that cannot be read is an error, never "not a preview". */
 function isPreviewBlob(blob: unknown, path: string): boolean {
   const payload = (blob as { payload?: unknown } | null)?.payload;
-  if (typeof payload !== 'string') throw new Error(`licence file ${path} has no payload`);
+  if (typeof payload !== 'string') throw new Error(`license file ${path} has no payload`);
   let subscriptionId: unknown;
   try {
     subscriptionId = (
       JSON.parse(Buffer.from(payload, 'base64').toString('utf8')) as { subscriptionId?: unknown }
     ).subscriptionId;
   } catch {
-    throw new Error(`licence file ${path} has an unreadable payload`);
+    throw new Error(`license file ${path} has an unreadable payload`);
   }
   if (typeof subscriptionId !== 'string') {
-    throw new Error(`licence file ${path} names no subscription`);
+    throw new Error(`license file ${path} names no subscription`);
   }
   return subscriptionId.startsWith(PREVIEW_SUBSCRIPTION_PREFIX);
 }
@@ -70,12 +70,12 @@ export function parseLicenceListing(output: string): LicenceFile[] {
     const tab = line.indexOf('\t');
     const path = tab < 0 ? line : line.slice(0, tab);
     const match = LICENCE_PATH.exec(path);
-    if (!match) throw new Error(`unexpected licence path in listing: ${path}`);
+    if (!match) throw new Error(`unexpected license path in listing: ${path}`);
     let blob: unknown;
     try {
       blob = JSON.parse(line.slice(tab + 1));
     } catch {
-      throw new Error(`licence file ${path} is not readable JSON`);
+      throw new Error(`license file ${path} is not readable JSON`);
     }
     files.push({
       path,

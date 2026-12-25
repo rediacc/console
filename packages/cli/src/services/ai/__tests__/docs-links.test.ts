@@ -28,6 +28,7 @@ it('keeps only the words of a link to a docs page that does not exist', () => {
     all('See undelete.')
   );
   expect(everySize('See [thaw](/en/docs/repo-thaw).')).toEqual(all('See thaw.'));
+  expect(everySize(`見 [解凍](${SITE}/zh-Hant/docs/repo-thaw)。`)).toEqual(all('見 解凍。'));
 });
 
 it('sends a bare address of such a page to the docs start page', () => {
@@ -38,6 +39,7 @@ it('leaves every real page, any language and any other address as written', () =
   for (const text of [
     `[Members](${SITE}/en/docs/account-management#members-and-roles)`,
     `[Mitglieder](${SITE}/de/docs/account-management)`,
+    `[成員](${SITE}/zh-Hant/docs/account-management)`,
     `${SITE}/en/docs/repo-freeze/`,
     `${SITE}/en/docs`,
     `[Terms](${SITE}/legal/terms) and https://example.com/en/docs/none`,

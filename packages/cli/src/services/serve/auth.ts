@@ -52,6 +52,8 @@ export interface IntrospectionResponse {
   orgRole?: string;
   /** The presented token's own id, which the audit event is attributed to. */
   tokenId?: string;
+  /** What the owner of the organization allows (private/account org-telemetry.service.ts). */
+  telemetry?: { servers?: boolean; statistics?: boolean };
   /** ISO instant the presented token expires; absent for a token with no expiry. */
   expiresAt?: string;
   /** A customer's own server: its daemon names the caller on account calls. */
@@ -332,6 +334,10 @@ export class AuthVerifier {
       userId: body.createdByUserId,
       userEmail: body.userEmail,
       orgRole: normalizeRole(body.orgRole),
+      telemetry: {
+        servers: body.telemetry?.servers === true,
+        statistics: body.telemetry?.statistics === true,
+      },
       // Carried into the audit event as onBehalfOfTokenId, so the account server attributes the command to THIS token's user rather than to the executor's own audit credential. Without it every proxied command is logged against the executor fleet, not the person who ran it.
       tokenId: body.tokenId,
       ...saidByTheServer(body),

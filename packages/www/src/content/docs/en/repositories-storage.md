@@ -64,7 +64,7 @@ Guardrails:
 
 - Auto-grow refuses when the pool's free space is below a reserve.
 - Auto-grow waits between two grows of the same repository and never passes `--max-quota`.
-- Nothing shrinks automatically. Reducing the maximum stays a manual, offline `repo resize`.
+- Nothing shrinks automatically. Reducing the maximum stays a manual `repo resize` with the repository unmounted.
 - A per-repository setting overrides the machine-wide default, and a repeated `policy set` changes only the flags passed.
 
 The same command sets [resource limits](/en/docs/repositories-limits).

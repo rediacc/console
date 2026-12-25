@@ -384,6 +384,21 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     "Propose stack labels from a repository's running containers. Reads only."
   ),
+  'telemetry off': row(
+    'R local tool',
+    CLICK,
+    'Stop sending usage data from this device. Changes state that its inverse command restores.'
+  ),
+  'telemetry on': row(
+    'R local tool',
+    CLICK,
+    'Allow usage data from this device again. Changes state that its inverse command restores.'
+  ),
+  'telemetry status': row(
+    'R local tool',
+    FREE,
+    'Show whether usage data is sent, and why. Reads only.'
+  ),
   'term connect': row(
     'R target handoff',
     CLICK,

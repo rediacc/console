@@ -4,26 +4,7 @@ import { overPlanNotice, type PlanMachines } from '../services/account/machine-v
 import { planName } from '../services/account/plan-name.js';
 import type { ClaimTerms } from '../services/account/subscription-device-auth.js';
 import { outputService } from '../services/core/output.js';
-import { telemetryService } from '../services/telemetry/telemetry.js';
 import { outputSubscriptionScope } from './subscription-scope-output.js';
-
-export function setSubscriptionTelemetryContext(input: {
-  subscriptionId?: string;
-  planCode?: string;
-  status?: string;
-  source: string;
-}): void {
-  if (!input.subscriptionId && !input.planCode && !input.status) {
-    return;
-  }
-
-  telemetryService.setUserContext({
-    subscriptionId: input.subscriptionId,
-    subscriptionPlanCode: input.planCode,
-    subscriptionStatus: input.status,
-    subscriptionSource: input.source,
-  });
-}
 
 /** The one terms line of the login summary: accepted, pending with an accept URL, or pending. */
 function termsSummaryLine(terms: ClaimTerms): string {

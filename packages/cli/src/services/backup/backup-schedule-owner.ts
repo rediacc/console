@@ -33,7 +33,7 @@ export function originMismatchRefusal(
 ): string | undefined {
   const foreign = recorded.filter((origin) => origin !== expected);
   if (foreign.length === 0) return undefined;
-  return `Refusing to push the backup schedule to ${machineName}: its deployed units are held to ${foreign.join(', ')}, but this config's account server is ${expected ? expected : 'unset'}, and renet would then refuse the licences those units run with. Re-run with --adopt-origin to move the units to this config's account server on purpose: rdc backup schedule -m ${machineName} --adopt-origin`;
+  return `Refusing to push the backup schedule to ${machineName}: its deployed units are held to ${foreign.join(', ')}, but this config's account server is ${expected ? expected : 'unset'}, and renet would then refuse the licenses those units run with. Re-run with --adopt-origin to move the units to this config's account server on purpose: rdc backup schedule -m ${machineName} --adopt-origin`;
 }
 
 /** Read the deployed units' recorded origins and refuse a push that would change them, before anything touches the machine. */

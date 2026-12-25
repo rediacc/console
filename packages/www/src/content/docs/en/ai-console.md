@@ -8,6 +8,13 @@ tags:
 subcategory: account
 order: 17
 language: en
+proofs:
+  - id: rediacc-ai-limits
+    ref: packages/shared/src/ai/rediacc-tier.ts#CREDIT_REFUSAL_MESSAGES
+    hash: 'cf678b7b1483'
+  - id: rediacc-ai-consent
+    ref: private/account/web/src/components/ai-credits/AiConsentCard.tsx#AiConsentCard
+    hash: '3f14567e91f0'
 ---
 
 The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked ([Config Storage](/en/docs/config-storage)).
@@ -27,13 +34,24 @@ An edited message keeps the earlier version, and the version arrows move between
 
 ## AI Providers
 
-The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config. The hosted command service opens them in its working memory to call the provider; the account server stores them only in encrypted form. With a self-hosted command service they stay on the organization's own servers.
+The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config, and the account server stores them only in encrypted form. For the chat, the hosted command service opens only the key of the provider in use, in its working memory ([what it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)). With a self-hosted command service, Rediacc cannot open them.
 
 1. Select **Add provider**, fill in the profile and save. Edit changes an existing profile, and a blank key keeps the stored one.
 2. Select **Test**. A real call must use a test tool and answer. The result shows pass or fail with a reason, the HTTP status, the latency and the observed capabilities (streaming, tools).
 3. Select **Make default** to set the profile the assistant starts with. **Remove** deletes it from the config.
 
 Providers are scoped to a config. Organization providers apply to every team without its own, and team providers take precedence for that team. Owners and admins manage the organization's providers, and team admins manage their team's. The model policy block on the same page restricts which models members may use.
+
+## Rediacc AI
+
+<!-- proof: rediacc-ai-limits, rediacc-ai-consent -->
+
+With Rediacc AI, an organization needs no provider key of its own. Rediacc chooses the model, and the calls are paid with credits. It is offered with the Enterprise plan, in the countries that the provider of the model allows.
+
+1. An owner or administrator opens **/account/ai-credits** and accepts the text on Rediacc AI for the organization. Members can read the text.
+2. The consent can be withdrawn on the same page or by email to [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI then stops for the organization.
+
+Anthropic Ireland, Limited answers the chat, and Cloudflare, Inc. passes it on. They are subprocessors of Rediacc, and the [Data Processing Agreement](/en/data-processing-agreement) names them. Known secrets are masked first; unknown secrets and personal data are not. Secrets with fewer than six characters are not always masked. Do not use Rediacc AI with special categories of personal data (for example health data) or information under professional secrecy. The [Privacy Policy](/en/privacy-policy) says how long text and records are kept.
 
 ## AI Usage and Credits
 

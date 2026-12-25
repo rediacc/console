@@ -13,7 +13,7 @@ const LINK = /\[([^\]\n]*)\]\(([^)\s]*)\)|https?:\/\/[^\s)\]>"'`]*[^\s)\]>"'`.,;
 const BEGUN =
   /(?:\[[^\]\n]{0,200}(?:\](?:\([^)\s]{0,400})?)?|h(?:t(?:t(?:p(?:s?|s?:\/{0,2}|s?:\/\/[^\s)\]>"'`]{0,400}))?)?)?)$/;
 
-const DOCS_PATH = /^\/[a-z]{2}(?:-[a-z]{2})?\/docs(?:\/([^/?#]*))?/i;
+const DOCS_PATH = /^\/[a-z]{2}(?:-[a-z]{2,4})?\/docs(?:\/([^/?#]*))?/i;
 const DOCS_HOME = `${WK_SITE_ORIGIN}/en/docs`;
 const SITE_HOST = new URL(WK_SITE_ORIGIN).host;
 /** A host models invent for our docs; there is none. */

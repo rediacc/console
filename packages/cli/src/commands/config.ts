@@ -8,6 +8,7 @@ import { configService } from '../services/config/config-resources.js';
 import { assertAgentKeepsLimits, assertPersonRecovers } from '../services/config/field-gate.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
+import { askTelemetryAtSetup } from '../services/telemetry/telemetry-question.js';
 import type { OutputFormat, RdcConfig } from '../types/index.js';
 import { excludes, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
@@ -363,6 +364,7 @@ ${t('help.examples')}
           await configFileStorage.update(configName, merged);
         }
         outputService.success(t('commands.config.init.success', { name: configName }));
+        await askTelemetryAtSetup();
       } catch (error) {
         handleError(error);
       }

@@ -45,7 +45,7 @@ rdc incident export <id> --stage final --format pdf --out ./reports
 | STIX 2.1 | A bundle of indicators for threat-intelligence tools |
 | PDF | A readable document with the disclaimer, a QR code and the report hash in every footer |
 
-PDF reports support Latin, Cyrillic, Turkish and Arabic text. Japanese, Korean and Chinese reports are refused.
+PDF reports work in every language of the website.
 
 ## Verify a report
 

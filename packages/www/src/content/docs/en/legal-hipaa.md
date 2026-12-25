@@ -10,7 +10,7 @@ order: 3
 language: en
 ---
 
-The Health Insurance Portability and Accountability Act (HIPAA) sets US standards for protecting patient health information (PHI) held by covered entities and their business associates. Full text: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
+The Health Insurance Portability and Accountability Act (HIPAA) sets US standards for safeguarding protected health information (PHI) held by covered entities and their business associates. Full text: [Public Law 104-191](https://www.govinfo.gov/content/pkg/PLAW-104publ191/html/PLAW-104publ191.htm).
 
 Rediacc supplies technical safeguards. HIPAA compliance also needs policies, risk analysis, training and agreements that no software provides.
 
@@ -35,9 +35,9 @@ Rediacc supplies technical safeguards. HIPAA compliance also needs policies, ris
 
 ## Business Associate Agreements
 
-Rediacc software runs on the customer's infrastructure, and repository data does not pass through Rediacc's systems. A BAA is typically needed with the infrastructure provider, such as a cloud or colocation host.
+Rediacc software runs on the customer's infrastructure. Repository data does not pass through Rediacc's systems, except hosted backups, which are encrypted with keys the customer holds, and what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read when the customer uses them. Rediacc itself offers no BAA. Rediacc AI must not be used with health data. A BAA is typically needed with the infrastructure provider, such as a cloud or colocation host.
 
-The optional config store syncs client-encrypted configs through Rediacc's servers, which cannot decrypt them. Whether Rediacc's account service needs a BAA depends on what the organization stores in it. Keep PHI out of config entries, repository names and tags, and confirm the position with counsel.
+The optional config store syncs client-encrypted configs through Rediacc's account server, which cannot decrypt them. Whether Rediacc's account service needs a BAA depends on what the organization stores in it. Keep PHI out of config entries, repository names and tags, and confirm the position with counsel.
 
 ## Development Copies
 

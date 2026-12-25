@@ -37,7 +37,7 @@ Typical stop and start per repository: 5-15 s for a small one, 20-45 s for a web
 A cold run is never silently downgraded to hot.
 
 - **Containers that did not stop.** The repository is refused. Failing to confirm counts as not stopped.
-- **An unreadable licence.** Such a repository is skipped without being stopped. If none is readable, the run is refused before anything stops.
+- **An unreadable license.** Such a repository is skipped without being stopped. If none is readable, the run is refused before anything stops.
 - **A second cold run on the same datastore.** A busy lock refuses it outright.
 
 If a run is interrupted while containers are down, they are started again before it exits, and machine recovery restarts them if the run is gone.
@@ -61,7 +61,7 @@ A run that outlasts its schedule interval does not queue another. Timer fires du
 | Downtime | None | Per-repository stop and start |
 | Frequency | Hourly or faster | Daily or weekly |
 
-Both write to the same chunk store, and shared cells are stored once. A repository can be on an hourly hot strategy and a weekly cold one. Strategies are on [Scheduled backups](/en/docs/backup-restore-schedules).
+Both write to the same chunk store, and data that both contain is stored once. A repository can be on an hourly hot strategy and a weekly cold one. Strategies are on [Scheduled backups](/en/docs/backup-restore-schedules).
 
 ## Related
 

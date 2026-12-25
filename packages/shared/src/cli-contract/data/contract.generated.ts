@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'f92330f13b8415b9';
+export const CLI_CONTRACT_VERSION = 'db6c32be073ba79c';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "f92330f13b8415b9",
+  "version": "db6c32be073ba79c",
   "languages": [
     "en"
   ],
@@ -1348,7 +1348,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "other",
       "descriptionKey": "commands.backup.purge.description",
-      "label": "Delete every stored backup snapshot of a repository from the backup store at once. The repository itself is kept.",
+      "label": "Delete every stored backup snapshot of a repository from the backup store, after the account's delay for deletions (7 days by default). The repository itself is kept.",
       "summaryKey": "commands.backup.purge.descriptionShort",
       "summary": "Delete every stored backup snapshot of a repository",
       "severity": "destructive",
@@ -12980,7 +12980,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.plan.upgrade.description",
-      "label": "Open the portal Subscription page, where the organization owner picks a plan, floating licences and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
+      "label": "Open the portal Subscription page, where the organization owner picks a plan, licenses and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
       "summaryKey": "commands.plan.upgrade.descriptionShort",
       "summary": "Open the portal page to upgrade the plan",
       "severity": "none",
@@ -13081,7 +13081,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.preview.status.description",
-      "label": "Show the active preview, its licence end date, the servers on its server agent and the way back.",
+      "label": "Show the active preview, its license end date, the servers on its server agent and the way back.",
       "summaryKey": "commands.preview.status.descriptionShort",
       "summary": "Show the active preview",
       "severity": "none",
@@ -14295,7 +14295,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.template.apply.description",
-      "label": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANT: Rediaccfile MUST use 'renet compose': 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost. Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+      "label": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: `up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }`. IMPORTANT: Rediaccfile MUST use `renet compose`: 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost. Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
       "summaryKey": "commands.repo.admin.template.apply.descriptionShort",
       "summary": "Apply a template to a repository",
       "severity": "caution",
@@ -15420,7 +15420,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.delete.purgeBackupsOption",
-          "label": "Also delete the repository's cloud backups now, instead of letting them expire"
+          "label": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire"
         },
         {
           "flags": "-y, --yes",
@@ -15683,7 +15683,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.down.description",
-      "label": "Stop repository Docker containers (runs Rediaccfile down via renet compose). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
+      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
       "summaryKey": "commands.repo.down.descriptionShort",
       "summary": "Stop repository Docker containers",
       "severity": "destructive",
@@ -20725,7 +20725,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.up.description",
-      "label": "Deploy or update a repository (mount, run Rediaccfile up which calls renet compose). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.",
+      "label": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.",
       "summaryKey": "commands.repo.up.descriptionShort",
       "summary": "Deploy or update a repository",
       "severity": "caution",
@@ -21944,7 +21944,7 @@ export const CLI_CONTRACT: CliContract = {
             "yes": "true"
           },
           "descriptionKey": "commands.server.install.examples.lan",
-          "label": "Install on a LAN machine with its own TLS certificate and a licence certificate file."
+          "label": "Install on a LAN machine with its own TLS certificate and a license certificate file."
         }
       ],
       "keywords": [
@@ -21963,7 +21963,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
-      "mcpExcludeReason": "Long interactive install that registers machines, mints a licence and prints a one-time key bundle; use the CLI.",
+      "mcpExcludeReason": "Long interactive install that registers machines, mints a license and prints a one-time key bundle; use the CLI.",
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
@@ -22254,6 +22254,129 @@ export const CLI_CONTRACT: CliContract = {
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": "repo-ref"
+    },
+    {
+      "path": [
+        "telemetry",
+        "off"
+      ],
+      "pathKey": "telemetry off",
+      "domain": "telemetry",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.telemetry.off.description",
+      "label": "Stop sending usage data from this device: no reports about commands and errors, and no profiles. This stays until the next yes. A job that already runs on a machine keeps the setting it started with. Other people and other devices have their own switch.",
+      "summaryKey": "commands.telemetry.off.descriptionShort",
+      "summary": "Stop sending usage data from this device",
+      "severity": "caution",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "telemetry",
+        "on"
+      ],
+      "pathKey": "telemetry on",
+      "domain": "telemetry",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.telemetry.on.description",
+      "label": "Show the question about usage data and store the answer. Only a person at a terminal can answer it, not a script, a CI job or an AI agent. The environment variables REDIACC_TELEMETRY_DISABLED=1 and CI keep usage data off even after a yes.",
+      "summaryKey": "commands.telemetry.on.descriptionShort",
+      "summary": "Allow usage data from this device",
+      "severity": "caution",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "telemetry",
+        "status"
+      ],
+      "pathKey": "telemetry status",
+      "domain": "telemetry",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.telemetry.status.description",
+      "label": "Show whether usage data is on or off on this device, and what decides it.",
+      "summaryKey": "commands.telemetry.status.descriptionShort",
+      "summary": "Show whether usage data is sent, and why",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--json",
+          "long": "json",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.json",
+          "label": "Print machine-readable JSON"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
     },
     {
       "path": [
@@ -23798,6 +23921,14 @@ export const CLI_CONTRACT: CliContract = {
       "groupDescriptionShort": "Stack labels of a repository",
       "groupDescriptionKey": "commands.stack.description",
       "groupDescription": "Stack labels tell Rediacc which security advisories concern a repository, so an urgent fix reaches the right team first and the agent starts from the right component. Labels come from a predefined list of advisory components and are stored unencrypted."
+    },
+    {
+      "name": "telemetry",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.telemetry.descriptionShort",
+      "groupDescriptionShort": "Switch the usage data of this device off or on",
+      "groupDescriptionKey": "commands.telemetry.description",
+      "groupDescription": "The switch for usage data (telemetry). Nothing is sent from this device before you said yes. Your answer counts for this whole device: for every config and every command of your user account here. It is stored on this device only and is never synced."
     },
     {
       "name": "term",

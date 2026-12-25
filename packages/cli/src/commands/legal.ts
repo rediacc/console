@@ -39,9 +39,9 @@ export interface LegalInfo {
   acceptedUnreachable: boolean;
   entity: {
     legalName: string;
-    registryCode: string;
+    registryCode?: string;
     registerName: string;
-    vatNumber: string;
+    vatNumber?: string;
     registeredAddress: string;
   };
   thirdPartyNotices: string;
@@ -180,6 +180,23 @@ function acceptedLine(info: LegalInfo): string {
     : t('commands.legal.notAccepted');
 }
 
+/** The entity sentence: an absent optional value drops out with its label. */
+function entityLine({ entity }: LegalInfo): string {
+  const vars = {
+    // What the record states beyond the invoice fields, for a sentence that names it.
+    ...(LEGAL_ENTITY as { facts?: Readonly<Record<string, string>> }).facts,
+    name: entity.legalName,
+    code: entity.registryCode,
+    register: entity.registerName,
+    vat: entity.vatNumber,
+    address: entity.registeredAddress,
+  };
+  if (entity.registryCode && entity.vatNumber) return t('commands.legal.entity', vars);
+  if (entity.registryCode) return t('commands.legal.entityNoVat', vars);
+  if (entity.vatNumber) return t('commands.legal.entityNoCode', vars);
+  return t('commands.legal.entityNoNumbers', vars);
+}
+
 export function renderLegal(info: LegalInfo): string {
   const lines = [t('commands.legal.documentsTitle')];
   for (const doc of info.documents) {
@@ -206,13 +223,7 @@ export function renderLegal(info: LegalInfo): string {
   lines.push(
     acceptedLine(info),
     '',
-    t('commands.legal.entity', {
-      name: info.entity.legalName,
-      code: info.entity.registryCode,
-      register: info.entity.registerName,
-      vat: info.entity.vatNumber,
-      address: info.entity.registeredAddress,
-    }),
+    entityLine(info),
     t('commands.legal.credits', { command: info.thirdPartyNotices })
   );
   return lines.join('\n');

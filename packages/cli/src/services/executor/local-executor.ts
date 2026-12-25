@@ -33,8 +33,7 @@ import {
   parseConvergeReport,
   routerRefreshAfterPass,
 } from '../renet/runtime-converge.js';
-import { fetchOtlpCredentials } from '../telemetry/otlp-credentials.js';
-import { isTelemetryDisabled } from '../telemetry/telemetry.js';
+import { type AgentTelemetry, agentTelemetry } from '../telemetry/otlp-credentials.js';
 import { pushRenetRunStep, runCommandKindSession } from './command-kind-session.js';
 import { runJobExecution, runsOutsideJob } from './detached-execution.js';
 import { resolveExtraMachines } from './extra-machines.js';
@@ -194,12 +193,12 @@ class LocalExecutorService {
    * Thin wrapper around `buildRemoteRenetCommand` that pulls the
    * environment-detection logic from the service instance. Kept as a
    * class method so call sites don't need to recompute `isDevelopment`
-   * / `isTelemetryDisabled` themselves.
+   * themselves.
    */
   private buildRemoteCommand(
     remoteRenetPath: string,
+    telemetry: AgentTelemetry,
     eventsMode?: boolean,
-    otlpCreds?: { user: string; pass: string } | null,
     envSecrets?: Record<string, string>,
     kubeconfig?: string,
     timeoutMs?: number
@@ -209,8 +208,7 @@ class LocalExecutorService {
       eventsMode,
       timeoutMs,
       isDevelopment: detectEnvironment() === 'development',
-      telemetryDisabled: isTelemetryDisabled(),
-      otlpCreds,
+      telemetry,
       envSecrets,
       kubeconfig,
     });
@@ -222,9 +220,8 @@ class LocalExecutorService {
     vault: string,
     options: ExecuteOptions
   ): Promise<ExecuteResult> {
-    // Fetch OTLP credentials so renet inherits them as env vars and its telemetry init picks them up. Skip the fetch entirely when telemetry is opted out, no wasted network round-trip, no credentials in memory to accidentally propagate downstream. `buildRemoteCommand`
-    // still injects `REDIACC_TELEMETRY_DISABLED=1` for the remote end.
-    const otlpCreds = isTelemetryDisabled() ? null : await fetchOtlpCredentials();
+    // The telemetry login goes to renet only after the yes of the organization; otherwise renet gets the off signal.
+    const telemetry = await agentTelemetry();
     const repoRef =
       typeof options.params?.repository === 'string' ? options.params.repository : undefined;
     const envSecrets = await resolveEnvSecrets(repoRef);
@@ -233,8 +230,8 @@ class LocalExecutorService {
       : undefined;
     const { command, stdinPrefix } = this.buildRemoteCommand(
       remoteRenetPath,
+      telemetry,
       options.eventsMode,
-      otlpCreds,
       envSecrets,
       kubeconfig,
       resolveRenetTimeoutMs(options.functionName, options.timeout)
@@ -447,6 +444,7 @@ class LocalExecutorService {
       exitCode: result.exitCode,
       durationMs: result.durationMs,
       error: result.success ? undefined : result.error,
+      params: options.params,
     });
   }
 

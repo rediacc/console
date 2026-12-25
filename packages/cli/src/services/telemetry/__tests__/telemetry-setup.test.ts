@@ -3,11 +3,13 @@
  * (exporter-logs-otlp-http 0.301, sdk-logs and sdk-metrics 3.1) is only proven when a trace, a log record and a
  * metric each reach /v1/<signal> over the real exporters.
  */
+import { rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { SeverityNumber } from '@opentelemetry/api';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setupOtelSdk } from '../telemetry-setup.js';
+import { telemetrySwitchPath, writeTelemetryAnswer } from '../telemetry-switch.js';
 
 let server: Server | undefined;
 
@@ -51,9 +53,9 @@ describe('setupOtelSdk against a local collector', () => {
       serviceVersion: '0.0.0-dev',
       environment: 'test',
       headers: {},
-      sessionId: 'session-test',
     });
 
+    writeTelemetryAnswer('on');
     setup.tracer.startSpan('smoke').end();
     setup.logger.emit({
       severityNumber: SeverityNumber.INFO,
@@ -72,5 +74,28 @@ describe('setupOtelSdk against a local collector', () => {
     expect(bodies.get('/v1/traces')).toContain('smoke');
     // A value that is no number arrives as one: up to exporter 0.302 it left as null.
     expect(bodies.get('/v1/logs')).toContain('{"key":"ratio","value":{"doubleValue":"NaN"}}');
+  });
+
+  it('sends nothing that is still queued when the device is switched off meanwhile', async () => {
+    const { endpoint, paths } = await collector();
+    const setup = setupOtelSdk({
+      endpoint,
+      serviceName: 'rdc-test',
+      serviceVersion: '0.0.0-dev',
+      environment: 'test',
+      headers: {},
+    });
+    writeTelemetryAnswer('on');
+    setup.tracer.startSpan('queued').end();
+    setup.commandCounter.add(1);
+    writeTelemetryAnswer('off');
+    try {
+      setup.logger.emit({ severityNumber: SeverityNumber.INFO, body: 'late' });
+      await setup.metricReader.forceFlush();
+      await setup.sdk.shutdown();
+    } finally {
+      rmSync(telemetrySwitchPath());
+    }
+    expect(paths).toEqual([]);
   });
 });

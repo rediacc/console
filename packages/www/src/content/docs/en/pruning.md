@@ -43,7 +43,7 @@ Right before each delete the machine and every config are read again. An image t
 
 In the web console, and through `rdc serve`, a run reads one config only. It lists the images that config archived itself and deletes none. Run the command with `rdc` on a computer to delete them.
 
-### Phase 3: `--prune-unknown` (surgical)
+### Delete unknown images with `--prune-unknown`
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
@@ -51,6 +51,8 @@ rdc machine prune server-1 --prune-unknown
 ```
 
 Repositories created before the state mirror existed and not remounted since show as `unknown` in `rdc repo list -m`, whatever they are. Review the dry run before deleting.
+
+Starting a fork with `rdc repo up` records that it is a fork, and `--prune-unknown` never deletes a recorded fork. Only a repository that a config names can be started this way. An original repository is protected only by a config that this computer can read. When an image on the list belongs to a config on another computer, do not run the command here without `--dry-run`: the run can delete that image.
 
 The run lists the GUID, size and age of each image and the configs it read. Configs on other computers are not among them, so an image one of those uses can be on the list.
 
@@ -73,14 +75,10 @@ rdc config prune --refs-only
 | Flag | Effect |
 |------|--------|
 | `--purge-archived` | Delete every archived repository with its disk key, regardless of grace. Backups of these repositories can then no longer be opened. Asks first, and agents are refused |
-| `--orphan-repos` | Remove repository entries placed on no machine. Their credentials are lost for good, so run `rdc config reconcile` first |
+| `--orphan-repos` | Remove repository entries placed on no machine. Their disk keys are lost for good, so run `rdc config reconcile` first |
 | `--gone-machine-repos` | Archive entries placed on a machine no longer in the config. Selects only this bucket |
 
 Active resources, credentials, the account block and known hosts are never touched.
-
-## Migration: state-mirror backfill
-
-The mirror behind `--prune-unknown` is written at fork time and on every repository state save, so a legacy repository never remounted has none. Backfilling is an operator task on the machine: `sudo renet repository backfill-state-mirror --mark-as-fork <guid>,...`.
 
 ## Safety
 

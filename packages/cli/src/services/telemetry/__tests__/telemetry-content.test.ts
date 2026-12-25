@@ -1,14 +1,16 @@
 /** No span attribute, span status or log record of the service carries typed text, a secret or an address. */
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { currentRequestTelemetry, runWithRequestTelemetry } from '../request-telemetry.js';
 import { telemetryService } from '../telemetry.js';
+import { writeTelemetryAnswer } from '../telemetry-switch.js';
 
 const TYPED = 'S3NTINEL-typed';
 const FOREIGN = 'rdt_0123456789abcdef0123';
 let sent: unknown[];
 
 beforeEach(() => {
+  writeTelemetryAnswer('on');
   sent = [];
   const record = (...args: unknown[]) => sent.push(args);
   Object.assign(telemetryService, {
@@ -62,6 +64,32 @@ describe('what the telemetry service sends', () => {
     telemetryService.trackEvent('update.apply.failed', { error: failure().message });
     expectClean();
     telemetryService.endCommand('repo exec', { success: true });
+  });
+
+  it('names nobody: only the organization of the request, and no name of the config in an error', () => {
+    const count = vi.fn();
+    Object.assign(telemetryService, { commandCounter: { add: count } });
+    const run = (statistics: boolean, spanKey: string) =>
+      runWithRequestTelemetry({ orgId: 'org-1', servers: true, statistics }, () => {
+        telemetryService.startCommand('repo status', {
+          spanKey,
+          inputs: () => ({ args: [], options: {}, names: ['web-01', 'shop'] }),
+        });
+        telemetryService.endCommand(
+          'repo status',
+          { success: false, error: 'shop on web-01 is down', duration: 5 },
+          spanKey
+        );
+      });
+    run(true, 'a');
+    expect(payload()).toContain('org-1');
+    expect(payload()).toContain('is down');
+    expect(payload()).not.toMatch(/web-01|shop|user\.id|email|team|subscription|session/);
+    // The statistics carry no ID, and only while the owner allows them.
+    expect(count).toHaveBeenCalledWith(1, { 'cli.command': 'repo status', 'cli.success': false });
+    run(false, 'b');
+    expect(count).toHaveBeenCalledTimes(1);
+    Object.assign(telemetryService, { commandCounter: null });
   });
 
   it('an error inside a request, with a value that was filled in after the span opened', () => {

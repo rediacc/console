@@ -23,8 +23,8 @@ Config storage keeps an organization's CLI configs in sync across devices and te
 
 ## How it works
 
-- **Organization key.** One key encrypts every team's configs. Each member holds a sealed copy.
-- **Unlock keys.** A PRF passkey or the recovery code. Any one opens the config.
+- **Organization key.** By default, one key encrypts every team's configs. Each member holds a sealed copy.
+- **Ways to unlock.** An unlock key, which is a passkey that opens the vault, or the recovery code. Either one opens the config.
 - **Approval keys.** Any passkey. It signs dangerous commands and never opens the config.
 
 Unlocking is per device. After one unlock, daily CLI work needs no passkey tap.
@@ -33,7 +33,7 @@ Unlocking is per device. After one unlock, daily CLI work needs no passkey tap.
 
 Prerequisites: two-factor authentication on the account, a passkey provider with PRF support (or a phone over QR), and Chrome 133+, Edge 133+, Firefox 130+ or Safari 17+.
 
-1. Open **Config Storage** in the portal sidebar and click **Set Up Config Storage**.
+1. Open **Vault** in the portal settings and click **Set up the vault**.
 2. Register an unlock key and click **Create config store**.
 3. Save the **recovery kit**. Setup does not complete without it.
 4. Add a second unlock key, so losing one device is not a lockout.
@@ -55,11 +55,11 @@ A dangerous command changes or deletes data on a machine or repository.
 
 - **Safe mode (default).** Each dangerous command asks for one tap of the approval key, valid for that command once.
 - **Dangerously allow.** Off by default. An owner or admin enables it for the organization, then a member switches it on for 15 minutes to 8 hours. A banner shows until it ends.
-- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes.
+- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question.
 
 ## Configs per team
 
-An organization setting decides how many configs a team may hold. An owner or admin changes it on the Config Storage page after confirming their identity.
+An organization setting decides how many configs a team may hold. An owner or admin changes it on the Vault page after confirming their identity.
 
 | Setting | Behaviour |
 |---|---|
@@ -97,6 +97,8 @@ When another member pushes, the portal learns of the new version within five min
 
 ## Team isolation
 <!-- proof: config-isolation -->
+
+Moving to one vault per team is not available in this version.
 
 An organization owner can give each team its own config store and key. The owner confirms with a passkey, then keeps the page open while the browser moves every saved version of each team's configs under that team's new key. A recovery kit is shown once at the end and opens every new store. Anyone who held the organization key before the change keeps it, so what they already captured stays readable; isolation protects what is written afterwards.
 

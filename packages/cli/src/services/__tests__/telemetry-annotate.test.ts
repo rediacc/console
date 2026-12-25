@@ -10,6 +10,7 @@ import {
   runWithRequestTelemetry,
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
+import { writeTelemetryAnswer } from '../telemetry/telemetry-switch.js';
 
 interface FakeSpan {
   setAttributes: ReturnType<typeof vi.fn>;
@@ -18,6 +19,7 @@ interface FakeSpan {
 }
 
 function installTracer(): FakeSpan[] {
+  writeTelemetryAnswer('on');
   const spans: FakeSpan[] = [];
   const tracer = {
     startSpan: () => {

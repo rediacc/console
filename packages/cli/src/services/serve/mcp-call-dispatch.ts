@@ -27,6 +27,7 @@ import { targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
 import { type KeySource, resultKeyReader, tailKeyReader } from './request-keys.js';
 import { openingSteps, type RequestTiming } from './request-timing.js';
+import { telemetryOrgOf } from './route-span.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
 import { sliceRecorderOf } from './sliced-config.js';
 
@@ -254,11 +255,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
         config: handle.config,
         beforeMachineCall: flush,
         ...callerOf(deps.mode, principal),
-        caller: {
-          userId: principal.userId,
-          orgId: principal.orgId,
-          userEmail: principal.userEmail,
-        },
+        telemetryOrg: telemetryOrgOf(principal),
         requestId,
         ...(call.forensicsTicket ? { forensicsTicket: call.forensicsTicket } : {}),
         ...(run.background ? { background: true } : {}),

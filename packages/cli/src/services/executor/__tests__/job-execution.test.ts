@@ -536,7 +536,7 @@ describe('the command span carries the job (Design 13)', () => {
   const annotated = () =>
     vi.spyOn(telemetryService, 'annotateCommand').mockImplementation(() => undefined);
 
-  it('records the id, function, follow kind and outcome of a job that ended inside the attach', async () => {
+  it('records the function, follow kind and outcome, and never the id, of a job that ended inside the attach', async () => {
     const spy = annotated();
     script(answer(handleLine() + event({ type: 'log', msg: 'up' }) + trailer('succeeded', 0)));
 
@@ -545,7 +545,6 @@ describe('the command span carries the job (Design 13)', () => {
     expect(spy).toHaveBeenCalledTimes(1);
     const attrs = spy.mock.calls[0]?.[0];
     expect(attrs).toMatchObject({
-      'rediacc.job.id': JOB_ID,
       'rediacc.job.function': 'repository_up',
       'rediacc.job.follow': 'attached-finished',
       'rediacc.job.outcome': 'succeeded',

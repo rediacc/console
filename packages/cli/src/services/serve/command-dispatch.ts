@@ -57,7 +57,7 @@ import { RequestIdMinter, withInvocationMinter } from '../jobs/attach.js';
 import {
   currentRequestTelemetry,
   runWithRequestTelemetry,
-  type TelemetryCaller,
+  type TelemetryOrg,
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { missingMandatoryProblem, optionValueProblem } from './contract-values.js';
@@ -126,11 +126,8 @@ export interface DispatchArgs {
    * none); a daemon omits it and runs against its enrolled config file.
    */
   config?: RdcConfig;
-  /**
-   * Who asked, as the account server introspected the caller. Telemetry attributes
-   * the command's spans to this and not to the executor's own token.
-   */
-  caller?: TelemetryCaller;
+  /** The organization the command runs for and what its owner allows, for the telemetry (telemetryOrgOf). */
+  telemetryOrg?: TelemetryOrg;
   /**
    * The single-use forensics read ticket of the request (PLAN-forensics-investigation D8): the
    * forensics reads redeem it once and read as the approving owner's agent. Absent, those reads
@@ -657,7 +654,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   const parseInContext = () => withCallerPrincipal(args, () => runInRequestContext(context, parse));
   // The forensics reads of this dispatch see its ticket, or null so that they refuse.
   const outcome = await runWithRequestTelemetry(
-    args.caller,
+    args.telemetryOrg,
     () =>
       withInvocationMinter(minter, () =>
         withForensicsTicket(args.forensicsTicket ?? null, () => parseInContext())

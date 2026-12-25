@@ -10,15 +10,15 @@ order: 8.3
 language: en
 ---
 
-# Security
+# Config storage security
 
-Config storage is built so that a compromise of the server's storage or code does not expose a config. This page states what is protected, what no design can stop and how to resolve common errors.
+Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors.
 
 ## What is protected
 
 Stored configs stay confidential against a compromise of the server: it holds no organization key, no unlock secret and no private key. Every config is bound to its store, team and version, so the server cannot swap or alter one undetected.
 
-Teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read.
+By default, teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read. [Team isolation](/en/docs/config-storage#team-isolation) gives each team its own key.
 
 ## What no design can stop
 
@@ -29,6 +29,7 @@ Developer tools on a person's own unlocked browser, a script running in the page
 | The server can | The server cannot |
 |---|---|
 | See config ids, teams, version numbers, timestamps, blob sizes, field counts and types, and client IP addresses | See machine, repository or storage names (they are blinded) or any config value |
+| See the number of sealed parts of a config (each machine, repository and AI provider is a part of its own, and so are settings and keys), and so see that a part was added or removed | See the name of a part |
 | Refuse, delay or delete configs and their history | Serve one config's content as another's, or edit it, without the device detecting it |
 | Serve an old version to a device that never saw a newer one | Serve the CLI a version older than one it already saw |
 
@@ -36,12 +37,12 @@ Developer tools on a person's own unlocked browser, a script running in the page
 
 - The organization key stays inside one background worker of the browser and cannot be exported. One unlock serves every open tab.
 - Secrets appear masked, and one value at a time is revealed for 2 minutes.
-- The config locks on request, on sign-out, or after the idle time the member chooses (5 minutes to 4 hours, default 30), capped by the organization. A lock also ends command sessions and Dangerously allow.
+- The config locks on request, on sign-out, or after the idle time the member chooses (5 minutes to 4 hours, 30 minutes by default), capped by the organization. A lock also ends command sessions and Dangerously allow.
 
 ## Other safeguards
 
 - **Deletion needs knowledge.** Removing a committed value requires proving the value was known, so an agent with partial access cannot silently drop fields.
-- **Rotating tokens.** Config tokens rotate on every request, are bound to the IP address of first use and expire after 7 days.
+- **Rotating tokens.** Config tokens rotate on every request, are bound to the IP address of first use and expire after 7 days without use.
 - **Sealed at rest.** The local cache and token files hold secrets only as ciphertext under a key in the OS keyring, so a copied config file or backup does not expose them while sealing is on (`rdc config seal off` and `REDIACC_SECRET_STORE=file` turn it off; see [Config storage sync](/en/docs/config-storage-sync)).
 - **Revocation.** Removing a member deletes their keys and tokens at once. What they already pulled stays on their device, and the next key change keeps their old key from opening later versions.
 

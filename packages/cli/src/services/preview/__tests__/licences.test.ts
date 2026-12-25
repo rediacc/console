@@ -86,7 +86,7 @@ describe('parseLicenceListing', () => {
     expect(() => parseLicenceListing(`${path('g1', PREVIEW_KEY)}\t{not json`)).toThrow(
       /not readable JSON/
     );
-    expect(() => parseLicenceListing(`/etc/passwd\t{}`)).toThrow(/unexpected licence path/);
+    expect(() => parseLicenceListing(`/etc/passwd\t{}`)).toThrow(/unexpected license path/);
   });
 
   it('refuses a file whose payload is missing, undecodable or names no subscription', () => {

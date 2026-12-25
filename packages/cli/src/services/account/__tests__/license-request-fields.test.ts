@@ -148,6 +148,7 @@ describe('what a license request carries', () => {
       'grandGuid',
       'kind',
       'machineId',
+      'placeStatement',
       'repositoryGuid',
       'requestedSizeGb',
       'termsAcceptance',

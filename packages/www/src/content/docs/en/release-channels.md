@@ -48,9 +48,9 @@ rdc update --channel stable
 
 The root administrator of a deployment sets the oldest client versions the service accepts at **/account/admin/version-policy**, so a release can be retired without waiting for every installation to update. Each client type (CLI, desktop and web) has its own row.
 
-1. **Add policy** creates the row for a client type that has none.
+1. **Add** with the name of the client type, beside **Add policy for:**, opens a new row for a client type that has none.
 2. **Edit** sets the **Min Version**, below which the service refuses the client, and the **Warn Version**, below which the client is told to update.
-3. **Save** records the change with the time and the administrator who made it.
+3. **Save**, or **Add** in a new row, records the change with the time and the administrator who made it.
 
 ## Related
 

@@ -26,7 +26,7 @@ Backups are limited by concurrency rules, by retention policy and by a storage q
 
 ## Retention
 
-Declare retention with `rdc backup retention set` and the flags `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` or `--keep-within`. Retention is enforced server-side. Preview a policy with `rdc backup retention preview`. `rdc backup retention clear` removes the policy, and every snapshot is then kept. Each plan has its own ceiling for these values.
+Declare retention with `rdc backup retention set` and the flags `--keep-last`, `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly` or `--keep-within`. Retention is enforced server-side. Preview a policy with `rdc backup retention preview`. `rdc backup retention clear` removes the policy, and the default of the plan or server applies again. Each plan has its own ceiling for these values.
 
 ## Storage quota
 
@@ -42,7 +42,7 @@ The quota is checked before data moves. A snapshot that would exceed it is refus
 
 ## When a subscription lapses
 
-Backup storage becomes read-only. Existing snapshots stay readable, and no new ones upload. The data is kept for **60 days** after the lapse and then removed in one sweep. An open refund on the organization pauses the sweep.
+Backup storage becomes read-only. Existing snapshots stay readable, and no new ones upload. When a paid plan ends and the account moves to the Free plan, the data is kept for at least **30 days** and then deleted. When a subscription expires without that move, the data is kept for **60 days**. A suspension by itself deletes nothing. A refund on the subscription pauses the deletion.
 
 Machine-to-machine copies made with `rdc repo push` do not use this quota. They land in the destination datastore and are bounded by its free space.
 

@@ -12,16 +12,16 @@ language: en
 
 > **When The Lights Go Out, Your Business Stays On.**
 
-**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. As a startup, these scenarios represent potential applications rather than completed case studies.
+**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. Rediacc is a startup, and these scenarios are potential applications, not completed case studies.
 
-**Crisis Scenario:** A massive blackout affected Spain and Portugal on April 28, 2025, triggered by a damaged transmission line in France. The power outage brought down critical IT infrastructure, causing major banks and tech companies to lose access to their systems.
+**Crisis Scenario:** A massive blackout affected Spain and Portugal on April 28, 2025, after a fast rise of the voltage in the Spanish grid. The power outage brought down critical IT infrastructure, causing major banks and tech companies to lose access to their systems.
 
 ## The Problem
 
 The Iberian power grid faced a catastrophic failure cascade:
 
-* A **fire in southwest France** damaged a critical transmission line
-* The damage caused **sudden disconnection** of cross-border interconnections
+* The **voltage in the grid rose** quickly and out of control
+* Power plants, most of them in Spain, **disconnected one after another**
 * Spain and Portugal became **electrically isolated** from the European grid
 
 **Impact on Businesses:**
@@ -39,8 +39,8 @@ The Iberian power grid faced a catastrophic failure cascade:
 The IT service disruption led to:
 * **Financial transactions were delayed** across the country
 * Critical business data was out of reach for hours
-* Major e-commerce platforms experiencing complete shutdown
-* Customer service systems failing across multiple industries
+* Major e-commerce platforms were completely down
+* Customer service systems failed across multiple industries
 
 ## Rediacc Solution
 

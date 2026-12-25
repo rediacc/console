@@ -932,7 +932,7 @@
         "verifyFailureWarning": "{{count}} repository(ies) failed their last backup verify.",
         "missedTargetSection": "Repositories that missed their backup target",
         "missedTargetWarning": "{{count}} repository(ies) missed their backup target on the latest run.",
-        "licenseDetailUnreadable": "The listing carries no readable licence detail (renet predates the licenses section, or an entry is malformed), so blocked-backup and renewal state are unknown.",
+        "licenseDetailUnreadable": "The listing carries no readable license detail (renet predates the licenses section, or an entry is malformed), so blocked-backup and renewal state are unknown.",
         "noMemoryCap": "{{count}} repositories run with no memory cap, so any one of them can take the host's memory: {{names}}. Set one with rdc repo policy set <ref> --memory-max <size>"
       },
       "gpu": {
@@ -1165,7 +1165,7 @@
         "updated": "ACME cert cache updated from {{machine}} ({{count}} certs)"
       },
       "up": {
-        "description": "Deploy or update a repository (mount, run Rediaccfile up which calls renet compose). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.",
+        "description": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.",
         "descriptionShort": "Deploy or update a repository",
         "skipCheckpointOption": "Skip CRIU checkpoint restore even if checkpoint data exists (force fresh start)",
         "grandOption": "Parent credential repository (auto-resolves name to GUID). Only for repos sharing secrets with a parent",
@@ -1195,7 +1195,7 @@
         "failed": "Up-all operation failed"
       },
       "down": {
-        "description": "Stop repository Docker containers (runs Rediaccfile down via renet compose). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
+        "description": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
         "descriptionShort": "Stop repository Docker containers",
         "unmountOption": "Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume",
         "checkpointOption": "Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up')",
@@ -1350,11 +1350,11 @@
           "basic": "Delete a repository.",
           "fork": "Delete a single fork by its tag."
         },
-        "backupsOrphaned": "Cloud backups of \"{{repository}}\" are kept until {{expires}}, then expire. Remove them now with --purge-backups.",
+        "backupsOrphaned": "Cloud backups of \"{{repository}}\" are kept until {{expires}}, then expire. To have them deleted sooner, use --purge-backups.",
         "backupsOrphanFailed": "Could not mark the cloud backups of \"{{repository}}\" as orphaned ({{reason}}). They stay under the repository's retention policy.",
         "licenseRetireFailed": "Could not tell the account server that the license of \"{{repository}}\" is retired ({{reason}}). It stays counted in the server's license totals until retired.",
         "backupsPurged": "Deleted {{count}} cloud snapshot(s) of \"{{repository}}\" and freed {{bytes}}.",
-        "purgeBackupsOption": "Also delete the repository's cloud backups now, instead of letting them expire",
+        "purgeBackupsOption": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire",
         "purgeForkRefused": "\"{{repository}}\" is a fork and shares its backup lineage with its parent, so --purge-backups would delete the parent's backups too. Delete the fork without it.",
         "confirmMachineGone": "Machine \"{{machine}}\" of repository \"{{repository}}\" is no longer in this config, so nothing on a machine is touched. Archive the config entry of \"{{repository}}\"?",
         "machineGoneArchived": "Archived the config entry of \"{{repository}}\": its machine \"{{machine}}\" is no longer in this config, so no machine was contacted"
@@ -1879,7 +1879,7 @@
           }
         },
         "template": {
-          "description": "Manage and apply deployment templates (writes docker-compose.yml, Rediaccfile, and additional files). Rediaccfile must use 'renet compose' (not 'docker compose'). Restart policies are safe (Rediacc recovers stopped services). 'renet compose' adds the networking, CRIU capabilities, and rediacc labels each repository needs. Dangerous settings (privileged, pid:host) are blocked. Use 'list' to see available built-in templates, 'apply' to deploy one to a repository",
+          "description": "Manage and apply deployment templates (writes docker-compose.yml, Rediaccfile, and additional files). Rediaccfile must use `renet compose` (not 'docker compose'). Restart policies are safe (Rediacc recovers stopped services). `renet compose` adds the networking, CRIU capabilities, and rediacc labels each repository needs. Dangerous settings (privileged, pid:host) are blocked. Use 'list' to see available built-in templates, 'apply' to deploy one to a repository",
           "descriptionShort": "Manage and apply deployment templates",
           "list": {
             "description": "List all embedded deployment templates shipped with the CLI",
@@ -1887,7 +1887,7 @@
             "empty": "No templates available"
           },
           "apply": {
-            "description": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANT: Rediaccfile MUST use 'renet compose': 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost. Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+            "description": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: `up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }`. IMPORTANT: Rediaccfile MUST use `renet compose`: 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost. Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
             "descriptionShort": "Apply a template to a repository",
             "notFound": "Template \"{{name}}\" not found. Available: {{available}}",
             "templateOption": "Template to apply"
@@ -2688,7 +2688,7 @@
         "done": "Uploaded {{name}} to {{machine}} as {{guid}}"
       },
       "purge": {
-        "description": "Delete every stored backup snapshot of a repository from the backup store at once. The repository itself is kept.",
+        "description": "Delete every stored backup snapshot of a repository from the backup store, after the account's delay for deletions (7 days by default). The repository itself is kept.",
         "descriptionShort": "Delete every stored backup snapshot of a repository",
         "notFound": "Repository \"{{name}}\" is not in this config.",
         "forkRefused": "\"{{name}}\" is a fork and shares its backup lineage with its parent, so a purge would delete the parent's backups too. Name the parent repository instead.",
@@ -2927,11 +2927,11 @@
       },
       "status": {
         "descriptionShort": "Show the active preview",
-        "description": "Show the active preview, its licence end date, the servers on its server agent and the way back."
+        "description": "Show the active preview, its license end date, the servers on its server agent and the way back."
       },
       "msg": {
-        "banner": "Preview {{name}} is active (its licences end {{date}}). Run `rdc preview leave` to return to the published rdc and renet.",
-        "expiryMessage": "This machine is on preview {{name}}, a test build of a fix. Its licences end on {{date}} and renew only while the preview exists. After that, running apps keep running and can be stopped and started, but new repositories, forks, resizes and backups are refused. Run `rdc preview leave` to return to {{server}} and the published rdc and renet; repositories created on the preview are then licensed from the real account, within its plan.",
+        "banner": "Preview {{name}} is active (its licenses end {{date}}). Run `rdc preview leave` to return to the published rdc and renet.",
+        "expiryMessage": "This machine is on preview {{name}}, a test build of a fix. Its licenses end on {{date}} and renew only while the preview exists. After that, running apps keep running and can be stopped and started, but new repositories, forks, resizes and backups are refused. Run `rdc preview leave` to return to {{server}} and the published rdc and renet; repositories created on the preview are then licensed from the real account, within its plan.",
         "emergencyExit": "If the preview's CLI cannot run, leave with the kept copy: {{command}}",
         "useDone": "Switched to preview {{name}} (rdc v{{version}}).",
         "formatChange": "This preview changes an on-disk format ({{formats}}): {{reason}}. Switching back may not read data the preview writes.",
@@ -2951,10 +2951,10 @@
         "reprovisionFailed": "the pinned renet slot is {{slot}} and re-provisioning failed: {{detail}}",
         "licencesRelicensed": "{{machine}}: re-licensed from {{server}}: {{repos}}.",
         "licenceRefused": "{{repo}} on {{machine}} was not licensed from {{server}}: {{reason}}. It keeps running and can be stopped and started; growth is refused until the plan admits it.",
-        "licencesFailed": "The licences on {{machine}} were not moved to the real account: {{detail}}. Run: rdc plan refresh -m {{machine}} --adopt-origin",
-        "licenceNotIssued": "the account server issued no licence",
+        "licencesFailed": "The licenses on {{machine}} were not moved to the real account: {{detail}}. Run: rdc plan refresh -m {{machine}} --adopt-origin",
+        "licenceNotIssued": "the account server issued no license",
         "statusName": "Preview {{name}} at {{host}}",
-        "statusSince": "Switched on {{date}}; licences end {{end}}.",
+        "statusSince": "Switched on {{date}}; licenses end {{end}}.",
         "statusPrevious": "Before the preview: rdc v{{version}} on {{server}}.",
         "statusNoServers": "No server runs the preview's renet yet.",
         "statusServers": "{{count}} server(s) run the preview's renet:",
@@ -3198,7 +3198,7 @@
         "examples": {
           "brought": "Register an existing server by its address and install on it.",
           "configured": "Install on a configured machine without any prompt.",
-          "lan": "Install on a LAN machine with its own TLS certificate and a licence certificate file."
+          "lan": "Install on a LAN machine with its own TLS certificate and a license certificate file."
         },
         "optionBundle": "Offline bundle directory written by 'rdc server bundle'",
         "optionSigner": "Fingerprint printed by 'rdc server bundle'; the bundle must be signed by that key",
@@ -3210,8 +3210,8 @@
         "description": "Show the health, tier, certificate and image of an installed server",
         "certRefused": "REFUSED ({{reason}}) at {{at}}",
         "certRefusedRun": "run: rdc server cert apply {{domain}}",
-        "certExpired": "The licence certificate has expired: no new repo licences are issued, running services keep working. Install a new certificate (rdc server cert apply).",
-        "certExpiring": "The licence certificate expires in {{days}} days; renew it (rdc server cert apply)"
+        "certExpired": "The license certificate has expired: no new repo licenses are issued, running services keep working. Install a new certificate (rdc server cert apply).",
+        "certExpiring": "The license certificate expires in {{days}} days; renew it (rdc server cert apply)"
       },
       "backup": {
         "descriptionShort": "Print the recovery bundle (the keys) of an installed server, or write it to a file",
@@ -3315,7 +3315,7 @@
           "badSignature": "manifest.sig is not the signature of the signer over manifest.json",
           "modelsShape": "The models file {{file}} is not in the expected shape",
           "modelsSha256Mismatch": "{{url}} hashed to {{actual}}, expected {{expected}}",
-          "licenseMismatch": "The licence text at {{url}} hashed to {{actual}}, the catalog lists {{expected}}",
+          "licenseMismatch": "The license text at {{url}} hashed to {{actual}}, the catalog lists {{expected}}",
           "aiModelAndVram": "--ai-model and --ai-for-vram choose the model two ways; give one of them"
         }
       },
@@ -3427,7 +3427,7 @@
       },
       "offline": {
         "archMismatch": "The machine is {{box}} but the bundle is for {{bundle}}",
-        "awaitingCert": "Waiting for a licence certificate. Carry {{file}} to an online machine and run: rdc server cert mint --request <file> --out cert.json. Then rerun this install with --cert cert.json (domain {{domain}}).",
+        "awaitingCert": "Waiting for a license certificate. Carry {{file}} to an online machine and run: rdc server cert mint --request <file> --out cert.json. Then rerun this install with --cert cert.json (domain {{domain}}).",
         "bundleNeedsOffline": "--bundle needs --offline",
         "imageFromBundle": "--image, --image-file and --local-image conflict with --bundle: the server image comes from the bundle",
         "loadFailed": "Loading {{image}} into the machine's Docker failed: {{detail}}",
@@ -3677,6 +3677,9 @@
       "descriptionShort": "Show the legal documents, the Terms version and the acceptance on record",
       "documentsTitle": "Legal documents:",
       "entity": "Contracting entity: {{name}}, {{register}} {{code}}, VAT {{vat}}, {{address}}",
+      "entityNoCode": "Contracting entity: {{name}}, {{register}}, VAT {{vat}}, {{address}}",
+      "entityNoNumbers": "Contracting entity: {{name}}, {{register}}, {{address}}",
+      "entityNoVat": "Contracting entity: {{name}}, {{register}} {{code}}, {{address}}",
       "notAccepted": "Accepted: not accepted",
       "terms": "Terms of Service: version {{version}}, in force from {{effective}}",
       "upcoming": "Upcoming version {{version}} takes effect on {{effective}}",
@@ -3928,7 +3931,7 @@
           "maxUsers": "Users",
           "maxRepositories": "Repositories",
           "maxCpusPerMachine": "CPUs per machine",
-          "floatingLicences": "Floating licenses",
+          "floatingLicences": "Licenses",
           "plan": "Plan",
           "discountPercent": "Discount",
           "discountFixedCents": "Fixed discount"
@@ -3961,7 +3964,7 @@
       },
       "upgrade": {
         "descriptionShort": "Open the portal page to upgrade the plan",
-        "description": "Open the portal Subscription page, where the organization owner picks a plan, floating licences and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
+        "description": "Open the portal Subscription page, where the organization owner picks a plan, licenses and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
         "optionNoOpen": "Print the link without opening a browser",
         "message": "Upgrade at {{url}}. The plan switches on at once; the invoice follows and is due in 14 days."
       },
@@ -4251,6 +4254,34 @@
         "description": "Read the running containers of a repository (each image, its running processes and its installed packages) and propose the stack labels this evidence supports, one evidence line each. A document that only mentions a technology is not evidence. No model is called and nothing is stored; labels are approved in the portal. Exits 1 when a container could not be read.",
         "descriptionShort": "Propose stack labels from a repository's running containers",
         "repoRefArgument": "Repository to read (name, name:tag, optionally @machine)"
+      }
+    },
+    "telemetry": {
+      "description": "The switch for usage data (telemetry). Nothing is sent from this device before you said yes. Your answer counts for this whole device: for every config and every command of your user account here. It is stored on this device only and is never synced.",
+      "descriptionShort": "Switch the usage data of this device off or on",
+      "off": {
+        "description": "Stop sending usage data from this device: no reports about commands and errors, and no profiles. This stays until the next yes. A job that already runs on a machine keeps the setting it started with. Other people and other devices have their own switch.",
+        "descriptionShort": "Stop sending usage data from this device"
+      },
+      "on": {
+        "description": "Show the question about usage data and store the answer. Only a person at a terminal can answer it, not a script, a CI job or an AI agent. The environment variables REDIACC_TELEMETRY_DISABLED=1 and CI keep usage data off even after a yes.",
+        "descriptionShort": "Allow usage data from this device",
+        "personOnly": "Only a person can say yes to usage data. Run `rdc telemetry on` in a terminal, without --yes and not from a script, a CI job or an AI agent."
+      },
+      "status": {
+        "description": "Show whether usage data is on or off on this device, and what decides it.",
+        "descriptionShort": "Show whether usage data is sent, and why"
+      },
+      "stateOn": "Usage data: on",
+      "stateOff": "Usage data: off",
+      "reason": {
+        "environment": "The environment variable REDIACC_TELEMETRY_DISABLED=1 keeps it off, whatever is set on this device.",
+        "ci": "The environment variable CI is set and keeps it off, whatever is set on this device.",
+        "settingOn": "It was switched on on this device with `rdc telemetry on`.",
+        "settingOff": "It was switched off on this device with `rdc telemetry off`.",
+        "unreadable": "The setting in {{file}} cannot be read, so nothing is sent. Set it again with `rdc telemetry off` or `rdc telemetry on`.",
+        "unanswered": "Nobody has answered the question about usage data on this device, so nothing is sent. Answer it with `rdc telemetry on`.",
+        "outdated": "The question about usage data has changed since it was answered here, so nothing is sent. Answer it again with `rdc telemetry on`, or say no with `rdc telemetry off`."
       }
     }
   },
@@ -4594,7 +4625,10 @@
     "terms": {
       "required": "The Terms of Service have not been accepted for this account. Accept them at {{url}}, then run the command again.",
       "requiredAccept": "The Terms of Service in force have not been accepted for this account, so the server refused the request. Read them at {{url}} and accept them at {{acceptUrl}}, then run the command again.",
-      "requiredFree": "The Terms of Service were not accepted for this free license. Read them at {{url}}, then pass {{flag}} or set {{env}}."
+      "requiredFree": "The Terms of Service were not accepted for this free license. Read them at {{url}}, then pass {{flag}} or set {{env}}.",
+      "notPublished": "The account server does not offer the version of the Terms of Service that this rdc sent. The published version is {{version}}. Check the date and time of this computer, run rdc update, then run the command again.",
+      "statementChanged": "The statement about Russia, Belarus and North Korea has changed. Run rdc update, then run the command again.",
+      "acceptedByFlag": "Terms of Service {{version}} accepted by {{flag}} or {{env}} for this machine. To read them, run: rdc legal"
     },
     "unknownCommand": "Unknown command \"{{command}}\". Available commands: {{available}}.",
     "unknownRegion": "Unknown region: {{region}}",
@@ -4672,7 +4706,7 @@
       "belowFloor": "{{engine}} {{version}} at {{path}} is older than the minimum {{floor}}. Install the pinned OpenTofu with: rdc tools install tofu",
       "overrideUnusable": "REDIACC_TOFU is set to {{path}}, which does not run as OpenTofu or Terraform. Fix or unset it, or install the pinned OpenTofu with: rdc tools install tofu"
     },
-    "delegationCertRefused": "The server's licence cert is refused ({{code}}); ask the operator to run: rdc server cert apply",
+    "delegationCertRefused": "The server's license cert is refused ({{code}}); ask the operator to run: rdc server cert apply",
     "preview": {
       "invalidName": "\"{{name}}\" is not a preview name. A preview name is pv- followed by three lowercase words, for example pv-amber-river-stone.",
       "alreadyActive": "This config is already on preview {{name}}. Leave that preview first.",

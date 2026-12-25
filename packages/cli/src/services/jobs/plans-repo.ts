@@ -426,7 +426,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '24h',
     box: 'J16',
     steps: ['replicateTail', 'recordReplicaSet'],
-    note: 'replica_fork on control, then the tail step: replica_attach, a licence and datastore_volumes_open per fork, then replica_publish on control',
+    note: 'replica_fork on control, then the tail step: replica_attach, a license and datastore_volumes_open per fork, then replica_publish on control',
   },
   'repo replicate refresh': {
     form: 'compound',

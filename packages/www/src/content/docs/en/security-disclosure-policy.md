@@ -49,7 +49,7 @@ Rediacc will not pursue or support legal action against a reporter who acts in g
 - Does not degrade the service for other users.
 - Reports promptly and keeps details private until the disclosure date.
 
-Work within these limits is treated as authorised, and Rediacc will say so to a third party that asks.
+Work within these limits is treated as authorized, and Rediacc will say so to a third party that asks.
 
 ## Response times
 
@@ -69,7 +69,7 @@ Details are published with the fix, normally within 90 days of the first assessm
 
 ## Credit
 
-A confirmed report is credited in the release notes or advisory under the name or handle the reporter chooses. Rediacc does not run a paid bounty programme.
+A confirmed report is credited in the release notes or advisory under the name or handle the reporter chooses. Rediacc does not run a paid bounty program.
 
 ## Related
 

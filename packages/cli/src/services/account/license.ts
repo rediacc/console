@@ -1,4 +1,3 @@
-import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { MachineConfig } from '../../types/index.js';
@@ -66,12 +65,6 @@ export async function fetchSubscriptionLicenseReportOrThrow(): Promise<Subscript
     const report = await accountServerFetch<SubscriptionLicenseReport>(
       '/account/api/v1/licenses/report'
     );
-    telemetryService.setUserContext({
-      subscriptionId: report.subscriptionId,
-      subscriptionPlanCode: report.planCode,
-      subscriptionStatus: report.status,
-      subscriptionSource: TELEMETRY_SUBSCRIPTION_SOURCES.licenseReport,
-    });
     return report;
   } catch (error) {
     telemetryService.trackError(error, { operation: 'license.fetch_report' });

@@ -308,7 +308,7 @@ export async function accountServerForRenet(
   });
   if (exitCode !== 0) {
     throw new Error(
-      `Could not ask renet at ${remoteRenetPath} whether it takes ${EXPECT_ACCOUNT_SERVER_FLAG} (backup snapshot --help exit ${exitCode}, output "${out.trim()}"); the unit is not written without the licence check.`
+      `Could not ask renet at ${remoteRenetPath} whether it takes ${EXPECT_ACCOUNT_SERVER_FLAG} (backup snapshot --help exit ${exitCode}, output "${out.trim()}"); the unit is not written without the license check.`
     );
   }
   if (out.includes(EXPECT_ACCOUNT_SERVER_FLAG)) return accountServer;

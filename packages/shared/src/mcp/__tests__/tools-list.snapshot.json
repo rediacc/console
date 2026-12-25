@@ -2231,7 +2231,7 @@
         },
         "purge_backups": {
           "type": "boolean",
-          "description": "Also delete the repository's cloud backups now, instead of letting them expire"
+          "description": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire"
         },
         "background": {
           "description": "Return the job id at once",

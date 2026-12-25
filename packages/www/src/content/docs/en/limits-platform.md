@@ -19,7 +19,7 @@ Remote machines must run one of the CI-tested systems below and a kernel of **6.
 | OS | Minimum version | Default kernel |
 |---|---|---|
 | Ubuntu | 24.04 LTS (recommended) | 6.8 |
-| Debian | 13 (Trixie); 12 also works | 6.12 (6.1 on Debian 12) |
+| Debian | 13 (Trixie) | 6.12 |
 | Fedora | 43 | 6.12 |
 | openSUSE Leap | 16.0 | 6.4+ |
 | Oracle Linux | 10 (UEK) | UEK 7+ |

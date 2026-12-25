@@ -12,6 +12,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { configService } from '../config/config-resources.js';
 import { extractRenetToLocal, isSEA } from '../core/embedded-assets.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
+import { childTelemetryEnv } from '../telemetry/telemetry-switch.js';
 
 /**
  * Default timeout for ops commands: 30 minutes, matching the E2E harness's own
@@ -140,6 +141,7 @@ class OpsExecutorService {
     const env: Record<string, string> = {
       ...process.env,
       REDIACC_INFRA: backend,
+      ...childTelemetryEnv(),
       ...(options.debug ? { REDIACC_DEBUG: '1' } : {}),
     };
     if (options.debug) writeStderr(`[DEBUG] ${renetPath} ${args.join(' ')}\n`);

@@ -3,6 +3,7 @@
  * English. The languages offered are the ones the consent texts are written in.
  */
 
+import { matchLanguage } from '@rediacc/shared/i18n/types';
 import { CLI_CONSENT_TEXTS } from '@rediacc/shared/legal';
 import { type CommandRequestContext, currentRequestContext } from './request-context.js';
 
@@ -10,11 +11,9 @@ export type ConsentLanguage = keyof typeof CLI_CONSENT_TEXTS;
 
 const ENGLISH: ConsentLanguage = 'en';
 
-/** `de` of `de-AT`, `de_DE.UTF-8` or `de@euro`, when the consent texts are written in it. */
+/** `de` of `de-AT`, `de_DE.UTF-8` or `de@euro`, when the consent texts are written in it; `zh-Hant` is never `zh`. */
 function knownLanguage(value: string | undefined): ConsentLanguage | undefined {
-  const base = (value ?? '').split(/[-_.@]/)[0].toLowerCase();
-  // hasOwn, not `in`: 'constructor' names no language.
-  return Object.hasOwn(CLI_CONSENT_TEXTS, base) ? (base as ConsentLanguage) : undefined;
+  return matchLanguage(value, Object.keys(CLI_CONSENT_TEXTS) as ConsentLanguage[]);
 }
 
 function normalizeLanguage(lang: string): ConsentLanguage {

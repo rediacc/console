@@ -12,7 +12,7 @@ language: en
 
 # SIEM integration
 
-Every account-level event (sign-in, config storage, licences) and every machine-level CLI operation (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) is stored in the account server's audit log and also emitted as an OpenTelemetry log record. An OpenTelemetry Collector pointed at the account server forwards those records to Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch or any other SIEM.
+Every account-level event (sign-in, config storage, licenses) and every machine-level CLI operation (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) is stored in the account server's audit log and also emitted as an OpenTelemetry log record. An OpenTelemetry Collector pointed at the account server forwards those records to Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch or any other SIEM.
 
 The collector reference deployment is in the public repository under [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
 

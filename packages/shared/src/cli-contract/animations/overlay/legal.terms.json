@@ -51,7 +51,7 @@
   "source": {
     "files": [
       "packages/cli/src/commands/legal.ts:103",
-      "packages/cli/src/commands/legal.ts:204",
+      "packages/cli/src/commands/legal.ts:221",
       "packages/cli/src/commands/legal.ts:79"
     ]
   }

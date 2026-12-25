@@ -18,6 +18,7 @@
 
 import { DEFAULTS } from '@rediacc/shared/config';
 import { WK_BENCH_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { PLACE_STATEMENT } from '@rediacc/shared/legal';
 import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
 import { PLAN_LIMITS } from '@rediacc/shared/subscription';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
@@ -271,6 +272,8 @@ export async function issueFreeRepoLicense(
           requestedSizeGb: params.requestedSizeGb,
           datastoreId: params.datastoreId,
           termsAcceptance,
+          // Every version this rdc accepts or finds cached was asked together with this statement (`noticeFor` in terms.ts).
+          placeStatement: PLACE_STATEMENT.version,
         },
       });
       if (signupUrl) serverSignupUrl = signupUrl;

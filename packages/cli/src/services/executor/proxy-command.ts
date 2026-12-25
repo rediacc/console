@@ -37,13 +37,18 @@ import { activeSliceStore, openActiveRemote } from './proxy-slice-store.js';
 import type { RenetEvent } from './types.js';
 
 /**
- * Commands that talk to the account server directly and never take the proxy branch, whatever
- * `--proxy` or REDIACC_PROXY_URL say. `auth token` mints the credential the proxy
- * itself needs: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc auth token)`
+ * Commands that always run here and never take the proxy branch, whatever `--proxy` or REDIACC_PROXY_URL say. The
+ * `telemetry` verbs switch the usage data of THIS device, also for somebody who works through a proxy. `auth token` mints the credential the proxy
+ * itself needs, from the account server: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc auth token)`
  * used to hit the proxy branch, print its refusal envelope on stdout, and hand that JSON to the next
  * call as a token (bench, 2026-11-05).
  */
-const ACCOUNT_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['auth token']);
+const NEVER_PROXIED_COMMANDS: ReadonlySet<string> = new Set([
+  'auth token',
+  'telemetry off',
+  'telemetry on',
+  'telemetry status',
+]);
 
 /** The proxy URL a command runs through, or undefined when it runs here. */
 export function proxyUrlFor(
@@ -51,7 +56,7 @@ export function proxyUrlFor(
   flag: string | undefined,
   env: string | undefined
 ): string | undefined {
-  if (ACCOUNT_DIRECT_COMMANDS.has(commandPath)) return undefined;
+  if (NEVER_PROXIED_COMMANDS.has(commandPath)) return undefined;
   return flag ?? env;
 }
 

@@ -6,7 +6,7 @@ Command-line interface for Rediacc operations. Manage machines, repositories, st
 |---|---|
 | Binary | `rdc` |
 | Node | `>=22.0.0` |
-| License | MIT |
+| License | [Rediacc Source License](https://github.com/rediacc/console/blob/main/LICENSE), not open source |
 
 ## Installation
 
@@ -90,7 +90,7 @@ Two encryption modes:
 - **`encryption.mode === "plaintext"`** (default) — keys and secrets are stored as-is, protected by filesystem permissions (`0600`). Redaction still applies to every read-path in the CLI.
 - **`encryption.mode === "master-password"`** — each sensitive field is individually AES-GCM-encrypted at rest. One master-password prompt per session caches the derived key; commands that don't touch secrets skip the prompt entirely.
 
-For zero-knowledge server-side enforcement (per-field HMAC commitments, anti-downgrade), enable `config remote` to sync the config to the encrypted config store.
+For checks on the server that read no value (per-field HMAC commitments, anti-downgrade), enable `config remote` to sync the config to the encrypted config store.
 
 ## Global options
 
@@ -109,6 +109,10 @@ npm run test:unit                # Unit tests (Vitest)
 npm run test                     # E2E tests (Playwright) — all projects
 npm run test:report              # View HTML report
 ```
+
+## Closed countries
+
+This software contains encryption. European Union law forbids its supply to, and its use in, Russia, Belarus and North Korea. Licenses are not issued there.
 
 ## Development
 

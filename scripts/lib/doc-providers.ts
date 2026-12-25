@@ -2569,7 +2569,7 @@ export const planLimitsProvider: Provider = {
     'the plan-limit table in `packages/shared/src/subscription/plan-limit-table.ts`, one row per plan',
   columns: [
     'Plan',
-    'Floating licences',
+    'Licenses',
     'Machines',
     'Repository size (GB)',
     'Setups per month',
@@ -2596,7 +2596,8 @@ export const planLimitsProvider: Provider = {
     }));
   },
   // ENTERPRISE_QUOTE_RAISABLE (constants.ts): the Enterprise row's repository size and setups are defaults (operator decision 2026-12-17).
-  note: 'The Enterprise repository size and setups per month are defaults that an Enterprise quote can raise.',
+  // No price: a customer in Europe pays in euros, everybody else in dollars, and an Enterprise is priced by its offer.
+  note: 'The Enterprise repository size and setups per month are defaults that an Enterprise quote can raise. Prices are on the [pricing page](/en/pricing).',
   inputs: filesInput(...PLAN_LIMIT_SOURCES),
 };
 

@@ -40,6 +40,24 @@ export function warnUpcomingTerms(header: string | null): void {
   );
 }
 
+/** A text that this rdc showed is not the one the server shows now (409); undefined for any other refusal. */
+export function textVersionError(
+  status: number,
+  details: Record<string, unknown>
+): ValidationError | undefined {
+  const { code } = details;
+  if (status !== 409) return undefined;
+  let message: string;
+  if (code === 'TERMS_VERSION_NOT_PUBLISHED') {
+    message = t('errors.terms.notPublished', { version: String(details.version ?? '-') });
+  } else if (code === 'TEXT_VERSION_CHANGED') {
+    message = t('errors.terms.statementChanged');
+  } else {
+    return undefined;
+  }
+  return Object.assign(new ValidationError(message), { status, code, details });
+}
+
 /**
  * The refusal as one validation-class line with the URL to accept at. No prompt is ever opened:
  * a token call cannot accept for the account, and an anonymous FREE call is answered by the

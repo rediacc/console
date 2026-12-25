@@ -10,7 +10,7 @@ order: 34
 language: en
 ---
 
-The remote MCP server lets an agent reach one config without `rdc` installed on the agent's machine. Each agent connects to the URL of a grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor.
+The remote MCP server lets an agent reach one config without `rdc` installed on the agent's machine. Each agent connects to the URL of a grant, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. The grant names one config, an expiry and a scope: a read-only flag, a tool allowlist, and machine and repository name patterns. Tool calls run on the organization's executor. The executor that Rediacc hosts opens the machines and repositories of the grant with their secrets, and the SSH key and the settings of the config, in its working memory. It can keep them open between calls until the grant ends ([details](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Connect an agent
 

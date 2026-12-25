@@ -24,6 +24,7 @@ import {
   getSubscriptionTokenState,
   normalizeServerUrl,
 } from '../account/subscription-auth.js';
+import { cleanProcessText } from '../telemetry/command-span-inputs.js';
 import { currentRequestConfig } from './request-context.js';
 
 export { functionNameToEventType };
@@ -75,6 +76,8 @@ class AuditService {
     exitCode: number;
     durationMs: number;
     error?: string;
+    /** What the operation was given; its texts are taken out of `error`. */
+    params?: Readonly<Record<string, unknown>>;
     filesTransferred?: number;
     bytesTransferred?: number;
     sessionDurationMs?: number;
@@ -90,7 +93,11 @@ class AuditService {
       exitCode: opts.exitCode,
       durationMs: opts.durationMs,
       cliVersion: VERSION,
-      error: opts.error?.slice(0, 500),
+      // Cleaned before it is cut, because a cut can split a secret so that its shape is no longer recognised.
+      error:
+        opts.error === undefined
+          ? undefined
+          : cleanProcessText(opts.error, opts.params).slice(0, 500),
     };
 
     let event: AuditEventDraft;

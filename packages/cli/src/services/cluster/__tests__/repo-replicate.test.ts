@@ -183,7 +183,7 @@ describe('ensureForkLicense', () => {
     givenRepo();
     licence.authority.mockResolvedValue('token');
     licence.token.mockResolvedValue(false);
-    await expect(run()).rejects.toThrow(/did not issue a licence/);
+    await expect(run()).rejects.toThrow(/did not issue a license/);
   });
 
   it('a valid licence already installed for this id spends nothing', async () => {

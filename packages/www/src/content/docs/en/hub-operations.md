@@ -48,14 +48,31 @@ sudo renet hub gc <workspace-dir> --dry-run
 sudo renet hub gc <workspace-dir> --max-age=30d
 ```
 
-To run it daily, schedule the second command with the host's scheduler, such as cron.
+To run it daily, schedule the second command with the host's scheduler, such as cron. `--max-age` takes hours, days or weeks, such as `12h`, `30d` or `2w`, but not `0`.
 
 ## Stop a user's environment
 
+The [dashboard](#dashboard) has a **Stop** button on each environment. Users stop their own. An administrator sees every environment and can stop each one. Stopping ends the running processes. The workspace and the home folder stay, except in [ephemeral mode](/en/docs/hub-configuration#ephemeral-mode).
+
+To name administrators, set `HUB_ADMIN_USERS` in `hub/.env` to their usernames, separated by commas, and restart the Hub on the machine:
+
 ```bash
-renet hub status           # all containers, as JSON
-renet hub stop alice       # stop one user's container
+sudo systemctl restart rediacc-hub
 ```
+
+The restart does not stop the environments, and users stay signed in.
+
+Root can also work on the Hub's machine, without a sign-in. When the Hub listens on another port than 7112, add `--port <port>`:
+
+```bash
+sudo renet hub status           # all containers, as JSON
+sudo renet hub stop alice       # stop one user's container
+sudo renet hub signout alice    # end one user's sign-in, --all for everyone
+```
+
+Removing a user at the provider takes effect at the next sign-in. `signout` ends the access now and closes open terminals, but the environment keeps running until `stop` or the idle timeout. Sign a user out before the stop, because the next request of a signed-in user starts the environment again.
+
+`HUB_ADMIN_USERS`, the three commands and `--max-age` in days or weeks need a Rediacc agent newer than 4.0.1. `rdc machine setup <machine>` updates it.
 
 ## Related
 

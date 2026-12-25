@@ -8,6 +8,10 @@ tags:
 subcategory: account
 order: 8.1
 language: en
+proofs:
+  - id: renewal-threshold
+    ref: packages/shared/src/subscription/delegation-cert-policy.ts#computeRenewalThresholdDays
+    hash: '5f223e7c4048'
 ---
 
 # Delegation Certificates
@@ -19,6 +23,7 @@ A delegation certificate authorizes an on-premise install to sign licenses with 
 The certificate names the subscription and bakes in its plan limits: machines, repository size and monthly issuances. It also sets a cap on total issuances, the on-premise server's public key, the chain starting point and the validity window. Rediacc signs it, so it cannot be edited.
 
 ## Validity
+<!-- proof: renewal-threshold -->
 
 | Plan | Default validity | Ceiling |
 |---|---|---|
@@ -31,7 +36,7 @@ The default applies when no length is requested, and the ceiling is the longest 
 
 The create dialog previews the effective length and states why it was shortened: the plan ceiling, a subscription override or the subscription end.
 
-Auto-renewing installs renew when about a third of the validity remains, never later than the configured threshold.
+Auto-renewing installs renew when about a third of the validity remains, but never earlier than the configured number of days before the expiry (14 by default).
 
 ## One active certificate
 
@@ -53,10 +58,9 @@ Creation is limited to 10 attempts per rolling 24 hours per subscription, failed
 
 ## Enable auto-renewal
 
-1. Open **/account/delegation-certs** and select **Get auto-renew token**.
-2. Copy the `UPSTREAM_URL` and `UPSTREAM_API_KEY` values into the on-premise `.env`.
+`rdc server install` turns it on when the logged-in account issues the certificate. It creates a token and writes the `UPSTREAM_URL` and `UPSTREAM_API_KEY` values into the settings of the server. The portal has no button for this token.
 
-The token is renewal-only, never expires and cannot read or change anything else. It can be minted only on this page. Environment settings are in [On-Premise Installation](/en/docs/on-premise).
+The token never expires and gives no access to the account: it can renew the certificate and, if the relay for push messages is switched on, send those. Environment settings are in [On-Premise Installation](/en/docs/on-premise).
 
 ## Related
 

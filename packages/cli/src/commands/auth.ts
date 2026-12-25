@@ -1,5 +1,4 @@
 import { existsSync } from 'node:fs';
-import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { Command } from 'commander';
 import { configFileStorage } from '../adapters/config-file-storage.js';
 import { t } from '../i18n/index.js';
@@ -37,15 +36,13 @@ import { configService } from '../services/config/config-resources.js';
 import { updateConfigAtPointer } from '../services/config/synced-write.js';
 import { outputService } from '../services/core/output.js';
 import { discoverRegions } from '../services/provision/region-discovery.js';
+import { askTelemetryAtSetup } from '../services/telemetry/telemetry-question.js';
 import { handleError, setOutputFormat, ValidationError } from '../utils/errors.js';
 import { promptRegionSelection } from '../utils/region-prompt.js';
 import { withSpinner } from '../utils/spinner.js';
 import { readStdinValue } from '../utils/stdin.js';
 import { executeAuthStatus } from './auth-status.js';
-import {
-  renderLoginSummary,
-  setSubscriptionTelemetryContext,
-} from './subscription-login-summary.js';
+import { renderLoginSummary } from './subscription-login-summary.js';
 import { executeProxyToken } from './subscription-proxy-token.js';
 
 /** Clear session and notify when the server URL has changed. */
@@ -281,12 +278,6 @@ async function loginWithToken(token: string, serverUrl: string): Promise<void> {
 
   saveStoredSubscriptionToken(storedToken);
 
-  setSubscriptionTelemetryContext({
-    subscriptionId: status.subscriptionId,
-    planCode: status.planCode,
-    status: status.status,
-    source: TELEMETRY_SUBSCRIPTION_SOURCES.storedToken,
-  });
   renderLoginSummary(status, status.teamName ?? currentTeamName, serverUrl);
 }
 
@@ -429,16 +420,12 @@ export function registerAuthCommands(program: Command): void {
             interactive: true,
             teamName: await configService.getTeam(),
           });
-          setSubscriptionTelemetryContext({
-            subscriptionId: status.subscriptionId,
-            planCode: status.planCode,
-            source: TELEMETRY_SUBSCRIPTION_SOURCES.storedToken,
-          });
           renderLoginSummary(status, status.teamName, serverUrl, terms);
         } else {
           await loginWithToken(token, serverUrl);
         }
         await applyChannel();
+        await askTelemetryAtSetup();
       } catch (error) {
         handleError(error);
       }
@@ -469,13 +456,9 @@ export function registerAuthCommands(program: Command): void {
           teamName: await configService.getTeam(),
           email,
         });
-        setSubscriptionTelemetryContext({
-          subscriptionId: status.subscriptionId,
-          planCode: status.planCode,
-          source: TELEMETRY_SUBSCRIPTION_SOURCES.storedToken,
-        });
         renderLoginSummary(status, status.teamName, serverUrl, terms);
         await applyChannel();
+        await askTelemetryAtSetup();
       } catch (error) {
         handleError(error);
       }

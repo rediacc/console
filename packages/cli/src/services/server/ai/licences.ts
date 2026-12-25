@@ -48,14 +48,14 @@ export function buildNotice(
 ): string {
   const lines = [
     'Third-party components shipped in the Rediacc on-premise AI bundle',
-    `Licence redistribution confirmed by the operator ${LICENCE_SIGNOFF}.`,
+    `License redistribution confirmed by the operator ${LICENCE_SIGNOFF}.`,
     '',
     "Models (the weights are the publisher's unmodified GGUF files)",
   ];
   for (const e of entries) {
     const f = e.files[0];
     const source = f ? `${f.repo} @ ${f.revision.slice(0, 12)}` : 'unknown source';
-    lines.push(`- ${e.id}: ${source}; licence ${e.license.spdx}, text in ${licenceFileOf(e)}`);
+    lines.push(`- ${e.id}: ${source}; license ${e.license.spdx}, text in ${licenceFileOf(e)}`);
   }
   lines.push(
     '',

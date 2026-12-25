@@ -185,7 +185,7 @@ export async function ensureForkLicense(
     );
     if (!issued) {
       throw new Error(
-        `Cannot license replica fork "${forkName}" on ${machine}: the account did not issue a licence.`
+        `Cannot license replica fork "${forkName}" on ${machine}: the account did not issue a license.`
       );
     }
   } finally {

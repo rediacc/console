@@ -79,8 +79,8 @@ Look, the CLI doesn't treat agents the same as a human at the terminal. Sensitiv
 
 ## Next Steps
 
-- [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety), What agents can and can't do, knowledge-gate, audit log
-- [Claude Code Setup Guide](/en/docs/ai-agents-claude-code), Step-by-step Claude Code configuration
-- [Cursor Setup Guide](/en/docs/ai-agents-cursor), Cursor IDE integration
-- [JSON Output Reference](/en/docs/ai-agents-json-output), Complete JSON output documentation
-- [AGENTS.md Template](/en/docs/agents-md-template), Copy-paste agent configuration template
+- [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety): what agents can and can't do, knowledge-gate, audit log
+- [Claude Code Setup Guide](/en/docs/ai-agents-claude-code): step-by-step Claude Code configuration
+- [Cursor Setup Guide](/en/docs/ai-agents-cursor): Cursor IDE integration
+- [JSON Output Reference](/en/docs/ai-agents-json-output): complete JSON output documentation
+- [AGENTS.md Template](/en/docs/agents-md-template): copy-paste agent configuration template

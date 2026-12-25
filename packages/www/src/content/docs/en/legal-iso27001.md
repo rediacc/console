@@ -76,7 +76,7 @@ Owners and admins set these controls for the whole organization on the Org secur
 | Invite domains | `membership.inviteDomains` | A.5.16 |
 | Store idle lock maximum (minutes) | `config.maxIdleLockMinutes` | A.8.5 |
 | Approval window maximum (minutes) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
-| Dangerous allow | `config.dangerousAllow` | A.8.2 |
+| Dangerously allow | `config.dangerousAllow` | A.8.2 |
 | Reinvite after key change | `config.reinviteAfterKeyChange` | A.5.18 |
 | Step-up minimum | `config.stepupMinimum` | A.5.17, A.8.5 |
 | AI modes disabled | `console.aiModesDisabled` | A.8.2 |

@@ -165,7 +165,9 @@ vi.mock('../../telemetry/telemetry.js', () => ({
   isTelemetryDisabled: () => true,
   telemetryService: { annotateCommand: vi.fn() },
 }));
-vi.mock('../../telemetry/otlp-credentials.js', () => ({ fetchOtlpCredentials: vi.fn() }));
+vi.mock('../../telemetry/otlp-credentials.js', () => ({
+  agentTelemetry: vi.fn(() => Promise.resolve(null)),
+}));
 vi.mock('../../core/audit.js', () => ({ auditService: { recordOperation: vi.fn() } }));
 
 const { localExecutorService } = await import('../local-executor.js');

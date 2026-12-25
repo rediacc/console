@@ -9,7 +9,7 @@ order: 0
 language: en
 ---
 
-Rediacc runs on the customer's own machines. Repository data stays on those machines during forks, backups and deployments, and the customer is both controller and processor of it. The pages in this section map Rediacc's technical capabilities to specific regulations, with links to the official text.
+Rediacc runs on the customer's own machines. Repository data stays on those machines during forks and deployments, and the customer is both controller and processor of it. Rediacc is the processor of what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read, when the customer uses them. Hosted backups are stored encrypted, and the customer holds the keys. The pages in this section map Rediacc's technical capabilities to specific regulations, with links to the official text.
 
 These pages describe how the architecture supports a requirement. None of them is legal advice or a certification. Policies, procedures, training and third-party audits remain the customer's work.
 
@@ -30,7 +30,7 @@ These pages describe how the architecture supports a requirement. None of them i
 
 Every framework page maps back to the same capabilities.
 
-- **Encryption at rest.** Every repository is encrypted at rest with its own key. Repository credentials are kept in the operator's local config.
+- **Encryption at rest.** Every repository is encrypted at rest with its own key. Repository credentials are kept in the customer's config.
 - **Isolation.** Each repository runs in its own Docker daemon with its own network, so containers of different repositories do not communicate.
 - **Local forks.** `rdc repo fork` makes a copy on the same machine in seconds, with no network transfer.
 - **Encrypted backup.** `rdc repo push` and `rdc repo pull` move encrypted volumes over SSH. See [Backup Destinations](/en/docs/backup-destinations).
@@ -44,7 +44,7 @@ The account service (portal, licensing, audit log, config store) is operated by 
 
 ## Terms Acceptance
 
-The Terms page at **/account/terms** records that a member accepted the current Terms of Service. It appears when a new version takes effect. An account that has already accepted sees the accepted version with a **Continue** control.
+The Terms of Service page at **/account/terms** records that a member accepted the current Terms of Service. It appears when a new version takes effect. An account that has already accepted sees the accepted version with a **Continue** control.
 
 - **Accept and continue** saves the acceptance of the current version and returns to the requested page.
 - **Review** opens the published Terms of Service and Privacy Policy, from the update notice and from the Legal card in the account settings. The card also lists every published version and the date of the member's acceptance.

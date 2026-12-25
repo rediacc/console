@@ -20,6 +20,7 @@ import { t } from '../../i18n/index.js';
 import { buildEnvelope } from '../../services/ai/guards/envelope.js';
 import { consentLanguage } from '../../services/core/context-language.js';
 import { JOB_CLIENT_ENV } from '../../services/jobs/attach.js';
+import { childTelemetryEnv } from '../../services/telemetry/telemetry-switch.js';
 import { CONFIRM_GRAND_FLAG } from '../../utils/command-policy.js';
 import { hasAttachWindow } from './tool-factory.js';
 
@@ -239,6 +240,7 @@ export async function executeRdcCommand(
         REDIACC_YES: '1',
         NO_COLOR: '1',
         REDIACC_AGENT: '1',
+        ...childTelemetryEnv(),
         // The child attaches to a machine job for the attach window, then hands back the ticket.
         ...(windowed ? { [JOB_CLIENT_ENV]: 'mcp' } : {}),
       },

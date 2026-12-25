@@ -12,8 +12,8 @@ proofs:
   - id: commit-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleCommit
     hash: cf619efe68c6
-  - id: renet-commit
-    ref: private/renet/cmd/renet/repository_commit.go#runRepositoryCommit
+  - id: checkpoint-record
+    ref: agent:repository_commit.go#runRepositoryCommit
     hash: f97e529aeb9a
   - id: log-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleLog
@@ -21,21 +21,21 @@ proofs:
   - id: diff-command
     ref: packages/cli/src/commands/repo-diff.ts#runDiff
     hash: 552b919d0669
-  - id: renet-diff
-    ref: private/renet/cmd/renet/repository_diff.go#repositoryDiffCmd
+  - id: changed-files
+    ref: agent:repository_diff.go#repositoryDiffCmd
     hash: 7fdab1f4b699
   - id: checkout-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleCheckout
     hash: cabfdde2fa56
   - id: promote-handler
     ref: packages/cli/src/commands/repo-promote.ts#handleRepoPromote
-    hash: d6d94a186b72
+    hash: 401a54315f0a
   - id: merge-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleMerge
     hash: 34680ac35e76
   - id: gc-handler
     ref: packages/cli/src/commands/repo-maintenance.ts#handleGc
-    hash: 8e25683beb4f
+    hash: a20aa800c3ae
   - id: branch-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleBranch
     hash: aa0891a904e4
@@ -59,7 +59,7 @@ A **checkpoint** is a saved state of a whole repository: the application, its da
 
 ## What a checkpoint is
 
-<!-- proof: commit-handler, renet-commit -->
+<!-- proof: commit-handler, checkpoint-record -->
 
 ```bash
 rdc repo commit my-app:work --message "before the schema migration"
@@ -71,7 +71,7 @@ A checkpoint is read-only. It cannot be mounted or started, and nothing can chan
 
 ## Crash-consistent
 
-<!-- proof: renet-commit -->
+<!-- proof: checkpoint-record -->
 
 A checkpoint of a running application is crash-consistent: it holds what a sudden power cut would leave on disk. Databases with a journal or write-ahead log (PostgreSQL, MySQL, SQLite and most others) recover from that state on their next start, as they would after a power cut. Writes still in the application's memory are not in the checkpoint. For a fully quiet state, stop the application with `rdc repo down` before committing.
 
@@ -87,7 +87,7 @@ rdc repo log my-app:work
 
 ## See what changed
 
-<!-- proof: diff-command, renet-diff -->
+<!-- proof: diff-command, changed-files -->
 
 ```bash
 rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
@@ -128,7 +128,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-Nothing is removed automatically: there is no retention policy. A checkpoint takes disk only for the data that changed after it, but that adds up, so storage grows with every checkpoint until `gc` runs. `gc` deletes the checkpoints that no branch name and no `HEAD` reach, and only with `--apply`.
+Nothing is removed automatically: there is no retention policy. A checkpoint takes disk only for the data that changed after it, but that adds up, so storage grows with every checkpoint until `gc` runs. `gc` deletes the checkpoints that no branch name and no `HEAD` reach, and only with `--apply`. It leaves alone what a promote has replaced, the entries tagged `pre-promote-`.
 
 ## Branch names
 
@@ -150,9 +150,9 @@ The [MCP server](/en/docs/ai-agents-mcp) offers the same operations as tools: `r
 
 <!-- proof: issuance-slot, original-repository, free-license-limits -->
 
-Each checkpoint is a new repository with its own licence, and so is each checkout.
+Each checkpoint is a new repository with its own license, and so is each checkout.
 
-- **With an account** (Free account or a paid plan), each checkpoint and each checkout uses one server setup from the plan's monthly allowance. The [plan limits](/en/docs/subscription-licensing) list the setups per month. One checkpoint uses exactly one setup, and renewing its licence later uses none.
+- **With an account** (Free account or a paid plan), each checkpoint and each checkout uses one server setup from the plan's monthly allowance. The [plan limits](/en/docs/subscription-licensing) list the setups per month. One checkpoint uses exactly one setup, and renewing its license later uses none.
 - **Checkpoints do not count toward the repository limit.** The limit counts original repositories only, so a long history never pushes a plan over it.
 - **Without an account** (the Free license), each checkpoint and each checkout uses one of the 3 free licenses a machine may hold at a time, each valid for 48 hours.
 

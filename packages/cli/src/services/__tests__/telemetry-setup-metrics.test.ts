@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setupOtelSdk } from '../telemetry/telemetry-setup.js';
+import { writeTelemetryAnswer } from '../telemetry/telemetry-switch.js';
 
 // OpenTelemetry JS 3 replaced NodeSDK's `metricReader` with `metricReaders: [...]`. tsc checks the option's name and type, not that
 // the reader is bound to the meter provider, so this drives the real SDK against a local collector and requires a metrics export.
@@ -40,10 +41,10 @@ describe('setupOtelSdk metrics wiring', () => {
       serviceVersion: '0.0.0-test',
       environment: 'test',
       headers: {},
-      sessionId: 'test-session',
     });
     shutdown = () => otel.sdk.shutdown();
 
+    writeTelemetryAnswer('on');
     otel.commandCounter.add(1, { command: 'test' });
     await otel.metricReader.forceFlush();
 

@@ -26,7 +26,7 @@ Docker labels in `docker-compose.yml` tell the proxy how to route to a container
 | `rediacc.repo_name` | Repository name |
 | `rediacc.tcp_ports`, `rediacc.udp_ports` | Ports the service listens on |
 
-A container with only these labels gets an automatic route. Internal services such as databases and caches should stay in this state.
+A container with only these labels gets no route from the internet. Internal services such as databases and caches should stay in this state. To give a service an automatic HTTPS route, add the `rediacc.service_port` label with its HTTP port.
 
 ## Custom domain with one label
 

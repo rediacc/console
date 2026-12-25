@@ -107,7 +107,7 @@ down() {
 }
 ```
 
-Use `renet compose --`, never `docker compose` or `sudo docker`. The wrapper adds the host networking, per-service addresses and service discovery that repositories rely on, and a bare `docker compose` is rejected during validation. `sudo` also drops `DOCKER_HOST`, which sends containers to the system daemon. Lifecycle details are in [Services](/en/docs/services).
+Use `renet compose --`, the command of the Rediacc agent on the machine, never `docker compose` or `sudo docker`. The wrapper adds the host networking, per-service addresses and service discovery that repositories rely on, and a bare `docker compose` is rejected during validation. `sudo` also drops `DOCKER_HOST`, which sends containers to the system daemon. Lifecycle details are in [Services](/en/docs/services).
 
 ## 5. Adapt the compose file
 
@@ -120,7 +120,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` mounts the repository, starts its Docker daemon and runs `up()` from the Rediaccfiles. To start services automatically after a server reboot, run `rdc repo admin autostart enable my-project`, which stores a key on the server so anyone with root can mount the repository. See [Services](/en/docs/services-autostart).
+`repo up` mounts the repository, starts its Docker daemon and runs `up()` from the Rediaccfiles. To start services automatically after a server reboot, run `rdc repo admin autostart enable my-project`, which stores a key on the server so anyone with root can mount the repository. See [Autostart on boot](/en/docs/services-autostart).
 
 ## Databases and dependencies
 

@@ -38,8 +38,8 @@ const squash = (text: string) => text.replaceAll(/\s+/g, ' ').trim();
 describe('group descriptions', () => {
   const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort(compareText);
 
-  it('indexes exactly the 30 top-level groups of the contract', () => {
-    expect(topLevel).toHaveLength(30);
+  it('indexes exactly the 31 top-level groups of the contract', () => {
+    expect(topLevel).toHaveLength(31);
     expect(contract.groups.map((g) => g.name)).toEqual(topLevel);
   });
 

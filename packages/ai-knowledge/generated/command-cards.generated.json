@@ -133,7 +133,7 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
+        "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
       "sourcesHash": "2b83a3dba8b1176fd0758a043a018369e0f2e61ecc95c0376480d6f8bd766386"
     },
@@ -376,7 +376,7 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
+        "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
       "sourcesHash": "6a8595dac183a1a884f18567808dc2d1a5c26b66631de6ed3d1b433afd350747"
     },
@@ -403,7 +403,7 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
+        "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
       "sourcesHash": "6f54f7dc1aa9067f3b8b8c4fa73d8553546c162d12d88fe00db953562a67c9e9"
     },
@@ -457,7 +457,7 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-25",
-        "sourceHash": "6d6916ae37811e4d539562d91d24955b05bb8de436a5e588d1e4c104b8f87acb"
+        "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
       },
       "sourcesHash": "85757aedc5af6cba537671fe10801d676f863758d92c6a32313aa7c866d8b613"
     },
@@ -1078,9 +1078,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
+        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "2f2be2837c4b576122884fa188e9b256630fa9a187e758e61556bedfa7a857fc"
+      "sourcesHash": "aa332cae5fd57f2fba774a3e56e63c86c777f60407f4c0ac661e79e20830dbe7"
     },
     "config field list": {
       "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
@@ -1213,9 +1213,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
+        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "75cc35bd73104021299f1b3ed7634edbc04994a42d3a6e5ad2c0c85580c10f7c"
+      "sourcesHash": "c682f60b08130af3e867441b59986a3ed49a38250368a097ddeb289ea78515f0"
     },
     "config set": {
       "purpose": "Sets a default value; the keys are language, datastore-size and prune-grace-days.",
@@ -1240,9 +1240,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
+        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "e05e81d0a02fbec4aa8307db37e1e1dac1915e5a39228590eaf7b39c602ba144"
+      "sourcesHash": "763268094f23644ce9d0ad2a08c8dab5a34330e1e8801d6e580aea41abc3aa4d"
     },
     "config show": {
       "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
@@ -1267,9 +1267,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "009bd7f097fd06a2bac9a13d29bb3527d24ab1a9cae680b743f64b3a7495de81"
+        "sourceHash": "2ee43b43d5789af99465886724bcffd5b2ecaba364fcb1d49f2202297ecb9a59"
       },
-      "sourcesHash": "30682ffd7c7072694dbbe6d3604632be3a4582165afe8bd0d51fc0407241533d"
+      "sourcesHash": "048df6ee5655fe0c6c2f7510dd965ad849c2448dd5d85b7e483e42995d6df25b"
     },
     "datastore attach": {
       "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. A datastore fork also needs writes: local or ceph.",
@@ -1915,9 +1915,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-25",
-        "sourceHash": "3b29b6026874a594807c50942d17a4c33ede0a22d8d468add999e23c2b997947"
+        "sourceHash": "2165e5263b84b0d80410226a3a0b66114cfd49e7d2877303ddf45ed169e60851"
       },
-      "sourcesHash": "a389af638493272f0a0eef22161282b9d2bc8c5abd141b2ebb3dd763a9f1df78"
+      "sourcesHash": "50fb212d9a7fdac90a8ec7adae0db74f556e087e7f38848c72af7c5978a9454a"
     },
     "machine access remove": {
       "purpose": "Unbinds an access key from a machine; the next machine access push removes it there. An AI agent is refused on a real machine.",
@@ -2023,7 +2023,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-24",
-        "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
+        "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
       "sourcesHash": "abf5a7e65cce9534a85636b9f37b2ccef9ff727e199a10f04d1b17187e85aad3"
     },
@@ -2050,7 +2050,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "3bc55213b0ef01eb396d3c2413ece3d0cbfe0765bfd119a692b315e217e18b37"
+        "sourceHash": "f24797ea274d6df178e29e6aaf5f0063db375df48034546492bce1eda9a36ea3"
       },
       "sourcesHash": "aeefbde519a68016cc96727595ab9ecf612e0edc0367995c16bf51c38ebb26fa"
     },
@@ -2320,7 +2320,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-24",
-        "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
+        "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
       "sourcesHash": "c5b3166cbc637abbe02481f0434fbcdcb359c935a3c70fc8083ff0fa4e3e4463"
     },
@@ -2406,7 +2406,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-24",
-        "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
+        "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
       "sourcesHash": "61e7674e6c27d808b00bfc3ef72ff5f147611bd5c705fb5e7ae10ace3372a41e"
     },
@@ -2492,7 +2492,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-24",
-        "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
+        "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
       "sourcesHash": "aaf39d70d92fc6ced54bb6b57cb69c94ef06631b1815a84cdcef1445f243c4d2"
     },
@@ -2519,7 +2519,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-24",
-        "sourceHash": "6c05af360e6c67b1a134da700cfaf71baf4c102f5335301d08d5cb9a3fad9197"
+        "sourceHash": "5ed939b5470ae4872ca5c9d5f7efa55df3cb60d94879f9e0097de6dc0a34ee67"
       },
       "sourcesHash": "e98f9c5cd3f48a579c7dce4f5d784a69844d77b4a1b77340e8ab4d1cfc1e226d"
     },
@@ -2789,7 +2789,7 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-22",
-        "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
+        "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
       },
       "sourcesHash": "5c6445748c152341868840d7b8a095063cd4d483cf6d988e075b8eb4854d5824"
     },
@@ -3329,7 +3329,7 @@
       "review": {
         "by": "ck-restamp",
         "at": "2026-12-22",
-        "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
+        "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
       },
       "sourcesHash": "7566d94d3f8107a32b98c22dfe01f2c29372c9137d2bba83f13ffec2a951d7c6"
     },
@@ -3734,7 +3734,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "e07f28ec4cb6a587570bfd9fc0a47e9473191e3e0a059745b50ad031c28169d8"
+        "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
       },
       "sourcesHash": "0c24ff08d5b1f3ed4eed7fc033f842bec9fcb97c88a985011e8f106ce3bbf50c"
     },

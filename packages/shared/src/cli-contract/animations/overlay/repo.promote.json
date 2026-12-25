@@ -79,9 +79,9 @@
       "packages/cli/src/services/serve/request-timing.ts:74",
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",
-      "packages/cli/src/services/serve/server.ts:325",
-      "packages/cli/src/services/executor/local-executor.ts:354",
-      "packages/cli/src/services/executor/local-executor.ts:473",
+      "packages/cli/src/services/serve/server.ts:326",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "private/renet/pkg/orchestration/sessions.go:44",
@@ -91,8 +91,8 @@
       "private/renet/cmd/renet/repository_takeover.go:67",
       "private/renet/cmd/renet/repository_takeover.go:172",
       "private/renet/cmd/renet/repository_takeover.go:250",
-      "packages/cli/src/commands/repo-promote.ts:55",
-      "packages/cli/src/commands/repo-promote.ts:137"
+      "packages/cli/src/commands/repo-promote.ts:75",
+      "packages/cli/src/commands/repo-promote.ts:151"
     ]
   }
 }

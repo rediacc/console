@@ -12,7 +12,7 @@ language: en
 
 # Server Reference
 
-This page covers what a Rediacc server offers when a task needs more than the everyday `rdc` commands: where repository files are, what keeps repositories running and how to do common tasks. Most work is done from a workstation with `rdc`. For the overall design, see [Architecture](/en/docs/architecture), and for the two parts of Rediacc, [The CLI and the server agent](/en/docs/rdc-vs-renet).
+This page covers what a Rediacc server offers when a task needs more than the everyday `rdc` commands: where repository files are, what keeps repositories running and how to do common tasks. Most work is done from a workstation with `rdc`. For the overall design, see [Architecture](/en/docs/architecture), and for the two parts of Rediacc, [The CLI and the server agent](/en/docs/cli-and-server-agent).
 
 ## Directory layout
 

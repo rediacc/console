@@ -66,6 +66,8 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   { name: 'tools', domain: 'TOOLS' },
   { name: 'update', domain: 'TOOLS' },
   { name: 'preview', domain: 'TOOLS' },
+  // The switch for usage data, for the whole device.
+  { name: 'telemetry', domain: 'TOOLS' },
   { name: 'vscode', domain: 'TOOLS' },
   { name: 'mcp', domain: 'TOOLS' },
   { name: 'version', domain: 'TOOLS' },

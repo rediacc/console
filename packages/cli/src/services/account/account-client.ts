@@ -24,6 +24,7 @@ import {
   TOKEN_IP_MISMATCH,
   type TokenIpRebindHint,
 } from '@rediacc/shared/subscription/types';
+import { consentText } from '../../i18n/consent.js';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { getInstallMethod, getNpmUpdateCommand } from '../../utils/platform.js';
@@ -41,6 +42,7 @@ import {
   TERMS_ACCEPTANCE_REQUIRED,
   TERMS_NOTICE_HEADER,
   termsRequiredError,
+  textVersionError,
   warnUpcomingTerms,
 } from './terms-answers.js';
 import { ensureRebound } from './token-ip-rebind.js';
@@ -345,7 +347,7 @@ async function accountServerFetchOnce<T>(
         ACCOUNT_DEADLINE
       );
     }
-    throw createAccountError(message, resp.status);
+    throw closedPlaceError(resp.status) ?? createAccountError(message, resp.status);
   }
 
   // Decrypt the response
@@ -478,6 +480,10 @@ function throwInnerStatusError(
   if (status === 403 && parsed.code === TERMS_ACCEPTANCE_REQUIRED) {
     throw termsRequiredError(mergedFields(parsed));
   }
+  const known =
+    closedPlaceError(status, mergedFields(parsed)) ??
+    textVersionError(status, mergedFields(parsed));
+  if (known) throw known;
   const orgSession = orgSessionRefusalError(parsed, status);
   if (orgSession) throw orgSession;
   const orgTwoFactor = orgTwoFactorRefusalError(parsed, status);
@@ -490,6 +496,22 @@ function throwInnerStatusError(
   }
   const msg = parsed.error ?? `Account server returned HTTP ${status}`;
   throw createAccountError(msg, status, parsed.code, mergedFields(parsed));
+}
+
+/** The server's refusal code for a country the law closes. */
+const COUNTRY_CLOSED = 'COUNTRY_CLOSED';
+
+/** 451: the request came from a country the law closes. One line for the user; licenses already issued stay valid. */
+function closedPlaceError(
+  status: number,
+  details: Record<string, unknown> = {}
+): ValidationError | undefined {
+  if (status !== 451) return undefined;
+  return Object.assign(new ValidationError(consentText('cliClosedPlace')), {
+    status,
+    code: COUNTRY_CLOSED,
+    details,
+  });
 }
 
 /** The refusal's fields from the top level of the body and from `details`, `details` winning (the server spreads them to the top level). */

@@ -33,7 +33,7 @@ docker run --rm --network host -it ubuntu bash
 
 For production services, use a Rediaccfile ([Services](/en/docs/services)).
 
-## Daemon fails after a renet upgrade
+## Daemon fails after a Rediacc agent upgrade
 
 The repository's Docker configuration is rebuilt on every start, so no migration is needed. Restart the repository daemons onto the installed version, one repository at a time. This restarts each repository's containers:
 

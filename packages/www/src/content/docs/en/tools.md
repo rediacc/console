@@ -12,7 +12,7 @@ language: en
 
 # Tools
 
-Four commands cover day-to-day work on machines and repositories: `repo sync` moves files, `term` opens shells, `repo logs` and `repo exec` reach containers, and `vscode` opens an editor. All of them run over SSH and need no agent on the server. CLI self-updates are in [Installation](/en/docs/installation).
+These commands cover day-to-day work on machines and repositories: `repo sync` moves files, `term` opens shells, `repo logs` and `repo exec` reach containers, and `vscode` opens an editor. All of them run over SSH. CLI self-updates are in [Installation](/en/docs/installation).
 
 ## Sync files
 
@@ -102,6 +102,6 @@ The editor server is installed on the machine once and runs inside the sandbox, 
 ## Related
 
 - [Repositories](/en/docs/repositories)
-- [The CLI and the server agent](/en/docs/rdc-vs-renet)
+- [The CLI and the server agent](/en/docs/cli-and-server-agent)
 - [Cheat Sheet](/en/docs/rdc-cheat-sheet)
 - [Troubleshooting](/en/docs/troubleshooting)

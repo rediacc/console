@@ -822,7 +822,7 @@ Turn a backup artifact into a live repository. Placement is stated here.
 
 ### rdc backup purge [repo-ref]
 
-Delete every stored backup snapshot of a repository from the backup store at once. The repository itself is kept.
+Delete every stored backup snapshot of a repository from the backup store, after the account's delay for deletions (7 days by default). The repository itself is kept.
 
 **Options:**
 
@@ -1188,7 +1188,7 @@ Delete a repository and its data: its containers, volumes and image on the machi
 **Options:**
 
 - `--archive-config`: Move config entry to deletedRepositories for later recovery
-- `--purge-backups`: Also delete the repository's cloud backups now, instead of letting them expire
+- `--purge-backups`: Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire
 - `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 - `--skip-router-restart`: Skip restarting the route server after binary update
@@ -1198,7 +1198,7 @@ Delete a repository and its data: its containers, volumes and image on the machi
 
 ### rdc repo up [ref]
 
-Deploy or update a repository (mount, run Rediaccfile up which calls renet compose). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.
+Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.
 
 **Options:**
 
@@ -1220,7 +1220,7 @@ Deploy or update a repository (mount, run Rediaccfile up which calls renet compo
 
 ### rdc repo down [ref]
 
-Stop repository Docker containers (runs Rediaccfile down via renet compose). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.
+Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.
 
 **Options:**
 
@@ -1515,7 +1515,7 @@ List all embedded deployment templates shipped with the CLI
 
 ### rdc repo admin template apply <ref>
 
-Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANT: Rediaccfile MUST use 'renet compose': 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost.
+Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: `up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }`. IMPORTANT: Rediaccfile MUST use `renet compose`: 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost.
 Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports.
 Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53
 
@@ -2518,6 +2518,22 @@ Print the CLI version, platform, update channel and the active license: the plan
 
 > MCP tool
 
+### rdc telemetry off
+
+Stop sending usage data from this device: no reports about commands and errors, and no profiles. This stays until the next yes. A job that already runs on a machine keeps the setting it started with. Other people and other devices have their own switch.
+
+### rdc telemetry on
+
+Show the question about usage data and store the answer. Only a person at a terminal can answer it, not a script, a CI job or an AI agent. The environment variables REDIACC_TELEMETRY_DISABLED=1 and CI keep usage data off even after a yes.
+
+### rdc telemetry status
+
+Show whether usage data is on or off on this device, and what decides it.
+
+**Options:**
+
+- `--json`: Print machine-readable JSON
+
 ### rdc completion <shell>
 
 Print a completion script for the named shell. Command, flag and choice words come from the CLI contract and complete without starting the CLI; machine, repository and other config resource names come from the hidden __complete lookup, kept per shell session until the config file changes. Load it with eval "$(rdc completion bash)" or eval "$(rdc completion zsh)", rdc completion fish | source, or rdc completion pwsh | Out-String | Invoke-Expression.
@@ -2652,7 +2668,7 @@ List the servers that run the preview's server agent, ask, and switch exactly th
 
 ### rdc preview status
 
-Show the active preview, its licence end date, the servers on its server agent and the way back.
+Show the active preview, its license end date, the servers on its server agent and the way back.
 
 ### rdc auth login
 
@@ -2740,7 +2756,7 @@ Redeem a campaign code for the organization of the current sign-in. The campaign
 
 ### rdc plan upgrade
 
-Open the portal Subscription page, where the organization owner picks a plan, floating licences and a term. The plan switches on at once and an invoice follows, payable by bank transfer.
+Open the portal Subscription page, where the organization owner picks a plan, licenses and a term. The plan switches on at once and an invoice follows, payable by bank transfer.
 
 **Options:**
 
@@ -2831,7 +2847,7 @@ Install the self-hosted account server on an existing machine: check the machine
 - `--rotate`: With --bws-project, replace a stored value that differs instead of refusing
 - `-y, --yes`: Ask nothing: take the defaults and refuse a missing value
 
-> MCP excluded: Long interactive install that registers machines, mints a licence and prints a one-time key bundle; use the CLI.
+> MCP excluded: Long interactive install that registers machines, mints a license and prints a one-time key bundle; use the CLI.
 
 ### rdc server status <domain>
 

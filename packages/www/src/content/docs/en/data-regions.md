@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: telemetry-endpoint
     ref: private/account/src/routes/telemetry.ts#telemetryRoute
-    hash: '52bb69f70afe'
+    hash: '70f36dcc4f36'
 ---
 
 # Data Regions
@@ -56,7 +56,7 @@ In the EU region, the storage for configs, backups and the audit log is held to 
 
 Cloudflare stays a US company under US law. Every plan with an account can also run the account service on its own server: see [On-Premise Installation](/en/docs/on-premise).
 
-Each region has its own database and storage, and there are no queries across regions. Two data flows cross them: email for Asia Pacific leaves from the EU endpoint, and telemetry from every region goes to one endpoint in the EU.
+Each region has its own database and storage, and there are no queries across regions. Three data flows cross them. Email for Asia Pacific leaves from the EU endpoint. Telemetry from every region goes to one endpoint in the EU. If an organization has accepted the text on Rediacc AI, its chats go through the worldwide network of Cloudflare to Anthropic. Anthropic can process them in the United States, Europe, Asia and Australia, and stores data in the United States. The [Data Processing Agreement](/en/data-processing-agreement) has the details.
 
 ## Encryption of configuration
 
@@ -66,7 +66,7 @@ Configuration blobs are encrypted on the client before upload, so the server hol
 
 - A user account exists in exactly one region.
 - Each region has its own database and storage bucket.
-- Encryption keys for configuration never leave the client device.
+- Rediacc stores the organization key only in sealed form and cannot open it. The hosted command service receives the keys of the config parts that it opens ([which parts, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
 ## Related
 

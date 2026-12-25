@@ -892,7 +892,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   'server install': {
     mcpExcludeReason:
-      'Long interactive install that registers machines, mints a licence and prints a one-time key bundle; use the CLI.',
+      'Long interactive install that registers machines, mints a license and prints a one-time key bundle; use the CLI.',
   },
   'server upgrade': {
     mcpExcludeReason: 'Forks, replaces the image and restarts the account server; use the CLI.',
@@ -1234,6 +1234,10 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   preview: {
     mcpExcludeReason:
       "Replaces the installed CLI and the machines' renet; an operator switch, not an agent operation",
+  },
+  telemetry: {
+    mcpExcludeReason:
+      "A person's own choice about the usage data of this device; not an agent operation",
   },
   auth: { mcpExcludeReason: 'Sign-in of this device; local concern.' },
   plan: { mcpExcludeReason: 'License management; local concern.' },

@@ -51,7 +51,7 @@ A second check scans the whole outgoing prompt for known values. A value that sl
 
 The person reading the chat still sees the real output. Each masked value is drawn as a chip reading "Hidden from AI: " followed by the secret's label. Clicking the chip shows the value in that place. The value comes from the copy of the output the page already holds, and no request is made to fetch it.
 
-The chat states the limit itself: known secrets are hidden from the AI, and that is not a promise that every secret is. A secret the redactor has no value or pattern for reaches the model as plain text, so credentials stay out of files and command output where possible ([per-repo secrets](/en/docs/repositories-secrets)).
+The chat states the limit itself: known secrets are hidden from the AI, and that is not a promise that every secret is. A secret the redactor has no value or pattern for reaches the model as plain text, so credentials stay out of files and command output where possible ([per-repo secrets](/en/docs/repositories-secrets)). Secrets with fewer than six characters are not always masked.
 
 ## What Rediacc does not isolate
 

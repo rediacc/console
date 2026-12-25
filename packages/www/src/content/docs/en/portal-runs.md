@@ -25,7 +25,7 @@ Runs is the history of commands at **/account/console/runs**. Every command the 
 
 Four chips narrow the list. Exactly one is active at a time, and changing it starts the list again from the newest run:
 
-- The first chip lists the runs the signed-in user started. It is selected on arrival.
+- `Mine` lists the runs the signed-in user started. It is selected on arrival.
 - **Team** lists the runs of the user's team.
 - **Running** lists the runs that are still in flight.
 - **Failed** lists the runs that ended in failure.
@@ -44,6 +44,6 @@ Each row shows:
 - **State**, as a badge: Running, Detached, Succeeded, Warnings, Failed, Cancelled or Lost. Lost means the executor stopped reporting the run, so its outcome is unknown.
 - **Started**, as a relative time.
 - **Steps**, a stacked bar for a run that reported timed steps. Opening it lists the steps slowest first.
-- **Run details**, a link to the [run's own page](/docs/portal-run-detail).
+- **Run details**, a link to the [run's own page](/en/docs/portal-run-detail).
 
 When no run matches the chip and the text, the table says so instead of showing rows. Runs are kept for 30 days and then purged, so older history is not listed.

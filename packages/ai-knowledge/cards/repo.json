@@ -100,7 +100,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-22",
-      "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
+      "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
     }
   },
   "repo admin ownership": {
@@ -620,7 +620,7 @@
     "review": {
       "by": "ck-restamp",
       "at": "2026-12-22",
-      "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
+      "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
     }
   },
   "repo gpu grant": {
@@ -1010,7 +1010,7 @@
     "review": {
       "by": "ck6-draft",
       "at": "2026-12-07",
-      "sourceHash": "e07f28ec4cb6a587570bfd9fc0a47e9473191e3e0a059745b50ad031c28169d8"
+      "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
     }
   },
   "repo prune": {

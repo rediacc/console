@@ -32,11 +32,12 @@ The server holds only codes, severities, states and hashed subjects. Repository 
 2. Set the check interval: off (the default), 15 minutes, 30 minutes, 1 hour or 4 hours.
 
 Checks run in the browser of one team member who has the console open and unlocked, and nothing runs without such a member. With a 1 hour interval, a container that stopped at 09:10 opens a chat by 10:10. Only one unlocked session runs checks at a time.
+
 ## Automated chats
 
 Each new or changed open finding opens or updates one chat, which starts with deterministic text such as the container, the exit code and the last log lines. Automated chats are shared with the team and listed in the **Automated** section of the chat history, above Pinned.
 
-A reply is the consent click that starts the model on that member's own AI provider. For an auto-safe fix, **Fix** marks the finding as being fixed for the whole team and opens its chat. The assistant asks before each command that changes or deletes data ([Assistant Chat](/en/docs/ai-console#assistant-chat)).
+A reply is the consent click that starts the model of the AI provider in use. For an auto-safe fix, **Fix** marks the finding as being fixed for the whole team and opens its chat. The assistant asks the member before some steps, and other steps can run without a question ([Assistant Chat](/en/docs/ai-console#assistant-chat)).
 
 ## Stack Labels
 

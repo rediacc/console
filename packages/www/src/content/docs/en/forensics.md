@@ -42,7 +42,7 @@ Each repository has one level. A higher level records everything a lower one doe
 rdc forensics level mail standard
 ```
 
-The level is capped at what the plan includes, and a plan without a forensics quota records nothing. Forensics is for paid plans only, and an upgrade starts with no history. Plan quotas follow the plan's backup quota ([Pricing](/en/pricing)).
+The level is capped at what the plan includes, and a plan without a forensics quota records nothing. Forensics is for paid plans only, and an upgrade starts with no history. The forensics quota of a plan is a quarter of its backup storage quota ([Pricing](/en/pricing)).
 
 A repository whose outbound traffic jumps far above its own norm switches to `full` for 24 hours automatically ([Forensics: detection](/en/docs/forensics-detection)).
 

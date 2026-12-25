@@ -34,7 +34,7 @@ rdc backup snapshot my-app --reseed
 
 | Option | Effect |
 |--------|--------|
-| `--dry-run` | Plan only. Still needs the licence and an account server |
+| `--dry-run` | Plan only. Still needs the license and an account server |
 | `--cold` | Stop containers around the freeze. See [Cold snapshots](/en/docs/backup-restore-cold). Not combinable with `--dry-run` |
 | `--reseed` | Distrust the local anchor and upload the full inventory. Re-charges quota |
 | `--accept-identity-change` | Take the image as the new baseline after the repository's encryption identity changes or the repository shrinks. A scheduled run never carries it |

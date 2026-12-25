@@ -174,8 +174,9 @@ describe('command plane coverage', () => {
     // 259 -> 260, machine 133 -> 134: `machine enrol` logs in to the machine once and installs the trust line (PLAN-machine-access-approvals MA15).
     // 260 -> 261, machine 134 -> 135: `repo import-check` reads a source machine over SSH with one fixed script (PLAN-comparison-import CM4).
     // 261 -> 265, other 62 -> 66: `plan machines list|remove|undo|extra` ask the account server and reach no machine (PLAN-license-machines LM6).
-    expect(COMMANDS.length).toBe(265);
-    expect(counts).toEqual({ config: 64, machine: 135, other: 66 });
+    // 265 -> 268, other 66 -> 69: `telemetry off|on|status` read and write one file of this device and reach no machine.
+    expect(COMMANDS.length).toBe(268);
+    expect(counts).toEqual({ config: 64, machine: 135, other: 69 });
   });
 
   it('records the interactive commands', () => {

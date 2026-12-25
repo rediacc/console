@@ -65,7 +65,7 @@ An MCP tool result carries the same error code in `structuredContent.code`. Besi
 | `REDIACC_KEY_ROTATED` | The config key rotated since the grant was made, so the grant needs re-authorization. |
 | `POLICY_DENIED` | The opt-in or the organization's policy ceiling does not allow the tool. |
 | `NEEDS_CONFIRMATION` | The call needs the user's confirmation before it runs. |
-| `REDIACC_RATE_LIMITED` | More than 60 calls in a minute or 5 in flight for one grant. The message names the seconds to wait. |
+| `REDIACC_RATE_LIMITED` | More than 60 calls in a minute, or more than 5 at the same time, for one grant. The message names the seconds to wait. |
 
 An executor running a config-changing command can also answer `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` or `AUDIT_UNAVAILABLE`, and a session the executor lost answers `EXECUTOR_SESSION_UNKNOWN`. See [Proxy & Executor](/en/docs/proxy-and-executor).
 

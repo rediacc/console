@@ -12,7 +12,7 @@ language: en
 
 > **When Others Lose Data Forever, You Can Travel Back In Time.**
 
-**Note:** This is a **use case example** showing how Rediacc handles this kind of problem. We're a startup. These are realistic scenarios the product is built for, not customer case studies we've already shipped.
+**Note:** This is a **use case example** showing how Rediacc handles this kind of problem. Rediacc is a startup. These are realistic scenarios the product is built for, not completed case studies.
 
 **Crisis Scenario:** A new hire **accidentally deleted** critical rows from your live database 3 weeks ago. Your backup system only keeps 2 weeks of history. With a normal setup, that data is gone.
 
@@ -24,12 +24,12 @@ Mehmet runs the database for a large e-commerce platform. One morning customers 
 * Full backups are taken once a week
 * **Incremental backups** are recorded daily
 
-**The dilemma:** the deletion happened **before the date of the full backups**, so the lost data isn't in any backup file. The daily backups **only record the latest data**, so **deleted items cannot be recovered**.
+**The dilemma:** the deletion happened **before the oldest backup that is still kept**, so the lost data isn't in any backup file. The daily backups hold **only the changes of the last 2 weeks**, so **the deleted rows cannot be recovered**.
 
 ## Crisis Impact
 
 Due to lost data:
-* Customers **cannot process refund requests**
+* The company **cannot process the refund requests** of its customers
 * Inconsistencies occur in the payment system
 * Complaints spread rapidly on social media
 
@@ -49,7 +49,7 @@ Here's the time-machine setup Mehmet builds with Rediacc:
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
 ### 1. **Snapshots**
-* Rediacc automatically takes snapshots of the system every hour
+* A backup strategy takes a snapshot of the repository every hour, and a retention policy keeps the snapshots for longer than 3 weeks
 * These snapshots also cover the moments just before the data was deleted
 
 ### 2. **Going Back in Time**

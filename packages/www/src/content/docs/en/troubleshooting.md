@@ -65,7 +65,7 @@ Containers on the host's Docker instead of the repository's, no network inside `
 
 ## VS Code permission errors
 
-An error such as `scp: ... Permission denied` on `rdc vscode connect` comes from files left by a session on an older Rediacc agent version. Current versions repair ownership on connect. If the error persists, restart the repository daemon as above and connect again.
+An error such as `scp: ... Permission denied` on `rdc vscode connect` comes from files left by a session on an older Rediacc agent version. Current versions repair ownership on connect. If the error persists, [restart the repository daemon](/en/docs/troubleshooting-docker) and connect again.
 
 ## Terminal does not open
 

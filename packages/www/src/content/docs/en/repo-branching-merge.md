@@ -44,7 +44,7 @@ rdc repo gc -m server-1           # preview
 rdc repo gc --apply -m server-1   # delete
 ```
 
-A commit is reachable when a branch tip or `HEAD` leads to it through the parent chain. `gc` lists the commits on the machine that no ref reaches and deletes them only with `--apply`. A mounted commit or a working fork is never collected.
+A commit is reachable when a branch tip or `HEAD` leads to it through the parent chain. `gc` lists the commits on the machine that no ref reaches and deletes them only with `--apply`. A mounted commit or a working fork is never collected. Neither is the data that a promote has replaced: `gc` lists these `pre-promote-` entries separately, and `rdc repo delete <name>:pre-promote-<date>` deletes one that is not needed any more. Always write the part after the colon: without it, the name means the app itself. The command is then refused while the config holds a fork of the app, and otherwise it deletes the app.
 
 ## Check refs
 
@@ -52,7 +52,7 @@ A commit is reachable when a branch tip or `HEAD` leads to it through the parent
 rdc repo admin fsck -m server-1
 ```
 
-`fsck` is read-only. It reports dangling refs (a branch or `HEAD` pointing at a commit that is not on the machine) and orphan commits (commits no ref reaches). Reclaim orphans with `rdc repo gc --apply`.
+`fsck` is read-only. It reports dangling refs (a branch or `HEAD` pointing at a commit that is not on the machine) and orphan commits (commits no ref reaches). To delete orphan commits, look at the preview of `rdc repo gc -m server-1` first, then add `--apply`.
 
 ## Related
 

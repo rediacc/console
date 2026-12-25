@@ -25,9 +25,9 @@ A machine never holds a customer bucket's keys, only short-lived URLs for one st
 
 Registration is an account API call, not an `rdc` command: `POST /backups/stores` registers, `GET /backups/stores` lists and `DELETE /backups/stores/<id>` retires. Changes need an API token with the `backup:manage` scope, created by a current organization owner or admin, and listing needs `backup:read`. Each change is audited, and no listing shows a secret.
 
-The server checks a store before accepting it. Stores that do not enforce checksums are refused, endpoints must be HTTPS on port 443 outside internal networks, and a store that refuses a delete is registered with clean-up disabled. Registering an existing id rotates its credentials. A store cannot be retired while an enabled destination names it, and `home` cannot be retired.
+The server checks a store before accepting it. Stores that do not enforce checksums are refused, an endpoint must use HTTPS on port 443 and must not be in an internal network, and a store that refuses a delete is registered with clean-up disabled. Registering an existing id rotates its credentials. A store cannot be retired while an enabled destination names it, and `home` cannot be retired.
 
-The plan limits the store count, `home` included: Free license 1, Free 2, Professional 3, Business 5, Enterprise 10.
+The plan limits the store count, `home` included: 1 with the free license, 2 on the Free plan, 3 on Professional, 5 on Business and 10 on Enterprise.
 
 ## Name a destination's store
 

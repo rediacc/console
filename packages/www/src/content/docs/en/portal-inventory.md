@@ -29,7 +29,7 @@ Inventory is the portal home at **/account/dashboard**. It answers two questions
 The strip above the cards holds three tiles, in this order:
 
 - **Backup storage** shows the hosted backup space used out of the plan quota. When machines report failed backups in the last 24 hours, the tile adds the count and how many machines answered.
-- **Machines** shows the machines in use out of the plan's number, and how many are new.
+- **Machines** shows the machines that count out of the number the plan covers, and how many are new. A new machine starts to count after 7 days.
 - **AI credits** shows the credits left, or `Using your own provider` when the organization runs its own model provider.
 
 Each tile fills in as its own answer arrives, so a slow answer never blocks the others.

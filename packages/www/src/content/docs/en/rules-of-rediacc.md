@@ -43,10 +43,11 @@ down() {
 
 ## Compose
 
-- **Use `renet compose`, never `docker compose`.** It applies network isolation, host networking, per-service addresses and service labels.
+- **Use `renet compose`, never `docker compose`.** It is the command of the Rediacc agent on the machine and applies network isolation, host networking, per-service addresses and service labels.
 - **Do not set `network_mode`.** Host networking is forced on every service.
 - **Do not set `rediacc.*` labels** other than the port labels below. The rest are injected.
 - **`ports:` mappings are ignored.** Add `rediacc.service_port` for an HTTP route (a service without it gets none), and `rediacc.tcp_ports` or `rediacc.udp_ports` to forward other ports.
+- **Do not start services with plain `docker run`.** Such a container is removed when the machine restarts or the repository is stopped, with everything it wrote outside a volume. Compose services that `up()` starts are created again at the next start.
 - **Restart policies are safe.** They are managed automatically, and stopped containers are recovered.
 - **Dangerous settings are rejected.** `privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths fail, in compose and on the Docker API.
 

@@ -27,11 +27,11 @@ Isolation is automatic and needs Linux kernel 6.1 or later.
 
 A Traefik reverse proxy on each machine picks up running containers from all repositories within seconds, reads their labels and applies the result: HTTP/HTTPS routing, TLS termination and TCP/UDP forwarding.
 
-A container started with `renet compose` becomes routable without manual proxy configuration. Updating the Rediacc agent on a machine does not interrupt traffic: the proxy keeps serving its last known configuration and application containers are untouched.
+A container with the `rediacc.service_port` label that is started with `renet compose` becomes routable without manual proxy configuration. Updating the Rediacc agent on a machine does not interrupt traffic: the proxy keeps serving its last known configuration and application containers are untouched.
 
 Two label tiers control routing:
 
-- **`rediacc.*` labels** are injected automatically. A container with only these gets an automatic route, `{service}.{repo}.{machine}.{baseDomain}`. A fork gets `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` under the parent's wildcard certificate, so a fork needs no new certificate.
+- **`rediacc.*` labels** are injected automatically. A service that also sets `rediacc.service_port` gets an automatic route, `{service}.{repo}.{machine}.{baseDomain}`. A fork gets `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` under the parent's wildcard certificate, so a fork needs no new certificate.
 - **`traefik.*` labels** are written in the compose file for custom domains, TLS and entrypoints.
 
 See [Routing labels](/en/docs/networking-labels) for both tiers.
@@ -75,7 +75,13 @@ Within seconds the route is discovered and a certificate is requested, and `http
 
 ## Troubleshooting
 
-Run the checks on the machine with `renet proxy status`, `renet proxy routes` and `renet proxy health`.
+The Rediacc agent on the machine reports the state of the proxy, its routes and their health. From the workstation:
+
+```bash
+rdc term connect server-1 -c "sudo renet proxy status"
+rdc term connect server-1 -c "sudo renet proxy routes"
+rdc term connect server-1 -c "sudo renet proxy health"
+```
 
 | Problem | Cause | Fix |
 |---|---|---|

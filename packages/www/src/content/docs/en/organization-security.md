@@ -81,14 +81,14 @@ The Org security page of the portal sets protections that apply to every member 
 ## Member two-factor status
 <!-- proof: member-two-factor -->
 
-Owners and admins see a 2FA column on the Team page. Each member shows TOTP, Passkey or None, and the Without 2FA filter lists only the members who have neither. A member who is not an owner or admin does not see the column, and the members request omits the field.
+Owners and admins see a 2FA column on the Members page. Each member shows TOTP, Passkey or None, and the Without 2FA filter lists only the members who have neither. A member who is not an owner or admin does not see the column, and the members request omits the field.
 
 A passkey bound to any config identity of the member counts as two-factor, the same as an authenticator app.
 
 ## Backup codes
 <!-- proof: member-two-factor -->
 
-After two-factor setup shows the backup codes, a Codes saved button records that the member stored them. The confirmation is cleared when the codes are regenerated. The security checklist has a Backup codes are saved row that follows the confirmation. See [Account Security & API](/en/docs/account-security).
+After two-factor setup shows the backup codes, the `I've saved my codes` button records that the member stored them. The confirmation is cleared when the codes are regenerated. The security checklist has a Backup codes are saved row that follows the confirmation. See [Account Security & API](/en/docs/account-security).
 
 ## Require two-factor
 <!-- proof: require-route -->
@@ -106,7 +106,7 @@ Each change writes an `org.security.setting_changed` event with the old and the 
 ## Grace and suspension
 <!-- proof: grace-state -->
 
-Each member without two-factor is in one of three states:
+While the requirement is on, each member is in one of three states:
 
 | State | Meaning |
 |---|---|
@@ -196,7 +196,7 @@ The Security level card offers three presets. Standard is what an organization h
 | Mandatory security mails | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
 | Store idle lock maximum (minutes) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
 | Approval window maximum (minutes) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
-| Dangerous allow | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Dangerously allow | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
 | Reinvite after key change | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
 | Step-up minimum | `config.stepupMinimum` | `password` | `totp` | `passkey` |
 | AI modes disabled | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
@@ -238,7 +238,7 @@ The Security checklist card lists the protections a preset never sets, each with
 - two-factor for every owner and admin;
 - invite domains set.
 
-A row is done, to do, not available (a protection not offered yet, such as single sign-on, SCIM, verified domains, an IP allowlist or an audit export) or not applicable (a config store row in an organization with no config store). The score is the met weight over the applicable weight, out of 100, across the rows and every level setting; a level setting counts as met at Hardened's floor or stricter.
+A row is done, to do, not available yet (a protection that Rediacc does not offer so far, such as single sign-on, SCIM, verified domains, an IP allowlist or an audit export) or not applicable (a config store row in an organization with no config store). The score is the met weight over the applicable weight, out of 100, across the rows and every level setting; a level setting counts as met at Hardened's floor or stricter.
 
 ## Held changes
 <!-- proof: governance -->

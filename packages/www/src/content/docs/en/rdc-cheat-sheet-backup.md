@@ -21,7 +21,7 @@ Commands for snapshots, restores, retention, schedules and moving repositories b
 |---------|-------------|
 | `rdc backup snapshot <repo>` | Upload a snapshot: full inventory first, changed data after |
 | `rdc backup snapshot <repo> --dry-run` | Report what would be uploaded |
-| `rdc backup manifests <repo>` | List stored snapshots with their repository and machine |
+| `rdc backup manifests <repo> -o json` | List stored snapshots with their repository and machine |
 | `rdc backup browse <repo>` | List the files a repository contains |
 | `rdc backup verify <repo>` | Verify the backup against the chunk store |
 | `rdc backup usage` | Stored bytes against the quota |

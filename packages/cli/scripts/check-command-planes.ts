@@ -114,6 +114,7 @@ const DOMAIN_MODULES = new Map<string, string>([
   ['serve', 'commands/serve.ts'],
   ['server', 'commands/server.ts'],
   ['stack', 'commands/stack.ts'],
+  ['telemetry', 'commands/telemetry.ts'],
   ['term', 'commands/term.ts'],
   ['update', 'commands/update.ts'],
   ['vault', 'commands/config-remote.ts'],

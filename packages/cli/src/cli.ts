@@ -1,5 +1,4 @@
 import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
-import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { Command } from 'commander';
 import { registerAdvisoryCommand } from './commands/advisory.js';
 import { registerAuthCommands } from './commands/auth.js';
@@ -32,6 +31,7 @@ import { registerServerCommands } from './commands/server.js';
 import { registerShortcuts } from './commands/shortcuts.js';
 import { registerStackCommand } from './commands/stack.js';
 import { registerPlanCommands } from './commands/subscription.js';
+import { registerTelemetryCommand } from './commands/telemetry.js';
 import { registerTermCommands } from './commands/term.js';
 import { registerToolsCommands } from './commands/tools.js';
 import { registerUpdateCommand } from './commands/update.js';
@@ -54,6 +54,7 @@ import {
 import { outputService } from './services/core/output.js';
 import {
   commandOutcome,
+  currentRequestConfig,
   currentRequestContext,
   exitProcess,
   noteYes,
@@ -73,7 +74,8 @@ import {
   startNoticeCheck,
 } from './services/jobs/finished-notice.js';
 import { liveNoticeDeps } from './services/jobs/remote-deps.js';
-import type { CommandInputs } from './services/telemetry/command-span-inputs.js';
+import { type CommandInputs, setProcessCommand } from './services/telemetry/command-span-inputs.js';
+import { configNames } from './services/telemetry/config-names.js';
 import {
   initContainerTelemetry,
   isContainerServe,
@@ -145,6 +147,9 @@ function getFullCommandName(command: Command): string {
   return names.join(' ') || 'unknown';
 }
 
+/** The names in this process's config, read only while telemetry is on. */
+let processConfigNames: string[] = [];
+
 /** The inputs of one run as telemetry needs them. The output format and the language are fixed choices, not typed text. */
 function commandInputs(command: Command): CommandInputs {
   let root = command;
@@ -152,7 +157,9 @@ function commandInputs(command: Command): CommandInputs {
   const globals = { ...root.opts() };
   delete globals.output;
   delete globals.lang;
-  return { args: command.args, options: command.opts(), globals };
+  const served = currentRequestConfig();
+  const names = served ? configNames(served.config) : processConfigNames;
+  return { args: command.args, options: command.opts(), globals, names };
 }
 
 // The executor daemon runs for the client that spawned it, so it takes the language that client chose from the terminal of the person; its own system language says nothing. Any other command chooses anew, an inherited hand-over included. An executor request without `--lang` sets nothing, so it speaks the language its serving rdc was started with.
@@ -165,32 +172,15 @@ async function applyConsentLanguage(commandPath: string, flag: string | undefine
   );
 }
 
-async function setUserAndSubscriptionContext(): Promise<void> {
+/** An agent without a sign-in reaches a wall on the first licensed command, so it is told early. */
+function warnAgentWithoutToken(): void {
   try {
-    const email = await configService.getUserEmail();
-    const team = await configService.getTeam();
-    const tokenState = getSubscriptionTokenState();
-
-    if (isAgentEnvironment() && tokenState.kind !== 'ready' && !isDevBuild()) {
+    if (!isAgentEnvironment() || isDevBuild()) return;
+    if (getSubscriptionTokenState().kind !== 'ready') {
       outputService.warn(t('errors.subscription.tokenWarning'));
     }
-    const subscriptionContext =
-      tokenState.kind === 'ready' && tokenState.token.subscriptionId
-        ? {
-            subscriptionId: tokenState.token.subscriptionId,
-            subscriptionSource: TELEMETRY_SUBSCRIPTION_SOURCES.storedToken,
-          }
-        : {};
-
-    if (email || team || Object.keys(subscriptionContext).length > 0) {
-      telemetryService.setUserContext({
-        email: email ?? undefined,
-        teamName: team ?? undefined,
-        ...subscriptionContext,
-      });
-    }
   } catch {
-    // Ignore errors getting user context
+    // An unreadable token file is reported by the command that needs it.
   }
 }
 
@@ -396,19 +386,21 @@ export function createCli(): Command {
         );
       }
 
-      // Telemetry must never gate the user's command. The OTLP credential fetch (unauthenticated, ~100-300ms to the account server) used to be
+      // Telemetry must never gate the user's command. The OTLP credential fetch (~100-300ms to the account server) used to be
       // awaited here on EVERY invocation; it now runs CONCURRENTLY with the
       // command. Ordering inside the chain is unchanged (credentials before
-      // `initialize()` so the exporter gets its auth header; user context
-      // after initialize). Executor paths that inject the credentials into renet env await the same memoized fetch, and the postAction hook awaits this chain before ending the command span, so no telemetry is lost, the span's duration comes from the startTime captured here.
+      // `initialize()` so the exporter gets its auth header). Executor paths that inject the credentials into renet env await the same memoized fetch, and the postAction hook awaits this chain before ending the command span, so no telemetry is lost, the span's duration comes from the startTime captured here.
       const commandName = getFullCommandName(actionCommand);
       const startTime = Date.now();
       const spanKey = `${commandName}#${++spanSequence}`;
       outputService.setCommandContext(commandName, startTime);
       // Inside an executor request the SDK already exists (the container initialised it at start), the user is the introspected caller, and profiling is process-wide: none of the per-process setup below applies, only the command span.
       const inRequest = currentRequestContext() !== undefined;
+      if (!inRequest) setProcessCommand(commandName, () => commandInputs(actionCommand));
       const containerServe = !inRequest && isContainerServe(actionCommand);
       const ready = (async () => {
+        // The switch itself is never measured: whoever turns it off, or looks whether it is off, must not send one more report by doing so.
+        if (commandPathOf(actionCommand).startsWith('telemetry ')) return;
         if (inRequest) {
           telemetryService.startCommand(commandName, {
             inputs: () => commandInputs(actionCommand),
@@ -424,6 +416,7 @@ export function createCli(): Command {
           return;
         }
         if (!isTelemetryDisabled()) {
+          processConfigNames = configNames(await configService.getCurrent().catch(() => null));
           try {
             const otlpCreds = await fetchCommandOtlpCredentials(actionCommand);
             telemetryService.setRuntimeOtlpCredentials(otlpCreds);
@@ -436,8 +429,7 @@ export function createCli(): Command {
           inputs: () => commandInputs(actionCommand),
         });
         telemetryService.startProfiling(commandName);
-        // Set user context and subscription state (extracted to reduce complexity)
-        await setUserAndSubscriptionContext();
+        warnAgentWithoutToken();
       })().catch(() => {
         // Telemetry setup failures never surface into the command.
       });
@@ -498,6 +490,7 @@ export function createCli(): Command {
   registerAdvisoryCommand(cli);
   registerStackCommand(cli);
   registerVersionCommand(cli);
+  registerTelemetryCommand(cli);
   registerCompletionCommand(cli);
   registerClusterCommands(cli);
   registerTermCommands(cli);

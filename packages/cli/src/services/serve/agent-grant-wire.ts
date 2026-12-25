@@ -29,6 +29,8 @@ export interface AgentSessionAnswer {
   orgRole: SessionPrincipal['orgRole'];
   userEmail: string;
   teamSlug: string | null;
+  /** Whether the owner lets the hosted console count commands. */
+  statistics?: boolean;
 }
 
 /** Strict base64url (no padding) of exactly 32 bytes, or null. Never echoes the input. */
@@ -86,6 +88,8 @@ export function principalOf(
     userId: `agent-grant:${grantId}`,
     userEmail: answer.userEmail,
     orgRole: answer.orgRole,
+    // An agent session stays open for a while, so it carries no yes for the servers: that one is asked anew for each request of a person.
+    telemetry: { servers: false, statistics: answer.statistics === true },
     agentGrantId: grantId,
   };
 }

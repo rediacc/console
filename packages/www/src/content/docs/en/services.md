@@ -14,7 +14,7 @@ language: en
 
 # Services
 
-Services are the containers a repository runs. A **Rediaccfile**, a Bash script inside the repository, defines how they start and stop, and `renet compose` runs them on the repository's own Docker daemon.
+Services are the containers a repository runs. A **Rediaccfile**, a Bash script inside the repository, defines how they start and stop, and `renet compose`, the command of the Rediacc agent on the machine, runs them on the repository's own Docker daemon.
 
 ## The Rediaccfile
 
@@ -101,4 +101,4 @@ Keep real credentials out of compose files and `.env` files in the repository, b
 - [Privileges and capabilities](/en/docs/services-privileges)
 - [Service networking](/en/docs/services-networking)
 - [Autostart on boot](/en/docs/services-autostart)
-- [Networking](/en/docs/networking) and [The CLI and the server agent](/en/docs/rdc-vs-renet)
+- [Networking](/en/docs/networking) and [The CLI and the server agent](/en/docs/cli-and-server-agent)

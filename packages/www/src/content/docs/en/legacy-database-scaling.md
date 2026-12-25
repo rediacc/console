@@ -12,7 +12,7 @@ language: en
 
 > **Your Legacy Database Is Holding You Back. Break Free Without Breaking It.**
 
-**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. As a startup, these scenarios represent potential applications rather than completed case studies.
+**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. Rediacc is a startup, and these scenarios are potential applications, not completed case studies.
 
 **Crisis Scenario:** Despite scaling servers 10 times with Kubernetes, performance only improved 2 times. Customers complained about slow query times, costs increased without satisfactory results, and reputation was at risk.
 
@@ -20,7 +20,7 @@ language: en
 
 The organization's services in the cloud environment were **struggling to respond**. As a solution, the software team:
 * Performed **horizontal scaling with Kubernetes** and **increased the number of servers 10 times**
-* However, performance improved **only 2 times**
+* Saw performance improve **only 2 times**
 
 **Bottleneck Detection:**
 * It was understood that the source of the problem was a **legacy database that cannot be scaled**
@@ -38,7 +38,7 @@ The organization's services in the cloud environment were **struggling to respon
 
 ## Rediacc Solution
 
-System engineer Yüksel, using Rediacc's cross-backup feature:
+System engineer Yüksel uses the cross-backup feature of Rediacc:
 
 ![Legacy DB Scaling](/img/legacy-scaling.svg)
 
@@ -50,7 +50,7 @@ System engineer Yüksel, using Rediacc's cross-backup feature:
 * Read queries were **distributed to multiple machines**
 * Write operations were kept **in the main database** to ensure consistency
 
-### 3. **Cost-Free Scaling**
+### 3. **Low-Cost Scaling**
 * The legacy system was supported with additional servers **without being changed**
 * No need for new hardware acquisition → **Cloud servers were rented hourly** for cost optimization
 
@@ -61,7 +61,7 @@ System engineer Yüksel, using Rediacc's cross-backup feature:
 * More servers for read queries can be added when needed
 
 **Cost Control:**
-* Savings from rewriting the legacy system → **Financial resources were preserved**
+* The legacy system did not have to be rewritten → **Financial resources were preserved**
 
 **Time Gain:**
 * Neither a rewrite nor a move to another database is needed

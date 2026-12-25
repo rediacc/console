@@ -19,7 +19,7 @@ The CLI reports the health of a machine, its repositories, containers and servic
 rdc machine health server-1
 ```
 
-The report covers system resources, containers, systemd services, disk health, repository mounts and usage, backups, licences, outdated Rediacc agent processes, repository health and proxy certificates. Each finding has a code, a severity (`info`, `warning`, `error` or `critical`), a subject and a detail. Findings with a safe fix also carry a `fix`.
+The report covers system resources, containers, systemd services, disk health, repository mounts and usage, backups, licenses, outdated Rediacc agent processes, repository health and proxy certificates. Each finding has a code, a severity (`info`, `warning`, `error` or `critical`), a subject and a detail. Findings with a safe fix also carry a `fix`.
 
 | Exit code | Meaning |
 |---|---|

@@ -41,7 +41,7 @@ Anything that deletes named data or spends money is `operator-only`.
 |---|---|
 | `datastore.usage.high`, `repo.disk.high` | Trim, then prune stopped containers, dangling volumes and unused images |
 | `container.unhealthy`, `container.restart-loop` | Restart the container |
-| `renet.binary.replaced` | Restart the affected repository services (maintenance window only) |
+| A Rediacc service still runs a replaced version (the code ends in `.binary.replaced`) | Restart the affected repository services (maintenance window only) |
 | `cert.expiry.near` | Restart the proxy so it retries renewal |
 | `acme.challenge.cname-shared` | Add an ACME anchor record (below) |
 | `repo.health.warning`, `repo.health.error` | Run the repository's `repair()` |

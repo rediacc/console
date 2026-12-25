@@ -17,8 +17,10 @@ const m = vi.hoisted(() => ({
   updateState: vi.fn(),
   exists: vi.fn(),
   latest: { version: '2026-11-11', sha256: 'a'.repeat(64) },
+  unpublished: [] as string[],
   warn: vi.fn(),
   info: vi.fn(),
+  stderr: vi.fn(),
 }));
 
 vi.mock('@rediacc/shared/subscription', () => ({
@@ -33,16 +35,22 @@ vi.mock('@rediacc/shared/subscription', () => ({
 vi.mock('@rediacc/shared/legal', () => ({
   CONSENT_NOTICES: { en: {}, de: {}, fr: {} },
   CLI_CONSENT_TEXTS: {
-    en: { cliTermsDeclined: 'The Terms were not accepted.' },
-    de: { cliTermsDeclined: 'Die Bedingungen wurden nicht akzeptiert.' },
-    fr: { cliTermsDeclined: 'Conditions non acceptées.' },
+    en: { cliTermsDeclined: 'The Terms were not accepted.', cliPlaceStatement: 'Not there.' },
+    de: {
+      cliTermsDeclined: 'Die Bedingungen wurden nicht akzeptiert.',
+      cliPlaceStatement: 'Nicht dort.',
+    },
+    fr: { cliTermsDeclined: 'Conditions non acceptées.', cliPlaceStatement: 'Pas là.' },
   },
   LEGAL_ENTITY: { legalName: 'Example Ltd' },
+  PLACE_STATEMENT: { version: '2026-12-23' },
   LEGAL_URLS: {
     terms: 'https://example.test/en/terms',
     privacy: 'https://example.test/en/privacy',
   },
   termsAt: () => ({ latest: m.latest }),
+  documentVersions: () => [],
+  isPublished: (version: string) => !m.unpublished.includes(version),
   satisfies: (accepted: string, required: string) => accepted >= required,
   consentNotice: (method: string, locale: string) => {
     if (method === 'cli-flag-unattended') {
@@ -72,6 +80,10 @@ vi.mock('../../config/config-resources.js', () => ({
 vi.mock('../../../adapters/config-file-storage.js', () => ({
   configFileStorage: { exists: m.exists, updateState: m.updateState },
 }));
+vi.mock('../../core/request-context.js', async (original) => ({
+  ...(await original<object>()),
+  writeStderr: m.stderr,
+}));
 vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: m.isAgent }));
 vi.mock('../../../utils/prompt.js', () => ({ askChoice: m.askChoice, askConfirm: m.askConfirm }));
 vi.mock('../../core/output.js', () => ({ outputService: { warn: m.warn, info: m.info } }));
@@ -84,6 +96,7 @@ vi.mock('../../machine/machine-connection.js', () => ({
   withSharedOrPooledSftp: (sftp: unknown, _cfg: unknown, fn: (s: unknown) => unknown) => fn(sftp),
 }));
 
+import enCli from '../../../i18n/locales/en/cli.json' with { type: 'json' };
 import { resetConsentLanguageForTests, setConsentLanguage } from '../../core/context-language.js';
 import {
   issueFreeRepoLicense,
@@ -114,6 +127,7 @@ beforeEach(() => {
   setConsentLanguage('en');
   vi.clearAllMocks();
   m.latest = { version: '2026-11-11', sha256: 'a'.repeat(64) };
+  m.unpublished = [];
   m.tokenState.mockReturnValue({ kind: 'missing' });
   m.isAgent.mockReturnValue(false);
   m.getCurrent.mockResolvedValue({ state: {} });
@@ -177,6 +191,30 @@ describe('unattended runs', () => {
     });
   });
 
+  it('says once on stderr that the flag accepted, which version and where to read it; a prompt or a cached one says nothing', async () => {
+    const said = () => m.stderr.mock.calls.map(([line]) => String(line)).join('');
+    m.isAgent.mockReturnValue(true);
+    setAcceptTermsFlag(true);
+    await resolveLicenseAuthority(vi.fn());
+    await issue();
+    expect(m.stderr).toHaveBeenCalledTimes(1);
+    // The version of the line is the one the request carries, so the server's proof and the log agree.
+    expect(said()).toContain(m.fetch.mock.calls[0][1].body.termsAcceptance.version);
+    for (const part of ['--accept-terms', 'RDC_ACCEPT_TERMS=1']) expect(said()).toContain(part);
+    expect(enCli.errors.terms.acceptedByFlag).toContain('rdc legal');
+
+    resetTermsStateForTests();
+    m.stderr.mockClear();
+    setAcceptTermsFlag(true);
+    m.getCurrent.mockResolvedValue({
+      state: {
+        terms: { version: '2026-11-11', sha256: 'a'.repeat(64), method: 'cli-flag-unattended' },
+      },
+    });
+    await issue();
+    expect(m.stderr).not.toHaveBeenCalled();
+  });
+
   it('the --accept-terms flag also travels in RDC_ACCEPT_TERMS, which a spawned executor daemon inherits (bug #1a0062f1)', () => {
     setAcceptTermsFlag(true);
     expect(process.env.RDC_ACCEPT_TERMS).toBe('1');
@@ -221,7 +259,9 @@ describe('a terminal', () => {
     expect(shown).toContain('Example Ltd');
     expect(shown).toContain('https://example.test/en/terms');
     expect(shown).not.toContain('{{');
+    expect(shown).toMatch(/^Not there\.\n/);
     await issue();
+    expect(m.fetch.mock.calls[0][1].body.placeStatement).toBe('2026-12-23');
     expect(m.fetch.mock.calls[0][1].body.termsAcceptance.method).toBe('cli-prompt');
   });
 
@@ -250,6 +290,21 @@ describe('a terminal', () => {
   });
 });
 
+it('a cached acceptance of a version that is not published is not sent: the published one is asked', async () => {
+  setTty(true);
+  m.askChoice.mockResolvedValue('free');
+  m.unpublished = ['2027-05-05'];
+  const cached = { version: '2027-05-05', sha256: 'd'.repeat(64) };
+  m.getCurrent.mockResolvedValue({
+    state: { terms: { ...cached, acceptedAt: 'x', method: 'cli-prompt' } },
+  });
+  m.askConfirm.mockResolvedValue(true);
+  await resolveLicenseAuthority(vi.fn());
+  expect(m.askConfirm).toHaveBeenCalledTimes(1);
+  await issue();
+  expect(m.fetch.mock.calls[0][1].body.termsAcceptance.version).toBe('2026-11-11');
+});
+
 describe('the language of an acceptance', () => {
   beforeEach(() => {
     setTty(true);
@@ -267,7 +322,7 @@ describe('the language of an acceptance', () => {
     await expect(resolveLicenseAuthority(vi.fn())).rejects.toThrow(
       'Die Bedingungen wurden nicht akzeptiert.'
     );
-    expect(m.askConfirm).toHaveBeenCalledWith('Bedingungen akzeptieren?', false);
+    expect(m.askConfirm).toHaveBeenCalledWith('Nicht dort.\nBedingungen akzeptieren?', false);
 
     m.askConfirm.mockResolvedValue(true);
     await resolveLicenseAuthority(vi.fn());
@@ -328,4 +383,10 @@ describe('a ready token', () => {
     expect(m.askConfirm).not.toHaveBeenCalled();
     expect(m.fetch).not.toHaveBeenCalled();
   });
+});
+
+it('the English statement is the one of the shared list', async () => {
+  const legal =
+    await vi.importActual<typeof import('@rediacc/shared/legal')>('@rediacc/shared/legal');
+  expect(legal.CLI_CONSENT_TEXTS.en.cliPlaceStatement).toContain(legal.PLACE_STATEMENT.text);
 });

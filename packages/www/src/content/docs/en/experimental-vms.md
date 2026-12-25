@@ -77,7 +77,7 @@ The bridge has 1 CPU, 1024 MB RAM and an 8 GB disk. Workers default to 2 CPUs, 4
 | `VM_RAM` | 4096 | RAM in MB per worker |
 | `VM_DSK` | 16 | Disk in GB per worker |
 | `VM_NET_BASE` | `192.168.111` | Network prefix (KVM only) |
-| `RENET_DATA_DIR` | `~/.renet` | Location of VM disks and configuration |
+| `RENET_DATA_DIR` | A hidden folder in the home directory | Location of VM disks and configuration |
 
 ## Troubleshooting
 
@@ -86,10 +86,10 @@ Add `--debug` to any command for verbose output.
 - **KVM unavailable:** check that `/dev/kvm` exists, enable virtualization in the firmware, and load `kvm_intel` or `kvm_amd` with `modprobe`.
 - **libvirtd not running:** `sudo systemctl enable --now libvirtd`.
 - **QEMU missing on macOS:** `brew install qemu cdrtools`.
-- **VMs will not start:** check free space in `~/.renet/disks/`, run `rdc ops check`, then `rdc ops down` and `rdc ops up --force`.
+- **VMs will not start:** check free space on the disk that holds the VM disks (by default the disk of the home directory), run `rdc ops check`, then `rdc ops down` and `rdc ops up --force`.
 
 ## Related
 
 - [Requirements](/en/docs/requirements)
-- [The CLI and the server agent](/en/docs/rdc-vs-renet)
+- [The CLI and the server agent](/en/docs/cli-and-server-agent)
 - [Kubernetes clusters](/en/docs/kubernetes-clusters)

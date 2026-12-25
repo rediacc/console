@@ -12,7 +12,7 @@ language: en
 
 # Repositories
 
-A repository is an encrypted, isolated unit on a remote machine, with its own key that stays with the customer. Once mounted, it provides an isolated filesystem for application data, a dedicated Docker daemon separate from the host's, and a private network range with its own address for each service.
+A repository is an encrypted, isolated unit on a remote machine, with its own key, which is kept in the customer's config. Once mounted, it provides an isolated filesystem for application data, a dedicated Docker daemon separate from the host's, and a private network range with its own address for each service.
 
 ## Create a repository
 
@@ -20,12 +20,12 @@ A repository is an encrypted, isolated unit on a remote machine, with its own ke
 rdc repo create my-app -m server-1 --size 10G
 ```
 
-`-m, --machine` and `--size` (for example `5G` or `50G`) are required. The command prints the generated values, including:
+`-m, --machine` and `--size` (for example `5G` or `50G`) are required. The command generates the values of the repository, including:
 
 - **Repository GUID**: identifies the repository on the machine.
-- **Credential**: the passphrase that unlocks the repository. It is kept in the local CLI config and is not stored on the machine.
+- **Disk key**: the passphrase that opens the repository's disk and its backups. It is kept in the customer's config, in the field `credential`, and is not stored on the machine.
 
-> **Store the credential safely.** A lost credential means the data cannot be recovered.
+> **Store the disk key safely.** A lost disk key means the data cannot be recovered.
 
 ## Mount and unmount
 
@@ -53,7 +53,7 @@ The list shows a `Type` column:
 | `fork` | A fork of another repository |
 | `unknown` | The CLI cannot classify the repository, usually a leftover of an interrupted operation |
 
-Clean up unknown entries with [`rdc machine prune --prune-unknown`](/en/docs/pruning#phase-3---prune-unknown-surgical).
+Clean up unknown entries with [`rdc machine prune --prune-unknown`](/en/docs/pruning#delete-unknown-images-with---prune-unknown).
 
 ## Fork
 
@@ -65,7 +65,7 @@ rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 
-- A fork starts with the parent's credential and data, including credentials stored in files. See [What Rediacc does not isolate](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate).
+- A fork starts with the parent's disk key and data, including credentials stored in files. See [What Rediacc does not isolate](/en/docs/ai-agents-safety#what-rediacc-does-not-isolate).
 - Secrets, GPU grants and privilege grants are not copied. A fork starts without them. See [Secrets](/en/docs/repositories-secrets).
 - `--no-wait` returns once the containers have started. Follow progress with `rdc machine status <machine> --containers`.
 
@@ -96,7 +96,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Deleting destroys the repository and its data and cannot be undone. A fork's config entry is archived and can be restored with `rdc repo admin archive restore`. For a grand repository, `--archive-config` archives the entry too. Add `--dry-run` to preview, or `--purge-backups` to delete its cloud backups now instead of letting them expire.
+Deleting destroys the repository and its data and cannot be undone. A fork's config entry is archived and can be restored with `rdc repo admin archive restore`. For a grand repository, `--archive-config` archives the entry too. Add `--dry-run` to preview, or `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire.
 
 ## Related
 

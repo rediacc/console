@@ -53,7 +53,7 @@ If `data/tls/<domain>/` stays empty, check three things:
 
 1. The routed container carries `rediacc.cert_export=true`.
 2. The domain appears in one of its Traefik `Host` or `HostSNI` rules and has an issued certificate.
-3. The export is installed: run `sudo renet cert export-install` on the machine.
+3. The export is installed. `rdc machine infra push <machine>` installs it together with the proxy; run it again if in doubt.
 
 ## Client-side certificate cache
 

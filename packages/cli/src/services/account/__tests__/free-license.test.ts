@@ -40,6 +40,7 @@ const m = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('@rediacc/shared/legal', () => ({ PLACE_STATEMENT: { version: '2026-12-23' } }));
 vi.mock('@rediacc/shared/subscription', () => ({ PLAN_LIMITS: { COMMUNITY: m.community } }));
 
 vi.mock('../../../i18n/index.js', () => ({
@@ -240,6 +241,7 @@ describe('issueFreeRepoLicense', () => {
         requestedSizeGb: 2,
         datastoreId: 'ds-1',
         termsAcceptance: ACCEPTANCE,
+        placeStatement: '2026-12-23',
       },
     });
     expect(m.writeRepoLicense).toHaveBeenCalledWith('m1', GUID, BLOB, 'ds-1');

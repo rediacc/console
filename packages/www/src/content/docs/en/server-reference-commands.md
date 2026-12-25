@@ -29,7 +29,7 @@ Every server task has an `rdc` command that runs from the workstation, handles c
 
 ## Compose and Docker
 
-Inside a Rediaccfile, `up()` and `down()` start and stop services with `renet compose`, which runs on the server:
+Inside a Rediaccfile, `up()` and `down()` start and stop services with `renet compose`, a command of the Rediacc agent on the server:
 
 ```bash
 renet compose -- up -d
@@ -70,7 +70,7 @@ rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
 
-On the server, `renet proxy status`, `renet proxy routes` and `renet proxy health` report the proxy, its routes and their health. Routes come from container labels. See [Networking](/en/docs/networking).
+On the server, `sudo renet proxy status`, `sudo renet proxy routes` and `sudo renet proxy health` report the proxy, its routes and their health. Routes come from container labels. See [Networking](/en/docs/networking).
 
 ## Checkpoints
 
@@ -109,4 +109,4 @@ Shell sessions opened into a repository, with `rdc term connect my-app` or `rdc 
 
 - [Server Reference](/en/docs/server-reference)
 - [Server Reference: storage](/en/docs/server-reference-storage)
-- [The CLI and the server agent](/en/docs/rdc-vs-renet)
+- [The CLI and the server agent](/en/docs/cli-and-server-agent)

@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { SeverityNumber } from '@opentelemetry/api';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setupOtelSdk } from '../telemetry-setup.js';
+import { writeTelemetryAnswer } from '../telemetry-switch.js';
 
 let server: Server | undefined;
 
@@ -42,10 +43,11 @@ async function collector(): Promise<{
 }
 
 describe('the exported resource', () => {
-  it('sends no command line, user name or host name of the process', async () => {
+  it('sends no command line, user name, host name or session of the process', async () => {
     const { endpoint, bodies } = await collector();
     const argv = process.argv;
     process.argv = [...argv, 'S3NTINEL-argument'];
+    writeTelemetryAnswer('on');
     try {
       const setup = setupOtelSdk({
         endpoint,
@@ -53,7 +55,6 @@ describe('the exported resource', () => {
         serviceVersion: '0.0.0-dev',
         environment: 'test',
         headers: {},
-        sessionId: 'session-test',
       });
       setup.tracer.startSpan('smoke').end();
       setup.logger.emit({ severityNumber: SeverityNumber.INFO, body: 'smoke' });
@@ -66,7 +67,7 @@ describe('the exported resource', () => {
     for (const path of ['/v1/traces', '/v1/logs', '/v1/metrics']) {
       expect(bodies.get(path), path).toContain('rdc-test');
       expect(bodies.get(path), path).not.toMatch(
-        /S3NTINEL-argument|process\.command|process\.owner|host\.name/
+        /S3NTINEL-argument|process\.command|process\.owner|host\.name|session/
       );
     }
   });

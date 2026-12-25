@@ -61,8 +61,10 @@ Uncorrectable blocks cannot be repaired, because a single-disk datastore holds n
 After a power failure or disk migration:
 
 ```bash
-rdc term connect server-1 -c "sudo renet maintenance scrub --datastore /mnt/rediacc"
+rdc term connect server-1 -c "sudo systemctl start rediacc-scrub.service"
 ```
+
+The command ends when the scrub is done and prints no result. Read the result in `scrub_status`.
 
 ## Related
 

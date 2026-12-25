@@ -22,7 +22,7 @@ A config is a named file that holds SSH settings, machines and repository mappin
 rdc config init my-infra --ssh-key ~/.ssh/id_ed25519
 ```
 
-`--renet-path <path>` overrides where the Rediacc agent lives on remote machines. To switch the key later, run `rdc config ssh set --key <path>`.
+To switch the key later, run `rdc config ssh set --key <path>`.
 
 ## Add a machine
 

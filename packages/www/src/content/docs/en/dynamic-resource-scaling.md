@@ -12,7 +12,7 @@ language: en
 
 > **Is Your Cloud Architecture Rigid? Build With Limitless Flexibility.**
 
-**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. As a startup, these scenarios represent potential applications rather than completed case studies.
+**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. Rediacc is a startup, and these scenarios are potential applications, not completed case studies.
 
 **Crisis Scenario:** AI training times **extended 2-3 times**, causing project delays. Engineers experienced significant productivity loss while waiting for resources, threatening the organization's competitive advantage.
 
@@ -20,7 +20,7 @@ language: en
 
 The organization's software engineers are experiencing performance issues with **on-premise** servers used for **AI model training**:
 * During **office hours** (08:00-17:00), server requests reach 99% capacity
-* Training requiring high processing power causes the hardware to **be insufficient**
+* Training needs much processing power, and the hardware **is not enough** for it
 
 **Search for Solution:**
 * Server upgrade cost is **not considered suitable** due to **6-7 hours of daily use**

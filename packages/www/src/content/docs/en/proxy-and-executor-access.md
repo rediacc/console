@@ -10,7 +10,7 @@ order: 4.1
 language: en
 ---
 
-# Access and machine passes
+# Executor access and machine passes
 
 People and the command service reach machines with short-lived passes, and an organization can restrict the network addresses each SSH key may connect from. For the execution model, see [Proxy & Executor](/en/docs/proxy-and-executor).
 

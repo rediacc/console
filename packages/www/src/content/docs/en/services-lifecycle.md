@@ -43,7 +43,7 @@ A `repair()` with no declaration is `operator-only`. `window=only` limits the ru
 
 ## Timeouts
 
-`up()` and `down()` get 10 minutes each. Change that with `--up-timeout` and `--down-timeout`, or with `RENET_UP_TIMEOUT`, `RENET_DOWN_TIMEOUT`, `RENET_HEALTH_TIMEOUT` and `RENET_REPAIR_TIMEOUT` on the machine. A Rediaccfile can raise a limit with a comment line:
+`up()` and `down()` get 10 minutes each. A Rediaccfile can raise a limit with a comment line:
 
 ```bash
 # rediacc:timeout up=20m down=15m backup=120s health=60s repair=10m

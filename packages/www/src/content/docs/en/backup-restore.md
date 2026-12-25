@@ -8,11 +8,15 @@ tags:
 subcategory: data-protection
 order: 7
 language: en
+proofs:
+  - id: restore-new-name
+    ref: packages/cli/src/commands/backup.ts#resolveRestoreTarget
+    hash: '3895587b2893'
 ---
 
 # Backup & Restore
 
-Rediacc backs up encrypted repositories and restores them on the same machine or a different one. What leaves the machine is ciphertext, and the repository's credential from the config is required to restore.
+Rediacc backs up encrypted repositories and restores them on the same machine or a different one. What leaves the machine is ciphertext, and the repository's disk key from the config is required to restore.
 
 Two independent paths exist. A repository backed up one way is not backed up the other way.
 
@@ -32,8 +36,11 @@ rdc backup usage
 The first run uploads every written cell. Later runs upload only cells the store does not already hold, and every snapshot restores directly, with no chain of increments. Snapshots need an account server the machine can reach and a licensed repository; without them the command is refused, `--dry-run` included. See [Snapshots](/en/docs/backup-restore-snapshots).
 
 ## Restore
+<!-- proof: restore-new-name -->
 
 `rdc backup restore` turns a backup into a live repository. It is the same command for chunk storage and for a copy a push left on a machine.
+
+**The first rule of recovery:** Never work on a customer's only copy. Make a copy first, and restore into a new place.
 
 ```bash
 rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
@@ -45,7 +52,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 3. Name the result with `--as`. A restore under a new name overwrites nothing, and a name that already exists is refused.
 4. Add `--up` to deploy the repository after the transfer.
 
-Before placing anything, the restore test-opens the assembled image with the passphrase from the config. A failure places nothing and keeps the download staged for a retry. `--allow-unopenable` places an image from before a passphrase change.
+Before placing anything, the restore test-opens the assembled image with the disk key from the config. A failure places nothing and keeps the download staged for a retry. `--allow-unopenable` places an image from before a change of the disk key.
 
 Secrets stored in Rediacc do not come back with a restore: leave out `--up`, set them again with `rdc repo secret set <repo> --key <KEY> --value - --current ""`, then start the repository with `rdc repo up <repo>`. See [Repository secrets](/en/docs/repositories-secrets).
 
@@ -58,9 +65,9 @@ Secrets stored in Rediacc do not come back with a restore: leave out `--up`, set
 | `--no-seed` | Fetch every chunk from the store, which proves the store is readable |
 | `--salvage` | Continue past lost chunks, with `--as`. See [Verify and repair](/en/docs/backup-restore-verify) |
 
-[Config storage](/en/docs/config-storage) brings the credential back on a fresh machine.
+[Config storage](/en/docs/config-storage) brings the disk key back on a fresh machine.
 
-A backup opens only with the disk password of its repository, and the account never has it in readable form. The password is in the config of the workstation that made the repository.
+A backup opens only with the disk key of its repository, and the account never has it in readable form. The disk key is in the config of the workstation that made the repository.
 
 - **With config storage.** Run `rdc auth login`, then `rdc vault enable`, add the new machine, and restore. An unlock key or the recovery code opens the storage.
 - **Without it.** Copy the config file of the old workstation, or a backup of that file, into the config directory and name it with `--config <name>`. When no copy is left, nobody can open the backups. `rdc vault enable` prevents this, as long as it was run before the loss.
@@ -79,7 +86,7 @@ The portal Storage page at `/account/backup-storage` shows hosted backup usage a
 - [Cold snapshots](/en/docs/backup-restore-cold): application-consistent runs.
 - [Machine-to-machine copies](/en/docs/backup-restore-machine-copy): push, pull and migrate.
 - [Retention and storage](/en/docs/backup-restore-retention): policy, delayed deletion, usage.
-- [Verify and repair](/en/docs/backup-restore-verify): ladder, passphrase check, salvage.
+- [Verify and repair](/en/docs/backup-restore-verify): ladder, disk key check, salvage.
 - [Critical-tier backups](/en/docs/backup-restore-critical): targets, hooks, cell size.
 - [Scheduled backups](/en/docs/backup-restore-schedules): strategies and timers.
 

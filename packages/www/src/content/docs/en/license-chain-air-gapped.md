@@ -8,11 +8,18 @@ tags:
 subcategory: account
 order: 8.2
 language: en
+proofs:
+  - id: fork-at-renewal
+    ref: private/account/src/services/delegation-cert.service.ts#DelegationCertService.renew
+    hash: '1cd21b7f8181'
+  - id: daily-check
+    ref: private/account/src/services/cert-auto-renew.service.ts#CertAutoRenewService.checkAndRenew
+    hash: 'c8ad16e33bfc'
 ---
 
 # Air-Gapped Renewal and Audit
 
-An on-premise install without outbound HTTPS access renews its delegation certificate through a signed file moved by hand. The same chain checks let Rediacc notice when a certificate has been shared.
+An on-premise install without outbound HTTPS access renews its delegation certificate through a signed file moved by hand.
 
 ## Renew a certificate offline
 
@@ -27,12 +34,14 @@ The upstream refuses a request that is older than 7 days, was signed by a differ
 The install keeps issuing licenses while the file is in transit. When the new certificate is uploaded, the install accepts it if it links to a known point in the local ledger. A certificate that is ahead of the local chain, or that disagrees with it, is rejected with `chain-ahead` or `chain-fork`. No write freeze is needed.
 
 ## Fork detection
+<!-- proof: fork-at-renewal -->
 
-Sharing a certificate, or running two servers from one, makes their chains diverge. At renewal the upstream compares the reported chain position with its own record. A mismatch is refused with `CHAIN_FORK_DETECTED` and the sequence where the chains diverged. The renewed certificate continues from the legitimate chain, so machines on a diverged copy reject new licenses.
+Two servers that run from one certificate build two different chains. A renewed certificate names the chain position of the server that asked for it, and a server whose own chain does not match that position refuses it with `chain-ahead` or `chain-fork`. The upstream refuses a renewal with `CHAIN_FORK_DETECTED` when the reported position contradicts a license that it issued itself for the subscription. It does not see the licenses an on-premise server issues, so it does not notice every shared certificate.
 
-## Periodic audit
+## Audit on request
+<!-- proof: daily-check -->
 
-On-premise servers can check chain integrity without renewing. The upstream replies valid, or names the first sequence where the chains differ. The default is a weekly audit, configured with the upstream audit address in the on-premise environment.
+There is no automatic audit between renewals. If a chain is in doubt, Rediacc support can compare chain positions from the customer with its own record. The answer is valid, or the first sequence where the two differ.
 
 ## Email transport
 

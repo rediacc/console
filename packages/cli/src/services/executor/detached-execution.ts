@@ -37,8 +37,7 @@ import {
 } from '../jobs/attach.js';
 import { type TicketInput, type TicketKind, TicketStore } from '../jobs/ticket-store.js';
 import { machineConnections } from '../machine/machine-connection.js';
-import { fetchOtlpCredentials } from '../telemetry/otlp-credentials.js';
-import { isTelemetryDisabled } from '../telemetry/telemetry.js';
+import { agentTelemetry } from '../telemetry/otlp-credentials.js';
 import {
   type AttachRun,
   type AttachState,
@@ -522,7 +521,7 @@ async function launchParams(
   options: ExecuteOptions,
   requestId: string
 ): Promise<Parameters<typeof buildJobStartCommand>[0]> {
-  const otlpCreds = isTelemetryDisabled() ? null : await fetchOtlpCredentials();
+  const telemetry = await agentTelemetry();
   const envSecrets = await resolveEnvSecrets(repoOf(options));
   const kubeconfig = options.kubeCluster
     ? clusterKubeconfigRemotePath(options.kubeCluster)
@@ -532,8 +531,7 @@ async function launchParams(
     remoteRenetPath,
     env: buildRenetEnv({
       isDevelopment: detectEnvironment() === 'development',
-      telemetryDisabled: isTelemetryDisabled(),
-      otlpCreds,
+      telemetry,
       envSecrets,
       kubeconfig,
     }),

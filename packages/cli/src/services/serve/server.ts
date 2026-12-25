@@ -68,6 +68,7 @@ import {
   tailKeyReader,
 } from './request-keys.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
+import { telemetryOrgOf } from './route-span.js';
 import { runConfig } from './run-config.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
 import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
@@ -356,11 +357,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           ...(requestConfig ? { config: requestConfig } : {}),
           ...callerOf(deps.mode, principal),
           beforeMachineCall,
-          caller: {
-            userId: principal.userId,
-            orgId: principal.orgId,
-            userEmail: principal.userEmail,
-          },
+          telemetryOrg: telemetryOrgOf(principal),
           // The executor seam gives every call of a served dispatch the attach window (executor-factory attachDecorator), so a job that outlives it returns its ticket and the client follows with polls.
           ...(request.requestId ? { requestId: request.requestId } : {}),
           ...(request.background ? { background: true } : {}),

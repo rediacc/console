@@ -47,11 +47,11 @@ The mirror must serve the OBS repository unmodified, because signature checks st
 
 ## Cluster nodes
 
-On a cluster node, `renet kube` is the counterpart of `renet compose`. It sets `KUBECONFIG` and applies manifests or Helm charts from a Rediaccfile's `up()`:
+Nothing has to be typed on a cluster node. `rdc repo up` applies the files in the `manifests/` folder of the repository to its namespace. To use `kubectl`, run it on the workstation with the kubeconfig of the cluster:
 
 ```bash
-sudo renet kube apply -f manifests/      # apply into the repository's namespace
-sudo renet kube -- get pods              # kubectl in the pinned namespace
+rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
+kubectl get pods --namespace shop    # the namespace has the name of the repository
 ```
 
 The user workflow is in [Kubernetes](/en/docs/kubernetes), driven by `rdc cluster` and the repository commands.

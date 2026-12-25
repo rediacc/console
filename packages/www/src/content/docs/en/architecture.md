@@ -20,7 +20,7 @@ Traffic flows from the internet through a reverse proxy into the repositories on
 
 - **Its own Docker daemon.** Containers, images, networks and volumes belong to one repository.
 - **Its own private network range.** Each service gets its own address, and containers of different repositories cannot reach each other.
-- **Its own encryption key.** The repository is encrypted at rest, and the key stays with the customer.
+- **Its own encryption key.** The repository is encrypted at rest, and the key is kept in the customer's config.
 
 The reverse proxy (Traefik) discovers running containers across all repositories and routes public traffic to them, with no manual proxy configuration. See [Networking](/en/docs/networking).
 
@@ -29,7 +29,7 @@ The reverse proxy (Traefik) discovers running containers across all repositories
 - **rdc** runs on macOS, Linux or Windows. It reads the local config, connects to servers over SSH and drives the Rediacc agent.
 - **The Rediacc agent** runs on the server with root privileges. It manages encrypted repositories, their Docker daemons, service orchestration and the reverse proxy. `rdc` installs it and keeps it up to date.
 
-Every `rdc` command does its work over SSH, so there is no need to SSH in manually. For a rule of thumb on the two parts, see [The CLI and the server agent](/en/docs/rdc-vs-renet). For a local test cluster, see [Experimental VMs](/en/docs/experimental-vms).
+Every `rdc` command does its work over SSH, so there is no need to SSH in manually. For a rule of thumb on the two parts, see [The CLI and the server agent](/en/docs/cli-and-server-agent). For a local test cluster, see [Experimental VMs](/en/docs/experimental-vms).
 
 ## The rediacc user
 
@@ -53,7 +53,7 @@ An AI agent that enters a repository with `rdc term connect <repo>` gets the sam
 
 ## Configuration structure
 
-All CLI state is one JSON file under `~/.config/rediacc/`, such as `rediacc.json`. The default config is created on first use, and `rdc config init <name>` creates a named one. Direct SSH needs no external service. Optional [encrypted config sync](/en/docs/config-storage) stores the same file per team. Fields, buckets and safe editing are on [Configuration structure](/en/docs/architecture-config).
+All CLI state is one JSON file under `~/.config/rediacc/`, such as `rediacc.json`. The default config is created on first use, and `rdc config init <name>` creates a named one. Direct SSH needs no external service. Optional [encrypted config sync](/en/docs/config-storage) stores the same file per team. Its sections and safe editing are on [Configuration structure](/en/docs/architecture-config).
 
 ## More detail
 
@@ -62,6 +62,6 @@ All CLI state is one JSON file under `~/.config/rediacc/`, such as `rediacc.json
 
 ## Related
 
-- [The CLI and the server agent](/en/docs/rdc-vs-renet)
+- [The CLI and the server agent](/en/docs/cli-and-server-agent)
 - [Server Reference](/en/docs/server-reference)
 - [Security Model](/en/docs/security-model)

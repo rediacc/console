@@ -1,3 +1,4 @@
+import { WK_CONTACT_EMAIL } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockReadAccountPointer = vi.hoisted(() => vi.fn((): Record<string, unknown> => ({})));
@@ -450,5 +451,29 @@ describe('a request deadline claims nothing about changes the server did not sta
     const error = await deadlineCall('GET', sealedDeadline({}));
     expect(error.message).not.toContain('Nothing was changed');
     expect(error.message).toContain('Try again');
+  });
+});
+
+describe('a country closed by law (451)', () => {
+  const body = {
+    error: 'short',
+    code: 'COUNTRY_CLOSED',
+    details: { country: 'RU', door: 'licence' },
+  };
+
+  it.each([
+    [
+      'sealed',
+      async (aesKey: CryptoKey) =>
+        new Response(JSON.stringify(await sealResponse(aesKey, 451, JSON.stringify(body))), {
+          status: 200,
+        }),
+    ],
+    ['plain', () => Promise.resolve(new Response(JSON.stringify(body), { status: 451 }))],
+  ])('a %s refusal says what goes on and where to write', async (_name, reply) => {
+    const error = await deadlineCall('POST', reply);
+    expect(error).toMatchObject({ name: 'ValidationError', status: 451, code: 'COUNTRY_CLOSED' });
+    expect(error.message).toContain('Your running apps go on');
+    expect(error.message).toContain(WK_CONTACT_EMAIL);
   });
 });

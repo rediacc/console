@@ -25,7 +25,7 @@ The workstation also needs an SSH key pair and network access to each server's S
 
 ## Server
 
-The server runs the Rediacc agent as root. It keeps each repository encrypted and gives each one its own isolated Docker daemon. For which tool runs where, see [The CLI and the server agent](/en/docs/rdc-vs-renet).
+The server runs the Rediacc agent as root. It keeps each repository encrypted and gives each one its own isolated Docker daemon. For which tool runs where, see [The CLI and the server agent](/en/docs/cli-and-server-agent).
 
 ### Supported operating systems
 
@@ -69,7 +69,7 @@ Setup installs no custom SELinux policy or AppArmor profile. Repository containe
 **More than one machine.** One server is enough to start. Growing past it takes up to four steps, each optional:
 
 1. **One server.** `rdc machine setup` creates a local datastore on the server's own disk. See [Datastores](/en/docs/setup-datastore).
-2. **Several servers.** `rdc repo push <repo> --to <machine>` copies a repository to another server, and `rdc repo migrate <repo> --to <machine>` moves it there while it keeps running. See [Machine-to-Machine Copies](/en/docs/backup-restore-machine-copy) and [Migrate a repository](/en/docs/repositories-migrate).
+2. **Several servers.** `rdc repo push <repo> --to <machine>` copies a repository to another server, and `rdc repo migrate <repo> --to <machine>` moves it there with only a brief stop. See [Machine-to-Machine Copies](/en/docs/backup-restore-machine-copy) and [Migrate a repository](/en/docs/repositories-migrate).
 3. **Shared storage.** A datastore on an external Ceph cluster spreads its data over many disks and machines. One machine holds it at a time, and `rdc datastore attach <datastore> --to <machine>` moves it to another, so a failed machine's storage can be taken over (`--force` fences a holder that did not give it up cleanly). See [Use Ceph for shared storage](/en/docs/setup-datastore#use-ceph-for-shared-storage).
 4. **Clusters.** `rdc cluster create` builds a Kubernetes (k3s) cluster. With its volumes on Ceph, `rdc cluster fork` and `rdc cluster migrate` copy or move a whole running cluster to other machines on the same Ceph storage. See [Kubernetes](/en/docs/kubernetes) and [Kubernetes clusters](/en/docs/kubernetes-clusters).
 

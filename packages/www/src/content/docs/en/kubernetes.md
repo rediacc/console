@@ -22,7 +22,7 @@ The cluster runs [k3s](https://k3s.io/), installed and managed by Rediacc.
 |---|---|---|
 | Runtime home | Isolated Docker daemon | Namespace in a cluster |
 | Environment variable | `DOCKER_HOST` | `KUBECONFIG` |
-| Deploy wrapper | `renet compose` | `renet kube` |
+| Deployed by | `renet compose` in the Rediaccfile | The files in `manifests/`, applied by `rdc repo up` |
 | Fork | Copy of the repository | Copy of the namespace and its volumes |
 | Whole-place copy | Not applicable | `rdc cluster fork`, `rdc cluster migrate` |
 
@@ -43,21 +43,16 @@ Most repository commands accept a Kubernetes repository and resolve its placemen
 rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Support both runtimes in a Rediaccfile
+## Deploy on a cluster
 
-Moving a repository between Docker and Kubernetes relies on a convention, not on manifest conversion. A repository that provides both paths under `up()` and `down()` moves freely in both directions. `KUBECONFIG` is set on a cluster target and `DOCKER_HOST` on a machine target.
+`rdc repo up` applies every file in the `manifests/` folder of the repository to its namespace, and then runs `up()` of the Rediaccfile. Subfolders are not read. The Rediaccfile needs no command for the manifests:
 
 ```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/
-  else
-    renet compose -- up -d
-  fi
-}
+up() { :; }
+down() { :; }
 ```
 
-A repository without the destination's runtime is refused after the data transfer, with a message naming the missing path. Nothing is corrupted.
+`KUBECONFIG` is set in both functions, and `DOCKER_HOST` is not. A Rediaccfile that contains `renet compose` is refused on a cluster, so one Rediaccfile cannot serve a machine and a cluster. Rediacc does not turn a compose file into manifests.
 
 ## Fork a repository
 

@@ -10,7 +10,7 @@ import { getSubscriptionServerUrl } from '../services/account/subscription-auth.
 import { getEffectiveConfigName } from '../services/config/config-name.js';
 import { updateSyncedConfig } from '../services/config/synced-write.js';
 import { outputService } from '../services/core/output.js';
-import { writeStderr } from '../services/core/request-context.js';
+import { setExitCode, writeStderr } from '../services/core/request-context.js';
 import { applyPendingUpdate, getAppliedAtStartup } from '../services/update/background-updater.js';
 import { readUpdateState, writeUpdateState } from '../services/update/update-state.js';
 import {
@@ -55,6 +55,14 @@ export async function handleChannelSwitch(
   return !options.force && !options.checkOnly;
 }
 
+/** Say why there is no update in this country, when that is the answer. The installed version goes on. */
+function reportRefusal(result: { refusal?: string }): boolean {
+  if (!result.refusal) return false;
+  outputService.error(result.refusal);
+  setExitCode(1);
+  return true;
+}
+
 /**
  * Handle the --check-only flow.
  */
@@ -66,6 +74,7 @@ async function handleCheckOnly(): Promise<void> {
   }
 
   const result = await checkForUpdate();
+  if (reportRefusal(result)) return;
   if (result.updateAvailable) {
     outputService.info(
       t('commands.update.available', {
@@ -122,7 +131,8 @@ async function handleUpdateResult(
     outputService.success(t('commands.update.upToDate', { version: VERSION }));
     return;
   }
-  const errorMessage = result.error ? t(result.error) : t('commands.update.errors.unknown');
+  const failure = result.error ? t(result.error) : t('commands.update.errors.unknown');
+  const errorMessage = result.refusal ?? failure;
   outputService.error(t('commands.update.failed', { error: errorMessage }));
   process.exit(1);
 }
@@ -140,6 +150,7 @@ async function handleUpdate(force: boolean): Promise<void> {
 
   outputService.info(t('commands.update.checking'));
   const checkResult = await checkForUpdate();
+  if (reportRefusal(checkResult)) return;
 
   // Effective current = post-apply version if applyPendingUpdate ran this
   // process; otherwise the binary's compiled-in VERSION. checkResult's
@@ -249,6 +260,7 @@ function showNpmUpdateHint(): void {
 async function handleNpmUpdate(): Promise<void> {
   outputService.info(t('commands.update.checking'));
   const result = await checkForUpdate();
+  if (reportRefusal(result)) return;
 
   if (result.updateAvailable) {
     outputService.info(

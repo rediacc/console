@@ -58,3 +58,21 @@ describe('the Terms refusal of a config enroll, in English', () => {
     expect(error.message).not.toContain('\n');
   });
 });
+
+describe('the refusal of a text that the server does not show now', () => {
+  it.each([
+    ['TERMS_VERSION_NOT_PUBLISHED', /published version is 2026-11-11\..*rdc update/],
+    ['TEXT_VERSION_CHANGED', /statement about Russia.*rdc update/],
+  ])('%s says what to do, and not to load a page', async (code, words) => {
+    const error = 'This version is not published. Load the page again.';
+    const t = await tunnel(409, { error, code, version: '2026-11-11' });
+    const thrown = (await accountServerFetch('/account/api/v1/licenses/free', {
+      ...{ method: 'POST', body: {}, noAuth: true },
+      ...{ serverUrl: 'https://account.example.test' },
+      ...{ fetchImpl: t.fetchImpl, serverKey: t.serverKey },
+    }).catch((e: unknown) => e)) as AccountFetchError;
+    expect(thrown).toMatchObject({ status: 409, code });
+    expect(thrown.message).toMatch(words);
+    expect(thrown.message).not.toContain('page');
+  });
+});

@@ -21,11 +21,11 @@ Rediacc does not hold a SOC 2 report for the self-hosted tooling and cannot make
 
 | Criteria | Rediacc capability |
 |----------|--------------------|
-| Security (CC6) | Per-repository encryption at rest, SSH key access to machines, one Docker daemon and network per repository. Credentials stay in the operator's local config. |
+| Security (CC6) | Per-repository encryption at rest, SSH key access to machines, one Docker daemon and network per repository. Credentials are kept in the customer's config. |
 | Availability (A1) | Encrypted backups with `rdc repo push` and `rdc repo pull`, and forks for rollback. See [Backup Destinations](/en/docs/backup-destinations). |
 | Processing integrity (PI1) | Rediaccfile `up` and `down` hooks make deployments repeatable. `rdc repo admin validate` checks repository integrity. |
 | Confidentiality (C1) | Per-repository encryption and isolation. The config store is encrypted on the client, and the server holds only ciphertext. |
-| Privacy (P1-P8) | Repository data stays on the customer's machines. Encryption credentials stay with the customer. |
+| Privacy (P1-P8) | Repository data stays on the customer's machines, except hosted backups, which are encrypted, and what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read. Encryption credentials are kept in the customer's config. |
 
 ## Audit Trail
 
@@ -34,7 +34,7 @@ The audit log records:
 - **Authentication.** Login, logout, password changes, two-factor changes and session revocation.
 - **Authorization.** API token creation and revocation, role changes and team membership.
 - **Configuration.** Config store push and pull, member management and access failures.
-- **Licensing.** Licence issuance and subscription changes.
+- **Licensing.** License issuance and subscription changes.
 - **Machine operations.** Repository create, start, stop and delete, fork, backup push and pull, file sync and terminal sessions.
 
 Org admins filter by type and date on the portal activity page and export JSON for their own tools. See [Account Security](/en/docs/account-security).
@@ -75,7 +75,7 @@ Owners and admins set these controls for the whole organization on the Org secur
 | Invite domains | `membership.inviteDomains` | CC6.2 |
 | Store idle lock maximum (minutes) | `config.maxIdleLockMinutes` | CC6.1 |
 | Approval window maximum (minutes) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
-| Dangerous allow | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Dangerously allow | `config.dangerousAllow` | CC6.3, CC8.1 |
 | Reinvite after key change | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
 | Step-up minimum | `config.stepupMinimum` | CC6.1 |
 | AI modes disabled | `console.aiModesDisabled` | CC6.3, CC8.1 |

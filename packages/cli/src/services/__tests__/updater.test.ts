@@ -3,7 +3,8 @@ import {
   WK_GH_REPO,
   WK_RELEASES_ORIGIN,
 } from '@rediacc/shared/config/well-known.generated';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLI_CONSENT_TEXTS } from '@rediacc/shared/legal';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   acquireUpdateLock,
   getPlatformKey,
@@ -11,6 +12,7 @@ import {
   isUpdateDisabled,
 } from '../../utils/platform.js';
 import { readAccountPointer } from '../account/account-pointer.js';
+import { resetConsentLanguageForTests, setConsentLanguage } from '../core/context-language.js';
 // Note: startupUpdateCheck was removed, replaced by background-updater
 import {
   checkForUpdate,
@@ -371,6 +373,36 @@ describe('services/updater', () => {
       expect(result.updateAvailable).toBe(false);
     });
 
+    it.each([
+      [451, 'cliUpdateClosedPlace'],
+      [403, 'cliDownloadRefused'],
+    ] as const)(
+      'says why in the consent language when the release host answers %i, and never throws',
+      async (status, name) => {
+        setConsentLanguage('de');
+        onTestFinished(resetConsentLanguageForTests);
+        mockHttpsGet.mockImplementation(
+          (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+            callback(createMockResponse(status, ''));
+            return createMockRequest();
+          }
+        );
+        const result = await checkForUpdate();
+        expect(result.updateAvailable).toBe(false);
+        expect(result.refusal).toBe(CLI_CONSENT_TEXTS.de[name]);
+      }
+    );
+
+    it('keeps every other failed check silent', async () => {
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(503, ''));
+          return createMockRequest();
+        }
+      );
+      expect((await checkForUpdate()).refusal).toBeUndefined();
+    });
+
     it('returns not available on network error', async () => {
       mockHttpsGet.mockImplementation((_url: string, _opts: unknown, _callback: unknown) => {
         return createErrorRequest();
@@ -390,6 +422,20 @@ describe('services/updater', () => {
       vi.mocked(acquireUpdateLock).mockResolvedValue(mockReleaseLock);
       Object.defineProperty(process, 'execPath', { value: '/usr/local/bin/rdc', writable: true });
       Object.defineProperty(process, 'platform', { value: 'linux' });
+    });
+
+    it('a forced update from a closed country ends with the message, not with a status', async () => {
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(451, ''));
+          return createMockRequest();
+        }
+      );
+      setConsentLanguage('en');
+      onTestFinished(resetConsentLanguageForTests);
+      const result = await performUpdate({ force: true });
+      expect(result.success).toBe(false);
+      expect(result.refusal).toBe(CLI_CONSENT_TEXTS.en.cliUpdateClosedPlace);
     });
 
     it('returns error when not SEA binary', async () => {

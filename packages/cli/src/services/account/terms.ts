@@ -11,6 +11,8 @@
 import {
   CONSENT_NOTICES,
   consentNotice,
+  documentVersions,
+  isPublished,
   LEGAL_ENTITY,
   LEGAL_URLS,
   satisfies,
@@ -18,13 +20,14 @@ import {
 } from '@rediacc/shared/legal';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { consentText } from '../../i18n/consent.js';
+import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
 import { askConfirm } from '../../utils/prompt.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { configService } from '../config/config-resources.js';
 import { type ConsentLanguage, consentLanguage } from '../core/context-language.js';
-import { yesGiven } from '../core/request-context.js';
+import { writeStderr, yesGiven } from '../core/request-context.js';
 
 /** The two methods the CLI gives an acceptance by. */
 type CliTermsMethod = 'cli-prompt' | 'cli-flag-unattended';
@@ -96,11 +99,11 @@ function fillTokens(text: string): string {
     .replaceAll('{{legalName}}', LEGAL_ENTITY.legalName);
 }
 
-/** The canonical notice for `method` in the consent language, which is the language the record names; a catalog without it is a build defect. */
+/** The canonical notice for `method` in the consent language, which is the language the record names, after the statement about the closed places; a catalog without it is a build defect. */
 function noticeFor(method: CliTermsMethod): string {
   const text = consentNotice(method, consentLanguage());
   if (!text) throw new Error(`legal: no ${method} consent notice in the shared legal module`);
-  return fillTokens(text);
+  return `${consentText('cliPlaceStatement')}\n${fillTokens(text)}`;
 }
 
 /** The refusal an unattended run without the flag gets: it names the flag, the env var and the URL. */
@@ -126,11 +129,12 @@ function toBody(stored: StoredTermsAcceptance): TermsAcceptance {
   };
 }
 
-/** The cached acceptance when it still satisfies the latest version, else undefined. */
+/** The cached acceptance when it still satisfies the latest version and names a published one, else undefined. */
 async function cachedAcceptance(): Promise<StoredTermsAcceptance | undefined> {
   const stored = (await configService.getCurrent())?.state?.terms;
   if (!stored) return undefined;
-  return satisfies(stored.version, latestTerms().version) ? stored : undefined;
+  const isOffered = isPublished(stored.version, documentVersions('terms-of-service'), new Date());
+  return isOffered && satisfies(stored.version, latestTerms().version) ? stored : undefined;
 }
 
 async function storeAcceptance(stored: StoredTermsAcceptance): Promise<void> {
@@ -186,6 +190,12 @@ export async function ensureTermsAcceptance(): Promise<TermsAcceptance> {
     language: consentLanguage(),
   };
   await storeAcceptance(stored);
+  // Once per machine and version, so a person who inherited the flag can see it. stdout stays the command's own output.
+  if (method === 'cli-flag-unattended') {
+    writeStderr(
+      `${t('errors.terms.acceptedByFlag', { version: latest.version, flag: '--accept-terms', env: 'RDC_ACCEPT_TERMS=1' })}\n`
+    );
+  }
   processAcceptance = toBody(stored);
   return processAcceptance;
 }

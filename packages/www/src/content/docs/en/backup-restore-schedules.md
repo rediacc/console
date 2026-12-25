@@ -38,7 +38,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Upload, disk-read and CPU caps. `none` clears the last two |
 | `--include <repos>`, `--exclude <repos>` | Comma-separated filters. Setting one clears the other, and `none` clears a filter |
 | `--include-forks`, `--no-include-forks` | Also back up the forks of every repository the strategy covers. Off by default |
-| `--retention <spec>` | For example `last=7,daily=7,weekly=4,monthly=6`. `none` removes it |
+| `--retention <spec>` | For example `last=7,daily=7,weekly=4,monthly=6`. `none` removes it. See [Declare a policy](/en/docs/backup-restore-retention#declare-a-policy) for the apps it reaches |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | See [Critical-tier backups](/en/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Turn the strategy on or off |
 
@@ -78,6 +78,8 @@ A strategy bound to no machine is never deployed. Binding changes only the local
 3. Deploy: `rdc backup schedule -m server-1`. Re-run after every strategy or binding change. After the last strategy was disabled or unbound, it removes the timers from the machine. Until then they run on. It asks first, because this stops every scheduled backup there, and timers of another config can look the same. A script confirms it with `--adopt-origin`.
 
 The deploy only touches schedules whose content changed, so a repeat does nothing. If a backup is running for a strategy about to change, the deploy stops with a hint to cancel it or pass `--force`, which applies the change on the next tick without killing the run. `--reset-failed` clears the machine's record of earlier failed runs after a successful deploy, and is off by default so earlier failures stay visible to alerting.
+
+The deploy compares the new timers with those on the machine. It names every original that would be backed up less often, with the longest gap or the number of backups a week, before and after. Several backups within an hour count as one. A person is told and the deploy goes on, and an AI agent is refused. A time that was set on the machine itself, with `systemctl edit`, stays in force and is not compared.
 
 ## Run, inspect and cancel
 
