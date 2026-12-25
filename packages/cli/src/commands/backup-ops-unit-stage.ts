@@ -1,4 +1,5 @@
 import type { SFTPClient } from '../remote/sftp/index.js';
+import type { ScheduledStrategy } from '../services/backup/backup-schedule-targets.js';
 import {
   ALERT_UNIT_SUFFIX,
   VERIFY_UNIT_SUFFIX,
@@ -127,15 +128,27 @@ export async function stageAdhocUnit(
     import('../services/backup/backup-schedule-reconcile.js'),
     import('../services/backup/backup-store-universe.js'),
   ]);
-  const commands = await buildStrategyCommandsForMachine(
-    machineName,
-    name,
-    config,
+  const accountServer = await accountServerForRenet(
+    sftp,
     remoteRenetPath,
-    await accountServerForRenet(sftp, remoteRenetPath, expectedAccountServerOrigin()),
-    await storeFlagForRenet(sftp, remoteRenetPath),
-    onlyRepoGuid
+    expectedAccountServerOrigin()
   );
+  const hasStoreFlag = await storeFlagForRenet(sftp, remoteRenetPath);
+  const commandsFor = (strategy: ScheduledStrategy): Promise<string[]> =>
+    buildStrategyCommandsForMachine(
+      machineName,
+      name,
+      strategy,
+      remoteRenetPath,
+      accountServer,
+      hasStoreFlag,
+      onlyRepoGuid
+    );
+  let commands = await commandsFor(config);
+  // `--repo` names its repository, so a fork the schedule leaves out is still backed up on demand.
+  if (commands.length === 0 && onlyRepoGuid !== undefined) {
+    commands = await commandsFor({ ...config, includeForks: true });
+  }
   if (commands.length === 0) {
     outputService.warn(`Backup strategy "${name}" covers no repository on ${machineName}`);
     return undefined;

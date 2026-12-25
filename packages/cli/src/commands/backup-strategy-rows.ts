@@ -1,4 +1,5 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
+import type { ScheduledStrategy } from '../services/backup/backup-schedule-targets.js';
 import { configService } from '../services/config/config-resources.js';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../types/index.js';
 
@@ -48,7 +49,7 @@ function destinationCell(dest: BackupStrategyDestination): string {
 /** One strategy as a row of `show`: the same fields in every format, so a script and a person read one document. */
 export function strategyRow(
   name: string,
-  strategy: BackupStrategyConfig,
+  strategy: ScheduledStrategy,
   machines: readonly string[] | undefined
 ): Record<string, unknown> {
   return {
@@ -62,6 +63,7 @@ export function strategyRow(
     cpuLimit: strategy.cpuLimit ?? '-',
     include: strategy.include?.join(',') ?? '-',
     exclude: strategy.exclude?.join(',') ?? '-',
+    includeForks: strategy.includeForks === true,
     retention: strategy.retention ? formatRetention(strategy.retention) : '-',
     destinations: strategy.destinations.map(destinationCell).join(', ') || '-',
   };

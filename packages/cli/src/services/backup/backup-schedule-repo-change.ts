@@ -1,10 +1,11 @@
 /**
  * The two questions a repository change asks before it touches a machine's backup schedule.
  *
- * 1. Does the change move the schedule at all? A fork joins a unit only when a strategy names its family (an include
- *    list, or a `name:*` per-repo target); a fork of a repository whose units name exact tags changes no unit text, so
- *    re-rendering would provision renet, refresh every repository licence on the machine and read every unit for a
- *    plan of "unchanged". {@link repoChangeMovesSchedule} answers from the config alone.
+ * 1. Does the change move the schedule at all? A fork moves a datastore-wide unit, whose exclusion lists every known
+ *    fork, and it joins a unit whose strategy takes the forks of its family (`name:*`, or `includeForks`). A fork of a
+ *    repository whose units name originals or exact tags changes no unit text, so re-rendering would provision renet,
+ *    refresh every repository licence on the machine and read every unit for a plan of "unchanged".
+ *    {@link repoChangeMovesSchedule} answers from the config alone.
  *
  * 2. Is this config the schedule's owner? A deployed unit records the account server it was rendered for in its
  *    `--expect-account-server` flag. A re-render from another config (eu-bench against a machine the stable config
@@ -14,9 +15,15 @@
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { configService } from '../config/config-resources.js';
-import { machineUnitSpecs, type ScheduledStrategy } from './backup-schedule-targets.js';
+import { outputService } from '../core/output.js';
+import {
+  machineUnitSpecs,
+  type ScheduledStrategy,
+  scheduleForkSplit,
+} from './backup-schedule-targets.js';
 import { EXPECT_ACCOUNT_SERVER_FLAG } from './backup-schedule-unit-generator.js';
 
 /** The config with one repository GUID removed from every family, as it stood before that repository existed. */
@@ -53,6 +60,51 @@ function specFingerprint(
   );
 }
 
+/** The enabled strategies the machine binds. */
+async function enabledStrategiesOf(
+  machineName: string
+): Promise<{ name: string; config: ScheduledStrategy }[]> {
+  const localConfig = await configService.getLocalConfig();
+  const strategies: { name: string; config: ScheduledStrategy }[] = [];
+  for (const name of localConfig.machines[machineName]?.backupStrategies ?? []) {
+    const strategy = await configService.getBackupStrategy(name);
+    if (strategy && strategy.enabled !== false) strategies.push({ name, config: strategy });
+  }
+  return strategies;
+}
+
+/**
+ * Say which originals a machine's schedule covers and which known forks it leaves out, before `backup schedule` writes
+ * anything. A schedule deployed by rdc 4.0.1 backs those forks up until this deploy, so this is where they leave it.
+ * Silent when nothing is bound or the units cannot be resolved: the deploy reports that error itself.
+ */
+export async function announceScheduleScope(machineName: string): Promise<void> {
+  let split: ReturnType<typeof scheduleForkSplit>;
+  try {
+    const strategies = await enabledStrategiesOf(machineName);
+    const config = await configService.getCurrent();
+    if (strategies.length === 0 || !config) return;
+    split = scheduleForkSplit(
+      machineUnitSpecs(strategies, config, machineName),
+      config,
+      machineName
+    );
+  } catch {
+    return;
+  }
+  const none = t('commands.backup.schedule.scopeNone');
+  outputService.info(
+    t('commands.backup.schedule.scopeOriginals', {
+      machine: machineName,
+      repos: split.originals.join(', ') || none,
+    })
+  );
+  if (split.forksLeftOut.length === 0) return;
+  outputService.info(
+    t('commands.backup.schedule.scopeForksLeftOut', { repos: split.forksLeftOut.join(', ') })
+  );
+}
+
 /**
  * Whether adding `repositoryGuid` (already registered in the active config) changes any backup unit of the machine.
  * False when the machine binds no enabled strategy, and false when the specs cannot be resolved: a fork never
@@ -63,14 +115,7 @@ export async function repoChangeMovesSchedule(
   repositoryGuid: string
 ): Promise<boolean> {
   try {
-    const localConfig = await configService.getLocalConfig();
-    const names = localConfig.machines[machineName]?.backupStrategies ?? [];
-    if (names.length === 0) return false;
-    const strategies: { name: string; config: ScheduledStrategy }[] = [];
-    for (const name of names) {
-      const strategy = await configService.getBackupStrategy(name);
-      if (strategy && strategy.enabled !== false) strategies.push({ name, config: strategy });
-    }
+    const strategies = await enabledStrategiesOf(machineName);
     if (strategies.length === 0) return false;
     const config = await configService.getCurrent();
     if (!config) return false;

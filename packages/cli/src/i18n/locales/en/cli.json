@@ -2366,6 +2366,9 @@
         "optionResetFailed": "Clear failed state on touched services after a successful deploy (off by default, preserves failure signal)",
         "optionAdoptOrigin": "Move the deployed units to this config's account server (without it, a push that would change the server the units are held to is refused)",
         "success": "Backup schedule deployed to {{machine}}",
+        "scopeNone": "none",
+        "scopeOriginals": "Originals this config schedules on {{machine}}: {{repos}}",
+        "scopeForksLeftOut": "Forks left out of the schedule (a fork is optional): {{repos}}. An older schedule may still back them up until this deploy. To back them up, use rdc backup strategy set: --include-forks on the strategy for all forks, or a second strategy with --include name:tag for one fork.",
         "sliceAfterChange": "The repository change is done, but the backup schedule on {{machine}} was not updated. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. To update the schedule, run this on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
         "sliceRefused": "The backup schedule on {{machine}} was not deployed and nothing on the machine changed. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. Run it on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}"
       },
@@ -2422,8 +2425,11 @@
           "replicateFromNeedsDestination": "--replicate-from names the source of one destination; add --destination <name>.",
           "optionDisable": "Disable the strategy or destination",
           "optionEnable": "Enable the strategy or destination",
-          "optionExclude": "Exclude these repos from backup (comma-separated names)",
-          "optionInclude": "Only back up these repos (comma-separated names)",
+          "optionExclude": "Exclude these repos from backup (comma-separated names; name:* also excludes its forks)",
+          "optionInclude": "Only back up these repos (comma-separated): name is the original, name:tag one fork, name:* the original and its forks",
+          "optionIncludeForks": "Also back up the forks of every repository the strategy covers",
+          "optionNoIncludeForks": "Back up originals only (the default)",
+          "includeForksNotStored": "This rdc cannot store --include-forks, so strategy \"{{strategy}}\" was not changed. Give the forks a strategy of their own instead: --include name:tag",
           "optionMode": "Backup mode: \"hot\" snapshots while everything keeps running, \"cold\" stops the containers for the moment the snapshot is taken",
           "saved": "Backup strategy configuration saved",
           "examples": {

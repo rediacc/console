@@ -451,8 +451,10 @@ Create or update a backup strategy
 - `--bwlimit <limit>`: Upload bandwidth limit in bytes per second, with an optional K/M/G suffix (e.g., "6M", "500K")
 - `--read-bwlimit <limit>`: Read cap for this strategy's snapshots: same units as --bwlimit; none clears it
 - `--cpu-limit <percent>`: CPU ceiling for this strategy's snapshots: percent of all cores, 1-100 (default 50); none clears it
-- `--include <repos>`: Only back up these repos (comma-separated names)
-- `--exclude <repos>`: Exclude these repos from backup (comma-separated names)
+- `--include <repos>`: Only back up these repos (comma-separated): name is the original, name:tag one fork, name:* the original and its forks
+- `--exclude <repos>`: Exclude these repos from backup (comma-separated names; name:* also excludes its forks)
+- `--include-forks`: Also back up the forks of every repository the strategy covers
+- `--no-include-forks`: Back up originals only (the default)
 - `--retention <spec>`: Snapshot retention, for example last=7,daily=7,weekly=4,monthly=6 ("none" removes it)
 - `--rpo <duration>`: Declared protection target, for example 15m (at least 5m; none clears it)
 - `--repo-rpo <ref=duration>`: Per-repo target as <ref>=<duration>, repeatable (none removes it); name:* is the family

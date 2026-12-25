@@ -435,6 +435,10 @@ export function registerBackupOpsCommands(backup: Command): void {
           }),
           planStep('warnIfConfigStorageUnenrolled', {}),
         ];
+        const { announceScheduleScope } = await import(
+          '../services/backup/backup-schedule-repo-change.js'
+        );
+        await announceScheduleScope(machineName);
         const result = await pushBackupSchedule(machineName, {
           debug: options.debug,
           dryRun: options.dryRun,

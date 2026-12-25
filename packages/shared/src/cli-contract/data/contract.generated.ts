@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'd24610b226127ba4';
+export const CLI_CONTRACT_VERSION = '7f2bc1a6792922df';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "d24610b226127ba4",
+  "version": "7f2bc1a6792922df",
   "languages": [
     "en"
   ],
@@ -3018,7 +3018,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.strategy.set.optionInclude",
-          "label": "Only back up these repos (comma-separated names)"
+          "label": "Only back up these repos (comma-separated): name is the original, name:tag one fork, name:* the original and its forks"
         },
         {
           "flags": "--exclude <repos>",
@@ -3029,7 +3029,29 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.strategy.set.optionExclude",
-          "label": "Exclude these repos from backup (comma-separated names)"
+          "label": "Exclude these repos from backup (comma-separated names; name:* also excludes its forks)"
+        },
+        {
+          "flags": "--include-forks",
+          "long": "include-forks",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.backup.strategy.set.optionIncludeForks",
+          "label": "Also back up the forks of every repository the strategy covers"
+        },
+        {
+          "flags": "--no-include-forks",
+          "long": "no-include-forks",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.backup.strategy.set.optionNoIncludeForks",
+          "label": "Back up originals only (the default)"
         },
         {
           "flags": "--retention <spec>",

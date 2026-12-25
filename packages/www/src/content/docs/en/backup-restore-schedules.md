@@ -14,7 +14,7 @@ language: en
 
 A strategy is a named schedule with a backup mode, an optional bandwidth limit, repository filters and a retention policy. Strategies are bound to machines, and a deploy turns the bound ones into scheduled timers on the machine.
 
-A common setup is an hourly hot strategy for every repository plus a weekly cold one for repositories that need [application-consistent snapshots](/en/docs/backup-restore-cold). Shared cells are stored once.
+A common setup is an hourly hot strategy for every original repository plus a weekly cold one for repositories that need [application-consistent snapshots](/en/docs/backup-restore-cold). Shared cells are stored once.
 
 ## Define a strategy
 
@@ -30,13 +30,31 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 | `--mode <hot\|cold>` | Backup mode |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Upload, disk-read and CPU caps. `none` clears the last two |
 | `--include <repos>`, `--exclude <repos>` | Comma-separated filters. Setting one clears the other, and `none` clears a filter |
+| `--include-forks`, `--no-include-forks` | Also back up the forks of every repository the strategy covers. Off by default |
 | `--retention <spec>` | For example `last=7,daily=7,weekly=4,monthly=6`. `none` removes it |
 | `--rpo`, `--repo-rpo`, `--repo-cell-size` | See [Critical-tier backups](/en/docs/backup-restore-critical) |
 | `--enable`, `--disable` | Turn the strategy on or off |
 
-Without `--include` a strategy covers every repository on the datastore. A bare name covers the repository and its forks, and `name:tag` one fork. Unknown names are refused when the strategy is saved.
+Unknown names are refused when the strategy is saved.
 
 List and inspect with `rdc backup strategy list` and `rdc backup strategy show <name>`. Remove with `rdc backup strategy remove <name>`, add `--unbind` to drop it from every machine, or `--destination <name>` to remove one destination only.
+
+## Originals and forks
+
+A strategy backs up originals. A fork is a copy to work on, so its backup is optional. Without `--include`, a strategy covers everything on the datastore except the forks recorded in the config. A repository the config does not know stays covered.
+
+| To back up | Use |
+|------------|-----|
+| One original | `--include shop` |
+| One fork | `--include shop:test` |
+| An original and its forks | `--include 'shop:*'` |
+| All forks | `--include-forks` |
+
+`--include` limits a strategy to the names it lists. To add one fork to a strategy that covers everything, give the fork a target with `--repo-rpo shop:test=24h`, or a second strategy. `--exclude shop` leaves out the original, and `--exclude 'shop:*'` its forks too.
+
+Creating, deleting or promoting a fork updates the deployed schedule. After a promote the original keeps its backups, now with the promoted data.
+
+A schedule deployed with rdc 4.0.1 also backs up forks. One run of `rdc backup schedule -m server-1`, from the config that deployed it, moves it to originals only. The run first prints the originals that stay and the forks that are left out, and `--dry-run` prints the same without a change. Snapshots already stored are not deleted.
 
 ## Bind and deploy
 

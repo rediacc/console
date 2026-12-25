@@ -135,7 +135,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "3c9c004f760e12a3f578074fd18dc7a9122bbbce4a36c4e433a01e1183773e88"
+      "sourcesHash": "119a05f230a1f0fd859c5f3dffa5ef7db8e9a77c431f1d74ed5cf07929e7b62e"
     },
     "backup check": {
       "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
@@ -378,7 +378,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "f3496e3b31bdf574e84a93c533c5d282f5372e4a418fe6c862fdac8813994eae"
+      "sourcesHash": "a7c33d903c44f5790cf27e474be612e48b7e413e2195fd30c47ba4cab15824e7"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule to the machine.",
@@ -405,7 +405,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "c6f04cba175a1e036ae3f35c2bdb463020e5fd7f824bb60b135e2afb4f1a4093"
+      "sourcesHash": "42f5a35c05fcd262d68b3764d456504fa0613f9a404739b89edacf2c57666d48"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -459,7 +459,7 @@
         "at": "2026-12-09",
         "sourceHash": "9d941f75f3103a34dad86517368377f288adaddbbb5eb2a2d6a64d32dde26c4a"
       },
-      "sourcesHash": "b6ed351992bb2c70d241a8e5d3ec9b2fa8ad86c084ca136939cd95ba4fa33798"
+      "sourcesHash": "8b647a55fe0b76d7a3324df792f70f8c509d581745b7416b568a8a5d548f15bd"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
@@ -486,7 +486,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "3a2e7af5a7d4c9b22dcd18d392d58f9eaa3add1cb523ef1f1956daae665dbca5"
+      "sourcesHash": "b91f367a87da2506d12e5d0733c0f7603a82bd9d0ca0c35432a4f3aff5d8ef76"
     },
     "backup strategy list": {
       "purpose": "Lists every backup strategy that is defined.",
@@ -513,7 +513,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "d02d0f7650c23aea328af1552bea22e8c7adc8ddc8ea809b6731a6294deb0383"
+      "sourcesHash": "0110d4b9dde2e173cfc9fa70f8b916bc76d99df8409349cf2028ed412ac13395"
     },
     "backup strategy remove": {
       "purpose": "Removes a backup strategy or one of its destinations.",
@@ -540,7 +540,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "eabdbbbd787e19d0c0cdfa3e6b3a3c73ce63b151921cd951851278ccaa9fda6b"
+      "sourcesHash": "fa24f1f242ec335c8e99883a80e1543a27240af19c319017c91a793ff109e062"
     },
     "backup strategy set": {
       "purpose": "Creates a backup strategy or updates an existing one: destinations, schedule and retention.",
@@ -567,7 +567,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "09bc577d6e0b221346ba6531dce570523b54598e6155f2c2b46b4c71d0e4bdea"
+      "sourcesHash": "255504750e7e16a8ccafd30ab5ec6ab5ae2afce1c23af0b72a01478091e6771a"
     },
     "backup strategy show": {
       "purpose": "Shows the details of one backup strategy.",
@@ -594,7 +594,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "4e7c41ad8f4eff59f41c152bd857b6be832d72e71b3f8dcc4ec1fd98ad72e9a3"
+      "sourcesHash": "3ba88bd81ffffde4d29608b4e41dd02a310e42b2f7264346698f99bd7d6b0340"
     },
     "backup strategy unbind": {
       "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
@@ -621,7 +621,7 @@
         "at": "2026-12-24",
         "sourceHash": "774a5929c0081e463e930d647632a580ab28c332e418e6be73f8c24f9b523e29"
       },
-      "sourcesHash": "dc4271119e90cdd75d8665365947ae4d04e22b83854daf69a45cf27b8f6dbf7c"
+      "sourcesHash": "4e9cf5713deaed304c6b50aea85877514b1dbd90e075b7b7b53e08108ee09adf"
     },
     "backup toc-key sync": {
       "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",

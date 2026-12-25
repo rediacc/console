@@ -246,7 +246,9 @@ function cpuFlags(strategy: BackupStrategyConfig, cpuCount: number | undefined):
 /**
  * The scope of a strategy with no include or exclude list. A strategy that has
  * either must be resolved through the config first (strategyUnitSpecs), so this
- * default refuses rather than emitting names or widening to everything.
+ * default refuses rather than emitting names or widening to everything. The
+ * default is datastore-wide, forks included, because only the config knows
+ * which repositories are forks; every deployed unit gets its scope from there.
  */
 function unresolvedScope(strategy: BackupStrategyConfig): UnitScope {
   if (strategy.include?.length || strategy.exclude?.length) {

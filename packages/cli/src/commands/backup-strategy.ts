@@ -1,5 +1,6 @@
 import { formatDuration } from '@rediacc/shared/backup/duration';
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
+import { SENSITIVITY_REGISTRY } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { planName } from '../services/account/plan-name.js';
@@ -57,11 +58,21 @@ import { machinesCell, strategyBindings, strategyRow } from './backup-strategy-r
 async function assertKnownRepoNames(names: string[] | undefined): Promise<void> {
   const unknown: string[] = [];
   for (const name of names ?? []) {
-    if (!(await configService.getRepository(name))) unknown.push(name);
+    // `name:*` is the family, known when its bare name is.
+    if (!(await configService.getRepository(name.replace(/:\*$/, '')))) unknown.push(name);
   }
   if (unknown.length > 0) {
     throw new ValidationError(
       `Unknown repository ${unknown.length === 1 ? 'name' : 'names'}: ${unknown.map((n) => `"${n}"`).join(', ')}. Names must match repositories in the active config (rdc repo list).`
+    );
+  }
+}
+
+/** The config schema drops a key it does not declare, so a build whose schema (read through its field registry) lacks the switch refuses it: a "saved" would leave the forks without the backup asked for. */
+function assertForkSwitchStorable(name: string): void {
+  if (!SENSITIVITY_REGISTRY.has('/resources/backupStrategies/*/includeForks')) {
+    throw new ValidationError(
+      t('commands.backup.strategy.set.includeForksNotStored', { strategy: name })
     );
   }
 }
@@ -96,6 +107,7 @@ export async function applyBackupStrategyOptions(
     cpuLimit?: string;
     include?: string;
     exclude?: string;
+    includeForks?: boolean;
     retention?: string;
     rpo?: string;
     repoRpo?: string[];
@@ -141,6 +153,7 @@ export async function applyBackupStrategyOptions(
     targetsDestination ? undefined : enabled
   );
 
+  if (options.includeForks) assertForkSwitchStorable(name);
   await assertKnownRepoNames(update.include);
   await assertKnownRepoNames(update.exclude);
 
@@ -366,6 +379,8 @@ export function registerBackupStrategyCommands(backup: Command): void {
     .option('--cpu-limit <percent>', t('commands.backup.strategy.set.optionCpuLimit'))
     .option('--include <repos>', t('commands.backup.strategy.set.optionInclude'))
     .option('--exclude <repos>', t('commands.backup.strategy.set.optionExclude'))
+    .option('--include-forks', t('commands.backup.strategy.set.optionIncludeForks'))
+    .option('--no-include-forks', t('commands.backup.strategy.set.optionNoIncludeForks'))
     .option('--retention <spec>', t('commands.backup.strategy.set.optionRetention'))
     .option('--rpo <duration>', t('commands.backup.strategy.set.optionRpo'))
     .option(
