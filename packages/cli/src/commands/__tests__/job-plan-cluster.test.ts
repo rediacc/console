@@ -104,6 +104,10 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({ execute: m.direct }),
 }));
 vi.mock('../../services/executor/local-executor.js', () => ({ parseCapturedJson: JSON.parse }));
+// The guard of `datastore delete` on foreign images has its own test (datastore-delete-images.test.ts).
+vi.mock('../../services/repo/orphan-repos.js', () => ({
+  assertImagesNamed: () => Promise.resolve(),
+}));
 vi.mock('../../utils/command-policy.js', () => ({
   enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: {

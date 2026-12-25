@@ -140,7 +140,7 @@ describe('repo admin orphan list', () => {
     // A configured fork's grand lineage is named by the config even though no entry carries it as its own GUID.
     expect(byGuid[GRAND]).toMatchObject({
       verdict: 'protected',
-      reason: 'grand lineage of a configured fork',
+      reason: expect.stringContaining('grand lineage of a configured fork: app:dev in dev'),
     });
     expect(deletes()).toEqual([]);
   });

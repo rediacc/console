@@ -71,8 +71,13 @@ vi.mock('../../config/config-resources.js', async (importOriginal) => {
     }),
   };
 });
+// The guard of `machine deprovision` on foreign images has its own test (deprovision-images.test.ts).
+vi.mock('../../repo/orphan-repos.js', () => ({ assertImagesNamed: () => Promise.resolve() }));
 vi.mock('../../tofu/executor.js', () => ({
   TofuExecutor: class {
+    getOutputs() {
+      return Promise.resolve({ ipv4: { value: '10.0.0.1' } });
+    }
     destroy() {
       return Promise.resolve();
     }
