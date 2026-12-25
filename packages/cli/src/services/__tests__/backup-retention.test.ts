@@ -218,6 +218,39 @@ describe('pushStrategyRetention', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
+  it('an automatic push has the histories it will fill judged, all of them before the first is written', async () => {
+    mockFetch.mockImplementation((_url: string, init?: { method?: string }) =>
+      Promise.resolve({
+        policies: init?.method === 'PUT' ? [] : [{ lineageGuid: 'g-shop', streamId: null }],
+      })
+    );
+    const beforeWrite = vi.fn().mockRejectedValueOnce(new Error('refused'));
+    const push = () =>
+      pushStrategyRetention({ retention: { keepLast: 1 } }, { overwrite: false, beforeWrite });
+    await expect(push()).rejects.toThrow('refused');
+    expect(beforeWrite).toHaveBeenCalledWith(['g-mail', 'g-wiki']);
+    expect(puts()).toEqual([]);
+    beforeWrite.mockResolvedValue(undefined);
+    expect(await push()).toEqual({ pushed: 2, kept: 1 });
+  });
+
+  it('a push that fails half-way names what has the new rule and what has not', async () => {
+    const refused = Object.assign(new Error('The plan allows less.'), { status: 400 });
+    mockFetch.mockResolvedValueOnce({}).mockRejectedValueOnce(refused);
+    const push = pushStrategyRetention({ retention: { keepLast: 1 } }, { overwrite: true });
+    await expect(push).rejects.toMatchObject({
+      status: 400,
+      message: 'The plan allows less. The new rule is in force for: mail. Not for: shop, wiki',
+    });
+  });
+
+  it('a push that fails at the first one keeps the words of the server', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('The plan allows less.'));
+    await expect(
+      pushStrategyRetention({ retention: { keepLast: 1 } }, { overwrite: true })
+    ).rejects.toThrow(/^The plan allows less\.$/);
+  });
+
   it('pushes nothing for a strategy with no retention', async () => {
     expect(await pushStrategyRetention({}, { overwrite: true })).toEqual({ pushed: 0, kept: 0 });
     expect(mockFetch).not.toHaveBeenCalled();

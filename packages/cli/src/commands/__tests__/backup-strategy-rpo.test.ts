@@ -26,6 +26,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getCurrent: () => Promise.resolve({ resources: {} }),
   },
 }));
+const request = vi.hoisted(() => ({ served: false }));
+vi.mock('../../services/core/request-context.js', async (actual) => ({
+  ...(await actual<typeof import('../../services/core/request-context.js')>()),
+  currentRequestContext: () => (request.served ? {} : undefined),
+}));
 const out = vi.hoisted(() => ({ info: vi.fn(), report: vi.fn(), success: vi.fn(), warn: vi.fn() }));
 vi.mock('../../services/core/output.js', () => ({ outputService: out }));
 
@@ -41,6 +46,7 @@ function deps(over: { estimate?: unknown; plan?: string | undefined } = {}) {
 
 beforeEach(() => {
   store.strategy = { schedule: '0 3 * * *', destinations: [] };
+  request.served = false;
   store.set.mockReset();
   for (const fn of Object.values(out)) fn.mockReset();
 });
@@ -142,6 +148,21 @@ describe('the default keep-within window', () => {
     expect(out.info.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
       /retentionDefaulted.*"plan":"commands\.plan\.names\.business"/
     );
+  });
+
+  it('a served request saves the target without a window, and says so', async () => {
+    request.served = true;
+    const fill = await applyBackupStrategyOptions('s', { rpo: '15m', estimate: false }, deps());
+    expect(fill).toBeUndefined();
+    expect(lastUpdate()).toMatchObject({ rpo: '15m' });
+    expect('retention' in lastUpdate()).toBe(false);
+    expect(out.warn.mock.calls.join()).toContain('rdc backup strategy set s --retention');
+    // One that names a retention is refused as before, and nothing is saved.
+    store.set.mockReset();
+    await expect(
+      applyBackupStrategyOptions('s', { rpo: '5m', retention: 'last=1', estimate: false }, deps())
+    ).rejects.toThrow('The rule was not set');
+    expect(store.set).not.toHaveBeenCalled();
   });
 
   it('leaves a declared retention alone', async () => {

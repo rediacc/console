@@ -8,12 +8,7 @@ import {
   removeReplicationRulesFor,
   replicateDestinations,
 } from '../services/backup/backup-replication.js';
-import {
-  type CronCadence,
-  hasAccountToken,
-  pushStrategyRetention,
-  retentionCronMismatches,
-} from '../services/backup/backup-retention.js';
+import { type CronCadence, retentionCronMismatches } from '../services/backup/backup-retention.js';
 import {
   defaultKeepWithin,
   defaultRpoDeps,
@@ -35,7 +30,8 @@ import { outputService } from '../services/core/output.js';
 import type { BackupStrategyConfig } from '../types/index.js';
 import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
-import { assertAgentMaySetRetention } from './backup-strategy-guard.js';
+import { applyRetentionNow } from './backup-strategy-apply.js';
+import { assertAgentMaySetRetention, isWindowLeftOut } from './backup-strategy-guard.js';
 import {
   assertReplicaIsNotSelfCopy,
   buildStrategyUpdate,
@@ -232,7 +228,9 @@ async function applyTargetOptions(
   }
 
   let fill: RetentionFill | undefined;
-  if (change.asks.length > 0 && !stored?.retention && options.retention === undefined) {
+  const isWindowMissing =
+    change.asks.length > 0 && !stored?.retention && options.retention === undefined;
+  if (isWindowMissing && !isWindowLeftOut(name)) {
     fill = await fillDefaultWindow(name, update, deps);
   }
   if (options.dryRun) {
@@ -311,34 +309,6 @@ async function warnRetentionCronMismatch(name: string): Promise<void> {
   }
 }
 
-/**
- * Apply a just-saved strategy retention to the lineages the strategy covers. The config write has
- * already happened, so a server that cannot be reached is a warning, not a failed command.
- */
-async function applyRetentionNow(name: string): Promise<void> {
-  const strategy = await configService.getBackupStrategy(name);
-  if (!strategy?.retention) return;
-  if (!hasAccountToken()) {
-    outputService.warn(t('commands.backup.strategy.set.retentionNotPushed', { strategy: name }));
-    return;
-  }
-  try {
-    const { pushed } = await pushStrategyRetention(strategy, { overwrite: true });
-    outputService.info(t('commands.backup.strategy.set.retentionPushed', { count: pushed }));
-  } catch (error) {
-    // A 4xx is the server's verdict on this retention (plan limits, bad values): retrying cannot help, so it fails the command with the server's message. A 408 or 429 is not a verdict, a later run succeeds, so it warns like every other failure (an unreachable server, a 5xx, or a local error with no HTTP status).
-    const status = (error as { status?: unknown } | null)?.status;
-    const transient = status === 408 || status === 429;
-    if (typeof status === 'number' && status >= 400 && status < 500 && !transient) throw error;
-    outputService.warn(
-      t('commands.backup.strategy.set.retentionPushFailed', {
-        strategy: name,
-        reason: error instanceof Error ? error.message : String(error),
-      })
-    );
-  }
-}
-
 /** Commander accumulator for a repeatable option. */
 function collectRepeated(value: string, previous: string[]): string[] {
   return [...previous, value];
@@ -392,8 +362,8 @@ export function registerBackupStrategyCommands(backup: Command): void {
       try {
         const fill = await applyBackupStrategyOptions(strategy, options);
         if (options.dryRun) return;
-        outputService.success(t('commands.backup.strategy.set.saved'));
         if (options.retention !== undefined || fill) await applyRetentionNow(strategy);
+        outputService.success(t('commands.backup.strategy.set.saved'));
       } catch (error) {
         handleError(error);
       }

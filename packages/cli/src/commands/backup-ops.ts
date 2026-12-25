@@ -35,6 +35,7 @@ import {
   strategyUnitNames,
   UNIT_PREFIX,
 } from './backup-ops-unit-stage.js';
+import { assertAgentMayFillRetention } from './backup-strategy-guard.js';
 
 /**
  * Declare each strategy's retention on the lineages it covers, filling only lineages that have no
@@ -48,7 +49,11 @@ async function seedStrategyRetention(names: string[], machineName: string): Prom
     const strategy = all[name] as (typeof all)[string] | undefined;
     if (!strategy?.retention) continue;
     try {
-      const { pushed } = await pushStrategyRetention(strategy, { overwrite: false, machineName });
+      const { pushed } = await pushStrategyRetention(strategy, {
+        overwrite: false,
+        machineName,
+        beforeWrite: assertAgentMayFillRetention,
+      });
       if (pushed > 0) {
         outputService.info(
           t('commands.backup.retention.seeded', { strategy: name, count: pushed })

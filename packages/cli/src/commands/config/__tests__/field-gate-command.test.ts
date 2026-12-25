@@ -227,3 +227,32 @@ describe('which repository a bare name means, and where it is placed', () => {
     expect(m.write).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('how long a strategy keeps backups', () => {
+  const strategy = { schedule: '0 3 * * *', retention: { keepLast: 7 } };
+  const base = '/resources/backupStrategies/nightly';
+  beforeEach(() => {
+    m.config = { resources: { backupStrategies: { nightly: strategy } } };
+  });
+  const edits: [string, string, string[]][] = [
+    ['set', `${base}/retention/keepLast`, ['1']],
+    ['set', `${base}/retention`, [json({ keepLast: 1 })]],
+    ['set', base, [json({ ...strategy, retention: { keepLast: 1 } })]],
+    ['unset', `${base}/retention`, []],
+  ];
+
+  it.each(edits)('an agent may not %s %s, and is given the command', async (verb, at, args) => {
+    const rest = args.flatMap((value) => ['--new', value]);
+    await expect(field(verb, at, ...rest)).rejects.toThrow(
+      'rdc backup strategy set nightly --retention'
+    );
+    expect(m.write).not.toHaveBeenCalled();
+  });
+
+  it('it may change the rest of the strategy, and a person all of it', async () => {
+    await field('set', `${base}/schedule`, '--new', '0 4 * * *');
+    m.agent = false;
+    await field('set', `${base}/retention/keepLast`, '--new', '1');
+    expect(m.write).toHaveBeenCalledTimes(2);
+  });
+});

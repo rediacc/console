@@ -9,6 +9,7 @@
 
 import { strategyLineages } from '../services/backup/backup-retention.js';
 import { configService } from '../services/config/config-resources.js';
+import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
 import type { BackupStrategyConfig } from '../types/index.js';
@@ -35,6 +36,18 @@ export async function assertAgentMaySetRetention(
   for (const lineage of config ? strategyLineages(strategy, config) : []) {
     await assertAgentMayTakeBackups(lineage);
   }
+}
+
+/**
+ * A served request that sets how often a repository is backed up, and names no retention: the window that is filled in otherwise is a
+ * rule too. It is left out with a word about it, and the rest is saved.
+ */
+export function isWindowLeftOut(strategy: string): boolean {
+  if (!currentRequestContext()) return false;
+  outputService.warn(
+    `Strategy "${strategy}" has no rule of its own about how long backups are kept, so the default of the account applies. A person sets one at a terminal: rdc backup strategy set ${strategy} --retention <rule>`
+  );
+  return true;
 }
 
 /**

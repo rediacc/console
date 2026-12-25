@@ -63,6 +63,8 @@ beforeEach(() => {
   retention.push.mockReset();
   guard.ask.mockReset();
   out.warn.mockReset();
+  out.success.mockReset();
+  out.info.mockReset();
 });
 
 describe('strategy set --retention', () => {
@@ -97,7 +99,16 @@ describe('strategy set --retention push failures', () => {
       Object.assign(new Error('The COMMUNITY plan allows at most keepLast 3'), { status: 400 })
     );
     await expect(setRetention()).rejects.toThrow(/COMMUNITY plan/);
-    expect(out.warn).not.toHaveBeenCalled();
+    // The config has the strategy by now, and nobody is told that all of it worked.
+    expect(out.success).not.toHaveBeenCalled();
+    expect(out.warn.mock.calls.join()).toContain('"s" is saved in this config');
+  });
+
+  it('says that it is saved after the rule is in force', async () => {
+    retention.push.mockResolvedValue({ pushed: 2, kept: 0 });
+    await setRetention();
+    const order = [retention.push, out.info, out.success].map((f) => f.mock.invocationCallOrder[0]);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
   it('only warns on a 429 or 408, which a later run gets past', async () => {

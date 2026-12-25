@@ -142,6 +142,23 @@ function assertPersonOnly(
 }
 
 /**
+ * Refuse an agent and a served request an edit of how long a strategy keeps backups. The rule deletes the others, and the
+ * next schedule or run of a person would carry it out. `backup strategy set --retention` judges an agent for each history.
+ */
+function assertRetentionByCommand(before: RdcConfig, after: RdcConfig): void {
+  if (!isAgentEnvironment() && !currentRequestContext()) return;
+  const changed = changedValues(before, after, '').find(({ pointer }) => {
+    const [, , section, , field] = pointer.split('/');
+    return section === 'backupStrategies' && field === 'retention';
+  });
+  if (!changed) return;
+  const name = changed.pointer.split('/')[3];
+  throw new ValidationError(
+    `How long backups are kept is not changed as a value of the config: the rule deletes the others. Nothing was changed. The command for it: rdc backup strategy set ${name} --retention <rule>`
+  );
+}
+
+/**
  * Refuse a sliced run an edit of a part that its slice does not carry. What was left out of a slice looks as if it were
  * not there, so the comparison of the two documents would take a replacement for an addition.
  */
@@ -176,6 +193,7 @@ export function gateFieldEdit(
   const edited = withValueAt(config, pointer, newValue);
   assertVisible(config, edited);
   assertPersonOnly(config, edited);
+  assertRetentionByCommand(config, edited);
   assertLineageByPerson(config, edited, pointer);
   const entries = changedValues(config, edited, pointer);
   evaluateMutations(entries, {

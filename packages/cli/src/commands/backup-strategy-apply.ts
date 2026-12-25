@@ -1,0 +1,39 @@
+/** The second step of `backup strategy set --retention`: the rule goes to the account server. */
+
+import { t } from '../i18n/index.js';
+import { hasAccountToken, pushStrategyRetention } from '../services/backup/backup-retention.js';
+import { configService } from '../services/config/config-resources.js';
+import { outputService } from '../services/core/output.js';
+
+/**
+ * Apply a just-saved strategy retention to the lineages the strategy covers. The config write has
+ * already happened, so a server that cannot be reached is a warning, not a failed command.
+ */
+export async function applyRetentionNow(name: string): Promise<void> {
+  const strategy = await configService.getBackupStrategy(name);
+  if (!strategy?.retention) return;
+  if (!hasAccountToken()) {
+    outputService.warn(t('commands.backup.strategy.set.retentionNotPushed', { strategy: name }));
+    return;
+  }
+  try {
+    const { pushed } = await pushStrategyRetention(strategy, { overwrite: true });
+    outputService.info(t('commands.backup.strategy.set.retentionPushed', { count: pushed }));
+  } catch (error) {
+    // A 4xx is the server's verdict on this retention (plan limits, bad values): retrying cannot help, so it fails the command with the server's message. A 408 or 429 is not a verdict, a later run succeeds, so it warns like every other failure (an unreachable server, a 5xx, or a local error with no HTTP status).
+    const status = (error as { status?: unknown } | null)?.status;
+    const transient = status === 408 || status === 429;
+    if (typeof status === 'number' && status >= 400 && status < 500 && !transient) {
+      outputService.warn(
+        `Strategy "${name}" is saved in this config, with a retention that the server did not take`
+      );
+      throw error;
+    }
+    outputService.warn(
+      t('commands.backup.strategy.set.retentionPushFailed', {
+        strategy: name,
+        reason: error instanceof Error ? error.message : String(error),
+      })
+    );
+  }
+}

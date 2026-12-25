@@ -61,6 +61,8 @@ const CASES = TEMPLATES.map((template) => {
     leaf,
     above,
     personOnly,
+    /** An agent has a command of its own for it, which judges what it does. */
+    byCommand: leaf.startsWith('/resources/backupStrategies/x/retention/'),
     // `grandGuid` says that a repository is a fork.
     mayAdd: (!personOnly && !leaf.endsWith('/grandGuid')) || perEntry === 'once-set',
     guarded: known || personOnly,
@@ -113,15 +115,19 @@ describe('config field set, unset and rotate', () => {
     expect(refusal(() => gateFieldEdit(before, `${leaf}/x`, NEW, {}))).toBeDefined();
   });
 
-  it.each(CASES)('takes $leaf with the old value, unless it is for a person', (c) => {
-    for (const pointer of [...c.above, c.leaf]) {
-      const current = { value: getByPointer(c.before, pointer) };
-      const edit = () =>
-        gateFieldEdit(c.before, pointer, getByPointer(c.after, pointer), { current });
-      if (c.personOnly) expect(refusal(edit)).toContain('fieldByPerson');
-      else expect(edit()).toEqual(c.after);
+  it.each(CASES)(
+    'takes $leaf with the old value, unless it is for a person or has a command',
+    (c) => {
+      for (const pointer of [...c.above, c.leaf]) {
+        const current = { value: getByPointer(c.before, pointer) };
+        const edit = () =>
+          gateFieldEdit(c.before, pointer, getByPointer(c.after, pointer), { current });
+        if (c.byCommand) expect(refusal(edit)).toContain('rdc backup strategy set x --retention');
+        else if (c.personOnly) expect(refusal(edit)).toContain('fieldByPerson');
+        else expect(edit()).toEqual(c.after);
+      }
     }
-  });
+  );
 
   it('an edit that changes no registered value needs no proof', () => {
     for (const { before } of CASES) {

@@ -194,36 +194,61 @@ async function declaredLineages(): Promise<Set<string>> {
   return new Set(existing.policies.filter((row) => !row.streamId).map((row) => row.lineageGuid));
 }
 
+/** The names a person knows the lineages by. */
+function namesOf(lineages: string[], config: RdcConfig): string {
+  const families: Record<string, RepoFamily> = config.resources?.repositories ?? {};
+  const nameOf = (lineage: string): string =>
+    Object.entries(families).find(([, family]) =>
+      Object.values(family.tags).some((record) => record.repositoryGuid === lineage)
+    )?.[0] ?? lineage;
+  return lineages.map(nameOf).join(', ');
+}
+
+/** The error of a write that failed after others went through, with what is changed by now. It keeps its class and status. */
+function saysHowFar(error: unknown, done: string[], open: string[], config: RdcConfig): unknown {
+  if (done.length > 0 && error instanceof Error) {
+    const first = error.message.replace(/\.$/, '');
+    error.message = `${first}. The new rule is in force for: ${namesOf(done, config)}. Not for: ${namesOf(open, config)}`;
+  }
+  return error;
+}
+
 /**
  * Write a strategy's retention to the lineages it covers.
  *
  * `overwrite: false` (the automatic pushes) fills only lineages with no lineage-level policy, so a
  * per-repo `retention set` is never undone by the next scheduled run. `overwrite: true` (the
  * explicit `strategy set --retention`) replaces every covered lineage's policy.
+ *
+ * `beforeWrite` gets every lineage that is about to be written, before the first one is. Its refusal ends the push.
  */
 export async function pushStrategyRetention(
   strategy: Pick<BackupStrategyConfig, 'include' | 'exclude' | 'retention'>,
-  opts: { overwrite: boolean; machineName?: string }
+  opts: {
+    overwrite: boolean;
+    machineName?: string;
+    beforeWrite?: (lineages: string[]) => Promise<void>;
+  }
 ): Promise<RetentionPushResult> {
-  const result: RetentionPushResult = { pushed: 0, kept: 0 };
   const config = await configService.getCurrent();
-  if (!strategy.retention || !config) return result;
+  if (!strategy.retention || !config) return { pushed: 0, kept: 0 };
   const lineages = strategyLineages(strategy, config, opts.machineName);
-  if (lineages.length === 0) return result;
+  if (lineages.length === 0) return { pushed: 0, kept: 0 };
 
   const declared = opts.overwrite ? new Set<string>() : await declaredLineages();
-  for (const lineageGuid of lineages) {
-    if (declared.has(lineageGuid)) {
-      result.kept++;
-      continue;
+  const missing = lineages.filter((lineage) => !declared.has(lineage));
+  await opts.beforeWrite?.(missing);
+  for (const [index, lineageGuid] of missing.entries()) {
+    try {
+      await accountServerFetch('/account/api/v1/backups/retention', {
+        method: 'PUT',
+        body: { lineageGuid, ...strategy.retention },
+      });
+    } catch (error) {
+      throw saysHowFar(error, missing.slice(0, index), missing.slice(index), config);
     }
-    await accountServerFetch('/account/api/v1/backups/retention', {
-      method: 'PUT',
-      body: { lineageGuid, ...strategy.retention },
-    });
-    result.pushed++;
   }
-  return result;
+  return { pushed: missing.length, kept: lineages.length - missing.length };
 }
 
 /** Whether an account token is available, so a push has something to authenticate with. */
