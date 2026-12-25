@@ -143,7 +143,7 @@ function assertPersonOnly(
 
 /**
  * Refuse an agent and a served request an edit of how long a strategy keeps backups. The rule deletes the others, and the
- * next schedule or run of a person would carry it out. `backup strategy set --retention` judges an agent for each history.
+ * next schedule or run of a person would carry it out. So an old version of the config, or another one, brings none either. `backup strategy set --retention` judges an agent for each history.
  */
 function assertRetentionByCommand(before: RdcConfig, after: RdcConfig): void {
   if (!isAgentEnvironment() && !currentRequestContext()) return;
@@ -232,6 +232,7 @@ export function assertAgentMayReplace(
   assertPersonOnly(before, { ...after, schemaVersion, version });
   // A value may be added by an import, but not the word that a repository is a fork, under whichever name.
   assertLineageByPerson(before, after, '/resources/repositories');
+  assertRetentionByCommand(before, after);
   const refused = changedValues(before, after, '')
     .filter((entry) => metaForPointer(entry.pointer)?.kind !== 'public')
     .filter((entry) => !adds || entry.previousValue !== undefined)

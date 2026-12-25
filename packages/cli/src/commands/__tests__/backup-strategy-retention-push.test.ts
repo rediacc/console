@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const stored = vi.hoisted(() => ({}) as { include?: string[]; retention?: object });
 const written = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 const who = vi.hoisted(() => ({ agent: true }));
 vi.mock('../../utils/agent-guard.js', async (actual) => ({
@@ -20,7 +21,7 @@ vi.mock('../../services/backup/backup-retention.js', async (orig) => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
-    getBackupStrategy: () => Promise.resolve({ schedule: '0 3 * * *', retention: { keepLast: 7 } }),
+    getBackupStrategy: () => Promise.resolve({ schedule: '0 3 * * *', ...stored }),
     getBackupStrategies: () => Promise.resolve({}),
     setBackupStrategy: written,
     getRepository: () => Promise.resolve({}),
@@ -59,6 +60,7 @@ const setRetention = () => set('--retention', 'last=7');
 
 beforeEach(() => {
   who.agent = true;
+  Object.assign(stored, { include: undefined, retention: { keepLast: 7 } });
   written.mockClear();
   retention.push.mockReset();
   guard.ask.mockReset();
@@ -79,6 +81,31 @@ describe('strategy set --retention', () => {
     expect(await asked('--include', 'mail')).toBe('two');
     expect(written).not.toHaveBeenCalled();
     expect(retention.push).not.toHaveBeenCalled();
+  });
+
+  it('asks for what a strategy with a rule covers from now on, and for nothing else', async () => {
+    // A person's next schedule writes the rule that is stored to every history without one.
+    stored.include = ['shop'];
+    // An exclude replaces the include, so it covers all the others.
+    for (const more of [
+      ['--include', 'shop,mail'],
+      ['--exclude', 'shop'],
+      ['--include', 'none'],
+    ]) {
+      guard.ask.mockReset().mockRejectedValueOnce(new Error('refused'));
+      await expect(set(...more), more.join(' ')).rejects.toThrow('refused');
+      expect(guard.ask.mock.calls).toEqual([['two']]);
+    }
+    expect(written).not.toHaveBeenCalled();
+    guard.ask.mockReset();
+    // The same, less, and one without a rule.
+    await set('--include', 'shop');
+    stored.include = undefined;
+    await set('--exclude', 'shop');
+    stored.retention = undefined;
+    await set('--include', 'shop,mail');
+    expect(guard.ask).not.toHaveBeenCalled();
+    expect(written).toHaveBeenCalledTimes(3);
   });
 
   it('asks for all of them, and nothing when the retention stays or a person runs it', async () => {

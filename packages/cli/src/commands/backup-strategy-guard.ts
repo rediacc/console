@@ -39,15 +39,39 @@ export async function assertAgentMaySetRetention(
 }
 
 /**
- * A served request that sets how often a repository is backed up, and names no retention: the window that is filled in otherwise is a
- * rule too. It is left out with a word about it, and the rest is saved.
+ * A served request, or an agent that may not set it, says how often a repository is backed up and names no retention: the window that
+ * is filled in otherwise is a rule too. It is left out with a word about it, and the rest is saved.
  */
-export function isWindowLeftOut(strategy: string): boolean {
-  if (!currentRequestContext()) return false;
-  outputService.warn(
-    `Strategy "${strategy}" has no rule of its own about how long backups are kept, so the default of the account applies. A person sets one at a terminal: rdc backup strategy set ${strategy} --retention <rule>`
-  );
-  return true;
+export async function isWindowLeftOut(
+  name: string,
+  strategy: Partial<Pick<BackupStrategyConfig, 'include' | 'exclude'>>
+): Promise<boolean> {
+  try {
+    await assertAgentMaySetRetention(strategy);
+    return false;
+  } catch {
+    outputService.warn(
+      `Strategy "${name}" has no rule of its own about how long backups are kept, so the default of the account applies. A person sets one at a terminal: rdc backup strategy set ${name} --retention <rule>`
+    );
+    return true;
+  }
+}
+
+/**
+ * Before a strategy that has a rule already covers more: the next schedule of a person writes the rule to every history that has none.
+ * An agent is judged for what it adds. Taking a repository out is no question. A served request is not refused, since it adds no rule.
+ */
+export async function assertAgentMayCoverMore(
+  before: BackupStrategyConfig | undefined,
+  after: Partial<Pick<BackupStrategyConfig, 'include' | 'exclude'>>
+): Promise<void> {
+  if (!before?.retention || !isAgentEnvironment()) return;
+  const config = await configService.getCurrent();
+  if (!config) return;
+  const covered = new Set(strategyLineages(before, config));
+  for (const lineage of strategyLineages(after, config)) {
+    if (!covered.has(lineage)) await assertAgentMayTakeBackups(lineage);
+  }
 }
 
 /**

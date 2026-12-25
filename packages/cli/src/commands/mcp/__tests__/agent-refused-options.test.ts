@@ -62,7 +62,7 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [{ command: 'datastore delete', option: 'forget-record' }],
   },
   'backup-strategy-guard.ts': {
-    sites: 1,
+    sites: 2,
     refuses: [],
     none: 'refuses a retention by the repositories it covers, not by an option',
   },

@@ -160,6 +160,25 @@ describe('the writers that replace a config whole', () => {
     }
   });
 
+  it('neither brings another rule about old backups: a schedule of a person would carry it out', () => {
+    const rules = CASES.filter((c) => c.byCommand);
+    expect(rules.length).toBeGreaterThan(5);
+    for (const { before, after, leaf } of rules) {
+      for (const [was, is] of [
+        [before, after],
+        [EMPTY, after],
+        [before, EMPTY],
+      ] as const) {
+        for (const adds of [false, true]) {
+          const text = refusal(() => assertAgentMayReplace(was, is, { adds }));
+          expect(text, leaf).toContain('--retention');
+        }
+      }
+    }
+    m.agent = false;
+    for (const { before, after } of rules) assertAgentMayReplace(before, after);
+  });
+
   it('config import-machine: a value may be added, never replaced or removed', () => {
     for (const { before, after, leaf, mayAdd } of REPLACED) {
       const adds = { adds: true };

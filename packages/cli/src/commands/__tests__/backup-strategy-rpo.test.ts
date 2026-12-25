@@ -23,8 +23,19 @@ vi.mock('../../services/config/config-resources.js', () => ({
       return Promise.resolve();
     },
     getRepository: () => Promise.resolve({}),
-    getCurrent: () => Promise.resolve({ resources: {} }),
+    getCurrent: () =>
+      Promise.resolve({
+        resources: { repositories: { shop: { tags: { latest: { repositoryGuid: 'one' } } } } },
+      }),
   },
+}));
+const agent = vi.hoisted(() => ({ is: false, judge: vi.fn() }));
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => agent.is,
+}));
+vi.mock('../../services/policy/lineage-owner.js', () => ({
+  assertAgentMayTakeBackups: agent.judge,
 }));
 const request = vi.hoisted(() => ({ served: false }));
 vi.mock('../../services/core/request-context.js', async (actual) => ({
@@ -47,6 +58,8 @@ function deps(over: { estimate?: unknown; plan?: string | undefined } = {}) {
 beforeEach(() => {
   store.strategy = { schedule: '0 3 * * *', destinations: [] };
   request.served = false;
+  agent.is = false;
+  agent.judge.mockReset().mockResolvedValue(undefined);
   store.set.mockReset();
   for (const fn of Object.values(out)) fn.mockReset();
 });
@@ -164,6 +177,30 @@ describe('the default keep-within window', () => {
     ).rejects.toThrow('The rule was not set');
     expect(store.set).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['may not', true],
+    ['may', false],
+  ])(
+    'an agent that %s set the window: the target is saved either way',
+    async (_name, isRefused) => {
+      agent.is = true;
+      agent.judge.mockImplementation(() =>
+        isRefused ? Promise.reject(new Error('refused')) : Promise.resolve()
+      );
+      await applyBackupStrategyOptions('s', { rpo: '15m', estimate: false }, deps());
+      expect(lastUpdate()).toMatchObject({ rpo: '15m' });
+      expect('retention' in lastUpdate()).toBe(!isRefused);
+      const warned = out.warn.mock.calls.join();
+      expect(warned.includes('the default of the account applies')).toBe(isRefused);
+      // One that it names itself is refused whole.
+      if (!isRefused) return;
+      store.set.mockReset();
+      const named = { rpo: '5m', retention: 'last=1', estimate: false };
+      await expect(applyBackupStrategyOptions('s', named, deps())).rejects.toThrow('refused');
+      expect(store.set).not.toHaveBeenCalled();
+    }
+  );
 
   it('leaves a declared retention alone', async () => {
     store.strategy = { schedule: '0 3 * * *', destinations: [], retention: { keepLast: 3 } };
