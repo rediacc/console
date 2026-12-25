@@ -2,6 +2,7 @@
 
 import datetime
 import http.client
+import ipaddress
 import json
 import subprocess
 from collections.abc import Callable
@@ -973,3 +974,86 @@ def test_a_write_whose_ips_do_not_read_back_is_still_a_failure():
 
     with pytest.raises(ba.AccessError, match="after writing"):
         _run(Lossy(), "add-current")
+
+
+MCP = "mcp.bench-eu.rediacc.cloud"
+START = datetime.datetime(2026, 12, 25, 7, 0, tzinfo=datetime.UTC)
+
+
+def _minutes(n: int) -> Callable[[], datetime.datetime]:
+    return lambda: START + datetime.timedelta(minutes=n)
+
+
+def _through_the_door(expr: str, *, host: str, ip: str, at: datetime.datetime) -> bool:
+    """Whether the rule's own door clause lets this request pass, read clause by clause as Cloudflare does."""
+    found = ba.DOOR_RE.search(expr)
+    return (
+        found is not None
+        and host == found.group(1)
+        and any(ipaddress.ip_address(ip) in ipaddress.ip_network(r) for r in found.group(2).split())
+        and at.timestamp() < int(found.group(3))
+    )
+
+
+@pytest.fixture
+def door_api(monkeypatch):
+    monkeypatch.setattr(ba, "bench_hosts", lambda _root=None: [*HOSTS, MCP])
+    api = FakeCloudflare()
+    ba.run("add", "198.51.100.7", api, clock=_minutes(0))
+    return api
+
+
+def test_the_door_lets_one_client_reach_one_host_for_a_time(door_api, capsys):
+    assert ba.run("open-door", "claude", door_api, clock=_minutes(0)) == 0
+    (rule,) = door_api.mine()
+    expr = rule["expression"]
+    inside, outside = "160.79.104.9", "203.0.113.9"
+    soon = START + datetime.timedelta(minutes=ba.DOOR_MINUTES - 1)
+    late = START + datetime.timedelta(minutes=ba.DOOR_MINUTES)
+    assert _through_the_door(expr, host=MCP, ip=inside, at=soon)
+    assert not _through_the_door(expr, host=MCP, ip=inside, at=late), "it shuts itself"
+    assert not _through_the_door(expr, host=MCP, ip=outside, at=soon)
+    assert not _through_the_door(expr, host=BENCH_HOST, ip=inside, at=soon)
+    assert ba.ips_of(expr) == [PIN4, PIN6, "198.51.100.7"] or ba.ips_of(expr) == ["198.51.100.7"]
+    assert "until 2026-12-25T09:00:00Z" in capsys.readouterr().out
+
+
+def test_close_door_leaves_the_rule_as_it_was_before(door_api):
+    before = door_api.mine()[0]["expression"]
+    ba.run("open-door", "claude", door_api, clock=_minutes(1))
+    assert door_api.mine()[0]["expression"] != before
+    ba.run("close-door", None, door_api, clock=_minutes(2))
+    assert door_api.mine()[0]["expression"] == before
+
+
+@pytest.mark.parametrize(("minute", "still"), [(30, True), (ba.DOOR_MINUTES + 1, False)])
+def test_another_verb_keeps_an_open_door_and_drops_one_that_ran_out(door_api, minute, still):
+    ba.run("open-door", "claude", door_api, clock=_minutes(0))
+    ba.run("add", "198.51.100.8", door_api, clock=_minutes(minute))
+    expr = door_api.mine()[0]["expression"]
+    assert (ba.DOOR_RE.search(expr) is not None) is still
+    assert ba.ips_of(expr)[-2:] == ["198.51.100.7", "198.51.100.8"]
+
+
+def test_the_door_is_refused_for_an_unknown_client_and_without_the_rule(door_api):
+    with pytest.raises(ba.AccessError, match="known: claude"):
+        ba.run("open-door", "cursor", door_api, clock=_minutes(0))
+    for verb, argument in (("open-door", "claude"), ("close-door", None)):
+        with pytest.raises(ba.AccessError, match="no bench allowlist rule"):
+            ba.run(verb, argument, FakeCloudflare(), clock=_minutes(0))
+
+
+def test_a_door_that_cloudflare_did_not_store_is_an_error(door_api, monkeypatch):
+    real = door_api.request
+
+    def forgetful(method, path, body=None):
+        if body and "expression" in body:
+            body = {
+                **body,
+                "expression": body["expression"].split(") and (not (http.host")[0] + ")",
+            }
+        return real(method, path, body)
+
+    monkeypatch.setattr(door_api, "request", forgetful)
+    with pytest.raises(ba.AccessError, match="not as intended"):
+        ba.run("open-door", "claude", door_api, clock=_minutes(0))

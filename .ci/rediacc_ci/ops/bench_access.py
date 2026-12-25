@@ -6,6 +6,8 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access remove <ip>
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access preflight     # ci:quick's step: probe bench, run add-current only on a 403, never fails
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access clear         # empty the list, enforcement stays on (refused while an address is pinned)
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access open-door claude   # let claude.ai reach the bench MCP host for DOOR_MINUTES, then it shuts itself
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access close-door         # shut it now
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access verify-pinned # read-only: exit 1 when a pinned address is missing from the live rule
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access disable       # delete the rule, bench is open again
 
@@ -24,6 +26,8 @@ IPv6 IS KEPT AS A /64. A host's IPv6 address is a privacy address that rotates w
 PREFLIGHT. `preflight` is the step ci:quick runs first (the `ci:quick` npm script): a read-only GET of bench from this machine (and from the Windows host under WSL), and only a 403 triggers `add-current`. It skips under CI=true, and it ALWAYS exits 0, printing one line on any error, so it can never fail ci:quick.
 
 THE LIST. At most `MAX_IPS` (5) unpinned entries (single addresses or IPv6 /64 prefixes; the pinned ones come first and are extra), oldest first in the rule's expression, which is the record: `add-current` appends the caller's address (re-adding one moves it to the end) and evicts from the front when the list is full. With no rule yet, the first `add` creates it holding the caller's own address, so the first enforcement cannot lock the caller out. `add-current` asks Cloudflare's own trace endpoint for the IPv4 and the IPv6 address it sees (one family may be unreachable and is then skipped), so a dual-stack host is allowed in whichever family curl or node picks.
+
+THE DOOR (operator ruling 2026-12-25: "Yes, only for the test", and keep the code for later sessions). A hosted AI client calls an MCP server from its vendor's addresses, never from this machine, so a test with claude.ai needs them let in. `open-door <client>` adds one exception to the rule: the vendor's published ranges (`DOORS`), on the one MCP bench host, until a UTC second that stands IN THE RULE'S EXPRESSION, so Cloudflare shuts it by itself when nobody runs `close-door`. Everyone who uses that client comes from the same ranges; what protects the host behind the door is the grant in the URL. Every other bench host stays shut, and every other verb keeps an open door and drops one that has run out.
 
 AUTH. `cf_auth.resolve_scoped("bench-access", zone_id=ZONE_ID)`: a supplied `CF_MANAGEMENT_TOKEN`, or a token minted from the Global API Key with `Zone WAF Write` on the rediacc.cloud zone only (plus the user-scoped API Tokens pair its self-destruct needs), deleted at the end of the run. The script re-runs itself under the `bench-access` Bitwarden profile (`CF_GLOBAL_API_KEY`, `CF_EMAIL`) when neither is in the environment. The credential reaches curl on its stdin (`rediacc_ci.core.curl_stdin`), never on argv, and is never printed.
 """
@@ -113,7 +117,29 @@ WSL_MARKER = "/proc/sys/fs/binfmt_misc/WSLInterop"
 PINNED_FILE = (".ci", "config", "bench-access-pinned.json")
 PINNED_PATH_TEXT = ".ci/config/bench-access-pinned.json"
 Entry = tuple[str, datetime.datetime | None]
-IP_SET = re.compile(r"ip\.src in \{([^}]*)\}")
+IP_SET = re.compile(r"not ip\.src in \{([^}]*)\}")
+
+
+class Door(typing.NamedTuple):
+    """One exception of the rule: `client`'s ranges on `host` until `until` (UTC, whole seconds)."""
+
+    client: str
+    host: str
+    until: datetime.datetime
+
+
+DOOR_MINUTES = 120
+DOOR_HOST_PREFIX = "mcp.bench-eu."
+# The ranges a hosted client calls MCP servers from, as its vendor publishes them; `source` is the page to read again before a door is trusted.
+DOORS: dict[str, dict[str, typing.Any]] = {
+    "claude": {
+        "ranges": ("160.79.104.0/21", "153.61.216.0/21"),
+        "source": "https://platform.claude.com/docs/en/api/ip-addresses (read 2026-12-25, connector traffic)",
+    },
+}
+DOOR_RE = re.compile(
+    r'\(not \(http\.host eq "([^"]+)" and ip\.src in \{([^}]*)\} and http\.request\.timestamp\.sec lt (\d+)\)\)'
+)
 
 
 class AccessError(Exception):
@@ -190,14 +216,35 @@ def load_pinned(root=None) -> list[str]:
     return found
 
 
-def expression(hosts: list[str], ips: list[str]) -> str:
-    """The rule expression: a bench host, a source outside `ips`, and not a GET of an exempt path. With no IPs everything but those is blocked."""
+def door_text(door: Door) -> str:
+    return 'not (http.host eq "%s" and ip.src in {%s} and http.request.timestamp.sec lt %d)' % (
+        door.host,
+        " ".join(DOORS[door.client]["ranges"]),
+        int(door.until.timestamp()),
+    )
+
+
+def door_of(rule: dict | None, now: datetime.datetime) -> Door | None:
+    """The door a rule holds open at `now`. One that has run out, or whose ranges are no client's any more, is no door, so the next write drops it."""
+    found = DOOR_RE.search(str((rule or {}).get("expression", "")))
+    if not found:
+        return None
+    until = datetime.datetime.fromtimestamp(int(found.group(3)), datetime.UTC)
+    ranges = tuple(found.group(2).split())
+    client = next((c for c, d in DOORS.items() if d["ranges"] == ranges), None)
+    return Door(client, found.group(1), until) if client and until > now else None
+
+
+def expression(hosts: list[str], ips: list[str], door: Door | None = None) -> str:
+    """The rule expression: a bench host, a source outside `ips`, not a GET of an exempt path, and not through an open door. With no IPs everything but those is blocked."""
     host_set = " ".join('"%s"' % h for h in hosts)
     path_set = " ".join('"%s"' % p for p in EXEMPT_PATHS)
     parts = ["http.host in {%s}" % host_set]
     if ips:
         parts.append("not ip.src in {%s}" % " ".join(ips))
     parts.append('not (http.request.method eq "GET" and http.request.uri.path in {%s})' % path_set)
+    if door is not None:
+        parts.append(door_text(door))
     return "(" + ") and (".join(parts) + ")"
 
 
@@ -259,13 +306,13 @@ def live_entries(
     return kept, [ip for ip, _ in entries if ip not in kept_ips]
 
 
-def rule_body(hosts: list[str], entries: list[Entry]) -> dict:
+def rule_body(hosts: list[str], entries: list[Entry], door: Door | None = None) -> dict:
     ips = [ip for ip, _ in entries]
     return {
         "description": describe(entries),
         "enabled": True,
         "action": "block",
-        "expression": expression(hosts, ips),
+        "expression": expression(hosts, ips, door),
     }
 
 
@@ -341,10 +388,10 @@ def current_ips(api: Api) -> list[str] | None:
     return None if entries is None else [ip for ip, _ in entries]
 
 
-def save(api: Api, hosts: list[str], entries: list[Entry]) -> list[Entry]:
-    """Write the rule with `entries` (create or replace) and return what was written."""
+def save(api: Api, hosts: list[str], entries: list[Entry], door: Door | None = None) -> list[Entry]:
+    """Write the rule with `entries` and `door` (create or replace) and return the entries written."""
     ruleset_id, rule = _entrypoint(api)
-    body = rule_body(hosts, entries)
+    body = rule_body(hosts, entries, door)
     if ruleset_id is None:
         answer = api.request(
             "PUT",
@@ -359,8 +406,14 @@ def save(api: Api, hosts: list[str], entries: list[Entry]) -> list[Entry]:
         )
     if answer.get("success") is not True:
         raise _fail("writing the bench allowlist rule", answer)
-    stored = current_entries(api)
+    _, written = _entrypoint(api)
+    stored = None if written is None else entries_of(written)
     wanted = [ip for ip, _ in entries]
+    found = DOOR_RE.search(str((written or {}).get("expression", "")))
+    if (found.group(0) if found else None) != ("(%s)" % door_text(door) if door else None):
+        raise AccessError(
+            "the door is not as intended after writing: check the rule in the Cloudflare dashboard, or run disable"
+        )
     if stored is None or [ip for ip, _ in stored] != wanted:
         raise AccessError(
             "the rule allows %s after writing, not the intended %s"
@@ -587,6 +640,23 @@ def _print_list(
         print("  (empty: every IP but the health paths is blocked; run add-current)")
 
 
+def _print_door(door: Door | None) -> None:
+    if door is None:
+        print("door: shut")
+        return
+    print(
+        "door: %s may reach %s until %s, then it shuts itself (ranges %s, from %s); shut it now with %sclose-door"
+        % (
+            door.client,
+            door.host,
+            door.until.strftime(STAMP_FORMAT),
+            " ".join(DOORS[door.client]["ranges"]),
+            DOORS[door.client]["source"],
+            RUN,
+        )
+    )
+
+
 def run(
     command: str,
     argument: str | None,
@@ -598,6 +668,7 @@ def run(
     """Run one verb against `api`; 0 on success. Raises AccessError."""
     if command == "list":
         _print_list(current_entries(api), clock(), load_pinned(root), bench_hosts(root))
+        _print_door(door_of(_entrypoint(api)[1], clock()))
         return 0
     if command == "verify-pinned":
         return _verify_pinned(current_entries(api), load_pinned(root))
@@ -608,7 +679,9 @@ def run(
     now = clock().replace(
         microsecond=0
     )  # stamps keep whole seconds, so the read-back compares equal
-    existing = current_entries(api)
+    _, rule = _entrypoint(api)
+    existing = None if rule is None else entries_of(rule)
+    door = door_of(rule, now)
     pins = load_pinned(root)
     ips, expired = live_entries(list(existing or []), now, pins)
     free = [e for e in ips if e[0] not in pins]
@@ -645,14 +718,28 @@ def run(
                 % (", ".join(pins), PINNED_PATH_TEXT)
             )
         free = []
+    elif command == "open-door":
+        if existing is None:
+            raise AccessError("no bench allowlist rule exists, so there is no door to open")
+        if argument not in DOORS:
+            raise AccessError("no door for %r; known: %s" % (argument, ", ".join(sorted(DOORS))))
+        host = next((h for h in hosts if h.startswith(DOOR_HOST_PREFIX)), None)
+        if host is None:
+            raise AccessError("no bench host starts with %s" % DOOR_HOST_PREFIX)
+        door = Door(argument, host, now + datetime.timedelta(minutes=DOOR_MINUTES))
+    elif command == "close-door":
+        if existing is None:
+            raise AccessError("no bench allowlist rule exists, so there is no door to close")
+        door = None
     else:
         raise AccessError("unknown command %r" % command)
     ips = with_pins([e for e in ips if e[0] in pins] + free, pins, now)
-    save(api, hosts, ips)
+    save(api, hosts, ips, door)
     if not ips:
         log.warn("the list is empty: every bench request but the health paths is blocked")
     # A 403 on a host outside this list (the retired bench.rediacc.com, still bound to the old workers behind a frozen rule) is not fixed by a run here; `_print_list` names the hosts the rule does cover, for every verb that prints the list.
     _print_list(ips, now, pins, hosts)
+    _print_door(door)
     return 0
 
 
@@ -688,6 +775,8 @@ VERBS = {
     "clear": 0,
     "add": 1,
     "remove": 1,
+    "open-door": 1,
+    "close-door": 0,
 }
 
 
