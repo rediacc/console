@@ -1070,7 +1070,7 @@ def test_the_unit_renders_the_cli_figures_for_a_60_second_target() -> None:
         "START_TIMEOUT_SLACK_SECONDS = 600",
         "JITTER_CAP_SECONDS = 60",
         "DEADLINE_CAP_SECONDS = 7200",
-        "return `00/${value.slice(2)}`",
+        "return `00/${part.slice(2)}`",
     ):
         assert pin in source
     service = backup_renet.tier_service_unit("/ds", "g", "65536")

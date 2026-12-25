@@ -54,7 +54,6 @@
     "@opentelemetry/sdk-node": "^0.303.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
     "@pyroscope/nodejs": "^0.7.0",
-    "@rediacc/ai-knowledge": "*",
     "@rediacc/provisioning": "*",
     "@rediacc/shared": "*",
     "@types/inquirer": "^9.0.10",
