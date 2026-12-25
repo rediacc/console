@@ -1,6 +1,7 @@
 /** What an outside AI is told and can look up (operator order of 2026-12-25), the same on both servers. */
 import { describe, expect, it } from 'vitest';
 import { CLI_CONTRACT } from '../../cli-contract/index.js';
+import { ESSENTIAL_TOOLS } from '../essentials.js';
 import { answerHelp, type HelpContext } from '../help.js';
 import {
   connectionNote,
@@ -9,7 +10,7 @@ import {
   serverInstructions,
 } from '../instructions.js';
 import { publicKnowledge } from '../knowledge/source.js';
-import { listMcpTools } from '../registry.js';
+import { listMcpTools, listProxyTools } from '../registry.js';
 import { wireDescription, wireFieldDescription, wireTitle } from '../wire.js';
 
 const URL_ = 'https://eu.rediacc.cloud/account/agent-grants';
@@ -97,6 +98,16 @@ describe('help', () => {
       .then(({ commands, also }) => {
         for (const { path } of [...commands, ...also]) expect(known, path).toContain(path);
       });
+  });
+});
+
+describe('the essential tools', () => {
+  it('are tools the hosted server has, few, and enough to look, to try on a copy and to follow a job', () => {
+    const served = new Set(listProxyTools().map(({ name }) => name));
+    for (const name of ESSENTIAL_TOOLS) expect(served, name).toContain(name);
+    expect(new Set(ESSENTIAL_TOOLS).size).toBe(ESSENTIAL_TOOLS.length);
+    expect(ESSENTIAL_TOOLS.length).toBeLessThanOrEqual(20);
+    expect(ESSENTIAL_TOOLS).toEqual(expect.arrayContaining(['repo_list', 'repo_fork', 'job_wait']));
   });
 });
 
