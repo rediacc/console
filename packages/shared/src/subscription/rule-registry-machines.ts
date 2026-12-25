@@ -9,15 +9,21 @@ import {
   REMOVED_MACHINE_UNDO_HOURS,
 } from './constants.js';
 import {
+  type AppPlaceholderStatement,
+  type LegalStatement,
   type LicensingRule,
   type PlaceholderStatement,
   PRICING,
   S,
+  TERMS_65,
 } from './rule-registry-statements.js';
 
-/** The Terms still state the rule of 2026-12-18; the clauses of this one land with lease 1779, which adds them here. */
-const TERMS_LATER =
-  'Terms 6.5 states the machine rule of 2026-12-18 until its next version lands with the new clauses';
+/** A clause of Terms 6.5, by its place in the section. */
+const terms65 = (index: number): LegalStatement => ({
+  surface: 'terms',
+  key: `${TERMS_65}.${index}`,
+  mode: 'legal',
+});
 
 export const MACHINE_RULES: readonly LicensingRule[] = [
   {
@@ -36,6 +42,7 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       en: /\bunless (?:your|an|the) order says otherwise\b|\bor the order's number\b/i,
     },
     statements: [
+      terms65(1),
       S.www('faq.items.#machines.answer', 'perLicense'),
       S.www('table.rows.machines.tip', 'perLicense'),
       S.www('table.trustLine.noLicense', 'perLicense'),
@@ -73,11 +80,26 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
         anchor: 'Plan limits',
         expect: [MACHINES_PER_LICENSE],
       },
-    ],
-    notStatedOn: [
+      ...(
+        [
+          ['credit', 'MoneyDialogs.tsx CreditDialog'],
+          ['facts', 'FeeFacts.tsx'],
+        ] as const
+      ).map(
+        ([group, where]): AppPlaceholderStatement => ({
+          surface: 'portal',
+          key: `adminPartnerProgram:${group}.machinesHint`,
+          mode: 'placeholder',
+          name: 'perLicense',
+          renderedBy: `private/account/web/src/pages/admin/partner-program/${where} (MACHINES_PER_LICENSE)`,
+        })
+      ),
       {
-        surface: 'terms',
-        reason: TERMS_LATER,
+        surface: 'email',
+        key: 'termsNotice.machines',
+        mode: 'placeholder',
+        name: 'perLicense',
+        renderedBy: 'private/account/src/email/templates/legal.ts (MACHINES_PER_LICENSE)',
       },
     ],
   },
@@ -93,6 +115,8 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       app: ['freeDays'],
     },
     statements: [
+      terms65(2),
+      terms65(3),
       S.www('faq.items.#machines.answer', 'newDays'),
       S.www('table.rows.machines.tip', 'newDays'),
       S.www('machinesBand.body', 'newDays'),
@@ -140,11 +164,12 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
         name: 'freeDays',
         renderedBy: 'private/account/src/email/templates/machines.ts (NEW_MACHINE_FREE_DAYS)',
       },
-    ],
-    notStatedOn: [
       {
-        surface: 'terms',
-        reason: TERMS_LATER,
+        surface: 'email',
+        key: 'termsNotice.machines',
+        mode: 'placeholder',
+        name: 'freeDays',
+        renderedBy: 'private/account/src/email/templates/legal.ts (NEW_MACHINE_FREE_DAYS)',
       },
     ],
   },
@@ -165,6 +190,7 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       en: /\bunless (?:your|an|the) order says otherwise\b|\bor the order's number\b/i,
     },
     statements: [
+      terms65(2),
       S.www('machinesBand.body', 'newMax'),
       S.www('faq.items.#machines.answer', 'newMax'),
       {
@@ -173,12 +199,6 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
         file: 'subscription-licensing-slots.md',
         anchor: 'How a machine is counted',
         expect: [NEW_MACHINES_AT_ONCE_MAX, NEW_MACHINES_AT_ONCE_MAX, NEW_MACHINES_AT_ONCE_MAX],
-      },
-    ],
-    notStatedOn: [
-      {
-        surface: 'terms',
-        reason: TERMS_LATER,
       },
     ],
   },
@@ -195,6 +215,8 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       app: ['overDays'],
     },
     statements: [
+      terms65(4),
+      terms65(5),
       S.www('faq.items.#limit.answer', 'overDays'),
       S.www('machinesBand.over', 'overDays'),
       S.www('trustSection.points.4.body', 'overDays'),
@@ -220,12 +242,6 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
           "private/account/web/src/components/machines/PlanMachinesSummary.tsx (the server's allWaitFrom date)",
       },
     ],
-    notStatedOn: [
-      {
-        surface: 'terms',
-        reason: TERMS_LATER,
-      },
-    ],
   },
   {
     id: 'removed-machine-return-days',
@@ -239,6 +255,7 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       app: ['returnDays'],
     },
     statements: [
+      terms65(3),
       S.www('faq.items.#machines.answer', 'returnDays'),
       S.docsRemove,
       S.cliRemovalNote('days'),
@@ -248,12 +265,6 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
         mode: 'placeholder',
         name: 'returnDays',
         renderedBy: 'private/account/src/email/templates/machines.ts (REMOVED_MACHINE_RETURN_DAYS)',
-      },
-    ],
-    notStatedOn: [
-      {
-        surface: 'terms',
-        reason: TERMS_LATER,
       },
     ],
   },
@@ -269,6 +280,7 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
       app: ['undoHours'],
     },
     statements: [
+      terms65(3),
       S.docsRemove,
       S.cliRemovalNote('hours'),
       {
@@ -285,10 +297,6 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
         surface: 'www',
         reason:
           'the pricing page says a removed place is free at once and leaves the rest to the docs',
-      },
-      {
-        surface: 'terms',
-        reason: TERMS_LATER,
       },
     ],
   },

@@ -54,7 +54,7 @@ function levelRows(page: string): Map<string, string[]> {
 
 describe('the Security levels table matches the registry (I2)', () => {
   it('reads every locale', () => {
-    expect(LOCALES.length).toBe(13);
+    expect(LOCALES.length).toBeGreaterThanOrEqual(13);
   });
 
   for (const locale of LOCALES) {

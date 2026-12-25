@@ -310,6 +310,10 @@
     "./stack-labels": {
       "types": "./dist/stack-labels/index.d.ts",
       "default": "./dist/stack-labels/index.js"
+    },
+    "./locale/*": {
+      "types": "./dist/locale/*.d.ts",
+      "default": "./dist/locale/*.js"
     }
   },
   "files": [

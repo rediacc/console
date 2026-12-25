@@ -61,7 +61,7 @@ const PAGES = [
 describe('the legal pages map the org security settings to their controls (X3)', () => {
   it('reads every locale', () => {
     expect(LOCALES).toContain('en');
-    expect(LOCALES.length).toBe(13);
+    expect(LOCALES.length).toBeGreaterThanOrEqual(13);
   });
 
   for (const { file, ids, closed } of PAGES) {

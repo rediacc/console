@@ -243,7 +243,7 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     id: 'evalLicenses',
     portalLabelKey: 'nav:item.evalLicenses',
     portalRoute: `${A}/eval-licenses`,
-    cli: { kind: 'portal-only', reason: 'Trial requests are a sales flow in the portal.' },
+    cli: { kind: 'portal-only', reason: 'Test licenses are a sales flow in the portal.' },
   },
 
   // ── Security ────────────────────────────────────────────────────────
@@ -401,7 +401,7 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
 
 /** Noun paths no command may take: retired words and words held for another meaning. */
 export const RESERVED_NOUNS: readonly ReservedNoun[] = [
-  { path: 'subscription', reason: 'Retired: sign-in is `auth`, the plan and licences are `plan`.' },
+  { path: 'subscription', reason: 'Retired: sign-in is `auth`, the plan and licenses are `plan`.' },
   { path: 'login', reason: 'Sign-in lives under `auth`.' },
   { path: 'logout', reason: 'Sign-out lives under `auth`.' },
   { path: 'credits', reason: 'Retired: the third-party credits are `legal credits`.' },

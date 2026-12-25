@@ -26,11 +26,21 @@ export interface LegalDocumentVersion {
   readonly version: string;
   readonly effective: string;
   readonly material: boolean;
+  /** The seller country whose own text this version is; absent for a version of the catalog text. */
+  readonly seller?: string;
   /** The UTC day of the release that publishes the version. A draft has none, and nobody is mailed about a draft. */
   readonly releaseDay?: string;
   /** sha256 of the canonical English text, which is also the archive file's sha256. */
   readonly sha256: string;
   /** Where the immutable canonical text of this version is served. */
+  readonly archiveUrl: string;
+  /** Its archived translations by language. Where a law asks for one of them, that text counts for the order. */
+  readonly translations?: Readonly<Record<string, ArchivedText>>;
+}
+
+/** The immutable text of a version in one language. */
+export interface ArchivedText {
+  readonly sha256: string;
   readonly archiveUrl: string;
 }
 

@@ -22,6 +22,7 @@ import {
   PLAN_LIMITS,
   PLAN_PER_LICENCE_DIMENSIONS,
   PLAN_PRICING,
+  YEAR_COSTS_MONTHS,
 } from '../constants.js';
 
 const GIB = 1024 ** 3;
@@ -50,25 +51,26 @@ describe('R3: per-floating-licence prices from the catalog edition rates', () =>
   it('states the catalog edition rates per licence per year', () => {
     expect(PLAN_EDITION_RATE_USD_PER_YEAR).toEqual({
       PROFESSIONAL: 550,
-      BUSINESS: 700,
+      BUSINESS: 690,
       ENTERPRISE: 900,
     });
-    expect(MONTHLY_BILLING_MARKUP).toBe(1.15);
+    expect(MONTHLY_BILLING_MARKUP).toBe(1.2);
+    expect(YEAR_COSTS_MONTHS).toBe(10);
   });
 
-  it('prices annual at the rate and monthly at round(rate x 1.15 / 12) dollars', () => {
+  it('prices annual at the rate and monthly at a tenth of it', () => {
     expect(PLAN_PRICING.PROFESSIONAL).toEqual({
-      monthlyPriceCents: 5_300,
+      monthlyPriceCents: 5_500,
       annualPriceCents: 55_000,
       currency: 'usd',
     });
     expect(PLAN_PRICING.BUSINESS).toEqual({
-      monthlyPriceCents: 6_700,
-      annualPriceCents: 70_000,
+      monthlyPriceCents: 6_900,
+      annualPriceCents: 69_000,
       currency: 'usd',
     });
     expect(PLAN_PRICING.ENTERPRISE).toEqual({
-      monthlyPriceCents: 8_600,
+      monthlyPriceCents: 9_000,
       annualPriceCents: 90_000,
       currency: 'usd',
     });

@@ -52,7 +52,6 @@ export {
   REMOVED_MACHINE_UNDO_HOURS,
   RENEWAL_MANIFEST_MAX_AGE_MS,
   SUBSCRIPTION_CONFIG,
-  TRIAL_PERIOD_DAYS,
 } from './constants.js';
 // Crypto (Ed25519 signature verification)
 export {

@@ -8,6 +8,7 @@
  */
 import { WK_CONTACT_EMAIL, WK_SITE_ORIGIN } from '../config/well-known.generated.js';
 import type { SupportedLanguage } from '../i18n/types.js';
+import type { LegalTranslationState } from '../locale/legal-translations.js';
 import {
   type CLI_CONSENT_TEXT_NAMES,
   CONSENT_NOTICE_SHA256,
@@ -16,14 +17,24 @@ import {
   CONSENT_WEB_US_SHA256,
 } from './consent.generated.js';
 import { LEGAL_DOCUMENTS } from './documents.generated.js';
+import TRANSLATIONS from './legal-translations.generated.json' with { type: 'json' };
 import type {
   AcceptanceMethod,
+  ArchivedText,
   ConsentNoticeText,
   ConsentVariant,
   LegalDocumentId,
   LegalDocumentVersion,
 } from './types.js';
 
+export {
+  CLOSED_PLACE_CODE,
+  CLOSED_PLACE_STATUS,
+  CLOSED_PLACES,
+  type ClosedDoor,
+  isClosedPlace,
+  PLACE_STATEMENT,
+} from './closed-places.js';
 export {
   CLI_CONSENT_TEXT_NAMES,
   CLI_CONSENT_TEXTS,
@@ -33,11 +44,13 @@ export {
   CONSENT_WEB_US_NOTICE,
   CONSENT_WEB_US_SHA256,
 } from './consent.generated.js';
+export { DISPUTE_BODIES, type DisputeBody } from './dispute-bodies.js';
 export { LEGAL_DOCUMENTS } from './documents.generated.js';
 export { LEGAL_ENTITY, type LegalEntity } from './entity.generated.js';
 export {
   ACCEPTANCE_METHODS,
   type AcceptanceMethod,
+  type ArchivedText,
   CONSENT_VARIANTS,
   type ConsentMarkup,
   type ConsentNotices,
@@ -76,6 +89,21 @@ export function documentVersions(id: LegalDocumentId): readonly LegalDocumentVer
   }
   return doc.versions;
 }
+
+/** The languages in which a version is archived: English, the original, and its archived translations. */
+export const languagesOfVersion = (version: LegalDocumentVersion): string[] => [
+  'en',
+  ...Object.keys(version.translations ?? {}),
+];
+
+/** The archived text of a version in one language; null where it was never archived in it. */
+export const textOfVersion = (
+  version: LegalDocumentVersion,
+  language: string
+): ArchivedText | null =>
+  language === 'en'
+    ? { sha256: version.sha256, archiveUrl: version.archiveUrl }
+    : (version.translations?.[language] ?? null);
 
 function utcDate(now: Date): string {
   return now.toISOString().slice(0, 10);
@@ -124,45 +152,56 @@ export function laterDay(a: string, b: string): string {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/**
- * Whether the release that publishes `v` has come. A draft has no release day, and the day of a coming release can
- * move. Anything but a day is none: an empty text would sort before every day and pass for one long past.
- */
-function isReleased(v: LegalDocumentVersion, now: Date): boolean {
+/** Whether the release day of `v` has come. Anything but a day is none: an empty text would sort before every day and pass for one long past. */
+function isReleased(v: Pick<LegalDocumentVersion, 'releaseDay'>, now: Date): boolean {
   return DAY.test(v.releaseDay ?? '') && (v.releaseDay ?? '') <= utcDate(now);
 }
 
-/** What is public at `now`: the first version, each released change, and the corrections of those. */
-function publicVersions(
-  versions: readonly LegalDocumentVersion[],
+/**
+ * What is published at `now`, from 00:00 UTC of the release day on. THE ONE RULE: the offer, the public list and every
+ * acceptance use it or `isPublished`, and nothing else compares a release day. The first version and each change need a
+ * release day. A correction without one is published with the text it corrects; one with a day waits for it, and so do
+ * the corrections after it, which carry its words.
+ */
+export function publicVersions<V extends Pick<LegalDocumentVersion, 'material' | 'releaseDay'>>(
+  versions: readonly V[],
   now: Date
-): LegalDocumentVersion[] {
-  let open = true;
+): V[] {
+  let open = false;
   return versions.filter((v, i) => {
-    if (v.material && i > 0) open = isReleased(v, now);
+    if (i === 0 || v.material) open = isReleased(v, now);
+    else if (v.releaseDay !== undefined) open &&= isReleased(v, now);
     return open;
   });
+}
+
+/** Whether `version` of a document is published at `now` (`publicVersions`); false for one the document does not have. */
+export function isPublished(
+  version: string,
+  versions: readonly LegalDocumentVersion[],
+  now: Date
+): boolean {
+  return publicVersions(versions, now).some((v) => v.version === version);
 }
 
 /**
  * The versions that have a day for `reader`, each with that day as `effective`. A material version later than what the
  * reader knows applies on its published date or on the day the mail named, whichever is later, and has no day while no
- * mail went out. So has a draft, however old the text is: an account created after it was written was shown the public
- * one. A correction never applies before the change whose text it corrects.
+ * mail went out. `versions` are the published ones, and on the bench the drafts as well: a draft
+ * always needs the mail, however old its text is. A correction never applies before the change whose text it corrects.
  */
 function datedFor(
   reader: LegalReader,
   versions: readonly LegalDocumentVersion[],
-  now: Date
+  published: readonly LegalDocumentVersion[]
 ): LegalDocumentVersion[] {
   const out: LegalDocumentVersion[] = [];
   let changeDay: string | undefined = '';
-  for (const [i, v] of versions.entries()) {
-    const known = v.version <= reader.known && (i === 0 || isReleased(v, now));
-    if (v.material && !known) {
-      changeDay = reader.notices.find((n) => n.version === v.version)?.appliesFrom;
-    } else if (v.material) {
-      changeDay = v.effective;
+  for (const v of versions) {
+    if (v.material) {
+      const isKnown = v.version <= reader.known && published.includes(v);
+      const mailed = reader.notices.find((n) => n.version === v.version);
+      changeDay = isKnown ? v.effective : mailed?.appliesFrom;
     }
     if (changeDay !== undefined) out.push({ ...v, effective: laterDay(v.effective, changeDay) });
   }
@@ -174,20 +213,26 @@ function datedFor(
  * the answer for the public, for an anonymous machine and for a new account, and a draft is no part of it. With one, `effective` is the day that
  * applies to that account, and a material version nobody mailed the account about is neither current nor upcoming, nor
  * is a correction of it. A correction of a text the account is under needs no mail and applies on its published date.
+ * `showsDrafts`: the bench offers a version before its release day, to an account it mailed about it.
  */
 export function termsAt(
   now: Date,
   versions: readonly LegalDocumentVersion[] = documentVersions('terms-of-service'),
-  reader?: LegalReader
+  reader?: LegalReader,
+  showsDrafts = false
 ): TermsState {
   const today = utcDate(now);
   const published = publicVersions(versions, now);
-  const dated = reader ? datedFor(reader, versions, now) : published;
+  const dated = reader
+    ? datedFor(reader, showsDrafts ? versions : published, published)
+    : published;
   const current = dated.filter((v) => v.effective <= today).at(-1) ?? versions[0];
   const upcoming = dated
     .filter((v) => v.material && v.effective > today && v.version > current.version)
     .at(-1);
-  const latest = published[published.length - 1];
+  const newest = published.at(-1) ?? versions[0];
+  const shown = showsDrafts ? dated.at(-1) : undefined;
+  const latest = shown && shown.version > newest.version ? shown : newest;
   return upcoming ? { current, upcoming, latest } : { current, latest };
 }
 
@@ -200,7 +245,8 @@ export function announcedVersion(
   versions: readonly LegalDocumentVersion[],
   now?: Date
 ): LegalDocumentVersion | undefined {
-  return versions.slice(1).findLast((v) => v.material && (!now || isReleased(v, now)));
+  const announced = now ? publicVersions(versions, now) : versions;
+  return announced.findLast((v) => v.material && v !== versions[0]);
 }
 
 /**
@@ -250,6 +296,9 @@ export function consentNoticeFor(
   }
   return { text: consentNotice(method, locale), sha256: noticeSha256(method, locale) };
 }
+
+/** Which translations of the website's legal texts are up to date (`npm run legal:translations`). */
+export const LEGAL_TRANSLATIONS: LegalTranslationState = TRANSLATIONS;
 
 /** The version of the Privacy Policy in force at `now`. */
 export function privacyVersionAt(

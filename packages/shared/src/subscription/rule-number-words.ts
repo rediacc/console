@@ -3,38 +3,49 @@
  * Enterprise Software License clause states a figure as "five (5)", and the word must name the digit beside it in
  * every language ("five (5)", "五(5)", "beş (5)" pass; "six (5)" and "five (6)" fail).
  *
- * Limited on purpose to the values the registry carries (2, 3, 4, 5, 7, 13, 24, 30, 40, 72, 100), not a general number speller. Each
+ * Limited on purpose to the values the registry carries (2, 3, 4, 5, 7, 13, 24, 30, 40, 72, 100, 200), not a general number speller. Each
  * entry lists every form a clause may use: the inflected forms of Russian, Estonian, Turkish and Arabic (case, gender,
  * the Arabic dual noun "two machines"), and both the native and Sino-Korean numerals. A value with no entry in a
  * language is a registry error the gate reports, never a pass.
  */
 
-import { SUPPORTED_LANGUAGES } from '../i18n/types.js';
+import { type KNOWN_LANGUAGES, SUPPORTED_LANGUAGES } from '../i18n/types.js';
+/** The languages after the first 13. Their words are sentences to check:ci-texts-in-code, so they stand in a file of data. */
+import LATER from './rule-number-words.json' with { type: 'json' };
 
-/** The 13 site languages. */
+/** The open languages, whose texts are judged. */
 export const RULE_LOCALES = SUPPORTED_LANGUAGES;
 export type RuleLocale = (typeof RULE_LOCALES)[number];
+/** Every language of the list has its words here, so that opening one changes a stage and nothing in this file. */
+type WordLocale = (typeof KNOWN_LANGUAGES)[number];
 
 /** Languages written without spaces between words: a word is found as a run of characters, never as a token. */
-export const UNSPACED_LOCALES = ['ja', 'zh'] as const satisfies readonly RuleLocale[];
+export const UNSPACED_LOCALES = [
+  'ja',
+  'zh',
+  'zh-Hant',
+  'th',
+] as const satisfies readonly WordLocale[];
 
 /**
  * Languages whose number words are also everyday syllables or words ("두" in Korean "모두", "viis" the Estonian past
  * of "to take", "sei" also a form of the Italian verb "to be"), so a bare word cannot be read as a stated figure outside a "word (digit)"
  * pair. The placeholder check reads only digits there; the legal check still reads the word beside the digit.
  */
-const BARE_WORD_IS_AMBIGUOUS: Partial<Record<RuleLocale, true>> = {
+const BARE_WORD_IS_AMBIGUOUS: Partial<Record<WordLocale, true>> = {
   ja: true,
   zh: true,
   ko: true,
   et: true,
   it: true,
+  'zh-Hant': true,
+  th: true,
 };
-export const isWordScanSkipped = (locale: RuleLocale): boolean =>
+export const isWordScanSkipped = (locale: WordLocale): boolean =>
   BARE_WORD_IS_AMBIGUOUS[locale] === true;
 
 export const RULE_NUMBER_WORDS: Readonly<
-  Record<RuleLocale, Readonly<Record<number, readonly string[]>>>
+  Record<WordLocale, Readonly<Record<number, readonly string[]>>>
 > = {
   en: {
     2: ['two'],
@@ -48,6 +59,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['forty'],
     72: ['seventy-two', 'seventy two'],
     100: ['one hundred', 'a hundred'],
+    200: ['two hundred'],
   },
   ar: {
     2: [
@@ -72,6 +84,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['أربعون', 'أربعين'],
     72: ['اثنان وسبعون', 'اثنتان وسبعون', 'اثنين وسبعين', 'اثنتين وسبعين'],
     100: ['مئة', 'مائة'],
+    200: ['مائتان', 'مائتين', 'مائتي', 'مئتان', 'مئتين', 'مئتي'],
   },
   de: {
     2: ['zwei'],
@@ -85,6 +98,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['vierzig'],
     72: ['zweiundsiebzig'],
     100: ['einhundert', 'hundert'],
+    200: ['zweihundert'],
   },
   es: {
     2: ['dos'],
@@ -98,6 +112,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['cuarenta'],
     72: ['setenta y dos'],
     100: ['cien'],
+    200: ['doscientas', 'doscientos'],
   },
   et: {
     2: ['kaks', 'kahe', 'kahte'],
@@ -107,10 +122,11 @@ export const RULE_NUMBER_WORDS: Readonly<
     7: ['seitse', 'seitsme', 'seitset'],
     13: ['kolmteist', 'kolmeteist', 'kolmeteistkümne'],
     24: ['kakskümmend neli', 'kahekümne nelja'],
-    30: ['kolmkümmend', 'kolmekümne'],
+    30: ['kolmkümmend', 'kolmekümne', 'kolmekümnest'],
     40: ['nelikümmend', 'neljakümne'],
     72: ['seitsekümmend kaks', 'seitsmekümne kahe'],
-    100: ['sada', 'saja'],
+    100: ['sada', 'saja', 'ükssada'],
+    200: ['kakssada', 'kahesaja'],
   },
   fr: {
     2: ['deux'],
@@ -124,6 +140,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['quarante'],
     72: ['soixante-douze'],
     100: ['cent'],
+    200: ['deux cents'],
   },
   it: {
     2: ['due'],
@@ -137,6 +154,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['quaranta'],
     72: ['settantadue'],
     100: ['cento'],
+    200: ['duecento'],
   },
   ja: {
     2: ['二'],
@@ -150,6 +168,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['四十'],
     72: ['七十二'],
     100: ['百'],
+    200: ['二百'],
   },
   ko: {
     2: ['두', '둘', '이'],
@@ -158,11 +177,12 @@ export const RULE_NUMBER_WORDS: Readonly<
     5: ['다섯', '오'],
     7: ['일곱', '칠'],
     13: ['열셋', '십삼'],
-    24: ['스물넷', '이십사'],
+    24: ['스물넷', '이십사', '스물네'],
     30: ['서른', '삼십'],
     40: ['마흔', '사십'],
     72: ['일흔둘', '칠십이'],
     100: ['백'],
+    200: ['이백'],
   },
   pt: {
     2: ['dois', 'duas'],
@@ -176,6 +196,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['quarenta'],
     72: ['setenta e dois', 'setenta e duas'],
     100: ['cem'],
+    200: ['duzentas', 'duzentos'],
   },
   ru: {
     2: ['два', 'две', 'двух', 'двум', 'двумя'],
@@ -189,6 +210,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['сорок', 'сорока'],
     72: ['семьдесят два', 'семьдесят две', 'семидесяти двух'],
     100: ['сто', 'ста'],
+    200: ['двести', 'двухсот'],
   },
   tr: {
     2: ['iki'],
@@ -202,6 +224,7 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['kırk'],
     72: ['yetmiş iki'],
     100: ['yüz'],
+    200: ['iki yüz'],
   },
   zh: {
     2: ['二', '两'],
@@ -215,7 +238,9 @@ export const RULE_NUMBER_WORDS: Readonly<
     40: ['四十'],
     72: ['七十二'],
     100: ['一百'],
+    200: ['二百', '两百'],
   },
+  ...LATER,
 };
 
 /** The Arabic prefixes a number word may carry: the article and the conjunctions and prepositions written onto it. */
@@ -225,17 +250,17 @@ const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * A pattern that finds one of `words` as a whole word in `locale`: between non-letters in a spaced language (with the
- * Arabic prefixes), as a plain run in Japanese and Chinese. `anchorEnd` requires it to end the text (the word before a
+ * Arabic prefixes), as a plain run in Japanese, Chinese and Thai. `anchorEnd` requires it to end the text (the word before a
  * "(5)").
  */
 export function numberWordPattern(
-  locale: RuleLocale,
+  locale: WordLocale,
   words: readonly string[],
   anchorEnd = false
 ): RegExp {
   const alt = words.map(escape).join('|');
   const end = anchorEnd ? '$' : '';
-  if ((UNSPACED_LOCALES as readonly RuleLocale[]).includes(locale))
+  if ((UNSPACED_LOCALES as readonly WordLocale[]).includes(locale))
     return new RegExp(`(?:${alt})${end}`, 'u');
   const prefix = locale === 'ar' ? AR_PREFIX : '';
   return new RegExp(`(?<![\\p{L}\\p{M}])${prefix}(?:${alt})(?![\\p{L}\\p{M}])${end}`, 'iu');

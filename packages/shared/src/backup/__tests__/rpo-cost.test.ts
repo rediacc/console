@@ -3,7 +3,7 @@
  *
  * The table in D-cost is the oracle: a cost estimate printed before a customer enables a 5-minute
  * target is a number they decide on, so the rows are pinned as known answers. Class B, the window,
- * waiting and storage columns reproduce the table exactly. Class A differs by under 4% in the
+ * waiting and storage columns reproduce the table exactly. The totals are the table's with the storage price of 2027. Class A differs by under 4% in the
  * plan's table because it adds a flat 0.1 index put per run, where the plan's own formula (and the
  * code) charge one index put per hour, `1 / runsPerHour`; the table is low by 0.4 per run at 30 minutes, so the assertions below carry a 4% bound on Class A.
  */
@@ -34,12 +34,12 @@ const close = (actual: number, expected: number, relative: number) =>
 describe('estimateRpoCost reproduces the D-cost table', () => {
   // [target minutes, N, runs a day, Class B, window GiB, waiting GiB, Class A (table), total $ (table)]
   const table = [
-    [5, 10, 288, 259_200, 11.25, 78.75, 95_904, 1.87],
-    [5, 30, 288, 432_000, 33.75, 236.25, 268_704, 5.42],
-    [15, 10, 96, 86_400, 3.75, 26.25, 31_968, 0.62],
-    [15, 30, 96, 144_000, 11.25, 78.75, 89_568, 1.8],
-    [30, 10, 48, 43_200, 1.875, 13.125, 15_984, 0.32],
-    [30, 30, 48, 72_000, 5.625, 39.375, 44_784, 0.9],
+    [5, 10, 288, 259_200, 11.25, 78.75, 95_904, 2.18],
+    [5, 30, 288, 432_000, 33.75, 236.25, 268_704, 6.37],
+    [15, 10, 96, 86_400, 3.75, 26.25, 31_968, 0.73],
+    [15, 30, 96, 144_000, 11.25, 78.75, 89_568, 2.12],
+    [30, 10, 48, 43_200, 1.875, 13.125, 15_984, 0.37],
+    [30, 30, 48, 72_000, 5.625, 39.375, 44_784, 1.06],
   ] as const;
 
   it.each(table)(
@@ -51,7 +51,7 @@ describe('estimateRpoCost reproduces the D-cost table', () => {
       expect(e.monthlyClassB).toBe(classB);
       expect(e.windowGiB).toBeCloseTo(windowGiB, 6);
       expect(e.waitingGiB).toBeCloseTo(waitingGiB, 6);
-      expect(e.storageUsd).toBeCloseTo((windowGiB + waitingGiB) * 0.015, 6);
+      expect(e.storageUsd).toBeCloseTo((windowGiB + waitingGiB) * 0.0185, 6);
       // Class A: within 4% of the table (the index term), and the dollars within two cents of its total.
       close(e.monthlyClassA, classA, 0.04);
       expect(Math.abs(e.totalUsd - total)).toBeLessThanOrEqual(0.02);
@@ -75,13 +75,13 @@ describe('estimateRpoCost reproduces the D-cost table', () => {
     expect(e.classAPerRun).toBe(10 + 1 + 1);
   });
 
-  it('prices the 5-minute N=10 case in dollars: 0.43 + 0.09 + 0.17 + 1.18 = 1.87', () => {
+  it('prices the 5-minute N=10 case in dollars: 0.43 + 0.09 + 0.21 + 1.46 = 2.19', () => {
     const e = row(5, 10);
     expect(e.monthlyClassAUsd).toBeCloseTo(0.43, 2);
     expect(e.monthlyClassBUsd).toBeCloseTo(0.09, 2);
-    expect(e.windowUsd).toBeCloseTo(0.17, 2);
-    expect(e.waitingUsd).toBeCloseTo(1.18, 2);
-    expect(e.totalUsd).toBeCloseTo(1.87, 2);
+    expect(e.windowUsd).toBeCloseTo(0.21, 2);
+    expect(e.waitingUsd).toBeCloseTo(1.46, 2);
+    expect(e.totalUsd).toBeCloseTo(2.19, 2);
   });
 });
 

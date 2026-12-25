@@ -92,6 +92,13 @@ export function getStorageQuotaBytesForPlan(planCode: string): number {
   return PLAN_LIMITS.COMMUNITY.storageQuotaBytes;
 }
 
+/**
+ * What goes back when a customer ends the hosted backup storage and keeps the plan, for each GB (1,024 cubed) and month to
+ * the end of the paid period, by the day: US cents, and euro cents on an invoice in euros. The Terms, Section 13(e), and
+ * the pricing page name this number; an account test holds the Terms to it.
+ */
+export const HOSTED_STORAGE_REFUND_CENTS_PER_GB_MONTH = 2;
+
 /** Plan-default forensic-capture quota in bytes (COMMUNITY fallback, which is 0). */
 export function getForensicsQuotaBytesForPlan(planCode: string): number {
   if (Object.hasOwn(PLAN_LIMITS, planCode)) {
@@ -174,12 +181,6 @@ export const SUBSCRIPTION_CONFIG = {
   /** Current subscription schema version */
   schemaVersion: 1,
 } as const;
-
-/**
- * Length of the self-serve free trial (Professional/Business checkout).
- * Card is collected up front; the first charge lands when the trial ends.
- */
-export const TRIAL_PERIOD_DAYS = 14;
 
 /**
  * All valid plan codes in order from lowest to highest tier.
@@ -377,24 +378,30 @@ export function comparePlans(a: PlanCode, b: PlanCode): number {
  */
 export const PLAN_EDITION_RATE_USD_PER_YEAR = {
   PROFESSIONAL: 550,
-  BUSINESS: 700,
+  BUSINESS: 690,
   ENTERPRISE: 900,
 } as const satisfies Partial<Record<PlanCode, number>>;
 
-/** Monthly billing costs 15% more than annual: monthly = annual x 1.15 / 12 (R3). */
-export const MONTHLY_BILLING_MARKUP = 1.15;
+/** A year costs ten months: two are free (operator ruling 2026-12-24). It holds in every price list. */
+export const YEAR_COSTS_MONTHS = 10;
 
-/** Per-licence price from an edition rate (Design 2): annual = rate x 100 cents; monthly = round(rate x 1.15 / 12) whole dollars, in cents. */
+/** What the pages name: the months that are free for somebody who pays by the year. */
+export const FREE_MONTHS_A_YEAR = 12 - YEAR_COSTS_MONTHS;
+
+/** What twelve monthly payments cost for each unit of the yearly price; also the monthly term of an offer (catalog.default.ts). */
+export const MONTHLY_BILLING_MARKUP = 12 / YEAR_COSTS_MONTHS;
+
+/** Per-licence price from an edition rate (Design 2): annual = rate x 100 cents; monthly = a tenth of it, in whole dollars. */
 function editionPricing(ratePerYearUsd: number): PlanPricing {
   return {
-    monthlyPriceCents: Math.round((ratePerYearUsd * MONTHLY_BILLING_MARKUP) / 12) * 100,
+    monthlyPriceCents: Math.round(ratePerYearUsd / YEAR_COSTS_MONTHS) * 100,
     annualPriceCents: ratePerYearUsd * 100,
     currency: 'usd',
   };
 }
 
 /**
- * Pricing by plan, PER FLOATING LICENCE. Amounts in cents (USD). Derived from PLAN_EDITION_RATE_USD_PER_YEAR (Design 2), never typed by hand: Professional $550/yr or $53/mo, Business $700/yr or $67/mo, Enterprise $900/yr or $86/mo. ENTERPRISE is sold through partners only (never self-serve checkout).
+ * Pricing by plan, PER FLOATING LICENCE. Amounts in cents (USD). Derived from PLAN_EDITION_RATE_USD_PER_YEAR (Design 2), never typed by hand: a month is a tenth of the year. ENTERPRISE is sold on an offer, by Rediacc or a partner (never self-serve).
  */
 export const PLAN_PRICING: Record<PlanCode, PlanPricing> = {
   FREE: {
@@ -633,7 +640,7 @@ export const LARGE_MACHINE_PASS = {
 export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
   FREE: {
     displayName: PLAN_DISPLAY_NAMES.FREE.name,
-    description: '48-hour renewable licence for one repository of up to 3 GB, no account needed',
+    description: '48-hour renewable license for one repository of up to 3 GB, no account needed',
     paid: false,
     featured: false,
     selfServe: false,
@@ -642,7 +649,8 @@ export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
   },
   COMMUNITY: {
     displayName: PLAN_DISPLAY_NAMES.COMMUNITY.name,
-    description: 'Free fallback plan that keeps one machine running after a cancelled trial',
+    description:
+      'Free plan without payment details, and the plan an account returns to when a paid plan ends',
     paid: false,
     featured: false,
     selfServe: false,

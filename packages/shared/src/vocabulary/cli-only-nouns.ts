@@ -88,6 +88,14 @@ export const CLI_ONLY_NOUNS: readonly VocabularyNoun[] = [
     },
   },
   {
+    id: 'telemetry',
+    cli: {
+      kind: 'cli-only',
+      path: 'telemetry',
+      reason: 'The switch for the usage data of this device; the portal has no device to switch.',
+    },
+  },
+  {
     id: 'vscode',
     cli: {
       kind: 'cli-only',

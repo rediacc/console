@@ -2,13 +2,19 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../../i18n/types.js';
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
-  MACHINE_AUTO_RELEASE_HOURS,
-  MONTHLY_MACHINES_PER_LICENSE,
-  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  FREE_ACCOUNT_MACHINES,
+  FREE_PROFESSIONAL_MACHINES,
+  FREE_PROFESSIONAL_PROVISIONAL_MACHINES,
+  MACHINES_PER_LICENSE,
+  NEW_MACHINE_FREE_DAYS,
+  NEW_MACHINES_AT_ONCE_MAX,
+  OVER_LIMIT_ALL_MACHINES_DAYS,
+  REMOVED_MACHINE_RETURN_DAYS,
+  REMOVED_MACHINE_UNDO_HOURS,
 } from '../../subscription/constants.js';
 import { normalizeDigits, numberValues } from '../../subscription/prose-numbers.js';
 import { RULE_NUMBER_WORDS } from '../../subscription/rule-number-words.js';
@@ -21,15 +27,19 @@ import {
   CONSENT_WEB_US_NOTICE,
   consentNoticeFor,
   documentVersions,
+  isPublished,
   LEGAL_DOCUMENTS,
   LEGAL_ENTITY,
   LEGAL_URLS,
   type LegalDocumentVersion,
+  languagesOfVersion,
   noticeAppliesFrom,
   noticeSha256,
   privacyVersionAt,
+  publicVersions,
   satisfies,
   termsAt,
+  textOfVersion,
 } from '../index.js';
 
 const v = (version: string, effective: string, material: boolean): LegalDocumentVersion => ({
@@ -135,6 +145,68 @@ describe('termsAt and a draft', () => {
   });
 });
 
+describe('isPublished', () => {
+  const day = '2026-08-03';
+  const list = (material: boolean, releaseDay?: string) => [
+    ...VERSIONS,
+    { ...v('2026-08-01', '2026-08-05', material), releaseDay },
+    { ...v('2026-08-02', '2026-08-05', false), releaseDay: undefined },
+  ];
+  const at = (iso: string, versions: LegalDocumentVersion[], version = '2026-08-01') =>
+    isPublished(version, versions, new Date(iso));
+
+  it.each([true, false])('starts at 00:00 UTC of the release day (material: %s)', (material) => {
+    const versions = list(material, day);
+    expect(at('2026-08-02T23:59:59.999Z', versions)).toBe(false);
+    expect(at('2026-08-03T01:59:59+02:00', versions)).toBe(false);
+    expect(at('2026-08-03T00:00:00Z', versions)).toBe(true);
+    // A later correction carries the text of the one before it.
+    expect(at('2026-08-02T23:59:59.999Z', versions, '2026-08-02')).toBe(false);
+    expect(at('2026-08-03T00:00:00Z', versions, '2026-08-02')).toBe(true);
+  });
+
+  it('a change without a release day never is, a correction without one follows its text', () => {
+    expect(at('2030-01-01T00:00:00Z', list(true))).toBe(false);
+    expect(at('2026-08-01T00:00:00Z', list(false))).toBe(true);
+  });
+
+  it('a first version needs its release day too, and an unknown version is none', () => {
+    const first = [{ ...VERSIONS[0], releaseDay: undefined }];
+    expect(at('2030-01-01T00:00:00Z', first, first[0].version)).toBe(false);
+    expect(at('2030-01-01T00:00:00Z', VERSIONS, '2026-05-05')).toBe(false);
+  });
+
+  const notices = [{ version: '2026-08-01', appliesFrom: '2026-08-10' }];
+  const offers = [list(true, day), list(false, day), list(true)].flatMap((versions) =>
+    ['2026-08-02T23:59:59Z', '2026-08-03T00:00:00Z', '2026-09-01T00:00:00Z'].flatMap((now) =>
+      [undefined, { known: '2026-06-10', notices }].map((reader) => ({ versions, now, reader }))
+    )
+  );
+
+  it.each(offers)('the offer names nothing that is not published ($now)', (offer) => {
+    const { versions, now, reader } = offer;
+    const { current, upcoming, latest } = termsAt(new Date(now), versions, reader);
+    const offered = [current, latest, upcoming ?? latest].map((v) => v.version);
+    expect(offered.filter((version) => !at(now, versions, version))).toEqual([]);
+  });
+
+  it('a server that shows drafts offers one to the account that was mailed about it, and to nobody else', () => {
+    const versions = list(true);
+    const now = new Date('2026-08-04T00:00:00Z');
+    const told = termsAt(now, versions, { known: '2026-06-10', notices }, true);
+    expect([told.upcoming?.version, told.latest.version]).toEqual(['2026-08-01', '2026-08-02']);
+    const other = termsAt(now, versions, { known: '2026-06-10', notices: [] }, true);
+    expect([other.upcoming, other.latest.version]).toEqual([undefined, '2026-06-10']);
+    expect(termsAt(now, versions, undefined, true).latest.version).toBe('2026-06-10');
+  });
+
+  it('every document has a published version today', () => {
+    for (const doc of Object.values(LEGAL_DOCUMENTS)) {
+      expect(publicVersions(doc.versions, new Date()).length, doc.id).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe('termsAt for one account', () => {
   const at = (day: string, known: string, ...notices: [string, string][]) => {
     const { current, upcoming } = termsAt(new Date(`${day}T12:00:00Z`), VERSIONS, {
@@ -233,6 +305,19 @@ describe('announcedVersion', () => {
     expect(at('2026-06-01T00:00:00Z', released)).toBe('2026-06-01');
     expect(at('2026-07-31T23:59:59Z', released, ahead)).toBe('2026-06-01');
     expect(at('2026-08-01T00:00:00Z', released, ahead)).toBe('2026-08-01');
+  });
+});
+
+describe('a version in another language', () => {
+  const polish = { sha256: 'p', archiveUrl: 'https://example.invalid/2027-01-01.pl.txt' };
+  const version = { ...v('2027-01-01', '2027-01-01', true), translations: { pl: polish } };
+
+  it('has its own text where it was archived, and none elsewhere', () => {
+    expect(languagesOfVersion(version)).toEqual(['en', 'pl']);
+    expect(textOfVersion(version, 'pl')).toEqual(polish);
+    expect(textOfVersion(version, 'en')).toMatchObject({ sha256: version.sha256 });
+    expect(textOfVersion(version, 'fr')).toBeNull();
+    expect(languagesOfVersion(v('2026-01-01', '2026-01-01', true))).toEqual(['en']);
   });
 });
 
@@ -336,7 +421,7 @@ describe('the classification of the declared versions', () => {
   });
 });
 
-describe('the figures of Terms 6.4, 6.5 and the Enterprise licence equal the constants (LM7 parity)', () => {
+describe('the figures of Terms 6.4 to 6.6 and the Enterprise licence equal the constants (PLAN-license-machines.md)', () => {
   const archive = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '../../../../www/public/legal/archive'
@@ -371,69 +456,103 @@ describe('the figures of Terms 6.4, 6.5 and the Enterprise licence equal the con
   };
   const stated = (value: number) => ({ word: RULE_NUMBER_WORDS.en[value]?.[0], value });
 
-  it('6.5 states MONTHLY_MACHINES_PER_LICENSE a month for each activation of the ceiling and MONTHLY_MACHINES_PER_SLOT_NO_CHARGE at no charge, pooled over the Subscription', () => {
-    const monthly = section(newest('terms-of-service'), '6.5')
+  /** The paragraph of 6.5 that opens with these words. */
+  const paragraph = (opening: string): string => {
+    const found = section(newest('terms-of-service'), '6.5')
       .split('\n')
-      .find((p) => p.includes('in a calendar month (UTC)'));
-    expect(monthly).toBeDefined();
-    const clause = monthly ?? '';
-    expect(figureBefore(clause, ' different Machines in a calendar month')).toEqual(
-      stated(MONTHLY_MACHINES_PER_LICENSE)
+      .find((p) => p.startsWith(opening));
+    expect(found, opening).toBeDefined();
+    return found ?? '';
+  };
+  const ENTERPRISE_MACHINES = ENTERPRISE_MIN_FLOATING_LICENCES * MACHINES_PER_LICENSE;
+  /** "two hundred (200)": a figure whose words are not in the registry is compared by its digits. */
+  const digits = (clause: string): number[] =>
+    [...clause.matchAll(/\((\d+)\)/g)].map((m) => Number(m[1]));
+
+  it('6.5 states what a license, the Free plan and free Professional cover', () => {
+    const clause = paragraph('Number of Machines.');
+    expect(figureBefore(clause, ' Machines at the same time')).toEqual(
+      stated(MACHINES_PER_LICENSE)
     );
-    expect(figureBefore(clause, ' on a plan provided at no charge')).toEqual(
-      stated(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)
+    expect(figureBefore(clause, ' Machines, and Professional at no charge')).toEqual(
+      stated(FREE_ACCOUNT_MACHINES)
     );
+    const free = clause.slice(clause.indexOf('Professional at no charge covers'));
+    expect(legalFigures(free)[0]).toEqual(stated(FREE_PROFESSIONAL_MACHINES));
+  });
+
+  it('6.5 states the days a new Machine is free and how many may be new at once', () => {
+    const clause = paragraph('What counts.');
+    expect(figureBefore(clause, ' days a Machine is new')).toEqual(stated(NEW_MACHINE_FREE_DAYS));
+    expect(digits(clause)).toEqual([NEW_MACHINE_FREE_DAYS, NEW_MACHINES_AT_ONCE_MAX]);
     expect(clause).toMatch(/unless an Order Form states otherwise/);
-    // The server counts the month's machines once per Subscription (monthly-machines.ts), so the clause limits the
-    // Subscription and says the Machines are counted together. A limit on each activation alone would be another rule.
-    expect(clause).toMatch(/^For each Machine activation in its ceiling, a Subscription may use /);
-    expect(clause).toContain('one limit for the whole Subscription');
-    expect(clause).not.toMatch(/activation may be used by/);
   });
 
-  it('6.5 releases an activation MACHINE_AUTO_RELEASE_HOURS after the last event', () => {
-    const release = section(newest('terms-of-service'), '6.5')
-      .split('\n')
-      .find((p) => p.includes('released automatically'));
-    expect(release).toBeDefined();
-    expect(figureBefore(release ?? '', ' hours after the last such event')).toEqual(
-      stated(MACHINE_AUTO_RELEASE_HOURS)
-    );
+  it('6.5 states when a removal can be undone and when the Machine may come back', () => {
+    const clause = paragraph('Removing a Machine.');
+    expect(digits(clause)).toEqual([
+      NEW_MACHINE_FREE_DAYS,
+      REMOVED_MACHINE_RETURN_DAYS,
+      REMOVED_MACHINE_UNDO_HOURS,
+    ]);
+    expect(clause).toContain('We refuse no license renewal because of the number of Machines');
   });
 
-  it('6.4 lets the Order Form set the monthly limit and defaults the ceiling to ENTERPRISE_MIN_FLOATING_LICENCES', () => {
+  it('6.5 states the days after which new work waits on all Machines, and stops nothing that runs', () => {
+    const clause = paragraph('More Machines than covered.');
+    expect(digits(clause)).toEqual([OVER_LIMIT_ALL_MACHINES_DAYS]);
+    expect(clause).toContain('never a reason for us to stop running Repositories');
+  });
+
+  it('6.4 and the Enterprise licence cover the machines of the smallest Enterprise where none is agreed', () => {
     const clause = section(newest('terms-of-service'), '6.4');
-    expect(clause).toMatch(/may set the monthly Machine limit of Section 6\.5/);
-    expect(figureBefore(clause, ' Machine activations apply')).toEqual(
-      stated(ENTERPRISE_MIN_FLOATING_LICENCES)
-    );
-  });
-
-  it('the Enterprise licence defaults the Activation Ceiling to ENTERPRISE_MIN_FLOATING_LICENCES', () => {
-    const definition = newest('enterprise-license')
+    expect(clause).toMatch(/may set another number of new Machines for Section 6\.5/);
+    expect(digits(clause)).toEqual([ENTERPRISE_MACHINES]);
+    const limit = newest('enterprise-license')
       .split('\n')
-      .find((l) => l.includes('"Activation Ceiling" means'));
-    expect(definition).toBeDefined();
-    const clause = definition ?? '';
-    expect(figureBefore(clause, ' where none is stated')).toEqual(
-      stated(ENTERPRISE_MIN_FLOATING_LICENCES)
-    );
-    expect(numberValues(clause)).toEqual([ENTERPRISE_MIN_FLOATING_LICENCES]);
+      .find((l) => l.includes('"Machine Limit" means'));
+    expect(limit).toBeDefined();
+    expect(digits(limit ?? '')).toEqual([ENTERPRISE_MACHINES]);
   });
 
-  it('control: the reader catches the old "or 25" default and a word beside another digit', () => {
+  it('6.6 states the Machines of an application that is not decided yet', () => {
+    expect(figureBefore(section(newest('terms-of-service'), '6.6'), ' covered Machine;')).toEqual({
+      word: 'one',
+      value: FREE_PROFESSIONAL_PROVISIONAL_MACHINES,
+    });
+  });
+
+  it('control: the reader catches a figure without digits and a word beside another digit', () => {
     const old =
-      '- "Activation Ceiling" means the maximum number of Machines, as stated in the Order Form, or 25 where none is stated.';
+      '- "Machine Limit" means the number of Machines, as stated in the Order Form, or 25 where none is stated.';
     expect(legalFigures(old)).toEqual([]);
-    expect(numberValues(old)).not.toContain(ENTERPRISE_MIN_FLOATING_LICENCES);
-    const drifted = 'no more than five (6) different Machines in a calendar month (UTC)';
-    expect(figureBefore(drifted, ' different Machines')).not.toEqual(
-      stated(MONTHLY_MACHINES_PER_LICENSE)
+    expect(numberValues(old)).not.toContain(ENTERPRISE_MACHINES);
+    const drifted = 'Each license covers up to five (6) Machines at the same time.';
+    expect(figureBefore(drifted, ' Machines at the same time')).not.toEqual(
+      stated(MACHINES_PER_LICENSE)
     );
-    const twoPerSlot =
-      'five (5) different Machines in a calendar month (UTC), or two (2) on a plan provided at no charge';
-    expect(figureBefore(twoPerSlot, ' on a plan provided at no charge')).not.toEqual(
-      stated(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)
+  });
+});
+
+describe('a company record without its optional values', () => {
+  it('the legal barrel reads the record, and no consent notice prints a missing value', async () => {
+    vi.resetModules();
+    vi.doMock('../entity.generated.js', () => ({
+      LEGAL_ENTITY: {
+        legalName: 'Fixture Seller',
+        registryCode: undefined,
+        vatNumber: undefined,
+      },
+    }));
+    const legal = await import('../index.js');
+    expect(legal.LEGAL_ENTITY.registryCode).toBeUndefined();
+    expect(legal.LEGAL_ENTITY.vatNumber).toBeUndefined();
+    const texts = SUPPORTED_LANGUAGES.flatMap((locale) =>
+      ACCEPTANCE_METHODS.map((method) => legal.consentNoticeFor(method, locale, 'US').text)
     );
+    expect(texts.some((text) => text.includes('Fixture Seller'))).toBe(true);
+    for (const text of texts) expect(text).not.toContain('undefined');
+    vi.doUnmock('../entity.generated.js');
+    vi.resetModules();
   });
 });

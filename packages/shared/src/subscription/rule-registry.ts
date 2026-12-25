@@ -31,20 +31,20 @@
 
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
+  FREE_MONTHS_A_YEAR,
   MACHINE_AUTO_RELEASE_HOURS,
   MACHINE_ID_GRACE_PERIOD_DAYS,
+  MACHINES_PER_LICENSE,
   MONTHLY_MACHINES_PER_LICENSE,
   MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
 } from './constants.js';
 import { LICENSE_RULE_VALUES } from './license-rule-values.js';
 import { MACHINE_RULES } from './rule-registry-machines.js';
 import {
-  annualSavingPercent,
   type LicensingRule,
   type LiteralCatalogStatement,
   PRICING,
   S,
-  TERMS_65,
 } from './rule-registry-statements.js';
 
 export type {
@@ -54,10 +54,17 @@ export type {
   LicensingRule,
   RuleStatement,
 } from './rule-registry-statements.js';
-export { annualSavingPercent, RULE_EXEMPT } from './rule-registry-statements.js';
+export { RULE_EXEMPT } from './rule-registry-statements.js';
 
-/** Where the old rule is no longer said: any statement found there is an unregistered one, so a leftover turns the gate red. */
-const REPLACED = 'replaced by the machine rule of 2026-12-23; only the Terms still state it';
+/**
+ * The four rules of 2026-12-18 that the machine rule replaced. They keep their topics and no statement: any statement
+ * found is an unregistered one, so a leftover turns the gate red.
+ */
+const REPLACED = 'replaced by the machine rule of 2026-12-23; no text states it any more';
+const NOWHERE = (['www', 'terms', 'docs'] as const).map((surface) => ({
+  surface,
+  reason: REPLACED,
+}));
 /** Terms 6.5, version 2026-12-18: the renewals of a no-charge plan after a paid one ended. No constant is left for it. */
 const TERMS_SOFT_LANDING_DAYS = 30;
 
@@ -75,11 +82,8 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       placeholders: ['hours'],
       app: ['slotHoldHours'],
     },
-    statements: [{ surface: 'terms', key: `${TERMS_65}.2`, mode: 'legal' }],
-    notStatedOn: [
-      { surface: 'www', reason: REPLACED },
-      { surface: 'docs', reason: REPLACED },
-    ],
+    statements: [],
+    notStatedOn: NOWHERE,
     retired: [
       // The rule set of 2026-12-21 (operator rulings, "one rule set everywhere"): a running server holds no slot only
       // between licence events, and a slot is never "one machine" for good.
@@ -101,7 +105,7 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
   {
     id: 'monthly-machines-per-license',
     summary:
-      'Until the next Terms: each license covers at most this many different machines in a UTC calendar month on a paid plan.',
+      'Until 2026-12-23: each license covers at most this many different machines in a UTC calendar month on a paid plan.',
     value: MONTHLY_MACHINES_PER_LICENSE,
     unit: 'machines',
     source: 'constants.ts MONTHLY_MACHINES_PER_LICENSE',
@@ -110,11 +114,8 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       placeholders: [],
       app: [],
     },
-    statements: [{ surface: 'terms', key: `${TERMS_65}.4`, mode: 'legal' }],
-    notStatedOn: [
-      { surface: 'www', reason: REPLACED },
-      { surface: 'docs', reason: REPLACED },
-    ],
+    statements: [],
+    notStatedOn: NOWHERE,
     retired: [
       { en: /\bmany machines over time\b/i, since: '2026-12-21' },
       // The portal's `"The number of distinct machines you can manage is unlimited."` (common.json machineSlotsBannerUnlimited, unused since the slots moved to the Usage tab, deleted on the monthly rule).
@@ -127,7 +128,7 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
   {
     id: 'monthly-machines-per-slot-no-charge',
     summary:
-      'Until the next Terms: on a plan provided at no charge the monthly figure is this many different machines per machine slot.',
+      'Until 2026-12-23: on a plan provided at no charge the monthly figure is this many different machines per machine slot.',
     value: MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
     unit: 'machines',
     source: 'constants.ts MONTHLY_MACHINES_PER_SLOT_NO_CHARGE',
@@ -141,16 +142,12 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       by: 'an Order Form, per subscription (operator ruling 2026-12-21)',
       en: /\bunless (?:an|the) Order Form states otherwise\b|\b(?:or )?the (?:number|figure) (?:an|the) Order Form states\b/i,
     },
-    statements: [{ surface: 'terms', key: `${TERMS_65}.4`, mode: 'legal' }],
-    notStatedOn: [
-      { surface: 'www', reason: REPLACED },
-      { surface: 'docs', reason: REPLACED },
-    ],
+    statements: [],
+    notStatedOn: NOWHERE,
   },
   {
     id: 'enterprise-minimum',
-    summary:
-      'Enterprise starts at this many floating licenses, and an Enterprise Order Form that sets no activation ceiling gets this many (Terms 6.2, ESL definitions).',
+    summary: 'Enterprise starts at this many licenses.',
     value: ENTERPRISE_MIN_FLOATING_LICENCES,
     unit: 'licenses',
     source: 'constants.ts ENTERPRISE_MIN_FLOATING_LICENCES',
@@ -173,6 +170,34 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
         why: 'the Enterprise card has no published price, so pricing.astro never renders its description (only priced plans reach the page and its structured data)',
         expect: [ENTERPRISE_MIN_FLOATING_LICENCES],
       },
+    ],
+    notStatedOn: [
+      {
+        surface: 'terms',
+        reason:
+          'the Terms and the Enterprise license state the machines of the smallest Enterprise (enterprise-machines-not-agreed)',
+      },
+      {
+        surface: 'docs',
+        reason:
+          'the docs state the Enterprise minimum only in the plan-limits table, rendered from PLAN_LIMIT_TABLE by gen-docs in English and through {{limit:ENTERPRISE.floatingMin}} in every locale; check-pricing-consistency holds both',
+      },
+    ],
+  },
+  {
+    id: 'enterprise-machines-not-agreed',
+    summary:
+      'An Enterprise subscription covers this many machines where the Order Form states no number: those of the smallest Enterprise (Terms 6.4, ESL definitions).',
+    value: ENTERPRISE_MIN_FLOATING_LICENCES * MACHINES_PER_LICENSE,
+    unit: 'machines',
+    source: 'constants.ts ENTERPRISE_MIN_FLOATING_LICENCES times MACHINES_PER_LICENSE',
+    topic: {
+      en: /\b[a-z ]+ \(\d+\) (?:Machines\.|where none is stated\b)/i,
+      placeholders: ['enterpriseMachines'],
+      app: ['enterpriseMachines'],
+    },
+    statements: [
+      S.www('faq.items.#enterprise.answer', 'enterpriseMachines'),
       {
         surface: 'terms',
         key: 'pages.termsOfService.sections.plans.subsections.enterprise.content.0',
@@ -183,16 +208,15 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
         key: 'pages.enterpriseLicense.sections.definitions.items.1',
         mode: 'legal',
         digitsOnly: {
-          ja: 'the ja definition states the default ceiling as "(記載がない場合は40)", digits alone, as Japanese contract drafting does in a parenthesis',
-          ko: 'the ko definition states the default ceiling as "(기재가 없는 경우 40)", digits alone in a parenthesis',
+          ja: 'the ja definition states the default as "(記載がない場合は200)", digits alone, as Japanese contract drafting does in a parenthesis',
+          ko: 'the ko definition states the default as "(기재가 없는 경우 200)", digits alone in a parenthesis',
         },
       },
     ],
     notStatedOn: [
       {
         surface: 'docs',
-        reason:
-          'the docs state the Enterprise minimum only in the plan-limits table, rendered from PLAN_LIMIT_TABLE by gen-docs in English and through {{limit:ENTERPRISE.floatingMin}} in every locale; check-pricing-consistency holds both',
+        reason: 'the docs say that an order names the number of machines and give no default',
       },
     ],
   },
@@ -259,7 +283,7 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
   {
     id: 'renewal-after-paid-plan-ends-days',
     summary:
-      "Until the next Terms: for this many days after a paid plan ends, a renewal over a no-charge plan's machine limit still passes.",
+      "Until 2026-12-23: for this many days after a paid plan ends, a renewal over a no-charge plan's machine limit still passes.",
     value: TERMS_SOFT_LANDING_DAYS,
     unit: 'days',
     source: 'Terms 6.5 of 2026-12-18; the product refuses no renewal for the number of machines',
@@ -268,11 +292,8 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       placeholders: ['softDays'],
       app: ['softLandingDays'],
     },
-    statements: [{ surface: 'terms', key: `${TERMS_65}.3`, mode: 'legal' }],
-    notStatedOn: [
-      { surface: 'www', reason: REPLACED },
-      { surface: 'docs', reason: REPLACED },
-    ],
+    statements: [],
+    notStatedOn: NOWHERE,
     retired: [
       { en: /\babove the Free plan\b/i, since: '2026-12-21' },
       { en: /\bOn an Account on the Free plan\b/, since: '2026-12-21' },
@@ -362,46 +383,44 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
     ],
   },
   {
-    id: 'annual-saving-percent',
+    id: 'annual-free-months',
     summary:
-      'Paying annually saves this whole percent against twelve monthly payments (the smallest saving among the self-serve paid plans).',
-    value: annualSavingPercent(),
-    unit: 'percent',
-    source: 'rule-registry-statements.ts annualSavingPercent() over constants.ts PLAN_PRICING',
+      'A year of a self-serve plan costs ten monthly payments, so this many months are free.',
+    value: FREE_MONTHS_A_YEAR,
+    unit: 'months',
+    source: 'constants.ts FREE_MONTHS_A_YEAR; price-lists.test.ts holds every price list to it',
     topic: {
-      // A saving stated as "saves N%", a markup "N% more than annual", or a percentage in a sentence about annual or
-      // yearly billing, plans or prices (the scope check-pricing-consistency judged before the rule moved here).
-      en: /\bsaves?\s+(?:\d+(?:\.\d+)?|\{\{percent\}\})\s?%|\b\d+(?:\.\d+)?\s?% (?:more|less|off) than (?:annual|monthly)\b|\b(?:annual(?:ly)?|yearly)\s+(?:billing|plans?|prices?|payments?|subscriptions?)\b[^.]*?\d+(?:\.\d+)?\s?%|\bbill(?:s|ed)? (?:annually|yearly)\b[^.]*?\d+(?:\.\d+)?\s?%/i,
-      placeholders: ['percent'],
-      app: [],
+      en: /(?:\b(?:\d+|one|two|three)|\{\{freeMonths\}\}) months?(?: are)? free\b/i,
+      placeholders: ['freeMonths'],
+      app: ['freeMonths'],
     },
     statements: [
       {
         surface: 'www',
         key: `${PRICING}.faq.items.#billing.answer`,
         mode: 'placeholder',
-        name: 'percent',
+        name: 'freeMonths',
+        incidental: [{ value: 2, is: 'the two weeks until an invoice is due' }],
       },
       {
         surface: 'www',
         key: `${PRICING}.ui.price.orYearlySave`,
         mode: 'placeholder',
-        name: 'percent',
+        name: 'freeMonths',
       },
       {
         surface: 'portal',
         key: 'billing:annualSwitchButton',
         mode: 'placeholder',
-        name: 'percent',
-        renderedBy:
-          'private/account/web/src/pages/Subscription.tsx ANNUAL_SAVINGS_PERCENT (the smallest saving over PLAN_PRICING, as annualSavingPercent())',
+        name: 'freeMonths',
+        renderedBy: 'private/account/web/src/pages/Subscription.tsx (FREE_MONTHS_A_YEAR)',
       },
     ],
     notStatedOn: [
       {
         surface: 'terms',
         reason:
-          'Terms 9.1 says the annual price is lower than twelve (12) monthly payments and names no percentage, so a price change never edits the Terms',
+          'Terms 9.1 says the annual price is lower than twelve (12) monthly payments and names no figure, so a price change never edits the Terms',
       },
       {
         surface: 'docs',
@@ -409,12 +428,17 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       },
     ],
     retired: [
-      // The monthly markup phrasing (`"monthly billing costs 15% more than annual"`, MONTHLY_BILLING_MARKUP): a second figure for one fact, replaced by `"Annual saves 13%"` (operator decision 2026-12-17).
-      // Moved here from check-pricing-consistency's annual-saving check.
+      // The monthly markup phrasing (`"monthly billing costs 15% more than annual"`): replaced by a saving on 2026-12-17.
       {
         en: /\bmonthly billing costs \d+(?:\.\d+)?\s?% more\b|\b\d+(?:\.\d+)?\s?% more than annual\b/i,
         since: '2026-12-17',
         number: 15,
+      },
+      // The saving in percent (`"Annual saves 13%"`): a year costs ten months since the operator ruling of 2026-12-24.
+      {
+        en: /\b(?:annual(?:ly)?|yearly)\s+(?:billing |payment )?saves?\s+(?:\d+(?:\.\d+)?|\{\{percent\}\})\s?%|\(save (?:\d+|\{\{percent\}\})\s?%\)/i,
+        since: '2026-12-24',
+        number: 13,
       },
     ],
   },

@@ -9,7 +9,6 @@ import {
   MACHINES_PER_LICENSE,
   NEW_MACHINE_FREE_DAYS,
   PLAN_FLOATING_LICENCES,
-  PLAN_PRICING,
   REMOVED_MACHINE_RETURN_DAYS,
   REMOVED_MACHINE_UNDO_HOURS,
 } from './constants.js';
@@ -17,7 +16,7 @@ import { LICENSE_RULE_VALUES } from './license-rule-values.js';
 
 export type AppSurface = 'cli' | 'portal' | 'email';
 export type RuleSurface = 'www' | 'terms' | 'esl' | 'docs' | AppSurface;
-export type RuleUnit = 'hours' | 'days' | 'machines' | 'licenses' | 'percent';
+export type RuleUnit = 'hours' | 'days' | 'months' | 'machines' | 'licenses';
 
 interface CatalogStatementBase {
   surface: 'www' | 'terms' | 'esl';
@@ -132,20 +131,6 @@ export interface LicensingRule {
   retired?: readonly RetiredClaim[];
 }
 
-/**
- * The annual saving the pricing page states: the smallest whole-percent saving of the annual price against twelve
- * monthly payments among the self-serve paid plans (operator decision 2026-12-17, "Annual saves 13%"), as
- * packages/www/src/components/pricing-plans.ts annualSavingsPercent computes it.
- */
-export function annualSavingPercent(): number {
-  return Math.min(
-    ...(['PROFESSIONAL', 'BUSINESS'] as const).map((code) => {
-      const { monthlyPriceCents, annualPriceCents } = PLAN_PRICING[code];
-      return Math.round((1 - annualPriceCents / (monthlyPriceCents * 12)) * 100);
-    })
-  );
-}
-
 export const TERMS_65 = 'pages.termsOfService.sections.plans.subsections.clusters.content';
 export const PRICING = 'pages.pricing';
 /** The most licenses Professional sells (PLAN_FLOATING_LICENCES): a figure beside the monthly rule, never null. */
@@ -197,7 +182,13 @@ export const S = {
     mode: 'literal',
     file: 'subscription-licensing-slots.md',
     anchor: 'Remove a machine',
-    expect: [REMOVED_MACHINE_RETURN_DAYS, REMOVED_MACHINE_UNDO_HOURS, NEW_MACHINE_FREE_DAYS],
+    // The wait for new work and the return after it are the same figure, so the section names it twice.
+    expect: [
+      REMOVED_MACHINE_RETURN_DAYS,
+      REMOVED_MACHINE_RETURN_DAYS,
+      REMOVED_MACHINE_UNDO_HOURS,
+      NEW_MACHINE_FREE_DAYS,
+    ],
   } satisfies DocsStatement,
   /** The question before a removal: when the machine comes back, and how long it can be undone. */
   cliRemovalNote: (name: string): AppPlaceholderStatement => ({
@@ -274,14 +265,13 @@ export const RULE_EXEMPT: readonly { rule: string; where: string; reason: string
       'the page description in the front matter; the page itself is registered section by section',
   },
   {
-    rule: 'annual-saving-percent',
-    where: 'pages.pricing.table.values.uptime',
-    reason: '{{percent}} there is the SLA uptime, not the annual saving',
+    rule: 'new-machine-free-days',
+    where: 'portal:referral.code.description',
+    reason: 'the first 30 days there are for adding a partner code after sign-up',
   },
   {
-    rule: 'annual-saving-percent',
-    where: 'pages.pricing.without.provider.cheaper',
-    reason:
-      "{{percent}} there is a provider's backup surcharge on the server price, not the annual saving",
+    rule: 'new-machine-free-days',
+    where: 'portal:referral.code.refusal.windowPassed',
+    reason: 'the first 30 days there are for adding a partner code after sign-up',
   },
 ];

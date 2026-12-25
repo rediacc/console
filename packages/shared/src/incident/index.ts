@@ -1,3 +1,4 @@
+export { isWorkingDay } from './calendars/index.js';
 export {
   type CanonicalValue,
   canonicalBytes,

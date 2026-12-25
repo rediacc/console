@@ -1,8 +1,8 @@
 /**
- * The numbers a sentence states, in any of the 13 site languages: the one reader the pricing numeric-parity test and
+ * The numbers a sentence states, in any site language: the one reader the pricing numeric-parity test and
  * check-rule-registry share, so a locale's figure is read the same way by both.
  *
- * Arabic-Indic (U+0660..0669), Extended Arabic-Indic (U+06F0..06F9) and full-width (U+FF10..FF19) digits read as ASCII
+ * Arabic-Indic (U+0660..0669), Extended Arabic-Indic (U+06F0..06F9), Thai (U+0E50..0E59) and full-width (U+FF10..FF19) digits read as ASCII
  * digits, and a thousands separator (comma, period, space, no-break space, narrow no-break space) between a digit and
  * three more digits is dropped, so "2,000", "2.000", "2 000" and "٢٬٠٠٠" all read as 2000.
  */
@@ -16,10 +16,11 @@ export const byCodeUnit = (a: string, b: string): number => {
 const DIGIT_BLOCKS: readonly [number, number][] = [
   [0x0660, 0x0669],
   [0x06f0, 0x06f9],
+  [0x0e50, 0x0e59],
   [0xff10, 0xff19],
 ];
 
-/** The text with every Arabic-Indic and full-width digit replaced by its ASCII digit (the Arabic thousands mark U+066C read as a comma). */
+/** The text with every Arabic-Indic, Thai and full-width digit replaced by its ASCII digit (the Arabic thousands mark U+066C read as a comma). */
 export function normalizeDigits(text: string): string {
   let out = '';
   for (const ch of text) {

@@ -102,7 +102,7 @@ export const CREDIT_REFUSAL_MESSAGES = {
   COUNTRY_NOT_SUPPORTED:
     'Rediacc AI is not offered in the country of the billing address of the organization. The AI assistant works there with your own provider key.',
   PLAN_NOT_ENTITLED:
-    'Rediacc AI needs an Enterprise plan. The AI assistant works on this plan with your own provider key.',
+    'Rediacc AI needs an Enterprise plan. On your current plan, the AI assistant works with your own provider key.',
   ORG_BLOCKED: 'Rediacc AI is switched off for this organization.',
   GLOBAL_PAUSED: 'Rediacc AI is paused for every organization at the moment.',
   MODEL_NOT_ALLOWED: 'This model is not sold on the Rediacc tier.',

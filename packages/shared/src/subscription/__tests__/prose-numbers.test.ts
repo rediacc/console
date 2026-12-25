@@ -75,18 +75,39 @@ describe('the machine rule values (PLAN-license-machines.md LM13)', () => {
     expect(RULE_NUMBER_WORDS.en[value]).toContain(word);
   });
 
-  it('the replaced rules are stated by the Terms alone, until their next version', () => {
+  it('the replaced rules are stated nowhere, and the Terms state the machine rule', () => {
     for (const id of [
       'slot-hold-hours',
       'monthly-machines-per-license',
       'monthly-machines-per-slot-no-charge',
       'renewal-after-paid-plan-ends-days',
     ]) {
-      expect(new Set(rule(id).statements.map((s) => s.surface)), id).toEqual(new Set(['terms']));
+      expect(rule(id).statements, id).toEqual([]);
+    }
+    for (const id of [
+      'machines-per-license',
+      'new-machine-free-days',
+      'new-machines-at-once',
+      'all-machines-wait-days',
+      'removed-machine-return-days',
+      'removed-machine-undo-hours',
+      'enterprise-machines-not-agreed',
+    ]) {
+      expect(
+        rule(id).statements.map((s) => s.surface),
+        id
+      ).toContain('terms');
     }
   });
 
-  it('40 as the Enterprise ceiling where an Order Form states none', () => {
+  it('200 machines where an Order Form states no number: the smallest Enterprise', () => {
+    const r = rule('enterprise-machines-not-agreed');
+    expect(r.value).toBe(200);
+    expect(RULE_NUMBER_WORDS.en[200]).toContain('two hundred');
+    expect(r.topic.en.test('or two hundred (200) where none is stated')).toBe(true);
+  });
+
+  it('40 licenses as the smallest Enterprise, and the old ceiling is still found', () => {
     const r = rule('enterprise-minimum');
     expect(ENTERPRISE_MIN_FLOATING_LICENCES).toBe(40);
     expect(r.value).toBe(ENTERPRISE_MIN_FLOATING_LICENCES);
