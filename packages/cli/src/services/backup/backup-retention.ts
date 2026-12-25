@@ -312,7 +312,8 @@ export async function pushStrategyRetention(
   const { lineages, leftOut } = ruleLineages(strategy, config, opts.machineName);
   if (lineages.length === 0 && (leftOut.length === 0 || opts.isRun)) return { pushed: 0, kept: 0 };
 
-  const conflicts = ruleConflicts(opts.name, strategy, config).filter(({ lineage }) =>
+  const how = { withUnbound: opts.overwrite };
+  const conflicts = ruleConflicts(opts.name, strategy, config, how).filter(({ lineage }) =>
     lineages.includes(lineage)
   );
   const contested = new Set(conflicts.map(({ lineage }) => lineage));

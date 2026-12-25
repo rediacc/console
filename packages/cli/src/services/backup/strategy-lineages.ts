@@ -110,11 +110,15 @@ export interface RuleConflict {
  * The lineages where another strategy that is in use has a different rule. The one that was sent last would win and delete
  * what the other keeps, so neither is sent. A strategy without a rule is no conflict, and neither is an equal rule, one that
  * is switched off, or one that no machine with the original is bound to.
+ *
+ * `withUnbound` is for `strategy set`: one that no machine is bound to yet counts there. The usual order is to set two
+ * strategies and to bind them afterwards, and the rule that the second set had sent would stay on the server.
  */
 export function ruleConflicts(
   name: string,
   strategy: Filters & Pick<BackupStrategyConfig, 'retention'>,
-  config: RdcConfig
+  config: RdcConfig,
+  { withUnbound = false } = {}
 ): RuleConflict[] {
   const { retention } = strategy;
   if (!retention) return [];
@@ -123,8 +127,11 @@ export function ruleConflicts(
     .filter(([other, { enabled }]) => other !== name && enabled !== false)
     .filter(([, other]) => other.retention && !isSameRule(other.retention, retention))
     .map(([other, filters]) => {
-      const bound = machines.filter(([, machine]) => machine.backupStrategies?.includes(other));
-      const reached = bound.flatMap(([machine]) => ruleLineages(filters, config, machine).lineages);
+      const bound: (string | undefined)[] = machines
+        .filter(([, machine]) => machine.backupStrategies?.includes(other))
+        .map(([machine]) => machine);
+      const where = bound.length === 0 && withUnbound ? [undefined] : bound;
+      const reached = where.flatMap((machine) => ruleLineages(filters, config, machine).lineages);
       return { other, reached: new Set(reached) };
     });
   return ruleLineages(strategy, config).lineages.flatMap((lineage) => {

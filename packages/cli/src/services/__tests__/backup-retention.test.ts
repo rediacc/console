@@ -340,6 +340,28 @@ describe('pushStrategyRetention', () => {
     expect(await push('idle')).toEqual({ pushed: 0, kept: 0 });
   });
 
+  it('set, set and then bind: the second set does not send its rule over the first', async () => {
+    // Nothing is bound yet, which is the usual order. What is sent now would stay on the server after the bind.
+    const both = { idle: last(30), other: last(1) };
+    const push = withStrategies(both);
+    mockGetCurrent.mockResolvedValue({
+      resources: { ...config.resources, machines: { m1: {} }, backupStrategies: both },
+    });
+    const set = { overwrite: true, machineName: undefined };
+    expect(await push('other', set)).toEqual({ pushed: 0, kept: 0 });
+    expect(said()[0]).toMatch(/for shop: idle, other\. Neither is sent/);
+    // One that is switched off, or that is in use on another machine only, still does not count.
+    for (const [idle, machines] of [
+      [{ ...last(30), enabled: false }, { m1: {} }],
+      [last(30), { m2: { backupStrategies: ['idle'] } }],
+    ]) {
+      mockGetCurrent.mockResolvedValue({
+        resources: { ...config.resources, machines, backupStrategies: { ...both, idle } },
+      });
+      expect(await push('other', set)).toEqual({ pushed: 1, kept: 0 });
+    }
+  });
+
   it('after the update: the rule of one of the two stands and is not touched, and a person hears it at a schedule', async () => {
     const both = { all: last(1), weekly: last(9) };
     const push = withStrategies(both, { keepLast: 9, keepDaily: null });
