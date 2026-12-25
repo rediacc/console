@@ -64,13 +64,13 @@ export function buildRecoveryKit(input: RecoveryKitInput): RecoveryKit {
     codeGroups: code.split('-').slice(1),
     qrPayload: code,
     instructions: [
-      `This kit unlocks the config store "${input.storeName}" for ${input.userEmail} when no passkey is available.`,
+      `This kit unlocks the config store "${input.storeName}" for ${input.userEmail} when no unlock key is available.`,
       `Open ${input.storeUrl}, sign in as ${input.userEmail} and choose "Unlock with recovery code".`,
       'Type the code below, or scan its QR code. Dashes, spaces and letter case do not matter.',
-      'After unlocking, enroll a new passkey and generate a new kit; generating a new kit makes this one stop working.',
+      'After unlocking, enroll a new unlock key and generate a new kit; generating a new kit makes this one stop working.',
     ],
     keepNotice:
-      'Keeping this kit is the responsibility of its holder: Rediacc cannot recover the code or the store without it. Store it offline, away from the devices that hold the passkey.',
+      'Keeping this kit is the responsibility of its holder: Rediacc cannot recover the code or the store without it. Store it offline, away from the devices that hold the unlock key.',
   };
 }
 

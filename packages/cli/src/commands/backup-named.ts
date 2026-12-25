@@ -20,6 +20,7 @@ import { notFound } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
 
 const APP_TAG = DEFAULTS.REPOSITORY.TAG;
+const NAMES_SHOWN = 8;
 
 type Named = NonNullable<Awaited<ReturnType<typeof configService.getRepository>>>;
 
@@ -96,6 +97,19 @@ async function restoresByTheFork(fork: string, record: Named): Promise<string> {
   return isAgentEnvironment() ? `${FOR_THE_PERSON}. ${all}` : all;
 }
 
+/** The repositories this config does have, for a name that was only mistyped. */
+async function otherNames(): Promise<string[]> {
+  const names = (await configService.listRepositories())
+    .map(({ name }) => name)
+    .sort((a, b) => a.localeCompare(b));
+  if (names.length === 0) return [];
+  const more = names.length - NAMES_SHOWN;
+  const rest = more > 0 ? ` and ${more} more, see rdc repo list` : '';
+  return [
+    `If the name was mistyped: this config has ${names.slice(0, NAMES_SHOWN).join(', ')}${rest}. If it is right, read on`,
+  ];
+}
+
 /**
  * A config that does not have the repository cannot open its backups: the disk password is in the config that made it, and the account
  * never gets it. This is what a person reads on a new workstation, on the day the machine and the old workstation are gone.
@@ -108,6 +122,7 @@ async function whereItCanBe(name: string, tag?: string): Promise<string> {
   const file = configFileStorage.getConfigPath(configService.getEffectiveConfigName());
   return [
     missing,
+    ...(await otherNames()),
     'What is missing is its disk password: no backup opens without it, and it is not in the account. It is in the config that the repository was made with',
     'If that config is in config storage, it comes back with "rdc auth login" and then "rdc vault enable". Add the new machine to it, and repeat this command',
     `If it is not, it can still be in the config file of the old workstation, or in a copy of that file: put it beside ${file}, and name it with --config <name>`,

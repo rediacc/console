@@ -48,7 +48,7 @@ People compare two codes over a call or in person: the admin types the code of e
 | Situation | Recovery |
 |---|---|
 | Lost device | Unlock with the second unlock key, then add a replacement |
-| Lost unlock keys | Unlock with the recovery kit, then enroll a new passkey |
+| Lost unlock keys | Unlock with the recovery kit, then enroll a new unlock key |
 | Lost kit | Regenerate it from a working unlock key; the old printout stops working |
 | Everything lost | An owner or admin re-adds the member |
 | Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for |

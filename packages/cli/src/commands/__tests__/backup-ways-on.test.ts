@@ -70,6 +70,8 @@ const w = vi.hoisted(() => ({
   noPassword: false,
   /** A new workstation: nothing of `shop` is in its config. */
   unknown: false,
+  /** The repositories the config has, for a name it does not have. */
+  others: [] as string[],
   asked: [] as string[],
   said: [] as string[],
   /** Every snapshot that was read, as `<command> <id> on <machine>`. */
@@ -125,7 +127,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
         ...(w.deleted ? {} : { [APP]: 'shop:latest' }),
         ...{ [TEST]: 'shop:test', [APP2]: 'shop2:latest' },
       }),
-    listRepositories: () => Promise.resolve([]),
+    listRepositories: () => Promise.resolve(w.others.map((name) => ({ name, config: {} }))),
     allocateNetworkId: () => Promise.resolve(4242),
     addRepository: (key: string, record: unknown) => {
       w.added[key] = record;
@@ -336,7 +338,7 @@ beforeEach(() => {
   Object.assign(w, {
     ...{ streams: [LAST, FORK, OLD_COPY], codes: {}, dead: ['web'], picks: LAST.id, agrees: true },
     ...{ asked: [], said: [], read: [], added: {} },
-    ...{ types: '', unknown: false, noPassword: false },
+    ...{ types: '', unknown: false, others: [], noPassword: false },
     ...{ deletedIds: [], deleted: false, archived: true, ranked: ['home'], journal: '' },
   });
   as('a script');
@@ -1025,8 +1027,20 @@ describe('a new workstation, whose config has never had the app', () => {
     expect(w.read).toEqual([]);
     expect(text).toContain('"shop" is not in this config');
     expect(text).toMatch(/disk password.*not in the account/s);
+    expect(text).not.toContain('mistyped');
     expect(text).toMatch(/mine\.json/);
     for (const step of ['rdc auth login', 'rdc vault enable']) expect(text).toContain(step);
+  });
+
+  it('a config that has others asks first whether the name was mistyped', async () => {
+    w.unknown = true;
+    w.archived = false;
+    w.others = ['web', 'shopp', ...Array.from({ length: 9 }, (_, i) => `z${i}`)];
+    const text = await rdc(typed(Object.values(COMMANDS)[0]));
+    expect(text).toMatch(
+      /mistyped: this config has shopp, web, z0.* and 3 more, see rdc repo list/
+    );
+    expect(text.indexOf('mistyped')).toBeLessThan(text.indexOf('disk password'));
   });
 
   it('it was deleted here: its record comes back first', async () => {

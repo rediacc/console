@@ -469,7 +469,7 @@
       "block": "on"
     },
     "orphans": {
-      "block": "on"
+      "block": "none"
     },
     "handoff": {
       "block": "on"
@@ -502,7 +502,7 @@
       "block": "on"
     },
     "agent-hint": {
-      "block": "on"
+      "block": "none"
     },
     "agent-corpus-err": {
       "block": "on"
@@ -552,13 +552,13 @@
   },
   "tuned": {
     "agent-hint": {
-      "direction": "promote",
+      "direction": "demote",
       "from": {
-        "block": "none"
+        "block": "on"
       },
-      "tuned_at": "2026-12-11T16:49:21Z",
-      "review_after": "2026-12-25T16:49:21Z",
-      "evidence": "eo-a8ad83d9"
+      "tuned_at": "2026-12-25T17:50:15Z",
+      "review_after": "2027-01-08T17:50:15Z",
+      "evidence": "eo-e71fea15, eo-caf59c55, eo-b045f6e6, eo-ed6ec39b, eo-8fe65957, eo-f9ca47dd, eo-78e60885, eo-5d685b49, eo-b095aec4, eo-50379c76, eo-453c34b3, eo-453c34b3"
     },
     "deploy-inventory": {
       "direction": "promote",
@@ -579,13 +579,13 @@
       "evidence": "eo-2d19589e"
     },
     "orphans": {
-      "direction": "promote",
+      "direction": "demote",
       "from": {
-        "block": "none"
+        "block": "on"
       },
-      "tuned_at": "2026-12-11T16:49:21Z",
-      "review_after": "2026-12-25T16:49:21Z",
-      "evidence": "eo-c431cd72"
+      "tuned_at": "2026-12-25T17:50:15Z",
+      "review_after": "2027-01-08T17:50:15Z",
+      "evidence": "eo-230753a1, eo-8d68111b, eo-0a104243, eo-f6ecfc4e, eo-e94c9e32, eo-156550a8, eo-0a75384e, eo-7ec55dd0, eo-a7d3d8c6, eo-b10d434b, eo-fa70d0e9, eo-d58178cf"
     },
     "commit-review-note": {
       "direction": "promote",

@@ -20,7 +20,7 @@ Each member opens the config with their own unlock keys and approves dangerous c
 |---|---|---|
 | **Unlock key** | A passkey that produces a PRF secret | Opens the config |
 | **Approval key** | Any passkey | Signs approvals for dangerous commands |
-| **Recovery code** | `RC1-` code from the recovery kit | Opens the config when no passkey is at hand |
+| **Recovery code** | `RC1-` code from the recovery kit | Opens the config when no unlock key is at hand |
 
 An organization can turn on **Require passkeys** on the Vault page. Members then unlock with a passkey, and the recovery code is the only other way. Unlock keys are added and removed on the Vault page without re-encrypting anything.
 
