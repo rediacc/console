@@ -1527,8 +1527,8 @@ ACCOUNT_KEY_NAME = "ACCOUNT_ED25519_PUBLIC_KEY"
 PUBLIC_KEY_CACHE_NAMES = (ACCOUNT_KEY_NAME, "ACCOUNT_X25519_PUBLIC_KEY")
 NO_ACCOUNT_KEY = (
     "renet needs %s (the production account public key) and none was found:" % ACCOUNT_KEY_NAME,
-    "  not in the environment, not in the public-key cache, and not readable from Bitwarden.",
-    "  Run ./run.sh setup to install the Bitwarden token and refresh the cache, then retry.",
+    "  not in the environment, not in the public-key cache, and not readable from the secret store.",
+    "  Run ./run.sh setup to install the store's token and refresh the cache, then retry.",
 )
 
 
@@ -1577,7 +1577,7 @@ def resolve_renet_account_key(renet_dir: str, environ: Mapping[str, str]) -> str
     """The production public key a renet build bakes, or a refusal (agent/plans/PLAN-production-key-only.md Design 1).
 
     In order: the shell environment; the public-key cache `./run.sh setup` writes (the key is public, and the cache keeps an offline build working); Bitwarden, read with `bws_env.load` under the caller's environment, which also rewrites the cache (whole or not at all, 0644, behind the `cache-to` allowlist); otherwise `LocalCommonError` naming `./run.sh setup`. A key is never invented and there is no keyless path: build.sh fails closed without one (Design 6).
-    A cache without `bws_env.PUBLIC_KEY_CACHE_HEADER` is skipped as stale, so Bitwarden answers instead.
+    A cache without `bws_env.PUBLIC_KEY_CACHE_HEADER` is skipped as stale, so the secret store answers instead.
     """
     account_key = environ.get(ACCOUNT_KEY_NAME, "")
     if account_key:
@@ -1586,7 +1586,7 @@ def resolve_renet_account_key(renet_dir: str, environ: Mapping[str, str]) -> str
     account_key = _cached_account_key(key_cache)
     if account_key:
         return account_key
-    log.step("Reading %s from Bitwarden (no cached copy)..." % ACCOUNT_KEY_NAME)
+    log.step("Reading %s from the secret store (no cached copy)..." % ACCOUNT_KEY_NAME)
     _flush()
     account_key = _load_and_cache(key_cache, environ)
     if account_key:
