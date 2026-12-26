@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: da
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 og DORA stiller krav til cybersikkerhed og operationel modstandsdygtighed i kritiske sektorer og i EU's finansielle sektor. Rediacc leverer tekniske kontroller og beviser ved hændelser. Klassificering som væsentlig enhed, risikovurderinger og indberetninger forbliver organisationens ansvar.
@@ -29,7 +29,7 @@ NIS2 og DORA stiller krav til cybersikkerhed og operationel modstandsdygtighed i
 
 ### Indberetning af hændelser
 
-Når du erklærer en hændelse, registreres tidspunktet, hvor du blev bekendt med den, og tre frister løber fra det: 24 timer til den tidlige varsling, 72 timer til underretningen og en kalendermåned efter underretningen til den endelige rapport. Hvert trin udarbejdes som en signeret rapport i PDF, JSON og STIX 2.1 med en oversigt over, hvilke felter der svarer til direktivet.
+Når du erklærer en hændelse, registreres tidspunktet, hvor du blev bekendt med den, og tre frister løber fra det: 24 timer til den tidlige varsling, 72 timer til underretningen og en kalendermåned efter underretningen til den endelige rapport. En signeret rapport for hvert trin i PDF, JSON og STIX 2.1 med en oversigt over, hvilke felter der svarer til direktivet, er planlagt og ikke tilgængelig endnu på de konti, som Rediacc hoster.
 
 Om en hændelse er væsentlig, og hvad der sendes til CSIRT'en eller den kompetente myndighed, er fortsat kundens vurdering og indberetning. Se [Hændelseshåndtering](/da/docs/incident-response) og [Hændelsesrapporter](/da/docs/incident-reports).
 

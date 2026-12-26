@@ -7109,7 +7109,13 @@
       "title": "Incident Reports: Staged, Signed and Verifiable",
       "heading": "Incident reports",
       "url": "/en/docs/incident-reports#incident-reports",
-      "text": "A declared incident ([Incident response](/en/docs/incident-response)) produces three staged reports for filing with a regulator. Rediacc generates the documents from the evidence. Whether an incident is significant or reportable stays the customer's judgement, and every report says so. Rediacc files nothing on the customer's behalf.\n\nStages: Each stage carries over the sections of the one before it.\n\n| Stage | Due | Adds |\n|---|---|---|\n| Early warning | 24 hours after awareness | Header, timeline, indicators of compromise, suspected malicious and cross-border impact |\n| Notification | 72 hours after awareness | Initial assessment, data impact and ATT&CK techniques |\n| Final | One calendar month after the notification | Root cause and mitigation steps |\n\nThe final report follows a notification, so generate the notification first. Every fact says how it is known: observed in the evidence, entered by the customer, or inferred. An inferred fact carries a confidence and a reason. The assessment, data categories, Member States, suspected cause, actions taken, contact point and techniques are entered on the incident page before generating."
+      "text": "A declared incident ([Incident response](/en/docs/incident-response)) produces three staged reports for filing with a regulator. The reports are planned and not available yet on the accounts that Rediacc hosts. Rediacc generates the documents from the evidence. Whether an incident is significant or reportable stays the customer's judgement, and every report says so. Rediacc files nothing on the customer's behalf."
+    },
+    {
+      "title": "Incident Reports: Staged, Signed and Verifiable",
+      "heading": "Stages",
+      "url": "/en/docs/incident-reports#stages",
+      "text": "Each stage carries over the sections of the one before it.\n\n| Stage | Due | Adds |\n|---|---|---|\n| Early warning | 24 hours after awareness | Header, timeline, indicators of compromise, suspected malicious and cross-border impact |\n| Notification | 72 hours after awareness | Initial assessment, data impact and ATT&CK techniques |\n| Final | One calendar month after the notification | Root cause and mitigation steps |\n\nThe final report follows a notification, so generate the notification first. Every fact says how it is known: observed in the evidence, entered by the customer, or inferred. An inferred fact carries a confidence and a reason. The assessment, data categories, Member States, suspected cause, actions taken, contact point and techniques are entered on the incident page before generating."
     },
     {
       "title": "Incident Reports: Staged, Signed and Verifiable",
@@ -7597,7 +7603,7 @@
       "heading": "Incident reporting",
       "above": "NIS2",
       "url": "/en/docs/legal-nis2-dora#incident-reporting",
-      "text": "Declare incident records the moment of awareness and runs three clocks from it: 24 hours for the early warning, 72 hours for the notification, and one calendar month after the notification for the final report. Each stage is prepared as a signed report in PDF, JSON and STIX 2.1, with a field map to the Directive.\n\nWhether an incident is significant, and what is sent to the CSIRT or competent authority, stays the customer's judgement and filing. See [Incident Response](/en/docs/incident-response) and [Incident Reports](/en/docs/incident-reports)."
+      "text": "Declare incident records the moment of awareness and runs three clocks from it: 24 hours for the early warning, 72 hours for the notification, and one calendar month after the notification for the final report. A signed report for each stage in PDF, JSON and STIX 2.1, with a field map to the Directive, is planned and not available yet on the accounts that Rediacc hosts.\n\nWhether an incident is significant, and what is sent to the CSIRT or competent authority, stays the customer's judgement and filing. See [Incident Response](/en/docs/incident-response) and [Incident Reports](/en/docs/incident-reports)."
     },
     {
       "title": "NIS2 and DORA",

@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: zh
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 事件报告
 
-已宣布的事件（[事件响应](/zh/docs/incident-response)）会产生三份分阶段的报告，用于向监管机构提交。Rediacc 根据证据生成这些文档。事件是否重大或需要上报，仍由客户自行判断，每份报告都会这样声明。Rediacc 不会代表客户提交任何内容。
+已宣布的事件（[事件响应](/zh/docs/incident-response)）会产生三份分阶段的报告，用于向监管机构提交。这些报告正在计划中，在 Rediacc 托管的账户上尚不可用。Rediacc 根据证据生成这些文档。事件是否重大或需要上报，仍由客户自行判断，每份报告都会这样声明。Rediacc 不会代表客户提交任何内容。
 
 ## 阶段
 

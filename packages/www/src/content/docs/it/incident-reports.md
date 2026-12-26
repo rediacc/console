@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Report di incidente
 
-Un incidente dichiarato ([Risposta agli incidenti](/it/docs/incident-response)) produce tre report a fasi da presentare a un'autorità di controllo. Rediacc genera i documenti a partire dalle prove. Stabilire se un incidente sia significativo o notificabile resta una valutazione del cliente, e ogni report lo dichiara. Rediacc non presenta nulla per conto del cliente.
+Un incidente dichiarato ([Risposta agli incidenti](/it/docs/incident-response)) produce tre report a fasi da presentare a un'autorità di controllo. I report sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Rediacc genera i documenti a partire dalle prove. Stabilire se un incidente sia significativo o notificabile resta una valutazione del cliente, e ogni report lo dichiara. Rediacc non presenta nulla per conto del cliente.
 
 ## Fasi
 

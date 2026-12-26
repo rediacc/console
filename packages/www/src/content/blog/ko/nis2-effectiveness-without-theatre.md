@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-유료 플랜에서는 인시던트를 선언하면 24시간과 72시간 시계가 시작되며, 최종 보고서의 1개월은 통지 시점부터 계산합니다. Rediacc가 기록된 증거로 세 단계 보고서를 서명된 JSON, STIX 2.1 또는 PDF로 생성합니다([인시던트 보고서](/ko/docs/incident-reports)). 네트워크 플로 기록은 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다. 네트워크 플로 기록은 내용이 아니라 양과 목적지를 보여 줍니다([포렌식](/ko/docs/forensics)).
+유료 플랜에서는 인시던트를 선언하면 24시간과 72시간 시계가 시작되며, 최종 보고서의 1개월은 통지 시점부터 계산합니다. 서명된 JSON, STIX 2.1 또는 PDF 형식의 세 단계 보고서는 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다([인시던트 보고서](/ko/docs/incident-reports)). 네트워크 플로 기록은 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다. 네트워크 플로 기록은 내용이 아니라 양과 목적지를 보여 줍니다([포렌식](/ko/docs/forensics)).
 
 ## 증거
 

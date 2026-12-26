@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kellad ning lõpparuande kuud arvestatakse teavitusest. Rediacc koostab salvestatud tõenditest kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Need näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
+Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kellad ning lõpparuande kuud arvestatakse teavitusest. Kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina on kavas ega ole Rediacci majutatud kontodel veel saadaval ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Need näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
 
 ## Tõendid
 

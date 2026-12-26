@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: lt
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 ir DORA nustato kibernetinio saugumo ir veiklos atsparumo reikalavimus ypatingos svarbos sektoriams ir ES finansų sektoriui. Rediacc teikia technines kontrolės priemones ir incidentų įrodymus. Priskyrimas esminiams subjektams, rizikos vertinimai ir pranešimų teikimas lieka organizacijos atsakomybe.
@@ -29,7 +29,7 @@ NIS2 ir DORA nustato kibernetinio saugumo ir veiklos atsparumo reikalavimus ypat
 
 ### Pranešimas apie incidentus
 
-Paskelbiant incidentą įrašomas sužinojimo momentas ir nuo jo pradedami trys terminai: 24 valandos ankstyvajam įspėjimui, 72 valandos pranešimui ir vienas kalendorinis mėnuo po pranešimo galutinei ataskaitai. Kiekvienas etapas parengiamas kaip pasirašyta ataskaita PDF, JSON ir STIX 2.1 formatais su laukų atitikmenimis direktyvai.
+Paskelbiant incidentą įrašomas sužinojimo momentas ir nuo jo pradedami trys terminai: 24 valandos ankstyvajam įspėjimui, 72 valandos pranešimui ir vienas kalendorinis mėnuo po pranešimo galutinei ataskaitai. Pasirašyta kiekvieno etapo ataskaita PDF, JSON ir STIX 2.1 formatais su laukų atitikmenimis direktyvai planuojama ir Rediacc debesijoje laikomose paskyrose dar neprieinama.
 
 Ar incidentas reikšmingas ir ką siųsti CSIRT ar kompetentingai institucijai, sprendžia pats klientas. Jis pats ir teikia pranešimus. Žr. [Reagavimas į incidentus](/lt/docs/incident-response) ir [Incidentų ataskaitos](/lt/docs/incident-reports).
 

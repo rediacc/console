@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures et 72 heures, et le mois pour le rapport final court à partir de la notification. Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Ils montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
+Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures et 72 heures, et le mois pour le rapport final court à partir de la notification. Les trois rapports successifs en JSON signé, STIX 2.1 ou PDF sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Ils montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
 
 ## Preuves
 

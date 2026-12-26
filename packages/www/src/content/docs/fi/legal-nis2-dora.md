@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: fi
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 ja DORA asettavat kyberturvallisuutta ja toiminnan häiriönsietokykyä koskevia vaatimuksia kriittisille toimialoille ja EU:n finanssialalle. Rediacc tarjoaa teknisiä hallintakeinoja ja näyttöä poikkeamista. Keskeiseksi toimijaksi luokittelu, riskinarvioinnit ja viranomaisilmoitukset jäävät organisaatiolle.
@@ -29,7 +29,7 @@ NIS2 ja DORA asettavat kyberturvallisuutta ja toiminnan häiriönsietokykyä kos
 
 ### Poikkeamien raportointi
 
-Kun poikkeama ilmoitetaan järjestelmään, tietoon tulon hetki tallennetaan ja siitä lasketaan kolme määräaikaa: 24 tuntia ennakkovaroitukselle, 72 tuntia poikkeamailmoitukselle ja yksi kalenterikuukausi ilmoituksen jälkeen loppuraportille. Jokainen vaihe valmistellaan allekirjoitettuna raporttina PDF-, JSON- ja STIX 2.1 -muodossa, ja mukana on taulukko, joka näyttää, mitä direktiivin kohtaa kukin kenttä vastaa.
+Kun poikkeama ilmoitetaan järjestelmään, tietoon tulon hetki tallennetaan ja siitä lasketaan kolme määräaikaa: 24 tuntia ennakkovaroitukselle, 72 tuntia poikkeamailmoitukselle ja yksi kalenterikuukausi ilmoituksen jälkeen loppuraportille. Allekirjoitettu raportti kustakin vaiheesta PDF-, JSON- ja STIX 2.1 -muodossa sekä taulukko, joka näyttää, mitä direktiivin kohtaa kukin kenttä vastaa, on suunnitteilla eikä vielä saatavilla Rediaccin ylläpitämillä tileillä.
 
 Se, onko poikkeama merkittävä ja mitä CSIRT-yksikölle tai toimivaltaiselle viranomaiselle lähetetään, on asiakkaan arvioitava ja ilmoitettava itse. Katso [Poikkeamiin reagointi](/fi/docs/incident-response) ja [Poikkeamaraportit](/fi/docs/incident-reports).
 

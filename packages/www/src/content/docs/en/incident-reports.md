@@ -12,7 +12,7 @@ language: en
 
 # Incident reports
 
-A declared incident ([Incident response](/en/docs/incident-response)) produces three staged reports for filing with a regulator. Rediacc generates the documents from the evidence. Whether an incident is significant or reportable stays the customer's judgement, and every report says so. Rediacc files nothing on the customer's behalf.
+A declared incident ([Incident response](/en/docs/incident-response)) produces three staged reports for filing with a regulator. The reports are planned and not available yet on the accounts that Rediacc hosts. Rediacc generates the documents from the evidence. Whether an incident is significant or reportable stays the customer's judgement, and every report says so. Rediacc files nothing on the customer's behalf.
 
 ## Stages
 

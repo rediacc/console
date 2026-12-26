@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: et
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -30,7 +30,7 @@ NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriit
 
 ### Intsidendist teatamine
 
-Intsidendi deklareerimine salvestab teadlikuks saamise hetke ja käivitab sellest kolm kella: 24 tundi varajase hoiatuse jaoks, 72 tundi teavituse jaoks ja üks kalendrikuu pärast teavitust lõpparuande jaoks. Iga etapp valmistatakse ette allkirjastatud aruandena PDF-i, JSON-i ja STIX 2.1 kujul, väljade vastendusega direktiivile.
+Intsidendi deklareerimine salvestab teadlikuks saamise hetke ja käivitab sellest kolm kella: 24 tundi varajase hoiatuse jaoks, 72 tundi teavituse jaoks ja üks kalendrikuu pärast teavitust lõpparuande jaoks. Iga etapi allkirjastatud aruanne PDF-i, JSON-i ja STIX 2.1 kujul, väljade vastendusega direktiivile, on kavas ega ole Rediacci majutatud kontodel veel saadaval.
 
 See, kas intsident on oluline ja mida CSIRT-ile või pädevale asutusele saadetakse, jääb kliendi hinnangule ja esitamisele. Vaata [Intsidentidele reageerimine](/et/docs/incident-response) ja [Intsidendiaruanded](/et/docs/incident-reports).
 

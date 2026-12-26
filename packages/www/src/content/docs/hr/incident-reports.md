@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: hr
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Izvješća o incidentima
 
-Prijavljeni incident ([Odgovor na incident](/hr/docs/incident-response)) daje tri izvješća po fazama koja se podnose regulatoru. Rediacc dokumente generira iz dokaza. Je li incident značajan i treba li ga prijaviti regulatoru, i dalje procjenjuje kupac, i to piše u svakom izvješću. Rediacc ništa ne podnosi u ime kupca.
+Prijavljeni incident ([Odgovor na incident](/hr/docs/incident-response)) daje tri izvješća po fazama koja se podnose regulatoru. Izvješća su planirana i još nisu dostupna na korisničkim računima koje hostira Rediacc. Rediacc dokumente generira iz dokaza. Je li incident značajan i treba li ga prijaviti regulatoru, i dalje procjenjuje kupac, i to piše u svakom izvješću. Rediacc ništa ne podnosi u ime kupca.
 
 ## Faze
 

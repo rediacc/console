@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: nl
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Incidentrapporten
 
-Een gemeld incident ([Incidentrespons](/nl/docs/incident-response)) levert drie rapporten in fasen op om bij een toezichthouder in te dienen. Rediacc maakt de documenten op basis van het bewijsmateriaal. Of een incident significant of meldingsplichtig is, blijft het oordeel van de klant, en elk rapport vermeldt dat. Rediacc dient niets in namens de klant.
+Een gemeld incident ([Incidentrespons](/nl/docs/incident-response)) levert drie rapporten in fasen op om bij een toezichthouder in te dienen. De rapporten zijn gepland en nog niet beschikbaar voor de accounts die Rediacc host. Rediacc maakt de documenten op basis van het bewijsmateriaal. Of een incident significant of meldingsplichtig is, blijft het oordeel van de klant, en elk rapport vermeldt dat. Rediacc dient niets in namens de klant.
 
 ## Fasen
 

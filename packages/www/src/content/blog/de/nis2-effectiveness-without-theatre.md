@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-In den kostenpflichtigen Tarifen startet ein erklärter Vorfall die Fristen von 24 Stunden und 72 Stunden, und der Monat für den Abschlussbericht zählt ab der Meldung an die zuständige Behörde. Rediacc erzeugt aus den aufgezeichneten Nachweisen die drei gestuften Berichte als signiertes JSON, STIX 2.1 oder PDF ([Vorfallsberichte](/de/docs/incident-reports)). Netzwerk-Flow-Aufzeichnungen sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Sie zeigen Volumen und Ziel, nicht den Inhalt ([Forensik](/de/docs/forensics)).
+In den kostenpflichtigen Tarifen startet ein erklärter Vorfall die Fristen von 24 Stunden und 72 Stunden, und der Monat für den Abschlussbericht zählt ab der Meldung an die zuständige Behörde. Die drei gestuften Berichte als signiertes JSON, STIX 2.1 oder PDF sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar ([Vorfallsberichte](/de/docs/incident-reports)). Netzwerk-Flow-Aufzeichnungen sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Sie zeigen Volumen und Ziel, nicht den Inhalt ([Forensik](/de/docs/forensics)).
 
 ## Belege
 

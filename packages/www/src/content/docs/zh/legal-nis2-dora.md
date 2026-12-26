@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: zh
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -30,7 +30,7 @@ NIS2 和 DORA 为关键行业和欧盟金融行业设定了网络安全和运营
 
 ### 事件报告
 
-宣布事件会记录知悉的时刻，并由此运行三个计时：预警 24 小时，通知 72 小时，最终报告在通知后一个日历月。每个阶段都会准备成 PDF、JSON 和 STIX 2.1 格式的签名报告，并附有与该指令对应的字段映射。
+宣布事件会记录知悉的时刻，并由此运行三个计时：预警 24 小时，通知 72 小时，最终报告在通知后一个日历月。每个阶段的 PDF、JSON 和 STIX 2.1 格式签名报告，附与该指令对应的字段映射，正在计划中，在 Rediacc 托管的账户上尚不可用。
 
 事件是否重大，以及向 CSIRT 或主管机构发送什么，仍由客户判断和提交。参见[事件响应](/zh/docs/incident-response)和[事件报告](/zh/docs/incident-reports)。
 

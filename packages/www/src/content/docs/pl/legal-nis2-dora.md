@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: pl
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 i DORA ustanawiają wymagania dotyczące cyberbezpieczeństwa i odporności operacyjnej dla sektorów krytycznych i unijnego sektora finansowego. Rediacc dostarcza środki techniczne i dowody z incydentów. Kwalifikacja jako podmiot kluczowy, ocena ryzyka i zgłoszenia pozostają po stronie organizacji.
@@ -29,7 +29,7 @@ NIS2 i DORA ustanawiają wymagania dotyczące cyberbezpieczeństwa i odporności
 
 ### Zgłaszanie incydentów
 
-Ogłoszenie incydentu zapisuje moment powzięcia wiedzy i od tego momentu liczy trzy terminy: 24 godziny na wczesne ostrzeżenie, 72 godziny na zgłoszenie oraz jeden miesiąc kalendarzowy po zgłoszeniu na sprawozdanie końcowe. Każdy etap jest przygotowywany jako podpisany raport w formatach PDF, JSON i STIX 2.1, z mapą pól do dyrektywy.
+Ogłoszenie incydentu zapisuje moment powzięcia wiedzy i od tego momentu liczy trzy terminy: 24 godziny na wczesne ostrzeżenie, 72 godziny na zgłoszenie oraz jeden miesiąc kalendarzowy po zgłoszeniu na sprawozdanie końcowe. Podpisany raport dla każdego etapu w formatach PDF, JSON i STIX 2.1, z mapą pól do dyrektywy, jest planowany i na kontach hostowanych przez Rediacc nie jest jeszcze dostępny.
 
 To, czy incydent jest poważny, i co trafia do CSIRT lub właściwego organu, zależy od oceny klienta, i to on składa zgłoszenie. Zobacz [Reagowanie na incydenty](/pl/docs/incident-response) i [Raporty o incydentach](/pl/docs/incident-reports).
 

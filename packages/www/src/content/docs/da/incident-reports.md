@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: da
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Hændelsesrapporter
 
-En erklæret hændelse ([Hændelseshåndtering](/da/docs/incident-response)) giver tre trinvise rapporter til indsendelse til en tilsynsmyndighed. Rediacc genererer dokumenterne ud fra beviserne. Om en hændelse er væsentlig eller skal indberettes, er fortsat kundens vurdering, og det står i hver rapport. Rediacc indsender intet på kundens vegne.
+En erklæret hændelse ([Hændelseshåndtering](/da/docs/incident-response)) giver tre trinvise rapporter til indsendelse til en tilsynsmyndighed. Rapporterne er planlagt og ikke tilgængelige endnu på de konti, som Rediacc hoster. Rediacc genererer dokumenterne ud fra beviserne. Om en hændelse er væsentlig eller skal indberettes, er fortsat kundens vurdering, og det står i hver rapport. Rediacc indsender intet på kundens vegne.
 
 ## Trin
 

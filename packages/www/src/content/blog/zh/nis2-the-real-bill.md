@@ -22,7 +22,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "0c292d142c9c1d3c"
+sourceHash: "bd7593b2502f9cac"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -114,7 +114,7 @@ Rediacc 用一款运行在客户自己服务器上的产品覆盖数据平面的
 | 测试数据或数据脱敏许可 | 人员培训与安全意识（Article 21(2)(g)） |
 | 备份厂商的即时恢复许可 | 全公司范围的 MFA；Rediacc 为自己的门户提供身份验证器应用 2FA，而不是企业级 MFA 平台 |
 | | 渗透测试；Rediacc 提供的是目标环境，而不是测试本身 |
-| | 用于 Article 23 的 SIEM 和 SOC；在付费方案中，Rediacc 会补充事件时间线和已签名的分阶段报告草稿（流量记录正在计划中），但不是运营层面的报告体系 |
+| | 用于 Article 23 的 SIEM 和 SOC；在付费方案中，Rediacc 会补充事件时间线（流量记录和已签名的分阶段报告草稿正在计划中），但不是运营层面的报告体系 |
 | | IaaS 提供商；Rediacc 运行在基础设施之上，而不是取代它 |
 | | 负责运行整个合规计划的人 |
 

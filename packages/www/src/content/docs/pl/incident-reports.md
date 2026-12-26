@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: pl
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Raporty o incydentach
 
-Ogłoszony incydent ([Reagowanie na incydenty](/pl/docs/incident-response)) daje trzy kolejne raporty do złożenia w organie nadzorczym. Rediacc generuje dokumenty na podstawie dowodów. Ocena, czy incydent jest poważny lub podlega zgłoszeniu, należy do klienta i każdy raport o tym informuje. Rediacc nie składa niczego w imieniu klienta.
+Ogłoszony incydent ([Reagowanie na incydenty](/pl/docs/incident-response)) daje trzy kolejne raporty do złożenia w organie nadzorczym. Raporty są planowane i na kontach hostowanych przez Rediacc nie są jeszcze dostępne. Rediacc generuje dokumenty na podstawie dowodów. Ocena, czy incydent jest poważny lub podlega zgłoszeniu, należy do klienta i każdy raport o tym informuje. Rediacc nie składa niczego w imieniu klienta.
 
 ## Etapy
 

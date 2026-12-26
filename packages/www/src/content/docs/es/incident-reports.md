@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: es
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Informes de incidentes
 
-Un incidente declarado ([Respuesta a incidentes](/es/docs/incident-response)) produce tres informes por etapas para presentar ante un regulador. Rediacc genera los documentos a partir de las pruebas. Decidir si un incidente es significativo o notificable sigue siendo criterio del cliente, y cada informe lo dice. Rediacc no presenta nada en nombre del cliente.
+Un incidente declarado ([Respuesta a incidentes](/es/docs/incident-response)) produce tres informes por etapas para presentar ante un regulador. Los informes están previstos y todavía no están disponibles en las cuentas que aloja Rediacc. Rediacc genera los documentos a partir de las pruebas. Decidir si un incidente es significativo o notificable sigue siendo criterio del cliente, y cada informe lo dice. Rediacc no presenta nada en nombre del cliente.
 
 ## Etapas
 

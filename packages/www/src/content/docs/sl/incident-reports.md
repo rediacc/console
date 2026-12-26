@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: sl
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Poročila o incidentih
 
-Razglašen incident ([Odziv na incidente](/sl/docs/incident-response)) ustvari tri poročila po stopnjah za oddajo regulatorju. Rediacc dokumente ustvari iz dokazov. Ali je incident pomemben ali ga je treba priglasiti, ostaja presoja stranke, in to piše v vsakem poročilu. Rediacc v imenu stranke ne odda ničesar.
+Razglašen incident ([Odziv na incidente](/sl/docs/incident-response)) ustvari tri poročila po stopnjah za oddajo regulatorju. Poročila so načrtovana in pri uporabniških računih, ki jih gosti Rediacc, še niso na voljo. Rediacc dokumente ustvari iz dokazov. Ali je incident pomemben ali ga je treba priglasiti, ostaja presoja stranke, in to piše v vsakem poročilu. Rediacc v imenu stranke ne odda ničesar.
 
 ## Stopnje
 

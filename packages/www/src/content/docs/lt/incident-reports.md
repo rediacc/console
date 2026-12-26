@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: lt
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Incidentų ataskaitos
 
-Paskelbus incidentą ([Reagavimas į incidentus](/lt/docs/incident-response)), parengiamos trys etapų ataskaitos, skirtos pateikti priežiūros institucijai. Rediacc dokumentus sugeneruoja iš įrodymų. Ar incidentas reikšmingas ir ar apie jį privaloma pranešti, sprendžia klientas, ir tai nurodyta kiekvienoje ataskaitoje. Rediacc kliento vardu nieko neteikia.
+Paskelbus incidentą ([Reagavimas į incidentus](/lt/docs/incident-response)), parengiamos trys etapų ataskaitos, skirtos pateikti priežiūros institucijai. Ataskaitos planuojamos ir Rediacc debesijoje laikomose paskyrose dar neprieinamos. Rediacc dokumentus sugeneruoja iš įrodymų. Ar incidentas reikšmingas ir ar apie jį privaloma pranešti, sprendžia klientas, ir tai nurodyta kiekvienoje ataskaitoje. Rediacc kliento vardu nieko neteikia.
 
 ## Etapai
 

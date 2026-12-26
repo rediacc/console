@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: cs
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Zprávy o incidentu
 
-Vyhlášený incident ([Reakce na incident](/cs/docs/incident-response)) vede ke třem postupným zprávám, které se podávají regulačnímu úřadu. Rediacc vytváří dokumenty z důkazů. Zda je incident významný nebo podléhá hlášení, posuzuje nadále zákazník, a každá zpráva to uvádí. Rediacc za zákazníka nic nepodává.
+Vyhlášený incident ([Reakce na incident](/cs/docs/incident-response)) vede ke třem postupným zprávám, které se podávají regulačnímu úřadu. Tyto zprávy jsou plánované a na účtech, které hostuje Rediacc, zatím nejsou dostupné. Rediacc vytváří dokumenty z důkazů. Zda je incident významný nebo podléhá hlášení, posuzuje nadále zákazník, a každá zpráva to uvádí. Rediacc za zákazníka nic nepodává.
 
 ## Fáze
 

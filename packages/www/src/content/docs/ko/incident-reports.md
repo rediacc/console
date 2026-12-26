@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: ko
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 인시던트 보고서
 
-선언된 인시던트([인시던트 대응](/en/docs/incident-response))는 규제 기관에 제출할 단계별 보고서 세 개를 만듭니다. Rediacc는 증거로 문서를 생성합니다. 인시던트가 중대한지, 보고 대상인지는 고객의 판단으로 남으며 모든 보고서가 이를 명시합니다. Rediacc는 고객을 대신해 어떤 것도 제출하지 않습니다.
+선언된 인시던트([인시던트 대응](/en/docs/incident-response))는 규제 기관에 제출할 단계별 보고서 세 개를 만듭니다. 이 보고서는 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다. Rediacc는 증거로 문서를 생성합니다. 인시던트가 중대한지, 보고 대상인지는 고객의 판단으로 남으며 모든 보고서가 이를 명시합니다. Rediacc는 고객을 대신해 어떤 것도 제출하지 않습니다.
 
 ## 단계
 

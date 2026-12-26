@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: lv
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Incidentu ziņojumi
 
-Par pieteiktu incidentu ([Reaģēšana uz incidentiem](/lv/docs/incident-response)) var sagatavot trīs secīgus ziņojumus iesniegšanai uzraudzības iestādei. Rediacc šos dokumentus ģenerē no pierādījumiem. Tas, vai incidents ir būtisks vai par to jāziņo, joprojām ir klienta vērtējums, un tas ir norādīts katrā ziņojumā. Rediacc klienta vārdā neko neiesniedz.
+Par pieteiktu incidentu ([Reaģēšana uz incidentiem](/lv/docs/incident-response)) var sagatavot trīs secīgus ziņojumus iesniegšanai uzraudzības iestādei. Rediacc mitinātajos kontos šie ziņojumi ir plānoti un vēl nav pieejami. Rediacc šos dokumentus ģenerē no pierādījumiem. Tas, vai incidents ir būtisks vai par to jāziņo, joprojām ir klienta vērtējums, un tas ir norādīts katrā ziņojumā. Rediacc klienta vārdā neko neiesniedz.
 
 ## Posmi
 

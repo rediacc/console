@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: sk
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Správy o incidentoch
 
-K vyhlásenému incidentu ([Reakcia na incidenty](/sk/docs/incident-response)) vznikajú tri správy po etapách, ktoré sa podávajú regulačnému orgánu. Rediacc tieto dokumenty vytvorí z dôkazov. Či je incident závažný alebo či podlieha oznámeniu, posudzuje zákazník a každá správa to uvádza. Rediacc v mene zákazníka nič nepodáva.
+K vyhlásenému incidentu ([Reakcia na incidenty](/sk/docs/incident-response)) vznikajú tri správy po etapách, ktoré sa podávajú regulačnému orgánu. Tieto správy sú plánované a v účtoch hosťovaných v Rediacc zatiaľ nie sú dostupné. Rediacc tieto dokumenty vytvorí z dôkazov. Či je incident závažný alebo či podlieha oznámeniu, posudzuje zákazník a každá správa to uvádza. Rediacc v mene zákazníka nič nepodáva.
 
 ## Etapy
 

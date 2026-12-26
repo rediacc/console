@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: sv
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Incidentrapporter
 
-En deklarerad incident ([Incidenthantering](/sv/docs/incident-response)) ger tre rapporter i etapper som kan lämnas in till en tillsynsmyndighet. Rediacc skapar dokumenten utifrån bevisen. Om en incident är betydande eller rapporteringspliktig avgör alltid kunden, och det står i varje rapport. Rediacc lämnar inte in något för kundens räkning.
+En deklarerad incident ([Incidenthantering](/sv/docs/incident-response)) ger tre rapporter i etapper som kan lämnas in till en tillsynsmyndighet. Rapporterna är planerade och ännu inte tillgängliga på konton som Rediacc driver. Rediacc skapar dokumenten utifrån bevisen. Om en incident är betydande eller rapporteringspliktig avgör alltid kunden, och det står i varje rapport. Rediacc lämnar inte in något för kundens räkning.
 
 ## Etapper
 

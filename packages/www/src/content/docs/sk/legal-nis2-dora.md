@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: sk
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 a DORA stanovujú požiadavky na kybernetickú bezpečnosť a prevádzkovú odolnosť pre kritické odvetvia a finančný sektor EÚ. Rediacc dodáva technické opatrenia a dôkazy o incidentoch. Zaradenie medzi kľúčové subjekty, posúdenia rizík a podania zostávajú na organizácii.
@@ -29,7 +29,7 @@ NIS2 a DORA stanovujú požiadavky na kybernetickú bezpečnosť a prevádzkovú
 
 ### Hlásenie incidentov
 
-Vyhlásenie incidentu zaznamená okamih, keď ste sa o ňom dozvedeli, a od neho spustí tri lehoty: 24 hodín na včasné varovanie, 72 hodín na oznámenie a jeden kalendárny mesiac po oznámení na záverečnú správu. Každá fáza sa pripraví ako podpísaná správa vo formátoch PDF, JSON a STIX 2.1 s mapou polí na smernicu.
+Vyhlásenie incidentu zaznamená okamih, keď ste sa o ňom dozvedeli, a od neho spustí tri lehoty: 24 hodín na včasné varovanie, 72 hodín na oznámenie a jeden kalendárny mesiac po oznámení na záverečnú správu. Podpísaná správa pre každú fázu vo formátoch PDF, JSON a STIX 2.1 s mapou polí na smernicu je plánovaná a v účtoch hosťovaných v Rediacc zatiaľ nie je dostupná.
 
 Či je incident významný a čo sa odošle jednotke CSIRT alebo príslušnému orgánu, zostáva na posúdení a podaní zákazníka. Pozrite si [Reakciu na incidenty](/sk/docs/incident-response) a [Správy o incidentoch](/sk/docs/incident-reports).
 

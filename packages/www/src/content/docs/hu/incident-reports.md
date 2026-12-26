@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: hu
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Incidensjelentések
 
-Egy rögzített incidensből ([Incidenskezelés](/hu/docs/incident-response)) három, egymásra épülő jelentés készül, amelyeket a hatóságnál lehet benyújtani. A Rediacc a dokumentumokat a bizonyítékokból állítja elő. Annak megítélése, hogy egy incidens jelentős-e vagy bejelentendő-e, az ügyfélé marad, és ezt minden jelentés ki is mondja. A Rediacc semmit sem nyújt be az ügyfél nevében.
+Egy rögzített incidensből ([Incidenskezelés](/hu/docs/incident-response)) három, egymásra épülő jelentés készül, amelyeket a hatóságnál lehet benyújtani. A jelentések a Rediacc által üzemeltetett fiókokban tervben vannak, de még nem elérhetők. A Rediacc a dokumentumokat a bizonyítékokból állítja elő. Annak megítélése, hogy egy incidens jelentős-e vagy bejelentendő-e, az ügyfélé marad, és ezt minden jelentés ki is mondja. A Rediacc semmit sem nyújt be az ügyfél nevében.
 
 ## Szakaszok
 

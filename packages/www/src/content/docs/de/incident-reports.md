@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: de
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Vorfallberichte
 
-Ein erklärter Vorfall ([Reaktion auf Vorfälle](/de/docs/incident-response)) erzeugt drei gestufte Berichte zur Einreichung bei einer Aufsichtsbehörde. Rediacc erzeugt die Dokumente aus den Beweisen. Ob ein Vorfall erheblich oder meldepflichtig ist, bleibt die Einschätzung des Kunden, und jeder Bericht sagt das. Rediacc reicht im Namen des Kunden nichts ein.
+Ein erklärter Vorfall ([Reaktion auf Vorfälle](/de/docs/incident-response)) erzeugt drei gestufte Berichte zur Einreichung bei einer Aufsichtsbehörde. Die Berichte sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Rediacc erzeugt die Dokumente aus den Beweisen. Ob ein Vorfall erheblich oder meldepflichtig ist, bleibt die Einschätzung des Kunden, und jeder Bericht sagt das. Rediacc reicht im Namen des Kunden nichts ein.
 
 ## Stufen
 

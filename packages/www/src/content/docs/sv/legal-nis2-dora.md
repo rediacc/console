@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: sv
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 och DORA ställer krav på cybersäkerhet och operativ motståndskraft för kritiska sektorer och EU:s finanssektor. Rediacc ger tekniska kontroller och bevis vid incidenter. Klassificeringen som väsentlig entitet, riskbedömningarna och anmälningarna ligger kvar hos organisationen.
@@ -29,7 +29,7 @@ NIS2 och DORA ställer krav på cybersäkerhet och operativ motståndskraft för
 
 ### Incidentrapportering
 
-Deklarera incident registrerar när den blev känd och startar tre klockor från den tidpunkten: 24 timmar för den tidiga varningen, 72 timmar för incidentanmälan och en kalendermånad efter anmälan för slutrapporten. Varje etapp förbereds som en signerad rapport i PDF, JSON och STIX 2.1, med en fältmappning till direktivet.
+Deklarera incident registrerar när den blev känd och startar tre klockor från den tidpunkten: 24 timmar för den tidiga varningen, 72 timmar för incidentanmälan och en kalendermånad efter anmälan för slutrapporten. En signerad rapport för varje etapp i PDF, JSON och STIX 2.1, med en fältmappning till direktivet, är planerad och ännu inte tillgänglig på konton som Rediacc driver.
 
 Om en incident är betydande, och vad som skickas till CSIRT-enheten eller den behöriga myndigheten, förblir kundens bedömning och anmälan. Se [Incidenthantering](/sv/docs/incident-response) och [Incidentrapporter](/sv/docs/incident-reports).
 

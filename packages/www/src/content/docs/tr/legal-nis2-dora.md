@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: tr
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -30,7 +30,7 @@ NIS2 ve DORA, kritik sektörler ve AB finans sektörü için siber güvenlik ve 
 
 ### Olay bildirimi
 
-Declare incident, farkına varma anını kaydeder ve ondan üç sayaç işletir: erken uyarı için 24 saat, bildirim için 72 saat ve nihai rapor için bildirimden bir takvim ayı sonrası. Her aşama, Direktif'e bir alan eşlemesiyle birlikte PDF, JSON ve STIX 2.1 biçiminde imzalı bir rapor olarak hazırlanır.
+Declare incident, farkına varma anını kaydeder ve ondan üç sayaç işletir: erken uyarı için 24 saat, bildirim için 72 saat ve nihai rapor için bildirimden bir takvim ayı sonrası. Her aşama için PDF, JSON ve STIX 2.1 biçiminde imzalı bir rapor, Direktif'e bir alan eşlemesiyle birlikte planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı.
 
 Bir olayın önemli olup olmadığı ve CSIRT'e veya yetkili makama ne gönderileceği müşterinin kararı ve bildirimidir. Bkz. [Olay Müdahalesi](/tr/docs/incident-response) ve [Olay Raporları](/tr/docs/incident-reports).
 

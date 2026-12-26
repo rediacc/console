@@ -118,7 +118,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF ([Incident reports](/en/docs/incident-reports)). Network flow records are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content ([Forensics](/en/docs/forensics)).
+On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. The three staged reports as signed JSON, STIX 2.1 or PDF are planned and not available yet on the accounts that Rediacc hosts ([Incident reports](/en/docs/incident-reports)). Network flow records are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content ([Forensics](/en/docs/forensics)).
 
 ## Proof
 

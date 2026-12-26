@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Intsidendiaruanded
 
-Deklareeritud intsident ([Intsidentidele reageerimine](/et/docs/incident-response)) loob kolm etapiviisilist aruannet regulaatorile esitamiseks. Rediacc koostab dokumendid tõendite põhjal. See, kas intsident on oluline või teatamisele kuuluv, jääb kliendi hinnangule ja iga aruanne ütleb seda. Rediacc ei esita kliendi nimel midagi.
+Deklareeritud intsident ([Intsidentidele reageerimine](/et/docs/incident-response)) loob kolm etapiviisilist aruannet regulaatorile esitamiseks. Aruanded on kavas ega ole Rediacci majutatud kontodel veel saadaval. Rediacc koostab dokumendid tõendite põhjal. See, kas intsident on oluline või teatamisele kuuluv, jääb kliendi hinnangule ja iga aruanne ütleb seda. Rediacc ei esita kliendi nimel midagi.
 
 ## Etapid
 

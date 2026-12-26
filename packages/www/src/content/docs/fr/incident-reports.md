@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: fr
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Rapports d'incident
 
-Un incident déclaré ([Réponse aux incidents](/fr/docs/incident-response)) produit trois rapports par étapes à déposer auprès d'une autorité de contrôle. Rediacc génère les documents à partir des preuves. Le caractère significatif ou à déclarer d'un incident reste l'appréciation du client, et chaque rapport le précise. Rediacc ne dépose rien au nom du client.
+Un incident déclaré ([Réponse aux incidents](/fr/docs/incident-response)) produit trois rapports par étapes à déposer auprès d'une autorité de contrôle. Les rapports sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Rediacc génère les documents à partir des preuves. Le caractère significatif ou à déclarer d'un incident reste l'appréciation du client, et chaque rapport le précise. Rediacc ne dépose rien au nom du client.
 
 ## Étapes
 

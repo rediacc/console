@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: sl
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 in DORA določata zahteve glede kibernetske varnosti in operativne odpornosti za kritične sektorje in finančni sektor EU. Rediacc zagotavlja tehnične kontrole in dokaze o incidentih. Za razvrstitev med bistvene subjekte, ocene tveganja in prijave ostaja odgovorna organizacija.
@@ -29,7 +29,7 @@ NIS2 in DORA določata zahteve glede kibernetske varnosti in operativne odpornos
 
 ### Poročanje o incidentih
 
-Gumb **Razglasi incident** zabeleži trenutek seznanitve in sproži tri roke: 24 ur za zgodnje opozorilo, 72 ur za priglasitev in en koledarski mesec po priglasitvi za končno poročilo. Vsaka stopnja se pripravi kot podpisano poročilo v PDF, JSON in STIX 2.1, s preslikavo polj na direktivo.
+Gumb »Razglasi incident« zabeleži trenutek seznanitve in sproži tri roke: 24 ur za zgodnje opozorilo, 72 ur za priglasitev in en koledarski mesec po priglasitvi za končno poročilo. Podpisano poročilo za vsako stopnjo v PDF, JSON in STIX 2.1, s preslikavo polj na direktivo, je načrtovano in pri uporabniških računih, ki jih gosti Rediacc, še ni na voljo.
 
 Ali je incident pomemben in kaj se pošlje skupini CSIRT ali pristojnemu organu, presodi in prijavi stranka. Glejte [Odziv na incidente](/sl/docs/incident-response) in [Poročila o incidentih](/sl/docs/incident-reports).
 

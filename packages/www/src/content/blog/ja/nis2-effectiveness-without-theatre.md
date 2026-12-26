@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-有料プランでは、インシデントを宣言すると24時間と72時間の時計が動き出し、最終報告の1か月は通知から数えます。Rediaccは記録された証拠から3段階の報告書を、署名付きJSON、STIX 2.1、PDFとして生成します([インシデント報告](/ja/docs/incident-reports))。ネットワークのフロー記録は、Rediaccがホストするアカウントでは計画段階で、まだ利用できません。フロー記録が示すのは量と宛先であり、内容ではありません([フォレンジック](/ja/docs/forensics))。
+有料プランでは、インシデントを宣言すると24時間と72時間の時計が動き出し、最終報告の1か月は通知から数えます。署名付きJSON、STIX 2.1、PDFの3段階の報告書は、Rediaccがホストするアカウントでは計画段階で、まだ利用できません([インシデント報告](/ja/docs/incident-reports))。ネットワークのフロー記録は、Rediaccがホストするアカウントでは計画段階で、まだ利用できません。フロー記録が示すのは量と宛先であり、内容ではありません([フォレンジック](/ja/docs/forensics))。
 
 ## 証拠
 

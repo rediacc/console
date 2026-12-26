@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore e delle 72 ore, e il mese per la relazione finale decorre dalla notifica. Rediacc genera le tre relazioni previste a partire dalle prove registrate, come JSON firmato, STIX 2.1 o PDF ([Report sugli incidenti](/it/docs/incident-reports)). I record dei flussi di rete sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Mostrano volume e destinazione, non il contenuto ([Analisi forense](/it/docs/forensics)).
+Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore e delle 72 ore, e il mese per la relazione finale decorre dalla notifica. Le tre relazioni a fasi come JSON firmato, STIX 2.1 o PDF sono previste e non sono ancora disponibili sugli account ospitati da Rediacc ([Report sugli incidenti](/it/docs/incident-reports)). I record dei flussi di rete sono previsti e non sono ancora disponibili sugli account ospitati da Rediacc. Mostrano volume e destinazione, non il contenuto ([Analisi forense](/it/docs/forensics)).
 
 ## Prove
 

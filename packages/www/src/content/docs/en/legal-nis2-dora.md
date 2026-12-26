@@ -28,7 +28,7 @@ NIS2 and DORA set cybersecurity and operational resilience requirements for crit
 
 ### Incident reporting
 
-Declare incident records the moment of awareness and runs three clocks from it: 24 hours for the early warning, 72 hours for the notification, and one calendar month after the notification for the final report. Each stage is prepared as a signed report in PDF, JSON and STIX 2.1, with a field map to the Directive.
+Declare incident records the moment of awareness and runs three clocks from it: 24 hours for the early warning, 72 hours for the notification, and one calendar month after the notification for the final report. A signed report for each stage in PDF, JSON and STIX 2.1, with a field map to the Directive, is planned and not available yet on the accounts that Rediacc hosts.
 
 Whether an incident is significant, and what is sent to the CSIRT or competent authority, stays the customer's judgement and filing. See [Incident Response](/en/docs/incident-response) and [Incident Reports](/en/docs/incident-reports).
 

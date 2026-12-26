@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: it
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -30,7 +30,7 @@ La [Direttiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) ri
 
 ### Notifica degli incidenti
 
-Dichiarare un incidente registra il momento della presa di conoscenza e da lì fa partire tre timer: 24 ore per il preallarme, 72 ore per la notifica e un mese di calendario dopo la notifica per il report finale. Ogni fase viene preparata come report firmato in PDF, JSON e STIX 2.1, con una mappa dei campi verso la Direttiva.
+Dichiarare un incidente registra il momento della presa di conoscenza e da lì fa partire tre timer: 24 ore per il preallarme, 72 ore per la notifica e un mese di calendario dopo la notifica per il report finale. Un report firmato per ogni fase in PDF, JSON e STIX 2.1, con una mappa dei campi verso la Direttiva, è previsto e non è ancora disponibile sugli account ospitati da Rediacc.
 
 Stabilire se un incidente sia significativo, e cosa venga inviato al CSIRT o all'autorità competente, resta una valutazione e una notifica del cliente. Vedi [Risposta agli incidenti](/it/docs/incident-response) e [Report di incidente](/it/docs/incident-reports).
 

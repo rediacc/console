@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: tr
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Olay raporları
 
-Bildirilmiş bir olay ([Olay müdahalesi](/en/docs/incident-response)), bir düzenleyici kuruma sunulmak üzere üç aşamalı rapor üretir. Rediacc belgeleri kanıttan oluşturur. Bir olayın önemli veya bildirilebilir olup olmadığı müşterinin kararı olarak kalır ve her rapor bunu belirtir. Rediacc müşteri adına hiçbir şey sunmaz.
+Bildirilmiş bir olay ([Olay müdahalesi](/en/docs/incident-response)), bir düzenleyici kuruma sunulmak üzere üç aşamalı rapor üretir. Raporlar planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Rediacc belgeleri kanıttan oluşturur. Bir olayın önemli veya bildirilebilir olup olmadığı müşterinin kararı olarak kalır ve her rapor bunu belirtir. Rediacc müşteri adına hiçbir şey sunmaz.
 
 ## Aşamalar
 

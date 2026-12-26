@@ -22,7 +22,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "0c292d142c9c1d3c"
+sourceHash: "bd7593b2502f9cac"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -114,7 +114,7 @@ Parem veerg on pikem kui vasak. Just selline on ausalt öeldes NIS2 hind.
 | Testandmete või maskeerimise litsents | Personali koolitus ja teadlikkus (artikkel 21(2)(g)) |
 | Varundustarnija kiirtaaste litsents | Ettevõtteülene MFA; Rediacc pakub oma portaalile autentimisrakendusega 2FA-d, mitte ettevõtte MFA platvormi |
 | | Läbistustestid; Rediacc annab sihtkeskkonna, mitte testimist |
-| | SIEM ja SOC artikli 23 jaoks; tasulistel pakettidel lisab Rediacc intsidendi ajajoone ja allkirjastatud etapiviisiliste aruannete mustandid (voogude kirjed on kavas), mitte operatiivset aruandluskihti |
+| | SIEM ja SOC artikli 23 jaoks; tasulistel pakettidel lisab Rediacc intsidendi ajajoone (voogude kirjed ja allkirjastatud etapiviisiliste aruannete mustandid on kavas), mitte operatiivset aruandluskihti |
 | | IaaS-pakkuja; Rediacc töötab infrastruktuuril, mitte selle asemel |
 | | Inimesed, kes programmi juhivad |
 

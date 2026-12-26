@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: de
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -30,7 +30,7 @@ Die [Richtlinie (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) 
 
 ### Meldung von Vorfällen
 
-Declare incident hält den Zeitpunkt der Kenntnis fest und lässt von dort drei Uhren laufen: 24 Stunden für die Frühwarnung, 72 Stunden für die Meldung und einen Kalendermonat nach der Meldung für den Abschlussbericht. Jede Stufe wird als signierter Bericht in PDF, JSON und STIX 2.1 vorbereitet, mit einer Feldzuordnung zur Richtlinie.
+Declare incident hält den Zeitpunkt der Kenntnis fest und lässt von dort drei Uhren laufen: 24 Stunden für die Frühwarnung, 72 Stunden für die Meldung und einen Kalendermonat nach der Meldung für den Abschlussbericht. Ein signierter Bericht für jede Stufe in PDF, JSON und STIX 2.1, mit einer Feldzuordnung zur Richtlinie, ist geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar.
 
 Ob ein Vorfall erheblich ist und was an das CSIRT oder die zuständige Behörde gesendet wird, bleibt Einschätzung und Meldung des Kunden. Siehe [Reaktion auf Vorfälle](/de/docs/incident-response) und [Vorfallberichte](/de/docs/incident-reports).
 

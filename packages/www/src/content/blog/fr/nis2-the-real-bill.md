@@ -22,7 +22,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "0c292d142c9c1d3c"
+sourceHash: "bd7593b2502f9cac"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -114,7 +114,7 @@ La colonne de droite est plus longue que celle de gauche. C'est la forme honnêt
 | Licence de données de test ou de masquage | Formation et sensibilisation du personnel (Article 21(2)(g)) |
 | Licence de restauration instantanée chez l'éditeur de sauvegarde | MFA à l'échelle de l'entreprise ; Rediacc propose une 2FA par application d'authentification pour son propre portail, pas une plateforme de MFA d'entreprise |
 | | Tests d'intrusion ; Rediacc fournit l'environnement cible, pas les tests |
-| | SIEM et SOC pour l'Article 23 ; sur les forfaits payants, Rediacc ajoute une chronologie d'incident et des brouillons signés des rapports successifs (les enregistrements de flux sont en projet), pas la couche opérationnelle de notification |
+| | SIEM et SOC pour l'Article 23 ; sur les forfaits payants, Rediacc ajoute une chronologie d'incident (les enregistrements de flux et les brouillons signés des rapports successifs sont en projet), pas la couche opérationnelle de notification |
 | | Le fournisseur IaaS ; Rediacc tourne sur l'infrastructure, pas à sa place |
 | | Les personnes qui pilotent le programme |
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: nl
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 en DORA stellen eisen aan cyberbeveiliging en operationele weerbaarheid voor kritieke sectoren en de financiële sector van de EU. Rediacc levert technische maatregelen en bewijs bij incidenten. De indeling als essentiële entiteit, risicobeoordelingen en meldingen blijven bij de organisatie.
@@ -29,7 +29,7 @@ NIS2 en DORA stellen eisen aan cyberbeveiliging en operationele weerbaarheid voo
 
 ### Incidenten melden
 
-Als u een incident meldt, wordt het moment van kennisneming vastgelegd en lopen vanaf daar drie klokken: 24 uur voor de vroegtijdige waarschuwing, 72 uur voor de melding en één kalendermaand na de melding voor het eindverslag. Elke fase wordt voorbereid als ondertekend rapport in pdf, JSON en STIX 2.1, met een veldtoewijzing aan de richtlijn.
+Als u een incident meldt, wordt het moment van kennisneming vastgelegd en lopen vanaf daar drie klokken: 24 uur voor de vroegtijdige waarschuwing, 72 uur voor de melding en één kalendermaand na de melding voor het eindverslag. Een ondertekend rapport voor elke fase in pdf, JSON en STIX 2.1, met een veldtoewijzing aan de richtlijn, is gepland en nog niet beschikbaar voor de accounts die Rediacc host.
 
 De klant beoordeelt zelf of een incident significant is, en bepaalt en verstuurt zelf wat naar het CSIRT of de bevoegde autoriteit gaat. Zie [Incidentrespons](/nl/docs/incident-response) en [Incidentrapporten](/nl/docs/incident-reports).
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: pt
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -30,7 +30,7 @@ A [Diretiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) abra
 
 ### Notificação de incidentes
 
-Declarar um incidente regista o momento do conhecimento e executa três relógios a partir dele: 24 horas para o alerta precoce, 72 horas para a notificação e um mês civil após a notificação para o relatório final. Cada fase é preparada como um relatório assinado em PDF, JSON e STIX 2.1, com um mapa de campos para a Diretiva.
+Declarar um incidente regista o momento do conhecimento e executa três relógios a partir dele: 24 horas para o alerta precoce, 72 horas para a notificação e um mês civil após a notificação para o relatório final. Um relatório assinado para cada fase em PDF, JSON e STIX 2.1, com um mapa de campos para a Diretiva, está planeado e ainda não está disponível nas contas alojadas pela Rediacc.
 
 Saber se um incidente é significativo, e o que é enviado à CSIRT ou à autoridade competente, continua a ser uma avaliação e uma apresentação do cliente. Consulte [Resposta a Incidentes](/pt/docs/incident-response) e [Relatórios de Incidentes](/pt/docs/incident-reports).
 

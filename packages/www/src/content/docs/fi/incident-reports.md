@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: fi
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Poikkeamaraportit
 
-Ilmoitetusta poikkeamasta ([Poikkeamiin reagointi](/fi/docs/incident-response)) syntyy kolme vaiheittaista raporttia viranomaiselle toimitettavaksi. Rediacc laatii asiakirjat näytön perusteella. Asiakas arvioi itse, onko poikkeama merkittävä tai ilmoitettava, ja jokaisessa raportissa todetaan tämä. Rediacc ei toimita mitään asiakkaan puolesta.
+Ilmoitetusta poikkeamasta ([Poikkeamiin reagointi](/fi/docs/incident-response)) syntyy kolme vaiheittaista raporttia viranomaiselle toimitettavaksi. Raportit ovat suunnitteilla eivätkä vielä saatavilla Rediaccin ylläpitämillä tileillä. Rediacc laatii asiakirjat näytön perusteella. Asiakas arvioi itse, onko poikkeama merkittävä tai ilmoitettava, ja jokaisessa raportissa todetaan tämä. Rediacc ei toimita mitään asiakkaan puolesta.
 
 ## Vaiheet
 

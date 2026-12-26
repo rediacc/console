@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 11
 language: ja
-sourceHash: "f5faa4112d01ef98"
-sourceCommit: "ebe3ec785a8b360b3ebce541b408606fef60f048"
+sourceHash: "01702701d9dd815b"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # インシデントレポート
 
-宣言されたインシデント（[インシデント対応](/ja/docs/incident-response)）からは、規制当局への提出用に、3段階のレポートが作成されます。Rediaccは、証拠からこれらの文書を生成します。インシデントが重大か、報告対象かの判断は、あくまでお客様が行い、すべてのレポートにその旨が記載されます。Rediaccがお客様に代わって提出することはありません。
+宣言されたインシデント（[インシデント対応](/ja/docs/incident-response)）からは、規制当局への提出用に、3段階のレポートが作成されます。これらのレポートは、Rediaccがホストするアカウントでは計画段階で、まだ利用できません。Rediaccは、証拠からこれらの文書を生成します。インシデントが重大か、報告対象かの判断は、あくまでお客様が行い、すべてのレポートにその旨が記載されます。Rediaccがお客様に代わって提出することはありません。
 
 ## 段階
 

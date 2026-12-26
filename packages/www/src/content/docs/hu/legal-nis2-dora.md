@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: hu
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 A NIS2 és a DORA kiberbiztonsági és működési rezilienciára vonatkozó követelményeket ír elő a kritikus ágazatok és az EU pénzügyi szektora számára. A Rediacc műszaki kontrollokat és incidensbizonyítékokat biztosít. Az alapvető szervezetté minősítés, a kockázatértékelés és a bejelentések a szervezet feladatai maradnak.
@@ -29,7 +29,7 @@ Az [(EU) 2022/2555 irányelv](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) az
 
 ### Incidensbejelentés
 
-Az incidens rögzítése feljegyzi a tudomásszerzés pillanatát, és három határidőt indít tőle: 24 óra a korai előrejelzésre, 72 óra a bejelentésre, és a bejelentéstől számított egy naptári hónap a zárójelentésre. Minden szakasz aláírt jelentésként készül el PDF, JSON és STIX 2.1 formátumban, az irányelvhez tartozó mezőleképezéssel.
+Az incidens rögzítése feljegyzi a tudomásszerzés pillanatát, és három határidőt indít tőle: 24 óra a korai előrejelzésre, 72 óra a bejelentésre, és a bejelentéstől számított egy naptári hónap a zárójelentésre. A szakaszonkénti aláírt jelentés PDF, JSON és STIX 2.1 formátumban, az irányelvhez tartozó mezőleképezéssel, a Rediacc által üzemeltetett fiókokban tervben van, de még nem elérhető.
 
 Az ügyfél ítéli meg, hogy az incidens jelentős-e, és hogy mit küld a CSIRT-nek vagy az illetékes hatóságnak. A bejelentést is ő teszi meg. Lásd: [Incidenskezelés](/hu/docs/incident-response) és [Incidensjelentések](/hu/docs/incident-reports).
 

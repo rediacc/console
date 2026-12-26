@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: ro
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Rapoarte de incident
 
-Un incident declarat ([Răspunsul la incidente](/ro/docs/incident-response)) produce trei rapoarte pe etape, de depus la o autoritate de reglementare. Rediacc generează documentele din dovezi. Decizia dacă un incident este semnificativ sau trebuie raportat rămâne a clientului, iar fiecare raport precizează acest lucru. Rediacc nu depune nimic în numele clientului.
+Un incident declarat ([Răspunsul la incidente](/ro/docs/incident-response)) produce trei rapoarte pe etape, de depus la o autoritate de reglementare. Rapoartele sunt planificate și încă indisponibile în conturile găzduite de Rediacc. Rediacc generează documentele din dovezi. Decizia dacă un incident este semnificativ sau trebuie raportat rămâne a clientului, iar fiecare raport precizează acest lucru. Rediacc nu depune nimic în numele clientului.
 
 ## Etape
 

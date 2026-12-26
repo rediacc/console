@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: ro
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 și DORA stabilesc cerințe de securitate cibernetică și de reziliență operațională pentru sectoarele critice și pentru sectorul financiar din UE. Rediacc oferă controale tehnice și dovezi pentru incidente. Încadrarea ca entitate esențială, evaluările de risc și raportările rămân în sarcina organizației.
@@ -29,7 +29,7 @@ NIS2 și DORA stabilesc cerințe de securitate cibernetică și de reziliență 
 
 ### Raportarea incidentelor
 
-Butonul **Declarare incident** înregistrează momentul în care ați luat la cunoștință și pornește de la el trei termene: 24 de ore pentru avertizarea timpurie, 72 de ore pentru notificare și o lună calendaristică după notificare pentru raportul final. Fiecare etapă este pregătită ca raport semnat în PDF, JSON și STIX 2.1, cu o corespondență a câmpurilor cu directiva.
+Butonul Declarare incident înregistrează momentul în care ați luat la cunoștință și pornește de la el trei termene: 24 de ore pentru avertizarea timpurie, 72 de ore pentru notificare și o lună calendaristică după notificare pentru raportul final. Un raport semnat pentru fiecare etapă în PDF, JSON și STIX 2.1, cu o corespondență a câmpurilor cu directiva, este planificat și încă indisponibil în conturile găzduite de Rediacc.
 
 Dacă un incident este semnificativ și ce se trimite către CSIRT sau autoritatea competentă rămân la aprecierea și în raportarea clientului. Consultați [Răspunsul la incidente](/ro/docs/incident-response) și [Rapoarte de incident](/ro/docs/incident-reports).
 

@@ -28,7 +28,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -126,7 +126,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-في الخطط المدفوعة، تبدأ الحادثة المُعلنة مؤقتَي الـ 24 ساعة والـ 72 ساعة، ويُحتسب شهر التقرير النهائي من الإخطار. ويولّد Rediacc التقارير المرحلية الثلاثة من الأدلة المسجّلة بصيغة JSON موقّعة أو STIX 2.1 أو PDF ([تقارير الحوادث](/ar/docs/incident-reports)). سجلات تدفق الشبكة مخطط لها وغير متاحة بعد في الحسابات التي تستضيفها Rediacc. وهي تُظهر الحجم والوجهة، لا المحتوى ([التحليل الجنائي](/ar/docs/forensics)).
+في الخطط المدفوعة، تبدأ الحادثة المُعلنة مؤقتَي الـ 24 ساعة والـ 72 ساعة، ويُحتسب شهر التقرير النهائي من الإخطار. والتقارير المرحلية الثلاثة بصيغة JSON موقّعة أو STIX 2.1 أو PDF مخطط لها وغير متاحة بعد في الحسابات التي تستضيفها Rediacc ([تقارير الحوادث](/ar/docs/incident-reports)). سجلات تدفق الشبكة مخطط لها وغير متاحة بعد في الحسابات التي تستضيفها Rediacc. وهي تُظهر الحجم والوجهة، لا المحتوى ([التحليل الجنائي](/ar/docs/forensics)).
 
 ## الإثبات
 

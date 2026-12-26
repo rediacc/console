@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-在付费方案中，宣布一起事件后会启动 24 小时和 72 小时两个计时器，最终报告的一个月期限则从事件通报起算。Rediacc 会根据记录下来的证据，生成三份分阶段报告，格式可以是已签名的 JSON、STIX 2.1 或 PDF（[事件报告](/zh/docs/incident-reports)）。网络流量记录正在计划中，在 Rediacc 托管的账户上尚不可用。它们显示的是流量大小和目的地，而不是内容（[取证](/zh/docs/forensics)）。
+在付费方案中，宣布一起事件后会启动 24 小时和 72 小时两个计时器，最终报告的一个月期限则从事件通报起算。三份格式为已签名的 JSON、STIX 2.1 或 PDF 的分阶段报告正在计划中，在 Rediacc 托管的账户上尚不可用（[事件报告](/zh/docs/incident-reports)）。网络流量记录正在计划中，在 Rediacc 托管的账户上尚不可用。它们显示的是流量大小和目的地，而不是内容（[取证](/zh/docs/forensics)）。
 
 ## 实测证据
 

@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: id
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # Laporan insiden
 
-Insiden yang telah dinyatakan ([Respons insiden](/id/docs/incident-response)) menghasilkan tiga laporan bertahap untuk disampaikan kepada regulator. Rediacc membuat dokumennya dari bukti. Apakah suatu insiden signifikan atau wajib dilaporkan tetap merupakan penilaian pelanggan, dan setiap laporan menyatakannya. Rediacc tidak menyampaikan apa pun atas nama pelanggan.
+Insiden yang telah dinyatakan ([Respons insiden](/id/docs/incident-response)) menghasilkan tiga laporan bertahap untuk disampaikan kepada regulator. Pada akun yang di-hosting Rediacc, laporan ini direncanakan dan belum tersedia. Rediacc membuat dokumennya dari bukti. Apakah suatu insiden signifikan atau wajib dilaporkan tetap merupakan penilaian pelanggan, dan setiap laporan menyatakannya. Rediacc tidak menyampaikan apa pun atas nama pelanggan.
 
 ## Tahapan
 

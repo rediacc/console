@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 11
 language: zh-Hant
-sourceHash: "f5faa4112d01ef98"
+sourceHash: "01702701d9dd815b"
 ---
 
 # 事件報告
 
-已宣告的事件（[事件應變](/zh-Hant/docs/incident-response)）會產生三個階段的報告，用於向主管機關申報。Rediacc 根據證據產生這些文件。事件是否重大或是否需要通報，仍由客戶判斷，每份報告都會註明這一點。Rediacc 不會代表客戶向任何機關申報。
+已宣告的事件（[事件應變](/zh-Hant/docs/incident-response)）會產生三個階段的報告，用於向主管機關申報。在 Rediacc 代管的帳戶上，這些報告規劃中，尚未提供。Rediacc 根據證據產生這些文件。事件是否重大或是否需要通報，仍由客戶判斷，每份報告都會註明這一點。Rediacc 不會代表客戶向任何機關申報。
 
 ## 階段
 

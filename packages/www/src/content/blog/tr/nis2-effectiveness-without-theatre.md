@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Ücretli planlarda, ilan edilen bir olay 24 saatlik ve 72 saatlik sayaçları başlatır; nihai rapor için bir aylık süre ise bildirimden itibaren işler. Rediacc kaydedilen kanıtlardan üç aşamalı raporu imzalı JSON, STIX 2.1 ya da PDF olarak üretir ([Olay raporları](/tr/docs/incident-reports)). Ağ akış kayıtları planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Bu kayıtlar içeriği değil, hacmi ve hedefi gösterir ([Adli inceleme](/tr/docs/forensics)).
+Ücretli planlarda, ilan edilen bir olay 24 saatlik ve 72 saatlik sayaçları başlatır; nihai rapor için bir aylık süre ise bildirimden itibaren işler. İmzalı JSON, STIX 2.1 ya da PDF biçimindeki aşamalı üç rapor planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı ([Olay raporları](/tr/docs/incident-reports)). Ağ akış kayıtları planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Bu kayıtlar içeriği değil, hacmi ve hedefi gösterir ([Adli inceleme](/tr/docs/forensics)).
 
 ## Kanıt
 

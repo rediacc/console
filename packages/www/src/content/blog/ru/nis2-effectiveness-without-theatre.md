@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "649bd2e37a1cd569"
+sourceHash: "b6c6d7664b2ce7e2"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-На платных тарифах объявленный инцидент запускает отсчёты на 24 часа и 72 часа, а месяц на итоговый отчёт отсчитывается с момента уведомления. Rediacc формирует три поэтапных отчёта из записанных улик в виде подписанного JSON, STIX 2.1 или PDF ([Отчёты об инцидентах](/ru/docs/incident-reports)). Записи сетевых потоков запланированы и пока недоступны на аккаунтах, которые размещает Rediacc. Они показывают объём и назначение, но не содержимое ([Форензика](/ru/docs/forensics)).
+На платных тарифах объявленный инцидент запускает отсчёты на 24 часа и 72 часа, а месяц на итоговый отчёт отсчитывается с момента уведомления. Три поэтапных отчёта в виде подписанного JSON, STIX 2.1 или PDF запланированы и пока недоступны на аккаунтах, которые размещает Rediacc ([Отчёты об инцидентах](/ru/docs/incident-reports)). Записи сетевых потоков запланированы и пока недоступны на аккаунтах, которые размещает Rediacc. Они показывают объём и назначение, но не содержимое ([Форензика](/ru/docs/forensics)).
 
 ## Доказательства
 

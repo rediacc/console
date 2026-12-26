@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: fr
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -30,7 +30,7 @@ La [Directive (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) co
 
 ### Notification des incidents
 
-Déclarer un incident enregistre le moment de la prise de connaissance et fait courir trois horloges à partir de là : 24 heures pour l'alerte précoce, 72 heures pour la notification, et un mois calendaire après la notification pour le rapport final. Chaque étape est préparée sous forme de rapport signé en PDF, JSON et STIX 2.1, avec une table de correspondance des champs vers la directive.
+Déclarer un incident enregistre le moment de la prise de connaissance et fait courir trois horloges à partir de là : 24 heures pour l'alerte précoce, 72 heures pour la notification, et un mois calendaire après la notification pour le rapport final. Un rapport signé pour chaque étape en PDF, JSON et STIX 2.1, avec une table de correspondance des champs vers la directive, est prévu et n'est pas encore disponible sur les comptes que Rediacc héberge.
 
 Le caractère significatif d'un incident, et ce qui est transmis au CSIRT ou à l'autorité compétente, restent l'appréciation et la déclaration du client. Voir [Réponse aux incidents](/fr/docs/incident-response) et [Rapports d'incident](/fr/docs/incident-reports).
 

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: lv
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 un DORA nosaka kiberdrošības un darbības noturības prasības kritiskajām nozarēm un ES finanšu sektoram. Rediacc nodrošina tehniskos kontroles pasākumus un pierādījumus par incidentiem. Atzīšana par būtisku vienību, riska novērtējumi un iesniegumi iestādēm paliek organizācijas ziņā.
@@ -29,7 +29,7 @@ NIS2 un DORA nosaka kiberdrošības un darbības noturības prasības kritiskaj�
 
 ### Ziņošana par incidentiem
 
-Incidenta deklarēšana reģistrē brīdi, kad par to kļuva zināms, un no tā skaita trīs termiņus: 24 stundas agrīnajam brīdinājumam, 72 stundas paziņojumam un vienu kalendāro mēnesi pēc paziņojuma galīgajam ziņojumam. Katrā posmā sagatavo parakstītu ziņojumu PDF, JSON un STIX 2.1 formātā ar lauku atbilstību direktīvai.
+Incidenta deklarēšana reģistrē brīdi, kad par to kļuva zināms, un no tā skaita trīs termiņus: 24 stundas agrīnajam brīdinājumam, 72 stundas paziņojumam un vienu kalendāro mēnesi pēc paziņojuma galīgajam ziņojumam. Parakstīts ziņojums katram posmam PDF, JSON un STIX 2.1 formātā ar lauku atbilstību direktīvai ir plānots un vēl nav pieejams Rediacc mitinātajos kontos.
 
 Vai incidents ir būtisks un ko nosūtīt CSIRT vai kompetentajai iestādei, izlemj klients, un viņš pats arī iesniedz ziņojumu. Skatiet [Reaģēšana uz incidentiem](/lv/docs/incident-response) un [Incidentu ziņojumi](/lv/docs/incident-reports).
 

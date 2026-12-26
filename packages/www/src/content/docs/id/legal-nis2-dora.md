@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: id
-sourceHash: "d4e6bb4cc1513199"
+sourceHash: "8703b08bc5497725"
 ---
 
 NIS2 dan DORA menetapkan persyaratan keamanan siber dan ketahanan operasional untuk sektor kritis dan sektor keuangan Uni Eropa. Rediacc menyediakan kontrol teknis dan bukti insiden. Klasifikasi sebagai entitas esensial, penilaian risiko, dan pelaporan tetap menjadi urusan organisasi.
@@ -29,7 +29,7 @@ NIS2 dan DORA menetapkan persyaratan keamanan siber dan ketahanan operasional un
 
 ### Pelaporan insiden
 
-Saat insiden dinyatakan, waktu insiden diketahui dicatat dan dijalankan tiga penghitung waktu sejak saat itu: 24 jam untuk peringatan dini, 72 jam untuk pemberitahuan, dan satu bulan kalender setelah pemberitahuan untuk laporan akhir. Setiap tahap disiapkan sebagai laporan bertanda tangan dalam PDF, JSON, dan STIX 2.1, dengan peta kolom ke Direktif.
+Saat insiden dinyatakan, waktu insiden diketahui dicatat dan dijalankan tiga penghitung waktu sejak saat itu: 24 jam untuk peringatan dini, 72 jam untuk pemberitahuan, dan satu bulan kalender setelah pemberitahuan untuk laporan akhir. Laporan bertanda tangan untuk setiap tahap dalam PDF, JSON, dan STIX 2.1, dengan peta kolom ke Direktif, direncanakan dan belum tersedia pada akun yang di-hosting Rediacc.
 
 Apakah suatu insiden signifikan, dan apa yang dikirim ke CSIRT atau otoritas berwenang, tetap menjadi penilaian dan pelaporan pelanggan. Lihat [Respons Insiden](/id/docs/incident-response) dan [Laporan Insiden](/id/docs/incident-reports).
 

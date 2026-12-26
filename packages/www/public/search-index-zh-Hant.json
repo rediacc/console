@@ -988,7 +988,7 @@
   {
     "id": "search-5069",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content (Forensics).",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. The three staged reports as signed JSON, STIX 2.1 or PDF are planned and not available yet on the accounts that Rediacc hosts (Incident reports). Network flow records are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content (Forensics).",
     "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/zh-Hant/blog/nis2-effectiveness-without-theatre",
@@ -1390,7 +1390,7 @@
   {
     "id": "search-5105",
     "content": "Limits",
-    "body": "The right column is longer than the left. That is the honest shape of what NIS2 costs. | Removed by Rediacc | Still on the budget, line by line | |---|---| | Backup vendor licence | GRC platform for the supplier register, control attestation, evidence collection and SOC 2 or ISO 27001 audit support | | DR-site contract or DR-as-a-service | Certification audits (ISO 27001, SOC 2, BSI C5); Rediacc itself is not certified yet | | Test-data or masking licence | Personnel training and awareness (Article 21(2)(g)) | | Instant-recovery licence at the backup vendor | Company-wide MFA; Rediacc offers authenticator-app 2FA for its own portal, not a corporate MFA platform | | | Pen testing; Rediacc gives the target environment, not the testing | | | SIEM and SOC for Article 23; on paid plans Rediacc adds an incident timeline and signed staged report drafts (flow records are planned), not the operational reporting layer | | | The IaaS provider; Rediacc runs on infrastructure, not instead of it | | | The people who run the programme | Masking is also not replaced where a team needs anonymised data for developers outside the production trust boundary: a fork is a copy of production, with production's data. A buyer who concludes that Rediacc replaces the GRC platform will disappoint the auditor; the two do different jobs.",
+    "body": "The right column is longer than the left. That is the honest shape of what NIS2 costs. | Removed by Rediacc | Still on the budget, line by line | |---|---| | Backup vendor licence | GRC platform for the supplier register, control attestation, evidence collection and SOC 2 or ISO 27001 audit support | | DR-site contract or DR-as-a-service | Certification audits (ISO 27001, SOC 2, BSI C5); Rediacc itself is not certified yet | | Test-data or masking licence | Personnel training and awareness (Article 21(2)(g)) | | Instant-recovery licence at the backup vendor | Company-wide MFA; Rediacc offers authenticator-app 2FA for its own portal, not a corporate MFA platform | | | Pen testing; Rediacc gives the target environment, not the testing | | | SIEM and SOC for Article 23; on paid plans Rediacc adds an incident timeline (flow records and signed staged report drafts are planned), not the operational reporting layer | | | The IaaS provider; Rediacc runs on infrastructure, not instead of it | | | The people who run the programme | Masking is also not replaced where a team needs anonymised data for developers outside the production trust boundary: a fork is a copy of production, with production's data. A buyer who concludes that Rediacc replaces the GRC platform will disappoint the auditor; the two do different jobs.",
     "excerpt": "The right column is longer than the left. That is the honest shape of what NIS2 costs. | Removed by Rediacc | Still on the budget, line by line | |---...",
     "category": "Blog",
     "page": "/zh-Hant/blog/nis2-the-real-bill",
@@ -8173,8 +8173,8 @@
   {
     "id": "search-69491",
     "content": "事件報告：分階段、經簽署且可驗證",
-    "body": "# 事件報告 已宣告的事件（事件應變）會產生三個階段的報告，用於向主管機關申報。Rediacc 根據證據產生這些文件。事件是否重大或是否需要通報，仍由客戶判斷，每份報告都會註明這一點。Rediacc 不會代表客戶向任何機關申報。",
-    "excerpt": "# 事件報告 已宣告的事件（事件應變）會產生三個階段的報告，用於向主管機關申報。Rediacc 根據證據產生這些文件。事件是否重大或是否需要通報，仍由客戶判斷，每份報告都會註明這一點。Rediacc 不會代表客戶向任何機關申報。",
+    "body": "# 事件報告 已宣告的事件（事件應變）會產生三個階段的報告，用於向主管機關申報。在 Rediacc 代管的帳戶上，這些報告規劃中，尚未提供。Rediacc 根據證據產生這些文件。事件是否重大或是否需要通報，仍由客戶判斷，每份報告都會註明這一點。Rediacc 不會代表客戶向任何機關申報。",
+    "excerpt": "# 事件報告 已宣告的事件（事件應變）會產生三個階段的報告，用於向主管機關申報。在 Rediacc 代管的帳戶上，這些報告規劃中，尚未提供。Rediacc 根據證據產生這些文件。事件是否重大或是否需要通報，仍由客戶判斷，每份報告都會註明這一點。Rediacc 不會代表客戶向任何機關申報。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/incident-reports",
     "path": "docs.incident-reports.content",
@@ -9731,8 +9731,8 @@
   {
     "id": "search-69630",
     "content": "事件通報",
-    "body": "宣告事件會記錄知悉的時間點，並由此啟動三個計時：早期預警 24 小時、通報 72 小時，以及通報後一個曆月內提交最終報告。每個階段都會製作成 PDF、JSON 與 STIX 2.1 格式的簽署報告，並附上與 NIS2 指令欄位的對照表。 事件是否重大，以及要向 CSIRT 或主管機關送出什麼內容，仍由客戶判斷並申報。請參閱事件應變與事件報告。",
-    "excerpt": "宣告事件會記錄知悉的時間點，並由此啟動三個計時：早期預警 24 小時、通報 72 小時，以及通報後一個曆月內提交最終報告。每個階段都會製作成 PDF、JSON 與 STIX 2.1 格式的簽署報告，並附上與 NIS2 指令欄位的對照表。 事件是否重大，以及要向 CSIRT 或主管機關送出什麼內容，仍...",
+    "body": "宣告事件會記錄知悉的時間點，並由此啟動三個計時：早期預警 24 小時、通報 72 小時，以及通報後一個曆月內提交最終報告。每個階段的簽署報告（PDF、JSON 與 STIX 2.1 格式，附與指令欄位的對照表）規劃中，在 Rediacc 代管的帳戶上尚未提供。 事件是否重大，以及要向 CSIRT 或主管機關送出什麼內容，仍由客戶判斷並申報。請參閱事件應變與事件報告。",
+    "excerpt": "宣告事件會記錄知悉的時間點，並由此啟動三個計時：早期預警 24 小時、通報 72 小時，以及通報後一個曆月內提交最終報告。每個階段的簽署報告（PDF、JSON 與 STIX 2.1 格式，附與指令欄位的對照表）規劃中，在 Rediacc 代管的帳戶上尚未提供。 事件是否重大，以及要向 CSIRT 或...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/legal-nis2-dora",
     "fragment": "incident-reporting",
