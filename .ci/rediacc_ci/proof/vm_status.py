@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import importlib
-import subprocess
 import sys
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -22,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci import log, paths
 from rediacc_ci import well_known as WK
 from rediacc_ci.core import gh_retry
+from rediacc_ci.dev import git_bounded
 
 if TYPE_CHECKING:
     import pathlib
@@ -104,11 +104,10 @@ def judge(root: pathlib.Path, head: str, base_ref: str = BASE_REF) -> Judged:
 
 
 def _resolves(root: pathlib.Path, head: str) -> bool:
-    done = subprocess.run(
+    done = git_bounded.run(
         ["git", "-C", str(root), "rev-parse", "-q", "--verify", "%s^{commit}" % head],
         capture_output=True,
         text=True,
-        check=False,
     )
     return done.returncode == 0
 

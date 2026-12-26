@@ -17,10 +17,11 @@ from __future__ import annotations
 import ast
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any, NamedTuple
+
+from rediacc_ci.dev import git_bounded
 
 ROOT = Path(__file__).resolve().parents[3]
 BWS_MAP_REL = ".ci/config/bws-secret-map.json"
@@ -76,8 +77,8 @@ def _json(root: Path, rel: str) -> dict[str, Any]:
 
 
 def _ls_files(directory: Path) -> list[str]:
-    proc = subprocess.run(
-        ["git", "-C", str(directory), "ls-files", "-z"], capture_output=True, text=True, check=False
+    proc = git_bounded.run(
+        ["git", "-C", str(directory), "ls-files", "-z"], capture_output=True, text=True
     )
     if proc.returncode != 0:
         raise GateError(

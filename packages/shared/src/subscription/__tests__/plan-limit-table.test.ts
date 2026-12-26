@@ -179,7 +179,15 @@ describe('the stale per-plan machine constant is gone', () => {
   const STALE = new RegExp(`\\b(${'PLAN_MAX_' + 'MACHINES'}|${'getMax' + 'Machines'})\\b`);
   const here = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(here, '../../../../..');
-  const SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.wrangler', 'coverage']);
+  const SKIP_DIRS = new Set([
+    'node_modules',
+    'dist',
+    '.astro',
+    '.wrangler',
+    'coverage',
+    'reports',
+    'test-results',
+  ]);
 
   function walk(dir: string, out: string[]): void {
     const entries = fs
