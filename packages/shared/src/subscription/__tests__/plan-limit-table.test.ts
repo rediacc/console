@@ -179,20 +179,17 @@ describe('the stale per-plan machine constant is gone', () => {
   const STALE = new RegExp(`\\b(${'PLAN_MAX_' + 'MACHINES'}|${'getMax' + 'Machines'})\\b`);
   const here = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(here, '../../../../..');
-  const SKIP_DIRS = new Set([
-    'node_modules',
-    'dist',
-    '.astro',
-    '.wrangler',
-    'coverage',
-    'reports',
-    'test-results',
-  ]);
+  const SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.wrangler', 'coverage']);
+  // What a run of the machine tests leaves behind, by its place: a folder of that name elsewhere is source.
+  const LEFTOVERS = new Set(
+    ['reports', 'test-results'].map((name) => path.join(repoRoot, 'packages/e2e-tests', name))
+  );
 
   function walk(dir: string, out: string[]): void {
     const entries = fs
       .readdirSync(dir, { withFileTypes: true })
-      .filter((e) => !SKIP_DIRS.has(e.name) && !e.name.startsWith('.'));
+      .filter((e) => !(SKIP_DIRS.has(e.name) || e.name.startsWith('.')))
+      .filter((e) => !LEFTOVERS.has(path.join(dir, e.name)));
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full, out);
