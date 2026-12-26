@@ -183,6 +183,7 @@ async function interactiveConfirmation(changes: RsyncChanges): Promise<boolean> 
 
   const ask = (): Promise<string> =>
     askWhileSeen(
+      'stdout',
       () =>
         new Promise((resolveAnswer) => {
           rl.question(t('prompts.syncConfirm'), (answer) => {

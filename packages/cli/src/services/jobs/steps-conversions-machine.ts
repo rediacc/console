@@ -131,7 +131,7 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'ensureMachineDns',
     'success',
-    ['machine'],
+    ['machine', 'onRefusal'],
     () => import('../provision/infra-provision.js'),
     true
   ),

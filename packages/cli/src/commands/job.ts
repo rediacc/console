@@ -431,7 +431,7 @@ async function runJobWait(requested: string, options: JobCommandOptions): Promis
 
 /**
  * What the steps behind a job that succeeded make of the exit code. A script goes on after a 0, so one that is still owed
- * is no 0, and neither is what a step has found out itself, such as a check that failed.
+ * is no 0 but the code it failed with, and neither is what a step has found out itself, such as a check that failed.
  */
 function stepsExitCode(steps: StepRunReport, jobId: string): number {
   // An open step has said itself what it waits for, and a job that is gone from its machine has been named too.
@@ -439,7 +439,9 @@ function stepsExitCode(steps: StepRunReport, jobId: string): number {
   if (left.length > 0) {
     outputService.warn(t('commands.job.wait.stepsLeft', { jobId, steps: left.join(', ') }));
   }
-  if (outstandingSteps(steps).length > 0 || steps.abandoned) return EXIT_CODES.GENERAL_ERROR;
+  if (outstandingSteps(steps).length > 0 || steps.abandoned) {
+    return steps.exitCode ?? EXIT_CODES.GENERAL_ERROR;
+  }
   return currentExitCode() ?? 0;
 }
 

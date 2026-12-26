@@ -10,7 +10,7 @@ import { getOutputFormat } from './errors.js';
 export const personIsHere = (): boolean =>
   process.stdin.isTTY === true &&
   process.stdout.isTTY === true &&
-  !closedOutputSignal().aborted &&
+  !closedOutputSignal('stdout').aborted &&
   !currentRequestContext() &&
   !yesGiven() &&
   !outputService.isQuiet() &&

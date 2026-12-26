@@ -1,6 +1,6 @@
 /** Cloudflare's refusals are said: the client against a stand-in server, and what a push and a cleanup do with them. */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WK_OPT_DIR } from '@rediacc/shared/config/well-known.generated';
@@ -21,7 +21,7 @@ const { cloudflare, says, state } = vi.hoisted(() => ({
     config: {} as Record<string, unknown>,
     uploads: 0,
     /** What the machine answers to the look at its router's settings, and the looks it got. */
-    look: (_command: string): Promise<number> => Promise.resolve(1),
+    look: (_command: string): Promise<number> => Promise.resolve(11),
     looks: [] as string[],
   },
 }));
@@ -68,7 +68,11 @@ vi.mock('../config/config-resources.js', () => ({
 
 import { installJobDeps } from '../../commands/__tests__/job-deps.js';
 import { resolveStepHandler } from '../jobs/steps.js';
-import { CloudflareDnsClient, CloudflareRefusedError } from '../provision/cloudflare-dns.js';
+import {
+  CloudflareDnsClient,
+  CloudflareRefusedError,
+  CloudflareUnreadableRefusalError,
+} from '../provision/cloudflare-dns.js';
 import {
   pushInfraConfig,
   removeClusterDnsRecords,
@@ -94,7 +98,7 @@ beforeEach(() => {
   says.fail.length = 0;
   state.uploads = 0;
   state.looks.length = 0;
-  state.look = () => Promise.resolve(1);
+  state.look = () => Promise.resolve(11);
 });
 
 const failure = (work: Promise<unknown>) =>
@@ -132,6 +136,19 @@ describe('the client', () => {
     expect(error?.message).toBe('HTTP 502 and no JSON from the Cloudflare API');
     expect(error).not.toBeInstanceOf(CloudflareRefusedError);
   });
+
+  it.each([
+    [401, '<html>a page of somebody else</html>'],
+    [403, { message: 'of somebody else' }],
+  ])(
+    'tells a "no" (HTTP %i) that is not from Cloudflare apart from its refusal',
+    async (status, body) => {
+      server.answer = () => ({ status, body });
+      const error = await failure(client.getZoneId('example.com'));
+      expect(error).toBeInstanceOf(CloudflareUnreadableRefusalError);
+      expect(error?.message).toBe(`HTTP ${status} and no answer from Cloudflare that can be read`);
+    }
+  );
 
   it.each([429, 500])('does not take a passing fault (HTTP %i) for a refusal', async (status) => {
     server.answer = () => ({ ...REFUSED_TOKEN, status });
@@ -268,7 +285,7 @@ describe('the infra push', () => {
 
   it('a setup leaves a machine that has a token with the one it has', async () => {
     server.answer = () => REFUSED_TOKEN;
-    state.look = () => Promise.resolve(0);
+    state.look = () => Promise.resolve(10);
     await pushOfASetup();
     expect([jobs, state.uploads]).toEqual([0, 0]);
     expect(says.warn).toEqual([
@@ -277,53 +294,141 @@ describe('the infra push', () => {
     expect(says.fail).toEqual([]);
   });
 
-  it('a setup that cannot look goes on as on a new machine', async () => {
-    server.answer = () => REFUSED_TOKEN;
-    state.look = () => Promise.reject(new Error('no channel'));
+  it.each([
+    ['the connection fails', () => Promise.reject(new Error('no channel'))],
+    ['sudo is refused', () => Promise.resolve(1)],
+    ['the look ends with a code of its own', () => Promise.resolve(0)],
+  ])(
+    'a setup that gets no answer to its look, since %s, leaves the machine as it is',
+    async (_name, look) => {
+      server.answer = () => REFUSED_TOKEN;
+      state.look = look;
+      await pushOfASetup();
+      expect([jobs, state.uploads]).toEqual([0, 0]);
+      expect(says.warn).toEqual([
+        expect.stringMatching(/code 10000.*m1 could not be asked whether it has a token already/),
+      ]);
+    }
+  );
+
+  /** What Cloudflare never said, though the way to it answers with the same code. */
+  const NOT_CLOUDFLARE: Answer = { status: 403, body: '<html>sign in to this network</html>' };
+
+  it('stops at a "no" that is not from Cloudflare, and does not call it a refusal', async () => {
+    server.answer = () => NOT_CLOUDFLARE;
+    const error = await failure(pushInfraConfig('m1'));
+    expect(error?.message).toContain('HTTP 403 and no answer from Cloudflare that can be read');
+    expect(error?.message).toContain('Nothing was changed on m1');
+    expect(error?.message).not.toContain('refused');
+    expect((error as { exitCode?: number }).exitCode).toBe(14);
+    expect([jobs, state.uploads, state.looks.length]).toEqual([0, 0, 0]);
+  });
+
+  it('a setup takes such a "no" like a refusal', async () => {
+    server.answer = () => NOT_CLOUDFLARE;
+    state.look = () => Promise.resolve(10);
     await pushOfASetup();
-    expect(jobs).toBe(1);
-    expect(says.warn[0]).toContain('The machine gets it all the same');
+    expect(jobs).toBe(0);
+    expect(says.warn).toEqual([expect.stringMatching(/HTTP 403.*m1 has a token already/)]);
+  });
+
+  describe('that was handed back still running', () => {
+    /** Runs the DNS step as a later command does, with the parameters the push planned. */
+    const laterStep = async (push: () => Promise<unknown>) => {
+      let planned: { name: string; params?: Record<string, unknown> }[] = [];
+      restore();
+      restore = installJobDeps((options) => {
+        planned = options.jobSteps ?? [];
+        return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, state: 'running' });
+      });
+      server.answer = zoneIsRead(REFUSED_RECORD);
+      await push();
+      expect([says.warn, says.fail]).toEqual([[], []]);
+      const step = await resolveStepHandler('ensureMachineDns');
+      const params = planned.find(({ name }) => name === 'ensureMachineDns')?.params;
+      return failure(
+        Promise.resolve(step({ machine: 'm1', params } as Parameters<typeof step>[0]))
+      );
+    };
+
+    it('fails its DNS step at a refused record, with the code of the push', async () => {
+      const error = await laterStep(() => pushInfraConfig('m1'));
+      expect(error?.message).toContain('code 10001');
+      expect((error as { exitCode?: number }).exitCode).toBe(14);
+    });
+
+    it('in a setup only says it', async () => {
+      await expect(laterStep(pushOfASetup)).resolves.toBeUndefined();
+      expect(says.warn).toEqual([expect.stringContaining('code 10001')]);
+    });
   });
 
   it('a setup looks at nothing when Cloudflare could not be asked', async () => {
     server.answer = () => 'hang up';
-    state.look = () => Promise.resolve(0);
+    state.look = () => Promise.resolve(10);
     await pushOfASetup();
     expect([jobs, state.looks.length]).toEqual([1, 0]);
   });
 
   // BLOCKER: the look is a shell line for a Linux machine, which a Windows runner has no shell and no grep for.
-  it.skipIf(process.platform === 'win32')(
-    'the look answers yes or no and prints nothing',
-    async () => {
-      server.answer = () => REFUSED_TOKEN;
-      await pushOfASetup();
+  describe.skipIf(process.platform === 'win32')('the look, in a real shell', () => {
+    const TAKES = 'shift; exec "$@"';
+    /** What a setup makes of a router with these settings; `prepare` writes them. `sudo` is a program of the test. */
+    const seen = async (prepare: (file: string) => void, sudo = TAKES) => {
       const folder = mkdtempSync(path.join(tmpdir(), 'rdc-router-'));
       const file = path.join(folder, 'config.env');
-      const look = (text: string) => {
-        writeFileSync(file, text);
-        const line = state.looks[0]
-          .replace('sudo -n ', '')
-          .replace(`${WK_OPT_DIR}/proxy/config.env`, file);
-        const { status, output } = spawnSync('sh', ['-c', line], { encoding: 'utf8' });
-        return [status, output.join('')];
+      const printed: string[] = [];
+      state.look = (command) => {
+        const line = command.replaceAll(`${WK_OPT_DIR}/proxy/config.env`, file);
+        const env = { ...process.env, PATH: `${folder}:${process.env.PATH}` };
+        const { status, output } = spawnSync('sh', ['-c', line], { encoding: 'utf8', env });
+        printed.push(output.join(''));
+        return Promise.resolve(status ?? -1);
       };
       try {
-        expect(look(`CERTBOT_EMAIL="a@example.com"\nCF_DNS_API_TOKEN="${TOKEN}"\n`)).toEqual([
-          0,
-          '',
-        ]);
-        expect(look('CF_DNS_API_TOKEN=""\n')).toEqual([1, '']);
-        expect(look('# CF_DNS_API_TOKEN="x"\n')).toEqual([1, '']);
-        rmSync(file);
-        const gone = state.looks[0].replace('sudo -n ', '').replace(`${WK_OPT_DIR}/proxy`, folder);
-        const { status, output } = spawnSync('sh', ['-c', gone], { encoding: 'utf8' });
-        expect([status, output.join('')]).toEqual([2, '']);
+        writeFileSync(path.join(folder, 'sudo'), `#!/bin/sh\n${sudo}\n`, { mode: 0o755 });
+        prepare(file);
+        server.answer = () => REFUSED_TOKEN;
+        await pushOfASetup();
       } finally {
         rmSync(folder, { recursive: true, force: true });
       }
-    }
-  );
+      expect(printed).toEqual(['']);
+      if (jobs === 1) return 'none';
+      return says.warn[0].includes('could not be asked') ? 'unknown' : 'one';
+    };
+    const settings = (text: string) => (file: string) => writeFileSync(file, text);
+
+    it.each([
+      ['in double quotes', `CERTBOT_EMAIL="a@example.com"\nCF_DNS_API_TOKEN="${TOKEN}"\n`],
+      ['in single quotes', `CF_DNS_API_TOKEN='${TOKEN}'\n`],
+      ['without quotes', `CF_DNS_API_TOKEN=${TOKEN}\n`],
+    ])('sees a token %s and prints nothing', async (_name, text) => {
+      expect(await seen(settings(text))).toBe('one');
+    });
+
+    it.each([
+      'CF_DNS_API_TOKEN=""',
+      "CF_DNS_API_TOKEN=''",
+      'CF_DNS_API_TOKEN=',
+      'CF_DNS_API_TOKEN= ',
+      '# CF_DNS_API_TOKEN="x"',
+    ])('sees none in %s', async (line) => {
+      expect(await seen(settings(`${line}\n`))).toBe('none');
+    });
+
+    it('sees none where the router has no settings yet', async () => {
+      expect(await seen(() => undefined)).toBe('none');
+    });
+
+    it('does not know when sudo is refused, though a token is there', async () => {
+      expect(await seen(settings(`CF_DNS_API_TOKEN="${TOKEN}"\n`), 'exit 1')).toBe('unknown');
+    });
+
+    it('does not know when the settings cannot be read', async () => {
+      expect(await seen((file) => mkdirSync(file))).toBe('unknown');
+    });
+  });
 
   it.each([
     ['no token', { cfDnsApiToken: undefined }],

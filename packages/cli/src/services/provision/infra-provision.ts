@@ -23,17 +23,25 @@ import { pendingExitCode, runCommandJob } from '../jobs/command-job.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { readSSHKey } from '../renet/renet-execution.js';
-import { CloudflareDnsClient, CloudflareRefusedError, type DnsAction } from './cloudflare-dns.js';
+import {
+  CloudflareDnsClient,
+  CloudflareRefusedError,
+  type DnsAction,
+  isRefusal,
+} from './cloudflare-dns.js';
+
+/** See {@link PushInfraOptions.onRefusal}. */
+type OnRefusal = 'stop' | 'warn';
 
 interface PushInfraOptions {
   debug?: boolean;
   /**
    * What a refusal of Cloudflare means. `stop` (the default): the push does not begin with a token Cloudflare refuses,
    * and a refused record ends it with an exit code. `warn`: the push is a part of setting a machine or a cluster up,
-   * which must not stay half done for a DNS answer, so it is said and the work goes on. A machine that has a token already
-   * keeps it: then the push is left out.
+   * which must not stay half done for a DNS answer, so it is said and the work goes on. A machine that has a token already,
+   * or cannot be asked about it, keeps what it has: then the push is left out.
    */
-  onRefusal?: 'stop' | 'warn';
+  onRefusal?: OnRefusal;
 }
 
 /** The push that runs right now, told by its last step what Cloudflare refused. */
@@ -131,6 +139,19 @@ function buildMachineDnsRecords(
   return records;
 }
 
+/** Tell the push that a record was refused. When it has been handed back there is no push to tell, and the step fails. */
+function handOnRefusal(error: unknown, { onRefusal }: PushInfraOptions): void {
+  const message = messageOf(error);
+  const push = currentPush.getStore();
+  if (push) push.refused = message;
+  else if (onRefusal === 'stop') {
+    throw new CliExitError(
+      ERROR_CODES.INFRA_FAILED,
+      t('commands.config.infra.push.dnsError', { message })
+    );
+  }
+}
+
 /**
  * Ensure Cloudflare DNS records exist for the machine subdomain.
  * Creates/updates: {machineName}.{baseDomain} and *.{machineName}.{baseDomain}
@@ -154,10 +175,8 @@ async function ensureMachineDnsRecords(
       logDnsAction(action, type, name, content);
     }
   } catch (error) {
-    const message = messageOf(error);
-    const push = currentPush.getStore();
-    if (push && error instanceof CloudflareRefusedError) push.refused = message;
-    outputService.warn(t('commands.config.infra.push.dnsError', { message }));
+    if (isRefusal(error)) handOnRefusal(error, options);
+    outputService.warn(t('commands.config.infra.push.dnsError', { message: messageOf(error) }));
   }
 }
 
@@ -329,15 +348,21 @@ async function uploadCachedCerts(
   }
 }
 
-/** The success step of an infra push: the machine's Cloudflare DNS records, read from the config when the job finishes. */
-async function ensureMachineDns(machineName: string): Promise<void> {
+/**
+ * The success step of an infra push: the machine's Cloudflare DNS records, read from the config when the job finishes. The
+ * push itself is told of a refusal while it runs. When it was handed back before, a refusal fails the step instead: it
+ * stays owed, `rdc job wait` ends with its code, and a command that only passes by names it and keeps its own code.
+ */
+async function ensureMachineDns(machineName: string, onRefusal: OnRefusal): Promise<void> {
   const localConfig = await configService.getLocalConfig();
   const infra = localConfig.machines[machineName]?.infra;
   if (!infra) return;
-  await ensureMachineDnsRecords(machineName, infra, localConfig, {});
+  await ensureMachineDnsRecords(machineName, infra, localConfig, { onRefusal });
 }
 
-bindStepHandler('ensureMachineDns', ({ machine }) => ensureMachineDns(machine));
+bindStepHandler('ensureMachineDns', ({ machine, params }) =>
+  ensureMachineDns(machine, params.onRefusal === 'warn' ? 'warn' : 'stop')
+);
 
 /**
  * The success step of a provision's setup job: push the infra config the previous step recorded. A failed push fails
@@ -347,23 +372,32 @@ bindStepHandler('pushProvisionedInfra', async ({ machine, params }) => {
   await pushInfraConfig(machine, { debug: params.debug === true, onRefusal: 'warn' });
 });
 
-/** What `renet proxy configure` writes the Cloudflare token to, and the line that holds one. */
+/** What `renet proxy configure` writes the Cloudflare token to, and the line that holds one, with or without quotes (a line written by hand). */
 const ROUTER_SETTINGS = `${WK_OPT_DIR}/proxy/config.env`;
-const TOKEN_LINE = '^CF_DNS_API_TOKEN="[^"]';
+const TOKEN_LINE = `^CF_DNS_API_TOKEN=["']?[^"'[:space:]]`;
 
-/** Whether the machine's router holds a Cloudflare token. grep answers by its exit code alone, so no value leaves the machine. */
-async function routerHasToken(machine: MachineConfig, sshPrivateKey: string): Promise<boolean> {
+/** The answers of the look at the router. sudo, the shell and SSH end with other codes when they fail. */
+const HAS_TOKEN = 10;
+const HAS_NONE = 11;
+
+/** Whether the machine's router holds a Cloudflare token, told by an exit code alone, so no value leaves the machine. */
+async function routerToken(
+  machine: MachineConfig,
+  sshPrivateKey: string
+): Promise<'one' | 'none' | 'unknown'> {
+  const file = shellQuote(ROUTER_SETTINGS);
+  const script = `[ -e ${file} ] || exit ${HAS_NONE}; grep -Eqs ${shellQuote(TOKEN_LINE)} ${file}; case $? in 0) exit ${HAS_TOKEN};; 1) exit ${HAS_NONE};; esac; exit 1`;
   try {
     const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
     try {
-      const look = `sudo -n grep -qs ${shellQuote(TOKEN_LINE)} ${shellQuote(ROUTER_SETTINGS)}`;
-      return (await lease.sftp.execStreaming(look, {})) === 0;
+      const code = await lease.sftp.execStreaming(`sudo -n sh -c ${shellQuote(script)}`, {});
+      if (code === HAS_TOKEN) return 'one';
+      return code === HAS_NONE ? 'none' : 'unknown';
     } finally {
       lease.release();
     }
   } catch {
-    // Nobody knows, so the machine is set up like a new one.
-    return false;
+    return 'unknown';
   }
 }
 
@@ -372,35 +406,59 @@ async function routerHasToken(machine: MachineConfig, sshPrivateKey: string): Pr
  * id proves nothing about today's token, so it does not answer the question. The answer covers reading only: whether the
  * token may also edit records shows when they are written, after the push.
  *
- * Without an answer (no internet here) the push goes on. Returns what a refusal under `warn` says.
+ * Without an answer (no internet here) the push goes on. Returns the sentence that says a refusal under `warn`.
  */
 async function askAboutToken(
   machineName: string,
   infra: InfraConfig,
   token: string | undefined,
-  onRefusal: 'stop' | 'warn'
+  onRefusal: OnRefusal
 ): Promise<string | undefined> {
   const domain = infra.baseDomain;
   if (!token || !domain || domain.endsWith('.local')) return;
 
-  let refusal: string;
+  let reason: string;
   try {
     if (await new CloudflareDnsClient(token).mayReadZoneOf(domain)) return;
-    refusal = t('commands.config.infra.push.dnsNoZone', { domain });
+    const refusal = t('commands.config.infra.push.dnsNoZone', { domain });
+    reason = t('commands.config.infra.push.reasonRefused', { refusal });
   } catch (error) {
-    if (!(error instanceof CloudflareRefusedError)) {
-      outputService.warn(
-        t('commands.config.infra.push.dnsNotAsked', { message: messageOf(error) })
-      );
+    const message = messageOf(error);
+    if (!isRefusal(error)) {
+      outputService.warn(t('commands.config.infra.push.dnsNotAsked', { message }));
       return;
     }
-    refusal = error.message;
+    reason =
+      error instanceof CloudflareRefusedError
+        ? t('commands.config.infra.push.reasonRefused', { refusal: message })
+        : t('commands.config.infra.push.reasonUnreadable', { message });
   }
-  if (onRefusal === 'warn') return refusal;
+  if (onRefusal === 'warn') return reason;
   throw new CliExitError(
     ERROR_CODES.INFRA_FAILED,
-    t('commands.config.infra.push.tokenRefused', { refusal, name: machineName })
+    t('commands.config.infra.push.tokenRefused', { reason, name: machineName })
   );
+}
+
+/** After a refusal in a setup: whether the machine is left as it is, which is said. Only one known to have no token gets this one. */
+async function keepsItsToken(
+  machineName: string,
+  machine: MachineConfig,
+  sshPrivateKey: string,
+  reason: string
+): Promise<boolean> {
+  const said = { reason, name: machineName };
+  switch (await routerToken(machine, sshPrivateKey)) {
+    case 'one':
+      outputService.warn(t('commands.config.infra.push.tokenRefusedKept', said));
+      return true;
+    case 'unknown':
+      outputService.warn(t('commands.config.infra.push.tokenRefusedUnknown', said));
+      return true;
+    case 'none':
+      outputService.warn(t('commands.config.infra.push.tokenRefusedWarning', { reason }));
+      return false;
+  }
 }
 
 /** The `infra-push` job and its DNS step. False when the job was handed back still running. */
@@ -408,7 +466,7 @@ async function runPushJob(
   machineName: string,
   payload: string,
   debug: boolean | undefined,
-  onRefusal: 'stop' | 'warn'
+  onRefusal: OnRefusal
 ): Promise<boolean> {
   const push: { refused?: string } = {};
   const outcome = await currentPush.run(push, () =>
@@ -421,7 +479,7 @@ async function runPushJob(
         commandKind: { name: 'infra-push', payload },
         debug,
       },
-      [planStep('ensureMachineDns', { machine: machineName })]
+      [planStep('ensureMachineDns', { machine: machineName, onRefusal })]
     )
   );
   if (outcome.kind === 'pending') {
@@ -445,7 +503,7 @@ async function runPushJob(
  *
  * Flow:
  * 1. Load machine config + SSH keys from context
- * 2. Ask Cloudflare whether it takes the token (askAboutToken); a refusal ends the push before the machine is touched. In a setup it only leaves the push out when the machine has a token already
+ * 2. Ask Cloudflare whether it takes the token (askAboutToken); a refusal ends the push before the machine is touched. In a setup it only leaves the push out, unless the machine is known to have no token yet
  * 3. Build infra JSON (snake_case keys for Go)
  * 4. Upload the cached acme.json over SSH (before the job)
  * 5. One `infra-push` job: `renet proxy configure` with the JSON as its payload, then `renet proxy install`
@@ -470,19 +528,13 @@ export async function pushInfraConfig(
   }
 
   const token = localConfig.cfDnsApiToken;
-  const refusal = await askAboutToken(machineName, machine.infra, token, onRefusal);
+  const reason = await askAboutToken(machineName, machine.infra, token, onRefusal);
 
   const sshPrivateKey =
     localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
 
-  if (refusal !== undefined) {
-    if (await routerHasToken(machine, sshPrivateKey)) {
-      outputService.warn(
-        t('commands.config.infra.push.tokenRefusedKept', { refusal, name: machineName })
-      );
-      return true;
-    }
-    outputService.warn(t('commands.config.infra.push.tokenRefusedWarning', { refusal }));
+  if (reason !== undefined && (await keepsItsToken(machineName, machine, sshPrivateKey, reason))) {
+    return true;
   }
 
   const team = (await configService.applyDefaults({})).team ?? '';

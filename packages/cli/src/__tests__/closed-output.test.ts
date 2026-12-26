@@ -198,6 +198,27 @@ describe.skipIf(process.platform !== 'linux')('a reader that goes away', () => {
   );
 
   it(
+    'a command that could bear the failure of such work ends all the same, with its code',
+    async () => {
+      const run = await bash('rdc config list | head -1');
+      expect(run.code).toBe(14);
+      expect(times(run.stderr, 'the step has failed')).toBe(1);
+      expect(read(done)).toBe('finished');
+    },
+    TEST_MS
+  );
+
+  it(
+    'a failure the work around it coped with is none',
+    async () => {
+      const run = await bash('rdc config current | head -1');
+      expect(run).toEqual({ code: 0, stdout: 'line 0\n', stderr: '' });
+      expect(read(done)).toBe('coped');
+    },
+    TEST_MS
+  );
+
+  it(
     'an MCP server says nothing about it',
     async () => {
       const run = await bash(`{ echo '${INITIALIZE}'; sleep 5; } | rdc mcp serve | true`);
@@ -255,6 +276,38 @@ describe.skipIf(process.platform !== 'linux')('a reader that goes away', () => {
         `{ rdc config delete x; echo $? > "${status}"; } | { ${reader}; touch "${gone}"; }`,
         { when: gone, text: 'y\r' }
       );
+      expect(read(done)).toBeUndefined();
+      expect(read(status)).toMatch(/^[1-9]/);
+    },
+    TEST_MS
+  );
+
+  it.each([
+    ['shown on stderr', 'config recover', '| true', 'y'],
+    ['shown on stdout', 'config clear', '2> >(true)', 'true'],
+  ])(
+    'a question %s is not refused when only the other stream has lost its reader',
+    async (_name, command, gone, answer) => {
+      await bash(`{ rdc ${command}; echo $? > "${status}"; } ${gone}`, {
+        when: `${done}.asked`,
+        text: 'y\r',
+      });
+      expect(read(done)).toBe(answer);
+      expect(read(status)).toBe('0');
+    },
+    TEST_MS
+  );
+
+  it.each([
+    ['shown on stderr', 'config recover', '2> >(true)'],
+    ['shown on stdout', 'config clear', '| true'],
+  ])(
+    'a question %s is refused when that stream has lost its reader',
+    async (_name, command, gone) => {
+      await bash(`{ rdc ${command}; echo $? > "${status}"; } ${gone}`, {
+        when: `${done}.asked`,
+        text: 'y\r',
+      });
       expect(read(done)).toBeUndefined();
       expect(read(status)).toMatch(/^[1-9]/);
     },

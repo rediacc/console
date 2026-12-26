@@ -20,6 +20,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { t } from '../../i18n/index.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 import { uncut } from '../core/closed-output.js';
 import { currentRequestContext } from '../core/request-context.js';
 import type { RenetEvent } from '../executor/types.js';
@@ -159,6 +160,8 @@ export interface StepRunReport {
   heldElsewhere: string[];
   /** Claimed here, but the handler or the claim failed. The claim goes stale and is retaken later. */
   failed: string[];
+  /** The exit code of the first failed step that named one, for the command that waited for the job. */
+  exitCode?: number;
   /** Due, but owned by another config. */
   gated: string[];
   /** Due, but not started before the budget ran out. */
@@ -276,6 +279,7 @@ function openStepSession(
     } catch (error) {
       deps.warn(errorText(error));
       report.failed.push(stepNameOf(step.name));
+      if (error instanceof CliExitError) report.exitCode ??= error.exitCode;
       return false;
     }
   };

@@ -132,6 +132,7 @@ function promptRotationConfirmation(paths: string[]): Promise<boolean> {
   writeStdout(lines.join('\n'));
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   return askWhileSeen(
+    'stdout',
     () =>
       new Promise((resolve) => {
         rl.question('', (answer) => {

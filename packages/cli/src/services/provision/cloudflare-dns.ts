@@ -32,6 +32,31 @@ export class CloudflareRefusedError extends Error {
   override name = 'CloudflareRefusedError';
 }
 
+/**
+ * A "no" (HTTP 401 or 403) in a form that is not Cloudflare's. The way to Cloudflare may answer like that too (a proxy, a
+ * sign-in page of the network), so it proves nothing about the token, and what was asked for was not done either.
+ */
+export class CloudflareUnreadableRefusalError extends Error {
+  override name = 'CloudflareUnreadableRefusalError';
+}
+
+/** Whether asking again changes nothing until somebody does something about it. */
+export function isRefusal(error: unknown): boolean {
+  return (
+    error instanceof CloudflareRefusedError || error instanceof CloudflareUnreadableRefusalError
+  );
+}
+
+/** An answer without what the Cloudflare API gives. The text of such an answer is not Cloudflare's and is not shown. */
+function unreadable(status: number, missing: string): Error {
+  if (status === 401 || status === 403) {
+    return new CloudflareUnreadableRefusalError(
+      `HTTP ${status} and no answer from Cloudflare that can be read`
+    );
+  }
+  return new Error(`HTTP ${status} and no ${missing} from the Cloudflare API`);
+}
+
 /** Answers that say nothing about the token or the record: a limit, a timeout, a fault on the other side. */
 function isPassing(status: number): boolean {
   return status === 408 || status === 429 || status >= 500;
@@ -179,8 +204,7 @@ export class CloudflareDnsClient {
     try {
       answer = JSON.parse(text) as CloudflareResponse<T> | null;
     } catch {
-      // The page of something in between: its text is not Cloudflare's and is not shown.
-      throw new Error(`HTTP ${status} and no JSON from the Cloudflare API`);
+      throw unreadable(status, 'JSON');
     }
     if (answer?.success === false) {
       const reasons = (answer.errors ?? []).map((e) => `${e.message} (code ${e.code})`);
@@ -189,7 +213,7 @@ export class CloudflareDnsClient {
       throw new CloudflareRefusedError(`Cloudflare refused ${subject}: ${reason}`);
     }
     if (status >= 400 || answer?.result === undefined) {
-      throw new Error(`HTTP ${status} and no result from the Cloudflare API`);
+      throw unreadable(status, 'result');
     }
     return answer;
   }

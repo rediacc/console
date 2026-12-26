@@ -41,6 +41,12 @@ describe('the use of the output', () => {
     expect(useOf('repo list', [], true)).toBe('changes');
   });
 
+  it('of the commands that never return by themselves and change nothing, only those named here end with their reader', () => {
+    // Severity `none` alone does not prove that such a command changes nothing: a new one is read first, then named here.
+    const found = CLI_CONTRACT.commands.filter((e) => e.severity === 'none' && e.interactive);
+    expect(found.map((e) => e.pathKey)).toEqual(['config audit tail']);
+  });
+
   it('no command the contract calls costly or destructive ever counts as reading', () => {
     const reading = CLI_CONTRACT.commands.filter((entry) => useOf(entry.pathKey) === 'reads');
     expect(reading.length).toBeGreaterThan(20);

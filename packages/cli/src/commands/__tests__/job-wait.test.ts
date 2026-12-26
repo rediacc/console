@@ -13,7 +13,9 @@ import type { JobWaitDeps } from '../../services/jobs/job-wait.js';
 import { JobGoneError, type StepRunnerDeps } from '../../services/jobs/run-job.js';
 import { planStep, toTicketSteps } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
+import { ERROR_CODES } from '../../types/errors.js';
 import { EXIT_CODES } from '../../types/index.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 
 const out = vi.hoisted(() => ({
   print: vi.fn(),
@@ -283,6 +285,15 @@ describe('the steps after a job that succeeded', () => {
     expect(said).toContain('settleRepoDelete');
     expect(said).toContain(`rdc job wait ${JOB}`);
     expect(said).toContain(`rdc job dismiss ${JOB}`);
+  });
+
+  it('a step that failed with a code of its own ends the wait with it, and stays owed', async () => {
+    const error = new CliExitError(ERROR_CODES.INFRA_FAILED, 'a record was refused');
+    const resolve = () => Promise.resolve(() => Promise.reject(error));
+    expect(await waitWith({ resolve })).toMatchObject({
+      code: EXIT_CODES.INFRA_FAILED,
+      acknowledged: false,
+    });
   });
 
   it('the job is gone from its machine, so the step never runs: 1', async () => {

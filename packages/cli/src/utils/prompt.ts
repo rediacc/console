@@ -96,7 +96,7 @@ export async function askInput(message: string, pattern: RegExp): Promise<string
         validate: (value: string) => pattern.test(value.trim()),
       },
     ],
-    { output: process.stderr }
+    'stderr'
   );
   return String(answer).trim();
 }
@@ -112,9 +112,7 @@ export async function askChoice<V extends string>(
   requireInteractive('Selection');
   const { answer } = await promptWhileSeen<{ answer: V }>(
     [{ type: 'select', name: 'answer', message, choices }],
-    {
-      output: process.stderr,
-    }
+    'stderr'
   );
   return answer;
 }

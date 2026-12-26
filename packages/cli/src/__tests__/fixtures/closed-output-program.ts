@@ -73,6 +73,28 @@ standIn('backup status', async () => {
     throw new Error('the step has failed');
   });
 });
+/** The step fails and the command takes that for bearable: it would go on for nobody, and print nothing. */
+standIn('config list', async () => {
+  const { uncut } = await import('../../services/core/closed-output.js');
+  const failing = async () => {
+    await slowStep();
+    throw Object.assign(new Error('the step has failed'), { exitCode: 14 });
+  };
+  await uncut(failing).catch(() => undefined);
+  await pause(1500);
+  writeFileSync(done, 'went on');
+});
+/** A step inside another one fails, and the outer one copes with it. */
+standIn('config current', async () => {
+  const { uncut } = await import('../../services/core/closed-output.js');
+  await uncut(async () => {
+    const inner = uncut(async () => {
+      await slowStep();
+      throw new Error('the inner step has failed');
+    });
+    await inner.catch(() => writeFileSync(done, 'coped'));
+  });
+});
 standIn('repo health', async () => {
   const { configFileStorage } = await import('../../adapters/config-file-storage.js');
   await configFileStorage.withApiLock('rediacc', slowStep);
@@ -142,6 +164,32 @@ standIn('machine repair', async () => {
     child.on('close', (code) => resolve(code ?? 1));
   });
 });
+
+/** Asks on stderr for a word, or on stdout for a yes, after a line on each stream has shown who still reads. */
+function asker(ask: () => Promise<unknown>): () => Promise<void> {
+  return async () => {
+    const { handleError } = await import('../../utils/errors.js');
+    writeStdout('a line\n');
+    writeStderr('a line\n');
+    await pause(200);
+    try {
+      const answer = ask();
+      // Typed only once the question is up: before that the terminal still edits lines itself.
+      setTimeout(() => writeFileSync(`${done}.asked`, ''), 500);
+      writeFileSync(done, String(await answer));
+    } catch (error) {
+      handleError(error);
+    }
+  };
+}
+standIn(
+  'config recover',
+  asker(async () => (await import('../../utils/prompt.js')).askInput('Which?', /^y$/))
+);
+standIn(
+  'config clear',
+  asker(async () => (await import('../../utils/prompt.js')).askConfirm('Really?', false))
+);
 
 /** Asks, and does it only after a yes. */
 standIn('config delete', async () => {

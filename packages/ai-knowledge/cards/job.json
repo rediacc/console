@@ -20,9 +20,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
     }
   },
   "job dismiss": {
@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
     }
   },
   "job gc": {
@@ -72,9 +72,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
     }
   },
   "job list": {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
     }
   },
   "job logs": {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
     }
   },
   "job status": {
@@ -150,13 +150,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
     }
   },
   "job wait": {
-    "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with 1 when the job succeeded but a step is still left.",
+    "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with an error code when the job succeeded but a step is still left.",
     "for": ["wait for a job", "resume following a job"],
     "notFor": [],
     "questions": [
@@ -167,7 +167,7 @@
       "reattach to a detached job"
     ],
     "heldOut": [4],
-    "aiDescription": "Follows a job to its end, runs the steps owed after it and exits with the job's exit code, or 1 if a step is still left. timeout stops only the wait.",
+    "aiDescription": "Follows a job to its end, runs the steps owed after it and exits with the job's exit code, or an error code if a step is still left. timeout stops only the wait.",
     "cliOnly": null,
     "sources": [
       {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
     }
   }
 }

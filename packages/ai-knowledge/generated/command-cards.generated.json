@@ -1707,11 +1707,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
       },
-      "sourcesHash": "4532b42bc8338ae3ecc1f5216f21043481dd5509fad8cdcd3ad3ee59a6cc3496"
+      "sourcesHash": "6e1e2343fc7661a41b166512afc5f66ebcd437fbe2fcf7877d988802aaad7c13"
     },
     "job dismiss": {
       "purpose": "Gives up on job tickets locally without calling the machine. Follow-up steps still owed never run, and the job itself is not touched.",
@@ -1734,11 +1734,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
       },
-      "sourcesHash": "79cc773f878f8c5d7ca38c823caf877006f30c39acaac1a694d7ccc92c371c9a"
+      "sourcesHash": "ad919804d57f3eb052a3c91219d19b7dcb0c2f0c298baeb238d7ba84ee809c4b"
     },
     "job gc": {
       "purpose": "Removes finished jobs and their logs.",
@@ -1761,11 +1761,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
       },
-      "sourcesHash": "edc9626710622f392b794da111c367a5fbc1bddfce82f4759d1a842921d69a3c"
+      "sourcesHash": "62f459ae6b509a2c6be0774380208f2a617e67a0b67644c023caa263155df3fc"
     },
     "job list": {
       "purpose": "Lists the detached jobs on a machine, newest first. Without a machine, lists the pending job tickets of this config.",
@@ -1788,11 +1788,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
       },
-      "sourcesHash": "555ead9e4e1c464a3386b9631475c2538c8d0bc0880830c9a1b57bf5c6777d8c"
+      "sourcesHash": "86b92b386d9a2f8e3777efe653222d6e889d8f39533e04a2e283702b86a0aafb"
     },
     "job logs": {
       "purpose": "Replays or follows the event log of a detached job.",
@@ -1815,11 +1815,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
       },
-      "sourcesHash": "fd80d57575181d615a97d16e11b68bffde1a992797a310334eaaa862db3e4f3a"
+      "sourcesHash": "7139e136390e8f547dc9b465ee7a9986cdc8b7baf4ddcd421629e74983387a53"
     },
     "job status": {
       "purpose": "Shows the status of a detached job.",
@@ -1842,14 +1842,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
       },
-      "sourcesHash": "55e639421ace5573064084cc313dbf0e64c647e4df9d58666d0691fcb68d8f4e"
+      "sourcesHash": "b10561ea6f9bde18117b1b161b1b5844773e9722a3bc6a64133307361a3844e1"
     },
     "job wait": {
-      "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with 1 when the job succeeded but a step is still left.",
+      "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with an error code when the job succeeded but a step is still left.",
       "for": ["wait for a job", "resume following a job"],
       "notFor": [],
       "questions": [
@@ -1860,7 +1860,7 @@
         "reattach to a detached job"
       ],
       "heldOut": [4],
-      "aiDescription": "Follows a job to its end, runs the steps owed after it and exits with the job's exit code, or 1 if a step is still left. timeout stops only the wait.",
+      "aiDescription": "Follows a job to its end, runs the steps owed after it and exits with the job's exit code, or an error code if a step is still left. timeout stops only the wait.",
       "cliOnly": null,
       "sources": [
         {
@@ -1869,11 +1869,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "8e27c795d40d09dc69907c2c04649f5203c4c81b6dff9962438ae60754f20232"
+        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
       },
-      "sourcesHash": "4af5697ee7ec1189a815f8e3315bb297614343138d1dd67c1cd4f1d6930c66e4"
+      "sourcesHash": "0136e555616ea166cb203cef70068d4e507cf7c332baf9fa9a60b581a984932e"
     },
     "legal credits": {
       "purpose": "Shows the third party attributions and license compliance information.",

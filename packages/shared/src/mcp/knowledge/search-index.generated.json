@@ -2117,7 +2117,7 @@
     },
     {
       "path": "job wait",
-      "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with 1 when the job succeeded but a step is still left.",
+      "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with an error code when the job succeeded but a step is still left.",
       "notFor": [],
       "signature": "<job-id> [--machine <name>]",
       "example": "rdc job wait 12345",
