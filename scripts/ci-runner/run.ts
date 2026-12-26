@@ -246,7 +246,13 @@ function pruneSamples(top: string, now: number = Date.now()): void {
       .readdirSync(dir, { withFileTypes: true })
       .filter((e) => e.isDirectory())
       .map((e) => path.join(dir, e.name));
-  for (const slug of fs.existsSync(top) ? dirsOf(top) : []) {
+  let slugs: string[];
+  try {
+    slugs = dirsOf(top);
+  } catch {
+    return; // not there yet, or not readable: sampling goes on without the pruning
+  }
+  for (const slug of slugs) {
     try {
       const old = dirsOf(slug).filter((d) => {
         const day = path.basename(d);

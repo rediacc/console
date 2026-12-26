@@ -99,6 +99,13 @@ describe('proofPublicKeyFor', () => {
     expect(proofPublicKeyFor(repos, FORK)).toBe(original);
   });
 
+  it('takes an empty grand GUID as none, so one such entry does not stop a batch', () => {
+    const entry = { repositoryGuid: LINEAGE, credential: 'luks-passphrase' };
+    expect(proofPublicKeyFor([{ config: { ...entry, grandGuid: '' } }], LINEAGE)).toBe(
+      proofPublicKeyFor([{ config: entry }], LINEAGE)
+    );
+  });
+
   it('answers undefined for an unknown repository or one with no credential', () => {
     expect(proofPublicKeyFor(repos, '44444444-4444-4444-8444-444444444444')).toBeUndefined();
     expect(proofPublicKeyFor(repos, OTHER_LINEAGE)).toBeUndefined();

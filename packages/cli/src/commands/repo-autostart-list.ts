@@ -54,12 +54,23 @@ async function listDatastore(machineName: string, datastore: string): Promise<Au
   return payload.repositories ?? [];
 }
 
+/** Stands for every datastore but the default one, when the machine could not say which it has. */
+const ALL_OTHERS = '*';
+
 /**
  * renet lists one datastore per call, so each attached named datastore is asked in turn. A detached one is not asked,
  * because renet would answer from the empty folder under its mount point, and it is reported instead.
  */
 async function listNamedDatastores(machineName: string): Promise<NamedAutostart> {
-  const { attached, detached } = await machineNamedDatastores(machineName);
+  let named: Awaited<ReturnType<typeof machineNamedDatastores>>;
+  try {
+    named = await machineNamedDatastores(machineName);
+  } catch (error) {
+    // The apps of the default datastore are read already, so they are shown, and the gap is named.
+    const reason = error instanceof Error ? error.message : String(error);
+    return { repositories: [], unread: [{ datastore: ALL_OTHERS, reason }] };
+  }
+  const { attached, detached } = named;
   const result: NamedAutostart = {
     repositories: [],
     unread: detached.map((datastore) => ({
@@ -81,6 +92,12 @@ async function listNamedDatastores(machineName: string): Promise<NamedAutostart>
   }
   return result;
 }
+
+/** What a person reads of a datastore whose apps the list does not have. */
+const unreadText = ({ datastore, reason }: NamedAutostart['unread'][number]): string =>
+  datastore === ALL_OTHERS
+    ? t('commands.repo.admin.autostart.list.datastoresUnknown', { reason })
+    : t('commands.repo.admin.autostart.list.datastoreNotRead', { datastore, reason });
 
 /** The coded state renet reports for a repo whose last start used managed secrets (left down for a client start). */
 const NEEDS_SECRETS = 'needs-secrets';
@@ -161,11 +178,7 @@ bindStepHandler('renderAutostartList', async ({ output, params }) => {
   } else {
     outputService.print(rows, 'table');
   }
-  for (const { datastore, reason } of named.unread) {
-    outputService.warn(
-      t('commands.repo.admin.autostart.list.datastoreNotRead', { datastore, reason })
-    );
-  }
+  for (const gap of named.unread) outputService.warn(unreadText(gap));
   if (rows.some((r) => r.state !== '-')) {
     outputService.info(t('commands.repo.admin.autostart.list.needsSecretsHint'));
   }

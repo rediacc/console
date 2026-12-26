@@ -56,6 +56,22 @@ beforeEach(() => {
   }));
 });
 
+describe('a machine that does not say which datastores it has', () => {
+  it.each(['json', 'table'])(
+    'still gets the apps of the default one, and the gap is named (%s)',
+    async (format) => {
+      m.format.mockReturnValue(format);
+      m.named.mockRejectedValue(new Error('no answer'));
+      await render();
+      const printed = JSON.stringify(vi.mocked(outputService.print).mock.calls);
+      expect(printed).toContain('g0');
+      const said = printed + JSON.stringify(vi.mocked(outputService.warn).mock.calls);
+      expect(said).toContain('no answer');
+      expect(m.execute).not.toHaveBeenCalled();
+    }
+  );
+});
+
 describe('repo admin autostart list on a machine with named datastores', () => {
   it('lists the apps of every datastore and names the datastore of each', async () => {
     await render();
@@ -99,7 +115,7 @@ describe('repo admin autostart list on a machine with named datastores', () => {
     expect(rows.map((r) => r.datastore)).toEqual(['default']);
   });
 
-  it('control: a machine with one datastore is asked once, by the job itself', async () => {
+  it('control: a machine with one datastore is asked no second time after the job itself', async () => {
     m.named.mockResolvedValue({ attached: [], detached: [] });
     await render();
     expect(m.execute).not.toHaveBeenCalled();

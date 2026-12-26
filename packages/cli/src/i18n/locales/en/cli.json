@@ -1959,6 +1959,7 @@
             "failed": "Failed to list autostart repositories",
             "empty": "No autostart-enabled repositories on \"{{machine}}\"",
             "datastoreDetached": "it is not attached",
+            "datastoresUnknown": "The apps on other datastores are not included, because this machine did not say which datastores it has: {{reason}}",
             "datastoreNotRead": "Datastore \"{{datastore}}\" is not included: {{reason}}",
             "stateNeedsSecrets": "needs secrets",
             "needsSecretsHint": "Repositories marked \"needs secrets\" stay down after a boot because their last start used managed secrets. Start them from a client.",

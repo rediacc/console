@@ -88,6 +88,8 @@ export function proofPublicKeyFor(
 ): string | undefined {
   const entry = repos.find((repo) => repo.config.repositoryGuid === repositoryGuid);
   if (!entry?.config.credential) return undefined;
-  const lineageGuid = entry.config.grandGuid ?? entry.config.repositoryGuid;
+  // An empty lineage counts as none: one such entry must not stop the issuance of all the others.
+  const { grandGuid, repositoryGuid: own } = entry.config;
+  const lineageGuid = grandGuid ? grandGuid : own;
   return deriveRepoProofKey(entry.config.credential, lineageGuid).publicKey;
 }
