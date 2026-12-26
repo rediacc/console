@@ -64,10 +64,9 @@ interface Metering {
 }
 
 /**
- * A reader who lets the answer wait this long, in milliseconds, may be why it broke off: a connection nobody reads from is
- * closed at some point. Chosen, not measured, and here alone. It counts for the part asked for after that wait, and is over
- * with the next one: a reader who reads on is not why it breaks. The reader is the chat's host, which does not wait for the
- * phone or browser behind it. If the answer does not break off, a slow reader pays nothing more.
+ * An answer that ends right after its reader paused for this long, in milliseconds, is booked as one the reader left. Chosen, not
+ * measured, and here alone. It counts for the part asked for after the pause and is over with the next one. The reader is the
+ * chat's host, which does not wait for the phone or browser behind it. If the answer goes on, a pause changes nothing.
  */
 const SLOW_READER_MS = 10_000;
 
@@ -75,7 +74,7 @@ const SLOW_READER_MS = 10_000;
 interface Ending {
   end: AnswerEnd;
   facts: AnswerFacts;
-  /** Its reader had let it wait for `SLOW_READER_MS` just before it ended. */
+  /** Its reader had paused for `SLOW_READER_MS` just before it ended. */
   waited: boolean;
   /** Nothing was passed on that anybody could have read as an answer. */
   quiet: boolean;
@@ -85,12 +84,12 @@ interface Ending {
 /**
  * The usage to book for an answer that ended so.
  *
- * With a usage: what had streamed, and the margin when its reader left or had let it wait; the whole output cap after thinking
+ * With a usage: what had streamed, and the margin when its reader left or had paused; the whole output cap after thinking
  * nobody measured, however it ended.
  *
- * Without one, by what was passed on. Nothing of it: the input alone when the stream broke off, whoever caused it, and the margin besides
- * when its reader left. Anything at all, or a body that is not a stream and broke off: undefined, all that was held, since a
- * slow reader might provoke the break after reading the answer.
+ * Without one, by what was passed on. Nothing of it: the input alone when the stream broke off, and the margin besides
+ * when its reader left. Anything at all, or a body that is not a stream and broke off: undefined, all that was held, since
+ * something of the answer was read and nobody counted it.
  */
 function usageAt(
   { end, facts, waited, quiet, streaming }: Ending,

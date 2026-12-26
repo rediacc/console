@@ -326,7 +326,7 @@ describe('an answer that breaks off on its own', () => {
     expect(await broken(estimated)).toMatchObject({ completionTokens: 150, stopped: 'broken' });
   });
 
-  it('is booked as a stopped one when its reader had let it wait, who could break it that way', async () => {
+  it('is booked as a stopped one when its reader had paused just before', async () => {
     const plain = [start(), block('text'), text(SENTENCES)];
     expect(await broken(plain, 'breaks', () => 10_000)).toMatchObject({
       completionTokens: written + CUT_MARGIN_TOKENS,
@@ -337,11 +337,11 @@ describe('an answer that breaks off on its own', () => {
       completionTokens: 512,
       stopped: 'capped',
     });
-    // Control: a reader who is a little slow is not one who waits.
+    // Control: a short pause changes nothing.
     expect(await broken(plain, 'breaks', () => 2_000)).toMatchObject({ stopped: 'broken' });
   });
 
-  it('is one that broke when its reader had let it wait and then read on', async () => {
+  it('is one that broke when its reader had paused and then read on', async () => {
     const onlyBefore = (stalled: number) => (part: number) => (part === stalled ? 60_000 : 0);
     const plain = [start(), block('text'), text(SENTENCES), text('a')];
     expect(await broken(plain, 'breaks', onlyBefore(1))).toMatchObject({ stopped: 'broken' });

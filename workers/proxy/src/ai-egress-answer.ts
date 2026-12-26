@@ -231,8 +231,8 @@ export const CUT_MARGIN_TOKENS = 100;
  * (https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks, read 2026-12-25), but no page says
  * how its length goes with the tokens, so it is no measure.
  *
- * An answer that broke off (`broke`) is booked without the margin. The cap for thinking nobody measured holds for it too: that no
- * reader can make a connection break is not known, and the text that was read by then says nothing of the thinking.
+ * An answer that broke off (`broke`) is booked without the margin. The cap for thinking nobody measured holds for it too,
+ * since the text that had streamed by then says nothing of the thinking.
  */
 function streamedTokens(facts: AnswerFacts, maxTokens: number, broke: boolean): number {
   if (unmeasuredThinking(facts)) return maxTokens;

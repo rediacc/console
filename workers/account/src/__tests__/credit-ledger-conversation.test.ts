@@ -97,7 +97,7 @@ describe('calls the model declined', () => {
   });
 });
 
-describe('answers stopped again and again after their thinking', () => {
+describe('ten answers stopped after their thinking', () => {
   /** How many of ten calls a day with 400 credits takes, each stopped after two sentences. */
   function served(first: string) {
     const events = [
