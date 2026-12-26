@@ -139,6 +139,9 @@ export const FINDING_TABLE = {
     description: 'the last backup run failed for a repository',
     fix: fix('run-backup', 'operator-only'),
   },
+  'backup.run.refused': {
+    description: 'the last run of a backup schedule backed up nothing at all',
+  },
   'repo.interrupted': {
     description: 'a merge, a promote or a push that was cut off left a repository without its name',
     fix: fix('finish-interrupted', 'operator-only'),

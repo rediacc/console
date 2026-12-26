@@ -50,6 +50,74 @@ describe('machine health', () => {
     expect(applyInterrupted(healthy, {})).toBe(healthy);
   });
 
+  describe('with the last run of each schedule', () => {
+    const accused = { at: 'T', result: 'failed', missed: { [GUID]: 'of the last run' } };
+    const all = (last_runs?: object[]) =>
+      applyInterrupted(healthy, {
+        backup_coverage: { repos: [], last_run: accused, last_runs } as never,
+      });
+    const run = (more: object) => ({ datastore: '/d', at: 'T', result: 'failed', ...more });
+
+    it('a good run after a failed one hides nothing, and each schedule is named', () => {
+      const missed = { [GUID]: 'its job runs' };
+      const health = all([
+        run({ schedule: 'hourly', result: 'success' }),
+        run({ schedule: 'nightly', missed }),
+        run({ schedule: 'weekly', missed: { [GUID]: 'no space' } }),
+        run({ schedule: 'other', result: 'busy', missed }),
+      ]);
+      expect(health.issues).toEqual([
+        `The last run of the backup schedule nightly (T) made no backup of ${GUID}: its job runs`,
+        `The last run of the backup schedule weekly (T) made no backup of ${GUID}: no space`,
+      ]);
+      expect(health.exitCode).toBe(2);
+    });
+
+    it('each destination is named, and the same said twice of one is one finding, the newest', () => {
+      const byHand = run({ store: 'offsite', missed: { [GUID]: 'its job runs' } });
+      const health = all([byHand, { ...byHand, at: 'T2' }, { ...byHand, store: undefined }]);
+      expect(health.issues).toEqual([
+        `The last run to offsite (T2) made no backup of ${GUID}: its job runs`,
+        `The last run (T) made no backup of ${GUID}: its job runs`,
+      ]);
+    });
+
+    it('a later good run of another app does not hide what an earlier one left out', () => {
+      const missed = { [GUID]: 'its job runs' };
+      const health = applyInterrupted(healthy, {
+        backup_coverage: {
+          repos: [],
+          last_run: { at: 'T2', result: 'success' },
+          last_runs: [run({ missed }), run({ at: 'T2', result: 'success' })],
+        } as never,
+      });
+      expect(health.issues).toEqual([`The last run (T) made no backup of ${GUID}: its job runs`]);
+    });
+
+    it('a run that was refused as a whole is one finding for its schedule', () => {
+      const [finding, ...others] = all([
+        run({ schedule: 'nightly-cold', reason: 'another one is running' }),
+      ]).findings;
+      expect(others).toEqual([]);
+      expect(finding).toMatchObject({
+        code: 'backup.run.refused',
+        severity: 'error',
+        subject: 'nightly-cold',
+        detail:
+          'The last run of the backup schedule nightly-cold (T) backed up nothing: another one is running',
+      });
+      expect(isKnownFindingCode(finding.code)).toBe(true);
+    });
+
+    it('an empty list accuses nobody, whatever the last run says', () => {
+      expect(all([])).toBe(healthy);
+    });
+
+    it('without the list, an older renet, the last run counts', () => {
+      expect(all().issues).toEqual([`The last run (T) made no backup of ${GUID}: of the last run`]);
+    });
+  });
+
   it('keeps a worse verdict', () => {
     const critical = { ...healthy, exitCode: 3, message: 'System has critical issues' };
     const health = applyInterrupted(critical, {

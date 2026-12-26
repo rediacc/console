@@ -55,6 +55,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'backup.verify.failed',
     'backup.coverage.absent',
     'backup.run.missed',
+    'backup.run.refused',
     'repo.interrupted',
     'transfer.copy.put-aside',
     'transfer.refused',

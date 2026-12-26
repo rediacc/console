@@ -31,19 +31,60 @@ function interruptedFindings(listed: Listed): HealthFinding[] {
   });
 }
 
-/** What the last backup run left out. A repository that was only busy is no finding: the next run takes it. */
-function missedFindings(listed: Listed): HealthFinding[] {
-  const run = listed.backup_coverage?.last_run;
-  if (run?.result !== 'failed') return [];
-  return Object.entries(run.missed ?? {}).map(([guid, reason]) =>
+/** The run of one schedule, destination and datastore that ended last. A run by hand has no schedule. */
+interface EndedRun {
+  schedule?: string;
+  /** The destination; absent for the home destination. */
+  store?: string;
+  at: string;
+  result: string;
+  missed?: Record<string, string>;
+  /** The run backed up nothing at all, and why. */
+  reason?: string;
+}
+
+/** The runs to judge: the last of each kind. An older renet knows only the one that ended last of all; an empty list accuses nobody. */
+function endedRuns({ backup_coverage: coverage }: Listed): EndedRun[] {
+  const { last_runs: each } = (coverage ?? {}) as { last_runs?: EndedRun[] };
+  return each ?? (coverage?.last_run ? [coverage.last_run] : []);
+}
+
+/** The subject of a finding about a run that names no schedule. */
+const NO_SCHEDULE = 'backup';
+
+/** What one failed run left out, each finding under what makes it another one than those of the other runs. */
+function findingsOf(run: EndedRun): [string, HealthFinding][] {
+  const { schedule, store, at, reason } = run;
+  const which = `The last run${schedule ? ` of the backup schedule ${schedule}` : ''}`;
+  if (reason) {
+    const finding = withFix({
+      code: 'backup.run.refused',
+      severity: 'error',
+      subject: schedule ?? NO_SCHEDULE,
+      detail: `${which} (${at}) backed up nothing: ${reason}`,
+    });
+    return [[JSON.stringify([schedule, reason]), finding]];
+  }
+  const where = store ? ` to ${store}` : '';
+  return Object.entries(run.missed ?? {}).map(([guid, why]) => [
+    JSON.stringify([schedule, store, guid, why]),
     withFix({
       code: 'backup.run.missed',
       severity: 'error',
       subject: guid,
-      detail: `The last run (${run.at}) made no backup of ${guid}: ${reason}`,
+      detail: `${which}${where} (${at}) made no backup of ${guid}: ${why}`,
       target: { repository: guid },
-    })
-  );
+    }),
+  ]);
+}
+
+/**
+ * What the last backup runs left out. A repository that was only busy is no finding: the next run takes it. The same said
+ * twice of one destination is one finding, the newest: the runs by hand come sorted by their time.
+ */
+function missedFindings(listed: Listed): HealthFinding[] {
+  const failed = endedRuns(listed).filter((run) => run.result === 'failed');
+  return [...new Map(failed.flatMap(findingsOf)).values()];
 }
 
 /** Fold both into the verdict. An older renet sends neither, and that says nothing. */
