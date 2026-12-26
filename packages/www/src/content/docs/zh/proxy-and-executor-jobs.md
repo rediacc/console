@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: zh
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # 任务、票据与轮询
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` 会以该任务的退出码退出。在跟随期间按 Ctrl-C 只会分离，而不会取消任务。
+`job wait` 会以该任务的退出码退出。如果任务成功，但某个后续步骤失败或仍在等待处理，则该命令以 1 退出。在跟随期间按 Ctrl-C 只会分离，而不会取消任务。
 
 ## 后续步骤
 
@@ -48,6 +48,7 @@ rdc job gc -m <machine>
 - 在连接窗口内完成的任务，即使客户端已断开，也会完成其步骤。
 - 步骤只会为启动该任务的配置运行。其他任何配置会显示 `N steps pending for config <name>`。
 - 下一条命令的通知最多运行待处理步骤 20 秒，且仅限交互式文本运行。在 `-o json`、`-q` 或 MCP 下，它不运行任何内容，并在 stderr 上打印 `steps pending: rdc job wait <id>`。
+- 在所属命令结束之后才运行的步骤，如果它所针对的对象此后发生了变化，就什么也不做。在永久删除任何内容之前，它会询问终端前的人；当没有人能够回答时，它不会删除，并给出需要运行的命令。
 - 步骤等待期间，服务会继续运行，但 DNS 名称、证书同步、`repo up` 之后的 URL 列表、分叉、迁移或恢复的备份计划，以及下一次推送的基础记录都会被延迟。`rdc job list` 会显示 `steps pending`。
 
 ## 重叠的任务

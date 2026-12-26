@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: fi
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Työt, tiketit ja tilakyselyt
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` päättyy työn paluukoodilla. Ctrl-C seurannan aikana lopettaa seurannan mutta ei peruuta työtä.
+`job wait` päättyy työn paluukoodilla. Jos työ onnistui mutta jokin jatkovaihe epäonnistui tai odottaa yhä, komento päättyy koodilla 1. Ctrl-C seurannan aikana lopettaa seurannan mutta ei peruuta työtä.
 
 ## Jatkovaiheet
 
@@ -47,6 +47,7 @@ Työn jälkeen tehtävä toimi, kuten tuloksen kirjaaminen konfiguraatioon tai l
 - Liittymisikkunan aikana valmistuva työ suorittaa vaiheensa, vaikka asiakasohjelman yhteys olisi katkennut.
 - Vaiheet ajetaan vain sille konfiguraatiolle, joka käynnisti työn. Muissa konfiguraatioissa näkyy `N steps pending for config <name>`.
 - Seuraavan komennon ilmoitus ajaa odottavia vaiheita enintään 20 sekuntia, vain vuorovaikutteisissa tekstiajoissa. Valitsimilla `-o json` ja `-q` sekä MCP:ssä se ei aja mitään ja tulostaa stderr-virtaan `steps pending: rdc job wait <id>`.
+- Vaihe, joka ajetaan komentonsa päätyttyä, ei tee mitään, jos se, mitä varten vaihe oli tarkoitettu, on sittemmin muuttunut. Ennen kuin vaihe poistaa jotain lopullisesti, se kysyy päätteen ääressä olevalta ihmiseltä; jos kukaan ihminen ei voi vastata, se ei poista sitä ja ilmoittaa ajettavan komennon.
 - Kun vaiheet odottavat, palvelu toimii edelleen, mutta DNS-nimet, varmenteiden synkronointi, komennon `repo up` jälkeinen URL-luettelo, haarauman, siirretyn tai palautetun säilön varmuuskopioaikataulut ja seuraavan lähetyksen pohjatietue viivästyvät. `rdc job list` näyttää tekstin `steps pending`.
 
 ## Päällekkäiset työt

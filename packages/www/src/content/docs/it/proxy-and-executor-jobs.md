@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: it
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # Job, ticket e polling
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` termina con il codice di uscita del job. Ctrl-C durante un follow si scollega senza annullare.
+`job wait` termina con il codice di uscita del job. Se il job è riuscito ma un passaggio successivo è fallito o è ancora in sospeso, il comando termina con 1. Ctrl-C durante un follow si scollega senza annullare.
 
 ## Passaggi successivi
 
@@ -48,6 +48,7 @@ Il lavoro che segue un job, come registrare un risultato nella configurazione o 
 - Un job che termina entro la finestra di aggancio completa i propri passaggi anche se il client si è disconnesso.
 - Un passaggio viene eseguito solo per la configurazione che ha avviato il job. Qualsiasi altra configurazione mostra `N steps pending for config <name>`.
 - L'avviso del comando successivo esegue i passaggi in sospeso per un massimo di 20 secondi, solo nelle esecuzioni testuali interattive. Con `-o json`, `-q` o MCP non esegue nulla e stampa su stderr `steps pending: rdc job wait <id>`.
+- Un passaggio che viene eseguito dopo la fine del suo comando non fa nulla se ciò a cui era destinato nel frattempo è cambiato. Prima di eliminare qualcosa definitivamente, chiede a una persona davanti a un terminale; quando nessuna persona può rispondere, non lo elimina e indica il comando da eseguire.
 - Mentre i passaggi attendono, il servizio continua a funzionare, ma risultano ritardati i nomi DNS, la sincronizzazione dei certificati, l'elenco degli URL dopo `repo up`, le pianificazioni di backup di un fork, una migrazione o un ripristino, e il record di base per il push successivo. `rdc job list` mostra `steps pending`.
 
 ## Job sovrapposti

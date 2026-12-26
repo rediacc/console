@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: et
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # Tööd, piletid ja päringud
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` väljub töö väljumiskoodiga. Ctrl-C jälgimise ajal eraldub tööst seda tühistamata.
+`job wait` väljub töö väljumiskoodiga. Kui töö õnnestus, kuid mõni järgsamm ebaõnnestus või on veel ootel, väljub käsk koodiga 1. Ctrl-C jälgimise ajal eraldub tööst seda tühistamata.
 
 ## Järgsammud
 
@@ -48,6 +48,7 @@ Töö, mis tööle järgneb, näiteks tulemuse salvestamine konfiguratsiooni võ
 - Töö, mis lõpeb ühendumise aknas, lõpetab oma sammud ka siis, kui klient katkestas ühenduse.
 - Sammud käivituvad ainult konfiguratsioonile, mis töö käivitas. Mis tahes teine konfiguratsioon näitab `N steps pending for config <name>`.
 - Järgmise käsu teade käivitab ootel sammud kuni 20 sekundiks, ainult interaktiivsetes tekstikäivitustes. Valikute `-o json`, `-q` või MCP korral ei käivita see midagi ja prindib stderr'i `steps pending: rdc job wait <id>`.
+- Samm, mis käivitub pärast oma käsu lõppu, ei tee midagi, kui see, mille jaoks samm oli mõeldud, on vahepeal muutunud. Enne millegi jäädavalt kustutamist küsib see inimeselt terminalis; kui ükski inimene vastata ei saa, ei kustuta see seda ja nimetab käsu, mis tuleb käivitada.
 - Kuni sammud ootavad, teenus töötab edasi, kuid DNS-nimed, sertifikaadi sünkroonimine, URL-ide loend pärast `repo up`, hargnemise, migratsiooni või taastamise varukoopia ajakavad ja järgmise pushi alguskirje viibivad. `rdc job list` näitab `steps pending`.
 
 ## Kattuvad tööd

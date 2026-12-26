@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: ko
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # 작업, 티켓, 폴링
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait`는 작업의 종료 코드로 종료합니다. follow 중에 Ctrl-C를 누르면 취소하지 않고 분리됩니다.
+`job wait`는 작업의 종료 코드로 종료합니다. 작업은 성공했지만 후속 단계가 실패했거나 아직 대기 중이면 명령은 1로 종료합니다. follow 중에 Ctrl-C를 누르면 취소하지 않고 분리됩니다.
 
 ## 후속 단계
 
@@ -48,6 +48,7 @@ rdc job gc -m <machine>
 - 연결 창 안에서 끝나는 작업은 클라이언트의 연결이 끊겨도 단계를 완료합니다.
 - 단계는 작업을 시작한 구성에서만 실행됩니다. 다른 구성은 `N steps pending for config <name>`을 표시합니다.
 - 다음 명령의 안내는 대화형 텍스트 실행에서만 최대 20초 동안 대기 중인 단계를 실행합니다. `-o json`, `-q`, MCP에서는 아무것도 실행하지 않고 stderr에 `steps pending: rdc job wait <id>`를 출력합니다.
+- 해당 명령이 끝난 뒤에 실행되는 단계는 대상으로 삼았던 것이 그 사이에 바뀌었으면 아무것도 하지 않습니다. 무언가를 영구적으로 삭제하기 전에는 터미널의 사람에게 묻습니다. 대답할 수 있는 사람이 없으면 삭제하지 않고 실행할 명령을 알려 줍니다.
 - 단계가 기다리는 동안 서비스는 계속 실행되지만, DNS 이름, 인증서 동기화, `repo up` 뒤의 URL 목록, 포크, 마이그레이션, 복원의 백업 일정, 다음 푸시를 위한 베이스 레코드는 지연됩니다. `rdc job list`는 `steps pending`을 표시합니다.
 
 ## 겹치는 작업

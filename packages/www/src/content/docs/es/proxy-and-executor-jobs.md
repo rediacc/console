@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: es
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # Trabajos, tickets y sondeo
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` termina con el código de salida del trabajo. Ctrl-C durante un seguimiento se desconecta sin cancelar.
+`job wait` termina con el código de salida del trabajo. Si el trabajo tuvo éxito pero un paso posterior falló o sigue pendiente, el comando termina con 1. Ctrl-C durante un seguimiento se desconecta sin cancelar.
 
 ## Pasos posteriores
 
@@ -48,6 +48,7 @@ El trabajo que sigue a un trabajo, como anotar un resultado en la configuración
 - Un trabajo que termina dentro de la ventana de conexión completa sus pasos aunque el cliente se haya desconectado.
 - Los pasos se ejecutan solo para la configuración que inició el trabajo. Cualquier otra configuración muestra `N steps pending for config <name>`.
 - El aviso del siguiente comando ejecuta los pasos pendientes durante un máximo de 20 segundos, solo en ejecuciones interactivas de texto. Con `-o json`, `-q` o MCP no ejecuta nada e imprime `steps pending: rdc job wait <id>` en stderr.
+- Un paso que se ejecuta después de que su comando haya terminado no hace nada si aquello a lo que estaba destinado ha cambiado desde entonces. Antes de eliminar algo definitivamente, pregunta a una persona en una terminal; cuando ninguna persona puede responder, no lo elimina e indica el comando que hay que ejecutar.
 - Mientras los pasos esperan, el servicio sigue funcionando, pero se retrasan los nombres DNS, la sincronización de certificados, el listado de URL tras `repo up`, las programaciones de copia de un fork, una migración o una restauración, y el registro base del siguiente envío. `rdc job list` muestra `steps pending`.
 
 ## Trabajos que se solapan

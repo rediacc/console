@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: nl
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Taken, tickets en polling
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` eindigt met de exitcode van de taak. Ctrl-C tijdens het volgen haakt af zonder te annuleren.
+`job wait` eindigt met de exitcode van de taak. Als de taak is geslaagd, maar een vervolgstap is mislukt of nog openstaat, eindigt de opdracht met 1. Ctrl-C tijdens het volgen haakt af zonder te annuleren.
 
 ## Vervolgstappen
 
@@ -47,6 +47,7 @@ Werk dat op een taak volgt, zoals een resultaat in de configuratie vastleggen of
 - Een taak die binnen het venster voor aanhaken klaar is, voert haar stappen uit, ook als de client de verbinding heeft verbroken.
 - Stappen worden alleen uitgevoerd voor de configuratie die de taak heeft gestart. Elke andere configuratie toont `N steps pending for config <name>`.
 - De melding bij de volgende opdracht voert openstaande stappen maximaal 20 seconden uit, alleen bij interactieve uitvoer als tekst. Met `-o json`, `-q` of MCP voert ze niets uit en toont ze `steps pending: rdc job wait <id>` op stderr.
+- Een stap die wordt uitgevoerd nadat zijn opdracht is beëindigd, doet niets als datgene waarvoor hij bedoeld was intussen is veranderd. Voordat hij iets definitief verwijdert, vraagt hij het aan een persoon achter een terminal; als geen persoon kan antwoorden, verwijdert hij het niet en noemt hij de opdracht die moet worden uitgevoerd.
 - Zolang stappen wachten, blijft de dienst draaien, maar DNS-namen, synchronisatie van certificaten, het URL-overzicht na `repo up`, back-upplanningen van een fork, migratie of herstel, en het basisrecord voor de volgende push lopen vertraging op. `rdc job list` toont `steps pending`.
 
 ## Overlappende taken

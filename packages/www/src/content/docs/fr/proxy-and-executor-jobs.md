@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: fr
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # Tâches, tickets et interrogation
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` se termine avec le code de sortie de la tâche. Ctrl-C pendant un suivi se détache sans annuler.
+`job wait` se termine avec le code de sortie de la tâche. Si la tâche a réussi mais qu'une étape de suivi a échoué ou est encore en attente, la commande se termine avec le code 1. Ctrl-C pendant un suivi se détache sans annuler.
 
 ## Étapes de suivi
 
@@ -48,6 +48,7 @@ Le travail qui suit une tâche, comme enregistrer un résultat dans la configura
 - Une tâche qui se termine dans la fenêtre de rattachement termine ses étapes même si le client s'est déconnecté.
 - Les étapes ne s'exécutent que pour la configuration qui a démarré la tâche. Toute autre configuration affiche `N steps pending for config <name>`.
 - L'avis de la commande suivante exécute les étapes en attente pendant 20 secondes au plus, uniquement en exécutions texte interactives. Avec `-o json`, `-q` ou MCP, il n'exécute rien et affiche `steps pending: rdc job wait <id>` sur stderr.
+- Une étape qui s'exécute après la fin de sa commande ne fait rien si ce à quoi elle était destinée a changé depuis. Avant de supprimer quelque chose définitivement, elle pose la question à une personne devant un terminal ; quand aucune personne ne peut répondre, elle ne le supprime pas et indique la commande à exécuter.
 - Tant que des étapes attendent, le service continue de fonctionner, mais les noms DNS, la synchronisation des certificats, la liste des URL après `repo up`, les planifications de sauvegarde d'un fork, d'une migration ou d'une restauration, et l'enregistrement de base du prochain envoi sont retardés. `rdc job list` affiche `steps pending`.
 
 ## Tâches qui se chevauchent

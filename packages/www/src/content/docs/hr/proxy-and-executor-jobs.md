@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: hr
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Poslovi, zapisi o poslovima i provjera stanja
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` završava s izlaznim kodom posla. Ctrl-C tijekom praćenja odvaja vas bez otkazivanja posla.
+`job wait` završava s izlaznim kodom posla. Ako je posao uspio, ali neki daljnji korak nije uspio ili još čeka, naredba završava s kodom 1. Ctrl-C tijekom praćenja odvaja vas bez otkazivanja posla.
 
 ## Daljnji koraci
 
@@ -47,6 +47,7 @@ Rad koji slijedi nakon posla, poput upisa rezultata u konfiguraciju ili ispisa p
 - Posao koji završi unutar razdoblja priključenosti dovršava svoje korake i ako se klijent odspojio.
 - Koraci se izvršavaju samo za konfiguraciju koja je pokrenula posao. Svaka druga konfiguracija prikazuje `N steps pending for config <name>`.
 - Obavijest sljedeće naredbe izvršava korake na čekanju do 20 sekundi, i to samo pri interaktivnom pokretanju s tekstnim ispisom. Uz `-o json`, `-q` ili MCP ne izvršava ništa, nego na stderr ispisuje `steps pending: rdc job wait <id>`.
+- Korak koji se izvršava nakon što je njegova naredba završila ne čini ništa ako se ono čemu je bio namijenjen u međuvremenu promijenilo. Prije nego što nešto trajno izbriše, pita osobu za terminalom; kada nijedna osoba ne može odgovoriti, to ne briše i navodi naredbu koju treba pokrenuti.
 - Dok koraci čekaju, usluga i dalje radi, ali kasne DNS nazivi, sinkronizacija certifikata, popis URL-ova nakon `repo up`, rasporedi sigurnosnih kopija forka, migracije ili obnove te osnovni zapis za sljedeći push. `rdc job list` prikazuje `steps pending`.
 
 ## Preklapanje poslova

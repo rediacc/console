@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: da
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Jobs, tickets og polling
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` afslutter med jobbets exitkode. Trykker du Ctrl-C, mens du følger et job, kobles du fra, uden at jobbet annulleres.
+`job wait` afslutter med jobbets exitkode. Hvis jobbet lykkedes, men et opfølgende trin mislykkedes eller stadig venter, afslutter kommandoen med 1. Trykker du Ctrl-C, mens du følger et job, kobles du fra, uden at jobbet annulleres.
 
 ## Opfølgende trin
 
@@ -47,6 +47,7 @@ Arbejde, der følger efter et job, såsom at registrere et resultat i konfigurat
 - Et job, der bliver færdigt inden for tilkoblingsvinduet, fuldfører sine trin, selv om klienten koblede fra.
 - Trin kører kun for den konfiguration, der startede jobbet. Enhver anden konfiguration viser `N steps pending for config <name>`.
 - Den næste kommandos besked kører ventende trin i op til 20 sekunder, kun ved interaktive kørsler med tekstoutput. Med `-o json`, `-q` eller MCP kører den intet og udskriver `steps pending: rdc job wait <id>` på stderr.
+- Et trin, der kører, efter at dets kommando er afsluttet, gør intet, hvis det, trinnet var beregnet til, siden er ændret. Før det sletter noget for altid, spørger det en person ved en terminal; når ingen person kan svare, foretager det ikke sletningen og nævner den kommando, der skal køres.
 - Mens trin venter, kører tjenesten videre, men DNS-navne, synkronisering af certifikater, listen over URL'er efter `repo up`, sikkerhedskopiplaner for en fork, migrering eller gendannelse og grundposten til næste push forsinkes. `rdc job list` viser `steps pending`.
 
 ## Overlappende jobs

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: de
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # Jobs, Tickets und Polling
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` endet mit dem Exit-Code des Jobs. Strg+C beim Verfolgen löst sich, ohne abzubrechen.
+`job wait` endet mit dem Exit-Code des Jobs. Wenn der Job erfolgreich war, aber ein Folgeschritt fehlschlug oder noch aussteht, endet der Befehl mit 1. Strg+C beim Verfolgen löst sich, ohne abzubrechen.
 
 ## Folgeschritte
 
@@ -48,6 +48,7 @@ Arbeit, die auf einen Job folgt, etwa das Festhalten eines Ergebnisses in der Co
 - Ein Job, der innerhalb des Anhängefensters endet, schließt seine Schritte ab, auch wenn der Client die Verbindung getrennt hat.
 - Schritte laufen nur für die Config, die den Job gestartet hat. Jede andere Config zeigt `N steps pending for config <name>`.
 - Der Hinweis des nächsten Befehls führt ausstehende Schritte bis zu 20 Sekunden lang aus, nur bei interaktiven Textläufen. Unter `-o json`, `-q` oder MCP führt er nichts aus und gibt `steps pending: rdc job wait <id>` auf stderr aus.
+- Ein Schritt, der nach dem Ende seines Befehls läuft, tut nichts, wenn sich das, wofür er gedacht war, inzwischen geändert hat. Bevor er etwas endgültig löscht, fragt er einen Menschen an einem Terminal; wenn kein Mensch antworten kann, löscht er es nicht und nennt den auszuführenden Befehl.
 - Während Schritte warten, läuft der Dienst weiter, aber DNS-Namen, die Zertifikatssynchronisierung, die URL-Liste nach `repo up`, Backup-Zeitpläne eines Forks, einer Migration oder Wiederherstellung und der Basiseintrag für den nächsten Push verzögern sich. `rdc job list` zeigt `steps pending`.
 
 ## Sich überlappende Jobs

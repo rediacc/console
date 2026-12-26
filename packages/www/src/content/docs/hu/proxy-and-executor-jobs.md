@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: hu
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Feladatok, jegyek és lekérdezés
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-A `job wait` a feladat kilépési kódjával lép ki. A követés közben megnyomott Ctrl-C csak leválasztja a klienst, a feladatot nem szakítja meg.
+A `job wait` a feladat kilépési kódjával lép ki. Ha a feladat sikerült, de valamelyik követő lépés sikertelen volt vagy még függőben van, a kilépési kód 1. A követés közben megnyomott Ctrl-C csak leválasztja a klienst, a feladatot nem szakítja meg.
 
 ## Követő lépések
 
@@ -47,6 +47,7 @@ A feladatot követő munka, például az eredmény rögzítése a konfiguráció
 - A csatlakozási időablakon belül befejeződő feladat a lépéseit akkor is elvégzi, ha a kliens lecsatlakozott.
 - A lépések csak annál a konfigurációnál futnak, amelyik a feladatot indította. Minden más konfiguráció a `N steps pending for config <name>` üzenetet mutatja.
 - A következő parancs értesítése legfeljebb 20 másodpercig futtatja a függő lépéseket, csak interaktív szöveges futásoknál. `-o json`, `-q` vagy MCP esetén semmit nem futtat, és a `steps pending: rdc job wait <id>` üzenetet írja a stderr kimenetre.
+- A saját parancsa befejeződése után futó lépés nem csinál semmit, ha az, amire szánták, azóta megváltozott. Mielőtt bármit véglegesen törölne, megkérdez egy embert egy terminálnál; ha nincs ember, aki válaszolhatna, nem törli, és megnevezi a futtatandó parancsot.
 - Amíg a lépések várakoznak, a szolgáltatás tovább fut, de késnek a DNS-nevek, a tanúsítványok szinkronizálása, a `repo up` utáni URL-lista, a fork, migráció vagy visszaállítás mentési ütemtervei és a következő push alaprekordja. Az `rdc job list` `steps pending` állapotot mutat.
 
 ## Átfedő feladatok

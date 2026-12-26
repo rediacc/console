@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: pl
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Zadania, bilety i odpytywanie
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` kończy się z kodem wyjścia zadania. Ctrl-C podczas śledzenia odłącza klienta, ale nie anuluje zadania.
+`job wait` kończy się z kodem wyjścia zadania. Gdy zadanie się powiodło, ale któryś z dalszych kroków się nie powiódł lub nadal oczekuje, polecenie kończy się z kodem 1. Ctrl-C podczas śledzenia odłącza klienta, ale nie anuluje zadania.
 
 ## Dalsze kroki
 
@@ -47,6 +47,7 @@ Praca wykonywana po zadaniu, na przykład zapisanie wyniku w konfiguracji lub wy
 - Zadanie, które kończy się w oknie dołączenia, wykonuje swoje kroki nawet wtedy, gdy klient się rozłączył.
 - Kroki wykonują się tylko dla konfiguracji, która uruchomiła zadanie. Każda inna konfiguracja pokazuje `N steps pending for config <name>`.
 - Powiadomienie następnego polecenia wykonuje oczekujące kroki przez maksymalnie 20 sekund, tylko w interaktywnych uruchomieniach z wyjściem tekstowym. Przy `-o json`, `-q` lub MCP niczego nie wykonuje i wypisuje `steps pending: rdc job wait <id>` na stderr.
+- Krok wykonywany po zakończeniu swojego polecenia nie robi nic, jeśli to, czego miał dotyczyć, od tego czasu się zmieniło. Zanim coś bezpowrotnie usunie, pyta człowieka przy terminalu; gdy żaden człowiek nie może odpowiedzieć, tego nie usuwa i podaje polecenie, które należy uruchomić.
 - Dopóki kroki czekają, usługa działa dalej, ale opóźniają się: nazwy DNS, synchronizacja certyfikatów, lista URL po `repo up`, harmonogramy kopii forka, migracji lub przywrócenia oraz zapis bazowy dla następnego push. `rdc job list` pokazuje `steps pending`.
 
 ## Nakładające się zadania

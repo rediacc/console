@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: id
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Pekerjaan, tiket, dan polling
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` keluar dengan kode keluar pekerjaan. Ctrl-C saat mengikuti keluaran hanya melepaskan sambungan tanpa membatalkan.
+`job wait` keluar dengan kode keluar pekerjaan. Jika pekerjaan berhasil tetapi ada langkah lanjutan yang gagal atau masih tertunda, perintah ini keluar dengan kode 1. Ctrl-C saat mengikuti keluaran hanya melepaskan sambungan tanpa membatalkan.
 
 ## Langkah lanjutan
 
@@ -47,6 +47,7 @@ Tugas yang menyusul sebuah pekerjaan, seperti mencatat hasil di konfigurasi atau
 - Pekerjaan yang selesai di dalam jendela penyambungan menyelesaikan langkah-langkahnya meskipun klien sudah terputus.
 - Langkah hanya dijalankan untuk konfigurasi yang memulai pekerjaan. Konfigurasi lain menampilkan `N steps pending for config <name>`.
 - Pemberitahuan pada perintah berikutnya menjalankan langkah yang tertunda hingga 20 detik, hanya jika perintah dijalankan secara interaktif dengan keluaran teks. Dengan `-o json`, `-q`, atau MCP, tidak ada yang dijalankan dan `steps pending: rdc job wait <id>` dicetak di stderr.
+- Langkah yang berjalan setelah perintahnya berakhir tidak melakukan apa pun jika apa yang menjadi sasarannya telah berubah sejak itu. Sebelum menghapus sesuatu secara permanen, langkah itu bertanya kepada orang di terminal; jika tidak ada orang yang dapat menjawab, langkah itu tidak menghapusnya dan menyebutkan perintah yang harus dijalankan.
 - Selama ada langkah yang menunggu, layanan tetap berjalan, tetapi nama DNS, sinkronisasi sertifikat, daftar URL setelah `repo up`, jadwal pencadangan sebuah fork, migrasi atau pemulihan, dan catatan dasar untuk push berikutnya tertunda. `rdc job list` menampilkan `steps pending`.
 
 ## Pekerjaan yang tumpang tindih

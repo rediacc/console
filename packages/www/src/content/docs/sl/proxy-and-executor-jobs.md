@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: sl
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Opravila, listki in preverjanje stanja
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` se konča z izhodno kodo opravila. Ctrl-C med spremljanjem prekine samo priključitev, opravila ne prekliče.
+`job wait` se konča z izhodno kodo opravila. Če je opravilo uspelo, nadaljnji korak pa je spodletel ali še čaka, se ukaz konča s kodo 1. Ctrl-C med spremljanjem prekine samo priključitev, opravila ne prekliče.
 
 ## Nadaljnji koraki
 
@@ -47,6 +47,7 @@ Delo, ki sledi opravilu, na primer zapis rezultata v konfiguracijo ali izpis sez
 - Opravilo, ki se konča znotraj okna za priključitev, dokonča svoje korake, tudi če se je odjemalec odklopil.
 - Koraki se izvedejo samo za konfiguracijo, ki je opravilo zagnala. Vsaka druga konfiguracija prikaže `N steps pending for config <name>`.
 - Obvestilo naslednjega ukaza čakajoče korake izvaja do 20 sekund, samo pri interaktivnih zagonih z besedilnim izhodom. Z `-o json`, `-q` ali MCP ne izvede ničesar in na stderr izpiše `steps pending: rdc job wait <id>`.
+- Korak, ki se izvede po koncu svojega ukaza, ne naredi ničesar, če se je to, čemur je bil namenjen, medtem spremenilo. Preden nekaj trajno izbriše, vpraša človeka za terminalom; kadar noben človek ne more odgovoriti, tega ne izbriše in navede ukaz, ki ga je treba zagnati.
 - Dokler koraki čakajo, storitev teče naprej, zamujajo pa imena DNS, sinhronizacija potrdil, izpis URL po `repo up`, urniki varnostnih kopij forka, selitve ali obnovitve ter osnovni zapis za naslednji push. `rdc job list` prikaže `steps pending`.
 
 ## Prekrivajoča se opravila

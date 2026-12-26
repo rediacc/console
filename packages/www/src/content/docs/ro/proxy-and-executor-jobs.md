@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: ro
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Joburi, tichete și interogare
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` se încheie cu codul de ieșire al jobului. Ctrl-C în timpul urmăririi doar detașează, fără să anuleze.
+`job wait` se încheie cu codul de ieșire al jobului. Dacă jobul a reușit, dar un pas ulterior a eșuat sau este încă în așteptare, comanda se încheie cu codul 1. Ctrl-C în timpul urmăririi doar detașează, fără să anuleze.
 
 ## Pași ulteriori
 
@@ -47,6 +47,7 @@ Operațiunea care urmează unui job, cum ar fi salvarea unui rezultat în config
 - Un job care se termină în fereastra de atașare își încheie pașii chiar dacă clientul s-a deconectat.
 - Pașii rulează numai pentru configurația care a pornit jobul. Orice altă configurație afișează `N steps pending for config <name>`.
 - Mesajul următoarei comenzi rulează pașii în așteptare timp de cel mult 20 de secunde, numai în rulările interactive cu rezultat text. Cu `-o json`, `-q` sau MCP nu rulează nimic și afișează `steps pending: rdc job wait <id>` pe stderr.
+- Un pas care rulează după ce comanda lui s-a încheiat nu face nimic dacă lucrul căruia îi era destinat s-a schimbat între timp. Înainte de a șterge ceva definitiv, întreabă o persoană aflată la un terminal; când nicio persoană nu poate răspunde, nu îl șterge și indică comanda care trebuie rulată.
 - Cât timp pașii așteaptă, serviciul continuă să ruleze, dar sunt întârziate numele DNS, sincronizarea certificatelor, lista de URL-uri după `repo up`, programările de backup după un fork, o migrare sau o restaurare și înregistrarea de bază pentru următorul push. `rdc job list` afișează `steps pending`.
 
 ## Joburi suprapuse

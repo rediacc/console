@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4.2
 language: tr
-sourceHash: "4117d395b50a80e2"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "5d54f2b562339fb8"
+sourceCommit: "f7237bd431fa9f155c41dfb4eae3ee1551734c3b"
 ---
 
 # İşler, biletler ve yoklama
@@ -38,7 +38,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait`, işin çıkış koduyla çıkar. Bir izleme sırasında Ctrl-C, iptal etmeden ayrılır.
+`job wait`, işin çıkış koduyla çıkar. İş başarılı olduğu halde işi izleyen adımlardan biri başarısız olduysa veya hâlâ bekliyorsa, 1 koduyla çıkar. Bir izleme sırasında Ctrl-C, iptal etmeden ayrılır.
 
 ## Sonraki adımlar
 
@@ -48,6 +48,7 @@ Bir işi izleyen çalışma, örneğin bir sonucu yapılandırmaya kaydetmek vey
 - Bağlanma penceresi içinde biten bir iş, istemci bağlantıyı kesmiş olsa bile adımlarını tamamlar.
 - Adımlar yalnızca işi başlatan yapılandırma için çalışır. Başka herhangi bir yapılandırma `N steps pending for config <name>` gösterir.
 - Bir sonraki komutun bildirimi, bekleyen adımları yalnızca etkileşimli metin çalıştırmalarında 20 saniyeye kadar çalıştırır. `-o json`, `-q` veya MCP altında hiçbir şey çalıştırmaz ve stderr'e `steps pending: rdc job wait <id>` yazdırır.
+- Komutu sona erdikten sonra çalışan bir adım, hedeflediği şey o zamandan beri değişmişse hiçbir şey yapmaz. Bir şeyi kalıcı olarak silmeden önce terminaldeki bir insana sorar; yanıt verebilecek bir insan yoksa onu silmez ve çalıştırılması gereken komutu belirtir.
 - Adımlar beklerken servis çalışmaya devam eder, ancak DNS adları, sertifika eşitleme, `repo up` sonrası URL listesi, bir fork'un, taşımanın veya geri yüklemenin yedek zamanlamaları ve bir sonraki push için temel kayıt gecikir. `rdc job list` `steps pending` gösterir.
 
 ## Çakışan işler

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: lv
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Darbi, biļetes un statusa vaicāšana
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` beidzas ar darba izejas kodu. Nospiežot Ctrl-C sekošanas laikā, jūs atvienojaties, bet darbs turpinās.
+`job wait` beidzas ar darba izejas kodu. Ja darbs bija veiksmīgs, bet kāds turpmākais solis neizdevās vai vēl gaida, komanda beidzas ar kodu 1. Nospiežot Ctrl-C sekošanas laikā, jūs atvienojaties, bet darbs turpinās.
 
 ## Turpmākie soļi
 
@@ -47,6 +47,7 @@ Tas, kas jāizdara pēc darba beigām, piemēram, rezultāta ierakstīšana konf
 - Darbs, kas beidzas pieslēgšanās logā, pabeidz savus soļus arī tad, ja klients atvienojies.
 - Soļi izpildās tikai tai konfigurācijai, kas darbu sāka. Jebkura cita konfigurācija rāda `N steps pending for config <name>`.
 - Nākamās komandas paziņojums gaidošos soļus izpilda līdz 20 sekundēm, tikai interaktīvā teksta režīmā. Ar `-o json`, `-q` vai MCP tas neko neizpilda un stderr izvadā izdrukā `steps pending: rdc job wait <id>`.
+- Solis, kas izpildās pēc tam, kad tā komanda ir beigusies, neko nedara, ja tas, kam solis bija paredzēts, kopš tā laika ir mainījies. Pirms kaut ko neatgriezeniski dzēst, tas pajautā cilvēkam pie termināļa; ja neviens cilvēks nevar atbildēt, tas to nedzēš un nosauc izpildāmo komandu.
 - Kamēr soļi gaida, pakalpojums turpina darboties, bet kavējas DNS nosaukumi, sertifikātu sinhronizācija, URL saraksts pēc `repo up`, atzarojuma, migrācijas vai atjaunošanas rezerves kopiju grafiki un bāzes ieraksts nākamajai nosūtīšanai. `rdc job list` rāda `steps pending`.
 
 ## Darbi, kas pārklājas

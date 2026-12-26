@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: sk
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Úlohy, tikety a dopytovanie
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` sa skončí s návratovým kódom úlohy. Ctrl-C počas sledovania sa odpojí, ale úlohu nezruší.
+`job wait` sa skončí s návratovým kódom úlohy. Ak úloha uspela, ale niektorý nadväzujúci krok zlyhal alebo ešte čaká, príkaz sa skončí s kódom 1. Ctrl-C počas sledovania sa odpojí, ale úlohu nezruší.
 
 ## Nadväzujúce kroky
 
@@ -47,6 +47,7 @@ Práca, ktorá nasleduje po úlohe, napríklad zapísanie výsledku do konfigur�
 - Úloha, ktorá sa skončí v rámci okna pripojenia, dokončí svoje kroky, aj keď sa klient odpojil.
 - Kroky sa vykonávajú iba pre konfiguráciu, ktorá úlohu spustila. Každá iná konfigurácia zobrazí `N steps pending for config <name>`.
 - Oznámenie ďalšieho príkazu vykonáva čakajúce kroky až 20 sekúnd, a to iba pri interaktívnom textovom behu. Pri `-o json`, `-q` alebo MCP nevykoná nič a na stderr vypíše `steps pending: rdc job wait <id>`.
+- Krok, ktorý sa vykonáva až po skončení svojho príkazu, neurobí nič, ak sa to, na čo bol určený, medzitým zmenilo. Skôr než niečo natrvalo odstráni, opýta sa človeka pri termináli; keď žiadny človek nemôže odpovedať, neodstráni to a uvedie príkaz, ktorý treba spustiť.
 - Kým kroky čakajú, služba beží ďalej, ale názvy DNS, synchronizácia certifikátov, zoznam URL po `repo up`, plány záloh forku, migrácie alebo obnovenia a základný záznam pre ďalší push sa oneskoria. `rdc job list` zobrazuje `steps pending`.
 
 ## Prekrývajúce sa úlohy

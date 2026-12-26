@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: zh-Hant
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # 工作、票證與輪詢
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` 以工作的結束代碼結束。在追蹤（follow）期間按 Ctrl-C 只會中斷連接，不會取消工作。
+`job wait` 以工作的結束代碼結束。若工作成功，但某個後續步驟失敗或仍待處理，則指令以 1 結束。在追蹤（follow）期間按 Ctrl-C 只會中斷連接，不會取消工作。
 
 ## 後續步驟
 
@@ -47,6 +47,7 @@ rdc job gc -m <machine>
 - 在連接時段內完成的工作，即使用戶端已中斷連線，也會完成其步驟。
 - 步驟只為啟動該工作的設定檔執行。其他設定檔會顯示 `N steps pending for config <name>`。
 - 下一個指令的通知最多用 20 秒執行待處理步驟，且僅限互動式文字模式。在 `-o json`、`-q` 或 MCP 之下不執行任何步驟，並在 stderr 輸出 `steps pending: rdc job wait <id>`。
+- 在所屬指令結束之後才執行的步驟，如果它所針對的對象此後已有變更，就不做任何事。永久刪除任何東西之前，它會詢問終端機前的人；當沒有人能夠回答時，它不會刪除，並指出需要執行的指令。
 - 步驟等待期間，服務持續執行，但下列項目會延後：DNS 名稱、憑證同步、`repo up` 之後的 URL 清單，分叉、遷移或還原的備份排程，以及下一次推送的基準紀錄。`rdc job list` 會顯示 `steps pending`。
 
 ## 重疊的工作

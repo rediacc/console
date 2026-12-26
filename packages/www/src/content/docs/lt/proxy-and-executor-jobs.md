@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: lt
-sourceHash: "4117d395b50a80e2"
+sourceHash: "5d54f2b562339fb8"
 ---
 
 # Užduotys, bilietai ir apklausa
@@ -37,7 +37,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` baigiasi užduoties išėjimo kodu. Ctrl-C stebint išvestį atsijungia, bet užduoties neatšaukia.
+`job wait` baigiasi užduoties išėjimo kodu. Jei užduotis pavyko, bet kuris nors tolesnis žingsnis nepavyko arba dar laukia, komanda baigiasi kodu 1. Ctrl-C stebint išvestį atsijungia, bet užduoties neatšaukia.
 
 ## Tolesni žingsniai
 
@@ -47,6 +47,7 @@ Darbas, atliekamas po užduoties, pavyzdžiui, rezultato įrašymas į konfigūr
 - Užduotis, baigta per stebėjimo langą, įvykdo savo žingsnius net ir klientui atsijungus.
 - Žingsniai vykdomi tik tai konfigūracijai, kuri pradėjo užduotį. Bet kuri kita konfigūracija rodo `N steps pending for config <name>`.
 - Kitos komandos pranešimas laukiančius žingsnius vykdo iki 20 sekundžių, ir tik tada, kai komanda paleista interaktyviai ir išveda tekstą. Su `-o json`, `-q` ar MCP jis nieko nevykdo ir į stderr išveda `steps pending: rdc job wait <id>`.
+- Žingsnis, vykdomas jau pasibaigus jo komandai, nieko nedaro, jei tai, kam jis buvo skirtas, nuo to laiko pasikeitė. Prieš ką nors ištrindamas visam laikui, jis paklausia žmogaus prie terminalo; kai nėra žmogaus, galinčio atsakyti, jis to neištrina ir nurodo komandą, kurią reikia paleisti.
 - Kol žingsniai laukia, paslauga veikia toliau, bet vėluoja DNS vardai, sertifikatų sinchronizavimas, URL sąrašas po `repo up`, atšakos, perkėlimo ar atkūrimo atsarginių kopijų tvarkaraščiai ir kito siuntimo bazinis įrašas. `rdc job list` rodo `steps pending`.
 
 ## Persidengiančios užduotys
