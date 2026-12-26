@@ -1,6 +1,6 @@
 ---
 title: "Livemigrering"
-description: "Flytta ett repository som körs, med containrar, databas och processminne, till en annan maskin med ett enda kommando och minimalt driftstopp."
+description: "Flytta ett repository som körs, med containrar och databas, till en annan maskin med ett enda kommando och ett kort driftstopp."
 category: "Tutorials"
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: sv
-sourceHash: "b42edd3ee26b13f0"
+sourceHash: "81130018362d702d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,25 +17,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Livemigrering
 
-Servrar byts ut: hårdvara åldras, leverantörer byts, driften flyttas till andra regioner. `rdc repo migrate` flyttar ett repository som körs till en annan maskin med ett enda kommando, och med `--checkpoint` följer även processminnet med. Demoappen `pulse` har en räknare i RAM. Efter flytten räknar den vidare i stället för att börja om.
+> `rdc repo migrate` tar för närvarande inte emot `--checkpoint`, så appen startar om på den nya maskinen och dess minne flyttas inte med. Inspelningen visar en tidigare version.
+
+Servrar byts ut: hårdvara åldras, leverantörer byts, driften flyttas till andra regioner. `rdc repo migrate` flyttar ett repository till en annan maskin med ett enda kommando. Demoappen `pulse` har en räknare i RAM och skriver sina slag till en databas.
 
 ## Så går flytten till
 
 ![Två faser, minimalt driftstopp](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-Fas ett kopierar huvuddelen medan appen fortsätter att köras. Fas två tar en kontrollpunkt av de körande processerna (CRIU, för containrar med etiketten `rediacc.checkpoint=true`), för över det sista deltat och processtillståndet och återupptar allt på den nya maskinen. Driftstoppet beror på deltat, inte på datamängden.
+Den första kopian görs medan appen körs. Sedan stoppas appen, ändringarna sedan dess följer efter och appen startar på den nya maskinen. Driftstoppet omfattar nedstängningen av appen, den sista kopian och starten på den nya maskinen, vanligtvis några sekunder till några minuter. Den första kopian ingår inte.
 
-## Steg 1: Beviset, en räknare i RAM
+## Steg 1: En räknare i RAM
 
 <TutorialStep number={1} />
 
-`memory counter=6` och stigande, ett slag var femte sekund. Räknaren finns bara i processminnet. Om processen startades om skulle den börja på ett igen.
+I inspelningen stiger räknaren till 5, ett slag var femte sekund. Den finns bara i processminnet: när processen startas om börjar den på ett.
 
-## Steg 2: Migrera den under drift
+## Steg 2: Migrera det
 
 <TutorialStep number={2} />
 
-Utdata berättar om flytten: fas ett överför huvuddelen på 2 GB medan källan är online, sedan skriver omkopplingsraden ut den faktiska `DOWNTIME`. Här var den ungefär 4 sekunder, och under den tiden kopierades ungefär 23 MB, för ett repository på två gigabyte.
+Utdata visar den första kopian på 2 GB medan källan är online, sedan driftstoppet: appen stängs ned, ändringarna sedan dess följer efter och appen startar på den nya maskinen. Raden `Downtime` i slutet räknar tills de sista data har förts över, inte tills appen körs igen.
 
 ## Steg 3: Verifiera det nya hemmet
 
@@ -47,15 +49,13 @@ På målet är `pulse` monterat, Docker är igång och containrarna körs.
 
 <TutorialStep number={4} />
 
-Källan listar fortfarande repositoryt, men visar som det är: inte monterat, ingen Docker, noll containrar. Ingenting körs där längre. Avbildningen behålls med avsikt som bas för nästa [deltaöverföring](/sv/docs/tutorial-delta-transfer), så att en framtida push tillbaka blir billig.
+Ingenting körs längre på källan: inte monterat, ingen Docker, noll containrar. Raden som finns kvar, med ett GUID som namn, är inte appen. Den är basen för nästa [deltaöverföring](/sv/docs/tutorial-delta-transfer), så att en senare push tillbaka blir billig.
 
-## Steg 5: Räknaren fortsatte att räkna
+## Steg 5: Appen på den nya maskinen
 
 <TutorialStep number={5} />
 
-`memory counter=17`, sedan 18, 19, 20... Den tog vid exakt där kontrollpunkten frös den i stället för att börja om på ett. Det visar att processminnet har följt med. Appen märkte aldrig att den bytte maskin.
-
-> Utan `--checkpoint` flyttar migrate fortfarande disk och containrar. De startar om från början på målet i stället för att fortsätta mitt i arbetet.
+I inspelningen fortsätter räknaren från 17, eftersom den versionen även flyttade minnet. Nu startar appen från sin disk: räknaren börjar på ett igen, och databasen har varje slag från före flytten.
 
 ---
 

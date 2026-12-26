@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: da
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Serverreference: kommandoer
@@ -81,7 +81,7 @@ Et checkpoint gemmer tilstanden i kørende containere, så en fork eller en gend
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Forken genoptager de gemte processer ved sin første `rdc repo up`. Se [Regler for live-migrering](/da/docs/rules-of-rediacc-criu).
+Forken genoptager de gemte processer ved sin første `rdc repo up`. Hukommelsesbilledet gendannes kun, når intet har kørt på disken, siden det blev taget. Ellers starter appen fra sin disk, og rdc giver besked. Se [Regler for live-migrering](/da/docs/rules-of-rediacc-criu).
 
 ## Sikkerhedskopier
 

@@ -1,6 +1,6 @@
 ---
 title: "Premještanje repozitorija"
-description: "Premjestite repozitorij na drugi stroj tijekom rada uz minimalan zastoj i očistite ostatke nakon neuspjelih operacija."
+description: "Premjestite repozitorij na drugi stroj uz kratak zastoj i očistite ostatke nakon neuspjelih operacija."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: hr
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Premještanje repozitorija
 
-`rdc repo migrate` premješta repozitorij s jednog stroja na drugi dok on i dalje radi. Zastoj je ograničen na posljednju sinkronizaciju, obično od nekoliko sekundi do nekoliko minuta, ovisno o tome koliko se brzo zapisuju podaci.
+`rdc repo migrate` premješta repozitorij s jednog stroja na drugi. Prva kopija izrađuje se dok aplikacija radi. Zatim se aplikacija zaustavlja, prenose se promjene nastale u međuvremenu i aplikacija se pokreće na novom stroju. Zastoj čine zaustavljanje aplikacije, to posljednje kopiranje i pokretanje na novom stroju, obično od nekoliko sekundi do nekoliko minuta.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Izvorne slike zadano se brišu nakon uspješnog premještanja. Proslijedite `--k
 |---|---|
 | `--to <place>` | Odredišni stroj ili klaster |
 | `--provision <provider>` | Najprije priprema cilj kod pružatelja usluga u oblaku, na primjer `hetzner` ili `linode` |
-| `--checkpoint` | Snima i obnavlja memoriju procesa alatom CRIU |
+| `--checkpoint` | Za sada se ne prihvaća. Aplikacija na odredištu kreće ispočetka sa svojeg diska |
 | `--bwlimit <limit>` | Ograničenje prijenosa, na primjer `12.5M`, `12Mi` ili `100Mbps` |
 | `--skip-dns` | Ostavlja DNS zapise nepromijenjenima |
 | `--keep-source` | Zadržava izvorne slike nakon uspješnog premještanja |

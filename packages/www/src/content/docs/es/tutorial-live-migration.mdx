@@ -1,6 +1,6 @@
 ---
 title: "Migración en vivo"
-description: "Mueve un repositorio en ejecución, contenedores, base de datos y memoria de procesos incluidos, a otra máquina con un solo comando y un tiempo de inactividad mínimo."
+description: "Mueve un repositorio en ejecución, contenedores y base de datos incluidos, a otra máquina con un solo comando y un breve tiempo de inactividad."
 category: "Tutorials"
 tags:
   - migration
@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: es
-sourceHash: "b42edd3ee26b13f0"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "81130018362d702d"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,25 +18,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migración en vivo
 
-Los servidores se reemplazan: el hardware envejece, los proveedores cambian, las regiones se mueven. `rdc repo migrate` traslada un repositorio en ejecución a otra máquina con un solo comando, y con `--checkpoint` hasta la memoria de procesos viaja también. La app de demo, `pulse`, mantiene un contador en RAM; tras el traslado sigue contando en lugar de empezar desde cero.
+> Por ahora, `rdc repo migrate` no admite `--checkpoint`, así que una app se reinicia en la máquina nueva y su memoria no se traslada. La grabación muestra una versión anterior.
+
+Los servidores se reemplazan: el hardware envejece, los proveedores cambian, las regiones se mueven. `rdc repo migrate` traslada un repositorio a otra máquina con un solo comando. La app de demo, `pulse`, mantiene un contador en RAM y escribe sus latidos en una base de datos.
 
 ## Cómo funciona el traslado
 
 ![Dos fases, tiempo de inactividad mínimo](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-La primera fase copia el grueso de los datos mientras la app sigue corriendo. La segunda hace checkpoint de los procesos en ejecución (CRIU, para contenedores etiquetados con `rediacc.checkpoint=true`), transfiere el delta final más el estado de los procesos, y los reanuda en la nueva máquina. El tiempo de inactividad es el delta, no los datos.
+La primera copia se hace mientras la aplicación funciona. Después la aplicación se detiene, siguen los cambios hechos desde entonces, y arranca en la máquina nueva. El tiempo de inactividad es el apagado de la aplicación, esa última copia y el arranque en la máquina nueva, normalmente de segundos a unos pocos minutos. La primera copia no forma parte de él.
 
-## Paso 1: La evidencia, un contador en RAM
+## Paso 1: Un contador en RAM
 
 <TutorialStep number={1} />
 
-`memory counter=6` y subiendo, un latido cada cinco segundos. El contador vive solo en la memoria del proceso. Si el proceso se reiniciara, comenzaría de nuevo en uno.
+En la grabación el contador sube hasta 5, un latido cada cinco segundos. Vive solo en la memoria del proceso: cuando el proceso se reinicia, comienza en uno.
 
-## Paso 2: Migrar en vivo
+## Paso 2: Migrarlo
 
 <TutorialStep number={2} />
 
-La salida narra el traslado: la primera fase transfiere el grueso de 2 GB mientras la fuente sigue en línea; luego la línea de corte imprime el `DOWNTIME` real. Aquí fueron unos 4 segundos, en los que se copiaron unos 23 MB, para un repositorio de dos gigabytes.
+La salida muestra la primera copia de 2 GB mientras la fuente sigue en línea, y luego el tiempo de inactividad: la app se apaga, siguen los cambios hechos desde entonces y arranca en la máquina nueva. La línea `Downtime` del final cuenta hasta que los últimos datos han llegado, no hasta que la app vuelve a funcionar.
 
 ## Paso 3: Verificar el nuevo hogar
 
@@ -48,15 +50,13 @@ En el destino, `pulse` está montado, Docker activo, contenedores corriendo.
 
 <TutorialStep number={4} />
 
-La fuente sigue listando el repositorio, pero con honestidad: no montado, sin Docker, cero contenedores. Ya no corre nada ahí. La imagen se conserva intencionalmente como base para la próxima [transferencia delta](/es/docs/tutorial-delta-transfer), de modo que un futuro push de vuelta sea barato.
+Ya no corre nada en la fuente: no montado, sin Docker, cero contenedores. La fila que queda, con un GUID como nombre, no es la app. Es la base para la próxima [transferencia delta](/es/docs/tutorial-delta-transfer), de modo que un push de vuelta posterior sea barato.
 
-## Paso 5: El contador siguió contando
+## Paso 5: La app en la máquina nueva
 
 <TutorialStep number={5} />
 
-`memory counter=17`, luego 18, 19, 20... Retomó exactamente donde el checkpoint lo congeló en lugar de reiniciarse en uno. Eso es la memoria de procesos haciendo el viaje; la app nunca notó que cambió de máquina.
-
-> Sin `--checkpoint`, migrate igual mueve disco y contenedores; se reinician desde cero en el destino en lugar de reanudar a mitad de vuelo.
+En la grabación el contador continúa a partir de 17, porque aquella versión también trasladaba la memoria. Ahora la app arranca desde su disco: el contador vuelve a empezar en uno, y la base de datos tiene todos los latidos de antes del traslado.
 
 ---
 

@@ -7592,7 +7592,7 @@
             },
             {
               "traditional": "pg_dump: yksi tietokantamoottori kerrallaan",
-              "rediacc": "Tietokantatiedostot tulevat sovelluksen mukana, olipa moottori mikä tahansa. Kopio on kaatumisen suhteen eheä, kuin sähkökatkon jäljiltä, ellei sitä oteta valitsimella --checkpoint"
+              "rediacc": "Tietokantatiedostot tulevat sovelluksen mukana, olipa moottori mikä tahansa. Kopio on kaatumisen suhteen eheä, kuin sähkökatkon jäljiltä"
             },
             {
               "traditional": "Kymmenen kloonia vaatii kymmenkertaisen tallennustilan",

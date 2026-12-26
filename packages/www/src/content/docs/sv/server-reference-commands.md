@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sv
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Serverreferens: kommandon
@@ -81,7 +81,7 @@ En kontrollpunkt sparar tillståndet för containrar som körs, så att en fork 
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Forken återupptar de sparade processerna vid sin första `rdc repo up`. Se [Regler för livemigrering](/sv/docs/rules-of-rediacc-criu).
+Forken återupptar de sparade processerna vid sin första `rdc repo up`. Minnesavbildningen läggs tillbaka bara om inget har körts på disken sedan den togs. Annars startar appen från sin disk, och rdc talar om det. Se [Regler för livemigrering](/sv/docs/rules-of-rediacc-criu).
 
 ## Säkerhetskopior
 

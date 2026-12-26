@@ -1,6 +1,6 @@
 ---
 title: "Repozitorija migrēšana"
-description: "Pārceliet strādājošu repozitoriju uz citu ierīci ar minimālu dīkstāvi un iztīriet atlikumus pēc neizdevušām darbībām."
+description: "Pārceliet repozitoriju uz citu ierīci ar īsu dīkstāvi un iztīriet atlikumus pēc neizdevušām darbībām."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: lv
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Repozitorija migrēšana
 
-`rdc repo migrate` pārceļ repozitoriju no vienas ierīces uz citu, kamēr tas turpina darboties. Dīkstāve ir tikai pēdējās sinhronizācijas laikā, parasti no dažām sekundēm līdz dažām minūtēm atkarībā no tā, cik ātri tiek rakstīti dati.
+`rdc repo migrate` pārceļ repozitoriju no vienas ierīces uz citu. Pirmā kopija tiek veidota, kamēr lietotne darbojas. Pēc tam lietotne apstājas, tiek pārsūtītas pa šo laiku radušās izmaiņas, un lietotne startē jaunajā ierīcē. Dīkstāvi veido lietotnes apturēšana, šī pēdējā kopēšana un startēšana jaunajā ierīcē; parasti tā ilgst no dažām sekundēm līdz dažām minūtēm.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Pēc noklusējuma avota attēli tiek dzēsti, tiklīdz pārcelšana ir izdevusie
 |---|---|
 | `--to <place>` | Galamērķa ierīce vai klasteris |
 | `--provision <provider>` | Vispirms izveidot mērķi pie mākoņpakalpojumu sniedzēja, piemēram, `hetzner` vai `linode` |
-| `--checkpoint` | Ar CRIU saglabāt un atjaunot procesu atmiņu |
+| `--checkpoint` | Pagaidām netiek pieņemta. Mērķa ierīcē lietotne sāk no jauna no sava diska |
 | `--bwlimit <limit>` | Pārsūtīšanas ātruma ierobežojums, piemēram, `12.5M`, `12Mi` vai `100Mbps` |
 | `--skip-dns` | Nemainīt DNS ierakstus |
 | `--keep-source` | Paturēt avota attēlus pēc sekmīgas pārcelšanas |

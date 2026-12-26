@@ -2525,7 +2525,7 @@
             },
             {
               "traditional": "pg_dump: her seferinde tek bir veritabanı motoru",
-              "rediacc": "Veritabanı dosyaları, motor ne olursa olsun uygulamayla birlikte gelir. Kopya, --checkpoint ile alınmadıkça elektrik kesintisindeki gibi çökme tutarlıdır"
+              "rediacc": "Veritabanı dosyaları, motor ne olursa olsun uygulamayla birlikte gelir. Kopya, elektrik kesintisindeki gibi çökme tutarlıdır"
             },
             {
               "traditional": "On klon, on kat depolama ister",

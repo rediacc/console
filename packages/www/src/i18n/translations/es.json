@@ -2547,7 +2547,7 @@
             },
             {
               "traditional": "pg_dump: un motor de base de datos cada vez",
-              "rediacc": "Los archivos de la base de datos vienen con la aplicación, sea cual sea el motor. La copia es consistente ante fallos, como tras un corte de luz, salvo que se haga con --checkpoint"
+              "rediacc": "Los archivos de la base de datos vienen con la aplicación, sea cual sea el motor. La copia es consistente ante fallos, como tras un corte de luz"
             },
             {
               "traditional": "Diez clones necesitan diez veces el almacenamiento",

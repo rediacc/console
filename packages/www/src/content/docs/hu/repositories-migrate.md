@@ -1,6 +1,6 @@
 ---
 title: "Adattár átköltöztetése"
-description: "Költöztessen át élőben egy adattárat másik gépre minimális leállással, és takarítsa el a sikertelen műveletek után maradt elemeket."
+description: "Költöztessen át egy adattárat másik gépre rövid leállással, és takarítsa el a sikertelen műveletek után maradt elemeket."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: hu
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Adattár átköltöztetése
 
-Az `rdc repo migrate` egy adattárat futás közben költöztet át egyik gépről a másikra. A leállás a végső szinkronizálásra korlátozódik, ami az adatírás sebességétől függően általában néhány másodperc vagy néhány perc.
+Az `rdc repo migrate` egy adattárat költöztet át egyik gépről a másikra. Az első másolat az alkalmazás futása közben készül. Ezután az alkalmazás leáll, átkerülnek az első másolat óta történt változások, majd az alkalmazás elindul az új gépen. A leállás az alkalmazás lekapcsolása, ez az utolsó másolat és az indulás az új gépen együtt, ami általában néhány másodperctől néhány percig tart.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Alapértelmezés szerint a sikeres költöztetés után a forrás lemezképei t�
 |---|---|
 | `--to <place>` | Célgép vagy célfürt |
 | `--provision <provider>` | Először kiépíti a célt egy felhőszolgáltatónál, például `hetzner` vagy `linode` |
-| `--checkpoint` | A folyamatmemória rögzítése és visszaállítása CRIU segítségével |
+| `--checkpoint` | A parancs egyelőre nem fogadja el. Az alkalmazás a célgépen a saját lemezéről, újonnan indul |
 | `--bwlimit <limit>` | Átviteli korlát, például `12.5M`, `12Mi` vagy `100Mbps` |
 | `--skip-dns` | A DNS-rekordok változatlanok maradnak |
 | `--keep-source` | Sikeres költöztetés után megtartja a forrás lemezképeit |

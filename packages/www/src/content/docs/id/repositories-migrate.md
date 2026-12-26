@@ -1,6 +1,6 @@
 ---
 title: "Memigrasikan repositori"
-description: "Lakukan migrasi langsung repositori ke mesin lain dengan waktu henti minimal, dan bersihkan sisa-sisa setelah operasi yang gagal."
+description: "Pindahkan repositori ke mesin lain dengan waktu henti singkat, dan bersihkan sisa-sisa setelah operasi yang gagal."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: id
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Memigrasikan repositori
 
-`rdc repo migrate` memindahkan repositori dari satu mesin ke mesin lain saat repositori tetap berjalan. Waktu henti terbatas pada sinkronisasi terakhir, biasanya beberapa detik hingga beberapa menit, tergantung seberapa cepat data ditulis.
+`rdc repo migrate` memindahkan repositori dari satu mesin ke mesin lain. Salinan pertama dibuat saat aplikasi berjalan. Lalu aplikasi berhenti, perubahan sejak salinan pertama menyusul, dan aplikasi dimulai di mesin baru. Waktu henti terdiri dari penghentian aplikasi, salinan terakhir itu, dan proses mulai di mesin baru, biasanya beberapa detik hingga beberapa menit.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Secara default, image sumber dihapus setelah pemindahan berhasil. Berikan `--kee
 |---|---|
 | `--to <place>` | Mesin atau klaster tujuan |
 | `--provision <provider>` | Sediakan target lebih dulu melalui penyedia cloud, misalnya `hetzner` atau `linode` |
-| `--checkpoint` | Tangkap dan pulihkan memori proses dengan CRIU |
+| `--checkpoint` | Untuk saat ini tidak diterima. Di mesin tujuan, aplikasi dimulai dari awal dari disknya |
 | `--bwlimit <limit>` | Batas transfer, misalnya `12.5M`, `12Mi`, atau `100Mbps` |
 | `--skip-dns` | Biarkan record DNS tidak berubah |
 | `--keep-source` | Pertahankan image sumber setelah pemindahan berhasil |

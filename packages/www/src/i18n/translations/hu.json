@@ -7608,7 +7608,7 @@
             },
             {
               "traditional": "pg_dump: egyszerre egy adatbázismotor",
-              "rediacc": "Az adatbázisfájlok az alkalmazással együtt jönnek, bármi legyen a motor. A másolat összeomlás-konzisztens, mint egy áramkimaradás után, hacsak nem --checkpoint kapcsolóval készül"
+              "rediacc": "Az adatbázisfájlok az alkalmazással együtt jönnek, bármi legyen a motor. A másolat összeomlás-konzisztens, mint egy áramkimaradás után"
             },
             {
               "traditional": "Tíz klónhoz tízszer annyi tárhely kell",

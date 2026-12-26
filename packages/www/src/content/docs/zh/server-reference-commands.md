@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: zh
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # 服务器参考：命令
@@ -82,7 +82,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-分叉会在首次 `rdc repo up` 时恢复已保存的进程。参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)。
+分叉会在首次 `rdc repo up` 时恢复已保存的进程。内存镜像只有在其生成之后磁盘上没有运行过任何程序时才会恢复。否则应用从其磁盘启动，rdc 会说明这一点。参见[实时迁移规则](/zh/docs/rules-of-rediacc-criu)。
 
 ## 备份
 

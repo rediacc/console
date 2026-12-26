@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: fi
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Palvelinviite: komennot
@@ -81,7 +81,7 @@ Tarkistuspiste tallentaa käynnissä olevien konttien tilan, joten haarauma tai 
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Haarauma jatkaa tallennettuja prosesseja ensimmäisellä `rdc repo up` -komennollaan. Katso [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu).
+Haarauma jatkaa tallennettuja prosesseja ensimmäisellä `rdc repo up` -komennollaan. Muistivedos palautetaan vain, jos levyllä ei ole ajettu mitään sen ottamisen jälkeen. Muuten sovellus käynnistyy levyltään, ja rdc ilmoittaa siitä. Katso [Live-migraation säännöt](/fi/docs/rules-of-rediacc-criu).
 
 ## Varmuuskopiot
 

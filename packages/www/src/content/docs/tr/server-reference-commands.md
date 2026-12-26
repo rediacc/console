@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: tr
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 
@@ -83,7 +83,7 @@ Kontrol noktası, çalışan konteynerlerin durumunu kaydeder; böylece bir fork
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Fork, kaydedilen süreçleri ilk `rdc repo up` sırasında sürdürür. Bkz. [Canlı Taşıma Kuralları](/en/docs/rules-of-rediacc-criu).
+Fork, kaydedilen süreçleri ilk `rdc repo up` sırasında sürdürür. Bellek görüntüsü, yalnızca alındığı andan beri diskte hiçbir şey çalışmadıysa geri yüklenir. Aksi halde uygulama kendi diskinden başlar ve rdc bunu bildirir. Bkz. [Canlı Taşıma Kuralları](/en/docs/rules-of-rediacc-criu).
 
 ## Yedekler
 

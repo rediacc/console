@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: lt
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Serverio žinynas: komandos
@@ -81,7 +81,7 @@ Kontrolinis taškas išsaugo veikiančių konteinerių būseną, kad atšaka ar 
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Atšaka tęsia išsaugotus procesus per pirmąjį `rdc repo up`. Žr. [Perkėlimo veikiant taisyklės](/lt/docs/rules-of-rediacc-criu).
+Atšaka tęsia išsaugotus procesus per pirmąjį `rdc repo up`. Atminties atvaizdas atkuriamas tik tada, kai nuo jo užfiksavimo diske niekas neveikė. Kitaip programa paleidžiama iš savo disko, ir rdc apie tai praneša. Žr. [Perkėlimo veikiant taisyklės](/lt/docs/rules-of-rediacc-criu).
 
 ## Atsarginės kopijos
 

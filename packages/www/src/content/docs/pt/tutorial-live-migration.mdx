@@ -1,6 +1,6 @@
 ---
 title: "Migração em Direto"
-description: "Mova um repositório em execução, contentores, base de dados e memória de processo incluídos, para outra máquina com um único comando e tempo de inatividade mínimo."
+description: "Mova um repositório em execução, contentores e base de dados incluídos, para outra máquina com um único comando e uma breve indisponibilidade."
 category: "Tutorials"
 tags:
   - migration
@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: pt
-sourceHash: "b42edd3ee26b13f0"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "81130018362d702d"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,25 +18,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migração em Direto
 
-Os servidores são substituídos: o hardware envelhece, os fornecedores mudam, as regiões movem-se. O `rdc repo migrate` move um repositório em execução para outra máquina com um único comando, e com `--checkpoint` até a memória de processo faz a viagem. A aplicação de demonstração, `pulse`, mantém um contador em RAM; após a migração continua a contar em vez de recomeçar do zero.
+> Por agora, o `rdc repo migrate` não aceita `--checkpoint`, por isso uma aplicação reinicia na nova máquina e a sua memória não é movida. A gravação mostra uma versão anterior.
+
+Os servidores são substituídos: o hardware envelhece, os fornecedores mudam, as regiões movem-se. O `rdc repo migrate` move um repositório para outra máquina com um único comando. A aplicação de demonstração, `pulse`, mantém um contador em RAM e escreve os seus batimentos numa base de dados.
 
 ## Como se move
 
 ![Two phases, minimal downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-A fase um copia a maior parte enquanto a aplicação continua a correr. A fase dois faz checkpoint dos processos ativos (CRIU, para contentores com a etiqueta `rediacc.checkpoint=true`), transporta o delta final mais o estado dos processos, e retoma tudo na nova máquina. O tempo de inatividade é o delta, não os dados.
+A primeira cópia é feita enquanto a aplicação está em execução. Depois a aplicação para, seguem-se as alterações feitas entretanto, e ela arranca na nova máquina. A indisponibilidade é o encerramento da aplicação, essa última cópia e o arranque na nova máquina, normalmente de segundos a alguns minutos. A primeira cópia não faz parte dela.
 
-## Passo 1: A prova -- um contador em RAM
+## Passo 1: Um contador em RAM
 
 <TutorialStep number={1} />
 
-`memory counter=6` e a subir, um batimento a cada cinco segundos. O contador vive apenas na memória do processo. Se o processo reiniciasse, recomeçaria em um.
+Na gravação o contador sobe até 5, um batimento a cada cinco segundos. Vive apenas na memória do processo: quando o processo reinicia, começa em um.
 
-## Passo 2: Migrar -- em direto
+## Passo 2: Migrar o repositório
 
 <TutorialStep number={2} />
 
-O resultado narra a migração: a fase um transfere os 2 GB principais enquanto a origem fica online, depois a linha de transição imprime o `DOWNTIME` real. Aqui foi de cerca de 4 segundos, durante os quais foram copiados cerca de 23 MB, para um repositório de dois gigabytes.
+O resultado mostra a primeira cópia de 2 GB enquanto a origem fica online, depois a indisponibilidade: a aplicação encerra, seguem-se as alterações feitas entretanto, e ela arranca na nova máquina. A linha `Downtime` no final conta até os últimos dados terem chegado, não até a aplicação voltar a funcionar.
 
 ## Passo 3: Verificar a nova casa
 
@@ -48,15 +50,13 @@ No destino, o `pulse` está montado, o Docker está ativo, os contentores a corr
 
 <TutorialStep number={4} />
 
-A origem ainda lista o repositório, mas honestamente: não montado, sem Docker, zero contentores. Nada corre lá. A imagem é mantida propositadamente como base para a próxima [transferência delta](/pt/docs/tutorial-delta-transfer), para que um futuro envio de volta seja barato.
+Na origem já nada corre: não montado, sem Docker, zero contentores. A linha que resta, com um GUID como nome, não é a aplicação. É a base para a próxima [transferência delta](/pt/docs/tutorial-delta-transfer), para que um envio de volta posterior seja barato.
 
-## Passo 5: O contador continuou a contar
+## Passo 5: A aplicação na nova máquina
 
 <TutorialStep number={5} />
 
-`memory counter=17`, depois 18, 19, 20... Retomou exatamente onde o checkpoint o congelou, em vez de repor em um. É a memória de processo a fazer a viagem; a aplicação nunca deu conta de ter mudado de máquina.
-
-> Sem `--checkpoint`, o migrate ainda move o disco e os contentores; eles reiniciam a fresco no destino em vez de retomarem a meio.
+Na gravação o contador continua a partir de 17, porque essa versão também movia a memória. Agora a aplicação arranca a partir do seu disco: o contador volta a começar em um, e a base de dados tem todos os batimentos anteriores à migração.
 
 ---
 

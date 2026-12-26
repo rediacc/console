@@ -7585,7 +7585,7 @@
             },
             {
               "traditional": "pg_dump: vždy jen jeden databázový systém",
-              "rediacc": "Soubory databáze jdou s aplikací, ať je databázový systém jakýkoli. Kopie je konzistentní jako po výpadku proudu, pokud není pořízena s --checkpoint"
+              "rediacc": "Soubory databáze jdou s aplikací, ať je databázový systém jakýkoli. Kopie je konzistentní jako po výpadku proudu"
             },
             {
               "traditional": "Deset klonů potřebuje desetkrát víc úložiště",

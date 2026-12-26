@@ -1,6 +1,6 @@
 ---
 title: "迁移仓库"
-description: "以最短的停机时间把仓库实时迁移到另一台机器，并在操作失败后清理残留。"
+description: "以较短的停机时间把仓库迁移到另一台机器，并在操作失败后清理残留。"
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: zh
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # 迁移仓库
 
-`rdc repo migrate` 会在仓库持续运行的同时，把它从一台机器迁移到另一台机器。停机时间仅限于最后一次同步，通常是几秒到几分钟，取决于数据写入的速度。
+`rdc repo migrate` 把仓库从一台机器迁移到另一台机器。第一次复制在应用运行时进行。随后应用停止，此后的变更接着传输过去，应用在新机器上启动。停机时间包括应用的关闭、最后这次复制以及在新机器上的启动，通常是几秒到几分钟。
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 目标机器或集群 |
 | `--provision <provider>` | 先通过云提供商置备目标，例如 `hetzner` 或 `linode` |
-| `--checkpoint` | 用 CRIU 捕获并恢复进程内存 |
+| `--checkpoint` | 目前不接受。应用在目标机器上从其磁盘全新启动 |
 | `--bwlimit <limit>` | 传输上限，例如 `12.5M`、`12Mi` 或 `100Mbps` |
 | `--skip-dns` | 不更改 DNS 记录 |
 | `--keep-source` | 迁移成功后保留源镜像 |

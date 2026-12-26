@@ -2551,7 +2551,7 @@
             },
             {
               "traditional": "pg_dump: un motore di database alla volta",
-              "rediacc": "I file del database vengono con l'app, qualunque sia il motore. La copia è crash-consistent, come dopo un blackout, a meno che non sia fatta con --checkpoint"
+              "rediacc": "I file del database vengono con l'app, qualunque sia il motore. La copia è crash-consistent, come dopo un blackout"
             },
             {
               "traditional": "Dieci cloni richiedono dieci volte lo storage",

@@ -2547,7 +2547,7 @@
             },
             {
               "traditional": "pg_dump : un seul moteur de base de données à la fois",
-              "rediacc": "Les fichiers de la base de données suivent l'application, quel que soit le moteur. La copie est cohérente après un crash, comme après une coupure de courant, sauf si on la prend avec --checkpoint"
+              "rediacc": "Les fichiers de la base de données suivent l'application, quel que soit le moteur. La copie est cohérente après un crash, comme après une coupure de courant"
             },
             {
               "traditional": "Dix clones demandent dix fois le stockage",

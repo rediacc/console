@@ -1,6 +1,6 @@
 ---
 title: "Migrácia repozitára"
-description: "Presuňte repozitár za behu na iný stroj s minimálnym výpadkom a upracte pozostatky po neúspešných operáciách."
+description: "Presuňte repozitár na iný stroj s krátkou odstávkou a upracte pozostatky po neúspešných operáciách."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sk
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Migrácia repozitára
 
-`rdc repo migrate` presunie repozitár z jedného stroja na druhý, kým repozitár beží. Výpadok sa obmedzí na záverečnú synchronizáciu, zvyčajne sekundy až niekoľko minút podľa toho, ako rýchlo sa údaje zapisujú.
+`rdc repo migrate` presunie repozitár z jedného stroja na druhý. Prvá kópia vzniká, kým aplikácia beží. Potom sa aplikácia zastaví, prenesú sa zmeny od prvej kópie a aplikácia sa spustí na novom stroji. Odstávku tvorí vypnutie aplikácie, táto posledná kópia a spustenie na novom stroji, zvyčajne sekundy až niekoľko minút.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Predvolene sa zdrojové obrazy po úspešnom presune odstránia. Ak si ich chcet
 |---|---|
 | `--to <place>` | Cieľový stroj alebo klaster |
 | `--provision <provider>` | Najprv vytvorí cieľ u poskytovateľa cloudu, napríklad `hetzner` alebo `linode` |
-| `--checkpoint` | Zachytí a obnoví pamäť procesov pomocou CRIU |
+| `--checkpoint` | Zatiaľ sa neprijíma. Aplikácia sa na cieli spustí nanovo zo svojho disku |
 | `--bwlimit <limit>` | Obmedzenie rýchlosti prenosu, napríklad `12.5M`, `12Mi` alebo `100Mbps` |
 | `--skip-dns` | Ponechá DNS záznamy bez zmeny |
 | `--keep-source` | Po úspešnom presune ponechá zdrojové obrazy |

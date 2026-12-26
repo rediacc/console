@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: zh-Hant
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # 伺服器參考：指令
@@ -81,7 +81,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-第一次對分叉執行 `rdc repo up` 時，已儲存的處理程序會繼續執行。請參閱[即時遷移規則](/zh-Hant/docs/rules-of-rediacc-criu)。
+第一次對分叉執行 `rdc repo up` 時，已儲存的處理程序會繼續執行。記憶體映像檔只有在擷取之後磁碟上沒有任何東西執行過時，才會還原。否則應用程式會從自己的磁碟啟動，rdc 會告知這一點。請參閱[即時遷移規則](/zh-Hant/docs/rules-of-rediacc-criu)。
 
 ## 備份
 

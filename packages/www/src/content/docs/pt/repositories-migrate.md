@@ -1,6 +1,6 @@
 ---
 title: "Migrar um repositório"
-description: "Migre em direto um repositório para outra máquina com o mínimo de indisponibilidade e limpe os restos depois de operações falhadas."
+description: "Mova um repositório para outra máquina com uma breve indisponibilidade e limpe os restos depois de operações falhadas."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: pt
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # Migrar um repositório
 
-O `rdc repo migrate` move um repositório de uma máquina para outra enquanto este continua em execução. A indisponibilidade limita-se à sincronização final, normalmente de segundos a alguns minutos, consoante a velocidade a que os dados estão a ser escritos.
+O `rdc repo migrate` move um repositório de uma máquina para outra. A primeira cópia é feita enquanto a aplicação está em execução. Depois a aplicação para, seguem-se as alterações feitas entretanto, e ela arranca na nova máquina. A indisponibilidade é o encerramento da aplicação, essa última cópia e o arranque na nova máquina, normalmente de segundos a alguns minutos.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ Por omissão, as imagens de origem são eliminadas depois de a mudança ter êxi
 |---|---|
 | `--to <place>` | Máquina ou cluster de destino |
 | `--provision <provider>` | Aprovisiona primeiro o destino através de um fornecedor de nuvem, por exemplo `hetzner` ou `linode` |
-| `--checkpoint` | Capta e restaura a memória dos processos com CRIU |
+| `--checkpoint` | Por agora não é aceite. No destino, a aplicação arranca de novo a partir do seu disco |
 | `--bwlimit <limit>` | Limite de transferência, por exemplo `12.5M`, `12Mi` ou `100Mbps` |
 | `--skip-dns` | Deixa os registos DNS inalterados |
 | `--keep-source` | Mantém as imagens de origem depois de uma mudança bem-sucedida |

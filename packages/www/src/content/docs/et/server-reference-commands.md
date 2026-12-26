@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: et
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # Serveri viide: käsud
@@ -82,7 +82,7 @@ Kontrollpunkt salvestab töötavate konteinerite oleku, nii et hargnemine või t
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Hargnemine jätkab salvestatud protsesse oma esimesel käsul `rdc repo up`. Vaata [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu).
+Hargnemine jätkab salvestatud protsesse oma esimesel käsul `rdc repo up`. Mälutõmmis taastatakse ainult siis, kui kettal pole pärast selle tegemist midagi töötanud. Muidu käivitub rakendus oma kettalt ja rdc teatab sellest. Vaata [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu).
 
 ## Varukoopiad
 

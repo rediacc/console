@@ -1,6 +1,6 @@
 ---
 title: "리포지터리 마이그레이션"
-description: "최소한의 다운타임으로 리포지터리를 다른 머신으로 라이브 마이그레이션하고, 실패한 작업 뒤에 남은 잔여물을 정리합니다."
+description: "짧은 중단으로 리포지터리를 다른 머신으로 옮기고, 실패한 작업 뒤에 남은 잔여물을 정리합니다."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ko
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # 리포지터리 마이그레이션
 
-`rdc repo migrate`는 리포지터리를 실행 상태로 유지한 채 한 머신에서 다른 머신으로 옮깁니다. 다운타임은 마지막 동기화로 한정되며, 데이터가 쓰이는 속도에 따라 보통 수 초에서 몇 분입니다.
+`rdc repo migrate`는 리포지터리를 한 머신에서 다른 머신으로 옮깁니다. 첫 번째 사본은 앱이 실행되는 동안 만들어집니다. 그런 다음 앱이 멈추고, 그 이후의 변경 사항이 뒤따라 전송되며, 새 머신에서 앱이 시작됩니다. 중단 시간은 앱 종료, 이 마지막 복사, 새 머신에서의 시작을 합한 것으로, 보통 수 초에서 몇 분입니다.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 대상 머신 또는 클러스터 |
 | `--provision <provider>` | 먼저 클라우드 공급자(예: `hetzner`, `linode`)로 대상을 프로비저닝 |
-| `--checkpoint` | CRIU로 프로세스 메모리를 캡처하고 복원 |
+| `--checkpoint` | 현재는 허용되지 않습니다. 대상 머신에서 앱은 디스크에서 새로 시작됩니다 |
 | `--bwlimit <limit>` | 전송 상한. 예: `12.5M`, `12Mi`, `100Mbps` |
 | `--skip-dns` | DNS 레코드를 변경하지 않음 |
 | `--keep-source` | 이동에 성공한 뒤에도 소스 이미지를 보관 |

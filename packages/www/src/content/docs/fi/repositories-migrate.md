@@ -1,6 +1,6 @@
 ---
 title: "Säilön siirtäminen"
-description: "Siirrä säilö toiselle koneelle käytön aikana mahdollisimman lyhyellä käyttökatkolla ja siivoa epäonnistuneiden toimintojen jäänteet."
+description: "Siirrä säilö toiselle koneelle lyhyellä käyttökatkolla ja siivoa epäonnistuneiden toimintojen jäänteet."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: fi
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Säilön siirtäminen
 
-`rdc repo migrate` siirtää säilön koneelta toiselle sen ollessa käynnissä. Käyttökatko rajoittuu viimeiseen synkronointiin, joka kestää yleensä muutamasta sekunnista muutamaan minuuttiin sen mukaan, kuinka nopeasti tietoja kirjoitetaan.
+`rdc repo migrate` siirtää säilön koneelta toiselle. Ensimmäinen kopio tehdään sovelluksen ollessa käynnissä. Sitten sovellus pysähtyy, ensimmäisen kopion jälkeen tehdyt muutokset siirretään perässä, ja sovellus käynnistyy uudella koneella. Käyttökatko koostuu sovelluksen sammutuksesta, tästä viimeisestä kopiosta ja käynnistyksestä uudella koneella ja kestää yleensä muutamasta sekunnista muutamaan minuuttiin.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Oletuksena lähdekoneen levykuvat poistetaan, kun siirto on onnistunut. Jos halu
 |---|---|
 | `--to <place>` | Kohdekone tai -klusteri |
 | `--provision <provider>` | Luo kohde ensin pilvipalveluntarjoajalta, esimerkiksi `hetzner` tai `linode` |
-| `--checkpoint` | Tallenna ja palauta prosessien muisti CRIU:lla |
+| `--checkpoint` | Ei toistaiseksi hyväksytä. Sovellus käynnistyy kohteessa alusta omalta levyltään |
 | `--bwlimit <limit>` | Siirtonopeuden yläraja, esimerkiksi `12.5M`, `12Mi` tai `100Mbps` |
 | `--skip-dns` | Jätä DNS-tietueet ennalleen |
 | `--keep-source` | Säilytä lähteen levykuvat onnistuneen siirron jälkeen |

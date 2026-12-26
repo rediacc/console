@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: cs
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Referenční příručka serveru: příkazy
@@ -81,7 +81,7 @@ Checkpoint uloží stav běžících kontejnerů, takže fork nebo obnovení mů
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Fork obnoví uložené procesy při prvním `rdc repo up`. Viz [Pravidla živé migrace](/cs/docs/rules-of-rediacc-criu).
+Fork obnoví uložené procesy při prvním `rdc repo up`. Obraz paměti se obnoví jen tehdy, když na disku od jeho pořízení nic neběželo. Jinak se aplikace spustí ze svého disku a rdc to oznámí. Viz [Pravidla živé migrace](/cs/docs/rules-of-rediacc-criu).
 
 ## Zálohy
 

@@ -7614,7 +7614,7 @@
             },
             {
               "traditional": "pg_dump: po vieną duomenų bazių variklį",
-              "rediacc": "Duomenų bazės failai keliauja kartu su programa, kad ir koks būtų variklis. Kopija nuosekli kaip po elektros dingimo, nebent daryta su --checkpoint"
+              "rediacc": "Duomenų bazės failai keliauja kartu su programa, kad ir koks būtų variklis. Kopija nuosekli kaip po elektros dingimo"
             },
             {
               "traditional": "Dešimčiai klonų reikia dešimt kartų daugiau vietos",

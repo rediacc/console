@@ -1,6 +1,6 @@
 ---
 title: "Migracja na żywo"
-description: "Przenieś działające repozytorium, razem z kontenerami, bazą danych i pamięcią procesów, na inną maszynę jednym poleceniem i z minimalnym przestojem."
+description: "Przenieś działające repozytorium, razem z kontenerami i bazą danych, na inną maszynę jednym poleceniem i z krótkim przestojem."
 category: "Tutorials"
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: pl
-sourceHash: "b42edd3ee26b13f0"
+sourceHash: "81130018362d702d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,25 +17,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migracja na żywo
 
-Serwery się wymienia: sprzęt się starzeje, zmieniają się dostawcy i regiony. `rdc repo migrate` przenosi działające repozytorium na inną maszynę jednym poleceniem, a z `--checkpoint` przenosi się nawet pamięć procesów. Aplikacja demonstracyjna `pulse` trzyma licznik w pamięci RAM; po przeniesieniu liczy dalej, zamiast zaczynać od początku.
+> `rdc repo migrate` na razie nie przyjmuje `--checkpoint`, więc aplikacja uruchamia się ponownie na nowej maszynie, a jej pamięć nie jest przenoszona. Nagranie pokazuje wcześniejszą wersję.
+
+Serwery się wymienia: sprzęt się starzeje, zmieniają się dostawcy i regiony. `rdc repo migrate` przenosi repozytorium na inną maszynę jednym poleceniem. Aplikacja demonstracyjna `pulse` trzyma licznik w pamięci RAM i zapisuje swoje sygnały w bazie danych.
 
 ## Jak przebiega przenoszenie
 
 ![Dwie fazy, minimalny przestój](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-Faza pierwsza kopiuje większość danych, gdy aplikacja nadal działa. Faza druga tworzy punkt kontrolny działających procesów (CRIU, dla kontenerów z etykietą `rediacc.checkpoint=true`), przenosi ostatnią różnicę wraz ze stanem procesów i wznawia wszystko na nowej maszynie. Przestój zależy od różnicy, nie od ilości danych.
+Pierwsza kopia powstaje, gdy aplikacja działa. Potem aplikacja się zatrzymuje, następnie przesyłane są zmiany, które zaszły od tego czasu, i aplikacja startuje na nowej maszynie. Przestój to zamknięcie aplikacji, ta ostatnia kopia i start na nowej maszynie, zwykle od kilku sekund do kilku minut. Pierwsza kopia się do niego nie wlicza.
 
-## Krok 1: Dowód, czyli licznik w pamięci RAM
+## Krok 1: Licznik w pamięci RAM
 
 <TutorialStep number={1} />
 
-`memory counter=6` i rośnie, o jeden co pięć sekund. Licznik istnieje tylko w pamięci procesu. Gdyby proces uruchomił się ponownie, zacząłby od jedynki.
+Na nagraniu licznik dochodzi do 5, o jeden co pięć sekund. Istnieje tylko w pamięci procesu: gdy proces uruchomi się ponownie, zaczyna od jedynki.
 
-## Krok 2: Migracja na żywo
+## Krok 2: Przenieś repozytorium
 
 <TutorialStep number={2} />
 
-Komunikaty opisują kolejne etapy: faza pierwsza przesyła 2 GB głównych danych, gdy źródło pozostaje online, a potem wiersz przełączenia podaje faktyczny `DOWNTIME`. Tutaj było to około 4 sekund, w których skopiowano około 23 MB, przy repozytorium o rozmiarze dwóch gigabajtów.
+Komunikaty pokazują pierwszą kopię o rozmiarze 2 GB, gdy źródło pozostaje online, a potem przestój: aplikacja się zamyka, następnie przesyłane są zmiany, które zaszły od tego czasu, i aplikacja startuje na nowej maszynie. Wiersz `Downtime` na końcu liczy czas do przesłania ostatnich danych, a nie do chwili, gdy aplikacja znów działa.
 
 ## Krok 3: Sprawdź nowe miejsce
 
@@ -47,15 +49,13 @@ Na maszynie docelowej `pulse` jest zamontowane, Docker działa, kontenery są ur
 
 <TutorialStep number={4} />
 
-Maszyna źródłowa nadal wymienia repozytorium, ale z jego faktycznym stanem: niezamontowane, bez Dockera, zero kontenerów. Nic już tam nie działa. Obraz jest celowo zachowywany jako podstawa dla następnego [przesyłania przyrostowego](/pl/docs/tutorial-delta-transfer), więc przyszłe przesłanie z powrotem będzie tanie.
+Na maszynie źródłowej nic już nie działa: repozytorium niezamontowane, bez Dockera, zero kontenerów. Wiersz, który został, z identyfikatorem GUID zamiast nazwy, to nie aplikacja. To podstawa dla następnego [przesyłania przyrostowego](/pl/docs/tutorial-delta-transfer), więc późniejsze przesłanie z powrotem będzie tanie.
 
-## Krok 5: Licznik liczy dalej
+## Krok 5: Aplikacja na nowej maszynie
 
 <TutorialStep number={5} />
 
-`memory counter=17`, potem 18, 19, 20... Ruszył dokładnie od miejsca, w którym zamroził go punkt kontrolny, zamiast wrócić do jedynki. To właśnie przeniesiona pamięć procesu; aplikacja nawet nie zauważyła, że zmieniła maszynę.
-
-> Bez `--checkpoint` migracja nadal przenosi dysk i kontenery; na maszynie docelowej kontenery uruchamiają się od nowa, zamiast wznowić pracę w miejscu przerwania.
+Na nagraniu licznik liczy dalej od 17, ponieważ tamta wersja przenosiła także pamięć. Teraz aplikacja startuje ze swojego dysku: licznik znowu zaczyna od jedynki, a w bazie danych jest każdy sygnał sprzed przeniesienia.
 
 ---
 

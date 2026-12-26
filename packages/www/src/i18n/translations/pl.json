@@ -7600,7 +7600,7 @@
             },
             {
               "traditional": "pg_dump: jeden silnik bazy naraz",
-              "rediacc": "Pliki bazy idą razem z aplikacją, niezależnie od silnika. Kopia jest spójna jak po zaniku zasilania, chyba że zrobiona z --checkpoint"
+              "rediacc": "Pliki bazy idą razem z aplikacją, niezależnie od silnika. Kopia jest spójna jak po zaniku zasilania"
             },
             {
               "traditional": "Dziesięć klonów to dziesięć razy więcej miejsca",

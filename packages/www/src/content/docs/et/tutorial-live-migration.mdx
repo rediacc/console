@@ -1,6 +1,6 @@
 ---
 title: "Elus migratsioon"
-description: "Tõsta töötav repositoorium, konteinerid, andmebaas ja protsessimälu kaasa arvatud, teisele masinale ühe käsuga ja minimaalse seisakuajaga."
+description: "Tõsta töötav repositoorium, konteinerid ja andmebaas kaasa arvatud, teisele masinale ühe käsuga ja lühikese seisakuga."
 category: "Tutorials"
 tags:
   - migration
@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: et
-sourceHash: "b42edd3ee26b13f0"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "81130018362d702d"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,25 +18,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Elus migratsioon
 
-Servereid vahetatakse: riistvara vananeb, teenusepakkujad muutuvad, regioonid liiguvad. `rdc repo migrate` tõstab töötava repositooriumi teisele masinale ühe käsuga -- ja `--checkpoint`-iga reisib isegi protsessimälu kaasa. Demokäivitus `pulse` hoiab loendajat RAM-is; pärast liikumist jätkab see loendamist otsast alustamise asemel.
+> `rdc repo migrate` ei võta praegu valikut `--checkpoint` vastu, seega käivitub rakendus uues masinas uuesti ja selle mälu kaasa ei liigu. Salvestis näitab varasemat versiooni.
+
+Servereid vahetatakse: riistvara vananeb, teenusepakkujad muutuvad, regioonid liiguvad. `rdc repo migrate` tõstab repositooriumi teisele masinale ühe käsuga. Demorakendus `pulse` hoiab loendajat RAM-is ja kirjutab oma löögid andmebaasi.
 
 ## Kuidas see liigub
 
 ![Kaks faasi, minimaalne seisakuaeg](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-Esimene faas kopeerib põhiosa, kuni rakendus jätkab tööd. Teine faas jäädvustab elavad protsessid (CRIU, `rediacc.checkpoint=true` sildiga konteineritele), kannab lõpliku delta koos protsessiolekuga üle ja jätkab kõike uuel masinal. Seisakuaeg on delta, mitte andmete suurus.
+Esimene koopia tehakse siis, kui rakendus töötab. Seejärel rakendus peatub, järgnevad vahepealsed muudatused ja rakendus käivitub uues masinas. Seisak on rakenduse sulgemine, see viimane koopia ja käivitumine uues masinas, tavaliselt mõnest sekundist mõne minutini. Esimene koopia selle hulka ei kuulu.
 
-## 1. samm: Tõestus -- loendaja RAM-is
+## 1. samm: Loendaja RAM-is
 
 <TutorialStep number={1} />
 
-`memory counter=6` ja kasvab, üks löök iga viie sekundi tagant. Loendaja elab ainult protsessimälus. Kui protsess taaskäivitub, alustaks see ühe pealt uuesti.
+Salvestisel tõuseb loendaja väärtuseni 5, üks löök iga viie sekundi tagant. Loendaja elab ainult protsessimälus: kui protsess taaskäivitub, alustab see ühest.
 
-## 2. samm: Migreeeri -- elusalt
+## 2. samm: Migreeri
 
 <TutorialStep number={2} />
 
-Väljund jutustab liikumise: esimene faas kannab 2 GB põhiosa üle, samal ajal kui allikas jääb veebis, seejärel prindib ümberlülitusliin tegeliku `DOWNTIME`. Siin oli see umbes 4 sekundit, mille jooksul kopeeriti umbes 23 MB, kahe gigabaidise repositooriumi puhul.
+Väljund näitab 2 GB esimest koopiat, samal ajal kui allikas jääb võrku, ja seejärel seisakut: rakendus suletakse, järgnevad vahepealsed muudatused ja rakendus käivitub uues masinas. Lõpus olev rida `Downtime` loeb aega, kuni viimased andmed on kohale jõudnud, mitte kuni rakendus jälle töötab.
 
 ## 3. samm: Kinnita uus kodu
 
@@ -48,15 +50,13 @@ Sihtmasinas on `pulse` ühendatud, Docker töötab, konteinerid jooksevad.
 
 <TutorialStep number={4} />
 
-Allikas loetleb repositooriumi endiselt, kuid ausalt: ei ole ühendatud, Dockerit pole, null konteinerit. Seal ei tööta enam midagi. Kujutis on meelega alles jäetud järgmise [deltatransferi](/et/docs/tutorial-delta-transfer) alusena, nii et tulevane tagasitõuge on odav.
+Allikal ei tööta enam midagi: ei ole ühendatud, Dockerit pole, null konteinerit. Allesjäänud rida, mille nimeks on GUID, ei ole rakendus. See on järgmise [deltatransferi](/et/docs/tutorial-delta-transfer) alus, nii et hilisem tagasitõuge on odav.
 
-## 5. samm: Loendaja jätkas loendamist
+## 5. samm: Rakendus uues masinas
 
 <TutorialStep number={5} />
 
-`memory counter=17`, siis 18, 19, 20... See jätkas täpselt sealt, kus kontrollpunkt selle külmutas, mitte ühe pealt uuesti. See on protsessimälu, mis reisis kaasa -- rakendus ei märganud, et masin vahetus.
-
-> Ilma `--checkpoint`-ita tõstab migrate endiselt kettaandmed ja konteinerid üle; need käivituvad sihtmasinal uuesti, mitte ei jätka pooleli olekust.
+Salvestisel jätkab loendaja 17 pealt, sest see versioon tõstis ka mälu kaasa. Nüüd käivitub rakendus oma kettalt: loendaja alustab jälle ühest ja andmebaasis on alles kõik löögid, mis olid enne liikumist.
 
 ---
 

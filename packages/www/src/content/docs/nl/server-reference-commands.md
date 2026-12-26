@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: nl
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Serverreferentie: opdrachten
@@ -81,7 +81,7 @@ Een checkpoint slaat de toestand van draaiende containers op, zodat een fork of 
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-De fork hervat de opgeslagen processen bij de eerste `rdc repo up`. Zie [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu).
+De fork hervat de opgeslagen processen bij de eerste `rdc repo up`. De geheugenimage wordt alleen teruggezet als er sinds het maken ervan niets op de schijf heeft gedraaid. Anders start de app vanaf zijn schijf, en rdc meldt dat. Zie [Regels voor live migratie](/nl/docs/rules-of-rediacc-criu).
 
 ## Back-ups
 

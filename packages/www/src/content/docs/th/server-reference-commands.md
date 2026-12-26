@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: th
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # ข้อมูลอ้างอิงเซิร์ฟเวอร์: คำสั่ง
@@ -81,7 +81,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-ฟอร์กจะทำงานต่อจากโปรเซสที่บันทึกไว้เมื่อรัน `rdc repo up` ครั้งแรก ดู [กฎการย้ายระบบขณะทำงาน](/th/docs/rules-of-rediacc-criu)
+ฟอร์กจะทำงานต่อจากโปรเซสที่บันทึกไว้เมื่อรัน `rdc repo up` ครั้งแรก อิมเมจหน่วยความจำจะถูกนำกลับมาใช้ก็ต่อเมื่อไม่มีสิ่งใดทำงานบนดิสก์เลยนับตั้งแต่บันทึกอิมเมจนั้น มิฉะนั้นแอปจะเริ่มจากดิสก์ของตัวเอง และ rdc จะแจ้งให้ทราบ ดู [กฎการย้ายระบบขณะทำงาน](/th/docs/rules-of-rediacc-criu)
 
 ## การสำรองข้อมูล
 

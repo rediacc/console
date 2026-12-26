@@ -1,6 +1,6 @@
 ---
 title: "Migrācija darbības laikā"
-description: "Ar vienu komandu un minimālu dīkstāvi pārceliet strādājošu repozitoriju, ieskaitot konteinerus, datubāzi un procesu atmiņu, uz citu ierīci."
+description: "Ar vienu komandu un īsu dīkstāvi pārceliet strādājošu repozitoriju, ieskaitot konteinerus un datubāzi, uz citu ierīci."
 category: "Tutorials"
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: lv
-sourceHash: "b42edd3ee26b13f0"
+sourceHash: "81130018362d702d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,25 +17,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migrācija darbības laikā
 
-Serverus nomaina: aparatūra noveco, pakalpojumu sniedzēji mainās, reģioni pārvietojas. `rdc repo migrate` ar vienu komandu pārceļ strādājošu repozitoriju uz citu ierīci, un ar `--checkpoint` līdzi dodas pat procesu atmiņa. Demonstrācijas lietotne `pulse` tur skaitītāju RAM; pēc pārcelšanas tā turpina skaitīt, nevis sāk no sākuma.
+> `rdc repo migrate` pagaidām nepieņem `--checkpoint`, tāpēc jaunajā ierīcē lietotne startē no jauna un tās atmiņa netiek pārcelta. Ierakstā redzama agrāka versija.
+
+Serverus nomaina: aparatūra noveco, pakalpojumu sniedzēji mainās, reģioni pārvietojas. `rdc repo migrate` ar vienu komandu pārceļ repozitoriju uz citu ierīci. Demonstrācijas lietotne `pulse` tur skaitītāju RAM un ieraksta tā sitienus datubāzē.
 
 ## Kā notiek pārcelšana
 
 ![Divas fāzes, minimāla dīkstāve](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-Pirmajā fāzē pamata apjoms tiek nokopēts, kamēr lietotne turpina darboties. Otrajā fāzē tiek izveidoti aktīvo procesu kontrolpunkti (CRIU, konteineriem ar etiķeti `rediacc.checkpoint=true`), pārsūtīta galīgā delta kopā ar procesu stāvokli, un viss tiek atsākts jaunajā ierīcē. Dīkstāve ir atkarīga no deltas, nevis no datu apjoma.
+Pirmā kopija tiek veidota, kamēr lietotne darbojas. Pēc tam lietotne apstājas, tiek pārsūtītas pa šo laiku radušās izmaiņas, un lietotne startē jaunajā ierīcē. Dīkstāvi veido lietotnes apturēšana, šī pēdējā kopēšana un startēšana jaunajā ierīcē; parasti tā ilgst no dažām sekundēm līdz dažām minūtēm. Pirmā kopija tajā neietilpst.
 
-## 1. solis: pierādījums, skaitītājs RAM
+## 1. solis: skaitītājs RAM
 
 <TutorialStep number={1} />
 
-`memory counter=6` un aug par vienu ik pēc piecām sekundēm. Skaitītājs atrodas tikai procesa atmiņā. Ja process tiktu restartēts, tas sāktu no viena.
+Ierakstā skaitītājs uzkāpj līdz 5, viens sitiens ik pēc piecām sekundēm. Tas atrodas tikai procesa atmiņā: kad process tiek restartēts, tas sāk no viena.
 
-## 2. solis: migrējiet darbības laikā
+## 2. solis: migrējiet
 
 <TutorialStep number={2} />
 
-Izvade soli pa solim rāda pārcelšanu: pirmajā fāzē tiek pārsūtīti 2 GB pamata datu, kamēr avots turpina darboties, un pēc tam pārslēgšanās rindā izdrukāts faktiskais `DOWNTIME`. Šeit divu gigabaitu repozitorijam tas bija aptuveni 4 sekundes, kurās tika nokopēti aptuveni 23 MB.
+Izvadē redzama pirmā 2 GB kopija, kamēr avots turpina darboties, un pēc tam dīkstāve: lietotne apstājas, tiek pārsūtītas pa šo laiku radušās izmaiņas, un lietotne startē jaunajā ierīcē. `Downtime` rinda beigās skaita laiku līdz brīdim, kad pārsūtīti pēdējie dati, nevis līdz brīdim, kad lietotne atkal darbojas.
 
 ## 3. solis: pārbaudiet jauno mājvietu
 
@@ -47,15 +49,13 @@ Mērķa ierīcē `pulse` ir piemontēts, Docker darbojas, konteineri strādā.
 
 <TutorialStep number={4} />
 
-Avots joprojām rāda repozitoriju, bet ar tā īsto stāvokli: nav piemontēts, Docker nedarbojas, nav neviena konteinera. Tur vairs nekas nedarbojas. Attēls apzināti paturēts kā bāze nākamajai [delta pārraidei](/lv/docs/tutorial-delta-transfer), tāpēc vēlāka nosūtīšana atpakaļ ir ātra un prasa maz datu.
+Avotā vairs nekas nedarbojas: nav piemontēts, Docker nedarbojas, nav neviena konteinera. Atlikusī rinda, kurai nosaukuma vietā ir GUID, nav lietotne. Tā ir bāze nākamajai [delta pārraidei](/lv/docs/tutorial-delta-transfer), tāpēc vēlāka nosūtīšana atpakaļ ir ātra un prasa maz datu.
 
-## 5. solis: skaitītājs turpināja skaitīt
+## 5. solis: lietotne jaunajā ierīcē
 
 <TutorialStep number={5} />
 
-`memory counter=17`, tad 18, 19, 20... Tas turpināja tieši tur, kur kontrolpunkts to iesaldēja, nevis atiestatījās uz vienu. Tā procesu atmiņa dodas līdzi; lietotne nemaz nepamanīja, ka nomainījusi ierīci.
-
-> Bez `--checkpoint` migrate tik un tā pārceļ disku un konteinerus; mērķa ierīcē tie startē no jauna, nevis turpina no iesaldētās vietas.
+Ierakstā skaitītājs turpina no 17, jo tā versija pārcēla arī atmiņu. Tagad lietotne startē no sava diska: skaitītājs atkal sāk no viena, un datubāzē ir visi sitieni no laika pirms pārcelšanas.
 
 ---
 

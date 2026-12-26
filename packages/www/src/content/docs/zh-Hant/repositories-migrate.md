@@ -1,6 +1,6 @@
 ---
 title: "遷移儲存庫"
-description: "以最短停機時間將儲存庫即時遷移到另一台機器，並清理操作失敗後留下的殘留物。"
+description: "以短暫的停機將儲存庫移到另一台機器，並清理操作失敗後留下的殘留物。"
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: zh-Hant
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # 遷移儲存庫
 
-`rdc repo migrate` 在儲存庫持續執行的同時，將它從一台機器搬到另一台。停機時間僅限於最後一次同步，通常為數秒到數分鐘，取決於資料寫入的速度。
+`rdc repo migrate` 將儲存庫從一台機器搬到另一台。第一次複製在應用程式執行期間進行。接著應用程式停止，傳送這段期間的變更，然後它在新機器上啟動。停機時間包含應用程式關閉、這最後一次複製，以及在新機器上啟動，通常為數秒到數分鐘。
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 目的地機器或叢集 |
 | `--provision <provider>` | 先透過雲端供應商佈建目標，例如 `hetzner` 或 `linode` |
-| `--checkpoint` | 以 CRIU 擷取並還原處理程序記憶體 |
+| `--checkpoint` | 目前不接受。應用程式在目標機器上從自己的磁碟全新啟動 |
 | `--bwlimit <limit>` | 傳輸速率上限，例如 `12.5M`、`12Mi` 或 `100Mbps` |
 | `--skip-dns` | 不變更 DNS 紀錄 |
 | `--keep-source` | 搬移成功後保留來源映像檔 |

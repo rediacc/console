@@ -7589,7 +7589,7 @@
             },
             {
               "traditional": "pg_dump: en databasmotor i taget",
-              "rediacc": "Databasfilerna följer med appen, oavsett motor. Kopian är kraschkonsistent, som efter ett strömavbrott, om den inte tas med --checkpoint"
+              "rediacc": "Databasfilerna följer med appen, oavsett motor. Kopian är kraschkonsistent, som efter ett strömavbrott"
             },
             {
               "traditional": "Tio kloner behöver tio gånger så mycket lagring",

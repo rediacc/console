@@ -1,6 +1,6 @@
 ---
 title: "Selitev repozitorija"
-description: "Preselite repozitorij v živo na drug stroj z minimalnim nedelovanjem in počistite ostanke po neuspelih operacijah."
+description: "Preselite repozitorij na drug stroj s kratkim nedelovanjem in počistite ostanke po neuspelih operacijah."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sl
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Selitev repozitorija
 
-`rdc repo migrate` preseli repozitorij z enega stroja na drugega, medtem ko ta še teče. Nedelovanje je omejeno na zadnjo sinhronizacijo, običajno od nekaj sekund do nekaj minut, odvisno od hitrosti zapisovanja podatkov.
+`rdc repo migrate` preseli repozitorij z enega stroja na drugega. Prva kopija nastane, medtem ko aplikacija teče. Nato se aplikacija ustavi, sledijo vmesne spremembe in aplikacija se zažene na novem stroju. Nedelovanje zajema ustavitev aplikacije, to zadnje kopiranje in zagon na novem stroju ter običajno traja od nekaj sekund do nekaj minut.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Privzeto se izvorne slike izbrišejo, ko selitev uspe. Če jih želite obdržati
 |---|---|
 | `--to <place>` | Ciljni stroj ali gruča |
 | `--provision <provider>` | Cilj najprej vzpostavi prek ponudnika v oblaku, na primer `hetzner` ali `linode` |
-| `--checkpoint` | S CRIU zajame in obnovi pomnilnik procesov |
+| `--checkpoint` | Za zdaj ni sprejeta. Aplikacija se na cilju zažene na novo s svojega diska |
 | `--bwlimit <limit>` | Omejitev hitrosti prenosa, na primer `12.5M`, `12Mi` ali `100Mbps` |
 | `--skip-dns` | Zapisi DNS ostanejo nespremenjeni |
 | `--keep-source` | Po uspešni selitvi ohrani izvorne slike |

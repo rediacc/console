@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: el
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Αναφορά διακομιστή: εντολές
@@ -81,7 +81,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Το fork συνεχίζει τις αποθηκευμένες διεργασίες στην πρώτη του `rdc repo up`. Δείτε [Κανόνες ζωντανής μετεγκατάστασης](/el/docs/rules-of-rediacc-criu).
+Το fork συνεχίζει τις αποθηκευμένες διεργασίες στην πρώτη του `rdc repo up`. Η εικόνα μνήμης επαναφέρεται μόνο όταν δεν έχει εκτελεστεί τίποτα πάνω στον δίσκο από τότε που λήφθηκε. Διαφορετικά η εφαρμογή ξεκινά από τον δίσκο της και το rdc το αναφέρει. Δείτε [Κανόνες ζωντανής μετεγκατάστασης](/el/docs/rules-of-rediacc-criu).
 
 ## Αντίγραφα ασφαλείας
 

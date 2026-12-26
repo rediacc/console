@@ -4909,7 +4909,7 @@
   {
     "id": "search-18122",
     "content": "Download from a machine",
-    "body": "rdc backup download mail@prod --to /mnt/usb Mount the drive. --to must be an existing, writable directory and is never created. Run the command. Each run snapshots the repository temporarily, sends differences with rsync and compares a sha256 with the machine's snapshot. Find the image at <machine>/<name>.<tag>.<time>.img, with a .state.json file beside it. Every run writes a file of its own, so earlier copies stay. To save transfer and space, add --update: the run then turns the newest earlier copy into the new snapshot by rsync delta, and the target needs room for one copy, not two. The older copy no longer exists afterwards, and the output names both snapshots. --update <file> picks another copy. Free space is checked first. Useful flags: --all -m <machine> copies every grand repository on the machine (--include-forks adds forks), --bwlimit <rate> caps bandwidth (100Mbps, 12.5M), --checkpoint freezes the repository first, --retries <n> sets retries after a network failure (default 3), --skip-verify skips the sha256 comparison and --skip-space-check warns instead of refusing when free space may be short.",
+    "body": "rdc backup download mail@prod --to /mnt/usb Mount the drive. --to must be an existing, writable directory and is never created. Run the command. Each run snapshots the repository temporarily, sends differences with rsync and compares a sha256 with the machine's snapshot. Find the image at <machine>/<name>.<tag>.<time>.img, with a .state.json file beside it. Every run writes a file of its own, so earlier copies stay. To save transfer and space, add --update: the run then turns the newest earlier copy into the new snapshot by rsync delta, and the target needs room for one copy, not two. The older copy no longer exists afterwards, and the output names both snapshots. --update <file> picks another copy. Free space is checked first. Useful flags: --all -m <machine> copies every grand repository on the machine (--include-forks adds forks), --bwlimit <rate> caps bandwidth (100Mbps, 12.5M), --checkpoint freezes the repository first (the memory image is put back only when nothing has run on the disk since), --retries <n> sets retries after a network failure (default 3), --skip-verify skips the sha256 comparison and --skip-space-check warns instead of refusing when free space may be short.",
     "excerpt": "rdc backup download mail@prod --to /mnt/usb Mount the drive. --to must be an existing, writable directory and is never created. Run the command. Each...",
     "category": "Documentation",
     "page": "/en/docs/backup-download",
@@ -5278,7 +5278,7 @@
   {
     "id": "search-18155",
     "content": "Push",
-    "body": "rdc repo push my-app --to server-1 The image is copied with the same GUID, so this is a backup or migration, not a fork. For an independent copy, run rdc repo fork first and push the fork. The first push carries the whole image. Later pushes send only changed blocks against a retained base image, with no flags. The copy lands as a backup artifact, not a running repository. Turn it into one with: rdc backup restore my-app@server-1 --as my-app --machine server-1 --up | Option | Effect | |--------|--------| | --to <remote>, --to-machine <machine> | Destination. A storage name is refused | | --provision <provider> | Create the target through a cloud provider if missing | | --checkpoint | Create a CRIU checkpoint first, for containers labelled rediacc.checkpoint=true | | --force | Override an existing backup | | --bwlimit <limit> | Transfer cap, such as 10M | | --delta-base <guid>, --strategy <auto\\|physical\\|shared> | Choose the base image or block-delta strategy explicitly |",
+    "body": "rdc repo push my-app --to server-1 The image is copied with the same GUID, so this is a backup or migration, not a fork. For an independent copy, run rdc repo fork first and push the fork. The first push carries the whole image. Later pushes send only changed blocks against a retained base image, with no flags. The copy lands as a backup artifact, not a running repository. Turn it into one with: rdc backup restore my-app@server-1 --as my-app --machine server-1 --up | Option | Effect | |--------|--------| | --to <remote>, --to-machine <machine> | Destination. A storage name is refused | | --provision <provider> | Create the target through a cloud provider if missing | | --checkpoint | Create a CRIU checkpoint first, for containers labelled rediacc.checkpoint=true. The memory image is put back only when nothing has run on the disk since; otherwise the app starts from its disk, and rdc says so | | --force | Override an existing backup | | --bwlimit <limit> | Transfer cap, such as 10M | | --delta-base <guid>, --strategy <auto\\|physical\\|shared> | Choose the base image or block-delta strategy explicitly |",
     "excerpt": "rdc repo push my-app --to server-1 The image is copied with the same GUID, so this is a backup or migration, not a fork. For an independent copy, run...",
     "category": "Documentation",
     "page": "/en/docs/backup-restore-machine-copy",
@@ -5314,7 +5314,7 @@
   {
     "id": "search-18158",
     "content": "Migrate",
-    "body": "rdc repo migrate my-app@server-1 --to server-2 Migration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass --keep-source to retain them. Push leaves the source untouched. | Option | Effect | |--------|--------| | --provision <provider> | Create the target through a provider such as hetzner or linode | | --checkpoint | Move process memory too | | --skip-dns | Skip updating DNS records | | --bwlimit, --delta-base, --strategy | As for push |",
+    "body": "rdc repo migrate my-app@server-1 --to server-2 Migration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta. It moves the repository, so the source images are deleted afterwards. Pass --keep-source to retain them. Push leaves the source untouched. | Option | Effect | |--------|--------| | --provision <provider> | Create the target through a provider such as hetzner or linode | | --checkpoint | Not accepted for now. The app starts fresh from its disk on the target | | --skip-dns | Skip updating DNS records | | --bwlimit, --delta-base, --strategy | As for push |",
     "excerpt": "rdc repo migrate my-app@server-1 --to server-2 Migration transfers in two phases, a bulk copy while the repository runs and a brief stop for the delta...",
     "category": "Documentation",
     "page": "/en/docs/backup-restore-machine-copy",
@@ -7181,7 +7181,7 @@
   {
     "id": "search-18320",
     "content": "6.2 down",
-    "body": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine. rdc repo down [ref] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --unmount | Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume | No | - | | --checkpoint | Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up') | No | - | | --all | Stop every repository whose home is --machine (batch form) | No | - | | -m, --machine <name> | With --all: the machine whose repositories to run the batch against | No | - | | --parallel | Start repositories concurrently | No | - | | --concurrency <n> | Max concurrent repositories (default: 3) | No | 3 | | -y, --yes | Skip confirmation for batch operations | No | - | | --debug | Enable debug output | No | - | | --skip-router-restart | Skip restarting the route server after binary update | No | - | | --dry-run | Show what would be done without making changes | No | - | <a id=\"cli-local-repo-down-card\"></a> Questions this command answers stop a repository bring a repo down shut down the app stop the containers turn the repo off Use it to stop a repository bring a repo down <a id=\"cli-local-repo-status\"></a>",
+    "body": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted for now. Use --all --machine <m> to stop every repository on a machine. rdc repo down [ref] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --unmount | Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume | No | - | | --checkpoint | Not accepted for now: the app starts from its disk again | No | - | | --all | Stop every repository whose home is --machine (batch form) | No | - | | -m, --machine <name> | With --all: the machine whose repositories to run the batch against | No | - | | --parallel | Start repositories concurrently | No | - | | --concurrency <n> | Max concurrent repositories (default: 3) | No | 3 | | -y, --yes | Skip confirmation for batch operations | No | - | | --debug | Enable debug output | No | - | | --skip-router-restart | Skip restarting the route server after binary update | No | - | | --dry-run | Show what would be done without making changes | No | - | <a id=\"cli-local-repo-down-card\"></a> Questions this command answers stop a repository bring a repo down shut down the app stop the containers turn the repo off Use it to stop a repository bring a repo down <a id=\"cli-local-repo-status\"></a>",
     "excerpt": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume....",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -7361,7 +7361,7 @@
   {
     "id": "search-18335",
     "content": "6.17 fork",
-    "body": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved). CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically. rdc repo fork <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --tag <name> | Tag for the fork (creates name:tag) | Yes | - | | --checkpoint | Create CRIU checkpoint on source before forking (capture process memory state for restore on fork) | No | - | | --immutable | Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push) | No | - | | --read-only | Run the fork's containers on a read-only view of its data | No | - | | --writable <path> | With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable) | No | - | | --up | Mount and start services after forking (fork + mount + up in one command) | No | - | | --no-wait | With --up: return once containers are started; health checks continue in the background (ideal for throwaway forks) | No | - | | --debug | Enable debug output | No | - | | --skip-router-restart | Skip restarting the route server after binary update | No | - | <a id=\"cli-local-repo-fork-card\"></a> Questions this command answers fork a repository make a copy of the repo to test clone a repo quickly copy a repo with its data create a test fork Use it to fork a repository make a copy of the repo to test <a id=\"cli-local-repo-replicate\"></a>",
+    "body": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved), unless something has run on its disk before. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically. rdc repo fork <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --tag <name> | Tag for the fork (creates name:tag) | Yes | - | | --checkpoint | Create CRIU checkpoint on source before forking (capture process memory state). The memory image is put back on the fork only when nothing has run on its disk since | No | - | | --immutable | Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push) | No | - | | --read-only | Run the fork's containers on a read-only view of its data | No | - | | --writable <path> | With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable) | No | - | | --up | Mount and start services after forking (fork + mount + up in one command) | No | - | | --no-wait | With --up: return once containers are started; health checks continue in the background (ideal for throwaway forks) | No | - | | --debug | Enable debug output | No | - | | --skip-router-restart | Skip restarting the route server after binary update | No | - | <a id=\"cli-local-repo-fork-card\"></a> Questions this command answers fork a repository make a copy of the repo to test clone a repo quickly copy a repo with its data create a test fork Use it to fork a repository make a copy of the repo to test <a id=\"cli-local-repo-replicate\"></a>",
     "excerpt": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -7457,7 +7457,7 @@
   {
     "id": "search-18343",
     "content": "6.25 push",
-    "body": "Push repository to another machine. Storage destinations are retired; use rdc backup snapshot for point-in-time backup. For machine-to-machine transfer, the encrypted repo image is copied with the SAME GUID, so this is a backup/migration, not a fork. To create an independent fork, use 'repo fork' first, then push. A pushed copy lands as a backup ARTIFACT: boot it on the target with 'backup restore <ref> --as <name> -m <target> --up' rdc repo push <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <remote> | Destination machine name (auto-detected from config) | No | - | | --to-machine <machine> | — | No | - | | --provision <provider> | Auto-provision target machine via cloud provider if it doesn't exist | No | - | | --checkpoint | Create CRIU checkpoint before backup (captures process memory state for live migration) | No | - | | --force | Force overwrite existing backup | No | - | | --bwlimit <limit> | Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited | No | - | | --delta-base <guid> | Immutable base GUID present byte-identical on both machines; transfer only changed blocks (machine target). Omit for hands-free auto-base | No | - | | --strategy <strategy> | Block-delta strategy when using a delta base: auto, physical, or shared | No | - | | --debug | Enable debug output | No | - | | --skip-router-restart | Skip restarting the route server after binary update | No | - | <a id=\"cli-local-repo-push-card\"></a> Questions this command answers push a repo send a repository to another machine copy a repo to a server upload a repository to a machine replicate a repo elsewhere Use it to push a repo send a repository to another machine <a id=\"cli-local-repo-pull\"></a>",
+    "body": "Push repository to another machine. Storage destinations are retired; use rdc backup snapshot for point-in-time backup. For machine-to-machine transfer, the encrypted repo image is copied with the SAME GUID, so this is a backup/migration, not a fork. To create an independent fork, use 'repo fork' first, then push. A pushed copy lands as a backup ARTIFACT: boot it on the target with 'backup restore <ref> --as <name> -m <target> --up' rdc repo push <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <remote> | Destination machine name (auto-detected from config) | No | - | | --to-machine <machine> | — | No | - | | --provision <provider> | Auto-provision target machine via cloud provider if it doesn't exist | No | - | | --checkpoint | Create CRIU checkpoint before the copy (captures process memory state). The memory image is put back only when nothing has run on the disk since | No | - | | --force | Force overwrite existing backup | No | - | | --bwlimit <limit> | Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited | No | - | | --delta-base <guid> | Immutable base GUID present byte-identical on both machines; transfer only changed blocks (machine target). Omit for hands-free auto-base | No | - | | --strategy <strategy> | Block-delta strategy when using a delta base: auto, physical, or shared | No | - | | --debug | Enable debug output | No | - | | --skip-router-restart | Skip restarting the route server after binary update | No | - | <a id=\"cli-local-repo-push-card\"></a> Questions this command answers push a repo send a repository to another machine copy a repo to a server upload a repository to a machine replicate a repo elsewhere Use it to push a repo send a repository to another machine <a id=\"cli-local-repo-pull\"></a>",
     "excerpt": "Push repository to another machine. Storage destinations are retired; use rdc backup snapshot for point-in-time backup. For machine-to-machine transfe...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -7481,8 +7481,8 @@
   {
     "id": "search-18345",
     "content": "6.27 migrate",
-    "body": "Live-migrate a repository from one machine to another with minimal downtime. Two-phase rsync: bulk transfer while running, then brief stop for delta sync. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports CRIU checkpoint for process memory migration and auto-provisioning of target machines rdc repo migrate <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <place> | Destination machine or cluster | Yes | - | | --provision <provider> | Auto-provision target via cloud provider (e.g., hetzner, linode) | No | - | | --bwlimit <limit> | Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited | No | - | | --checkpoint | CRIU live migration: capture and restore process memory state | No | - | | --delta-base <guid> | Immutable base GUID for the cutover delta (advanced; defaults to the Phase-1 base) | No | - | | --strategy <strategy> | Block-delta strategy for the cutover: auto, physical, or shared | No | - | | --skip-dns | Skip DNS record switching after migration | No | - | | --keep-source | Keep the source images after a successful move (by default they are deleted; leftover copies are not addressable by any config record and reconcile flags them as strays) | No | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-repo-migrate-card\"></a> Questions this command answers migrate a repo move a repository to another machine live migrate the app relocate a repo to a new server transfer a repo with no downtime Use it to migrate a repo move a repository to another machine <a id=\"cli-local-repo-sync\"></a>",
-    "excerpt": "Live-migrate a repository from one machine to another with minimal downtime. Two-phase rsync: bulk transfer while running, then brief stop for delta s...",
+    "body": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted for now rdc repo migrate <ref> [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <place> | Destination machine or cluster | Yes | - | | --provision <provider> | Auto-provision target via cloud provider (e.g., hetzner, linode) | No | - | | --bwlimit <limit> | Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited | No | - | | --checkpoint | Not accepted for now: the app starts fresh from its disk on the target | No | - | | --delta-base <guid> | Immutable base GUID for the cutover delta (advanced; defaults to the Phase-1 base) | No | - | | --strategy <strategy> | Block-delta strategy for the cutover: auto, physical, or shared | No | - | | --skip-dns | Skip DNS record switching after migration | No | - | | --keep-source | Keep the source images after a successful move (by default they are deleted; leftover copies are not addressable by any config record and reconcile flags them as strays) | No | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-repo-migrate-card\"></a> Questions this command answers migrate a repo move a repository to another machine move the app to a new machine relocate a repo to a new server transfer a repo with a short stop Use it to migrate a repo move a repository to another machine <a id=\"cli-local-repo-sync\"></a>",
+    "excerpt": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, a...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
     "fragment": "627-migrate",
@@ -8057,7 +8057,7 @@
   {
     "id": "search-18393",
     "content": "10.16 download",
-    "body": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256. rdc backup download [refs...] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <dir> | Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created) | Yes | - | | --all | Copy every grand repository placed on the machine named by -m | No | - | | -m, --machine <name> | Machine name | No | - | | --include-forks | With --all, also copy forks | No | - | | --bwlimit <rate> | Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited) | No | - | | --checkpoint | Checkpoint and freeze the repository before the snapshot (hot backup) | No | - | | --retries <n> | In-run retries after a network failure (default: 3) | No | - | | --skip-verify | Skip the sha256 comparison after rsync; rsync's own checksum still runs | No | - | | --skip-space-check | Warn instead of refusing when the target may not have enough free space | No | - | | --store | Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN | No | - | | --at <time|snapshot> | With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest of the named repository; name a fork as name:tag) | No | - | | --from <storeId> | With --store, read from this backup store instead of the best-ranked one; it never falls back to another store | No | - | | --update [file] | Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards | No | - | <a id=\"cli-local-backup-upload\"></a>",
+    "body": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256. rdc backup download [refs...] [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --to <dir> | Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created) | Yes | - | | --all | Copy every grand repository placed on the machine named by -m | No | - | | -m, --machine <name> | Machine name | No | - | | --include-forks | With --all, also copy forks | No | - | | --bwlimit <rate> | Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited) | No | - | | --checkpoint | Checkpoint and freeze the repository before the snapshot (hot backup). The memory image is put back only when nothing has run on the disk since | No | - | | --retries <n> | In-run retries after a network failure (default: 3) | No | - | | --skip-verify | Skip the sha256 comparison after rsync; rsync's own checksum still runs | No | - | | --skip-space-check | Warn instead of refusing when the target may not have enough free space | No | - | | --store | Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN | No | - | | --at <time|snapshot> | With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest of the named repository; name a fork as name:tag) | No | - | | --from <storeId> | With --store, read from this backup store instead of the best-ranked one; it never falls back to another store | No | - | | --update [file] | Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards | No | - | <a id=\"cli-local-backup-upload\"></a>",
     "excerpt": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, wr...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
@@ -9260,7 +9260,7 @@
   {
     "id": "search-18494",
     "content": "Key types",
-    "body": "| Role | Which passkeys | What it does | |---|---|---| | Unlock key | A passkey that produces a PRF secret | Opens the config | | Approval key | Any passkey | Signs approvals for dangerous commands | | Recovery code | RC1- code from the recovery kit | Opens the config when no passkey is at hand | An organization can turn on Require passkeys on the Vault page. Members then unlock with a passkey, and the recovery code is the only other way. Unlock keys are added and removed on the Vault page without re-encrypting anything.",
+    "body": "| Role | Which passkeys | What it does | |---|---|---| | Unlock key | A passkey that produces a PRF secret | Opens the config | | Approval key | Any passkey | Signs approvals for dangerous commands | | Recovery code | RC1- code from the recovery kit | Opens the config when no unlock key is at hand | An organization can turn on Require passkeys on the Vault page. Members then unlock with a passkey, and the recovery code is the only other way. Unlock keys are added and removed on the Vault page without re-encrypting anything.",
     "excerpt": "| Role | Which passkeys | What it does | |---|---|---| | Unlock key | A passkey that produces a PRF secret | Opens the config | | Approval key | Any p...",
     "category": "Documentation",
     "page": "/en/docs/config-storage-keys",
@@ -14059,8 +14059,8 @@
   {
     "id": "search-18922",
     "content": "Checkpoint and restore limits",
-    "body": "Live migration with CRIU has these constraints: Opt-in. Only containers labeled rediacc.checkpoint=true are checkpointed. Databases and stateless services start fresh on restore. Kernel. Linux 6.1 or later on both machines. Host networking. Containers on custom network configurations cannot be checkpointed. Memory. The checkpoint is as large as the resident memory of the process. A process caching 4 GB produces a 4 GB checkpoint. TCP connections. Active connections are not preserved. The restored process sees closed sockets and must reconnect. Same-machine live fork. rdc repo fork <name> --tag <tag> --checkpoint followed by rdc repo up works while the parent runs. Restored processes are redirected from the parent's addresses to the fork's own, and the first reuse of a restored TCP connection still fails.",
-    "excerpt": "Live migration with CRIU has these constraints: Opt-in. Only containers labeled rediacc.checkpoint=true are checkpointed. Databases and stateless serv...",
+    "body": "rdc repo migrate does not take --checkpoint for now. Checkpoints of the other commands have these constraints: Opt-in. Only containers labeled rediacc.checkpoint=true are checkpointed. Databases and stateless services start fresh on restore. Kernel. Linux 6.1 or later on both machines. Host networking. Containers on custom network configurations cannot be checkpointed. Memory. The checkpoint is as large as the resident memory of the process. A process caching 4 GB produces a 4 GB checkpoint. TCP connections. Active connections are not preserved. The restored process sees closed sockets and must reconnect. Unchanged disk. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. Same-machine live fork. rdc repo fork <name> --tag <tag> --checkpoint followed by rdc repo up works while the parent runs. Restored processes are redirected from the parent's addresses to the fork's own, and the first reuse of a restored TCP connection still fails.",
+    "excerpt": "rdc repo migrate does not take --checkpoint for now. Checkpoints of the other commands have these constraints: Opt-in. Only containers labeled rediacc...",
     "category": "Documentation",
     "page": "/en/docs/limits-platform",
     "fragment": "checkpoint-and-restore-limits",
@@ -17410,7 +17410,7 @@
   {
     "id": "search-19220",
     "content": "Move repositories between machines",
-    "body": "| Command | Description | |---------|-------------| | rdc repo push <repo> --to <machine> | Copy to another machine as a backup artifact | | rdc repo pull <repo>@<machine> --from <machine> | Pull from another machine; --up starts it | | rdc repo migrate <repo> --to <machine> | Move a repository and update DNS | | --checkpoint | On push, pull or migrate: keep process memory state | | --provision <provider> | Create the destination at a cloud provider | | --bwlimit <limit> | Limit transfer bandwidth, such as 10M | | --skip-dns | On migrate: leave DNS unchanged | A pushed copy is a backup artifact. Boot it with rdc backup restore.",
+    "body": "| Command | Description | |---------|-------------| | rdc repo push <repo> --to <machine> | Copy to another machine as a backup artifact | | rdc repo pull <repo>@<machine> --from <machine> | Pull from another machine; --up starts it | | rdc repo migrate <repo> --to <machine> | Move a repository and update DNS | | --checkpoint | On push: keep process memory state. Migrate does not take it for now | | --provision <provider> | Create the destination at a cloud provider | | --bwlimit <limit> | Limit transfer bandwidth, such as 10M | | --skip-dns | On migrate: leave DNS unchanged | A pushed copy is a backup artifact. Boot it with rdc backup restore.",
     "excerpt": "| Command | Description | |---------|-------------| | rdc repo push <repo> --to <machine> | Copy to another machine as a backup artifact | | rdc repo...",
     "category": "Documentation",
     "page": "/en/docs/rdc-cheat-sheet-backup",
@@ -18261,7 +18261,7 @@
   {
     "id": "search-19296",
     "content": "Migrate a repository",
-    "excerpt": "Live-migrate a repository to another machine with minimal downtime, and clean up leftovers after failed operations.",
+    "excerpt": "Move a repository to another machine with a short stop, and clean up leftovers after failed operations.",
     "category": "Documentation",
     "page": "/en/docs/repositories-migrate",
     "path": "docs.repositories-migrate.title",
@@ -18270,8 +18270,8 @@
   },
   {
     "id": "search-19297",
-    "content": "Live-migrate a repository to another machine with minimal downtime, and clean up leftovers after failed operations.",
-    "excerpt": "Live-migrate a repository to another machine with minimal downtime, and clean up leftovers after failed operations.",
+    "content": "Move a repository to another machine with a short stop, and clean up leftovers after failed operations.",
+    "excerpt": "Move a repository to another machine with a short stop, and clean up leftovers after failed operations.",
     "category": "Documentation",
     "page": "/en/docs/repositories-migrate",
     "path": "docs.repositories-migrate.description",
@@ -18301,8 +18301,8 @@
   {
     "id": "search-19300",
     "content": "Migrate a repository",
-    "body": "# Migrate a repository rdc repo migrate moves a repository from one machine to another while it keeps running. Downtime is limited to the final sync, usually seconds to a few minutes depending on how fast data is being written. rdc repo migrate my-app@server-1 --to server-2",
-    "excerpt": "# Migrate a repository rdc repo migrate moves a repository from one machine to another while it keeps running. Downtime is limited to the final sync,...",
+    "body": "# Migrate a repository rdc repo migrate moves a repository from one machine to another. The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. rdc repo migrate my-app@server-1 --to server-2",
+    "excerpt": "# Migrate a repository rdc repo migrate moves a repository from one machine to another. The first copy is made while the app runs. Then the app stops,...",
     "category": "Documentation",
     "page": "/en/docs/repositories-migrate",
     "path": "docs.repositories-migrate.content",
@@ -18324,7 +18324,7 @@
   {
     "id": "search-19302",
     "content": "Options",
-    "body": "| Option | Description | |---|---| | --to <place> | Destination machine or cluster | | --provision <provider> | Provision the target through a cloud provider first, for example hetzner or linode | | --checkpoint | Capture and restore process memory with CRIU | | --bwlimit <limit> | Transfer cap, for example 12.5M, 12Mi or 100Mbps | | --skip-dns | Leave DNS records unchanged | | --keep-source | Keep the source images after a successful move | | --delta-base <guid>, --strategy <strategy> | Advanced control of the cutover delta. See delta transfer |",
+    "body": "| Option | Description | |---|---| | --to <place> | Destination machine or cluster | | --provision <provider> | Provision the target through a cloud provider first, for example hetzner or linode | | --checkpoint | Not accepted for now. The app starts fresh from its disk on the target | | --bwlimit <limit> | Transfer cap, for example 12.5M, 12Mi or 100Mbps | | --skip-dns | Leave DNS records unchanged | | --keep-source | Keep the source images after a successful move | | --delta-base <guid>, --strategy <strategy> | Advanced control of the cutover delta. See delta transfer |",
     "excerpt": "| Option | Description | |---|---| | --to <place> | Destination machine or cluster | | --provision <provider> | Provision the target through a cloud p...",
     "category": "Documentation",
     "page": "/en/docs/repositories-migrate",
@@ -18717,7 +18717,7 @@
   {
     "id": "search-19337",
     "content": "Related",
-    "body": "Storage and sizing: resize, trim and automatic growth Resource limits: memory, CPU, I/O and RAM volume Secrets: deploy-time credentials Move a repository: live migration and cleanup Services",
+    "body": "Storage and sizing: resize, trim and automatic growth Resource limits: memory, CPU, I/O and RAM volume Secrets: deploy-time credentials Move a repository: how a move runs, and cleanup Services",
     "excerpt": "Storage and sizing: resize, trim and automatic growth Resource limits: memory, CPU, I/O and RAM volume Secrets: deploy-time credentials Move a reposit...",
     "category": "Documentation",
     "page": "/en/docs/repositories",
@@ -19076,7 +19076,7 @@
   {
     "id": "search-19369",
     "content": "Checkpoint flows",
-    "body": "| Command | Effect | |---------|--------| | rdc repo down <repo> --checkpoint | Saves process state before stopping. The next repo up restores it. This is the main same-machine flow. | | rdc repo push <repo> --to <machine> --checkpoint | Captures memory and disk state of labelled containers and transfers the volume. Restore on the target. | | rdc repo fork <repo> --tag <tag> --checkpoint | Clones the running parent's state into a fork. The fork's repo up restores it while the parent keeps running. | | rdc repo migrate <repo> --to <machine> --checkpoint | Moves a repository with its process state. | | rdc repo up <repo> --skip-checkpoint | Ignores saved state and starts fresh. | repo up restores checkpoint data automatically when it exists. Restore follows compose depends_on: databases start and become healthy first, then labelled application containers are restored. Restored processes that hold the parent's addresses reach the fork's own services instead, so they use the fork's data and never the parent's.",
+    "body": "| Command | Effect | |---------|--------| | rdc repo down <repo> --checkpoint | Saves process state before stopping. The next repo up restores it. This is the main same-machine flow. | | rdc repo push <repo> --to <machine> --checkpoint | Captures memory and disk state of labelled containers and transfers the volume. Restore on the target. | | rdc repo fork <repo> --tag <tag> --checkpoint | Clones the running parent's state into a fork. The fork's repo up restores it while the parent keeps running. | | rdc repo migrate <repo> --to <machine> --checkpoint | Refused for now. Without the option the app moves with its disk and starts fresh on the new machine. | | rdc repo up <repo> --skip-checkpoint | Ignores saved state and starts fresh. | repo up restores checkpoint data automatically when it exists. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. Restore follows compose depends_on: databases start and become healthy first, then labelled application containers are restored. Restored processes that hold the parent's addresses reach the fork's own services instead, so they use the fork's data and never the parent's.",
     "excerpt": "| Command | Effect | |---------|--------| | rdc repo down <repo> --checkpoint | Saves process state before stopping. The next repo up restores it. Thi...",
     "category": "Documentation",
     "page": "/en/docs/rules-of-rediacc-criu",
@@ -20147,7 +20147,7 @@
   {
     "id": "search-19465",
     "content": "What is recoverable",
-    "body": "Unlock and recovery paths | Situation | Recovery | |---|---| | Lost device | Unlock with the second unlock key, then add a replacement | | Lost unlock keys | Unlock with the recovery kit, then enroll a new passkey | | Lost kit | Regenerate it from a working unlock key; the old printout stops working | | Everything lost | An owner or admin re-adds the member | | Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for | | Member removed | Their keys and tokens go at once | The server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code.",
+    "body": "Unlock and recovery paths | Situation | Recovery | |---|---| | Lost device | Unlock with the second unlock key, then add a replacement | | Lost unlock keys | Unlock with the recovery kit, then enroll a new unlock key | | Lost kit | Regenerate it from a working unlock key; the old printout stops working | | Everything lost | An owner or admin re-adds the member | | Last key holder loses everything | Unrecoverable, which is why a second unlock key and a second key holder are asked for | | Member removed | Their keys and tokens go at once | The server refuses an unlock key deletion, member removal or member leave that would leave fewer than two key holders and no recovery code.",
     "excerpt": "Unlock and recovery paths | Situation | Recovery | |---|---| | Lost device | Unlock with the second unlock key, then add a replacement | | Lost unlock...",
     "category": "Documentation",
     "page": "/en/docs/security-model-approvals",
@@ -20564,7 +20564,7 @@
   {
     "id": "search-19502",
     "content": "Checkpoints",
-    "body": "A checkpoint saves the state of running containers, so a fork or restore can resume them where they were. Capture one while forking: rdc repo fork my-app --tag {tag} --checkpoint The fork resumes the saved processes on its first rdc repo up. See Live Migration Rules.",
+    "body": "A checkpoint saves the state of running containers, so a fork or restore can resume them where they were. Capture one while forking: rdc repo fork my-app --tag {tag} --checkpoint The fork resumes the saved processes on its first rdc repo up. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. See Live Migration Rules.",
     "excerpt": "A checkpoint saves the state of running containers, so a fork or restore can resume them where they were. Capture one while forking: rdc repo fork my-...",
     "category": "Documentation",
     "page": "/en/docs/server-reference-commands",
@@ -24355,7 +24355,7 @@
   {
     "id": "search-19840",
     "content": "Live Migration",
-    "excerpt": "Move a running repository, containers, database, and process memory included, to another machine with one command and minimal downtime.",
+    "excerpt": "Move a running repository, containers and database included, to another machine with one command and a short stop.",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
     "path": "docs.tutorial-live-migration.title",
@@ -24364,8 +24364,8 @@
   },
   {
     "id": "search-19841",
-    "content": "Move a running repository, containers, database, and process memory included, to another machine with one command and minimal downtime.",
-    "excerpt": "Move a running repository, containers, database, and process memory included, to another machine with one command and minimal downtime.",
+    "content": "Move a running repository, containers and database included, to another machine with one command and a short stop.",
+    "excerpt": "Move a running repository, containers and database included, to another machine with one command and a short stop.",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
     "path": "docs.tutorial-live-migration.description",
@@ -24395,8 +24395,8 @@
   {
     "id": "search-19844",
     "content": "Live Migration",
-    "body": "Tutorial: Live migration # Live Migration Servers get replaced: hardware ages, providers change, regions move. rdc repo migrate moves a running repository to another machine with one command, and with --checkpoint even process memory makes the trip. The demo app, pulse, keeps a counter in RAM; after the move it keeps counting instead of starting over.",
-    "excerpt": "Tutorial: Live migration # Live Migration Servers get replaced: hardware ages, providers change, regions move. rdc repo migrate moves a running reposi...",
+    "body": "Tutorial: Live migration # Live Migration rdc repo migrate does not take --checkpoint for now, so an app restarts on the new machine and its memory does not move. The recording shows an earlier version. Servers get replaced: hardware ages, providers change, regions move. rdc repo migrate moves a repository to another machine with one command. The demo app, pulse, keeps a counter in RAM and writes its beats to a database.",
+    "excerpt": "Tutorial: Live migration # Live Migration rdc repo migrate does not take --checkpoint for now, so an app restarts on the new machine and its memory do...",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
     "path": "docs.tutorial-live-migration.content",
@@ -24406,8 +24406,8 @@
   {
     "id": "search-19845",
     "content": "How it moves",
-    "body": "Two phases, minimal downtime Phase one copies the bulk while the app keeps running. Phase two checkpoints the live processes (CRIU, for containers labeled rediacc.checkpoint=true), carries the final delta plus the process state across, and resumes everything on the new machine. The downtime is the delta, not the data.",
-    "excerpt": "Two phases, minimal downtime Phase one copies the bulk while the app keeps running. Phase two checkpoints the live processes (CRIU, for containers lab...",
+    "body": "Two phases, minimal downtime The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. The first copy is not part of it.",
+    "excerpt": "Two phases, minimal downtime The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new ma...",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
     "fragment": "how-it-moves",
@@ -24417,24 +24417,24 @@
   },
   {
     "id": "search-19846",
-    "content": "Step 1: The evidence, a counter in RAM",
-    "body": "memory counter=6 and climbing, one beat every five seconds. The counter lives in process memory only. If the process restarted, it would start over at one.",
-    "excerpt": "memory counter=6 and climbing, one beat every five seconds. The counter lives in process memory only. If the process restarted, it would start over at...",
+    "content": "Step 1: A counter in RAM",
+    "body": "In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one.",
+    "excerpt": "In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one.",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
-    "fragment": "step-1-the-evidence-a-counter-in-ram",
+    "fragment": "step-1-a-counter-in-ram",
     "path": "docs.tutorial-live-migration.content",
     "priority": 2,
     "language": "en"
   },
   {
     "id": "search-19847",
-    "content": "Step 2: Migrate it, live",
-    "body": "The output narrates the move: phase one transfers the 2 GB bulk while the source stays online, then the cutover line prints the actual DOWNTIME. Here it was about 4 seconds, in which about 23 MB were copied, for a two-gigabyte repository.",
-    "excerpt": "The output narrates the move: phase one transfers the 2 GB bulk while the source stays online, then the cutover line prints the actual DOWNTIME. Here...",
+    "content": "Step 2: Migrate it",
+    "body": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The Downtime line at the end counts until the last data is across, not until the app runs again.",
+    "excerpt": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts...",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
-    "fragment": "step-2-migrate-it-live",
+    "fragment": "step-2-migrate-it",
     "path": "docs.tutorial-live-migration.content",
     "priority": 2,
     "language": "en"
@@ -24454,8 +24454,8 @@
   {
     "id": "search-19849",
     "content": "Step 4: The source is stopped",
-    "body": "The source still lists the repository, but honestly: not mounted, no Docker, zero containers. Nothing runs there anymore. The image is kept on purpose as the base for the next delta transfer, so a future push back is cheap.",
-    "excerpt": "The source still lists the repository, but honestly: not mounted, no Docker, zero containers. Nothing runs there anymore. The image is kept on purpose...",
+    "body": "Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the base for the next delta transfer, so a later push back is cheap.",
+    "excerpt": "Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row that is left, with a GUID for a name, is not the app. It is the b...",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
     "fragment": "step-4-the-source-is-stopped",
@@ -24465,12 +24465,12 @@
   },
   {
     "id": "search-19850",
-    "content": "Step 5: The counter kept counting",
-    "body": "memory counter=17, then 18, 19, 20... It picked up exactly where the checkpoint froze it instead of resetting to one. That's process memory making the trip; the app never noticed it changed machines. Without --checkpoint, migrate still moves disk and containers; they restart fresh on the target instead of resuming mid-flight. --- Next: Delta Transfer.",
-    "excerpt": "memory counter=17, then 18, 19, 20... It picked up exactly where the checkpoint froze it instead of resetting to one. That's process memory making the...",
+    "content": "Step 5: The app on the new machine",
+    "body": "In the recording the counter goes on at 17, because that version moved the memory as well. Now the app starts from its disk: the counter begins at one again, and the database has every beat from before the move. --- Next: Delta Transfer.",
+    "excerpt": "In the recording the counter goes on at 17, because that version moved the memory as well. Now the app starts from its disk: the counter begins at one...",
     "category": "Documentation",
     "page": "/en/docs/tutorial-live-migration",
-    "fragment": "step-5-the-counter-kept-counting",
+    "fragment": "step-5-the-app-on-the-new-machine",
     "path": "docs.tutorial-live-migration.content",
     "priority": 2,
     "language": "en"

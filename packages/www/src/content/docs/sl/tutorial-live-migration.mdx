@@ -1,6 +1,6 @@
 ---
 title: "Selitev v živo"
-description: "Preselite delujoči repozitorij, vključno z vsebniki, podatkovno zbirko in pomnilnikom procesov, na drug stroj z enim ukazom in minimalnim nedelovanjem."
+description: "Preselite delujoči repozitorij, vključno z vsebniki in podatkovno zbirko, na drug stroj z enim ukazom in kratkim nedelovanjem."
 category: "Tutorials"
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: sl
-sourceHash: "b42edd3ee26b13f0"
+sourceHash: "81130018362d702d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,25 +17,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Selitev v živo
 
-Strežnike je treba zamenjati: strojna oprema se stara, ponudniki se menjajo, regije se selijo. `rdc repo migrate` z enim ukazom preseli delujoči repozitorij na drug stroj, z `--checkpoint` pa se preseli celo pomnilnik procesov. Predstavitvena aplikacija `pulse` hrani števec v RAM; po selitvi šteje naprej, namesto da bi začela znova.
+> `rdc repo migrate` za zdaj ne sprejme `--checkpoint`, zato se aplikacija na novem stroju zažene znova, njen pomnilnik pa se ne preseli. Posnetek prikazuje starejšo različico.
+
+Strežnike je treba zamenjati: strojna oprema se stara, ponudniki se menjajo, regije se selijo. `rdc repo migrate` z enim ukazom preseli repozitorij na drug stroj. Predstavitvena aplikacija `pulse` hrani števec v RAM in njegove utripe zapisuje v podatkovno zbirko.
 
 ## Kako poteka selitev
 
 ![Dve fazi, minimalno nedelovanje](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-Prva faza kopira večino podatkov, medtem ko aplikacija teče naprej. Druga faza naredi kontrolno točko delujočih procesov (CRIU, za vsebnike z oznako `rediacc.checkpoint=true`), prenese še zadnjo razliko in stanje procesov ter vse nadaljuje na novem stroju. Trajanje nedelovanja je odvisno od te razlike, ne od količine vseh podatkov.
+Prva kopija nastane, medtem ko aplikacija teče. Nato se aplikacija ustavi, sledijo vmesne spremembe in aplikacija se zažene na novem stroju. Nedelovanje zajema ustavitev aplikacije, to zadnje kopiranje in zagon na novem stroju ter običajno traja od nekaj sekund do nekaj minut. Prva kopija ni del nedelovanja.
 
-## 1. korak: dokaz, števec v RAM
+## 1. korak: števec v RAM
 
 <TutorialStep number={1} />
 
-`memory counter=6` in raste, en utrip vsakih pet sekund. Števec je samo v pomnilniku procesa. Če bi se proces znova zagnal, bi začel šteti pri ena.
+Na posnetku se števec povzpne do 5, en utrip vsakih pet sekund. Je samo v pomnilniku procesa: ko se proces znova zažene, začne pri ena.
 
-## 2. korak: preselite ga v živo
+## 2. korak: preselite ga
 
 <TutorialStep number={2} />
 
-Izpis sproti opisuje selitev: prva faza prenese glavnino, 2 GB, medtem ko izvor še deluje, nato vrstica preklopa izpiše dejanski `DOWNTIME`. Tu je bil približno 4 sekunde, v katerih se je kopiralo približno 23 MB, pri repozitoriju, velikem dva gigabajta.
+Izpis prikaže prvo kopijo, 2 GB, medtem ko izvor še deluje, nato nedelovanje: aplikacija se ustavi, sledijo vmesne spremembe in aplikacija se zažene na novem stroju. Vrstica `Downtime` na koncu šteje čas do prenosa zadnjih podatkov, ne do trenutka, ko aplikacija spet teče.
 
 ## 3. korak: preverite novi stroj
 
@@ -47,15 +49,13 @@ Na cilju je `pulse` priklopljen, Docker teče, vsebniki delujejo.
 
 <TutorialStep number={4} />
 
-Izvor repozitorij še vedno navaja, vendar z resničnim stanjem: ni priklopljen, Docker ne teče, vsebnikov ni. Tam ne teče nič več. Slika se namenoma obdrži kot osnova za naslednji [prenos razlik](/sl/docs/tutorial-delta-transfer), zato je poznejši push nazaj poceni.
+Na izvoru nič več ne teče: ni priklopljen, Docker ne teče, vsebnikov ni. Vrstica, ki ostane, z GUID namesto imena, ni aplikacija. Je osnova za naslednji [prenos razlik](/sl/docs/tutorial-delta-transfer), zato je poznejši push nazaj poceni.
 
-## 5. korak: števec je štel naprej
+## 5. korak: aplikacija na novem stroju
 
 <TutorialStep number={5} />
 
-`memory counter=17`, nato 18, 19, 20... Nadaljeval je natanko tam, kjer ga je zamrznila kontrolna točka, namesto da bi se ponastavil na ena. Preselil se je tudi pomnilnik procesa; aplikacija sploh ni opazila, da je zamenjala stroj.
-
-> Brez `--checkpoint` migrate še vedno preseli disk in vsebnike; na cilju se zaženejo na novo, namesto da bi nadaljevali sredi dela.
+Na posnetku števec nadaljuje pri 17, ker je tista različica preselila tudi pomnilnik. Zdaj se aplikacija zažene s svojega diska: števec spet začne pri ena, podatkovna zbirka pa ima vse utripe izpred selitve.
 
 ---
 

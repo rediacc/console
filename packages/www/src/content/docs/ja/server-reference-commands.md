@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ja
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # サーバーリファレンス：コマンド
@@ -82,7 +82,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-フォークは、最初の`rdc repo up`で保存されたプロセスを再開します。[ライブマイグレーションのルール](/ja/docs/rules-of-rediacc-criu)を参照してください。
+フォークは、最初の`rdc repo up`で保存されたプロセスを再開します。メモリイメージが復元されるのは、取得してからディスク上で何も実行されていない場合に限られます。それ以外の場合、アプリはディスクから起動し、rdcがその旨を表示します。[ライブマイグレーションのルール](/ja/docs/rules-of-rediacc-criu)を参照してください。
 
 ## バックアップ
 

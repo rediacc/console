@@ -1,6 +1,6 @@
 ---
 title: "Migrera ett repository"
-description: "Livemigrera ett repository till en annan maskin med minimalt driftstopp och städa bort rester efter misslyckade åtgärder."
+description: "Flytta ett repository till en annan maskin med ett kort driftstopp och städa bort rester efter misslyckade åtgärder."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sv
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Migrera ett repository
 
-`rdc repo migrate` flyttar ett repository från en maskin till en annan medan det körs. Driftstoppet begränsas till den sista synkroniseringen, vanligtvis några sekunder till några minuter beroende på hur snabbt data skrivs.
+`rdc repo migrate` flyttar ett repository från en maskin till en annan. Den första kopian görs medan appen körs. Sedan stoppas appen, ändringarna sedan dess följer efter och appen startar på den nya maskinen. Driftstoppet omfattar nedstängningen av appen, den sista kopian och starten på den nya maskinen, vanligtvis några sekunder till några minuter.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Som standard tas källavbildningarna bort när flytten har lyckats. Ange `--keep
 |---|---|
 | `--to <place>` | Maskin eller kluster som är mål |
 | `--provision <provider>` | Provisionera först målet hos en molnleverantör, till exempel `hetzner` eller `linode` |
-| `--checkpoint` | Spara och återställ processminnet med CRIU |
+| `--checkpoint` | Accepteras inte för närvarande. På målet startar appen på nytt från sin disk |
 | `--bwlimit <limit>` | Tak för överföringshastigheten, till exempel `12.5M`, `12Mi` eller `100Mbps` |
 | `--skip-dns` | Lämna DNS-posterna oförändrade |
 | `--keep-source` | Behåll källavbildningarna efter en lyckad flytt |

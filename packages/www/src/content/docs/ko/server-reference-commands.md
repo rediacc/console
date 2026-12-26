@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ko
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # 서버 레퍼런스: 명령
@@ -82,7 +82,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-포크는 첫 `rdc repo up`에서 저장된 프로세스를 다시 이어 갑니다. [라이브 마이그레이션 규칙](/en/docs/rules-of-rediacc-criu)을 참고하세요.
+포크는 첫 `rdc repo up`에서 저장된 프로세스를 다시 이어 갑니다. 메모리 이미지는 생성한 이후 디스크에서 아무것도 실행되지 않은 경우에만 복원됩니다. 그렇지 않으면 앱은 디스크에서 시작되며, rdc가 이를 알려 줍니다. [라이브 마이그레이션 규칙](/en/docs/rules-of-rediacc-criu)을 참고하세요.
 
 ## 백업
 

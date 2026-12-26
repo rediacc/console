@@ -1,6 +1,6 @@
 ---
 title: "即時遷移"
-description: "用一個指令將執行中的儲存庫（包含容器、資料庫與處理程序記憶體）移到另一台機器，停機時間極短。"
+description: "用一個指令將執行中的儲存庫（包含容器與資料庫）移到另一台機器，只需短暫停機。"
 category: "Tutorials"
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: zh-Hant
-sourceHash: "b42edd3ee26b13f0"
+sourceHash: "81130018362d702d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,25 +17,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 即時遷移
 
-伺服器總會需要更換：硬體老化、供應商更換、區域搬移。`rdc repo migrate` 用一個指令將執行中的儲存庫移到另一台機器，加上 `--checkpoint`，連處理程序記憶體也能一起搬過去。示範應用程式 `pulse` 在 RAM 中保存一個計數器；搬移後它會繼續計數，而不是從頭開始。
+> `rdc repo migrate` 目前不接受 `--checkpoint`，因此應用程式會在新機器上重新啟動，其記憶體不會跟著搬移。錄影呈現的是較早的版本。
+
+伺服器總會需要更換：硬體老化、供應商更換、區域搬移。`rdc repo migrate` 用一個指令將儲存庫移到另一台機器。示範應用程式 `pulse` 在 RAM 中保存一個計數器，並將它的每次跳動寫入資料庫。
 
 ## 搬移方式
 
 ![兩個階段，停機時間極短](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-第一階段在應用程式持續執行時複製大部分資料。第二階段為執行中的處理程序建立檢查點（使用 CRIU，適用於標記 `rediacc.checkpoint=true` 的容器），將最後的差異資料連同處理程序狀態傳送過去，並在新機器上恢復一切。停機時間取決於差異資料，而不是資料總量。
+第一次複製在應用程式執行期間進行。接著應用程式停止，傳送這段期間的變更，然後它在新機器上啟動。停機時間包含應用程式關閉、這最後一次複製，以及在新機器上啟動，通常為數秒到數分鐘。第一次複製不包含在內。
 
-## 步驟 1：證據，RAM 中的計數器
+## 步驟 1：RAM 中的計數器
 
 <TutorialStep number={1} />
 
-`memory counter=6` 並持續增加，每五秒一次。計數器只存在於處理程序記憶體中。如果處理程序重新啟動，它會從一重新開始。
+在錄影中，計數器增加到 5，每五秒跳動一次。它只存在於處理程序記憶體中：處理程序重新啟動時，它會從 1 開始。
 
-## 步驟 2：即時遷移
+## 步驟 2：遷移
 
 <TutorialStep number={2} />
 
-輸出內容會敘述整個搬移過程：第一階段在來源保持上線的情況下傳輸 2 GB 的主要資料，接著切換那一行會印出實際的 `DOWNTIME`。在這個例子中，2 GB 的儲存庫約停機 4 秒，期間複製了約 23 MB。
+輸出內容會先顯示來源保持上線時進行的 2 GB 第一次複製，接著是停機：應用程式關閉，傳送這段期間的變更，然後它在新機器上啟動。最後的 `Downtime` 那一行計算到最後一筆資料傳送完成為止，而不是到應用程式重新執行為止。
 
 ## 步驟 3：確認新環境
 
@@ -47,15 +49,13 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-來源仍列出該儲存庫，但狀態如實呈現：未掛載、沒有 Docker、零個容器。那裡已經沒有任何東西在執行。映像檔是刻意保留的，作為下一次[差異傳輸](/zh-Hant/docs/tutorial-delta-transfer)的基準，因此之後推送回來的成本很低。
+來源上已經沒有任何東西在執行：未掛載、沒有 Docker、零個容器。留下的那一列以 GUID 為名稱，它並不是應用程式。它是下一次[差異傳輸](/zh-Hant/docs/tutorial-delta-transfer)的基準，因此之後推送回來的成本很低。
 
-## 步驟 5：計數器持續計數
+## 步驟 5：新機器上的應用程式
 
 <TutorialStep number={5} />
 
-`memory counter=17`，接著 18、19、20……它從檢查點定格的地方精確地接續下去，沒有從一重來。這就是處理程序記憶體一起搬過去的結果；應用程式完全沒有察覺自己換了機器。
-
-> 不加 `--checkpoint` 時，migrate 仍會搬移磁碟與容器；它們會在目標機器上全新啟動，而不是從中途恢復。
+在錄影中，計數器從 17 繼續，因為那個版本也搬移了記憶體。現在應用程式從自己的磁碟啟動：計數器重新從 1 開始，而資料庫保有搬移前的每一次跳動。
 
 ---
 

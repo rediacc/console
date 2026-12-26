@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: de
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # Server-Referenz: Befehle
@@ -82,7 +82,7 @@ Ein Checkpoint sichert den Zustand laufender Container, sodass ein Fork oder ein
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Der Fork setzt die gesicherten Prozesse beim ersten `rdc repo up` fort. Siehe [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu).
+Der Fork setzt die gesicherten Prozesse beim ersten `rdc repo up` fort. Das Speicherabbild wird nur dann zurückgespielt, wenn seit seiner Erstellung nichts auf dem Datenträger gelaufen ist. Andernfalls startet die App von ihrem Datenträger aus, und rdc meldet das. Siehe [Regeln für die Live-Migration](/de/docs/rules-of-rediacc-criu).
 
 ## Backups
 

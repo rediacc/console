@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: it
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # Riferimento del server: comandi
@@ -82,7 +82,7 @@ Un checkpoint salva lo stato dei container in esecuzione, così un fork o un rip
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Il fork riprende i processi salvati al suo primo `rdc repo up`. Vedi [Regole della migrazione live](/it/docs/rules-of-rediacc-criu).
+Il fork riprende i processi salvati al suo primo `rdc repo up`. L'immagine della memoria viene ricaricata solo se sul disco non è stato eseguito nulla da quando è stata acquisita. Altrimenti l'app si avvia dal suo disco, e rdc lo segnala. Vedi [Regole della migrazione live](/it/docs/rules-of-rediacc-criu).
 
 ## Backup
 

@@ -7604,7 +7604,7 @@
             },
             {
               "traditional": "pg_dump: câte un singur motor de baze de date",
-              "rediacc": "Fișierele bazei de date vin împreună cu aplicația, oricare ar fi motorul. Copia este consistentă ca după o cădere de curent, dacă nu este făcută cu --checkpoint"
+              "rediacc": "Fișierele bazei de date vin împreună cu aplicația, oricare ar fi motorul. Copia este consistentă ca după o cădere de curent"
             },
             {
               "traditional": "Zece clone necesită de zece ori mai multă stocare",

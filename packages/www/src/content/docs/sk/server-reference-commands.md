@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sk
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Referencia servera: príkazy
@@ -81,7 +81,7 @@ Kontrolný bod uloží stav bežiacich kontajnerov, takže fork alebo obnovenie 
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Fork obnoví uložené procesy pri prvom `rdc repo up`. Pozrite si [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu).
+Fork obnoví uložené procesy pri prvom `rdc repo up`. Obraz pamäte sa obnoví len vtedy, keď na disku od jeho vytvorenia nič nebežalo. Inak sa aplikácia spustí zo svojho disku a rdc to oznámi. Pozrite si [Pravidlá migrácie za behu](/sk/docs/rules-of-rediacc-criu).
 
 ## Zálohy
 

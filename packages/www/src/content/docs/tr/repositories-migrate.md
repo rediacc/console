@@ -1,6 +1,6 @@
 ---
 title: "Bir depoyu taşıma"
-description: "Bir depoyu en az kesintiyle başka bir makineye canlı taşıyın ve başarısız işlemlerden sonra kalıntıları temizleyin."
+description: "Bir depoyu kısa bir kesintiyle başka bir makineye taşıyın ve başarısız işlemlerden sonra kalıntıları temizleyin."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: tr
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # Bir depoyu taşıma
 
-`rdc repo migrate`, bir depoyu çalışmaya devam ederken bir makineden diğerine taşır. Kesinti, veri ne kadar hızlı yazıldığına bağlı olarak genellikle saniyelerden birkaç dakikaya kadar son eşitlemeyle sınırlıdır.
+`rdc repo migrate`, bir depoyu bir makineden diğerine taşır. İlk kopya, uygulama çalışırken alınır. Ardından uygulama durur, o zamandan beri yapılan değişiklikler aktarılır ve uygulama yeni makinede başlar. Kesinti, uygulamanın kapanmasından, bu son kopyadan ve uygulamanın yeni makinede başlamasından oluşur; genellikle birkaç saniyeden birkaç dakikaya kadar sürer.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ Varsayılan olarak, taşıma başarılı olunca kaynak imajlar silinir. Onları 
 |---|---|
 | `--to <place>` | Hedef makine veya küme |
 | `--provision <provider>` | Önce hedefi `hetzner` veya `linode` gibi bir bulut sağlayıcı üzerinden sağlar |
-| `--checkpoint` | Süreç belleğini CRIU ile yakalar ve geri yükler |
+| `--checkpoint` | Şimdilik kabul edilmiyor. Uygulama hedefte kendi diskinden sıfırdan başlar |
 | `--bwlimit <limit>` | `12.5M`, `12Mi` veya `100Mbps` gibi aktarım sınırı |
 | `--skip-dns` | DNS kayıtlarını değiştirmez |
 | `--keep-source` | Başarılı bir taşımadan sonra kaynak imajları korur |

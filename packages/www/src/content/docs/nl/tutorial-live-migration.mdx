@@ -1,6 +1,6 @@
 ---
 title: "Live migratie"
-description: "Verplaats een draaiende repository, inclusief containers, database en procesgeheugen, met één opdracht en minimale downtime naar een andere machine."
+description: "Verplaats een draaiende repository, inclusief containers en database, met één opdracht en een korte onderbreking naar een andere machine."
 category: "Tutorials"
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 16
 language: nl
-sourceHash: "b42edd3ee26b13f0"
+sourceHash: "81130018362d702d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -17,25 +17,27 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Live migratie
 
-Servers worden vervangen: hardware veroudert, providers veranderen, regio's verhuizen. `rdc repo migrate` verplaatst een draaiende repository met één opdracht naar een andere machine, en met `--checkpoint` reist zelfs het procesgeheugen mee. De demo-app, `pulse`, houdt een teller in het RAM-geheugen bij; na de verhuizing telt die door in plaats van opnieuw te beginnen.
+> `rdc repo migrate` accepteert `--checkpoint` voorlopig niet. De app start dus opnieuw op de nieuwe machine en zijn geheugen verhuist niet mee. De opname toont een eerdere versie.
+
+Servers worden vervangen: hardware veroudert, providers veranderen, regio's verhuizen. `rdc repo migrate` verplaatst een repository met één opdracht naar een andere machine. De demo-app, `pulse`, houdt een teller in het RAM-geheugen bij en schrijft zijn tikken naar een database.
 
 ## Hoe de verhuizing verloopt
 
 ![Twee fasen, minimale downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-Fase één kopieert het grootste deel terwijl de app blijft draaien. Fase twee maakt een checkpoint van de draaiende processen (CRIU, voor containers met het label `rediacc.checkpoint=true`), brengt de laatste delta en de procestoestand over en hervat alles op de nieuwe machine. De downtime is de delta, niet de gegevens.
+De eerste kopie wordt gemaakt terwijl de app draait. Daarna stopt de app, volgen de wijzigingen van sindsdien en start de app op de nieuwe machine. De onderbreking bestaat uit het afsluiten van de app, die laatste kopie en het starten op de nieuwe machine, meestal enkele seconden tot een paar minuten. De eerste kopie hoort daar niet bij.
 
-## Stap 1: het bewijs, een teller in het geheugen
+## Stap 1: een teller in het RAM-geheugen
 
 <TutorialStep number={1} />
 
-`memory counter=6` en oplopend, één tik per vijf seconden. De teller staat alleen in het procesgeheugen. Zou het proces opnieuw starten, dan begon hij weer bij één.
+In de opname loopt de teller op tot 5, één tik per vijf seconden. Hij staat alleen in het procesgeheugen: wanneer het proces opnieuw start, begint hij bij één.
 
-## Stap 2: verhuis de app live
+## Stap 2: verplaats de repository
 
 <TutorialStep number={2} />
 
-De uitvoer vertelt wat er gebeurt: fase één draagt het grootste deel van 2 GB over terwijl de bron online blijft, en daarna toont de regel van de overschakeling de werkelijke `DOWNTIME`. Hier was dat ongeveer 4 seconden, waarin ongeveer 23 MB werd gekopieerd, voor een repository van twee gigabyte.
+De uitvoer toont de eerste kopie van 2 GB terwijl de bron online blijft, en daarna de onderbreking: de app wordt afgesloten, de wijzigingen van sindsdien volgen en de app start op de nieuwe machine. De regel `Downtime` aan het einde telt tot de laatste gegevens zijn overgezet, niet tot de app weer draait.
 
 ## Stap 3: controleer de nieuwe plek
 
@@ -47,15 +49,13 @@ Op de doelmachine is `pulse` aangekoppeld, Docker is actief en de containers dra
 
 <TutorialStep number={4} />
 
-De bron toont de repository nog wel, maar met de echte status: niet aangekoppeld, geen Docker, nul containers. Daar draait niets meer. De image wordt bewust bewaard als basis voor de volgende [deltaoverdracht](/nl/docs/tutorial-delta-transfer), zodat later terugpushen goedkoop is.
+Op de bron draait niets meer: niet aangekoppeld, geen Docker, nul containers. De regel die overblijft, met een GUID als naam, is niet de app. Het is de basis voor de volgende [deltaoverdracht](/nl/docs/tutorial-delta-transfer), zodat later terugpushen goedkoop is.
 
-## Stap 5: de teller telde door
+## Stap 5: de app op de nieuwe machine
 
 <TutorialStep number={5} />
 
-`memory counter=17`, dan 18, 19, 20... De teller ging precies verder waar het checkpoint hem had bevroren, in plaats van terug naar één te gaan. Dat is procesgeheugen dat meereist; de app heeft niet gemerkt dat hij van machine wisselde.
-
-> Zonder `--checkpoint` verhuist migrate nog steeds de schijf en de containers; die starten dan opnieuw op de doelmachine in plaats van midden in hun werk door te gaan.
+In de opname telt de teller door vanaf 17, omdat die versie ook het geheugen verplaatste. Nu start de app vanaf zijn schijf: de teller begint weer bij één, en de database bevat elke tik van vóór de verhuizing.
 
 ---
 

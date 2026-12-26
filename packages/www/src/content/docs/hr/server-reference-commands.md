@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: hr
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Referenca za poslužitelj: naredbe
@@ -81,7 +81,7 @@ Kontrolna točka sprema stanje pokrenutih spremnika, pa ih fork ili obnova mogu 
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Fork nastavlja spremljene procese pri svojem prvom `rdc repo up`. Pogledajte [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu).
+Fork nastavlja spremljene procese pri svojem prvom `rdc repo up`. Slika memorije obnavlja se samo ako na disku ništa nije radilo otkad je snimljena. Inače se aplikacija pokreće sa svojeg diska, a rdc to javlja. Pogledajte [Pravila za migraciju uživo](/hr/docs/rules-of-rediacc-criu).
 
 ## Sigurnosne kopije
 

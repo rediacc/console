@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: lv
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Servera uzziņa: komandas
@@ -81,7 +81,7 @@ Kontrolpunkts saglabā strādājošu konteineru stāvokli, lai atzarojums vai at
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Atzarojums atsāk saglabātos procesus pirmajā `rdc repo up`. Skatiet [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu).
+Atzarojums atsāk saglabātos procesus pirmajā `rdc repo up`. Atmiņas attēlu atjauno tikai tad, ja kopš tā uzņemšanas diskā nekas nav darbināts. Citādi lietotne startē no sava diska, un rdc par to paziņo. Skatiet [Noteikumi migrācijai darbības laikā](/lv/docs/rules-of-rediacc-criu).
 
 ## Rezerves kopijas
 

@@ -7599,7 +7599,7 @@
             },
             {
               "traditional": "pg_dump: en pogon podatkovne zbirke naenkrat",
-              "rediacc": "Datoteke podatkovne zbirke se prenesejo z aplikacijo, ne glede na pogon. Kopija je skladna kot po izpadu elektrike, razen če je narejena s --checkpoint"
+              "rediacc": "Datoteke podatkovne zbirke se prenesejo z aplikacijo, ne glede na pogon. Kopija je skladna kot po izpadu elektrike"
             },
             {
               "traditional": "Deset klonov potrebuje desetkrat več shrambe",

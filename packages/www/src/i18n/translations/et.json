@@ -2525,7 +2525,7 @@
             },
             {
               "traditional": "pg_dump: üks andmebaasimootor korraga",
-              "rediacc": "Andmebaasifailid tulevad rakendusega kaasa, olenemata mootorist. Koopia on krahhikindel, nagu voolukatkestus, kui seda ei tehta valikuga --checkpoint"
+              "rediacc": "Andmebaasifailid tulevad rakendusega kaasa, olenemata mootorist. Koopia on krahhikindel, nagu voolukatkestus"
             },
             {
               "traditional": "Kümme klooni vajavad kümnekordset salvestusruumi",

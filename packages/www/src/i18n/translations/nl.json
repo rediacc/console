@@ -7605,7 +7605,7 @@
             },
             {
               "traditional": "pg_dump: één database-engine tegelijk",
-              "rediacc": "De databasebestanden komen met de app mee, welke engine het ook is. De kopie is crash-consistent, zoals na een stroomuitval, tenzij die met --checkpoint is gemaakt"
+              "rediacc": "De databasebestanden komen met de app mee, welke engine het ook is. De kopie is crash-consistent, zoals na een stroomuitval"
             },
             {
               "traditional": "Tien klonen vragen tien keer zoveel opslag",

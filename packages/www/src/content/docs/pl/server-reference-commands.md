@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: pl
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Dokumentacja serwera: polecenia
@@ -81,7 +81,7 @@ Punkt kontrolny zapisuje stan działających kontenerów, aby fork lub przywróc
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Fork wznawia zapisane procesy przy pierwszym `rdc repo up`. Zobacz [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu).
+Fork wznawia zapisane procesy przy pierwszym `rdc repo up`. Obraz pamięci jest przywracany tylko wtedy, gdy od chwili jego utworzenia nic nie działało na dysku. W przeciwnym razie aplikacja startuje ze swojego dysku, a rdc o tym informuje. Zobacz [Zasady migracji na żywo](/pl/docs/rules-of-rediacc-criu).
 
 ## Kopie zapasowe
 

@@ -1,6 +1,6 @@
 ---
 title: "Ein Repository migrieren"
-description: "Ein Repository mit minimaler Ausfallzeit live auf eine andere Maschine migrieren und nach fehlgeschlagenen Vorgängen Überbleibsel bereinigen."
+description: "Ein Repository mit kurzer Ausfallzeit auf eine andere Maschine verschieben und nach fehlgeschlagenen Vorgängen Überbleibsel bereinigen."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: de
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # Ein Repository migrieren
 
-`rdc repo migrate` verschiebt ein Repository von einer Maschine auf eine andere, während es weiterläuft. Die Ausfallzeit beschränkt sich auf die letzte Synchronisierung, meist Sekunden bis wenige Minuten, je nachdem, wie schnell Daten geschrieben werden.
+`rdc repo migrate` verschiebt ein Repository von einer Maschine auf eine andere. Die erste Kopie entsteht, während die App läuft. Dann stoppt die App, die Änderungen seither folgen, und sie startet auf der neuen Maschine. Die Ausfallzeit besteht aus dem Herunterfahren der App, dieser letzten Kopie und dem Start auf der neuen Maschine, meist Sekunden bis wenige Minuten.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ Standardmäßig werden die Quell-Images gelöscht, sobald der Umzug gelingt. Mit
 |---|---|
 | `--to <place>` | Zielmaschine oder -cluster |
 | `--provision <provider>` | Das Ziel zuvor über einen Cloud-Anbieter bereitstellen, zum Beispiel `hetzner` oder `linode` |
-| `--checkpoint` | Den Prozessspeicher mit CRIU erfassen und wiederherstellen |
+| `--checkpoint` | Wird derzeit nicht akzeptiert. Die App startet auf dem Ziel frisch von ihrem Datenträger |
 | `--bwlimit <limit>` | Übertragungslimit, zum Beispiel `12.5M`, `12Mi` oder `100Mbps` |
 | `--skip-dns` | DNS-Einträge unverändert lassen |
 | `--keep-source` | Die Quell-Images nach einem erfolgreichen Umzug behalten |

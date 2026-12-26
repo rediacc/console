@@ -1,6 +1,6 @@
 ---
 title: "Saugyklos perkėlimas"
-description: "Perkelkite veikiančią saugyklą į kitą įrenginį su minimalia prastova ir išvalykite likučius po nepavykusių operacijų."
+description: "Perkelkite saugyklą į kitą įrenginį su trumpa prastova ir išvalykite likučius po nepavykusių operacijų."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: lt
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Saugyklos perkėlimas
 
-`rdc repo migrate` perkelia saugyklą iš vieno įrenginio į kitą jai veikiant. Prastova trunka tik galutinį sinchronizavimą, paprastai nuo kelių sekundžių iki kelių minučių, priklausomai nuo to, kaip greitai įrašomi duomenys.
+`rdc repo migrate` perkelia saugyklą iš vieno įrenginio į kitą. Pirmoji kopija daroma programai veikiant. Tada programa sustabdoma, perkeliami per tą laiką atsiradę pakeitimai, ir ji paleidžiama naujame įrenginyje. Prastovą sudaro programos sustabdymas, šis paskutinis kopijavimas ir paleidimas naujame įrenginyje, paprastai nuo kelių sekundžių iki kelių minučių.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Pagal numatytuosius nustatymus, perkėlimui pavykus, šaltinio atvaizdai ištrin
 |---|---|
 | `--to <place>` | Paskirties įrenginys arba klasteris |
 | `--provision <provider>` | Pirmiausia parengti paskirties įrenginį per debesijos tiekėją, pavyzdžiui, `hetzner` arba `linode` |
-| `--checkpoint` | Su CRIU užfiksuoti ir atkurti procesų atmintį |
+| `--checkpoint` | Kol kas nepriimama. Paskirties įrenginyje programa paleidžiama iš naujo iš savo disko |
 | `--bwlimit <limit>` | Perdavimo spartos riba, pavyzdžiui, `12.5M`, `12Mi` arba `100Mbps` |
 | `--skip-dns` | Nekeisti DNS įrašų |
 | `--keep-source` | Palikti šaltinio atvaizdus po sėkmingo perkėlimo |

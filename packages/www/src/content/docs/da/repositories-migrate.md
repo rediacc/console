@@ -1,6 +1,6 @@
 ---
 title: "Migrer et repository"
-description: "Live-migrer et repository til en anden maskine med minimal nedetid, og ryd op efter mislykkede handlinger."
+description: "Flyt et repository til en anden maskine med et kort stop, og ryd op efter mislykkede handlinger."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: da
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Migrer et repository
 
-`rdc repo migrate` flytter et repository fra en maskine til en anden, mens det bliver ved med at køre. Nedetiden er begrænset til den sidste synkronisering, normalt fra få sekunder til få minutter, alt efter hvor hurtigt der skrives data.
+`rdc repo migrate` flytter et repository fra en maskine til en anden. Den første kopi laves, mens appen kører. Derefter stopper appen, ændringerne siden den første kopi følger efter, og appen starter på den nye maskine. Stoppet består af nedlukningen af appen, den sidste kopi og starten på den nye maskine, normalt fra få sekunder til få minutter.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Som standard slettes kildens images, når flytningen er lykkedes. Angiv `--keep-
 |---|---|
 | `--to <place>` | Destinationsmaskine eller klynge |
 | `--provision <provider>` | Klargør først målet via en cloududbyder, for eksempel `hetzner` eller `linode` |
-| `--checkpoint` | Gem og gendan proceshukommelsen med CRIU |
+| `--checkpoint` | Accepteres foreløbig ikke. På målmaskinen starter appen forfra fra sin disk |
 | `--bwlimit <limit>` | Loft for overførslen, for eksempel `12.5M`, `12Mi` eller `100Mbps` |
 | `--skip-dns` | Lad DNS-posterne være uændrede |
 | `--keep-source` | Behold kildens images efter en vellykket flytning |

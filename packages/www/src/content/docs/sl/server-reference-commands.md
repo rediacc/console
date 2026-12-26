@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sl
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Strežniška referenca: ukazi
@@ -81,7 +81,7 @@ Kontrolna točka shrani stanje delujočih vsebnikov, da ju fork ali obnovitev la
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Fork ob svojem prvem `rdc repo up` nadaljuje shranjene procese. Glejte [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu).
+Fork ob svojem prvem `rdc repo up` nadaljuje shranjene procese. Slika pomnilnika se obnovi samo, če se od njenega zajema na disku ni nič izvajalo. Sicer se aplikacija zažene s svojega diska in rdc to sporoči. Glejte [Pravila za selitev v živo](/sl/docs/rules-of-rediacc-criu).
 
 ## Varnostne kopije
 

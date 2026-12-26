@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: hu
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Kiszolgálóreferencia: parancsok
@@ -81,7 +81,7 @@ Az ellenőrzőpont elmenti a futó konténerek állapotát, így a fork vagy a v
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-A fork az első `rdc repo up` futtatásakor folytatja az elmentett folyamatokat. Lásd: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu).
+A fork az első `rdc repo up` futtatásakor folytatja az elmentett folyamatokat. A memóriakép csak akkor kerül vissza, ha az elkészítése óta semmi sem futott a lemezen. Egyébként az alkalmazás a saját lemezéről indul, és az rdc ezt jelzi. Lásd: [Az élő átköltöztetés szabályai](/hu/docs/rules-of-rediacc-criu).
 
 ## Biztonsági mentések
 

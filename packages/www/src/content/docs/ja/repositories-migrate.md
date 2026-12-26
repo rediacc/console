@@ -1,6 +1,6 @@
 ---
 title: "リポジトリを移行する"
-description: "リポジトリを、ダウンタイムを最小限にして別のマシンにライブマイグレーションし、失敗した操作の後に残ったものを整理します。"
+description: "リポジトリを短い停止時間で別のマシンに移行し、失敗した操作の後に残ったものを整理します。"
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ja
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # リポジトリを移行する
 
-`rdc repo migrate`は、リポジトリを稼働させたまま、あるマシンから別のマシンへ移動します。ダウンタイムは、最後の同期の間だけで、データの書き込み速度によって、通常は数秒から数分です。
+`rdc repo migrate`は、リポジトリをあるマシンから別のマシンへ移動します。最初のコピーは、アプリが稼働している間に作成されます。次にアプリが停止し、それ以降の変更分が送られ、新しいマシンでアプリが起動します。停止時間は、アプリの終了、この最後のコピー、新しいマシンでの起動を合わせたもので、通常は数秒から数分です。
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ rdc repo migrate my-app@server-1 --to server-2
 |---|---|
 | `--to <place>` | 移行先のマシンまたはクラスター |
 | `--provision <provider>` | 先に、`hetzner`や`linode`などのクラウドプロバイダーを通じて、ターゲットをプロビジョニングします |
-| `--checkpoint` | CRIUでプロセスのメモリを取得して復元します |
+| `--checkpoint` | 現時点では受け付けられません。移行先では、アプリはディスクから新しく起動します |
 | `--bwlimit <limit>` | `12.5M`、`12Mi`、`100Mbps`などの、転送の上限 |
 | `--skip-dns` | DNSレコードを変更しません |
 | `--keep-source` | 移動が成功した後も、移行元のイメージを残します |

@@ -7598,7 +7598,7 @@
             },
             {
               "traditional": "pg_dump: tikai viens datubāzes dzinējs vienlaikus",
-              "rediacc": "Datubāzes faili nāk līdzi lietotnei neatkarīgi no dziņa. Kopija ir konsekventa kā pēc strāvas pārtraukuma, ja vien nav uzņemta ar --checkpoint"
+              "rediacc": "Datubāzes faili nāk līdzi lietotnei neatkarīgi no dziņa. Kopija ir konsekventa kā pēc strāvas pārtraukuma"
             },
             {
               "traditional": "Desmit kloniem vajag desmit reizes vairāk krātuves",

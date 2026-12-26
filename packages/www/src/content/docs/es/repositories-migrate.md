@@ -1,6 +1,6 @@
 ---
 title: Migrar un repositorio
-description: "Migra un repositorio en vivo a otra máquina con un tiempo de inactividad mínimo, y limpia los restos tras operaciones fallidas."
+description: "Mueve un repositorio a otra máquina con un breve tiempo de inactividad, y limpia los restos tras operaciones fallidas."
 category: Guides
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: es
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # Migrar un repositorio
 
-`rdc repo migrate` mueve un repositorio de una máquina a otra mientras sigue funcionando. El tiempo de inactividad se limita a la sincronización final, normalmente de segundos a unos pocos minutos según la rapidez con que se escriban los datos.
+`rdc repo migrate` mueve un repositorio de una máquina a otra. La primera copia se hace mientras la aplicación funciona. Después la aplicación se detiene, siguen los cambios hechos desde entonces, y arranca en la máquina nueva. El tiempo de inactividad es el apagado de la aplicación, esa última copia y el arranque en la máquina nueva, normalmente de segundos a unos pocos minutos.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ Por defecto, las imágenes de origen se eliminan cuando el traslado termina bien
 |---|---|
 | `--to <place>` | Máquina o clúster de destino |
 | `--provision <provider>` | Aprovisiona antes el destino mediante un proveedor de nube, por ejemplo `hetzner` o `linode` |
-| `--checkpoint` | Captura y restaura la memoria de los procesos con CRIU |
+| `--checkpoint` | Por ahora no se acepta. La aplicación arranca de cero desde su disco en el destino |
 | `--bwlimit <limit>` | Límite de transferencia, por ejemplo `12.5M`, `12Mi` o `100Mbps` |
 | `--skip-dns` | Deja sin cambios los registros DNS |
 | `--keep-source` | Conserva las imágenes de origen tras un traslado correcto |

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: bg
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Справочник за сървъра: команди
@@ -75,7 +75,7 @@ rdc machine infra push server-1    # apply it to the machine
 ```bash
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
-При първото `rdc repo up` разклонението продължава запазените процеси. Вижте [Правила за миграция на живо](/bg/docs/rules-of-rediacc-criu).
+При първото `rdc repo up` разклонението продължава запазените процеси. Образът на паметта се възстановява само когато върху диска не се е изпълнявало нищо, откакто е бил създаден. В противен случай приложението стартира от своя диск и rdc съобщава това. Вижте [Правила за миграция на живо](/bg/docs/rules-of-rediacc-criu).
 
 ## Резервни копия
 

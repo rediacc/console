@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ro
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Referința serverului: comenzi
@@ -81,7 +81,7 @@ Un punct de control salvează starea containerelor pornite, astfel încât un fo
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Forkul reia procesele salvate la primul său `rdc repo up`. Consultați [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu).
+Forkul reia procesele salvate la primul său `rdc repo up`. Imaginea de memorie este restaurată numai dacă pe disc nu a mai rulat nimic de când a fost creată. Altfel, aplicația pornește de pe discul ei, iar rdc anunță acest lucru. Consultați [Reguli pentru migrarea live](/ro/docs/rules-of-rediacc-criu).
 
 ## Backupuri
 

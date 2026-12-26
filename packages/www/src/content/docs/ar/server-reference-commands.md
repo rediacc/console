@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ar
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # مرجع الخادم: الأوامر
@@ -82,7 +82,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-تستأنف النسخة المتفرعة العمليات المحفوظة عند أول `rdc repo up` لها. راجع [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu).
+تستأنف النسخة المتفرعة العمليات المحفوظة عند أول `rdc repo up` لها. لا تُستعاد صورة الذاكرة إلا إذا لم يعمل أي شيء على القرص منذ أخذها. وإلا يبدأ التطبيق من قرصه، ويُبلغ rdc بذلك. راجع [قواعد الترحيل المباشر](/ar/docs/rules-of-rediacc-criu).
 
 ## النسخ الاحتياطية
 

@@ -1,6 +1,6 @@
 ---
 title: "Migrare un repository"
-description: "Migra a caldo un repository su un'altra macchina con tempi di fermo minimi, e ripulisci i residui dopo operazioni fallite."
+description: "Sposta un repository su un'altra macchina con un breve fermo, e ripulisci i residui dopo operazioni fallite."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: it
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # Migrare un repository
 
-`rdc repo migrate` sposta un repository da una macchina a un'altra mentre continua a funzionare. Il fermo è limitato alla sincronizzazione finale, di solito da pochi secondi a qualche minuto a seconda di quanto velocemente vengono scritti i dati.
+`rdc repo migrate` sposta un repository da una macchina a un'altra. La prima copia viene fatta mentre l'app è in esecuzione. Poi l'app si ferma, seguono le modifiche fatte nel frattempo, e si avvia sulla nuova macchina. Il fermo comprende lo spegnimento dell'app, quell'ultima copia e l'avvio sulla nuova macchina, di solito da pochi secondi a qualche minuto.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ Per impostazione predefinita le immagini di origine vengono eliminate quando lo 
 |---|---|
 | `--to <place>` | Macchina o cluster di destinazione |
 | `--provision <provider>` | Esegue prima il provisioning della destinazione tramite un provider cloud, per esempio `hetzner` o `linode` |
-| `--checkpoint` | Cattura e ripristina la memoria dei processi con CRIU |
+| `--checkpoint` | Per ora non è accettato. Sulla destinazione l'app riparte da zero dal suo disco |
 | `--bwlimit <limit>` | Limite di trasferimento, per esempio `12.5M`, `12Mi` o `100Mbps` |
 | `--skip-dns` | Lascia invariati i record DNS |
 | `--keep-source` | Conserva le immagini di origine dopo uno spostamento riuscito |

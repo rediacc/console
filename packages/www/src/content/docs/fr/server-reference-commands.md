@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: fr
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # Référence du serveur : commandes
@@ -82,7 +82,7 @@ Un point de contrôle enregistre l'état des conteneurs en marche, pour qu'un fo
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Le fork reprend les processus enregistrés à son premier `rdc repo up`. Voir [Règles de la migration à chaud](/fr/docs/rules-of-rediacc-criu).
+Le fork reprend les processus enregistrés à son premier `rdc repo up`. L'image mémoire n'est rechargée que si rien ne s'est exécuté sur le disque depuis sa capture. Sinon l'application démarre à partir de son disque, et rdc le signale. Voir [Règles de la migration à chaud](/fr/docs/rules-of-rediacc-criu).
 
 ## Sauvegardes
 

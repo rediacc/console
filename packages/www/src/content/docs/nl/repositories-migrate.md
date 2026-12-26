@@ -1,6 +1,6 @@
 ---
 title: "Een repository migreren"
-description: "Migreer een repository live naar een andere machine met minimale downtime, en ruim resten op na mislukte bewerkingen."
+description: "Verplaats een repository met een korte onderbreking naar een andere machine, en ruim resten op na mislukte bewerkingen."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: nl
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Een repository migreren
 
-`rdc repo migrate` verplaatst een repository van de ene machine naar de andere terwijl deze blijft draaien. De downtime is beperkt tot de laatste synchronisatie, meestal enkele seconden tot een paar minuten, afhankelijk van hoe snel er gegevens worden geschreven.
+`rdc repo migrate` verplaatst een repository van de ene machine naar de andere. De eerste kopie wordt gemaakt terwijl de app draait. Daarna stopt de app, volgen de wijzigingen van sindsdien en start de app op de nieuwe machine. De onderbreking bestaat uit het afsluiten van de app, die laatste kopie en het starten op de nieuwe machine, meestal enkele seconden tot een paar minuten.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Standaard worden de bronimages verwijderd zodra de verplaatsing is gelukt. Geef 
 |---|---|
 | `--to <place>` | Doelmachine of doelcluster |
 | `--provision <provider>` | Eerst het doel inrichten via een cloudprovider, bijvoorbeeld `hetzner` of `linode` |
-| `--checkpoint` | Het procesgeheugen met CRIU vastleggen en herstellen |
+| `--checkpoint` | Voorlopig niet geaccepteerd. Op het doel start de app schoon vanaf zijn schijf |
 | `--bwlimit <limit>` | Maximale overdrachtssnelheid, bijvoorbeeld `12.5M`, `12Mi` of `100Mbps` |
 | `--skip-dns` | DNS-records niet wijzigen |
 | `--keep-source` | De bronimages bewaren na een geslaagde verplaatsing |

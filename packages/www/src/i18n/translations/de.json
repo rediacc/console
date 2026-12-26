@@ -2551,7 +2551,7 @@
             },
             {
               "traditional": "pg_dump: immer nur eine Datenbank-Engine",
-              "rediacc": "Die Datenbankdateien kommen mit der App mit, gleich welche Engine. Die Kopie ist absturzkonsistent, wie nach einem Stromausfall, außer sie wird mit --checkpoint erstellt"
+              "rediacc": "Die Datenbankdateien kommen mit der App mit, gleich welche Engine. Die Kopie ist absturzkonsistent, wie nach einem Stromausfall"
             },
             {
               "traditional": "Zehn Klone brauchen den zehnfachen Speicher",

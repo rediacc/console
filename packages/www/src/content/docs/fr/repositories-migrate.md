@@ -1,6 +1,6 @@
 ---
 title: "Migrer un dépôt"
-description: "Migrez à chaud un dépôt vers une autre machine avec un temps d'arrêt minimal, et nettoyez les restes après des opérations en échec."
+description: "Déplacez un dépôt vers une autre machine avec une courte interruption, et nettoyez les restes après des opérations en échec."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: fr
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # Migrer un dépôt
 
-`rdc repo migrate` déplace un dépôt d'une machine vers une autre pendant qu'il continue de fonctionner. L'interruption se limite à la dernière synchronisation, généralement de quelques secondes à quelques minutes selon la vitesse d'écriture des données.
+`rdc repo migrate` déplace un dépôt d'une machine vers une autre. La première copie se fait pendant que l'application tourne. Ensuite l'application s'arrête, les changements survenus depuis suivent, et elle démarre sur la nouvelle machine. L'interruption comprend l'arrêt de l'application, cette dernière copie et le démarrage sur la nouvelle machine, généralement de quelques secondes à quelques minutes.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ Par défaut, les images sources sont supprimées une fois le déplacement réuss
 |---|---|
 | `--to <place>` | Machine ou cluster de destination |
 | `--provision <provider>` | Provisionner d'abord la cible via un fournisseur cloud, par exemple `hetzner` ou `linode` |
-| `--checkpoint` | Capturer et restaurer la mémoire des processus avec CRIU |
+| `--checkpoint` | Non accepté pour le moment. L'application démarre à neuf à partir de son disque sur la cible |
 | `--bwlimit <limit>` | Plafond de transfert, par exemple `12.5M`, `12Mi` ou `100Mbps` |
 | `--skip-dns` | Laisser les enregistrements DNS inchangés |
 | `--keep-source` | Conserver les images sources après un déplacement réussi |

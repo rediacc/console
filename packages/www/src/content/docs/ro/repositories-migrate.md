@@ -1,6 +1,6 @@
 ---
 title: "Migrarea unui depozit"
-description: "Migrați un depozit în funcțiune pe alt sistem, cu indisponibilitate minimă, și curățați resturile rămase după operațiuni eșuate."
+description: "Mutați un depozit pe alt sistem, cu o scurtă indisponibilitate, și curățați resturile rămase după operațiuni eșuate."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ro
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Migrarea unui depozit
 
-`rdc repo migrate` mută un depozit de pe un sistem pe altul în timp ce rulează. Indisponibilitatea se limitează la sincronizarea finală, de obicei între câteva secunde și câteva minute, în funcție de viteza cu care se scriu date.
+`rdc repo migrate` mută un depozit de pe un sistem pe altul. Prima copie se face cât timp aplicația rulează. Apoi aplicația se oprește, se transferă modificările făcute de la prima copie, iar aplicația pornește pe noul sistem. Indisponibilitatea înseamnă închiderea aplicației, această ultimă copie și pornirea pe noul sistem, de obicei între câteva secunde și câteva minute.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Implicit, imaginile de pe sursă sunt șterse după ce mutarea reușește. Trans
 |---|---|
 | `--to <place>` | Sistemul sau clusterul de destinație |
 | `--provision <provider>` | Provizionează mai întâi destinația printr-un furnizor de cloud, de exemplu `hetzner` sau `linode` |
-| `--checkpoint` | Capturează și restaurează memoria proceselor cu CRIU |
+| `--checkpoint` | Deocamdată nu este acceptată. Pe sistemul țintă, aplicația pornește de la zero, de pe discul ei |
 | `--bwlimit <limit>` | Limita de transfer, de exemplu `12.5M`, `12Mi` sau `100Mbps` |
 | `--skip-dns` | Lasă înregistrările DNS neschimbate |
 | `--keep-source` | Păstrează imaginile de pe sursă după o mutare reușită |

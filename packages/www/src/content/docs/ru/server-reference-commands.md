@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ru
-sourceHash: "3fbcc84a4125f968"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "7cddf6671a5237c9"
+sourceCommit: "e09780fa8ef5736dee6aef61de4e8dffdab3ef64"
 ---
 
 # Справочник по серверу: команды
@@ -82,7 +82,7 @@ rdc machine infra push server-1    # apply it to the machine
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Форк возобновляет сохранённые процессы при первом `rdc repo up`. См. [Правила живой миграции](/ru/docs/rules-of-rediacc-criu).
+Форк возобновляет сохранённые процессы при первом `rdc repo up`. Образ памяти восстанавливается только в том случае, если с момента его создания на диске ничего не работало. Иначе приложение запускается со своего диска, и rdc об этом сообщает. См. [Правила живой миграции](/ru/docs/rules-of-rediacc-criu).
 
 ## Резервные копии
 

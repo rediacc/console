@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.1
 language: id
-sourceHash: "3fbcc84a4125f968"
+sourceHash: "7cddf6671a5237c9"
 ---
 
 # Referensi Server: Perintah
@@ -81,7 +81,7 @@ Checkpoint menyimpan keadaan kontainer yang sedang berjalan, sehingga fork atau 
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-Fork melanjutkan proses yang tersimpan pada `rdc repo up` pertamanya. Lihat [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu).
+Fork melanjutkan proses yang tersimpan pada `rdc repo up` pertamanya. Image memori hanya dipulihkan jika tidak ada yang berjalan di disk sejak image itu diambil. Jika tidak, aplikasi dimulai dari disknya, dan rdc memberitahukannya. Lihat [Aturan Migrasi Langsung](/id/docs/rules-of-rediacc-criu).
 
 ## Cadangan
 

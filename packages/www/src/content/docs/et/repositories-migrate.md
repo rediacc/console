@@ -1,6 +1,6 @@
 ---
 title: "Hoidla migreerimine"
-description: "Migreeri hoidla töötavalt teise masinasse minimaalse seisakuga ja puhasta ebaõnnestunud toimingute jäägid."
+description: "Tõsta hoidla lühikese seisakuga teise masinasse ja puhasta ebaõnnestunud toimingute jäägid."
 category: "Guides"
 tags:
   - repositories
@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 4.4
 language: et
-sourceHash: "b5faaa7a5979dccf"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "43077971f9f377e3"
+sourceCommit: "56c804ff06f0195b2f8e3d6748a08b1097e9fdf1"
 ---
 
 # Hoidla migreerimine
 
-`rdc repo migrate` liigutab hoidla ühest masinast teise, kuni see töötab edasi. Seisak piirdub viimase sünkroonimisega, tavaliselt sekundid kuni paar minutit, sõltuvalt andmete kirjutamise kiirusest.
+`rdc repo migrate` liigutab hoidla ühest masinast teise. Esimene koopia tehakse siis, kui rakendus töötab. Seejärel rakendus peatub, järgnevad vahepealsed muudatused ja rakendus käivitub uues masinas. Seisak on rakenduse sulgemine, see viimane koopia ja käivitumine uues masinas, tavaliselt mõnest sekundist mõne minutini.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -36,7 +36,7 @@ Vaikimisi kustutatakse allika tõmmised pärast edukat liigutamist. Nende säili
 |---|---|
 | `--to <place>` | Sihtmasin või klaster |
 | `--provision <provider>` | Loo sihtmärk esmalt pilveteenuse pakkuja kaudu, näiteks `hetzner` või `linode` |
-| `--checkpoint` | Jäädvusta ja taasta protsessi mälu CRIU-ga |
+| `--checkpoint` | Praegu seda vastu ei võeta. Rakendus käivitub sihtmasinas puhtalt oma kettalt |
 | `--bwlimit <limit>` | Ülekande ülempiir, näiteks `12.5M`, `12Mi` või `100Mbps` |
 | `--skip-dns` | Jäta DNS-kirjed muutmata |
 | `--keep-source` | Säilita allika tõmmised pärast edukat liigutamist |

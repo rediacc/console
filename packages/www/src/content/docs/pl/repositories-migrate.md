@@ -1,6 +1,6 @@
 ---
 title: "Migracja repozytorium"
-description: "Przenieś działające repozytorium na inną maszynę z minimalnym przestojem i usuń pozostałości po nieudanych operacjach."
+description: "Przenieś repozytorium na inną maszynę z krótkim przestojem i usuń pozostałości po nieudanych operacjach."
 category: "Guides"
 tags:
   - repositories
@@ -8,12 +8,12 @@ tags:
 subcategory: workloads
 order: 4.4
 language: pl
-sourceHash: "b5faaa7a5979dccf"
+sourceHash: "43077971f9f377e3"
 ---
 
 # Migracja repozytorium
 
-`rdc repo migrate` przenosi repozytorium z jednej maszyny na drugą, gdy ono nadal działa. Przestój ogranicza się do końcowej synchronizacji, zwykle od kilku sekund do kilku minut, zależnie od tempa zapisu danych.
+`rdc repo migrate` przenosi repozytorium z jednej maszyny na drugą. Pierwsza kopia powstaje, gdy aplikacja działa. Potem aplikacja się zatrzymuje, następnie przesyłane są zmiany, które zaszły od tego czasu, i aplikacja startuje na nowej maszynie. Przestój to zamknięcie aplikacji, ta ostatnia kopia i start na nowej maszynie, zwykle od kilku sekund do kilku minut.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -35,7 +35,7 @@ Domyślnie obrazy źródłowe są usuwane po udanym przeniesieniu. Aby je zachow
 |---|---|
 | `--to <place>` | Maszyna lub klaster docelowy |
 | `--provision <provider>` | Najpierw utwórz maszynę docelową u dostawcy chmury, na przykład `hetzner` lub `linode` |
-| `--checkpoint` | Zapisz i przywróć pamięć procesów za pomocą CRIU |
+| `--checkpoint` | Na razie ta opcja nie jest przyjmowana. Na maszynie docelowej aplikacja startuje od nowa ze swojego dysku |
 | `--bwlimit <limit>` | Limit przesyłania, na przykład `12.5M`, `12Mi` lub `100Mbps` |
 | `--skip-dns` | Nie zmieniaj rekordów DNS |
 | `--keep-source` | Zachowaj obrazy źródłowe po udanym przeniesieniu |

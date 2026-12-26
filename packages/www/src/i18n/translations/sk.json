@@ -7594,7 +7594,7 @@
             },
             {
               "traditional": "pg_dump: vždy len jeden databázový systém",
-              "rediacc": "Databázové súbory idú spolu s aplikáciou, nech je systém akýkoľvek. Kópia je konzistentná ako po páde (ako po výpadku prúdu), pokiaľ sa nevytvorí s --checkpoint"
+              "rediacc": "Databázové súbory idú spolu s aplikáciou, nech je systém akýkoľvek. Kópia je konzistentná ako po páde (ako po výpadku prúdu)"
             },
             {
               "traditional": "Desať klonov potrebuje desaťnásobné úložisko",

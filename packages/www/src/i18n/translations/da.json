@@ -7583,7 +7583,7 @@
             },
             {
               "traditional": "pg_dump: én databasemotor ad gangen",
-              "rediacc": "Databasefilerne følger med appen, uanset motoren. Kopien er crash-konsistent, som efter en strømafbrydelse, medmindre den tages med --checkpoint"
+              "rediacc": "Databasefilerne følger med appen, uanset motoren. Kopien er crash-konsistent, som efter en strømafbrydelse"
             },
             {
               "traditional": "Ti kloner kræver ti gange så meget lagerplads",

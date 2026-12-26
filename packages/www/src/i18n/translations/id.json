@@ -7602,7 +7602,7 @@
             },
             {
               "traditional": "pg_dump: satu mesin database dalam satu waktu",
-              "rediacc": "File database ikut bersama aplikasi, apa pun mesin databasenya. Salinannya crash-consistent, seperti setelah listrik padam, kecuali diambil dengan --checkpoint"
+              "rediacc": "File database ikut bersama aplikasi, apa pun mesin databasenya. Salinannya crash-consistent, seperti setelah listrik padam"
             },
             {
               "traditional": "Sepuluh klon perlu sepuluh kali penyimpanan",
