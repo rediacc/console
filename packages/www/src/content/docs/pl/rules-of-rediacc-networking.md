@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: pl
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Zasady sieci
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Migawki obejmują całe repozytorium, razem z danymi montowanymi przez bind.
-- Magazyn danych to pula o stałym rozmiarze. `rdc machine status <machine> --system` pokazuje wolne miejsce, a `rdc datastore resize` ją powiększa. Zobacz [Magazyny danych](/pl/docs/setup-datastore).
+- Magazyn danych to pula o stałym rozmiarze. `rdc machine status <machine> --system` pokazuje wolne miejsce. Aby ją powiększyć, zobacz [Powiększanie magazynu danych](/pl/docs/setup-datastore#grow-a-datastore).
 
 ## Powiązane
 

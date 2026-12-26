@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: zh
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # 数据存储
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | 分叉数据存储 | `rdc datastore fork <datastore> --tag <tag>` |
 | 删除 | `rdc datastore delete <datastore>` |
 
-Ceph 上的数据存储同一时间只属于一台机器。`--force` 会将旧机器拒之门外，旧机器恢复后也不会再动该数据存储。请先用 `rdc machine setup <machine>` 更新使用该数据存储的每台机器，并重启一次。旧版本不知道数据存储属于谁，并且其所有数据存储共用一个 Ceph 连接，因此将它拒于其中一个之外也会使其他的停止。每台机器的 Ceph 密钥都需要权限 `mon 'profile rbd'` 和 `osd 'profile rbd pool=<pool>'`。如果密钥权限更窄，数据存储在重启后会保持分离状态，`--force` 也会被拒绝。
+Ceph 上的数据存储同一时间只属于一台机器。`--force` 会将旧机器拒之门外，旧机器恢复后也不会再动该数据存储。这要求使用该数据存储的每台机器都运行当前版本：请逐台用 `rdc machine setup <machine>` 更新，并重启一次。旧版本不知道数据存储属于谁，可能会第二次挂载它，从而毁坏数据。旧版本还让其所有数据存储共用一个 Ceph 连接，因此切断它对其中一个的访问，也会使其他的停止。
+
+当没有记录哪台机器是所有者时，最后使用该数据存储的可能是旧版本，此时单独使用 `--force` 会被拒绝。只有当那台机器保持关机，或永远不会再启动它的旧版本时，才可以加上 `--old-machine-is-gone`。分叉无法从已不存在的机器接管：请从它的父级创建一个新分叉。
+
+每台机器的 Ceph 密钥都需要权限 `mon 'profile rbd'` 和 `osd 'profile rbd pool=<pool>'`。如果密钥权限更窄，数据存储在重启后会保持分离状态，`--force` 也会被拒绝。
 
 ## 相关内容
 

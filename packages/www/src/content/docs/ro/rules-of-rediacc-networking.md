@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ro
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Reguli de rețea
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Instantaneele capturează întregul depozit, inclusiv datele montate bind.
-- Datastore-ul este un pool de dimensiune fixă. `rdc machine status <machine> --system` arată spațiul liber, iar `rdc datastore resize` îl mărește. Consultați [Datastore-uri](/ro/docs/setup-datastore).
+- Datastore-ul este un pool de dimensiune fixă. `rdc machine status <machine> --system` arată spațiul liber. Pentru a-l mări, vedeți [Mărirea unui datastore](/ro/docs/setup-datastore#grow-a-datastore).
 
 ## Pagini conexe
 

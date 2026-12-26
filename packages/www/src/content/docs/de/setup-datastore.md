@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: de
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastores
@@ -81,12 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Zustand anzeigen | `rdc datastore status <datastore>` |
 | An eine andere Maschine anhängen | `rdc datastore attach <datastore> --to <machine>` |
-| Von einer ausgefallenen Maschine übernehmen | `rdc datastore attach <datastore> --to <machine> --force` |
+| Von einer Maschine übernehmen, die nicht mehr da ist | `rdc datastore attach <datastore> --to <machine> --force` |
 | Von seiner Maschine lösen | `rdc datastore detach <datastore>` |
 | Einen Datastore forken | `rdc datastore fork <datastore> --tag <tag>` |
 | Löschen | `rdc datastore delete <datastore>` |
 
-Ein Datastore auf Ceph gehört immer nur einer Maschine. `--force` sperrt die alte Maschine aus, und wenn sie zurückkehrt, lässt sie den Datastore in Ruhe. Aktualisieren Sie zuerst jede Maschine, die den Datastore nutzt, mit `rdc machine setup <machine>`, und starten Sie sie einmal neu. Eine ältere Version weiß nicht, wem der Datastore gehört, und nutzt eine Ceph-Verbindung für alle ihre Datastores; wird sie von einem ausgesperrt, stehen auch die anderen still. Der Ceph-Schlüssel jeder Maschine braucht die Rechte `mon 'profile rbd'` und `osd 'profile rbd pool=<pool>'`. Mit einem engeren Schlüssel bleibt ein Datastore nach einem Neustart getrennt, und `--force` wird abgelehnt.
+Ein Datastore auf Ceph gehört immer nur einer Maschine. `--force` sperrt die alte Maschine aus, und wenn sie zurückkehrt, lässt sie den Datastore in Ruhe. Dafür braucht jede Maschine, die den Datastore nutzt, eine aktuelle Version: Aktualisieren Sie jede mit `rdc machine setup <machine>` und starten Sie sie einmal neu. Eine ältere Version weiß nicht, wem der Datastore gehört, und kann ihn ein zweites Mal einbinden, was die Daten zerstört. Sie nutzt außerdem eine einzige Ceph-Verbindung für alle ihre Datastores, sodass das Aussperren von einem auch die anderen stoppt.
+
+Ist keine Maschine als Besitzer eingetragen, hat vielleicht eine ältere Version den Datastore zuletzt genutzt, und `--force` allein wird abgelehnt. Fügen Sie `--old-machine-is-gone` nur hinzu, wenn diese Maschine ausgeschaltet bleibt oder ihre alte Version nie wieder startet. Ein Fork lässt sich nicht von einer Maschine übernehmen, die nicht mehr da ist: Erstellen Sie einen neuen Fork von seinem Original.
+
+Der Ceph-Schlüssel jeder Maschine braucht die Rechte `mon 'profile rbd'` und `osd 'profile rbd pool=<pool>'`. Mit einem engeren Schlüssel bleibt ein Datastore nach einem Neustart getrennt, und `--force` wird abgelehnt.
 
 ## Verwandte Themen
 

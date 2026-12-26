@@ -8,7 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: ro
-sourceHash: "8b5c69a747065ee2"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastore-uri
@@ -27,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Mărirea unui datastore
 
-Redimensionați fără oprire, indicând datastore-ul cu numele afișat de `rdc datastore list`:
+Un datastore local suplimentar, adică unul pe care îl afișează `rdc datastore list`, se redimensionează offline. Opriți depozitele lui, detașați-l, redimensionați-l și atașați-l din nou:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Dacă o redimensionare este întreruptă, rulați din nou aceeași comandă. Ea termină ce a rămas.
+
+Un datastore pe Ceph doar crește, și crește cât timp este atașat. Rulați comanda următoare pe sistemul care îl ține:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Datastore-ul creat de `rdc machine setup` nu este în acea listă. Măriți-l în timp ce este în uz, pe sistemul însuși:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Volumele depozitelor din datastore se măresc separat, cu `rdc repo expand` (depozit pornit) sau `rdc repo resize` (depozit oprit).
@@ -64,9 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Afișarea stării | `rdc datastore status <datastore>` |
 | Atașarea la alt sistem | `rdc datastore attach <datastore> --to <machine>` |
+| Preluarea de la un sistem care nu mai există | `rdc datastore attach <datastore> --to <machine> --force` |
 | Detașarea de la sistem | `rdc datastore detach <datastore>` |
 | Fork al unui datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Ștergere | `rdc datastore delete <datastore>` |
+
+Un datastore pe Ceph aparține unui singur sistem la un moment dat. `--force` îi taie sistemului vechi accesul la stocare, iar când acesta revine, lasă datastore-ul în pace. Pentru aceasta este nevoie de o versiune actuală pe fiecare sistem care folosește datastore-ul: actualizați fiecare sistem cu `rdc machine setup <machine>` și reporniți-l o dată. O versiune mai veche nu știe al cui este datastore-ul și îl poate monta a doua oară, ceea ce distruge datele. De asemenea, folosește o singură conexiune Ceph pentru toate datastore-urile ei, așa că, dacă i se taie accesul la unul, se opresc și celelalte.
+
+Când niciun sistem nu este notat ca proprietar, este posibil ca datastore-ul să fi fost folosit ultima dată de o versiune mai veche, iar `--force` singur este refuzat. Adăugați `--old-machine-is-gone` numai când acel sistem rămâne oprit sau nu mai pornește niciodată versiunea lui veche. Un fork nu poate fi preluat de la un sistem care nu mai există: faceți un fork nou al datastore-ului său părinte.
+
+Cheia Ceph a fiecărui sistem are nevoie de drepturile `mon 'profile rbd'` și `osd 'profile rbd pool=<pool>'`. Cu o cheie mai restrânsă, un datastore rămâne detașat după o repornire, iar `--force` este refuzat.
 
 ## Pagini conexe
 

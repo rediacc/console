@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sl
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopije med stroji
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Če je repozitorij priklopljen, ga odklopite. Ukaz za vlečenje zavrne prepis priklopljenega repozitorija, razen repozitorijev, ki temeljijo na mapi.
+1. Če je repozitorij priklopljen, ga odklopite. Vlečenje zavrne zamenjavo repozitorija, ki je v uporabi, tudi repozitorija na osnovi mape.
 2. Zaženite ukaz za vlečenje. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` in `--strategy` so enake kot pri potiskanju.
 3. Podajte `--up` za priklop in uvedbo v istem ukazu ali pozneje zaženite `rdc repo up`.
+
+## Kadar je kopija na cilju morda novejša
+
+Potiskanje ali vlečenje zamenja kopijo na cilju samo takrat, ko je ta kopija zgodnejše stanje tega, kar se pošilja. Vsaka običajna osvežitev je tak primer in poteka brez vprašanj.
+
+| Kopija na cilju | Kaj se zgodi |
+|-----------------------------|--------------|
+| Je taka, kot jo je tam pustil prejšnji prenos od tukaj | Zamenja se |
+| Je bila tam od takrat uporabljena ali pa je bilo na njeno mesto postavljeno nekaj drugega | Prenos je zavrnjen, še preden se kar koli pošlje, tudi z `--force` |
+| Nič ne dokazuje, katera je starejša | Umakne se na stran, prenos pa se nadaljuje |
+
+Rezultat prenosa navede kopijo, ki je bila umaknjena na stran, z njeno velikostjo in zadnjim zapisom. Ostane, dokler je oseba ne izbriše. `rdc machine health` poroča o njej in tudi o zavrnjenih prenosih, z izhodno kodo 1, dokler se nekdo ne odloči. Na stroju, ki hrani kopijo, ta ukaz prikaže vsako tako kopijo z ukazi, ki jo vrnejo ali izbrišejo:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Prvi prenos po posodobitvi lahko enkrat umakne kopijo na stran, ker prejšnji prenosi niso pustili zapisa. Za vsak repozitorij se hrani ena taka kopija. Ko je dvomljiva še druga, je prenos zavrnjen.
+
+Zagon rezervne kopije (standby) šteje kot njena uporaba, zato je naslednje potiskanje nanjo zavrnjeno. Če želite rezervno kopijo preizkusiti, tam naredite njen fork in zaženite fork.
+
+Zapis se presoja po svojem času. rdc ne opazi zapisa, ki datoteki v repozitoriju na osnovi mape vrne natanko njen stari čas, kar lahko naredi `rsync --inplace -t` ali vsebnik VeraCrypt.
+
+Vlečenje prostega prostora ne preveri vnaprej. Na stroju, ki vleče, potrebuje do toliko prostora, kolikor je velik repozitorij. Če se disk napolni, vlečenje ne uspe, preneseno se odstrani, tamkajšnja kopija pa ostane, kakršna je bila.
+
+O tem odloča rdc, ki zažene prenos, zato vsak računalnik in vsako opravilo, ki potiska, potrebuje trenutno različico rdc.
 
 ## Poglejte, kaj je pustilo potiskanje
 

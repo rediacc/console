@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: fi
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Rajat ja kiintiöt
@@ -36,7 +37,7 @@ Koneilla, joissa on 32 Gt RAM-muistia ja 500 Gt tallennustilaa, ajetaan tavallis
 Tietovarasto on kiinteän kokoinen varanto, joka luodaan koneen käyttöönotossa. Se ei koskaan kasva itsestään.
 
 - Suositeltu vähimmäiskoko on 50 Gt, ja enimmäiskoko on levyn koko.
-- Muuta varannon kokoa komennolla `rdc datastore resize`, kun olet ensin irrottanut kaikki säilöt.
+- [Kasvata varantoa](/fi/docs/setup-datastore#grow-a-datastore) käsin. Koneen käyttöönotossa luotu varanto kasvaa käytön aikana, paikallinen lisävaranto vain käytöstä poissa ollessaan.
 - Varanto vaatii **Linux-ytimen 6.1 tai uudemman**.
 
 Jokaisella säilöllä on luotaessa asetettu enimmäiskoko, oletuksena 10 Gt. Muuta sitä käsin komennolla `rdc repo resize` tai aseta [automaattinen kokokäytäntö](/fi/docs/repositories-storage#automatic-size-policy), jolloin kone kasvattaa säilöä käytön aikana asettamaasi ylärajaan asti. Vain säilöt kasvavat automaattisesti, varanto ei koskaan. Säilö vie tilaa vain sen verran kuin siihen on kirjoitettu, ja [`repo trim`](/fi/docs/repositories-storage#reclaim-space-with-trim) palauttaa vapautuneen tilan varantoon. Kiintiöiden summa voi ylittää varannon koon, joten seuraa [tallennustilan kuntoraporttia](/fi/docs/monitoring#storage-health).

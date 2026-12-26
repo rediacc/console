@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: pl
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopie między maszynami
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Odmontuj repozytorium, jeśli jest zamontowane. Pull odmawia nadpisania zamontowanego repozytorium, z wyjątkiem repozytoriów opartych na katalogu.
+1. Odmontuj repozytorium, jeśli jest zamontowane. Pull odmawia zastąpienia repozytorium, które jest w użyciu, także opartego na katalogu.
 2. Uruchom pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` i `--strategy` działają jak przy push.
 3. Dodaj `--up`, aby zamontować i wdrożyć jednym poleceniem, albo uruchom potem `rdc repo up`.
+
+## Gdy kopia w miejscu docelowym może być nowsza
+
+Push lub pull zastępuje kopię w miejscu docelowym tylko wtedy, gdy ta kopia jest wcześniejszym stanem tego, co jest wysyłane. Tak jest przy każdym zwykłym odświeżeniu i nie pojawia się żadne pytanie.
+
+| Kopia w miejscu docelowym | Co się dzieje |
+|-----------------------------|--------------|
+| Jest tym, co zostawił tam wcześniejszy transfer stąd | Zostaje zastąpiona |
+| Była tam od tamtej pory używana albo w jej miejsce trafiło coś innego | Transfer zostaje odrzucony, zanim cokolwiek zostanie wysłane, także z `--force` |
+| Nic nie dowodzi, która jest starsza | Zostaje odłożona na bok, a transfer trwa dalej |
+
+Wynik transferu wymienia kopię odłożoną na bok, z jej rozmiarem i czasem ostatniego zapisu. Zostaje ona, dopóki nie usunie jej człowiek. `rdc machine health` zgłasza ją, a także odrzucone transfery, z kodem wyjścia 1, dopóki ktoś nie podejmie decyzji. Na maszynie, która przechowuje kopię, to polecenie pokazuje każdą z nich wraz z poleceniami, które ją przywracają lub usuwają:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Pierwszy transfer po aktualizacji może raz odłożyć kopię na bok, ponieważ żaden wcześniejszy nie zostawił zapisu. Dla każdego repozytorium przechowywana jest jedna taka kopia. Gdy wątpliwości budzi druga, transfer zostaje odrzucony.
+
+Uruchomienie kopii rezerwowej (standby) liczy się jako jej użycie i następny push do niej zostaje odrzucony. Aby wypróbować taką kopię, zrób tam jej fork i uruchom fork.
+
+Zapis liczy się według swojego czasu. rdc nie widzi zapisu, który przywraca plikowi w repozytorium opartym na katalogu dokładnie dawny czas, co potrafi `rsync --inplace -t` lub kontener VeraCrypt.
+
+Pull nie sprawdza najpierw wolnego miejsca. Na maszynie, która pobiera, potrzebuje go nawet tyle, ile wynosi rozmiar repozytorium. Gdy dysk się zapełni, pull kończy się błędem, to, co pobrał, zostaje usunięte, a tamtejsza kopia pozostaje bez zmian.
+
+Decyduje o tym rdc, który rozpoczyna transfer, więc każdy komputer i każde zadanie, które wykonuje push, potrzebuje aktualnego rdc.
 
 ## Sprawdź, co zostawił push
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sv
-sourceHash: "80b5e823cf4a4121"
+sourceHash: "78fb01c17a5247bb"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Resursgränser för repositoryn
@@ -63,6 +64,88 @@ Medan volymen är monterad får `up()` och `down()` variabeln `REDIACC_RAM_DIR`.
 ## Utgående trafik från forkar
 
 `--egress <policy>` anger vad en fork får nå på nätverket: `none`, `registry`, `open` eller en kommaseparerad lista med värdar. `--egress-shells bound|exempt` väljer om terminal- och VS Code-skal följer den policyn.
+
+En fork som ingen har gett en policy har `registry`: den når containerregistren och ingenting annat. Vill du att en fork ska kunna ansluta utåt anger du adresserna den behöver: `rdc repo policy set shop:test --egress api.example.com`.
+
+En fork innehåller appens riktiga data och lösenord, så det spelar roll vem som får öppna dess nätverk:
+
+| Vad | En person vid en terminal | En AI-agent, ett skript |
+|---|---|---|
+| Enskilda namn och enskilda adresser för containrarna | Ja | Ja, upp till 16, om inte en person har angett `none` |
+| Hela internet (`open`) eller ett intervall som `10.0.0.0/8` | Ja | Nej |
+| Internet för dess egen terminal (`--egress-shells exempt`) | Ja | Ja |
+| Låta tjänster som skickar e-post, scheman och workers köras (`--workers run`) | Ja | Nej |
+| Stänga nätverket, hålla tillbaka workers | Ja | Ja |
+
+En agent kan också ange adressen till en riktig e-posttjänst. `rdc repo policy get shop:test` och `rdc machine status <machine>` visar vem som angav vilken adress, och när.
+
+Ett enskilt namn måste verkligen vara ett sådant: `com`, `github.io` eller `127.1` nekas för en agent. Ett namn som en agent har angett öppnar högst 32 offentliga adresser och slås upp på nytt med några minuters mellanrum. Policyn arbetar efter adress. Ett namn bakom en delad front, till exempel ett CDN, öppnar även de andra webbplatserna där.
+
+En fork når inte heller resten av sin egen maskin: inte något annat repository, inte routern, inte någon e-postserver på värden. En app som anropar sitt eget offentliga namn, till exempel en inloggningssida på `auth-test.example.com`, behöver det namnet i policyn. Om namnet leder till den här maskinen och en agent har angett det öppnas bara portarna 80 och 443. En maskin bakom en egen router (NAT) känner inte till sin offentliga adress, så där öppnas varje port på den adressen. Forken kan då använda allt som någon app på den här maskinen erbjuder allmänheten på webben, den riktiga appen inräknad.
+
+Policyn gäller containrarna. Forkens terminal har en egen inställning: `--egress-shells bound`, som är standard, håller den under samma policy. Låt den vara så när en AI-agent arbetar i forken.
+
+En container i en fork använder `--network host` eller `none`. Andra Docker-nätverk nekas så länge dess nätverk är begränsat.
+
+## Workers i en fork
+
+En fork håller tillbaka de tjänster som skickar e-post, kör scheman eller arbetar av en kö. `renet compose up` utelämnar dem, och Docker nekar varje annan start av en sådan. Om en `up()` behöver en av dem, till exempel med `renet compose exec worker`, misslyckas den och namnger tjänsten. Ett eget kommando körs ändå i en workers avbildning, till exempel en migrering: `renet compose run worker bin/migrate`. En tjänst känns igen på två sätt:
+
+- Den har etiketten `rediacc.park`.
+- Dess namn innehåller ett av dessa som helt ord: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Även en pluralform eller ett tal efter ordet räknas, som i `mail-worker-2` eller `webhooks`. Detsamma gäller `mail` följt av ett annat ord, som i `mail-sender`. En del av ett ord räknas inte: `micronaut` fortsätter att köras.
+
+En tjänst som inte känns igen hålls inte tillbaka, även om den själv skickar e-post. Ge den etiketten `rediacc.park` för att peka ut den. Omvänt får en tjänst som bara har namnet på en worker, till exempel en meddelandeförmedlare som heter `queue`, `rediacc.park: none` och startar.
+
+`rdc repo policy set shop:test --workers run` låter dem köras i just den forken från dess nästa start, och `--workers held` håller tillbaka dem igen. Dess nätverk förblir som policyn säger, så en tjänst som skickar e-post och körs under `registry` når fortfarande ingen e-postserver. Bara en person vid en terminal kan beordra `run`. Kommandot nekar en AI-agent, ett skript och `--yes`.
+
+På ett Kubernetes-kluster återupptar nästa start de CronJobs och workers som Rediacc hade stoppat. En CronJob som någon annan har pausat förblir pausad, och kommandot namnger den. En forks nätverkspolicy omfattar inte ett kluster: `--egress` har ingen effekt på dess poddar.
+
+| Vad som händer med forken | Dess nätverkspolicy och dess workers |
+|---|---|
+| Forkas igen, eller skickas med push till en annan maskin | Den nya kopian startar med `registry` och `held` |
+| Flyttas med `rdc repo migrate` | Båda följer med. Om den har funnits på den maskinen förut och en person har angett båda, gäller den snävaste |
+| Befordras | Appen är ett original och kör sina workers. Dess gamla data blir en fork med `registry` och `held` |
+
+## Forkar gjorda med en äldre version
+
+En fork som gjorts med en äldre version har ännu ingen policy, och någon kanske arbetar med den varje dag. När en maskin uppdateras granskas varje fork en gång:
+
+| Forken i det ögonblicket | Vad som händer |
+|---|---|
+| Den körs | Den förblir som den är: öppen, med sina workers |
+| En krasch eller omstart stoppade den, och den har autostart | Detsamma |
+| Den är nere | Den får `registry` och `held` vid nästa start, som säger att den var öppen förut |
+| Den är nere, och dess egen licens eller anteckningen om den på maskinen säger att den är en app | Ingenting, om inte dess avbildning visar att den kopierades från appen. `rdc` namnger den och frågar vid dess nästa start vid en terminal |
+
+En maskin som startar om granskar ingenting. En fork som startar av sig själv körs som förut tills `rdc` arbetar med den maskinen igen.
+
+Tills en person har avgjort hur en sådan fork ska vara namnger `rdc machine status` och `rdc repo list` den. Avgör det en gång:
+
+- `rdc repo policy set shop:test --egress open --workers run` håller den öppen.
+- `rdc repo policy set shop:test --egress registry --workers held` förseglar den.
+
+## Fork eller återställd app
+
+Ett repository som gjorts med `rdc repo fork` är känt som en fork. En säkerhetskopia ser likadan ut oavsett om den blir en kopia eller själva appen. En kopia startar begränsad, som en fork, och säkerhetskopian av en fork blir alltid en kopia. För säkerhetskopian av en app undersöker `rdc backup restore` först om appen fortfarande finns på sin maskin:
+
+| Appen är | Vid en terminal | I ett skript |
+|---|---|---|
+| Kvar på sin maskin | Du får frågan. Enter betyder en kopia | En kopia, så att ingenting skickar sin e-post två gånger |
+| Borta från den | Du får frågan. Enter betyder själva appen | Själva appen |
+| På en maskin som inte svarar | Du får frågan. Enter betyder själva appen | Själva appen, med en varning |
+
+`--lineage fork` eller `--lineage original` säger det i förväg. När maskinen inte svarar begär webbkonsolen det valet, och en AI-agent nekas. En AI-agent kan bara säga `fork`. Själva appen startar med öppet nätverk och med alla sina workers.
+
+Ett repository som tidigare har återställts eller laddats upp till en tagg för en befintlig app, till exempel `shop:old`, kan vara vilket som. Tills någon säger vad det är behåller det sitt nätverk och sina workers, och varje start skriver ut en varning. Säg det en gång:
+
+- `rdc repo policy set shop:old --lineage original` för en riktig app.
+- `rdc repo policy set shop:old --lineage fork` för en kopia.
+
+Bara en person vid en terminal kan säga det. Kommandot nekar en AI-agent, ett skript och `--yes`, och ändrar då ingenting. Att kalla det en kopia låter också AI-agenter ändra eller ta bort det som vilken annan fork som helst, så kommandot frågar innan det gör det.
+
+Innan dess kan en person även begränsa dess nätverk med `--egress`. Det som har angetts för en fork fortsätter att gälla när en maskin förlorar sin anteckning om det: en fork som höll tillbaka sina workers fortsätter att hålla tillbaka dem.
+
+`rdc machine status <machine>` visar varje forks policy, om dess workers körs, och vem som har sagt det och när. Det namnger varje repository som fortfarande väntar på ett svar. Dessa regler gäller för det som beordras via `rdc`. Den som är root på maskinen är inte bunden av dem, så root-åtkomst ska bara ges till personer som får besluta om detta.
 
 ## Relaterat
 

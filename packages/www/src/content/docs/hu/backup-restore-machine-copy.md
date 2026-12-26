@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hu
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Gépek közötti másolás
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Ha az adattár csatolva van, válassza le. A lekérés nem írja felül a csatolt adattárat, a könyvtáralapúak kivételével.
+1. Ha az adattár csatolva van, válassza le. A lekérés nem hajlandó lecserélni a használatban lévő adattárat, a könyvtáralapút sem.
 2. Futtassa a lekérést. A `--from-machine`, a `--force`, a `--bwlimit`, a `--delta-base` és a `--strategy` ugyanúgy működik, mint a küldésnél.
 3. Az `--up` kapcsolóval egy paranccsal csatolhatja és telepítheti, vagy futtassa utána az `rdc repo up` parancsot.
+
+## Amikor a célhelyen lévő másolat újabb lehet
+
+A küldés vagy a lekérés csak akkor cseréli le a célhelyén lévő másolatot, ha az a küldött tartalom egy korábbi állapota. Minden szokásos frissítés ilyen, és a rendszer semmit sem kérdez.
+
+| A célhelyen lévő másolat | Mi történik |
+|-----------------------------|--------------|
+| Az, amit egy innen indított korábbi átvitel hagyott ott | Lecserélődik |
+| Azóta használták ott, vagy valami mást tettek a helyére | Az átvitel még bármi elküldése előtt elutasításra kerül, `--force` mellett is |
+| Semmi nem bizonyítja, melyik a régebbi | Félre lesz téve, és az átvitel folytatódik |
+
+Az átvitel eredménye megnevezi a félretett másolatot, a méretével és az utolsó írásával együtt. Megmarad, amíg egy ember nem törli. Az `rdc machine health` jelzi, és az elutasított átviteleket is jelzi, 1-es kilépési kóddal, amíg valaki nem dönt. A másolatot tároló gépen ez a parancs mindegyiket megmutatja, azokkal a parancsokkal együtt, amelyek visszahozzák vagy törlik:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Frissítés után az első átvitel egyszer félretehet egy másolatot, mert korábbi átvitel nem hagyott bejegyzést. Adattáranként egy másolat marad meg. Ha egy második válik kétségessé, az átvitel elutasításra kerül.
+
+Egy tartalék másolat (standby) elindítása használatnak számít, és a következő rá irányuló küldés elutasításra kerül. Tartalék másolat kipróbálásához forkolja ott a másolatot, és a forkot indítsa el.
+
+Az írás az időpontja alapján számít. Az rdc nem veszi észre azt az írást, amely egy könyvtáralapú adattárban lévő fájlnak pontosan a régi időpontját adja vissza, ahogyan az `rsync --inplace -t` vagy egy VeraCrypt-konténer teheti.
+
+A lekérés nem ellenőrzi előre a szabad helyet. A lekérő gépen legfeljebb az adattár méretének megfelelő helyre van szüksége. Ha a lemez megtelik, a lekérés sikertelen, a letöltött adatok törlődnek, és az ott lévő másolat változatlan marad.
+
+Erről az átvitelt indító rdc dönt, ezért minden számítógépen és minden küldő feladatban naprakész rdc szükséges.
 
 ## Mit hagyott ott a küldés
 

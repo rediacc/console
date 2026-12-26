@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: zh-Hant
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # 限制與配額
@@ -36,7 +37,7 @@ sourceHash: "0dbf7a80fb931e9f"
 資料儲存區是在機器建置時建立的固定大小儲存池，永遠不會自行擴大。
 
 - 建議最小值為 50 GB，最大值為磁碟容量。
-- 卸載所有儲存庫後，用 `rdc datastore resize` 調整儲存池大小。
+- 需要手動[擴大儲存池](/zh-Hant/docs/setup-datastore#grow-a-datastore)。機器建置時建立的儲存池在使用中擴大，附加的本機儲存池需離線擴大。
 - 儲存池需要 **Linux 核心 6.1 或更新版本**。
 
 每個儲存庫在建立時設定最大容量，預設為 10 GB。可用 `rdc repo resize` 手動變更，或設定[自動容量政策](/zh-Hant/docs/repositories-storage#automatic-size-policy)，讓機器在線上擴充到明確指定的上限。只有儲存庫會自動擴大，儲存池不會。儲存庫只佔用實際寫入的空間，[`repo trim`](/zh-Hant/docs/repositories-storage#reclaim-space-with-trim) 會將釋放出的空間歸還給儲存池。各儲存庫的配額總和可能超過儲存池容量，因此請留意[儲存空間健康狀態報告](/zh-Hant/docs/monitoring#storage-health)。

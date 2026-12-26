@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: sl
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Omejitve in kvote
@@ -38,7 +39,7 @@ Na strojih z 32 GB RAM in 500 GB prostora običajno teče 100 ali več repozitor
 Shramba podatkov je področje stalne velikosti, ustvarjeno ob nastavitvi stroja. Sama od sebe nikoli ne raste.
 
 - Priporočeni minimum je 50 GB, največ pa toliko, kolikor je velik disk.
-- Velikost področja spremenite z `rdc datastore resize`, potem ko odklopite vse repozitorije.
+- [Povečajte bazen](/sl/docs/setup-datastore#grow-a-datastore) ročno. Tisti iz nastavitve stroja se povečuje med uporabo, dodatni lokalni pa takrat, ko ne deluje.
 - Področje potrebuje **jedro Linux 6.1 ali novejše**.
 
 Vsak repozitorij ima največjo velikost, določeno ob ustvarjanju, privzeto 10 GB. Spremenite jo ročno z `rdc repo resize` ali nastavite [pravilo za samodejno velikost](/sl/docs/repositories-storage#automatic-size-policy), da ga stroj med delovanjem povečuje do izrecno določene zgornje meje. Samodejno rastejo samo repozitoriji, področje nikoli. Repozitorij zasede le toliko, kolikor je zapisano, [`repo trim`](/sl/docs/repositories-storage#reclaim-space-with-trim) pa sproščeni prostor vrne področju. Kvote lahko skupaj presežejo velikost področja, zato spremljajte [poročilo o stanju shrambe](/sl/docs/monitoring#storage-health).

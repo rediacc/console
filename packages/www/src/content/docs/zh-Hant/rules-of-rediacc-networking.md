@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: zh-Hant
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # 網路規則
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - 快照涵蓋整個儲存庫，包含 bind mount 的資料。
-- 資料儲存區是固定大小的儲存池。`rdc machine status <machine> --system` 顯示可用空間，`rdc datastore resize` 可擴充。請參閱[資料儲存區](/zh-Hant/docs/setup-datastore)。
+- 資料儲存區是固定大小的儲存池。`rdc machine status <machine> --system` 會顯示可用空間。若要擴大，請參閱[擴充資料儲存區](/zh-Hant/docs/setup-datastore#grow-a-datastore)。
 
 ## 相關內容
 

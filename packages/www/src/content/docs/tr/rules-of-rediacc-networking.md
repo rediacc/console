@@ -9,7 +9,7 @@ subcategory: workloads
 order: 5.1
 language: tr
 sourceHash: "14e2002d10d33c8b"
-sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Ağ Kuralları

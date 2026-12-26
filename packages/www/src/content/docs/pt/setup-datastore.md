@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: pt
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastores
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | Fazer fork de um datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Eliminar | `rdc datastore delete <datastore>` |
 
-Um datastore em Ceph pertence a uma só máquina de cada vez. `--force` exclui a máquina antiga e, quando ela volta, não toca no datastore. Atualize primeiro cada máquina que usa o datastore com `rdc machine setup <machine>` e reinicie-a uma vez. Uma versão anterior não sabe a quem ele pertence e usa uma só ligação Ceph para todos os seus datastores, por isso excluí-la de um para também os outros. A chave Ceph de cada máquina precisa das permissões `mon 'profile rbd'` e `osd 'profile rbd pool=<pool>'`. Com uma chave mais restrita, o datastore fica desligado após um reinício e `--force` é recusado.
+Um datastore em Ceph pertence a uma só máquina de cada vez. `--force` exclui a máquina antiga e, quando ela volta, não toca no datastore. Para isso é necessária uma versão atual em cada máquina que usa o datastore: atualize cada uma com `rdc machine setup <machine>` e reinicie-a uma vez. Uma versão anterior não sabe de quem é o datastore e pode montá-lo uma segunda vez, o que destrói os dados. Além disso, usa uma só ligação Ceph para todos os seus datastores, por isso excluí-la de um faz parar também os outros.
+
+Quando nenhuma máquina está registada como proprietária, uma versão anterior pode ter sido a última a usar o datastore, e `--force` sozinho é recusado. Acrescente `--old-machine-is-gone` apenas quando essa máquina vai ficar desligada ou nunca mais arranca a sua versão antiga. Um fork não pode ser assumido de uma máquina que já não existe: crie um novo fork do seu original.
+
+A chave Ceph de cada máquina precisa das permissões `mon 'profile rbd'` e `osd 'profile rbd pool=<pool>'`. Com uma chave mais restrita, um datastore fica desassociado após um reinício, e `--force` é recusado.
 
 ## Relacionado
 

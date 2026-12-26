@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: hu
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Korlátok és kvóták
@@ -38,7 +39,7 @@ A 32 GB RAM-mal és 500 GB tárhellyel rendelkező gépek jellemzően 100 vagy t
 A datastore egy rögzített méretű pool, amely a gép beállításakor jön létre. Magától soha nem nő.
 
 - Az ajánlott minimum 50 GB, a maximum a lemez mérete.
-- A pool méretét az `rdc datastore resize` paranccsal módosíthatja, miután minden adattárat leválasztott.
+- [A pool bővítése](/hu/docs/setup-datastore#grow-a-datastore) kézzel történik. A gép beállításakor létrehozott pool használat közben bővíthető, a további helyi pool leállított állapotban.
 - A poolhoz **Linux kernel 6.1 vagy újabb** szükséges.
 
 Minden adattárnak van egy létrehozáskor beállított maximális mérete, alapértelmezés szerint 10 GB. Kézzel az `rdc repo resize` paranccsal módosíthatja, vagy beállíthat [automatikus méretirányelvet](/hu/docs/repositories-storage#automatic-size-policy), hogy a gép menet közben növelje egy megadott felső határig. Csak az adattárak nőnek automatikusan, a pool soha. Az adattár csak annyi helyet foglal, amennyit ténylegesen beleírtak, a [`repo trim`](/hu/docs/repositories-storage#reclaim-space-with-trim) pedig visszaadja a felszabadult helyet a poolnak. A kvóták összege meghaladhatja a pool méretét, ezért figyelje a [tárhely állapotjelentését](/hu/docs/monitoring#storage-health).

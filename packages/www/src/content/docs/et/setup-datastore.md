@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: et
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Andmehoidlad
@@ -28,7 +28,7 @@ rdc machine status server-1 --system
 
 ## Andmehoidla kasvatamine
 
-Kohalik lisaandmehoidla ehk selline, mille prindib `rdc datastore list`, suurust muudetakse siis, kui see pole kasutusel. Peata selle hoidlad, eralda andmehoidla, muuda suurust ja kinnita see uuesti:
+Kohaliku lisaandmehoidla, ehk sellise, mille prindib `rdc datastore list`, suurust muudetakse siis, kui see pole kasutusel. Peata selle hoidlad, eralda andmehoidla, muuda suurust ja kinnita see uuesti:
 
 ```bash
 rdc datastore detach ds-server-1
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | Hargne andmehoidla | `rdc datastore fork <datastore> --tag <tag>` |
 | Kustuta | `rdc datastore delete <datastore>` |
 
-Cephil asuv datastore kuulub korraga ühele masinale. `--force` sulgeb vana masina välja ja naastes jätab see datastore'i rahule. Uuenda enne käsuga `rdc machine setup <machine>` kõik masinad, mis datastore'i kasutavad, ja taaskäivita need üks kord. Vanem versioon ei tea, kellele see kuulub, ja kasutab kõigi oma datastore'ide jaoks üht Cephi ühendust, nii et ühest väljasulgemine peatab ka teised. Iga masina Cephi võti vajab õigusi `mon 'profile rbd'` ja `osd 'profile rbd pool=<pool>'`. Kitsama võtmega jääb andmehoidla pärast taaskäivitust lahutatuks ja `--force` lükatakse tagasi.
+Cephil asuv andmehoidla kuulub korraga ühele masinale. `--force` sulgeb vana masina välja ja naastes jätab see andmehoidla rahule. Selleks peab igas andmehoidlat kasutavas masinas olema ajakohane versioon: uuenda igaüht käsuga `rdc machine setup <machine>` ja taaskäivita see üks kord. Vanem versioon ei tea, kellele andmehoidla kuulub, ja võib selle teist korda haakida, mis hävitab andmed. Samuti kasutab see kõigi oma andmehoidlate jaoks üht Cephi ühendust, nii et ühest väljasulgemine peatab ka teised.
+
+Kui ühtegi masinat pole omanikuna kirja pandud, võis andmehoidlat viimati kasutada vanem versioon, ja `--force` üksi lükatakse tagasi. Lisa `--old-machine-is-gone` ainult siis, kui see masin jääb välja lülitatuks või ei käivita oma vana versiooni enam kunagi. Hargnemist ei saa üle võtta masinalt, mida enam pole: tee selle lähteandmehoidlast uus hargnemine.
+
+Iga masina Cephi võti vajab õigusi (caps) `mon 'profile rbd'` ja `osd 'profile rbd pool=<pool>'`. Kitsama võtmega jääb andmehoidla pärast taaskäivitust eraldatuks ja `--force` lükatakse tagasi.
 
 ## Seotud
 

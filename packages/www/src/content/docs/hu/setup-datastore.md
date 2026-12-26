@@ -8,7 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: hu
-sourceHash: "8b5c69a747065ee2"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastore-ok
@@ -27,10 +28,26 @@ rdc machine status server-1 --system
 
 ## A datastore bővítése
 
-Az átméretezés futás közben végezhető, az `rdc datastore list` által kiírt datastore-névvel:
+A további helyi datastore, vagyis az, amelyet az `rdc datastore list` kiír, leállított állapotban méretezhető át. Állítsa le az adattárait, válassza le, méretezze át, majd csatolja újra:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Ha az átméretezés megszakad, futtassa újra ugyanazt a parancsot. Befejezi, ami hátravolt.
+
+A Cephen lévő datastore csak növelhető, és csatolt állapotban növekszik. Ezt azon a gépen futtassa, amelyik tartja:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Az `rdc machine setup` által létrehozott datastore nincs benne ebben a listában. Bővítse használat közben, magán a gépen:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 A datastore-on belüli adattárköteteket külön kell bővíteni az `rdc repo expand` (futó adattár) vagy az `rdc repo resize` (leállított adattár) paranccsal.
@@ -64,9 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Állapot megjelenítése | `rdc datastore status <datastore>` |
 | Csatolás másik géphez | `rdc datastore attach <datastore> --to <machine>` |
+| Átvétel egy megszűnt géptől | `rdc datastore attach <datastore> --to <machine> --force` |
 | Leválasztás a gépéről | `rdc datastore detach <datastore>` |
 | Datastore forkolása | `rdc datastore fork <datastore> --tag <tag>` |
 | Törlés | `rdc datastore delete <datastore>` |
+
+A Cephen lévő datastore egyszerre egyetlen géphez tartozik. A `--force` kizárja a régi gépet, és amikor az visszatér, békén hagyja a datastore-t. Ehhez a datastore-t használó minden gépen naprakész verzió kell: frissítse mindegyiket az `rdc machine setup <machine>` paranccsal, és indítsa újra egyszer. A régebbi verzió nem tudja, kié a datastore, és másodszor is csatolhatja, ami tönkreteszi az adatokat. Ráadásul az összes datastore-jához egyetlen Ceph-kapcsolatot használ, ezért ha az egyikből kizárják, a többi is leáll.
+
+Ha egyetlen gép sincs tulajdonosként feljegyezve, lehet, hogy utoljára egy régebbi verzió használta a datastore-t, és a `--force` önmagában elutasításra kerül. Az `--old-machine-is-gone` kapcsolót csak akkor adja hozzá, ha az a gép kikapcsolva marad, vagy soha többé nem indítja el a régi verzióját. Forkot nem lehet átvenni egy megszűnt géptől: készítsen új forkot a szülőjéből.
+
+Minden gép Ceph-kulcsának szüksége van a `mon 'profile rbd'` és az `osd 'profile rbd pool=<pool>'` jogosultságra. Szűkebb kulccsal a datastore újraindítás után leválasztva marad, és a `--force` elutasításra kerül.
 
 ## Kapcsolódó oldalak
 

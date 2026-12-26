@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: nl
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopieën van machine naar machine
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Ontkoppel de repository als deze aangekoppeld is. Pull weigert een aangekoppelde repository te overschrijven, behalve bij repository's op basis van een map.
+1. Ontkoppel de repository als deze aangekoppeld is. Pull weigert een repository te vervangen die in gebruik is, ook een repository op basis van een map.
 2. Voer de pull uit. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` en `--strategy` werken als bij push.
 3. Geef `--up` mee om in dezelfde opdracht aan te koppelen en te deployen, of voer daarna `rdc repo up` uit.
+
+## Wanneer de kopie op de bestemming nieuwer kan zijn
+
+Een push of pull vervangt de kopie op de bestemming alleen wanneer die kopie een eerdere toestand is van wat wordt verzonden. Elke gewone verversing is zo'n geval, en er wordt niets gevraagd.
+
+| De kopie op de bestemming | Wat er gebeurt |
+|-----------------------------|--------------|
+| Is wat een eerdere overdracht vanaf hier daar heeft achtergelaten | Wordt vervangen |
+| Is daar sindsdien gebruikt, of er is iets anders op haar plaats gezet | De overdracht wordt geweigerd voordat er iets wordt verzonden, ook met `--force` |
+| Niets bewijst welke de oudste is | Wordt opzij gezet, en de overdracht gaat door |
+
+Het resultaat van de overdracht noemt een kopie die opzij is gezet, met haar grootte en laatste schrijfactie. Ze blijft bestaan totdat een persoon die verwijdert. `rdc machine health` meldt die kopie, en meldt ook geweigerde overdrachten, met exitcode 1 totdat iemand beslist. Op de machine die de kopie bevat, toont dit elke kopie met de opdrachten waarmee u die terughaalt of verwijdert:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+De eerste overdracht na een update kan een kopie één keer opzij zetten, omdat geen eerdere overdracht een registratie heeft achtergelaten. Per repository wordt één kopie bewaard. Wanneer er over een tweede twijfel bestaat, wordt de overdracht geweigerd.
+
+Het starten van een standby telt als gebruik, en de volgende push ernaartoe wordt geweigerd. Wilt u een standby uitproberen, maak dan daar een fork van de kopie en start de fork.
+
+Een schrijfactie telt op basis van haar tijdstip. rdc ziet geen schrijfactie die een bestand in een repository op basis van een map precies zijn oude tijd teruggeeft, zoals `rsync --inplace -t` of een VeraCrypt-container dat kunnen.
+
+Een pull controleert niet eerst de vrije ruimte. Hij heeft op de machine die ophaalt maximaal de grootte van de repository nodig. Raakt de schijf vol, dan mislukt de pull, wordt wat is opgehaald verwijderd en blijft de kopie daar zoals ze was.
+
+De rdc die de overdracht start, beslist dit. Daarom heeft elke computer en elke taak die pusht een actuele rdc nodig.
 
 ## Bekijken wat een push heeft achtergelaten
 

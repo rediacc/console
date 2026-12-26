@@ -8,7 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: da
-sourceHash: "8b5c69a747065ee2"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastores
@@ -27,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Udvid en datastore
 
-Skift størrelsen under drift ved at angive den datastore, som `rdc datastore list` viser:
+En ekstra lokal datastore, altså en, som `rdc datastore list` viser, skifter størrelse offline. Stop dens repositories, afkobl den, skift størrelsen, og tilknyt den igen:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Bliver en ændring af størrelsen afbrudt, så kør den samme kommando igen. Den gør det færdigt, der manglede.
+
+En datastore på Ceph kan kun vokse, og den vokser, mens den er tilknyttet. Kør dette på den maskine, der har den:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Den datastore, som `rdc machine setup` opretter, står ikke på den liste. Udvid den, mens den er i brug, på selve maskinen:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Repository-volumener inde i datastoren udvides for sig med `rdc repo expand` (kørende) eller `rdc repo resize` (stoppet).
@@ -64,9 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Vis tilstand | `rdc datastore status <datastore>` |
 | Tilknyt til en anden maskine | `rdc datastore attach <datastore> --to <machine>` |
+| Overtag fra en maskine, der er væk | `rdc datastore attach <datastore> --to <machine> --force` |
 | Afkobl fra dens maskine | `rdc datastore detach <datastore>` |
 | Fork en datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Slet | `rdc datastore delete <datastore>` |
+
+En datastore på Ceph tilhører én maskine ad gangen. `--force` lukker den gamle maskine ude, og når den vender tilbage, lader den datastoren være. Det kræver en aktuel version på alle maskiner, der bruger datastoren: opdatér hver enkelt med `rdc machine setup <machine>`, og genstart den én gang. En ældre version ved ikke, hvem datastoren tilhører, og kan montere den en gang til, hvilket ødelægger dataene. Den bruger også én Ceph-forbindelse til alle sine datastores, så lukkes den ude af én, stopper de andre også.
+
+Når ingen maskine er noteret som ejer, kan en ældre version have brugt datastoren sidst, og `--force` alene afvises. Tilføj kun `--old-machine-is-gone`, når den maskine forbliver slukket eller aldrig starter sin gamle version igen. En fork kan ikke overtages fra en maskine, der er væk: lav en ny fork af dens overordnede datastore.
+
+Ceph-nøglen på hver maskine skal have rettighederne (caps) `mon 'profile rbd'` og `osd 'profile rbd pool=<pool>'`. Med en snævrere nøgle forbliver en datastore afkoblet efter en genstart, og `--force` afvises.
 
 ## Relateret
 

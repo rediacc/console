@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: pl
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Limity i przydziały
@@ -38,7 +39,7 @@ Na maszynach z 32 GB RAM i 500 GB pamięci masowej działa zwykle 100 lub więce
 Magazyn danych to pula o stałym rozmiarze, tworzona podczas konfiguracji maszyny. Nigdy nie rośnie sama.
 
 - Zalecane minimum to 50 GB, a maksimum to rozmiar dysku.
-- Zmień rozmiar puli poleceniem `rdc datastore resize` po odmontowaniu wszystkich repozytoriów.
+- [Powiększaj pulę](/pl/docs/setup-datastore#grow-a-datastore) ręcznie. Ta z konfiguracji maszyny rośnie w trakcie używania, a dodatkowa lokalna po zatrzymaniu.
 - Pula wymaga **jądra Linux 6.1 lub nowszego**.
 
 Każde repozytorium ma maksymalny rozmiar ustawiany przy tworzeniu, domyślnie 10 GB. Zmień go ręcznie poleceniem `rdc repo resize` albo ustaw [zasady automatycznego rozmiaru](/pl/docs/repositories-storage#automatic-size-policy), aby maszyna powiększała je w trakcie działania do wyraźnie określonego pułapu. Automatycznie rosną tylko repozytoria, nigdy pula. Repozytorium zajmuje tylko tyle miejsca, ile zapisano, a polecenie [`repo trim`](/pl/docs/repositories-storage#reclaim-space-with-trim) zwraca zwolnione miejsce do puli. Przydziały mogą w sumie przekraczać rozmiar puli, więc obserwuj [raport o stanie pamięci masowej](/pl/docs/monitoring#storage-health).

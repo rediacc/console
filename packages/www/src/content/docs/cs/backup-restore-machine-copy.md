@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: cs
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopie mezi stroji
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Je-li repozitář připojený, odpojte ho. Pull odmítne přepsat připojený repozitář, s výjimkou repozitářů založených na adresáři.
+1. Je-li repozitář připojený, odpojte ho. Pull odmítne nahradit repozitář, který se používá, včetně repozitáře založeného na adresáři.
 2. Spusťte pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` a `--strategy` fungují stejně jako u push.
 3. Přidejte `--up`, chcete-li repozitář připojit a nasadit stejným příkazem, nebo potom spusťte `rdc repo up`.
+
+## Když může být kopie v cíli novější
+
+Push nebo pull nahradí kopii ve svém cíli jen tehdy, když je tato kopie dřívějším stavem toho, co se posílá. Tak je tomu u každé běžné aktualizace kopie a na nic se neptá.
+
+| Kopie v cíli | Co se stane |
+|-----------------------------|--------------|
+| Je to, co tam zanechal dřívější přenos odsud | Nahradí se |
+| Od té doby se tam používala nebo se na její místo dostalo něco jiného | Přenos je odmítnut dřív, než se cokoli odešle, i s `--force` |
+| Nic nedokazuje, která je starší | Odloží se stranou a přenos pokračuje |
+
+Výsledek přenosu jmenuje kopii, která byla odložena stranou, s její velikostí a časem posledního zápisu. Zůstane, dokud ji člověk neodstraní. `rdc machine health` ji hlásí a hlásí i odmítnuté přenosy, s návratovým kódem 1, dokud někdo nerozhodne. Na stroji, který kopii uchovává, tento příkaz zobrazí každou z nich spolu s příkazy, které ji vrátí nebo odstraní:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+První přenos po aktualizaci může jednou odložit kopii stranou, protože žádný dřívější po sobě nezanechal záznam. Pro každý repozitář se uchovává jedna taková kopie. Když jsou pochybnosti o druhé, přenos je odmítnut.
+
+Spuštění záložní kopie (standby) se počítá jako její použití a další push do ní je odmítnut. Chcete-li ji vyzkoušet, vytvořte tam její fork a spusťte fork.
+
+Zápis se počítá podle svého času. rdc nevidí zápis, který vrátí souboru v repozitáři založeném na adresáři přesně jeho starý čas, což umí `rsync --inplace -t` nebo kontejner VeraCrypt.
+
+Pull předem nekontroluje volné místo. Na stroji, který stahuje, ho potřebuje až tolik, kolik je velikost repozitáře. Když se disk zaplní, pull selže, to, co stáhl, se odstraní a tamní kopie zůstane, jak byla.
+
+Rozhoduje o tom rdc, které přenos spouští, proto každý počítač a každá úloha, která provádí push, potřebuje aktuální rdc.
 
 ## Co po sobě push zanechal
 

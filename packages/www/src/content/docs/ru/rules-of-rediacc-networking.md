@@ -9,7 +9,7 @@ subcategory: workloads
 order: 5.1
 language: ru
 sourceHash: "14e2002d10d33c8b"
-sourceCommit: "1afcd90e5ab6624bd345bced25349c622c47c5e9"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Правила сети
@@ -61,7 +61,7 @@ volumes:
 ```
 
 - Снимки охватывают весь репозиторий, включая данные в bind mount.
-- Хранилище данных это пул фиксированного размера. `rdc machine status <machine> --system` показывает свободное место. Чтобы увеличить его, см. [Увеличение хранилища данных](/ru/docs/setup-datastore#grow-a-datastore).
+- Хранилище данных это пул фиксированного размера. `rdc machine status <machine> --system` показывает свободное место. Как увеличить пул, описано в разделе [Увеличение хранилища данных](/ru/docs/setup-datastore#grow-a-datastore).
 
 ## Связанные материалы
 

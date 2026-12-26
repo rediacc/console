@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sv
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopior mellan maskiner
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Avmontera repositoryt om det är monterat. Pull vägrar att skriva över ett monterat repository, utom sådana som bygger på kataloger.
+1. Avmontera repositoryt om det är monterat. Pull vägrar att ersätta ett repository som används, även ett katalogbaserat.
 2. Kör pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` och `--strategy` fungerar som för push.
 3. Ange `--up` för att montera och driftsätta i samma kommando, eller kör `rdc repo up` efteråt.
+
+## När kopian på målet kan vara nyare
+
+En push eller pull ersätter kopian på målet bara när den kopian är ett tidigare tillstånd av det som skickas. Varje vanlig uppdatering är ett sådant fall, och ingen fråga ställs.
+
+| Kopian på målet | Vad som händer |
+|-----------------------------|--------------|
+| Är det som en tidigare överföring härifrån lämnade där | Ersätts |
+| Har använts där sedan dess, eller något annat har satts i dess ställe | Överföringen nekas innan något skickas, även med `--force` |
+| Ingenting visar vilken som är äldst | Läggs undan, och överföringen fortsätter |
+
+Resultatet av överföringen namnger en kopia som lades undan, med dess storlek och senaste skrivning. Den ligger kvar tills en person tar bort den. `rdc machine health` rapporterar den, och rapporterar även nekade överföringar, med slutkod 1 tills någon har beslutat. På maskinen som har kopian visar detta varje sådan kopia med de kommandon som hämtar tillbaka eller tar bort den:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Den första överföringen efter en uppdatering kan lägga undan en kopia en gång, eftersom ingen tidigare har lämnat någon anteckning. En kopia sparas för varje repository. När en andra är osäker nekas överföringen.
+
+Att starta en standby räknas som att använda den, och nästa push till den nekas. Vill du prova en standby forkar du kopian där och startar forken.
+
+En skrivning räknas efter sin tidpunkt. rdc ser inte en skrivning som ger en fil i ett katalogbaserat repository exakt sin gamla tid tillbaka, vilket `rsync --inplace -t` eller en VeraCrypt-container kan göra.
+
+En pull kontrollerar inte det lediga utrymmet först. Den behöver upp till repositoryts storlek på maskinen som hämtar. Blir disken full misslyckas pull, det hämtade tas bort och kopian där förblir som den var.
+
+Det rdc som startar överföringen avgör detta, så varje dator och varje jobb som kör push behöver ett aktuellt rdc.
 
 ## Se vad en push lämnade
 

@@ -8,7 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: lt
-sourceHash: "8b5c69a747065ee2"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Duomenų talpyklos
@@ -27,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Duomenų talpyklos didinimas
 
-Dydį keiskite neatjungę, nurodydami duomenų talpyklą, kurią išveda `rdc datastore list`:
+Papildomos vietinės duomenų talpyklos, t. y. tokios, kurią išveda `rdc datastore list`, dydis keičiamas jai neveikiant. Sustabdykite jos saugyklas, atjunkite ją, pakeiskite dydį ir vėl prijunkite:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Jei dydžio keitimas nutraukiamas, dar kartą įvykdykite tą pačią komandą. Ji užbaigs tai, kas liko.
+
+Ceph duomenų talpyklą galima tik didinti, ir ji didinama prijungta. Šią komandą įvykdykite ją laikančiame įrenginyje:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Duomenų talpyklos, kurią sukuria `rdc machine setup`, tame sąraše nėra. Padidinkite ją neatjungę, pačiame įrenginyje:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Saugyklų tomai duomenų talpykloje didinami atskirai komanda `rdc repo expand` (veikiančios) arba `rdc repo resize` (sustabdytos).
@@ -64,9 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Parodyti būseną | `rdc datastore status <datastore>` |
 | Prijungti prie kito įrenginio | `rdc datastore attach <datastore> --to <machine>` |
+| Perimti iš įrenginio, kurio nebėra | `rdc datastore attach <datastore> --to <machine> --force` |
 | Atjungti nuo įrenginio | `rdc datastore detach <datastore>` |
 | Sukurti duomenų talpyklos atšaką | `rdc datastore fork <datastore> --tag <tag>` |
 | Ištrinti | `rdc datastore delete <datastore>` |
+
+Ceph duomenų talpykla vienu metu priklauso tik vienam įrenginiui. `--force` atkerta senajam įrenginiui prieigą, o sugrįžęs jis duomenų talpyklos nebeliečia. Tam kiekviename duomenų talpyklą naudojančiame įrenginyje reikia naujausios versijos: kiekvieną atnaujinkite su `rdc machine setup <machine>` ir vieną kartą paleiskite iš naujo. Senesnė versija nežino, kieno yra duomenų talpykla, ir gali ją prijungti antrą kartą, o tai sunaikina duomenis. Be to, visoms savo duomenų talpykloms ji naudoja vieną Ceph ryšį, todėl atkirtus ją nuo vienos, sustoja ir kitos.
+
+Kai joks įrenginys neįrašytas kaip savininkas, duomenų talpyklą paskutinė galėjo naudoti senesnė versija, ir vien `--force` atmetamas. `--old-machine-is-gone` pridėkite tik tada, kai tas įrenginys lieka išjungtas arba daugiau niekada nepaleis savo senos versijos. Atšakos negalima perimti iš įrenginio, kurio nebėra: sukurkite naują jos pirminės saugyklos atšaką.
+
+Kiekvieno įrenginio Ceph raktui reikia teisių `mon 'profile rbd'` ir `osd 'profile rbd pool=<pool>'`. Su siauresniu raktu duomenų talpykla po paleidimo iš naujo lieka atjungta, o `--force` atmetamas.
 
 ## Susiję puslapiai
 

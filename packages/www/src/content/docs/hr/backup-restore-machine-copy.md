@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hr
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopije između strojeva
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Ako je repozitorij montiran, daemontirajte ga. Pull odbija prepisati montiran repozitorij, osim repozitorija temeljenih na direktoriju.
+1. Ako je repozitorij montiran, daemontirajte ga. Pull odbija zamijeniti repozitorij koji je u upotrebi, uključujući repozitorij temeljen na direktoriju.
 2. Pokrenite pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` i `--strategy` isti su kao kod pusha.
 3. Dodajte `--up` da istom naredbom montirate i postavite repozitorij ili nakon toga pokrenite `rdc repo up`.
+
+## Kad bi kopija na odredištu mogla biti novija
+
+Push ili pull zamjenjuje kopiju na svojem odredištu samo kad je ta kopija ranije stanje onoga što se šalje. Tako je pri svakom uobičajenom osvježavanju i ne postavlja se nikakvo pitanje.
+
+| Kopija na odredištu | Što se događa |
+|-----------------------------|--------------|
+| Ona je ono što je ondje ostavio raniji prijenos odavde | Zamjenjuje se |
+| Otad je ondje korištena ili je na njezino mjesto stavljeno nešto drugo | Prijenos se odbija prije nego što se išta pošalje, i uz `--force` |
+| Ništa ne dokazuje koja je starija | Sklanja se na stranu, a prijenos se nastavlja |
+
+Rezultat prijenosa navodi kopiju koja je sklonjena na stranu, s njezinom veličinom i posljednjim zapisom. Ona ostaje dok je osoba ne izbriše. `rdc machine health` prijavljuje je, a prijavljuje i odbijene prijenose, s izlaznim kodom 1 dok netko ne odluči. Na stroju koji drži kopiju ovo prikazuje svaku takvu kopiju s naredbama koje je vraćaju ili brišu:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Prvi prijenos nakon ažuriranja može jednom skloniti kopiju na stranu, jer nijedan raniji nije ostavio zapis. Za svaki se repozitorij čuva jedna kopija. Kad je druga upitna, prijenos se odbija.
+
+Pokretanje pričuvne (standby) kopije računa se kao njezino korištenje i sljedeći push na nju se odbija. Da biste isprobali pričuvnu kopiju, ondje napravite fork kopije i pokrenite fork.
+
+Zapis se računa prema svom vremenu. rdc ne vidi zapis koji datoteci u repozitoriju temeljenom na direktoriju vraća točno njezino staro vrijeme, kao što to mogu `rsync --inplace -t` ili VeraCrypt spremnik.
+
+Pull ne provjerava unaprijed slobodan prostor. Na stroju koji povlači potrebno mu je do veličine repozitorija. Kad se disk napuni, pull ne uspijeva, ono što je dohvatio uklanja se, a tamošnja kopija ostaje kakva je bila.
+
+To odlučuje rdc koji pokreće prijenos, stoga svako računalo i svaki posao koji šalje push trebaju aktualan rdc.
 
 ## Pogledajte što je push ostavio
 

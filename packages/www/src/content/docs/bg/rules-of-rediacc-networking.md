@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: bg
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Мрежови правила
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Моментните снимки обхващат цялото хранилище, включително данните в bind mount.
-- Хранилището за данни е пул с фиксиран размер. `rdc machine status <machine> --system` показва свободното място, а `rdc datastore resize` го увеличава. Вижте [Хранилища за данни](/bg/docs/setup-datastore).
+- Хранилището за данни е пул с фиксиран размер. `rdc machine status <machine> --system` показва свободното място. За да го увеличите, вижте [Разширяване на хранилище за данни](/bg/docs/setup-datastore#grow-a-datastore).
 
 ## Свързани теми
 

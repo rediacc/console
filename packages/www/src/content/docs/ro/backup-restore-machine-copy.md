@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ro
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Copii între sisteme
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Demontați depozitul dacă este montat. Pull refuză să suprascrie un depozit montat, cu excepția celor bazate pe directoare.
+1. Demontați depozitul dacă este montat. Pull refuză să înlocuiască un depozit aflat în uz, inclusiv unul bazat pe directoare.
 2. Rulați pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` și `--strategy` funcționează ca la push.
 3. Adăugați `--up` pentru montare și implementare în aceeași comandă sau rulați apoi `rdc repo up`.
+
+## Când copia de la destinație poate fi mai nouă
+
+Un push sau un pull înlocuiește copia de la destinație numai când aceasta este o stare anterioară a ceea ce se trimite. Orice reîmprospătare obișnuită este un astfel de caz și nu se întreabă nimic.
+
+| Copia de la destinație | Ce se întâmplă |
+|-----------------------------|--------------|
+| Este ce a lăsat acolo un transfer anterior de aici | Este înlocuită |
+| A fost folosită acolo între timp sau altceva a fost pus în locul ei | Transferul este refuzat înainte să se trimită ceva, chiar și cu `--force` |
+| Nimic nu dovedește care dintre ele este mai veche | Este pusă deoparte, iar transferul continuă |
+
+Rezultatul transferului numește copia pusă deoparte, cu dimensiunea și ultima scriere. Ea rămâne până când o persoană o șterge. `rdc machine health` o raportează și raportează și transferurile refuzate, cu codul de ieșire 1 până când cineva decide. Pe sistemul care păstrează copia, comanda următoare arată fiecare astfel de copie, cu comenzile care o readuc sau o șterg:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Primul transfer după o actualizare poate pune deoparte o copie o singură dată, pentru că niciun transfer anterior nu a lăsat o înregistrare. Se păstrează o singură copie pentru fiecare depozit. Când o a doua este în dubiu, transferul este refuzat.
+
+Pornirea unui standby contează ca utilizare a lui, iar următorul push către el este refuzat. Pentru a încerca un standby, faceți acolo un fork al copiei și porniți forkul.
+
+O scriere se ia în calcul după momentul ei. rdc nu vede o scriere care îi redă unui fișier dintr-un depozit bazat pe directoare exact momentul vechi, cum pot face `rsync --inplace -t` sau un container VeraCrypt.
+
+Un pull nu verifică mai întâi spațiul liber. Pe sistemul care face pull poate fi nevoie de spațiu până la dimensiunea depozitului. Când discul se umple, pull eșuează, ce a adus este eliminat, iar copia de acolo rămâne cum era.
+
+Decide rdc-ul care pornește transferul, așa că fiecare calculator și fiecare job care face push are nevoie de un rdc actual.
 
 ## Ce lasă un push
 

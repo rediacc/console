@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: tr
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Veri Depoları
@@ -38,7 +38,7 @@ rdc datastore attach ds-server-1 --to server-1
 
 Yeniden boyutlandırma yarıda kesilirse aynı komutu yeniden çalıştırın. Komut kalan işi tamamlar.
 
-Ceph üzerindeki bir veri deposu yalnızca büyür ve bağlıyken büyür. Bunu, onu tutan makinede çalıştırın:
+Ceph üzerindeki bir veri deposu yalnızca büyür ve bağlıyken büyür. Bu komutu veri deposunu tutan makinede çalıştırın:
 
 ```bash
 sudo renet datastore expand --name ds-server-1 --size 200G
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | Bir veri deposunu fork'lama | `rdc datastore fork <datastore> --tag <tag>` |
 | Silme | `rdc datastore delete <datastore>` |
 
-Ceph üzerindeki bir datastore aynı anda tek bir makineye aittir. `--force` eski makineyi dışarıda bırakır; makine geri döndüğünde datastore'a dokunmaz. Önce datastore'u kullanan her makineyi `rdc machine setup <machine>` ile güncelleyin ve bir kez yeniden başlatın. Eski bir sürüm datastore'un kime ait olduğunu bilmez ve tüm datastore'ları için tek bir Ceph bağlantısı kullanır; birinden dışlanması diğerlerini de durdurur. Her makinenin Ceph anahtarı `mon 'profile rbd'` ve `osd 'profile rbd pool=<pool>'` yetkilerine ihtiyaç duyar. Daha dar bir anahtarla datastore yeniden başlatmadan sonra ayrılmış kalır ve `--force` reddedilir.
+Ceph üzerindeki bir veri deposu aynı anda tek bir makineye aittir. `--force` eski makineyi dışarıda bırakır ve o makine geri döndüğünde veri deposuna dokunmaz. Bunun için veri deposunu kullanan her makinede güncel bir sürüm gerekir: her birini `rdc machine setup <machine>` ile güncelleyin ve bir kez yeniden başlatın. Eski bir sürüm veri deposunun kime ait olduğunu bilmez ve onu ikinci kez bağlayabilir; bu da veriyi yok eder. Ayrıca tüm veri depoları için tek bir Ceph bağlantısı kullanır; bu yüzden onu birinden dışlamak diğerlerini de durdurur.
+
+Sahip olarak hiçbir makine kayıtlı değilse veri deposunu en son eski bir sürüm kullanmış olabilir ve tek başına `--force` reddedilir. `--old-machine-is-gone` seçeneğini yalnızca o makine kapalı kalacaksa veya eski sürümünü bir daha asla başlatmayacaksa ekleyin. Bir fork, artık olmayan bir makineden devralınamaz: üst veri deposunun yeni bir fork'unu oluşturun.
+
+Her makinenin Ceph anahtarı `mon 'profile rbd'` ve `osd 'profile rbd pool=<pool>'` yetkilerine ihtiyaç duyar. Daha dar bir anahtarla veri deposu yeniden başlatmadan sonra ayrılmış kalır ve `--force` reddedilir.
 
 ## İlgili sayfalar
 

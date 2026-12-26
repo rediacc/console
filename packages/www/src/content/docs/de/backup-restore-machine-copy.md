@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: de
-sourceHash: "5dd0a8dd9f858783"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Maschine-zu-Maschine-Kopien
@@ -45,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Hängen Sie das Repository aus, falls es eingebunden ist. Pull weigert sich, ein eingebundenes Repository zu überschreiben, außer bei verzeichnisbasierten.
+1. Hängen Sie das Repository aus, falls es eingebunden ist. Pull weigert sich, ein Repository zu ersetzen, das in Benutzung ist, auch ein verzeichnisbasiertes.
 2. Führen Sie den Pull aus. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` und `--strategy` entsprechen dem Push.
 3. Mit `--up` binden Sie ein und stellen im selben Befehl bereit, oder führen danach `rdc repo up` aus.
+
+## Wenn die Kopie am Ziel neuer sein könnte
+
+Ein Push oder Pull ersetzt die Kopie an seinem Ziel nur, wenn diese Kopie ein früherer Stand dessen ist, was gesendet wird. Jede gewöhnliche Aktualisierung ist ein solcher Fall, und es wird nichts gefragt.
+
+| Die Kopie am Ziel | Was passiert |
+|-----------------------------|--------------|
+| Ist das, was eine frühere Übertragung von hier dort hinterlassen hat | Wird ersetzt |
+| Wurde seitdem dort benutzt, oder etwas anderes wurde an ihre Stelle gesetzt | Die Übertragung wird abgelehnt, bevor etwas gesendet wird, auch mit `--force` |
+| Nichts belegt, welche älter ist | Wird beiseitegelegt, und die Übertragung läuft weiter |
+
+Das Ergebnis der Übertragung nennt eine beiseitegelegte Kopie mit ihrer Größe und dem letzten Schreibzugriff. Sie bleibt, bis ein Mensch sie löscht. `rdc machine health` meldet sie, und es meldet auch abgelehnte Übertragungen, mit Exit-Code 1, bis jemand entscheidet. Auf der Maschine, die die Kopie hält, zeigt dies jede davon mit den Befehlen, die sie zurückholen oder löschen:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Die erste Übertragung nach einem Update kann eine Kopie einmal beiseitelegen, weil keine frühere einen Eintrag hinterlassen hat. Für jedes Repository wird eine Kopie aufbewahrt. Steht eine zweite in Zweifel, wird die Übertragung abgelehnt.
+
+Das Starten eines Standbys zählt als Benutzung, und der nächste Push dorthin wird abgelehnt. Um ein Standby auszuprobieren, forken Sie die Kopie dort und starten Sie den Fork.
+
+Ein Schreibzugriff zählt nach seinem Zeitpunkt. rdc erkennt keinen, der einer Datei in einem verzeichnisbasierten Repository genau ihren alten Zeitstempel zurückgibt, wie es `rsync --inplace -t` oder ein VeraCrypt-Container können.
+
+Ein Pull prüft den freien Platz nicht vorab. Er braucht auf der Maschine, die abholt, bis zur Größe des Repositorys. Läuft die Platte voll, schlägt der Pull fehl, das Abgeholte wird entfernt, und die Kopie dort bleibt, wie sie war.
+
+Das rdc, das die Übertragung startet, entscheidet darüber. Daher braucht jeder Computer und jeder Job, der pusht, ein aktuelles rdc.
 
 ## Sehen, was ein Push hinterlassen hat
 

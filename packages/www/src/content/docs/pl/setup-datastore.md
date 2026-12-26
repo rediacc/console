@@ -8,7 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: pl
-sourceHash: "8b5c69a747065ee2"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Magazyny danych
@@ -27,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Powiększanie magazynu danych
 
-Zmień rozmiar w trakcie działania, podając nazwę magazynu, którą wyświetla `rdc datastore list`:
+Rozmiar dodatkowego lokalnego magazynu danych, czyli takiego, który wyświetla `rdc datastore list`, zmienia się po zatrzymaniu. Zatrzymaj jego repozytoria, odłącz go, zmień rozmiar i podłącz ponownie:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Jeśli zmiana rozmiaru zostanie przerwana, uruchom to samo polecenie jeszcze raz. Dokończy to, co zostało.
+
+Magazyn danych na Ceph można tylko powiększać i powiększa się go, gdy jest podłączony. Uruchom to na maszynie, która go trzyma:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Magazynu danych, który tworzy `rdc machine setup`, nie ma na tej liście. Powiększ go w trakcie używania, na samej maszynie:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Woluminy repozytoriów wewnątrz magazynu danych powiększa się osobno poleceniem `rdc repo expand` (działające) lub `rdc repo resize` (zatrzymane).
@@ -64,9 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Pokaż stan | `rdc datastore status <datastore>` |
 | Podłącz do innej maszyny | `rdc datastore attach <datastore> --to <machine>` |
+| Przejmij po maszynie, której już nie ma | `rdc datastore attach <datastore> --to <machine> --force` |
 | Odłącz od maszyny | `rdc datastore detach <datastore>` |
 | Zrób fork magazynu danych | `rdc datastore fork <datastore> --tag <tag>` |
 | Usuń | `rdc datastore delete <datastore>` |
+
+Magazyn danych na Ceph należy w danej chwili do jednej maszyny. `--force` odcina starą maszynę, a gdy ona wróci, zostawia magazyn danych w spokoju. Wymaga to aktualnej wersji na każdej maszynie, która korzysta z magazynu danych: zaktualizuj każdą poleceniem `rdc machine setup <machine>` i raz ją uruchom ponownie. Starsza wersja nie wie, do kogo należy magazyn danych, i może zamontować go drugi raz, co niszczy dane. Używa też jednego połączenia Ceph dla wszystkich swoich magazynów danych, więc odcięcie jej od jednego zatrzymuje także pozostałe.
+
+Gdy żadna maszyna nie jest zapisana jako właściciel, magazynu danych mogła ostatnio używać starsza wersja i samo `--force` zostaje odrzucone. Dodaj `--old-machine-is-gone` tylko wtedy, gdy tamta maszyna pozostaje wyłączona lub nigdy więcej nie uruchomi swojej starej wersji. Forka nie można przejąć po maszynie, której już nie ma: utwórz nowy fork z jego oryginału.
+
+Klucz Ceph każdej maszyny potrzebuje uprawnień (caps) `mon 'profile rbd'` i `osd 'profile rbd pool=<pool>'`. Z węższym kluczem magazyn danych po restarcie pozostaje odłączony, a `--force` zostaje odrzucone.
 
 ## Powiązane
 

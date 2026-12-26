@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: fi
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Verkkosäännöt
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Tilannevedokset kattavat koko säilön, myös bind-liitetyt tiedot.
-- Tietovarasto on kiinteän kokoinen varanto. `rdc machine status <machine> --system` näyttää vapaan tilan, ja `rdc datastore resize` kasvattaa sitä. Katso [Tietovarastot](/fi/docs/setup-datastore).
+- Tietovarasto on kiinteän kokoinen varanto. `rdc machine status <machine> --system` näyttää vapaan tilan. Varannon suurentamisesta kerrotaan kohdassa [Kasvata tietovarastoa](/fi/docs/setup-datastore#grow-a-datastore).
 
 ## Aiheeseen liittyvää
 

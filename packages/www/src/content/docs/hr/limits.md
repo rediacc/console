@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: hr
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Ograničenja i kvote
@@ -36,7 +37,7 @@ Na strojevima s 32 GB RAM-a i 500 GB pohrane obično radi 100 ili više repozito
 Spremište podataka je pool stalne veličine koji se stvara pri postavljanju stroja. Nikada ne raste samo od sebe.
 
 - Preporučeni je minimum 50 GB, a maksimum je veličina diska.
-- Veličinu poola promijenite s `rdc datastore resize` nakon odmontiranja svih repozitorija.
+- [Povećajte pool](/hr/docs/setup-datastore#grow-a-datastore) ručno. Onaj iz postavljanja stroja raste dok je u upotrebi, a dodatni lokalni dok ne radi.
 - Pool zahtijeva **jezgra Linux 6.1 ili novija**.
 
 Svaki repozitorij ima najveću veličinu određenu pri stvaranju, zadano 10 GB. Promijenite je ručno s `rdc repo resize` ili postavite [pravilo automatske veličine](/hr/docs/repositories-storage#automatic-size-policy) kako bi ga stroj povećavao tijekom rada do izričito zadane gornje granice. Automatski rastu samo repozitoriji, nikada pool. Repozitorij zauzima samo ono što je zapisano, a [`repo trim`](/hr/docs/repositories-storage#reclaim-space-with-trim) vraća oslobođeni prostor u pool. Zbroj kvota može biti veći od poola, stoga pratite [izvješće o ispravnosti pohrane](/hr/docs/monitoring#storage-health).

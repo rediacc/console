@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: ko
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # 데이터스토어
@@ -44,7 +44,7 @@ Ceph의 데이터스토어는 늘리기만 할 수 있으며, 연결된 상태�
 sudo renet datastore expand --name ds-server-1 --size 200G
 ```
 
-`rdc machine setup`이 만드는 데이터스토어는 이 목록에 없습니다. 사용 중인 상태에서 머신에서 직접 확장합니다.
+`rdc machine setup`이 만드는 데이터스토어는 이 목록에 없습니다. 사용 중인 상태로 해당 머신에서 직접 확장합니다.
 
 ```bash
 sudo renet datastore expand --path /mnt/rediacc --size 200G
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | 데이터스토어 포크 | `rdc datastore fork <datastore> --tag <tag>` |
 | 삭제 | `rdc datastore delete <datastore>` |
 
-Ceph의 데이터스토어는 한 번에 한 머신에만 속합니다. `--force`는 이전 머신을 차단하며, 그 머신은 돌아와도 데이터스토어를 건드리지 않습니다. 먼저 데이터스토어를 쓰는 모든 머신을 `rdc machine setup <machine>`으로 업데이트하고 한 번 재시작하세요. 이전 버전은 데이터스토어의 주인을 알지 못하고 모든 데이터스토어에 Ceph 연결 하나를 쓰므로, 하나에서 차단되면 나머지도 멈춥니다. 각 머신의 Ceph 키에는 `mon 'profile rbd'` 및 `osd 'profile rbd pool=<pool>'` 권한이 필요합니다. 권한이 더 좁은 키로는 재시작 후 데이터스토어가 분리된 상태로 남고 `--force`가 거부됩니다.
+Ceph의 데이터스토어는 한 번에 한 머신에만 속합니다. `--force`는 이전 머신을 차단하며, 그 머신은 돌아와도 데이터스토어를 건드리지 않습니다. 이를 위해서는 데이터스토어를 쓰는 모든 머신이 최신 버전이어야 합니다. 각 머신을 `rdc machine setup <machine>`으로 업데이트하고 한 번 재시작하세요. 이전 버전은 데이터스토어가 누구의 것인지 알지 못해 두 번째로 마운트할 수 있으며, 그러면 데이터가 파괴됩니다. 또한 모든 데이터스토어에 Ceph 연결 하나를 쓰므로, 하나에서 차단되면 나머지도 멈춥니다.
+
+소유자로 기록된 머신이 없으면 이전 버전이 마지막으로 그 데이터스토어를 사용했을 수 있으며, `--force`만으로는 거부됩니다. `--old-machine-is-gone`은 그 머신이 계속 꺼져 있거나 이전 버전을 다시는 시작하지 않는 경우에만 추가하세요. 사라진 머신에서는 포크를 넘겨받을 수 없습니다. 부모에서 새 포크를 만드세요.
+
+각 머신의 Ceph 키에는 `mon 'profile rbd'` 및 `osd 'profile rbd pool=<pool>'` 권한이 필요합니다. 권한이 더 좁은 키로는 재시작 후 데이터스토어가 분리된 상태로 남고 `--force`가 거부됩니다.
 
 ## 관련 문서
 

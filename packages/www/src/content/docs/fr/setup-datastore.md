@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: fr
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastores
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | Forker un datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Supprimer | `rdc datastore delete <datastore>` |
 
-Un datastore sur Ceph appartient à une seule machine à la fois. `--force` exclut l'ancienne machine et, à son retour, elle ne touche plus au datastore. Mettez d'abord à jour chaque machine qui utilise le datastore avec `rdc machine setup <machine>`, puis redémarrez-la une fois. Une version plus ancienne ne sait pas à qui il appartient et utilise une seule connexion Ceph pour tous ses datastores : l'exclure de l'un arrête aussi les autres. La clé Ceph de chaque machine a besoin des droits `mon 'profile rbd'` et `osd 'profile rbd pool=<pool>'`. Avec une clé plus restreinte, le datastore reste détaché après un redémarrage et `--force` est refusé.
+Un datastore sur Ceph appartient à une seule machine à la fois. `--force` exclut l'ancienne machine et, à son retour, elle ne touche plus au datastore. Il faut pour cela une version actuelle sur chaque machine qui utilise le datastore : mettez chacune à jour avec `rdc machine setup <machine>` et redémarrez-la une fois. Une version plus ancienne ne sait pas à qui est le datastore et peut le monter une seconde fois, ce qui détruit les données. Elle utilise aussi une seule connexion Ceph pour tous ses datastores : l'exclure de l'un arrête donc aussi les autres.
+
+Quand aucune machine n'est inscrite comme propriétaire, il se peut qu'une version plus ancienne ait utilisé le datastore en dernier, et `--force` seul est refusé. N'ajoutez `--old-machine-is-gone` que si cette machine reste éteinte ou ne redémarre jamais son ancienne version. Un fork ne peut pas être repris à une machine disparue : créez un nouveau fork de son parent.
+
+La clé Ceph de chaque machine a besoin des droits `mon 'profile rbd'` et `osd 'profile rbd pool=<pool>'`. Avec une clé plus restreinte, un datastore reste détaché après un redémarrage, et `--force` est refusé.
 
 ## Voir aussi
 

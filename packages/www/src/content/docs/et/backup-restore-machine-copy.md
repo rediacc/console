@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: et
-sourceHash: "5dd0a8dd9f858783"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Masinatevahelised koopiad
@@ -45,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Eemalda hoidla haakimine, kui see on haagitud. Pull keeldub haagitud hoidla ülekirjutamisest, välja arvatud kataloogipõhised.
+1. Eemalda hoidla haakimine, kui see on haagitud. Pull keeldub asendamast kasutusel olevat hoidlat, sealhulgas kataloogipõhist.
 2. Käivita pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` ja `--strategy` vastavad pushile.
 3. Anna `--up`, et haakida ja juurutada samas käsus, või käivita pärast `rdc repo up`.
+
+## Kui sihtkohas olev koopia võib olla uuem
+
+Push või pull asendab sihtkohas oleva koopia ainult siis, kui see koopia on saadetava varasem olek. Iga tavaline värskendamine on just selline ja midagi ei küsita.
+
+| Sihtkohas olev koopia | Mis juhtub |
+|-----------------------------|--------------|
+| On see, mille varasem ülekanne siit sinna jättis | Asendatakse |
+| Seda on seal vahepeal kasutatud või selle asemele on pandud midagi muud | Ülekanne lükatakse tagasi enne, kui midagi saadetakse, ka lipuga `--force` |
+| Miski ei tõesta, kumb on vanem | Tõstetakse kõrvale ja ülekanne jätkub |
+
+Ülekande tulemus nimetab kõrvale tõstetud koopia koos selle suuruse ja viimase kirjutamisega. See jääb alles, kuni inimene selle kustutab. `rdc machine health` teatab sellest ja teatab ka tagasi lükatud ülekannetest, väljumiskoodiga 1, kuni keegi otsustab. Masinas, mis koopiat hoiab, näitab see iga koopiat koos käskudega, mis selle tagasi toovad või kustutavad:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Esimene ülekanne pärast uuendust võib ühe korra koopia kõrvale tõsta, sest ükski varasem ülekanne ei jätnud kirjet. Iga hoidla kohta hoitakse alles üks koopia. Kui ka teine on kahtluse all, lükatakse ülekanne tagasi.
+
+Ootekoopia käivitamine loetakse selle kasutamiseks ja järgmine push sellele lükatakse tagasi. Ootekoopia proovimiseks tee seal koopiast hargnemine ja käivita hargnemine.
+
+Kirjutamist arvestatakse selle aja järgi. rdc ei näe kirjutamist, mis annab kataloogipõhise hoidla failile tagasi täpselt selle vana ajatempli, nagu võivad teha `rsync --inplace -t` või VeraCrypti konteiner.
+
+Pull ei kontrolli enne vaba ruumi. See vajab tõmbavas masinas kuni hoidla suuruse jagu ruumi. Kui ketas saab täis, pull ebaõnnestub, allalaaditu eemaldatakse ja seal olev koopia jääb endiseks.
+
+Selle üle otsustab see rdc, mis ülekande alustab, seega vajab iga arvuti ja iga pushi tegev töö ajakohast rdc-d.
 
 ## Vaata, mida push jättis
 

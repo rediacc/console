@@ -8,7 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: el
-sourceHash: "8b5c69a747065ee2"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastore
@@ -27,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Επέκταση ενός datastore
 
-Αλλάξτε το μέγεθος χωρίς διακοπή, με το όνομα του datastore όπως το εμφανίζει το `rdc datastore list`:
+Ένα πρόσθετο τοπικό datastore, δηλαδή ένα από αυτά που εμφανίζει το `rdc datastore list`, αλλάζει μέγεθος εκτός λειτουργίας. Σταματήστε τα αποθετήριά του, αποσυνδέστε το, αλλάξτε το μέγεθός του και συνδέστε το ξανά:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Αν μια αλλαγή μεγέθους διακοπεί, εκτελέστε ξανά την ίδια εντολή. Ολοκληρώνει ό,τι είχε μείνει.
+
+Ένα datastore στο Ceph μόνο μεγαλώνει, και μεγαλώνει ενώ είναι συνδεδεμένο. Εκτελέστε το εξής στο μηχάνημα που το κρατά:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Το datastore που δημιουργεί το `rdc machine setup` δεν βρίσκεται σε αυτή τη λίστα. Επεκτείνετέ το ενώ χρησιμοποιείται, πάνω στο ίδιο το μηχάνημα:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Οι τόμοι των αποθετηρίων μέσα στο datastore επεκτείνονται ξεχωριστά με `rdc repo expand` (ενώ εκτελούνται) ή `rdc repo resize` (σταματημένα).
@@ -64,9 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Εμφάνιση κατάστασης | `rdc datastore status <datastore>` |
 | Σύνδεση σε άλλο μηχάνημα | `rdc datastore attach <datastore> --to <machine>` |
+| Ανάληψη από μηχάνημα που δεν υπάρχει πια | `rdc datastore attach <datastore> --to <machine> --force` |
 | Αποσύνδεση από το μηχάνημά του | `rdc datastore detach <datastore>` |
 | Fork ενός datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Διαγραφή | `rdc datastore delete <datastore>` |
+
+Ένα datastore στο Ceph ανήκει σε ένα μηχάνημα κάθε φορά. Το `--force` αποκλείει το παλιό μηχάνημα από τον αποθηκευτικό χώρο, και όταν εκείνο επιστρέψει, δεν αγγίζει το datastore. Αυτό προϋποθέτει τρέχουσα έκδοση σε κάθε μηχάνημα που χρησιμοποιεί το datastore: ενημερώστε το καθένα με `rdc machine setup <machine>` και επανεκκινήστε το μία φορά. Μια παλαιότερη έκδοση δεν ξέρει σε ποιον ανήκει το datastore και μπορεί να το προσαρτήσει δεύτερη φορά, κάτι που καταστρέφει τα δεδομένα. Επίσης χρησιμοποιεί μία σύνδεση Ceph για όλα τα datastore της, οπότε ο αποκλεισμός της από το ένα σταματά και τα άλλα.
+
+Όταν κανένα μηχάνημα δεν είναι καταγεγραμμένο ως κάτοχος, μπορεί το datastore να χρησιμοποιήθηκε τελευταία από παλαιότερη έκδοση, και το `--force` μόνο του απορρίπτεται. Προσθέστε `--old-machine-is-gone` μόνο όταν εκείνο το μηχάνημα μένει σβηστό ή δεν ξεκινά ποτέ ξανά την παλιά του έκδοση. Δεν μπορείτε να αναλάβετε ένα fork από ένα μηχάνημα που δεν υπάρχει πια: κάντε ένα νέο fork του γονικού του.
+
+Το κλειδί Ceph κάθε μηχανήματος χρειάζεται τα δικαιώματα `mon 'profile rbd'` και `osd 'profile rbd pool=<pool>'`. Με πιο περιορισμένο κλειδί, ένα datastore μένει αποσυνδεδεμένο μετά από επανεκκίνηση, και το `--force` απορρίπτεται.
 
 ## Σχετικά
 

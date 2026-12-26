@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: it
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastore
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | Clonare un datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Eliminare | `rdc datastore delete <datastore>` |
 
-Un datastore su Ceph appartiene a una sola macchina alla volta. `--force` esclude la vecchia macchina che, quando torna, non tocca più il datastore. Aggiorna prima ogni macchina che usa il datastore con `rdc machine setup <machine>` e riavviala una volta. Una versione precedente non sa a chi appartiene e usa una sola connessione Ceph per tutti i suoi datastore, quindi escluderla da uno ferma anche gli altri. La chiave Ceph di ogni macchina richiede i permessi `mon 'profile rbd'` e `osd 'profile rbd pool=<pool>'`. Con una chiave più ristretta il datastore resta scollegato dopo un riavvio e `--force` viene rifiutato.
+Un datastore su Ceph appartiene a una sola macchina alla volta. `--force` esclude la vecchia macchina che, quando torna, non tocca più il datastore. Per questo serve una versione attuale su ogni macchina che usa il datastore: aggiorna ciascuna con `rdc machine setup <machine>` e riavviala una volta. Una versione precedente non sa di chi è il datastore e può montarlo una seconda volta, il che distrugge i dati. Inoltre usa una sola connessione Ceph per tutti i suoi datastore, quindi escluderla da uno ferma anche gli altri.
+
+Quando nessuna macchina è registrata come proprietaria, può darsi che l'ultima a usare il datastore sia stata una versione precedente, e `--force` da solo viene rifiutato. Aggiungi `--old-machine-is-gone` solo quando quella macchina resta spenta o non avvierà mai più la sua vecchia versione. Non puoi rilevare un fork da una macchina che non c'è più: crea un nuovo fork del suo genitore.
+
+La chiave Ceph di ogni macchina richiede i permessi `mon 'profile rbd'` e `osd 'profile rbd pool=<pool>'`. Con una chiave più ristretta un datastore resta scollegato dopo un riavvio, e `--force` viene rifiutato.
 
 ## Correlati
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fr
-sourceHash: "5dd0a8dd9f858783"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Copies de machine à machine
@@ -45,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Démontez le dépôt s'il est monté. Pull refuse d'écraser un dépôt monté, sauf ceux basés sur un répertoire.
+1. Démontez le dépôt s'il est monté. Pull refuse de remplacer un dépôt en cours d'utilisation, y compris un dépôt basé sur un répertoire.
 2. Exécutez le pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` et `--strategy` correspondent à push.
 3. Passez `--up` pour monter et déployer dans la même commande, ou exécutez ensuite `rdc repo up`.
+
+## Quand la copie à la destination est peut-être plus récente
+
+Un push ou un pull ne remplace la copie à sa destination que si cette copie est un état antérieur de ce qui est envoyé. Tout rafraîchissement ordinaire en est un, et rien n'est demandé.
+
+| La copie à la destination | Ce qui se passe |
+|-----------------------------|--------------|
+| Correspond à ce qu'un transfert précédent depuis ici y a laissé | Remplacée |
+| Y a été utilisée depuis, ou autre chose a été mis à sa place | Le transfert est refusé avant que quoi que ce soit soit envoyé, même avec `--force` |
+| Rien ne prouve laquelle est la plus ancienne | Mise de côté, et le transfert se poursuit |
+
+Le résultat du transfert nomme une copie qui a été mise de côté, avec sa taille et sa dernière écriture. Elle reste là jusqu'à ce qu'une personne la supprime. `rdc machine health` la signale, et signale aussi les transferts refusés, avec le code de sortie 1 tant que personne n'a tranché. Sur la machine qui détient la copie, la commande suivante affiche chacune d'elles avec les commandes qui la rétablissent ou la suppriment :
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Le premier transfert après une mise à jour peut mettre une copie de côté une fois, parce qu'aucun transfert antérieur n'a laissé de trace. Une seule copie est conservée pour chaque dépôt. Quand il y a un doute sur une deuxième, le transfert est refusé.
+
+Démarrer une instance de secours compte comme une utilisation, et le push suivant vers elle est refusé. Pour essayer une instance de secours, forkez la copie sur place et démarrez le fork.
+
+Une écriture compte par son horodatage. rdc ne voit pas une écriture qui redonne à un fichier d'un dépôt basé sur un répertoire exactement son ancien horodatage, comme peuvent le faire `rsync --inplace -t` ou un conteneur VeraCrypt.
+
+Un pull ne vérifie pas d'abord l'espace libre. Sur la machine qui récupère, il lui faut un espace pouvant aller jusqu'à la taille du dépôt. Quand le disque se remplit, le pull échoue, ce qu'il a récupéré est supprimé, et la copie qui s'y trouve reste telle qu'elle était.
+
+C'est le rdc qui lance le transfert qui en décide : chaque ordinateur et chaque tâche qui fait un push a donc besoin d'un rdc à jour.
 
 ## Voir ce qu'un push a laissé
 

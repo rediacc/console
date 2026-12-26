@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fi
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopiointi koneelta koneelle
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Irrota säilö, jos se on liitettynä. Haku ei korvaa liitettyä säilöä, hakemistopohjaisia lukuun ottamatta.
+1. Irrota säilö, jos se on liitettynä. Haku kieltäytyy korvaamasta käytössä olevaa säilöä, myös hakemistopohjaista.
 2. Aja haku. Valitsimet `--from-machine`, `--force`, `--bwlimit`, `--delta-base` ja `--strategy` toimivat kuten lähetyksessä.
 3. Anna `--up`, jos haluat liittää ja ottaa säilön käyttöön samassa komennossa, tai aja `rdc repo up` jälkikäteen.
+
+## Kun kohteessa oleva kopio voi olla uudempi
+
+Lähetys tai haku korvaa kohteessa olevan kopion vain, kun se on aiempi tila siitä, mitä lähetetään. Jokainen tavallinen päivityskopiointi on tällainen, eikä mitään kysytä.
+
+| Kohteessa oleva kopio | Mitä tapahtuu |
+|-----------------------------|--------------|
+| On sitä, mitä aiempi siirto täältä jätti sinne | Korvataan |
+| On ollut siellä sen jälkeen käytössä, tai sen tilalle on laitettu jotain muuta | Siirto hylätään ennen kuin mitään lähetetään, myös valitsimella `--force` |
+| Mikään ei todista, kumpi on vanhempi | Siirretään syrjään, ja siirto jatkuu |
+
+Siirron tulos nimeää syrjään siirretyn kopion sekä sen koon ja viimeisimmän kirjoituksen. Kopio säilyy, kunnes ihminen poistaa sen. `rdc machine health` raportoi sen, ja se raportoi myös hylätyt siirrot paluukoodilla 1, kunnes joku tekee päätöksen. Koneella, jolla kopio on, tämä näyttää jokaisen kopion ja komennot, joilla sen saa takaisin tai poistettua:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Ensimmäinen siirto päivityksen jälkeen voi siirtää kopion syrjään kerran, koska yksikään aiempi siirto ei jättänyt merkintää. Kutakin säilöä kohden säilytetään yksi kopio. Jos toinenkin on epävarma, siirto hylätään.
+
+Valmiustilakopion käynnistäminen lasketaan sen käytöksi, ja seuraava lähetys siihen hylätään. Jos haluat kokeilla valmiustilakopiota, haarauta kopio siellä ja käynnistä haarauma.
+
+Kirjoitus huomioidaan sen ajankohdan perusteella. rdc ei huomaa kirjoitusta, joka palauttaa hakemistopohjaisen säilön tiedostolle täsmälleen sen vanhan aikaleiman, kuten `rsync --inplace -t` tai VeraCrypt-säiliö voi tehdä.
+
+Haku ei tarkista vapaata tilaa etukäteen. Se tarvitsee hakevalla koneella enintään säilön koon verran tilaa. Jos levy täyttyy, haku epäonnistuu, haettu data poistetaan ja siellä oleva kopio säilyy ennallaan.
+
+Tästä päättää se rdc, joka aloittaa siirron, joten jokainen tietokone ja jokainen lähettävä ajo tarvitsee ajantasaisen rdc:n.
 
 ## Katso, mitä lähetys jätti
 

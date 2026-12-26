@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: cs
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Limity a kvóty
@@ -38,7 +39,7 @@ Stroje s 32 GB RAM a 500 GB úložiště běžně provozují 100 i více repozit
 Datové úložiště je pool pevné velikosti vytvořený při nastavení stroje. Samo nikdy neroste.
 
 - Doporučené minimum je 50 GB, maximem je disk.
-- Velikost poolu změníte pomocí `rdc datastore resize` po odpojení všech repozitářů.
+- [Zvětšujte pool](/cs/docs/setup-datastore#grow-a-datastore) ručně. Ten z nastavení stroje roste za provozu, další místní offline.
 - Pool vyžaduje **jádro Linux 6.1 nebo novější**.
 
 Každý repozitář má maximální velikost nastavenou při vytvoření, ve výchozím stavu 10 GB. Změníte ji ručně pomocí `rdc repo resize`, nebo nastavte [pravidlo automatické velikosti](/cs/docs/repositories-storage#automatic-size-policy), aby ho stroj zvětšoval za běhu až po výslovně daný strop. Automaticky rostou jen repozitáře, nikdy pool. Repozitář zabírá jen to, co bylo zapsáno, a [`repo trim`](/cs/docs/repositories-storage#reclaim-space-with-trim) vrací uvolněné místo do poolu. Součet kvót může být větší než pool, proto sledujte [zprávu o stavu úložiště](/cs/docs/monitoring#storage-health).

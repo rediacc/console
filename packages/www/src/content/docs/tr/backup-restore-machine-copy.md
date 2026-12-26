@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: tr
-sourceHash: "5dd0a8dd9f858783"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Makineden Makineye Kopyalar
@@ -45,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Depo bağlıysa bağlantısını kesin. Pull, dizin tabanlı olanlar dışında bağlı bir deponun üzerine yazmayı reddeder.
+1. Depo bağlıysa bağlantısını kesin. Pull, dizin tabanlı olanlar dahil, kullanımda olan bir deponun yerine yenisini koymayı reddeder.
 2. Pull'u çalıştırın. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` ve `--strategy` push ile aynıdır.
 3. Aynı komutta bağlayıp dağıtmak için `--up` verin ya da sonrasında `rdc repo up` çalıştırın.
+
+## Hedefteki kopya daha yeni olabileceğinde
+
+Push veya pull, hedefteki kopyanın yerine yenisini yalnızca o kopya gönderilen şeyin daha önceki bir hali olduğunda koyar. Her olağan yenileme böyledir ve hiçbir şey sorulmaz.
+
+| Hedefteki kopya | Ne olur |
+|-----------------------------|--------------|
+| Buradan yapılan daha önceki bir aktarımın orada bıraktığı şeydir | Yerine yenisi konur |
+| O zamandan beri orada kullanıldı veya yerine başka bir şey kondu | Hiçbir şey gönderilmeden aktarım reddedilir, `--force` ile de |
+| Hangisinin daha eski olduğunu kanıtlayan bir şey yok | Kenara ayrılır ve aktarım sürer |
+
+Aktarımın sonucu, kenara ayrılan kopyanın adını, boyutu ve son yazma zamanıyla birlikte bildirir. Bir kişi silene kadar kalır. `rdc machine health` onu raporlar; reddedilen aktarımları da raporlar ve biri karar verene kadar çıkış kodu 1 olur. Kopyayı tutan makinede aşağıdaki komut, her birini geri getiren veya silen komutlarla birlikte gösterir:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Güncellemeden sonraki ilk aktarım, daha önceki hiçbir aktarım kayıt bırakmadığı için bir kez bir kopyayı kenara ayırabilir. Her depo için bir kopya saklanır. İkinci bir kopya için şüphe doğarsa aktarım reddedilir.
+
+Yedekte bekleyen bir kopyayı başlatmak onu kullanmak sayılır ve ona yapılacak bir sonraki push reddedilir. Yedekte bekleyen kopyayı denemek için orada kopyayı fork'layın ve fork'u başlatın.
+
+Bir yazma, zaman damgasına göre değerlendirilir. rdc, dizin tabanlı bir depodaki bir dosyaya tam eski zamanını geri veren bir yazmayı görmez; `rsync --inplace -t` veya bir VeraCrypt konteyneri bunu yapabilir.
+
+Pull önce boş alanı denetlemez. Çeken makinede deponun boyutu kadar alana ihtiyaç duyabilir. Disk dolarsa pull başarısız olur, indirdiği kaldırılır ve oradaki kopya olduğu gibi kalır.
+
+Buna aktarımı başlatan rdc karar verir; bu yüzden push yapan her bilgisayarın ve her işin güncel bir rdc kullanması gerekir.
 
 ## Bir gönderimin bıraktıklarını görme
 

@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: id
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Batas & Kuota
@@ -38,7 +39,7 @@ Mesin dengan RAM 32 GB dan penyimpanan 500 GB lazim menjalankan 100 repositori a
 Datastore adalah pool berukuran tetap yang dibuat saat penyiapan mesin. Ukurannya tidak pernah bertambah sendiri.
 
 - Ukuran minimum yang disarankan adalah 50 GB, dan maksimumnya sebesar disk.
-- Ubah ukuran pool dengan `rdc datastore resize` setelah melepas (unmount) semua repositori.
+- [Perbesar pool](/id/docs/setup-datastore#grow-a-datastore) secara manual. Pool dari penyiapan mesin diperbesar selagi digunakan, pool lokal tambahan secara offline.
 - Pool memerlukan **kernel Linux 6.1 atau lebih baru**.
 
 Setiap repositori memiliki ukuran maksimum yang ditetapkan saat dibuat, secara default 10 GB. Ubah secara manual dengan `rdc repo resize`, atau atur [kebijakan ukuran otomatis](/id/docs/repositories-storage#automatic-size-policy) agar mesin memperbesarnya secara online hingga batas atas yang ditentukan. Hanya repositori yang bertambah otomatis, pool tidak pernah. Repositori hanya menempati ruang sebanyak yang ditulis, dan [`repo trim`](/id/docs/repositories-storage#reclaim-space-with-trim) mengembalikan ruang yang dibebaskan ke pool. Jumlah seluruh kuota dapat melebihi ukuran pool, jadi pantau [laporan kesehatan penyimpanan](/id/docs/monitoring#storage-health).

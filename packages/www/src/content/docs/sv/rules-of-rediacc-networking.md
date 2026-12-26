@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: sv
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Nätverksregler
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Ögonblicksbilder fångar hela repositoryt, inklusive bindmonterade data.
-- Datalagret är en pool med fast storlek. `rdc machine status <machine> --system` visar ledigt utrymme, och `rdc datastore resize` utökar poolen. Se [Datalager](/sv/docs/setup-datastore).
+- Datalagret är en pool med fast storlek. `rdc machine status <machine> --system` visar ledigt utrymme. Hur du förstorar det står i [Utöka ett datalager](/sv/docs/setup-datastore#grow-a-datastore).
 
 ## Relaterat
 

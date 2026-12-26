@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: hr
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Pravila umrežavanja
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Snimke stanja obuhvaćaju cijeli repozitorij, uključujući podatke iz povezanih direktorija.
-- Spremište podataka je pool stalne veličine. `rdc machine status <machine> --system` prikazuje slobodan prostor, a `rdc datastore resize` ga povećava. Pogledajte [Spremišta podataka](/hr/docs/setup-datastore).
+- Spremište podataka je pool stalne veličine. `rdc machine status <machine> --system` prikazuje slobodan prostor. Za njegovo povećanje pogledajte [Povećanje spremišta podataka](/hr/docs/setup-datastore#grow-a-datastore).
 
 ## Povezano
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ro
-sourceHash: "80b5e823cf4a4121"
+sourceHash: "78fb01c17a5247bb"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Limite de resurse pentru depozite
@@ -63,6 +64,88 @@ Cât timp volumul este montat, `up()` și `down()` primesc `REDIACC_RAM_DIR`. Mo
 ## Traficul de ieșire al unui fork
 
 `--egress <policy>` stabilește la ce poate ajunge un fork în rețea: `none`, `registry`, `open` sau o listă de gazde separate prin virgulă. `--egress-shells bound|exempt` alege dacă shell-urile din terminal și VS Code respectă această politică.
+
+Un fork căruia nimeni nu i-a dat o politică are `registry`: ajunge la registrele de containere și la nimic altceva. Pentru a-i permite unui fork să se conecteze în exterior, indicați adresele de care are nevoie: `rdc repo policy set shop:test --egress api.example.com`.
+
+Un fork conține datele și parolele reale ale aplicației, deci contează cine are voie să îi deschidă rețeaua:
+
+| Ce | O persoană la un terminal | Un agent AI, un script |
+|---|---|---|
+| Nume individuale și adrese individuale pentru containere | Da | Da, cel mult 16, dacă o persoană nu a setat `none` |
+| Tot internetul (`open`) sau un interval precum `10.0.0.0/8` | Da | Nu |
+| Internetul pentru terminalul propriu (`--egress-shells exempt`) | Da | Da |
+| Permiterea rulării serviciilor de e-mail, a programărilor și a workerilor (`--workers run`) | Da | Nu |
+| Închiderea rețelei, reținerea workerilor | Da | Da |
+
+Un agent poate indica și adresa unui serviciu de e-mail real. `rdc repo policy get shop:test` și `rdc machine status <machine>` arată cine a indicat ce adresă și când.
+
+Un nume individual trebuie să fie cu adevărat unul: `com`, `github.io` sau `127.1` îi sunt refuzate unui agent. Un nume dat de un agent deschide cel mult 32 de adrese publice și este rezolvat din nou la fiecare câteva minute. Politica funcționează după adresă. Un nume aflat în spatele unui front end comun, de exemplu un CDN, deschide și celelalte site-uri de acolo.
+
+Un fork nu ajunge nici la restul propriului sistem: nici la alt depozit, nici la router, nici la un server de e-mail al gazdei. O aplicație care își apelează propriul nume public, de exemplu o pagină de conectare la `auth-test.example.com`, are nevoie de acel nume în politică. Dacă numele duce la acest sistem și l-a dat un agent, se deschid numai porturile 80 și 443. Un sistem aflat în spatele unui router propriu (NAT) nu își cunoaște adresa publică, așa că acolo se deschid toate porturile acelei adrese. Forkul poate folosi atunci orice oferă publicului pe web orice aplicație de pe acest sistem, inclusiv aplicația reală.
+
+Politica acoperă containerele. Terminalul forkului are o setare proprie: `--egress-shells bound`, care este valoarea implicită, îl ține sub aceeași politică. Lăsați-l așa când un agent AI lucrează în fork.
+
+Un container dintr-un fork folosește `--network host` sau `none`. Celelalte rețele Docker sunt refuzate cât timp rețeaua forkului este limitată.
+
+## Workerii unui fork
+
+Un fork reține serviciile care trimit e-mail, rulează programări sau procesează o coadă. `renet compose up` le lasă pe dinafară, iar Docker refuză orice altă pornire a unuia dintre ele. Dacă un `up()` are nevoie de unul dintre ele, de exemplu cu `renet compose exec worker`, eșuează și numește serviciul. O comandă separată rulează totuși în imaginea unui worker, de exemplu o migrare: `renet compose run worker bin/migrate`. Un serviciu este recunoscut în două feluri:
+
+- Are eticheta `rediacc.park`.
+- Numele lui conține ca un cuvânt întreg unul dintre acestea: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Contează și un plural sau un număr după cuvânt, ca în `mail-worker-2` sau `webhooks`. La fel și `mail` urmat de alt cuvânt, ca în `mail-sender`. O parte dintr-un cuvânt nu contează: `micronaut` rulează în continuare.
+
+Un serviciu care nu este recunoscut nu este reținut, chiar dacă trimite singur e-mail. Dați-i eticheta `rediacc.park` pentru a-l indica. Invers, un serviciu care doar are numele unui worker, de exemplu un broker de mesaje numit `queue`, primește `rediacc.park: none` și pornește.
+
+`rdc repo policy set shop:test --workers run` le lasă să ruleze în acel singur fork, de la următoarea lui pornire, iar `--workers held` le reține din nou. Rețeaua lui rămâne cum spune politica lui, deci un serviciu de e-mail care rulează sub `registry` tot nu ajunge la niciun server de e-mail. Numai o persoană la un terminal poate ordona `run`. Comanda refuză un agent AI, un script și `--yes`.
+
+Pe un cluster Kubernetes, următoarea pornire reia CronJob-urile și workerii pe care îi oprise Rediacc. Un CronJob suspendat de altcineva rămâne suspendat, iar comanda îl numește. Politica de rețea a unui fork nu acoperă un cluster: `--egress` nu are niciun efect asupra podurilor lui.
+
+| Ce se întâmplă cu forkul | Politica lui de rețea și workerii lui |
+|---|---|
+| I se face din nou fork sau este trimis prin push pe alt sistem | Copia nouă pornește cu `registry` și `held` |
+| Este mutat cu `rdc repo migrate` | Ambele merg cu el. Dacă a mai fost pe acel sistem și o persoană le-a setat pe amândouă, contează cea mai restrictivă |
+| Este promovat | Aplicația este un original și își rulează workerii. Datele ei vechi devin un fork cu `registry` și `held` |
+
+## Forkuri create cu o versiune mai veche
+
+Un fork creat cu o versiune mai veche nu are încă o politică și este posibil ca cineva să lucreze cu el în fiecare zi. Când un sistem este actualizat, fiecare fork este verificat o dată:
+
+| Forkul în acel moment | Ce se întâmplă |
+|---|---|
+| Rulează | Rămâne cum este: deschis, cu workerii lui |
+| L-a oprit o cădere sau o repornire și are pornire automată | La fel |
+| Este oprit | Primește `registry` și `held` la următoarea pornire, care spune că înainte era deschis |
+| Este oprit, iar propria licență sau înregistrarea lui de pe sistem spune că este o aplicație | Nimic, cu excepția cazului în care imaginea lui arată că a fost copiat din aplicație. `rdc` îl numește și întreabă la următoarea pornire de la un terminal |
+
+Un sistem care repornește nu verifică nimic. Un fork care pornește singur rulează ca înainte până când `rdc` lucrează din nou cu acel sistem.
+
+Până când o persoană hotărăște asupra unui astfel de fork, `rdc machine status` și `rdc repo list` îl numesc. Hotărâți o dată:
+
+- `rdc repo policy set shop:test --egress open --workers run` îl păstrează deschis.
+- `rdc repo policy set shop:test --egress registry --workers held` îl sigilează.
+
+## Fork sau aplicație restaurată
+
+Despre un depozit creat cu `rdc repo fork` se știe că este un fork. Un backup arată la fel, fie că devine o copie, fie aplicația însăși. O copie pornește limitată, ca un fork, iar backupul unui fork devine întotdeauna o copie. Pentru backupul unei aplicații, `rdc backup restore` verifică mai întâi dacă aplicația mai este pe sistemul ei:
+
+| Aplicația | La un terminal | Într-un script |
+|---|---|---|
+| Este încă pe sistemul ei | Se întreabă. Enter înseamnă o copie | O copie, pentru ca nimic să nu își trimită e-mailul de două ori |
+| Nu mai este pe el | Se întreabă. Enter înseamnă aplicația însăși | Aplicația însăși |
+| Este pe un sistem care nu răspunde | Se întreabă. Enter înseamnă aplicația însăși | Aplicația însăși, cu un avertisment |
+
+`--lineage fork` sau `--lineage original` spune acest lucru dinainte. Când sistemul nu răspunde, consola web cere această alegere, iar un agent AI este refuzat. Un agent AI poate spune numai `fork`. Aplicația însăși pornește cu rețeaua deschisă și cu toți workerii ei.
+
+Un depozit care a fost restaurat sau încărcat mai demult într-un tag al unei aplicații existente, de exemplu `shop:old`, poate fi oricare dintre cele două. Până când cineva spune ce este, își păstrează rețeaua și workerii, iar fiecare pornire afișează un avertisment. Spuneți o dată:
+
+- `rdc repo policy set shop:old --lineage original` pentru o aplicație reală.
+- `rdc repo policy set shop:old --lineage fork` pentru o copie.
+
+Numai o persoană la un terminal poate spune acest lucru. Comanda refuză un agent AI, un script și `--yes` și atunci nu schimbă nimic. Declararea lui drept copie le permite totodată agenților AI să îl modifice sau să îl șteargă ca pe orice alt fork, așa că comanda întreabă înainte de a face aceasta.
+
+Înainte de aceasta, o persoană îi poate și limita rețeaua cu `--egress`. Ce a fost setat pentru un fork rămâne în vigoare când un sistem își pierde înregistrarea despre el: un fork care își reținea workerii îi reține în continuare.
+
+`rdc machine status <machine>` arată politica fiecărui fork, dacă workerii lui rulează și cine a stabilit asta și când. Numește fiecare depozit care încă așteaptă un răspuns. Aceste reguli sunt valabile pentru ce se ordonă prin `rdc`. Cine este root pe sistem nu este legat de ele, așa că accesul root trebuie să îl aibă numai persoanele care au voie să hotărască în această privință.
 
 ## Pagini conexe
 

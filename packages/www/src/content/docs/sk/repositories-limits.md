@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sk
-sourceHash: "80b5e823cf4a4121"
+sourceHash: "78fb01c17a5247bb"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Limity zdrojov repozitára
@@ -63,6 +64,88 @@ Kým je zväzok pripojený, `up()` a `down()` dostávajú `REDIACC_RAM_DIR`. Pos
 ## Odchádzajúca prevádzka forku
 
 `--egress <policy>` určuje, kam sa fork môže v sieti dostať: `none`, `registry`, `open` alebo zoznam hostiteľov oddelených čiarkami. `--egress-shells bound|exempt` určuje, či sa touto politikou riadia aj shelly terminálu a VS Code.
+
+Fork, ktorému nikto nenastavil politiku, má `registry`: dostane sa k registrom kontajnerov a nikam inam. Ak mu chcete povoliť spojenie von, vymenujte adresy, ktoré potrebuje: `rdc repo policy set shop:test --egress api.example.com`.
+
+Fork obsahuje skutočné údaje a heslá aplikácie, preto záleží na tom, kto mu smie otvoriť sieť:
+
+| Čo | Človek pri termináli | AI agent, skript |
+|---|---|---|
+| Jednotlivé mená a jednotlivé adresy pre kontajnery | Áno | Áno, najviac 16, ak človek nenastavil `none` |
+| Celý internet (`open`) alebo rozsah, napríklad `10.0.0.0/8` | Áno | Nie |
+| Internet pre vlastný terminál forku (`--egress-shells exempt`) | Áno | Áno |
+| Povoliť beh mailerov, plánovačov a workerov (`--workers run`) | Áno | Nie |
+| Uzavrieť sieť, zadržať workery | Áno | Áno |
+
+Agent môže uviesť aj adresu skutočnej poštovej služby. `rdc repo policy get shop:test` a `rdc machine status <machine>` ukazujú, kto ktorú adresu uviedol a kedy.
+
+Jednotlivé meno musí byť naozaj jedno: `com`, `github.io` alebo `127.1` sa agentovi odmietnu. Meno, ktoré uviedol agent, otvorí najviac 32 verejných adries a každých niekoľko minút sa vyhľadáva znova. Politika funguje podľa adries. Meno za zdieľaným front endom, napríklad CDN, otvára aj ostatné weby, ktoré tam sú.
+
+Fork sa nedostane ani k zvyšku vlastného stroja: ani k inému repozitáru, ani k routeru, ani k poštovému serveru hostiteľa. Aplikácia, ktorá volá svoje vlastné verejné meno, napríklad prihlasovaciu stránku na `auth-test.example.com`, potrebuje toto meno v politike. Ak meno vedie na tento stroj a uviedol ho agent, otvoria sa iba porty 80 a 443. Stroj za vlastným routerom (NAT) nepozná svoju verejnú adresu, takže tam sa otvoria všetky porty tej adresy. Fork potom môže používať všetko, čo ktorákoľvek aplikácia na tomto stroji ponúka verejnosti na webe, vrátane skutočnej aplikácie.
+
+Politika platí pre kontajnery. Terminál forku má vlastné nastavenie: `--egress-shells bound`, ktoré je predvolené, ho drží pod rovnakou politikou. Nechajte ho tak, keď vo forku pracuje AI agent.
+
+Kontajner vo forku používa `--network host` alebo `none`. Iné siete Docker sa odmietnu, kým je sieť forku obmedzená.
+
+## Workery vo forku
+
+Fork zadržiava služby, ktoré posielajú poštu, spúšťajú úlohy podľa plánu alebo spracúvajú front. `renet compose up` ich vynechá a Docker odmietne aj každé iné ich spustenie. Ak niektorú z nich potrebuje `up()`, napríklad cez `renet compose exec worker`, skončí sa chybou a službu pomenuje. Vlastný príkaz sa v obraze workera spustiť dá, napríklad migrácia: `renet compose run worker bin/migrate`. Služba sa rozpozná dvoma spôsobmi:
+
+- Má štítok `rediacc.park`.
+- Jej názov obsahuje ako celé slovo niektoré z týchto: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Ráta sa aj množné číslo alebo číslo za slovom, ako v `mail-worker-2` alebo `webhooks`. Rovnako aj `mail`, po ktorom nasleduje ďalšie slovo, ako v `mail-sender`. Časť slova sa neráta: `micronaut` beží ďalej.
+
+Služba, ktorá nie je rozpoznaná, sa nezadrží, ani keď sama posiela poštu. Dajte jej štítok `rediacc.park`, a tým ju označíte. Naopak služba, ktorá má iba názov workera, napríklad message broker s názvom `queue`, dostane `rediacc.park: none` a spustí sa.
+
+`rdc repo policy set shop:test --workers run` ich v tomto jednom forku nechá bežať od jeho ďalšieho spustenia a `--workers held` ich opäť zadrží. Sieť forku zostáva taká, ako určuje jeho politika, takže mailer bežiaci pod `registry` sa stále nedostane k žiadnemu poštovému serveru. `run` môže nariadiť iba človek pri termináli. Príkaz odmietne AI agenta, skript aj `--yes`.
+
+Na klastri Kubernetes ďalšie spustenie obnoví CronJoby a workery, ktoré zastavil Rediacc. CronJob, ktorý pozastavil niekto iný, zostane pozastavený a príkaz ho pomenuje. Sieťová politika forku sa na klaster nevzťahuje: `--egress` nemá na jeho pody žiadny vplyv.
+
+| Čo sa s forkom stane | Jeho sieťová politika a jeho workery |
+|---|---|
+| Znova forkovaný alebo odoslaný cez push na iný stroj | Nová kópia začína s `registry` a `held` |
+| Presunutý cez `rdc repo migrate` | Oboje ide s ním. Ak už na tom stroji predtým bol a oboje nastavil človek, platí to užšie |
+| Povýšený | Aplikácia je originál a spúšťa svoje workery. Jej staré údaje sa stanú forkom s `registry` a `held` |
+
+## Forky vytvorené staršou verziou
+
+Fork vytvorený staršou verziou ešte nemá žiadnu politiku a niekto s ním možno pracuje každý deň. Keď sa stroj aktualizuje, každý fork sa raz posúdi:
+
+| Fork v tej chvíli | Čo sa stane |
+|---|---|
+| Beží | Zostane tak, ako je: otvorený, so svojimi workermi |
+| Zastavil ho pád alebo reštart a má automatické spúšťanie | To isté |
+| Nebeží | Pri ďalšom spustení dostane `registry` a `held` a spustenie oznámi, že predtým bol otvorený |
+| Nebeží a jeho vlastná licencia alebo záznam o ňom na stroji hovorí, že je to aplikácia | Nič, ak jeho obraz neukazuje, že bol skopírovaný z aplikácie. `rdc` ho pomenuje a pri jeho ďalšom spustení z terminálu sa opýta |
+
+Stroj, ktorý sa reštartuje, neposudzuje nič. Fork, ktorý sa spúšťa sám, beží ako doteraz, kým `rdc` s týmto strojom znova nezačne pracovať.
+
+Kým o takomto forku človek nerozhodne, `rdc machine status` a `rdc repo list` ho menujú. Rozhodnite o ňom raz:
+
+- `rdc repo policy set shop:test --egress open --workers run` ho ponechá otvorený.
+- `rdc repo policy set shop:test --egress registry --workers held` ho uzavrie.
+
+## Fork alebo obnovená aplikácia
+
+O repozitári vytvorenom cez `rdc repo fork` sa vie, že je to fork. Záloha vyzerá rovnako, či sa z nej stane kópia, alebo samotná aplikácia. Kópia začína s obmedzeniami ako fork a zo zálohy forku vznikne vždy kópia. Pri zálohe aplikácie `rdc backup restore` najprv zistí, či je aplikácia stále na svojom stroji:
+
+| Aplikácia | V termináli | V skripte |
+|---|---|---|
+| Je stále na svojom stroji | Opýta sa. Enter znamená kópiu | Kópia, aby nič neposlalo svoju poštu dvakrát |
+| Už na ňom nie je | Opýta sa. Enter znamená samotnú aplikáciu | Samotná aplikácia |
+| Je na stroji, ktorý neodpovedá | Opýta sa. Enter znamená samotnú aplikáciu | Samotná aplikácia, s varovaním |
+
+`--lineage fork` alebo `--lineage original` to určí vopred. Keď stroj neodpovedá, webová konzola si túto voľbu vyžiada a AI agent je odmietnutý. AI agent môže uviesť iba `fork`. Samotná aplikácia sa spustí s otvorenou sieťou a so všetkými svojimi workermi.
+
+Repozitár, ktorý bol predtým obnovený alebo nahraný do tagu existujúcej aplikácie, napríklad `shop:old`, môže byť jedno alebo druhé. Kým niekto nepovie, čo to je, ponechá si svoju sieť aj svoje workery a každé spustenie vypíše varovanie. Povedzte to raz:
+
+- `rdc repo policy set shop:old --lineage original` pre skutočnú aplikáciu.
+- `rdc repo policy set shop:old --lineage fork` pre kópiu.
+
+Povedať to môže iba človek pri termináli. Príkaz odmietne AI agenta, skript aj `--yes` a vtedy nič nezmení. Ak ho označíte za kópiu, AI agenti ho môžu aj meniť alebo odstrániť ako každý iný fork, preto sa príkaz predtým opýta.
+
+Ešte predtým môže človek aj obmedziť jeho sieť cez `--egress`. Čo bolo nastavené pre fork, platí ďalej, aj keď stroj svoj záznam o tom stratí: fork, ktorý zadržiaval svoje workery, ich zadržiava ďalej.
+
+`rdc machine status <machine>` ukazuje politiku každého forku, či bežia jeho workery a kto to určil a kedy. Menuje každý repozitár, ktorý ešte čaká na odpoveď. Tieto pravidlá platia pre to, čo sa zadáva cez `rdc`. Kto je na stroji rootom, nie je nimi viazaný, preto prístup root patrí iba ľuďom, ktorí o tom smú rozhodovať.
 
 ## Súvisiace
 

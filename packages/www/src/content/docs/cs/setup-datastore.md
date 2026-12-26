@@ -8,7 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: cs
-sourceHash: "8b5c69a747065ee2"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datová úložiště
@@ -27,10 +28,26 @@ rdc machine status server-1 --system
 
 ## Zvětšení datového úložiště
 
-Velikost změníte za provozu, datové úložiště zadáte názvem, který vypíše `rdc datastore list`:
+Velikost dalšího místního datového úložiště, tedy takového, které vypisuje `rdc datastore list`, se mění offline. Zastavte jeho repozitáře, odpojte ho, změňte velikost a znovu ho připojte:
 
 ```bash
+rdc datastore detach ds-server-1
 rdc datastore resize ds-server-1 --size 200G
+rdc datastore attach ds-server-1 --to server-1
+```
+
+Pokud se změna velikosti přeruší, spusťte stejný příkaz znovu. Dokončí, co zbylo.
+
+Datové úložiště na Ceph lze jen zvětšovat a zvětšuje se, když je připojené. Spusťte toto na stroji, který ho drží:
+
+```bash
+sudo renet datastore expand --name ds-server-1 --size 200G
+```
+
+Datové úložiště, které vytváří `rdc machine setup`, v tom seznamu není. Zvětšete ho za provozu, přímo na daném stroji:
+
+```bash
+sudo renet datastore expand --path /mnt/rediacc --size 200G
 ```
 
 Svazky repozitářů uvnitř datového úložiště se zvětšují zvlášť pomocí `rdc repo expand` (běžící) nebo `rdc repo resize` (zastavené).
@@ -64,9 +81,16 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 |------|---------|
 | Zobrazit stav | `rdc datastore status <datastore>` |
 | Připojit k jinému stroji | `rdc datastore attach <datastore> --to <machine>` |
+| Převzít po stroji, který už není | `rdc datastore attach <datastore> --to <machine> --force` |
 | Odpojit od jeho stroje | `rdc datastore detach <datastore>` |
 | Vytvořit fork datového úložiště | `rdc datastore fork <datastore> --tag <tag>` |
 | Odstranit | `rdc datastore delete <datastore>` |
+
+Datové úložiště na Ceph patří vždy jen jednomu stroji. `--force` starý stroj odřízne a ten po návratu nechá datové úložiště na pokoji. K tomu je potřeba aktuální verze na každém stroji, který datové úložiště používá: aktualizujte každý pomocí `rdc machine setup <machine>` a jednou ho restartujte. Starší verze neví, komu datové úložiště patří, a může ho připojit podruhé, což data zničí. Navíc používá jedno spojení Ceph pro všechna svá datová úložiště, takže když ji odříznete od jednoho, zastaví se i ostatní.
+
+Když není žádný stroj zapsán jako vlastník, mohla datové úložiště naposledy používat starší verze a samotné `--force` je odmítnuto. `--old-machine-is-gone` přidejte jen tehdy, když ten stroj zůstane vypnutý nebo už nikdy nespustí svou starou verzi. Fork nelze převzít po stroji, který už není: vytvořte nový fork původního datového úložiště.
+
+Klíč Ceph každého stroje potřebuje oprávnění (caps) `mon 'profile rbd'` a `osd 'profile rbd pool=<pool>'`. S užším klíčem zůstane datové úložiště po restartu odpojené a `--force` je odmítnuto.
 
 ## Související
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: lt
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Tinklo taisyklės
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Momentinės kopijos apima visą saugyklą, įskaitant prijungtų katalogų duomenis.
-- Duomenų talpykla yra pastovaus dydžio telkinys. `rdc machine status <machine> --system` parodo laisvą vietą, o `rdc datastore resize` ją padidina. Žr. [Duomenų talpyklos](/lt/docs/setup-datastore).
+- Duomenų talpykla yra pastovaus dydžio telkinys. `rdc machine status <machine> --system` rodo laisvą vietą. Kaip ją padidinti, žr. [Duomenų talpyklos didinimas](/lt/docs/setup-datastore#grow-a-datastore).
 
 ## Susiję puslapiai
 

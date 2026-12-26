@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: pt
-sourceHash: "5dd0a8dd9f858783"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Cópias de Máquina para Máquina
@@ -45,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Desmonte o repositório, se estiver montado. O pull recusa-se a substituir um repositório montado, exceto os baseados em diretório.
+1. Desmonte o repositório, se estiver montado. O pull recusa-se a substituir um repositório que está em uso, incluindo um baseado em diretório.
 2. Execute o pull. As opções `--from-machine`, `--force`, `--bwlimit`, `--delta-base` e `--strategy` equivalem às do push.
 3. Passe `--up` para montar e implementar no mesmo comando, ou execute `rdc repo up` depois.
+
+## Quando a cópia no destino pode ser mais recente
+
+Um push ou um pull só substitui a cópia no seu destino quando essa cópia é um estado anterior daquilo que é enviado. Qualquer atualização normal é um desses casos, e nada é perguntado.
+
+| A cópia no destino | O que acontece |
+|-----------------------------|--------------|
+| É o que uma transferência anterior a partir daqui lá deixou | É substituída |
+| Foi lá usada desde então, ou outra coisa foi posta no seu lugar | A transferência é recusada antes de se enviar o que quer que seja, também com `--force` |
+| Nada prova qual delas é mais antiga | É posta de lado, e a transferência continua |
+
+O resultado da transferência nomeia a cópia que foi posta de lado, com o seu tamanho e a última escrita. Fica lá até que uma pessoa a elimine. O `rdc machine health` comunica-a, e comunica também as transferências recusadas, com o código de saída 1 até que alguém decida. Na máquina que tem a cópia, isto mostra cada uma com os comandos que a recuperam ou eliminam:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+A primeira transferência depois de uma atualização pode pôr uma cópia de lado uma vez, porque nenhuma anterior deixou um registo. É conservada uma cópia por cada repositório. Quando há uma segunda em dúvida, a transferência é recusada.
+
+Arrancar uma réplica de reserva conta como usá-la, e o push seguinte para ela é recusado. Para experimentar uma réplica de reserva, faça um fork da cópia nessa máquina e arranque o fork.
+
+Uma escrita conta pela sua hora. O rdc não vê uma escrita que devolva a um ficheiro num repositório baseado em diretório exatamente a sua hora antiga, como o `rsync --inplace -t` ou um contentor VeraCrypt podem fazer.
+
+Um pull não verifica primeiro o espaço livre. Na máquina que faz o pull, precisa de espaço até ao tamanho do repositório. Quando o disco fica cheio, o pull falha, o que foi obtido é removido e a cópia que lá está fica como estava.
+
+É o rdc que inicia a transferência que decide isto, por isso todos os computadores e todas as tarefas que fazem push precisam de um rdc atualizado.
 
 ## Ver o que um envio deixou
 

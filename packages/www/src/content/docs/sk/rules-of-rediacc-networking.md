@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: sk
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Pravidlá siete
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Snímky zachytávajú celý repozitár vrátane údajov v pripojených priečinkoch.
-- Dátové úložisko je pool pevnej veľkosti. `rdc machine status <machine> --system` ukáže voľné miesto a `rdc datastore resize` ho zväčší. Pozrite si stránku [Dátové úložiská](/sk/docs/setup-datastore).
+- Dátové úložisko je pool s pevnou veľkosťou. `rdc machine status <machine> --system` ukazuje voľné miesto. Ako ho zväčšiť, opisuje [Rozšírenie dátového úložiska](/sk/docs/setup-datastore#grow-a-datastore).
 
 ## Súvisiace
 

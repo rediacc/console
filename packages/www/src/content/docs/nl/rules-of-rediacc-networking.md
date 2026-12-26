@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: nl
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Netwerkregels
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Snapshots leggen de hele repository vast, inclusief gegevens in bind mounts.
-- De datastore is een pool van vaste grootte. `rdc machine status <machine> --system` toont de vrije ruimte, en `rdc datastore resize` vergroot hem. Zie [Datastores](/nl/docs/setup-datastore).
+- De datastore is een pool met een vaste grootte. `rdc machine status <machine> --system` toont de vrije ruimte. Zie [Een datastore vergroten](/nl/docs/setup-datastore#grow-a-datastore) om hem te vergroten.
 
 ## Gerelateerd
 

@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: sv
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Gränser och kvoter
@@ -38,7 +39,7 @@ Maskiner med 32 GB RAM och 500 GB lagring kör ofta 100 repositoryn eller fler. 
 Datalagret är en pool med fast storlek som skapas när maskinen konfigureras. Det växer aldrig av sig själv.
 
 - Rekommenderat minimum är 50 GB, och maximum är hela disken.
-- Ändra poolens storlek med `rdc datastore resize` efter att alla repositoryn har avmonterats.
+- [Utöka poolen](/sv/docs/setup-datastore#grow-a-datastore) för hand. Poolen från maskininstallationen växer medan den används, en extra lokal offline.
 - Poolen kräver **Linux-kärna 6.1 eller senare**.
 
 Varje repository har en maxstorlek som sätts när det skapas, 10 GB som standard. Ändra den för hand med `rdc repo resize`, eller ange en [policy för automatisk storlek](/sv/docs/repositories-storage#automatic-size-policy) så att maskinen utökar det under drift upp till ett uttryckligt tak. Bara repositoryn växer automatiskt, aldrig poolen. Ett repository tar bara upp det som har skrivits, och [`repo trim`](/sv/docs/repositories-storage#reclaim-space-with-trim) lämnar tillbaka frigjort utrymme till poolen. Kvoterna kan tillsammans bli större än poolen, så håll ett öga på [lagringens hälsorapport](/sv/docs/monitoring#storage-health).

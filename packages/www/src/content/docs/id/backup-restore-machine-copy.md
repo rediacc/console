@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: id
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Penyalinan Antarmesin
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Lepas (unmount) repositori jika sedang dipasang. Pull menolak menimpa repositori yang dipasang, kecuali repositori berbasis direktori.
+1. Lepas (unmount) repositori jika sedang dipasang. Pull menolak mengganti repositori yang sedang digunakan, termasuk repositori berbasis direktori.
 2. Jalankan pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base`, dan `--strategy` sama seperti pada push.
 3. Berikan `--up` untuk memasang dan men-deploy dalam perintah yang sama, atau jalankan `rdc repo up` sesudahnya.
+
+## Ketika salinan di tujuan mungkin lebih baru
+
+Push atau pull hanya mengganti salinan di tujuan jika salinan itu adalah keadaan yang lebih lama dari yang dikirim. Setiap penyegaran biasa termasuk seperti ini, dan tidak ada yang ditanyakan.
+
+| Salinan di tujuan | Yang terjadi |
+|-----------------------------|--------------|
+| Sama dengan yang ditinggalkan di sana oleh transfer sebelumnya dari sini | Diganti |
+| Sudah dipakai di sana sejak itu, atau ada hal lain yang ditaruh di tempatnya | Transfer ditolak sebelum apa pun dikirim, juga dengan `--force` |
+| Tidak ada yang membuktikan mana yang lebih lama | Disisihkan, dan transfer dilanjutkan |
+
+Hasil transfer menyebut salinan yang disisihkan, beserta ukuran dan waktu penulisan terakhirnya. Salinan itu tetap ada sampai seseorang menghapusnya. `rdc machine health` melaporkannya, dan juga melaporkan transfer yang ditolak, dengan kode keluar 1 sampai ada yang memutuskan. Di mesin yang menyimpan salinan tersebut, perintah ini menampilkan setiap salinan seperti itu beserta perintah untuk mengembalikan atau menghapusnya:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Transfer pertama setelah pembaruan dapat menyisihkan sebuah salinan satu kali, karena transfer sebelumnya tidak meninggalkan catatan. Hanya satu salinan yang disimpan untuk setiap repositori. Ketika salinan kedua diragukan, transfer ditolak.
+
+Menjalankan salinan siaga dihitung sebagai memakainya, dan push berikutnya ke salinan itu ditolak. Untuk mencoba salinan siaga, buat fork dari salinan itu di sana lalu jalankan fork tersebut.
+
+Sebuah penulisan dinilai dari waktunya. rdc tidak melihat penulisan yang mengembalikan waktu lama yang persis sama ke sebuah file di repositori berbasis direktori, seperti yang dapat dilakukan `rsync --inplace -t` atau kontainer VeraCrypt.
+
+Pull tidak memeriksa ruang kosong terlebih dahulu. Di mesin yang menjalankan pull, dibutuhkan ruang hingga sebesar ukuran repositori. Jika disk penuh, pull gagal, data yang sudah diambil dihapus, dan salinan di sana tetap seperti semula.
+
+rdc yang memulai transfer yang memutuskan hal ini, jadi setiap komputer dan setiap pekerjaan yang menjalankan push memerlukan rdc versi terkini.
 
 ## Melihat yang ditinggalkan push
 

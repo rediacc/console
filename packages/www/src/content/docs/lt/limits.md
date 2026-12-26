@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: lt
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Ribos ir kvotos
@@ -36,7 +37,7 @@ Griežtos saugyklų viename įrenginyje ribos nėra. Lemia diskas, RAM ir CPU:
 Duomenų talpykla yra pastovaus dydžio telkinys, sukuriamas per įrenginio sąranką. Jis niekada nepadidėja savaime.
 
 - Rekomenduojama ne mažiau kaip 50 GB, o daugiausia tiek, kiek telpa diske.
-- Telkinio dydį keiskite komanda `rdc datastore resize`, prieš tai atjunkite visas saugyklas.
+- [Padidinkite telkinį](/lt/docs/setup-datastore#grow-a-datastore) rankiniu būdu. Įrenginio sąrankos sukurtas telkinys didinamas neatjungus, o papildomas vietinis jam neveikiant.
 - Telkiniui reikia **Linux 6.1 ar naujesnio branduolio**.
 
 Kiekvienos saugyklos didžiausias dydis nustatomas ją kuriant, pagal numatytuosius nustatymus 10 GB. Keiskite jį rankiniu būdu komanda `rdc repo resize` arba nustatykite [automatinio dydžio politiką](/lt/docs/repositories-storage#automatic-size-policy), kad įrenginys saugyklą didintų veikiant iki aiškiai nurodytos viršutinės ribos. Automatiškai didėja tik saugyklos, telkinys niekada. Saugykla užima tik tiek, kiek įrašyta, o [`repo trim`](/lt/docs/repositories-storage#reclaim-space-with-trim) atlaisvintą vietą grąžina telkiniui. Kvotų suma gali viršyti telkinio dydį, todėl stebėkite [duomenų saugyklos būklės ataskaitą](/lt/docs/monitoring#storage-health).

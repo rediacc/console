@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: ro
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Limite și cote
@@ -38,7 +39,7 @@ Sistemele cu 32 GB de RAM și 500 GB de stocare rulează în mod obișnuit 100 d
 Datastore-ul este un pool de dimensiune fixă, creat la configurarea sistemului. Nu crește niciodată singur.
 
 - Minimul recomandat este de 50 GB, iar maximul este dat de dimensiunea discului.
-- Redimensionați pool-ul cu `rdc datastore resize` după demontarea tuturor depozitelor.
+- [Măriți pool-ul](/ro/docs/setup-datastore#grow-a-datastore) manual. Cel creat la configurarea sistemului crește în timp ce este în uz, unul local suplimentar offline.
 - Pool-ul necesită **kernel Linux 6.1 sau mai nou**.
 
 Fiecare depozit are o dimensiune maximă stabilită la creare, implicit 10 GB. Modificați-o manual cu `rdc repo resize` sau setați o [politică automată de dimensiune](/ro/docs/repositories-storage#automatic-size-policy), pentru ca sistemul să îl mărească în timp ce rulează, până la un plafon explicit. Numai depozitele cresc automat, niciodată pool-ul. Un depozit ocupă doar ce s-a scris, iar [`repo trim`](/ro/docs/repositories-storage#reclaim-space-with-trim) returnează pool-ului spațiul eliberat. Suma cotelor poate depăși pool-ul, așa că urmăriți [raportul privind starea stocării](/ro/docs/monitoring#storage-health).

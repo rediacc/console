@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: da
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopier mellem maskiner
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Afmontér repositoryet, hvis det er monteret. Pull nægter at overskrive et monteret repository, undtagen mappebaserede.
+1. Afmontér repositoryet, hvis det er monteret. Pull nægter at erstatte et repository, der er i brug, også et mappebaseret.
 2. Kør pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` og `--strategy` svarer til push.
 3. Angiv `--up` for at montere og udrulle i samme kommando, eller kør `rdc repo up` bagefter.
+
+## Når kopien på destinationen kan være nyere
+
+Et push eller et pull erstatter kun kopien på destinationen, når den kopi er en tidligere tilstand af det, der sendes. Det gælder enhver almindelig opdatering, og der bliver ikke spurgt om noget.
+
+| Kopien på destinationen | Hvad der sker |
+|-----------------------------|--------------|
+| Er det, en tidligere overførsel herfra efterlod der | Erstattes |
+| Er blevet brugt der siden, eller noget andet er lagt i dens sted | Overførslen afvises, før noget sendes, også med `--force` |
+| Intet beviser, hvilken der er ældst | Lægges til side, og overførslen fortsætter |
+
+Resultatet af overførslen nævner en kopi, der er lagt til side, med størrelse og seneste skrivning. Den bliver liggende, indtil et menneske sletter den. `rdc machine health` rapporterer den, og den rapporterer også afviste overførsler, med exitkode 1, indtil nogen tager stilling. På den maskine, der har kopien, viser denne kommando hver enkelt med de kommandoer, der henter den tilbage eller sletter den:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Den første overførsel efter en opdatering kan lægge en kopi til side én gang, fordi ingen tidligere overførsel har efterladt en registrering. Der gemmes én kopi for hvert repository. Når der er tvivl om endnu en, afvises overførslen.
+
+At starte en standbykopi tæller som at bruge den, og det næste push til den afvises. Vil du prøve en standbykopi, så fork kopien der, og start forken.
+
+En skrivning tæller efter sit tidspunkt. rdc ser ikke en skrivning, der giver en fil i et mappebaseret repository præcis det gamle tidsstempel tilbage, sådan som `rsync --inplace -t` eller en VeraCrypt-container kan gøre.
+
+Et pull kontrollerer ikke den ledige plads først. Det kræver op til repositoryets størrelse på den maskine, der henter. Bliver disken fuld, mislykkes pull, det hentede fjernes, og kopien der forbliver, som den var.
+
+Den rdc, der starter overførslen, afgør dette, så alle computere og alle job, der kører push, skal have en aktuel rdc.
 
 ## Se, hvad et push efterlod
 

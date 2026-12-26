@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: lv
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Tīkla noteikumi
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Momentuzņēmumi aptver visu repozitoriju, arī piesaistītos datus.
-- Datu krātuve ir nemainīga lieluma pūls. `rdc machine status <machine> --system` parāda brīvo vietu, un `rdc datastore resize` to palielina. Skatiet [Datu krātuves](/lv/docs/setup-datastore).
+- Datu krātuve ir nemainīga lieluma pūls. `rdc machine status <machine> --system` parāda brīvo vietu. Kā to palielināt, skatiet [Datu krātuves palielināšana](/lv/docs/setup-datastore#grow-a-datastore).
 
 ## Saistītās lapas
 

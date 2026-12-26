@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lv
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopēšana starp ierīcēm
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Atmontējiet repozitoriju, ja tas ir piemontēts. Ielāde nepārraksta piemontētu repozitoriju, izņemot repozitorijus, kas glabājas direktorijā.
+1. Atmontējiet repozitoriju, ja tas ir piemontēts. Ielāde atsakās aizstāt lietošanā esošu repozitoriju, arī tādu, kas glabājas direktorijā.
 2. Izpildiet ielādi. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` un `--strategy` atbilst nosūtīšanas opcijām.
 3. Norādiet `--up`, lai piemontētu un izvietotu ar to pašu komandu, vai pēc tam izpildiet `rdc repo up`.
+
+## Ja kopija galamērķī var būt jaunāka
+
+Nosūtīšana (push) vai ielāde (pull) aizstāj kopiju galamērķī tikai tad, ja šī kopija ir agrāks tā stāvoklis, kas tiek sūtīts. Katra parasta atsvaidzināšana tāda ir, un nekas netiek jautāts.
+
+| Kopija galamērķī | Kas notiek |
+|-----------------------------|--------------|
+| Ir tāda, kādu to tur atstāja agrāka pārsūtīšana no šejienes | Tiek aizstāta |
+| Kopš tā laika tur ir lietota, vai tās vietā ir ielikts kaut kas cits | Pārsūtīšanu noraida, pirms kaut kas tiek nosūtīts, arī ar `--force` |
+| Nekas nepierāda, kura ir vecāka | Tiek nolikta malā, un pārsūtīšana turpinās |
+
+Pārsūtīšanas rezultātā ir nosaukta malā noliktā kopija, tās izmērs un pēdējais ieraksts. Tā paliek, līdz cilvēks to izdzēš. `rdc machine health` par to ziņo, un tā ziņo arī par noraidītām pārsūtīšanām ar izejas kodu 1, līdz kāds pieņem lēmumu. Ierīcē, kurā glabājas kopija, šī komanda parāda katru šādu kopiju ar komandām, kas to atgriež vai izdzēš:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Pirmā pārsūtīšana pēc atjaunināšanas var vienu reizi nolikt kopiju malā, jo neviena agrāka nav atstājusi ierakstu. Katram repozitorijam glabā vienu šādu kopiju. Ja rodas šaubas par otru, pārsūtīšanu noraida.
+
+Rezerves instances (standby) palaišana skaitās tās lietošana, un nākamo nosūtīšanu uz to noraida. Lai izmēģinātu rezerves instanci, atzarojiet tur esošo kopiju un palaidiet atzarojumu.
+
+Ierakstu vērtē pēc tā laika. rdc nepamana tādu ierakstu, kas failam direktorijā glabātā repozitorijā atjauno precīzu veco laiku, kā to var izdarīt `rsync --inplace -t` vai VeraCrypt konteiners.
+
+Ielāde iepriekš nepārbauda brīvo vietu. Ierīcē, kas ielādē, tai var vajadzēt vietu līdz repozitorija izmēram. Ja disks piepildās, ielāde neizdodas, ielādētais tiek noņemts, un tur esošā kopija paliek tāda, kāda bija.
+
+To izlemj rdc, kas sāk pārsūtīšanu, tāpēc katrā datorā un katrā darbā, kas veic nosūtīšanu, vajadzīga aktuāla rdc.
 
 ## Kas paliek pēc nosūtīšanas
 

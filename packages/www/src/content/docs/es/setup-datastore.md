@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.1
 language: es
-sourceHash: "4cd236f99d33782f"
-sourceCommit: "ace8d4b65dfd619432e7200bc818f2004a197811"
+sourceHash: "b56c2d2afe204f83"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Datastores
@@ -28,7 +28,7 @@ rdc machine status server-1 --system
 
 ## Ampliar un datastore
 
-Un datastore local adicional, es decir, uno que imprime `rdc datastore list`, se redimensiona cuando no está en uso. Detén sus repositorios, desconéctalo, cambia su tamaño y vuelve a conectarlo:
+Un datastore local adicional, es decir, uno de los que imprime `rdc datastore list`, se redimensiona sin conexión. Detén sus repositorios, desconéctalo, cambia su tamaño y vuelve a conectarlo:
 
 ```bash
 rdc datastore detach ds-server-1
@@ -86,7 +86,11 @@ rdc repo create my-app --datastore ds-server-1 --size 10G
 | Hacer un fork de un datastore | `rdc datastore fork <datastore> --tag <tag>` |
 | Eliminar | `rdc datastore delete <datastore>` |
 
-Un datastore en Ceph pertenece a una sola máquina a la vez. `--force` deja fuera a la máquina anterior y, cuando vuelve, no toca el datastore. Actualiza primero cada máquina que use el datastore con `rdc machine setup <machine>` y reiníciala una vez. Una versión anterior no sabe de quién es el datastore y usa una sola conexión de Ceph para todos sus datastores, así que dejarla fuera de uno detiene también los demás. La clave de Ceph de cada máquina necesita los permisos `mon 'profile rbd'` y `osd 'profile rbd pool=<pool>'`. Con una clave más restringida, el datastore queda desconectado tras un reinicio y `--force` se rechaza.
+Un datastore en Ceph pertenece a una sola máquina a la vez. `--force` deja fuera a la máquina anterior y, cuando vuelve, no toca el datastore. Para eso hace falta una versión actual en cada máquina que use el datastore: actualiza cada una con `rdc machine setup <machine>` y reiníciala una vez. Una versión anterior no sabe de quién es el datastore y puede montarlo una segunda vez, lo que destruye los datos. Además, usa una sola conexión de Ceph para todos sus datastores, así que dejarla fuera de uno detiene también los demás.
+
+Cuando no hay ninguna máquina anotada como propietaria, puede que una versión anterior haya usado el datastore en último lugar, y `--force` por sí solo se rechaza. Añade `--old-machine-is-gone` solo cuando esa máquina vaya a seguir apagada o nunca vuelva a arrancar su versión anterior. Un fork no se puede tomar de una máquina que ya no existe: crea un nuevo fork de su original.
+
+La clave de Ceph de cada máquina necesita los permisos `mon 'profile rbd'` y `osd 'profile rbd pool=<pool>'`. Con una clave más restringida, un datastore queda desconectado tras un reinicio, y `--force` se rechaza.
 
 ## Relacionado
 

@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lt
-sourceHash: "5dd0a8dd9f858783"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Kopijos tarp įrenginių
@@ -44,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Jei saugykla prijungta, atjunkite ją. Komanda atsisako perrašyti prijungtą saugyklą, išskyrus katalogais pagrįstas saugyklas.
+1. Jei saugykla prijungta, atjunkite ją. Atsisiuntimas atsisako pakeisti naudojamą saugyklą, įskaitant katalogu pagrįstą.
 2. Įvykdykite atsisiuntimą. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` ir `--strategy` veikia kaip siunčiant.
 3. Nurodykite `--up`, kad ta pačia komanda saugykla būtų prijungta ir įdiegta, arba vėliau įvykdykite `rdc repo up`.
+
+## Kai kopija paskirties vietoje gali būti naujesnė
+
+Siunčiant (push) ar atsisiunčiant (pull) kopija paskirties vietoje pakeičiama tik tada, kai ji yra ankstesnė to, kas perduodama, būsena. Kiekvienas įprastas atnaujinimas yra būtent toks, ir nieko neklausiama.
+
+| Kopija paskirties vietoje | Kas vyksta |
+|-----------------------------|--------------|
+| Tokia, kokią ten paliko ankstesnis perdavimas iš šios vietos | Pakeičiama |
+| Nuo to laiko buvo ten naudota arba į jos vietą padėta kas nors kita | Perdavimas atmetamas dar nieko neišsiuntus, net ir su `--force` |
+| Niekas neįrodo, kuri yra senesnė | Atidedama į šalį, o perdavimas tęsiamas |
+
+Perdavimo rezultate įvardijama į šalį atidėta kopija, nurodant jos dydį ir paskutinį įrašymą. Ji lieka tol, kol ją ištrina žmogus. Apie ją praneša `rdc machine health`, taip pat ir apie atmestus perdavimus, grąžindama išėjimo kodą 1, kol kas nors priima sprendimą. Kopiją laikančiame įrenginyje ši komanda parodo kiekvieną tokią kopiją su komandomis, kurios ją grąžina arba ištrina:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Pirmas perdavimas po atnaujinimo gali vieną kartą atidėti kopiją į šalį, nes joks ankstesnis nepaliko įrašo. Kiekvienai saugyklai laikoma viena tokia kopija. Kai kyla abejonių dėl antros, perdavimas atmetamas.
+
+Rezervinės kopijos (standby) paleidimas laikomas jos naudojimu, todėl kitas siuntimas į ją atmetamas. Norėdami išbandyti rezervinę kopiją, sukurkite ten jos atšaką ir paleiskite atšaką.
+
+Įrašymas vertinamas pagal jo laiką. rdc nepastebi įrašymo, kuris katalogu pagrįstos saugyklos failui grąžina tikslų senąjį jo laiką, o tai gali padaryti `rsync --inplace -t` ar VeraCrypt konteineris.
+
+Atsisiuntimas iš anksto netikrina laisvos vietos. Atsisiunčiančiame įrenginyje jam gali prireikti tiek vietos, kiek užima saugykla. Kai diskas prisipildo, atsisiuntimas nepavyksta, tai, kas buvo atsisiųsta, pašalinama, o ten esanti kopija lieka tokia, kokia buvo.
+
+Tai nusprendžia perdavimą pradedanti rdc, todėl kiekvienam kompiuteriui ir kiekvienai siunčiančiai užduočiai reikia naujausios rdc.
 
 ## Ką palieka siuntimas
 

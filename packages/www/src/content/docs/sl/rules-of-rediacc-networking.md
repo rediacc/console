@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: sl
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Omrežna pravila
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Posnetki stanja zajamejo celoten repozitorij, vključno s podatki v priklopljenih mapah.
-- Shramba podatkov je bazen stalne velikosti. `rdc machine status <machine> --system` prikaže prost prostor, `rdc datastore resize` pa ga poveča. Glejte [Shrambe podatkov](/sl/docs/setup-datastore).
+- Shramba podatkov je bazen stalne velikosti. `rdc machine status <machine> --system` pokaže prosti prostor. Kako jo povečate, piše v razdelku [Povečanje shrambe podatkov](/sl/docs/setup-datastore#grow-a-datastore).
 
 ## Povezane strani
 

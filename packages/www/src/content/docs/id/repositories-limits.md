@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: id
-sourceHash: "80b5e823cf4a4121"
+sourceHash: "78fb01c17a5247bb"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Batas sumber daya repositori
@@ -63,6 +64,88 @@ Selama volume terpasang, `up()` dan `down()` menerima `REDIACC_RAM_DIR`. Polanya
 ## Egress fork
 
 `--egress <policy>` menetapkan apa yang boleh dijangkau sebuah fork di jaringan: `none`, `registry`, `open`, atau daftar host yang dipisahkan koma. `--egress-shells bound|exempt` memilih apakah shell terminal dan VS Code mengikuti kebijakan itu.
+
+Fork yang tidak diberi kebijakan oleh siapa pun memakai `registry`: fork itu dapat menjangkau registry kontainer dan tidak ada yang lain. Agar sebuah fork dapat menghubungi ke luar, sebutkan alamat yang dibutuhkannya: `rdc repo policy set shop:test --egress api.example.com`.
+
+Fork menyimpan data dan kata sandi asli aplikasi, sehingga penting siapa yang boleh membuka jaringannya:
+
+| Apa | Orang di terminal | Agen AI, skrip |
+|---|---|---|
+| Nama tunggal dan alamat tunggal untuk kontainer | Ya | Ya, hingga 16, kecuali seseorang sudah menetapkan `none` |
+| Seluruh internet (`open`) atau rentang seperti `10.0.0.0/8` | Ya | Tidak |
+| Internet untuk terminalnya sendiri (`--egress-shells exempt`) | Ya | Ya |
+| Membiarkan pengirim email, jadwal, dan worker berjalan (`--workers run`) | Ya | Tidak |
+| Menutup jaringan, menahan worker | Ya | Ya |
+
+Agen juga dapat menyebutkan alamat sebuah layanan email sungguhan. `rdc repo policy get shop:test` dan `rdc machine status <machine>` menunjukkan siapa yang menyebutkan alamat mana, dan kapan.
+
+Nama tunggal harus benar-benar satu nama: `com`, `github.io`, atau `127.1` ditolak bagi agen. Satu nama yang diberikan agen membuka paling banyak 32 alamat publik, dan dicari ulang setiap beberapa menit. Kebijakan ini bekerja berdasarkan alamat. Nama di belakang front end bersama, seperti CDN, juga membuka situs-situs lain di sana.
+
+Fork juga tidak dapat menjangkau bagian lain dari mesinnya sendiri: baik repositori lain, router, maupun server email milik host. Aplikasi yang memanggil nama publiknya sendiri, misalnya halaman login di `auth-test.example.com`, memerlukan nama itu dalam kebijakan. Jika nama tersebut mengarah ke mesin ini dan diberikan oleh agen, hanya port 80 dan 443 yang dibuka. Mesin di belakang router sendiri (NAT) tidak mengetahui alamat publiknya, sehingga di sana setiap port pada alamat itu dibuka. Fork kemudian dapat memakai apa pun yang ditawarkan aplikasi mana pun di mesin ini kepada publik di web, termasuk aplikasi yang asli.
+
+Kebijakan ini mencakup kontainer. Terminal fork memiliki pengaturan sendiri: `--egress-shells bound`, yang merupakan default, menjaganya di bawah kebijakan yang sama. Biarkan demikian jika agen AI bekerja di dalam fork.
+
+Kontainer di dalam fork memakai `--network host` atau `none`. Jaringan Docker lain ditolak selama jaringannya dibatasi.
+
+## Worker pada fork
+
+Fork menahan layanan yang mengirim email, menjalankan jadwal, atau bekerja melalui antrean. `renet compose up` tidak menyertakannya, dan Docker menolak setiap cara lain untuk menjalankannya. Jika sebuah `up()` memerlukan salah satunya, misalnya dengan `renet compose exec worker`, fungsi itu gagal dan menyebut layanannya. Perintah tersendiri tetap berjalan di image sebuah worker, misalnya migrasi: `renet compose run worker bin/migrate`. Layanan dikenali dengan dua cara:
+
+- Layanan itu memiliki label `rediacc.park`.
+- Namanya memuat salah satu dari kata berikut sebagai kata utuh: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Bentuk jamak atau angka di belakang kata juga dihitung, seperti pada `mail-worker-2` atau `webhooks`. Begitu pula `mail` yang diikuti kata lain, seperti pada `mail-sender`. Bagian dari sebuah kata tidak dihitung: `micronaut` tetap berjalan.
+
+Layanan yang tidak dikenali tidak ditahan, meskipun ia mengirim email sendiri. Beri label `rediacc.park` untuk menandainya. Sebaliknya, layanan yang hanya memiliki nama seperti worker, misalnya message broker bernama `queue`, diberi `rediacc.park: none` dan dijalankan.
+
+`rdc repo policy set shop:test --workers run` membiarkan layanan itu berjalan di satu fork tersebut mulai saat fork dijalankan berikutnya, dan `--workers held` menahannya kembali. Jaringannya tetap sesuai kebijakannya, sehingga pengirim email yang berjalan di bawah `registry` tetap tidak menjangkau server email mana pun. Hanya orang di terminal yang dapat memerintahkan `run`. Perintah ini menolak agen AI, skrip, dan `--yes`.
+
+Pada klaster Kubernetes, saat dijalankan berikutnya, CronJob dan worker yang sebelumnya dihentikan Rediacc dilanjutkan lagi. CronJob yang ditangguhkan oleh orang lain tetap ditangguhkan, dan perintah tersebut menyebut namanya. Kebijakan jaringan fork tidak mencakup klaster: `--egress` tidak berpengaruh pada pod-nya.
+
+| Yang terjadi pada fork | Kebijakan jaringan dan worker-nya |
+|---|---|
+| Di-fork lagi, atau di-push ke mesin lain | Salinan baru mulai dengan `registry` dan `held` |
+| Dipindahkan dengan `rdc repo migrate` | Keduanya ikut pindah. Jika fork itu pernah ada di mesin tersebut dan seseorang menetapkan keduanya, yang lebih ketat yang berlaku |
+| Dipromosikan | Aplikasi itu menjadi aplikasi asli dan menjalankan worker-nya. Data lamanya menjadi fork dengan `registry` dan `held` |
+
+## Fork yang dibuat dengan versi lama
+
+Fork yang dibuat dengan versi lama belum memiliki kebijakan, dan mungkin ada yang memakainya setiap hari. Saat sebuah mesin diperbarui, setiap fork diperiksa satu kali:
+
+| Fork pada saat itu | Yang terjadi |
+|---|---|
+| Sedang berjalan | Tetap seperti adanya: terbuka, dengan worker-nya |
+| Dihentikan oleh crash atau reboot, dan memiliki autostart | Sama |
+| Sedang mati | Mendapat `registry` dan `held` saat dijalankan berikutnya, yang memberi tahu bahwa sebelumnya fork itu terbuka |
+| Sedang mati, dan lisensinya sendiri atau catatannya di mesin menyatakan bahwa ini aplikasi | Tidak ada, kecuali image-nya menunjukkan bahwa ia disalin dari aplikasi tersebut. `rdc` menyebut namanya, dan bertanya saat berikutnya dijalankan di terminal |
+
+Mesin yang di-restart tidak memeriksa apa pun. Fork yang berjalan sendiri tetap berjalan seperti sebelumnya sampai `rdc` bekerja lagi dengan mesin itu.
+
+Sampai seseorang memutuskan tentang fork seperti itu, `rdc machine status` dan `rdc repo list` menyebut namanya. Putuskan satu kali:
+
+- `rdc repo policy set shop:test --egress open --workers run` membiarkannya tetap terbuka.
+- `rdc repo policy set shop:test --egress registry --workers held` menyegelnya.
+
+## Fork atau aplikasi yang dipulihkan
+
+Repositori yang dibuat dengan `rdc repo fork` diketahui sebagai fork. Sebuah cadangan terlihat sama, baik ia akan menjadi salinan maupun aplikasi itu sendiri. Salinan mulai dalam keadaan terbatas, seperti fork, dan cadangan dari sebuah fork selalu menjadi salinan. Untuk cadangan sebuah aplikasi, `rdc backup restore` terlebih dahulu memeriksa apakah aplikasi itu masih ada di mesinnya:
+
+| Aplikasi itu | Di terminal | Di skrip |
+|---|---|---|
+| Masih ada di mesinnya | Ditanyakan. Enter berarti salinan | Salinan, sehingga tidak ada yang mengirim emailnya dua kali |
+| Sudah tidak ada di sana | Ditanyakan. Enter berarti aplikasi itu sendiri | Aplikasi itu sendiri |
+| Ada di mesin yang tidak merespons | Ditanyakan. Enter berarti aplikasi itu sendiri | Aplikasi itu sendiri, dengan peringatan |
+
+`--lineage fork` atau `--lineage original` menyatakannya di awal. Jika mesin tidak merespons, konsol web meminta pilihan tersebut, dan agen AI ditolak. Agen AI hanya dapat menyatakan `fork`. Aplikasi itu sendiri mulai dengan jaringan terbuka dan dengan semua worker-nya.
+
+Repositori yang sebelumnya dipulihkan atau diunggah ke sebuah tag dari aplikasi yang sudah ada, seperti `shop:old`, bisa jadi salah satunya. Sampai seseorang menyatakan apa ia sebenarnya, repositori itu mempertahankan jaringan dan worker-nya, dan setiap kali dijalankan mencetak peringatan. Nyatakan satu kali:
+
+- `rdc repo policy set shop:old --lineage original` untuk aplikasi asli.
+- `rdc repo policy set shop:old --lineage fork` untuk salinan.
+
+Hanya orang di terminal yang dapat menyatakannya. Perintah ini menolak agen AI, skrip, dan `--yes`, dan dalam hal itu tidak mengubah apa pun. Menyatakannya sebagai salinan juga membuat agen AI dapat mengubah atau menghapusnya seperti fork lainnya, sehingga perintah ini bertanya sebelum melakukannya.
+
+Sebelum itu, seseorang juga dapat membatasi jaringannya dengan `--egress`. Yang ditetapkan untuk sebuah fork tetap berlaku ketika mesin kehilangan catatannya: fork yang menahan worker-nya terus menahannya.
+
+`rdc machine status <machine>` menampilkan kebijakan setiap fork, apakah worker-nya berjalan, serta siapa yang menyatakannya dan kapan. Perintah ini menyebut setiap repositori yang masih menunggu jawaban. Aturan ini berlaku untuk apa yang diperintahkan melalui `rdc`. Siapa pun yang menjadi root di mesin tidak terikat olehnya, jadi akses root hanya untuk orang yang boleh memutuskan hal ini.
 
 ## Terkait
 

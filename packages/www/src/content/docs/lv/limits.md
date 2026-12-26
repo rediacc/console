@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: lv
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Ierobežojumi un kvotas
@@ -38,7 +39,7 @@ Ierīcēs ar 32 GB RAM un 500 GB krātuvi parasti darbojas 100 vai vairāk repoz
 Datu krātuve ir nemainīga lieluma pūls, ko izveido ierīces iestatīšanas laikā. Pats tas nekad nepalielinās.
 
 - Ieteicamais minimums ir 50 GB, maksimums ir diska lielums.
-- Mainiet pūla lielumu ar `rdc datastore resize` pēc visu repozitoriju atmontēšanas.
+- [Palieliniet pūlu](/lv/docs/setup-datastore#grow-a-datastore) manuāli. Ierīces iestatīšanā izveidoto palielina lietošanas laikā, papildu lokālo tad, kad tas nedarbojas.
 - Pūlam vajadzīgs **Linux kodols 6.1 vai jaunāks**.
 
 Katram repozitorijam izveides brīdī tiek noteikts maksimālais lielums, pēc noklusējuma 10 GB. Mainiet to ar roku, izmantojot `rdc repo resize`, vai iestatiet [automātiskā lieluma politiku](/lv/docs/repositories-storage#automatic-size-policy), lai ierīce to palielinātu darbības laikā līdz skaidri noteiktai augšējai robežai. Automātiski aug tikai repozitoriji, pūls nekad. Repozitorijs aizņem tikai to, kas ierakstīts, un [`repo trim`](/lv/docs/repositories-storage#reclaim-space-with-trim) atdod atbrīvoto vietu pūlam. Kvotu summa var pārsniegt pūlu, tāpēc sekojiet [krātuves stāvokļa pārskatam](/lv/docs/monitoring#storage-health).

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: pt
-sourceHash: "80b5e823cf4a4121"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "78fb01c17a5247bb"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Limites de recursos do repositório
@@ -64,6 +64,88 @@ Enquanto o volume está montado, o `up()` e o `down()` recebem `REDIACC_RAM_DIR`
 ## Saída de rede dos forks
 
 O `--egress <policy>` define o que um fork pode alcançar na rede: `none`, `registry`, `open` ou uma lista de anfitriões separada por vírgulas. O `--egress-shells bound|exempt` escolhe se as shells do terminal e do VS Code seguem essa política.
+
+Um fork ao qual ninguém deu uma política tem `registry`: alcança os registos de contentores e nada mais. Para deixar um fork ligar-se ao exterior, indique os endereços de que precisa: `rdc repo policy set shop:test --egress api.example.com`.
+
+Um fork contém os dados e as palavras-passe reais da aplicação, por isso importa quem pode abrir a sua rede:
+
+| O quê | Uma pessoa num terminal | Um agente de IA, um script |
+|---|---|---|
+| Nomes individuais e endereços individuais para os contentores | Sim | Sim, até 16, a menos que uma pessoa tenha definido `none` |
+| A Internet inteira (`open`) ou um intervalo como `10.0.0.0/8` | Sim | Não |
+| A Internet para o seu próprio terminal (`--egress-shells exempt`) | Sim | Sim |
+| Deixar funcionar os serviços de correio, as tarefas agendadas e os workers (`--workers run`) | Sim | Não |
+| Fechar a rede, reter os workers | Sim | Sim |
+
+Um agente também pode indicar o endereço de um serviço de correio real. O `rdc repo policy get shop:test` e o `rdc machine status <machine>` mostram quem indicou que endereço, e quando.
+
+Um nome individual tem de o ser de facto: `com`, `github.io` ou `127.1` são recusados a um agente. Um nome dado por um agente abre no máximo 32 endereços públicos, e é resolvido de novo de poucos em poucos minutos. A política funciona por endereço. Um nome atrás de um front end partilhado, como uma CDN, abre também os outros sites que lá estão.
+
+Um fork também não alcança o resto da sua própria máquina: nem outro repositório, nem o router, nem um servidor de correio do anfitrião. Uma aplicação que chama o seu próprio nome público, por exemplo uma página de início de sessão em `auth-test.example.com`, precisa desse nome na política. Se o nome levar a esta máquina e tiver sido um agente a dá-lo, só se abrem as portas 80 e 443. Uma máquina atrás de um router próprio (NAT) não conhece o seu endereço público, por isso aí abrem-se todas as portas desse endereço. O fork pode então usar tudo o que qualquer aplicação desta máquina disponibiliza ao público na web, incluindo a aplicação real.
+
+A política abrange os contentores. O terminal do fork tem uma definição própria: `--egress-shells bound`, que é a predefinida, mantém-no sob a mesma política. Deixe-o assim quando um agente de IA trabalha no fork.
+
+Um contentor num fork usa `--network host` ou `none`. As outras redes Docker são recusadas enquanto a sua rede estiver limitada.
+
+## Os workers de um fork
+
+Um fork retém os serviços que enviam correio, executam tarefas agendadas ou processam uma fila. O `renet compose up` deixa-os de fora, e o Docker recusa qualquer outra forma de arrancar um deles. Se um `up()` precisar de um deles, por exemplo com `renet compose exec worker`, falha e nomeia o serviço. Um comando próprio continua a ser executado na imagem de um worker, como uma migração: `renet compose run worker bin/migrate`. Um serviço é reconhecido de duas formas:
+
+- Tem a etiqueta `rediacc.park`.
+- O seu nome contém um destes como palavra inteira: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Um plural ou um número a seguir à palavra também conta, como em `mail-worker-2` ou `webhooks`. O mesmo vale para `mail` seguido de outra palavra, como em `mail-sender`. Uma parte de uma palavra não conta: `micronaut` continua a funcionar.
+
+Um serviço que não é reconhecido não é retido, mesmo que envie correio por si só. Dê-lhe a etiqueta `rediacc.park` para o indicar. No sentido inverso, um serviço que só tem o nome de um worker, como um broker de mensagens chamado `queue`, recebe `rediacc.park: none` e arranca.
+
+O `rdc repo policy set shop:test --workers run` deixa-os funcionar nesse único fork a partir do seu próximo arranque, e `--workers held` volta a retê-los. A sua rede continua como a política diz, por isso um serviço de correio que funcione sob `registry` continua sem alcançar qualquer servidor de correio. Só uma pessoa num terminal pode ordenar `run`. O comando recusa um agente de IA, um script e `--yes`.
+
+Num cluster Kubernetes, o próximo arranque retoma os CronJobs e os workers que o Rediacc tinha parado. Um CronJob suspenso por outra pessoa continua suspenso, e o comando nomeia-o. A política de rede de um fork não abrange um cluster: `--egress` não tem efeito nos seus pods.
+
+| O que acontece ao fork | A sua política de rede e os seus workers |
+|---|---|
+| É feito um novo fork dele, ou é enviado por push para outra máquina | A nova cópia começa com `registry` e `held` |
+| É movido com `rdc repo migrate` | Ambos vão com ele. Se já tinha estado nessa máquina e uma pessoa definiu ambos, conta o mais restrito |
+| É promovido | A aplicação é um original e executa os seus workers. Os seus dados antigos passam a ser um fork com `registry` e `held` |
+
+## Forks criados com uma versão anterior
+
+Um fork criado com uma versão anterior ainda não tem política, e pode haver quem trabalhe com ele todos os dias. Quando uma máquina é atualizada, cada fork é analisado uma vez:
+
+| O fork nesse momento | O que acontece |
+|---|---|
+| Está em execução | Fica como está: aberto, com os seus workers |
+| Uma falha ou um reinício parou-o, e tem arranque automático | O mesmo |
+| Está parado | Recebe `registry` e `held` no próximo arranque, que indica que antes estava aberto |
+| Está parado, e a sua própria licença ou o seu registo na máquina diz que é uma aplicação | Nada, a menos que a sua imagem mostre que foi copiado da aplicação. O `rdc` nomeia-o, e pergunta no próximo arranque num terminal |
+
+Uma máquina que reinicia não analisa nada. Um fork que arranca sozinho funciona como antes até que o `rdc` volte a trabalhar com essa máquina.
+
+Até que uma pessoa decida sobre um fork destes, o `rdc machine status` e o `rdc repo list` nomeiam-no. Decida sobre ele uma vez:
+
+- `rdc repo policy set shop:test --egress open --workers run` mantém-no aberto.
+- `rdc repo policy set shop:test --egress registry --workers held` sela-o.
+
+## Fork ou aplicação restaurada
+
+Sabe-se que um repositório criado com `rdc repo fork` é um fork. Um backup tem o mesmo aspeto, quer se torne uma cópia, quer a própria aplicação. Uma cópia começa limitada, como um fork, e o backup de um fork torna-se sempre uma. Para o backup de uma aplicação, o `rdc backup restore` verifica primeiro se a aplicação ainda está na sua máquina:
+
+| A aplicação | Num terminal | Num script |
+|---|---|---|
+| Ainda está na sua máquina | Pergunta-se. Enter significa uma cópia | Uma cópia, para que nada envie o seu correio duas vezes |
+| Já não está nela | Pergunta-se. Enter significa a própria aplicação | A própria aplicação |
+| Está numa máquina que não responde | Pergunta-se. Enter significa a própria aplicação | A própria aplicação, com um aviso |
+
+`--lineage fork` ou `--lineage original` di-lo de antemão. Quando a máquina não responde, a consola web pede essa escolha, e um agente de IA é recusado. Um agente de IA só pode dizer `fork`. A própria aplicação arranca com a rede aberta e com todos os seus workers.
+
+Um repositório que foi antes restaurado ou carregado para uma tag de uma aplicação existente, como `shop:old`, pode ser uma coisa ou outra. Até que alguém diga o que é, conserva a sua rede e os seus workers, e cada arranque apresenta um aviso. Diga-o uma vez:
+
+- `rdc repo policy set shop:old --lineage original` para uma aplicação real.
+- `rdc repo policy set shop:old --lineage fork` para uma cópia.
+
+Só uma pessoa num terminal o pode dizer. O comando recusa um agente de IA, um script e `--yes`, e nesse caso não altera nada. Declará-lo uma cópia também permite que os agentes de IA o alterem ou eliminem como qualquer outro fork, por isso o comando pergunta antes de o fazer.
+
+Antes disso, uma pessoa também pode limitar a sua rede com `--egress`. O que foi definido para um fork continua em vigor quando uma máquina perde o registo que tinha disso: um fork que retinha os seus workers continua a retê-los.
+
+O `rdc machine status <machine>` mostra a política de cada fork, se os seus workers funcionam, e quem o disse e quando. Nomeia todos os repositórios que ainda esperam uma resposta. Estas regras valem para o que é ordenado através do `rdc`. Quem é root na máquina não está sujeito a elas, por isso o acesso root pertence apenas às pessoas que podem decidir isto.
 
 ## Relacionado
 

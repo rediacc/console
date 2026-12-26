@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: hu
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Hálózati szabályok
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - A pillanatképek a teljes adattárat rögzítik, a bind csatolt adatokat is.
-- A datastore egy rögzített méretű pool. Az `rdc machine status <machine> --system` mutatja a szabad helyet, az `rdc datastore resize` pedig növeli. Lásd: [Datastore-ok](/hu/docs/setup-datastore).
+- A datastore rögzített méretű pool. Az `rdc machine status <machine> --system` mutatja a szabad helyet. A bővítéséhez lásd: [A datastore bővítése](/hu/docs/setup-datastore#grow-a-datastore).
 
 ## Kapcsolódó oldalak
 

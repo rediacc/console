@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: it
-sourceHash: "5dd0a8dd9f858783"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "0d31f759ed6a16b6"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Copie da macchina a macchina
@@ -45,9 +45,35 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 rdc repo pull my-app --from server-1 --up
 ```
 
-1. Smonta il repository se è montato. Il pull rifiuta di sovrascrivere un repository montato, tranne quelli basati su directory.
+1. Smonta il repository se è montato. Il pull rifiuta di sostituire un repository in uso, compresi quelli basati su directory.
 2. Esegui il pull. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` e `--strategy` corrispondono a quelli del push.
 3. Passa `--up` per montare e distribuire con lo stesso comando, oppure esegui `rdc repo up` dopo.
+
+## Quando la copia a destinazione può essere più recente
+
+Un push o un pull sostituisce la copia a destinazione solo quando quella copia è uno stato precedente di ciò che viene inviato. Ogni normale aggiornamento della copia è di questo tipo, e non viene chiesto nulla.
+
+| La copia a destinazione | Cosa succede |
+|-----------------------------|--------------|
+| È ciò che un trasferimento precedente da qui ha lasciato lì | Viene sostituita |
+| Da allora è stata usata lì, oppure al suo posto è stato messo qualcos'altro | Il trasferimento viene rifiutato prima che venga inviato qualcosa, anche con `--force` |
+| Nulla prova quale delle due sia più vecchia | Viene messa da parte, e il trasferimento prosegue |
+
+Il risultato del trasferimento nomina una copia messa da parte, con la sua dimensione e l'ultima scrittura. La copia resta finché una persona non la elimina. `rdc machine health` la segnala, e segnala anche i trasferimenti rifiutati, con codice di uscita 1 finché qualcuno non decide. Sulla macchina che tiene la copia, questo comando mostra ciascuna di esse con i comandi per recuperarla o eliminarla:
+
+```bash
+sudo renet repository put-aside --list
+```
+
+Il primo trasferimento dopo un aggiornamento può mettere da parte una copia una volta, perché nessun trasferimento precedente ha lasciato una registrazione. Viene conservata una sola copia per ogni repository. Quando è in dubbio una seconda, il trasferimento viene rifiutato.
+
+Avviare uno standby conta come usarlo, e il push successivo verso di esso viene rifiutato. Per provare uno standby, fai lì un fork della copia e avvia il fork.
+
+Una scrittura conta in base alla sua data e ora. rdc non vede una scrittura che restituisce a un file di un repository basato su directory esattamente la data e ora di prima, come possono fare `rsync --inplace -t` o un contenitore VeraCrypt.
+
+Un pull non controlla prima lo spazio libero. Sulla macchina che esegue il pull può servire spazio fino alla dimensione del repository. Quando il disco si riempie, il pull fallisce, ciò che ha scaricato viene rimosso e la copia presente lì resta com'era.
+
+È l'rdc che avvia il trasferimento a decidere tutto questo, quindi a ogni computer e a ogni job che esegue push serve un rdc attuale.
 
 ## Vedere cosa ha lasciato un push
 

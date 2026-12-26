@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: da
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Grænser og kvoter
@@ -38,7 +39,7 @@ Maskiner med 32 GB RAM og 500 GB lagerplads kører typisk 100 eller flere reposi
 Datastoren er en pulje med fast størrelse, der oprettes, når maskinen sættes op. Den vokser aldrig af sig selv.
 
 - Det anbefalede minimum er 50 GB, og maksimum er disken.
-- Ændr puljens størrelse med `rdc datastore resize`, efter at alle repositories er afmonteret.
+- [Udvid puljen](/da/docs/setup-datastore#grow-a-datastore) manuelt. Puljen fra maskinopsætningen vokser, mens den er i brug, en ekstra lokal offline.
 - Puljen kræver **Linux-kerne 6.1 eller nyere**.
 
 Hvert repository har en maksimal størrelse, der fastsættes ved oprettelsen, som standard 10 GB. Ændr den manuelt med `rdc repo resize`, eller angiv en [politik for automatisk størrelse](/da/docs/repositories-storage#automatic-size-policy), så maskinen udvider det online op til et udtrykkeligt loft. Kun repositories vokser automatisk, aldrig puljen. Et repository optager kun det, der er skrevet, og [`repo trim`](/da/docs/repositories-storage#reclaim-space-with-trim) giver frigjort plads tilbage til puljen. Kvoterne kan tilsammen blive større end puljen, så hold øje med [rapporten om lagerpladsens tilstand](/da/docs/monitoring#storage-health).

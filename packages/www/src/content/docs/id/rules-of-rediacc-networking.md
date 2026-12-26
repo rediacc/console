@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: id
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Aturan Jaringan
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Snapshot merekam seluruh repositori, termasuk data yang di-bind mount.
-- Datastore adalah pool berukuran tetap. `rdc machine status <machine> --system` menampilkan ruang kosong, dan `rdc datastore resize` memperbesarnya. Lihat [Datastore](/id/docs/setup-datastore).
+- Datastore adalah pool berukuran tetap. `rdc machine status <machine> --system` menampilkan ruang kosong. Untuk memperbesarnya, lihat [Memperbesar datastore](/id/docs/setup-datastore#grow-a-datastore).
 
 ## Terkait
 

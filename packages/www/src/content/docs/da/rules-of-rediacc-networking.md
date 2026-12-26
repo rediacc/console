@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: da
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Regler for netværk
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - Snapshots fanger hele repositoryet, inklusive data i bind mounts.
-- Datastoren er en pulje med fast størrelse. `rdc machine status <machine> --system` viser den ledige plads, og `rdc datastore resize` gør den større. Se [Datastores](/da/docs/setup-datastore).
+- Datastoren er en pulje med fast størrelse. `rdc machine status <machine> --system` viser ledig plads. Vil du gøre den større, så se [Udvid en datastore](/da/docs/setup-datastore#grow-a-datastore).
 
 ## Relateret
 

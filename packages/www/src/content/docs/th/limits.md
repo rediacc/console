@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99
 language: th
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # ขีดจำกัดและโควตา
@@ -36,7 +37,7 @@ sourceHash: "0dbf7a80fb931e9f"
 ดาต้าสโตร์คือ pool ขนาดคงที่ที่สร้างตอนตั้งค่าเครื่อง และไม่ขยายเอง
 
 - ขนาดขั้นต่ำที่แนะนำคือ 50 GB และขนาดสูงสุดคือขนาดดิสก์
-- เปลี่ยนขนาด pool ด้วย `rdc datastore resize` หลังจากเลิกเมานต์รีโพซิทอรีทั้งหมดแล้ว
+- [ขยายพูล](/th/docs/setup-datastore#grow-a-datastore)ด้วยตัวเอง พูลที่สร้างตอนตั้งค่าเครื่องขยายได้ขณะใช้งานอยู่ ส่วนพูลแบบ local ที่เพิ่มเข้ามาขยายแบบออฟไลน์
 - pool ต้องใช้ **เคอร์เนล Linux 6.1 ขึ้นไป**
 
 รีโพซิทอรีแต่ละรายการมีขนาดสูงสุดที่กำหนดตอนสร้าง ค่าเริ่มต้น 10 GB เปลี่ยนเองได้ด้วย `rdc repo resize` หรือตั้ง [นโยบายปรับขนาดอัตโนมัติ](/th/docs/repositories-storage#automatic-size-policy) เพื่อให้เครื่องขยายขนาดขณะใช้งานได้จนถึงเพดานที่ระบุชัดเจน มีเพียงรีโพซิทอรีที่ขยายอัตโนมัติ pool ไม่ขยาย รีโพซิทอรีใช้พื้นที่เท่าที่เขียนจริง และ [`repo trim`](/th/docs/repositories-storage#reclaim-space-with-trim) คืนพื้นที่ที่ว่างแล้วกลับสู่ pool ผลรวมโควตาอาจเกินขนาด pool จึงควรดู [รายงานสุขภาพพื้นที่จัดเก็บข้อมูล](/th/docs/monitoring#storage-health)

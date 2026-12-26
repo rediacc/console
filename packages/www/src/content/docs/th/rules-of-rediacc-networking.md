@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: th
-sourceHash: "f17323e150d05bc6"
+sourceHash: "14e2002d10d33c8b"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # กฎด้านระบบเครือข่าย
@@ -60,7 +61,7 @@ volumes:
 ```
 
 - สแนปช็อตเก็บรีโพซิทอรีทั้งหมด รวมถึงข้อมูลที่ bind mount ไว้
-- ดาต้าสโตร์เป็นพูลขนาดคงที่ `rdc machine status <machine> --system` แสดงพื้นที่ว่าง และ `rdc datastore resize` ขยายขนาด ดู[ดาต้าสโตร์](/th/docs/setup-datastore)
+- ดาต้าสโตร์เป็นพูลขนาดคงที่ `rdc machine status <machine> --system` แสดงพื้นที่ว่าง หากต้องการขยาย ดู[ขยายดาต้าสโตร์](/th/docs/setup-datastore#grow-a-datastore)
 
 ## ที่เกี่ยวข้อง
 

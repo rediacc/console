@@ -10,7 +10,8 @@ tags:
 subcategory: platform
 order: 99
 language: nl
-sourceHash: "0dbf7a80fb931e9f"
+sourceHash: "086b080b3a432228"
+sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 ---
 
 # Limieten en quota
@@ -38,7 +39,7 @@ Machines met 32 GB RAM en 500 GB opslag draaien doorgaans 100 repository's of me
 De datastore is een pool met een vaste grootte die bij de inrichting van de machine wordt aangemaakt. Deze groeit nooit vanzelf.
 
 - Het aanbevolen minimum is 50 GB, en het maximum is de schijf.
-- Wijzig de grootte van de pool met `rdc datastore resize` nadat u alle repository's heeft ontkoppeld.
+- [Vergroot de pool](/nl/docs/setup-datastore#grow-a-datastore) met de hand. De pool uit de machine-installatie groeit terwijl hij in gebruik is, een extra lokale offline.
 - De pool heeft **Linux-kernel 6.1 of nieuwer** nodig.
 
 Elke repository heeft een maximale grootte die bij het aanmaken wordt ingesteld, standaard 10 GB. Wijzig deze handmatig met `rdc repo resize`, of stel een [automatisch groottebeleid](/nl/docs/repositories-storage#automatic-size-policy) in, zodat de machine de repository online vergroot tot een expliciet maximum. Alleen repository's groeien automatisch, nooit de pool. Een repository neemt alleen de ruimte in die is beschreven, en [`repo trim`](/nl/docs/repositories-storage#reclaim-space-with-trim) geeft vrijgekomen ruimte terug aan de pool. De quota kunnen samen groter zijn dan de pool, houd dus het [rapport over de gezondheid van de opslag](/nl/docs/monitoring#storage-health) in de gaten.
