@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: hu
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Ez az adatlap azt sorolja fel, amit egy [(EU) 2022/2554 rendelet](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) hatálya alá tartozó pénzügyi szervezet egy harmadik fél IKT-szolgáltatóról rendszerint átvesz az információs nyilvántartásába ((EU) 2024/2956 végrehajtási rendelet, B_02.02, B_05.01 és B_05.02 sablon). Azt írja le, amit a Rediacc ma nyújt. A tervezett, még nem elérhető elemek tervezettként vannak jelölve. A szolgáltatás besorolása, a kritikusság értékelése és maga a nyilvántartás a pénzügyi szervezet feladata. A szabályozási megfeleltetést lásd: [NIS2 és DORA](/hu/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ Az a modellszolgáltató, amelyet az ügyfél az AI-asszisztenshez vagy a saját
 | Árváltozás | Legalább 30 nappal (havi) vagy 60 nappal (éves) az előtt a számlázási időszak előtt, amelyben alkalmazandó |
 | Lényeges szerződésszegés orvoslása a megszüntetés előtt | 30 nap a szöveges formában küldött értesítés után |
 | Fiókadatok exportja a megszüntetés után | 30 napon belül, ezután törlés az aktív rendszerekből |
-| Biztonsági incidens a Rediacc oldalán | Korai előrejelzés 24 órán belül és bejelentés 72 órán belül, mindkettő attól számítva, hogy a Rediacc tudomást szerzett róla, valamint zárójelentés a bejelentéstől számított egy hónapon belül. Lásd: [Biztonsági incidensek kezelése](/hu/docs/security-incident-response). |
+| Biztonsági incidens a Rediacc oldalán | Korai előrejelzés 24 órán belül és bejelentés 72 órán belül attól számítva, hogy a Rediacc tudomást szerzett róla. Zárójelentés a bejelentéstől számított egy hónapon belül, aktívan kihasznált sebezhetőségnél pedig legkésőbb 14 nappal azután, hogy elérhetővé vált a javító vagy enyhítő intézkedés. Lásd: [Biztonsági incidensek kezelése](/hu/docs/security-incident-response). |
 
-A DORA-profillal rendelkező szervezeteknek a Rediacc tudomásszerzésétől számított 4 órán belüli, legjobb szándék szerinti első értesítés tervezett, még nem elérhető. Amíg nincs megnevezett helyettes és második riasztási útvonal, ez legjobb szándék szerinti vállalás marad, nem garancia. Az elindulásáig minden szervezetre a 24 órás korai előrejelzés vonatkozik.
+A Rediacc legjobb szándéka szerint törekszik arra, hogy az incidensről való saját tudomásszerzésétől számított 4 órán belül első értesítést küldjön az aláírt DORA-kiegészítéssel rendelkező szervezeteknek. Amíg nincs megnevezett helyettes és második riasztási útvonal, ez legjobb szándék szerinti törekvés marad, nem garancia. A 24 órás korai előrejelzés minden szervezetre vonatkozik.
 
 ## Irányadó jog
 
@@ -93,14 +93,7 @@ Az Általános Szerződési Feltételekre az Észt Köztársaság joga irányad�
 | Biztonsági incidensek és sebezhetőségi bejelentések | [security@rediacc.com](mailto:security@rediacc.com) |
 | Szerződéses, adatvédelmi és alvállalkozói kérdések | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-A Rediacc incidensértesítései az érintett szervezet tulajdonosaihoz, adminisztrátoraihoz és biztonsági kapcsolattartójához jutnak el a portálon és e-mailben. A szervezetenként külön DORA-kapcsolattartói cím tervezett, még nem elérhető.
-
-### Tervezett, még nem elérhető
-
-- A tudomásszerzéstől számított 4 órán belüli, legjobb szándék szerinti első értesítés a DORA-profillal rendelkező szervezeteknek.
-- Szervezetenkénti DORA-kapcsolattartói cím mint az incidensértesítések címzettje.
-- DORA incidensjelentés-tervezetek a Bizottság sablonjaiban, a pénzügyi szervezet saját jelentéstételéhez.
-- A Rediacc azonosító adatblokkja (hivatalos név, nyilvántartási kód, EUID, LEI, ha van) minden incidensértesítésen.
+A Rediacc incidensértesítései az érintett szervezet tulajdonosaihoz és adminisztrátoraihoz a portálon és e-mailben, a biztonsági kapcsolattartójához pedig e-mailben jutnak el. Aláírt DORA-kiegészítés esetén a szervezet DORA-kapcsolattartói címe is megkapja az e-mailt, ha be van állítva ilyen. Minden értesítés a hivatalos nevével és nyilvántartási kódjával nevezi meg a Rediaccot, a pénzügyi szervezet saját jelentéstételéhez.
 
 ### Ami a pénzügyi szervezet feladata marad
 

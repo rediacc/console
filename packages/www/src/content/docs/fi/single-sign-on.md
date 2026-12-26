@@ -1,6 +1,6 @@
 ---
 title: Kertakirjautuminen ja linkitetyt tilit
-description: Kirjaudu Googlella, GitHubilla, Microsoftilla tai GitLabilla, linkitä nämä tilit yhteen Rediacc-tiliin ja ymmärrä, miten istunnot pysyvät sidottuina yhteen organisaatioon.
+description: "Kirjaudu Googlella, GitHubilla, Microsoftilla tai GitLabilla tai itse ylläpidettävällä palvelimella SAML:n tai LDAP:n kautta, linkitä tilit ja ymmärrä, miten istunnot pysyvät sidottuina yhteen organisaatioon."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Kertakirjautuminen ja linkitetyt tilit
@@ -56,3 +56,41 @@ Jokainen istunto kuuluu yhteen organisaatioon, joka valitaan kirjautuessa. Jos o
 - Palvelimen mitätöimä istunto vastaa 401 `SESSION_REBIND`. Jos istunto on luotu ennen tätä sidontaa, siihen on kirjauduttava kerran uudelleen.
 
 CLI muuttaa nämä vastaukset selkokielisiksi viesteiksi. Sellaisen jälkeen kirjaudu uudelleen komennolla `rdc auth login` tai viestissä olevalla kirjautumisosoitteella ja toista komento.
+
+## Organisaation kertakirjautuminen
+
+Rediaccin pilvipalvelussa organisaatio voi kirjata käyttäjänsä sisään oman OpenID Connect -tarjoajansa kautta. Kertakirjautuminen kuuluu paketteihin Professional-paketista ylöspäin.
+
+1. Omistaja tai ylläpitäjä avaa portaalissa sivun **Kertakirjautuminen** ja syöttää tarjoajan myöntäjän (Issuer), Client ID:n ja Client secretin.
+2. Samalla sivulla oleva kirjautumisosoitteen nimi määrittää osoitteen, jossa käyttäjät kirjautuvat sisään: `/account/login/<name>`.
+
+Sivulla myös vahvistetaan organisaation verkkotunnukset TXT-tietueen avulla. SCIM, joka kuuluu paketteihin Business-paketista ylöspäin, antaa identiteetintarjoajan lisätä ja poistaa jäseniä. Sen tunnukset (tokenit) luodaan API:n kautta, koska portaalissa ei vielä ole niille sivua.
+
+## SAML ja LDAP itse ylläpidettävällä palvelimella
+
+[Itse ylläpidettävä palvelin](/fi/docs/on-premise) voi kirjata käyttäjät sisään yrityksen oman SAML-tarjoajan tai LDAP-hakemiston kautta. Rediaccin pilvipalvelu ei tarjoa kumpaakaan, eikä itse ylläpidettävä palvelin tarjoa sosiaalista kirjautumista. Kertakirjautuminen kuuluu paketteihin Professional-paketista ylöspäin.
+
+Palvelin lukee molempien asetukset ympäristömuuttujistaan. Jos vain osa pakollisista muuttujista on asetettu, palvelin ei käynnisty, ja loki kertoo, mitä puuttuu. Komennon `rdc server install` tuottama compose-tiedosto ei välitä näitä muuttujia eteenpäin, joten jokainen käytössä oleva muuttuja lisätään sen `web`-palvelun `environment`-luetteloon.
+
+**SAML** vaatii muuttujat `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` ja `PUBLIC_SITE_URL`. Kirjautumissivulla näkyy sen jälkeen painike, joka vie tarjoajan sivulle. Tarjoajaan määritetään nämä arvot:
+
+| Tarjoajan asetus | Arvo |
+|---|---|
+| Entiteettitunnus (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Vastauksen osoite (ACS-URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Allekirjoitus | Väittämä (assertion) allekirjoitetaan, ei vain vastausta |
+| Name ID | Pysyvä (persistent). Sähköpostiosoite tai tilapäinen tunnus hylätään. |
+| Attribuutti | Sähköpostiosoite nimellä `email` tai `mail` |
+
+**LDAP** vaatii muuttujat `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` ja `LDAP_BASE_DN`. Yhteys on aina salattu: `ldaps://` tai `ldap://`, jossa `LDAP_START_TLS=true`. `LDAP_CA_CERT` nimeää yksityisen varmentajan, ja `LDAP_USER_FILTER` korvaa hakusuodattimen. Suodattimen on sisällettävä `{username}`, muuten palvelin ei käynnisty. Kirjautuminen on pyyntö `POST /account/api/v1/auth/ldap/login`, jossa annetaan `username` ja `password`. Kirjautumissivulla ei ole sille lomaketta.
+
+Säännöt ovat molemmille samat:
+
+- Vain palvelimen organisaation jäsenet voivat kirjautua, joten uusi henkilö kutsutaan ensin.
+- Ensimmäisellä kirjautumisella tarjoajan tai hakemiston antama sähköpostiosoite yhdistetään jäseneen. Käyttäjät eivät saa voida muuttaa osoitetta siellä itse.
+- Myöhemmät kirjautumiset perustuvat pysyvään tunnukseen, joten uusi nimi tai sähköpostiosoite ei muuta mitään.
+- Istunto päättyy 12 tunnin kuluttua kirjautumisesta, ja [tunnistetietojen lukitus](/fi/docs/single-sign-on#the-credential-lock) on voimassa.
+
+## Identiteetit kuuluvat yhdelle palvelimelle
+
+Itse ylläpidettävä palvelin antaa itselleen tunnuksen ensimmäisen SAML- tai LDAP-kirjautumisen yhteydessä, ja jokainen siellä linkitetty identiteetti sisältää sen. Rediaccin pilvipalvelun identiteetti ei koskaan kirjaa ketään sisään itse ylläpidettävälle palvelimelle eikä päinvastoin, vaikka molemmat käyttäisivät samaa identiteetintarjoajaa. Molempia käyttävällä henkilöllä on kaksi erillistä tiliä.

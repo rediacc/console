@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: zh-Hant
-sourceHash: "825299a63cd083ed"
+sourceHash: "9f91578fcb39bec5"
 ---
 
 ISO/IEC 27001:2022 是資訊安全管理系統（ISMS）的國際標準。參考資料：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)。
@@ -80,6 +80,7 @@ Rediacc 是 ISMS 技術控制措施中的一個組成部分。它並未涵蓋所
 | SSH 通行期限（天） | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | 解鎖需要通行密鑰 | `config.requirePasskey` | A.8.5 |
 | 獨立的核准金鑰 | `config.requireSeparateApprovalKey` | A.8.2 |
+| 團隊隔離 | `config.teamIsolation` | A.5.15 |
 | 安全聯絡人 | `notice.securityContact` | A.5.24 |
 
 ## 相關內容

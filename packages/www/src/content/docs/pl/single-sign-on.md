@@ -1,6 +1,6 @@
 ---
 title: Logowanie jednokrotne i połączone konta
-description: Loguj się przez Google, GitHub, Microsoft lub GitLab, połącz te konta z jednym kontem Rediacc i zobacz, jak sesje są przypisane do jednej organizacji.
+description: "Loguj się przez Google, GitHub, Microsoft lub GitLab albo przez SAML lub LDAP na własnym serwerze, łącz konta i zobacz, jak sesje są przypisane do jednej organizacji."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Logowanie jednokrotne i połączone konta
@@ -56,3 +56,41 @@ Każda sesja należy do jednej organizacji, wybranej przy logowaniu. Gdy organiz
 - Sesja unieważniona przez serwer otrzymuje 401 `SESSION_REBIND`. Sesje utworzone, zanim istniało to przypisanie, muszą zalogować się jeszcze raz.
 
 CLI zamienia te odpowiedzi w zrozumiałe komunikaty. Po takim komunikacie zaloguj się ponownie poleceniem `rdc auth login` albo przez adres URL logowania z komunikatu i powtórz polecenie.
+
+## Logowanie jednokrotne organizacji
+
+W chmurze Rediacc organizacja może logować swoich użytkowników przez własnego dostawcę OpenID Connect. Logowanie jednokrotne jest częścią planów od Professional wzwyż.
+
+1. Właściciel lub administrator otwiera w portalu stronę **Logowanie jednokrotne** i wpisuje wystawcę, identyfikator klienta oraz tajny klucz klienta otrzymane od dostawcy.
+2. Nazwa w adresie logowania na tej samej stronie ustala adres, pod którym użytkownicy się logują, `/account/login/<name>`.
+
+Na tej stronie weryfikuje się też domeny organizacji za pomocą rekordu TXT. SCIM, w planach od Business wzwyż, pozwala dostawcy tożsamości dodawać i usuwać członków. Jego tokeny tworzy się przez API, ponieważ portal nie ma jeszcze dla nich strony.
+
+## SAML i LDAP na samodzielnie hostowanym serwerze
+
+[Samodzielnie hostowany serwer](/pl/docs/on-premise) może logować użytkowników przez firmowego dostawcę SAML lub katalog LDAP. Chmura Rediacc nie oferuje żadnej z tych metod, a samodzielnie hostowany serwer nie oferuje logowania przez konto zewnętrzne. Logowanie jednokrotne jest częścią planów od Professional wzwyż.
+
+Serwer odczytuje ustawienia obu metod ze zmiennych środowiskowych. Jeśli ustawiono tylko część wymaganych zmiennych, serwer się nie uruchamia, a log podaje, czego brakuje. Plik compose z `rdc server install` nie przekazuje tych zmiennych dalej, więc każdą używaną dodaje się do listy `environment` jego usługi `web`.
+
+**SAML** wymaga `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` i `PUBLIC_SITE_URL`. Strona logowania pokazuje wtedy przycisk, który prowadzi do dostawcy. U dostawcy ustawia się te wartości:
+
+| Ustawienie u dostawcy | Wartość |
+|---|---|
+| Identyfikator encji (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adres odpowiedzi (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Podpis | Podpisana jest asercja, a nie tylko odpowiedź |
+| Name ID | Trwały (persistent). Adres e-mail lub identyfikator tymczasowy (transient) jest odrzucany. |
+| Atrybut | Adres e-mail, jako `email` lub `mail` |
+
+**LDAP** wymaga `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` i `LDAP_BASE_DN`. Połączenie jest zawsze szyfrowane: `ldaps://` albo `ldap://` z `LDAP_START_TLS=true`. `LDAP_CA_CERT` wskazuje prywatny urząd certyfikacji, a `LDAP_USER_FILTER` zastępuje filtr wyszukiwania. Musi on zawierać `{username}`, w przeciwnym razie serwer się nie uruchamia. Logowanie to żądanie `POST /account/api/v1/auth/ldap/login` z `username` i `password`. Strona logowania nie ma do tego formularza.
+
+Zasady są takie same dla obu metod:
+
+- Logować się mogą tylko członkowie organizacji serwera, więc nową osobę najpierw trzeba zaprosić.
+- Pierwsze logowanie dopasowuje adres e-mail od dostawcy lub z katalogu do członka. Użytkownicy nie mogą mieć możliwości samodzielnej zmiany tego adresu po stronie dostawcy ani w katalogu.
+- Kolejne logowania opierają się na stałym identyfikatorze, więc nowe imię i nazwisko lub adres e-mail niczego nie zmieniają.
+- Sesja kończy się 12 godzin po zalogowaniu i obowiązuje [blokada danych logowania](/pl/docs/single-sign-on#the-credential-lock).
+
+## Tożsamości należą do jednego serwera
+
+Samodzielnie hostowany serwer nadaje sobie identyfikator przy pierwszym logowaniu przez SAML lub LDAP i każda tożsamość tam połączona go zawiera. Tożsamość z chmury Rediacc nigdy nikogo nie zaloguje na samodzielnie hostowanym serwerze, i odwrotnie, nawet jeśli oba korzystają z tego samego dostawcy tożsamości. Osoba korzystająca z obu ma dwa osobne konta.

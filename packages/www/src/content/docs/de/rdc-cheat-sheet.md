@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: de
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # RDC-CLI-Spickzettel
@@ -28,6 +28,20 @@ Die Befehle, die bei jedem Deployment vorkommen, nach Aufgaben gruppiert. Ein Re
 | `rdc repo promote <repo>:<tag>` | Einen validierten Fork in die Produktion übernehmen |
 | `rdc repo resize <repo> --size <size>` | Die Größe eines gestoppten Repositorys ändern, `repo expand` vergrößert ein laufendes |
 | `rdc repo delete <repo>` | Ein Repository löschen |
+
+## Genaue Dateilisten für Backups
+
+`rdc backup browse --at` zeigt die Dateien in einem gespeicherten Snapshot. Bei einem Repository, das nicht von selbst beim Booten startet, wird diese Liste aus den aktuellen Dateien gelesen und kann geringfügig vom Snapshot abweichen. Wiederhergestellte Dateien sind in beiden Fällen korrekt. Das genaue Durchsuchen macht die Liste exakt. Es ist standardmäßig aus und benötigt cryptsetup 2.7 oder neuer auf der Maschine.
+
+| Befehl | Beschreibung |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | Einschalten; beginnt beim nächsten Einbinden. `--yes` überspringt die Rückfrage |
+| `rdc repo exact-browse disable <repo>` | Ausschalten und den Schlüssel sofort entfernen; `-m <machine>` statt eines Repositorys erfasst die ganze Maschine |
+| `rdc repo exact-browse status <repo>` | Die Einstellung anzeigen; `keyActive` sagt, ob der Schlüssel im Speicher liegt |
+
+Solange das Repository eingebunden ist, bleibt eine zweite Kopie seines Verschlüsselungsschlüssels im Kernel-Speicher. Programme können sie nicht lesen, und sie wird nie auf die Festplatte geschrieben. Root auf der Maschine kann damit andere Kopien des Repositorys öffnen. Auf einer Maschine, deren Kernel mit `lockdown=confidentiality` läuft, sollte es ausgeschaltet bleiben: Dort gibt es Root eine Befugnis, die Root sonst nicht hat.
+
+Nach `disable` muss `status` für `keyActive` den Wert `no` zeigen. Auf der Maschine findet `sudo keyctl search @u logon rediacc:vk:<guid>` dann keinen Schlüssel.
 
 ## Secrets pro Repository
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Organizacijos saugumas
@@ -161,7 +161,7 @@ Kortelėje „Saugumo kontrolinis sąrašas“ išvardytos apsaugos, kurių pare
 - dviejų veiksnių autentifikavimas kiekvienam savininkui ir administratoriui;
 - nustatyti pakvietimų domenai.
 
-Eilutė gali būti įvykdyta, dar neatlikta, dar neprieinama (apsauga, kurios Rediacc kol kas nesiūlo, pavyzdžiui, bendrasis prisijungimas, SCIM, patvirtinti domenai, IP adresų leidžiamasis sąrašas ar audito eksportas) arba netaikoma (konfigūracijų duomenų saugyklos eilutė organizacijoje, kuri tokios neturi). Įvertis yra įvykdytų punktų svorio dalis nuo taikomų punktų svorio, skalėje iki 100, skaičiuojant eilutes ir visus lygių nustatymus; lygio nustatymas laikomas įvykdytu, kai atitinka „Sustiprintas“ ribą arba yra griežtesnis.
+Eilutė gali būti įvykdyta, dar neatlikta, dar neprieinama (apsauga, kurios Rediacc kol kas nesiūlo, pavyzdžiui, IP adresų leidžiamasis sąrašas ar audito eksportas) arba netaikoma (konfigūracijų duomenų saugyklos eilutė organizacijoje, kuri tokios neturi, arba komandų izoliacija organizacijoje, kuri niekada prie jos neperėjo, nes šioje versijoje perėjimas neprieinamas). [Bendrasis prisijungimas](/lt/docs/single-sign-on), SCIM ir patvirtinti domenai yra neprivalomi: kiekvienas įvykdytas, kai tik naudojamas, iki tol netaikomas ir įverčio nekeičia. Įvertis yra įvykdytų punktų svorio dalis nuo taikomų punktų svorio, skalėje iki 100, skaičiuojant eilutes ir visus lygių nustatymus; lygio nustatymas laikomas įvykdytu, kai atitinka „Sustiprintas“ ribą arba yra griežtesnis.
 
 ## Sulaikyti pakeitimai
 

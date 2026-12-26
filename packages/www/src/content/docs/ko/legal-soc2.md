@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ko
-sourceHash: "ed4ff540bf5ed343"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "ca5d7eb3de3f5a5f"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 SOC 2는 AICPA의 인증(attestation) 프레임워크입니다. 감사인은 조직의 통제가 다섯 가지 신뢰 서비스 기준(보안, 가용성, 처리 무결성, 기밀성, 개인정보 보호)에 비추어 작동하는지 시험합니다. 참고: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).

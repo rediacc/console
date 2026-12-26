@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: pl
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Bezpieczeństwo magazynu konfiguracji
@@ -19,7 +19,7 @@ Magazyn konfiguracji jest zbudowany tak, aby przejęcie danych przechowywanych n
 
 Przechowywane konfiguracje pozostają poufne także po przejęciu serwera: nie ma on klucza organizacji, sekretu odblokowującego ani klucza prywatnego. Każda konfiguracja jest powiązana ze swoim magazynem, zespołem i wersją, więc serwer nie może niezauważenie jej podmienić ani zmienić.
 
-Domyślnie zespoły są rozdzielone przez **kontrolę dostępu po stronie serwera, a nie przez izolację kryptograficzną**: jeden klucz organizacji szyfruje konfiguracje wszystkich zespołów, a serwer pilnuje, konfiguracje których zespołów członek może czytać. [Izolacja zespołów](/pl/docs/config-storage#team-isolation) daje każdemu zespołowi własny klucz.
+Domyślnie zespoły są rozdzielone przez **kontrolę dostępu po stronie serwera, a nie przez izolację kryptograficzną**: jeden klucz organizacji szyfruje konfiguracje wszystkich zespołów, a serwer pilnuje, konfiguracje których zespołów członek może czytać. Przy włączonej [izolacji zespołów](/pl/docs/config-storage#team-isolation) każdy zespół ma własny klucz; przejście organizacji na izolację nie jest dostępne w tej wersji.
 
 ## Czego nie powstrzyma żaden projekt
 

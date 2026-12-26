@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Zabezpečenie organizácie
@@ -147,7 +147,7 @@ Karta Kontrolný zoznam zabezpečenia uvádza ochrany, ktoré predvoľba nikdy n
 - dvojfaktorové overenie pre každého vlastníka a správcu;
 - nastavené domény pre pozvánky.
 
-Riadok je hotovo, treba urobiť, zatiaľ nedostupné (ochrana, ktorú Rediacc ešte neponúka, napríklad jednotné prihlásenie, SCIM, overené domény, zoznam povolených IP adries alebo export auditu) alebo nevzťahuje sa (riadok úložiska konfigurácií v organizácii bez neho). Skóre je splnená váha delená použiteľnou váhou, zo 100, cez riadky a všetky nastavenia úrovní; nastavenie úrovne sa počíta ako splnené pri hranici úrovne Posilnená alebo prísnejšej.
+Riadok je hotovo, treba urobiť, zatiaľ nedostupné (ochrana, ktorú Rediacc ešte neponúka, napríklad zoznam povolených IP adries alebo export auditu) alebo nevzťahuje sa (riadok úložiska konfigurácií v organizácii bez neho, alebo izolácia tímov v organizácii, ktorá na ňu nikdy neprešla, keďže prechod v tejto verzii nie je dostupný). [Jednotné prihlásenie](/sk/docs/single-sign-on), SCIM a overené domény sú voliteľné: každá z týchto položiek je hotová, keď sa už používa, dovtedy sa nevzťahuje a skóre nemení. Skóre je splnená váha delená použiteľnou váhou, zo 100, cez riadky a všetky nastavenia úrovní; nastavenie úrovne sa počíta ako splnené pri hranici úrovne Posilnená alebo prísnejšej.
 
 ## Pozdržané zmeny
 Zmena, ktorá uvoľňuje nastavenie úrovne, neplatí hneď bez ohľadu na to, kde ju urobíte: nastavenia organizácie, nastavenia relácie, schvaľovania a priepustky SSH v úložisku konfigurácií, Rizikové povolenie, prepínač opätovného pozvania, záznam politiky alebo použitie úrovne. Odpoveď je HTTP 202 s nezmenenými hodnotami a karta Čakajúce zmeny zabezpečenia zmenu uvádza.

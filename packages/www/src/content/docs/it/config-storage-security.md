@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: it
-sourceHash: "2a70d2b640cfd757"
-sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
+sourceHash: "1f72a8885fc43081"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Sicurezza dell'archivio di configurazione
@@ -20,7 +20,7 @@ L'archivio di configurazione è costruito in modo che la compromissione dei dati
 
 Le configurazioni memorizzate restano riservate anche in caso di compromissione del server: non conserva alcuna chiave dell'organizzazione, alcun segreto di sblocco e alcuna chiave privata. Ogni configurazione è legata al proprio store, team e versione, quindi il server non può scambiarne o alterarne una senza essere scoperto.
 
-Per impostazione predefinita, ogni team è separato dagli altri da un **controllo di accesso lato server, non da un isolamento crittografico**: un'unica chiave dell'organizzazione cifra le configurazioni di ogni team, e il server stabilisce quali team un membro può leggere. L'[isolamento dei team](/it/docs/config-storage#team-isolation) dà a ogni team la propria chiave.
+Per impostazione predefinita, ogni team è separato dagli altri da un **controllo di accesso lato server, non da un isolamento crittografico**: un'unica chiave dell'organizzazione cifra le configurazioni di ogni team, e il server stabilisce quali team un membro può leggere. Con l'[isolamento dei team](/it/docs/config-storage#team-isolation), ogni team ha la propria chiave; il passaggio di un'organizzazione a questo isolamento non è disponibile in questa versione.
 
 ## Cosa nessun progetto può impedire
 

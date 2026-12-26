@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: nl
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Dit blad bevat wat een financiële entiteit volgens [Verordening (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) doorgaans in haar informatieregister overneemt over een derde aanbieder van ICT-diensten (Uitvoeringsverordening (EU) 2024/2956, sjablonen B_02.02, B_05.01 en B_05.02). Het vermeldt wat Rediacc vandaag levert. Onderdelen die gepland maar nog niet geleverd zijn, zijn als gepland gemarkeerd. De classificatie van de dienst, de beoordeling van de kriticiteit en het register zelf blijven bij de financiële entiteit. Zie voor de koppeling met de regelgeving [NIS2 en DORA](/nl/docs/legal-nis2-dora).
@@ -82,9 +82,9 @@ Een modelprovider die een klant aan de AI-assistent of aan zijn eigen AI-agent k
 | Prijswijziging | Ten minste 30 dagen (maandelijks) of 60 dagen (jaarlijks) vóór de factureringsperiode waarin deze geldt |
 | Herstel van een wezenlijke tekortkoming vóór beëindiging | 30 dagen na een kennisgeving in tekstvorm |
 | Export van accountgegevens na beëindiging | Binnen 30 dagen, daarna verwijdering uit actieve systemen |
-| Beveiligingsincident bij Rediacc | Vroegtijdige waarschuwing binnen 24 uur en melding binnen 72 uur, beide gerekend vanaf het moment dat Rediacc ervan weet, en een eindverslag binnen een maand na de melding. Zie [Reactie op beveiligingsincidenten](/nl/docs/security-incident-response). |
+| Beveiligingsincident bij Rediacc | Vroegtijdige waarschuwing binnen 24 uur en melding binnen 72 uur nadat Rediacc ervan weet. Eindverslag binnen een maand na de melding, of bij een actief misbruikte kwetsbaarheid binnen 14 dagen nadat een corrigerende of risicobeperkende maatregel beschikbaar is. Zie [Reactie op beveiligingsincidenten](/nl/docs/security-incident-response). |
 
-Een eerste kennisgeving binnen 4 uur nadat Rediacc ervan weet, naar beste vermogen, voor organisaties met een DORA-profiel is gepland en nog niet geleverd. Het blijft een inspanning naar beste vermogen, geen garantie, totdat er een benoemde vervanger en een tweede alarmeringsroute zijn. Totdat dit is geleverd, geldt de vroegtijdige waarschuwing binnen 24 uur voor elke organisatie.
+Rediacc spant zich naar beste vermogen in om organisaties met een ondertekend DORA-addendum binnen 4 uur nadat Rediacc ervan weet een eerste bericht te sturen. Het blijft een inspanning naar beste vermogen, geen garantie, totdat er een benoemde vervanger en een tweede alarmeringsroute zijn. De vroegtijdige waarschuwing binnen 24 uur geldt voor elke organisatie.
 
 ## Toepasselijk recht
 
@@ -103,14 +103,7 @@ Op de Algemene voorwaarden is het recht van de Republiek Estland van toepassing.
 | Beveiligingsincidenten en meldingen van kwetsbaarheden | [security@rediacc.com](mailto:security@rediacc.com) |
 | Vragen over contract, gegevensbescherming en onderaannemers | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Incidentmeldingen van Rediacc bereiken de eigenaren, beheerders en het beveiligingscontact van een getroffen organisatie in het portaal en per e-mail. Een apart DORA-contactadres per organisatie is gepland en nog niet geleverd.
-
-### Gepland en nog niet geleverd
-
-- Een eerste kennisgeving binnen 4 uur na kennisneming, naar beste vermogen, voor organisaties met een DORA-profiel.
-- Een DORA-contactadres per organisatie als ontvanger van incidentmeldingen.
-- Concepten van DORA-incidentverslagen in de sjablonen van de Commissie, voor de eigen rapportage van de financiële entiteit.
-- Het identificatieblok van Rediacc (juridische naam, registratienummer, EUID, LEI als die er is) afgedrukt op elke incidentmelding.
+Incidentmeldingen van Rediacc bereiken de eigenaren en beheerders van een getroffen organisatie in het portaal en per e-mail, en haar beveiligingscontact per e-mail. Bij een ondertekend DORA-addendum ontvangt ook het DORA-contactadres van de organisatie, als dat is ingesteld, de e-mail. Elke melding noemt Rediacc met zijn officiële naam en registratienummer, voor het eigen verslag van de financiële entiteit.
 
 ### Wat bij de financiële entiteit blijft
 

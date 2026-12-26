@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: pl
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Ten arkusz zawiera dane, które podmiot finansowy w rozumieniu [rozporządzenia (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) zwykle przepisuje do swojego rejestru informacji o zewnętrznym dostawcy usług ICT (rozporządzenie wykonawcze (UE) 2024/2956, wzory B_02.02, B_05.01 i B_05.02). Opisuje to, co Rediacc oferuje dzisiaj. Elementy zaplanowane, ale jeszcze niewdrożone, są oznaczone jako zaplanowane. Klasyfikacja usługi, ocena krytyczności i sam rejestr pozostają po stronie podmiotu finansowego. Odwzorowanie na przepisy opisuje strona [NIS2 i DORA](/pl/docs/legal-nis2-dora).
@@ -82,9 +82,9 @@ Dostawca modelu, którego klient podłącza do Asystenta AI lub do własnego age
 | Zmiana ceny | Co najmniej 30 dni (płatność miesięczna) lub 60 dni (roczna) przed okresem rozliczeniowym, w którym zaczyna obowiązywać |
 | Usunięcie istotnego naruszenia przed wypowiedzeniem | 30 dni od zawiadomienia w formie dokumentowej |
 | Eksport danych konta po zakończeniu umowy | W ciągu 30 dni, potem usunięcie z aktywnych systemów |
-| Incydent bezpieczeństwa w Rediacc | Wczesne ostrzeżenie w ciągu 24 godzin i zgłoszenie w ciągu 72 godzin, oba liczone od chwili, gdy Rediacc się o nim dowie, oraz raport końcowy w ciągu miesiąca od zgłoszenia. Zobacz [Reagowanie na incydenty bezpieczeństwa](/pl/docs/security-incident-response). |
+| Incydent bezpieczeństwa w Rediacc | Wczesne ostrzeżenie w ciągu 24 godzin i zgłoszenie w ciągu 72 godzin od chwili, gdy Rediacc się o nim dowie. Raport końcowy w ciągu miesiąca od zgłoszenia, a dla aktywnie wykorzystywanej podatności w ciągu 14 dni od udostępnienia środka naprawczego lub łagodzącego. Zobacz [Reagowanie na incydenty bezpieczeństwa](/pl/docs/security-incident-response). |
 
-Pierwsze powiadomienie w miarę możliwości w ciągu 4 godzin od chwili, gdy Rediacc dowie się o incydencie, dla organizacji z profilem DORA, jest zaplanowane i niewdrożone. Pozostanie działaniem w miarę możliwości, a nie gwarancją, dopóki nie będzie wyznaczonego zastępcy i drugiej ścieżki powiadamiania. Do czasu wdrożenia każdą organizację obejmuje 24-godzinne wczesne ostrzeżenie.
+Rediacc w miarę możliwości stara się wysłać organizacjom z podpisanym aneksem DORA pierwsze powiadomienie w ciągu 4 godzin od chwili, gdy się o incydencie dowie. Pozostanie to działaniem w miarę możliwości, a nie gwarancją, dopóki nie będzie wyznaczonego zastępcy i drugiej ścieżki powiadamiania. Każdą organizację obejmuje 24-godzinne wczesne ostrzeżenie.
 
 ## Prawo właściwe
 
@@ -103,14 +103,7 @@ Regulamin podlega prawu Republiki Estońskiej. Z zastrzeżeniem postanowień Reg
 | Incydenty bezpieczeństwa i zgłoszenia podatności | [security@rediacc.com](mailto:security@rediacc.com) |
 | Pytania o umowę, ochronę danych i podwykonawców | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Powiadomienia o incydentach od Rediacc trafiają do właścicieli, administratorów i kontaktu ds. bezpieczeństwa organizacji, której dotyczy incydent, w portalu i e-mailem. Osobny adres kontaktowy DORA dla każdej organizacji jest zaplanowany i niewdrożony.
-
-### Zaplanowane i niewdrożone
-
-- Pierwsze powiadomienie w miarę możliwości w ciągu 4 godzin od uzyskania informacji o incydencie dla organizacji z profilem DORA.
-- Adres kontaktowy DORA dla każdej organizacji jako odbiorca powiadomień o incydentach.
-- Projekty raportów o incydentach DORA na wzorach Komisji, na potrzeby raportowania samego podmiotu finansowego.
-- Blok identyfikacyjny Rediacc (nazwa prawna, numer rejestrowy, EUID, LEI, gdy zostanie nadany) drukowany na każdym powiadomieniu o incydencie.
+Powiadomienia o incydentach od Rediacc trafiają do właścicieli i administratorów organizacji, której dotyczy incydent, w portalu i e-mailem, a do jej kontaktu ds. bezpieczeństwa e-mailem. Przy podpisanym aneksie DORA e-mail otrzymuje także adres kontaktowy DORA organizacji, jeżeli został ustawiony. Każde powiadomienie podaje pełną nazwę Rediacc i numer w rejestrze, na potrzeby własnego raportu podmiotu finansowego.
 
 ### Co pozostaje po stronie podmiotu finansowego
 

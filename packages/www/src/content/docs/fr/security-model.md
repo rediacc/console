@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: fr
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Modèle de sécurité
@@ -18,7 +18,7 @@ Cette page indique ce que protège le stockage de configuration, quelle clé ouv
 
 ## La règle
 
-Une clé d'organisation chiffre les configurations de toutes les équipes. Le serveur ne stocke que du texte chiffré. Il ne détient jamais la clé d'organisation, le secret de déverrouillage d'un membre ni sa clé privée : il ne peut donc pas déchiffrer une configuration. Le service de commandes hébergé ouvre des parties d'une configuration dans sa mémoire vive pendant qu'il travaille. Pour le chat IA, c'est toute la configuration, mais parmi les clés des fournisseurs d'IA, seulement celle en cours d'utilisation. [Ce qu'il ouvre, et pendant combien de temps](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Une clé d'organisation chiffre les configurations de toutes les équipes, ou une clé par équipe lorsque l'[isolation par équipe](/fr/docs/config-storage#team-isolation) est activée. Le serveur ne stocke que du texte chiffré. Il ne détient jamais aucune de ces clés, le secret de déverrouillage d'un membre ni la clé privée d'un membre : il ne peut donc pas déchiffrer une configuration. Le service de commandes hébergé ouvre des parties d'une configuration dans sa mémoire vive pendant qu'il travaille. Pour le chat IA, c'est toute la configuration, mais parmi les clés des fournisseurs d'IA, seulement celle en cours d'utilisation. [Ce qu'il ouvre, et pendant combien de temps](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Qui peut voir quoi
 

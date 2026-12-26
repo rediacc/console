@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Turvamudel
@@ -18,7 +18,7 @@ See leht ütleb, mida konfiguratsioonisalv kaitseb, milline võti mida avab, kui
 
 ## Reegel
 
-Üks organisatsiooni võti krüptib kõigi meeskondade konfiguratsioonid. Server salvestab ainult šifriteksti. See ei hoia kunagi organisatsiooni võtit, liikme avamissaladust ega liikme privaatvõtit, seega ei saa see konfiguratsiooni dekrüptida. Majutatud käsuteenus avab oma töötamise ajal konfiguratsiooni osi oma töömälus. AI-vestluse puhul on see kogu konfiguratsioon, kuid AI-pakkujate võtmetest ainult kasutusel olev. [Mida see avab ja kui kauaks](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Üks organisatsiooni võti krüptib kõigi meeskondade konfiguratsioonid või igal meeskonnal on oma võti, kui [meeskondade eraldamine](/et/docs/config-storage#team-isolation) on sees. Server salvestab ainult šifriteksti. See ei hoia kunagi ühtegi neist võtmetest, liikme avamissaladust ega liikme privaatvõtit, seega ei saa see konfiguratsiooni dekrüptida. Majutatud käsuteenus avab oma töötamise ajal konfiguratsiooni osi oma töömälus. AI-vestluse puhul on see kogu konfiguratsioon, kuid AI-pakkujate võtmetest ainult kasutusel olev. [Mida see avab ja kui kauaks](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kes mida näeb
 

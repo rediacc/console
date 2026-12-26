@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: es
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Modelo de seguridad
@@ -18,7 +18,7 @@ Esta página indica qué protege el almacenamiento de configuración, qué clave
 
 ## La regla
 
-Una clave de la organización cifra las configuraciones de todos los equipos. El servidor guarda solo texto cifrado. Nunca tiene la clave de la organización, el secreto de desbloqueo de un miembro ni la clave privada de un miembro, así que no puede descifrar una configuración. El servicio de comandos alojado abre partes de una configuración en su memoria de trabajo mientras trabaja. Para el chat de IA es toda la configuración, pero de las claves de los proveedores de IA solo la que está en uso. [Qué abre, y durante cuánto tiempo](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Una clave de la organización cifra las configuraciones de todos los equipos, o una clave por equipo cuando el [aislamiento por equipo](/es/docs/config-storage#team-isolation) está activado. El servidor guarda solo texto cifrado. Nunca tiene ninguna de estas claves, el secreto de desbloqueo de un miembro ni la clave privada de un miembro, así que no puede descifrar una configuración. El servicio de comandos alojado abre partes de una configuración en su memoria de trabajo mientras trabaja. Para el chat de IA es toda la configuración, pero de las claves de los proveedores de IA solo la que está en uso. [Qué abre, y durante cuánto tiempo](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Quién puede ver qué
 

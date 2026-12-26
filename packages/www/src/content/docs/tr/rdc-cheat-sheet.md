@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: tr
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # RDC CLI Kopya Kağıdı
@@ -28,6 +28,20 @@ Her dağıtımda ortaya çıkan komutlar, göreve göre gruplanmış. Bir depo b
 | `rdc repo promote <repo>:<tag>` | Doğrulanmış bir fork'u üretime yükseltir |
 | `rdc repo resize <repo> --size <size>` | Durdurulmuş bir depoyu yeniden boyutlandırır; `repo expand` çalışan birini büyütür |
 | `rdc repo delete <repo>` | Bir depoyu siler |
+
+## Yedekler için kesin dosya listeleri
+
+`rdc backup browse --at`, saklanan bir snapshot'taki dosyaları gösterir. Sistem açılışında kendiliğinden başlamayan bir depo için bu liste canlı dosyalardan okunur ve snapshot'tan biraz farklı olabilir. Geri yüklenen dosyalar her iki durumda da doğrudur. Kesin gözatma listeyi kesin hale getirir. Varsayılan olarak kapalıdır ve makinede cryptsetup 2.7 veya daha yenisini gerektirir.
+
+| Komut | Açıklama |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | Açar; bir sonraki bağlamada devreye girer. `--yes` soruyu atlar |
+| `rdc repo exact-browse disable <repo>` | Kapatır ve anahtarı hemen kaldırır; depo yerine `-m <machine>` tüm makineyi kapsar |
+| `rdc repo exact-browse status <repo>` | Ayarı gösterir; `keyActive` anahtarın bellekte olup olmadığını belirtir |
+
+Depo bağlıyken şifreleme anahtarının ikinci bir kopyası çekirdek belleğinde kalır. Programlar onu okuyamaz ve hiçbir zaman diske yazılmaz. Makinedeki root, onu deponun başka kopyalarını açmak için kullanabilir. Çekirdeği `lockdown=confidentiality` ile çalışan bir makinede kapalı bırakılmalıdır: orada root'a, başka türlü sahip olmadığı bir yetki verir.
+
+`disable` komutundan sonra `status`, `keyActive` değerini `no` olarak göstermelidir. Makinede `sudo keyctl search @u logon rediacc:vk:<guid>` bu durumda hiçbir anahtar bulmaz.
 
 ## Depo başına gizli değerler
 

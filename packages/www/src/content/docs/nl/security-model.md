@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: nl
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Beveiligingsmodel
@@ -17,7 +17,7 @@ Op deze pagina staat wat de configuratieopslag beschermt, welke sleutel wat open
 
 ## De regel
 
-Eén organisatiesleutel versleutelt de configuraties van alle teams. De server bewaart alleen versleutelde tekst. Hij heeft nooit de organisatiesleutel, het ontgrendelgeheim van een lid of de privésleutel van een lid, en kan dus geen configuratie ontsleutelen. De gehoste opdrachtdienst opent delen van een configuratie in zijn werkgeheugen terwijl hij werkt. Voor de AI-chat is dat de hele configuratie, maar van de sleutels van AI-providers alleen die in gebruik is. [Wat de dienst opent, en hoe lang](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Eén organisatiesleutel versleutelt de configuraties van alle teams, of één sleutel per team wanneer [teamisolatie](/nl/docs/config-storage#team-isolation) is ingeschakeld. De server bewaart alleen versleutelde tekst. Hij heeft nooit een van deze sleutels, het ontgrendelgeheim van een lid of de privésleutel van een lid, en kan dus geen configuratie ontsleutelen. De gehoste opdrachtdienst opent delen van een configuratie in zijn werkgeheugen terwijl hij werkt. Voor de AI-chat is dat de hele configuratie, maar van de sleutels van AI-providers alleen die in gebruik is. [Wat de dienst opent, en hoe lang](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Wie wat kan zien
 

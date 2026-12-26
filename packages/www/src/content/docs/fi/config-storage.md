@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: fi
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Konfiguraatiovarasto
@@ -17,7 +17,7 @@ Konfiguraatiovarasto pitää organisaation CLI-konfiguraatiot synkronoituina lai
 
 ## Näin se toimii
 
-- **Organisaation avain.** Oletuksena yksi avain salaa kaikkien tiimien konfiguraatiot. Jokaisella jäsenellä on siitä sinetöity kopio.
+- **Organisaation avain.** Yksi avain salaa kaikkien tiimien konfiguraatiot, ellei [tiimien eristys](#team-isolation) ole käytössä. Jokaisella jäsenellä on siitä sinetöity kopio.
 - **Avaustavat.** Avausavain, joka on holvin avaava pääsyavain, tai palautuskoodi. Kumpi tahansa avaa konfiguraation.
 - **Hyväksyntäavaimet.** Mikä tahansa pääsyavain. Se allekirjoittaa vaaralliset komennot eikä koskaan avaa konfiguraatiota.
 
@@ -92,13 +92,34 @@ Kun toinen jäsen lähettää muutoksen, portaali saa tiedon uudesta versiosta v
 ## Tiimien eristys
 <!-- proof: config-isolation -->
 
-Siirtyminen tiimikohtaisiin holveihin ei ole mahdollista tässä versiossa.
+Oletuksena kaikkien tiimien konfiguraatioilla on yksi yhteinen organisaation avain, ja palvelin päättää, kuka lukee minkäkin tiimin tietoja. Kun tiimien eristys on päällä, jokaisella tiimillä on oma konfiguraatiovarasto ja oma avain, joten yhden tiimin jäsenellä ei ole avainta toisen tiimin konfiguraatioihin.
 
-Organisaation omistaja voi antaa jokaiselle tiimille oman konfiguraatiovaraston ja avaimen. Omistaja vahvistaa toiminnon pääsyavaimella ja pitää sitten sivun auki, kun selain siirtää jokaisen tiimin konfiguraatioiden jokaisen tallennetun version kyseisen tiimin uuden avaimen alle. Lopuksi näytetään kerran palautussarja, joka avaa jokaisen uuden varaston. Jokainen, jolla oli organisaation avain ennen muutosta, pitää sen, joten hänen jo haltuunsa saamat tiedot pysyvät luettavina. Eristys suojaa sen, mitä kirjoitetaan tämän jälkeen.
+Organisaation siirtäminen tiimikohtaisiin varastoihin ei ole mahdollista tässä versiossa. Aiemmin siirtynyt organisaatio pitää tiimivarastonsa ja voi palata takaisin.
+
+### Mitä jäsenet näkevät
+
+- **Portaali.** Seuraava lukituksen avaaminen avaa jäsenen tiimien varastot. Kun jäsen avaa varaston ensimmäistä kertaa, portaali kysyy sen holvin koodia, jonka omistaja tai ylläpitäjä lukee puhelussa tai kasvotusten.
+- **CLI.** Ensimmäinen komento muutoksen jälkeen ilmoittaa, että konfiguraatio on siirretty. Jos laitteella on jo pääsy tiimin varastoon, komennon suorittaminen uudelleen riittää. Muuten viestissä näkyy suoritettava komento `rdc vault enable`.
+
+### Käytöstä poistaminen
+
+Vain omistaja voi tehdä tämän portaalissa osoitteessa `/account/config-storage/isolation` valinnalla **Poista tiimien eristys käytöstä**. Selain siirtää kaikki tallennetut versiot takaisin organisaation varastoon ja poistaa tiimivarastot. Ensin omistaja kirjoittaa jokaisen sellaisen jäsenen koodin, jolla oli vain tiimivarasto. Sen jälkeen sivu näyttää linkin, jolla nämä jäsenet avaavat organisaation varaston.
+
+Tiimien konfiguraatioita voi vain lukea, kunnes siirto on valmis. Jos välilehti sulkeutuu, avaa sivu uudelleen: siirto jatkuu jäljellä olevista tiimeistä.
+
+### Mitä se ei suojaa
+
+- **Aiemmat kopiot.** Kuka tahansa, jolla organisaation avain oli ennen muutosta, voi yhä avata sitä ennen tehtyjä kopioita, kuten offline-välimuistin tai varmuuskopion. Eristys suojaa sen, mitä kirjoitetaan sen jälkeen.
+- **Organisaatiotason konfiguraatio.** Sitä ei eristetä, joten salaisuus, jota jonkin tiimin ei pidä nähdä, ei kuulu siihen.
+- **Omistajat ja ylläpitäjät.** He voivat avata jokaisen tiimivaraston.
+- **Vihamielinen palvelin.** Se tarjoilee portaalin koodin, joten se voisi lukea sen, minkä selain purkaa.
+
+Muutoksen jälkeen [vaihda organisaation avain](/fi/docs/config-storage-keys#change-the-organization-key), jotta entisten jäsenten vanha avain ei enää avaa organisaatiotason konfiguraatiota.
 
 ## Ei vielä saatavilla
 
-Toisen oletuskonfiguraation valitseminen portaalista ei ole vielä mahdollista. Kunnes tiimien eristys otetaan käyttöön, kaikkien tiimien konfiguraatiot käyttävät yhtä organisaation avainta, ja tiimirajaus on palvelinpuolen pääsynvalvontaa eikä kryptografista eristystä.
+- Toisen oletuskonfiguraation valitseminen portaalista.
+- Organisaation siirtäminen tiimikohtaisiin konfiguraatiovarastoihin.
 
 ## Aiheeseen liittyvää
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: de
-sourceHash: "2a70d2b640cfd757"
-sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
+sourceHash: "1f72a8885fc43081"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Sicherheit des Config Storage
@@ -20,7 +20,7 @@ Config Storage ist so gebaut, dass eine Kompromittierung der auf dem Server gesp
 
 Gespeicherte Configs bleiben bei einer Kompromittierung des Servers vertraulich: Er hält keinen Organisationsschlüssel, kein Entsperr-Secret und keinen privaten Schlüssel. Jede Config ist an ihren Store, ihr Team und ihre Version gebunden, sodass der Server keine unbemerkt austauschen oder verändern kann.
 
-Standardmäßig sind Teams durch **serverseitige Zugriffskontrolle getrennt, nicht durch kryptografische Isolation**: Ein Organisationsschlüssel verschlüsselt die Configs aller Teams, und der Server setzt durch, welche Teams ein Mitglied lesen darf. Die [Teamisolierung](/de/docs/config-storage#team-isolation) gibt jedem Team einen eigenen Schlüssel.
+Standardmäßig sind Teams durch **serverseitige Zugriffskontrolle getrennt, nicht durch kryptografische Isolation**: Ein Organisationsschlüssel verschlüsselt die Configs aller Teams, und der Server setzt durch, welche Teams ein Mitglied lesen darf. Mit der [Teamisolierung](/de/docs/config-storage#team-isolation) hat jedes Team seinen eigenen Schlüssel; der Wechsel einer Organisation zu ihr ist in dieser Version nicht verfügbar.
 
 ## Was kein Entwurf verhindern kann
 

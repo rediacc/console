@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: sk
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Zabezpečenie úložiska konfigurácií
@@ -19,7 +19,7 @@ sourceHash: "2a70d2b640cfd757"
 
 Uložené konfigurácie zostávajú dôverné aj pri narušení servera: server nemá žiadny kľúč organizácie, žiadne odomykacie tajomstvo ani súkromný kľúč. Každá konfigurácia je viazaná na svoje úložisko, tím a verziu, takže server ju nemôže nepozorovane vymeniť ani zmeniť.
 
-Tímy predvolene oddeľuje **riadenie prístupu na strane servera, nie kryptografická izolácia**: jeden kľúč organizácie šifruje konfigurácie všetkých tímov a server presadzuje, ktoré tímy môže člen čítať. Pri [izolácii tímov](/sk/docs/config-storage#team-isolation) má každý tím vlastný kľúč.
+Tímy predvolene oddeľuje **riadenie prístupu na strane servera, nie kryptografická izolácia**: jeden kľúč organizácie šifruje konfigurácie všetkých tímov a server presadzuje, ktoré tímy môže člen čítať. Pri [izolácii tímov](/sk/docs/config-storage#team-isolation) má každý tím vlastný kľúč; prechod organizácie na ňu nie je v tejto verzii dostupný.
 
 ## Čomu nezabráni žiadny návrh
 

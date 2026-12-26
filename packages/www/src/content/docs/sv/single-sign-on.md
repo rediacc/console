@@ -1,6 +1,6 @@
 ---
 title: Enkel inloggning och länkade konton
-description: Logga in med Google, GitHub, Microsoft eller GitLab, länka de kontona till ett Rediacc-konto och se hur sessioner förblir bundna till en organisation.
+description: "Logga in med Google, GitHub, Microsoft eller GitLab, eller via SAML eller LDAP på en självhostad server, länka konton och se hur sessioner förblir bundna till en organisation."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Enkel inloggning och länkade konton
@@ -56,3 +56,41 @@ Varje session tillhör en organisation, som väljs vid inloggningen. Om du har f
 - En session som servern har återkallat besvaras med 401 `SESSION_REBIND`. För sessioner som skapades innan den här bindningen fanns måste du logga in en gång till.
 
 CLI:t gör om dessa svar till begripliga meddelanden. Efter ett sådant loggar du in igen med `rdc auth login`, eller med inloggningsadressen i meddelandet, och upprepar kommandot.
+
+## Enkel inloggning för en organisation
+
+I Rediaccs moln kan en organisation logga in sina användare via sin egen OpenID Connect-leverantör. Enkel inloggning ingår i planerna från Professional och uppåt.
+
+1. En ägare eller administratör öppnar **Enkel inloggning** i portalen och anger leverantörens utfärdare, klient-ID och klienthemlighet.
+2. Namnet i inloggnings-URL:en på samma sida bestämmer adressen där användarna loggar in, `/account/login/<name>`.
+
+På sidan verifieras också organisationens domäner med en TXT-post. SCIM, i planerna från Business och uppåt, låter identitetsleverantören lägga till och ta bort medlemmar. Dess token skapas via API:et, eftersom portalen ännu inte har någon sida för dem.
+
+## SAML och LDAP på en självhostad server
+
+En [självhostad server](/sv/docs/on-premise) kan logga in personer via företagets egen SAML-leverantör eller LDAP-katalog. Rediaccs moln erbjuder ingetdera, och en självhostad server erbjuder ingen social inloggning. Enkel inloggning ingår i planerna från Professional och uppåt.
+
+Servern läser inställningarna för båda från sina miljövariabler. Om bara några av de obligatoriska variablerna är satta startar inte servern, och loggen anger vad som saknas. Compose-filen från `rdc server install` skickar inte vidare dessa variabler, så varje variabel som används läggs till i listan `environment` för tjänsten `web`.
+
+**SAML** kräver `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` och `PUBLIC_SITE_URL`. Inloggningssidan visar då en knapp som leder till leverantören. Leverantören ställs in med följande värden:
+
+| Inställning hos leverantören | Värde |
+|---|---|
+| Entitets-ID (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adress för svaret (ACS-URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Signatur | Assertion-delen är signerad, inte bara svaret |
+| Name ID | Beständigt (persistent). En e-postadress eller ett tillfälligt (transient) ID avvisas. |
+| Attribut | E-postadressen, som `email` eller `mail` |
+
+**LDAP** kräver `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` och `LDAP_BASE_DN`. Anslutningen är alltid krypterad: `ldaps://`, eller `ldap://` med `LDAP_START_TLS=true`. `LDAP_CA_CERT` anger en privat certifikatutfärdare, och `LDAP_USER_FILTER` ersätter sökfiltret. Det måste innehålla `{username}`, annars startar inte servern. Inloggningen är en förfrågan, `POST /account/api/v1/auth/ldap/login` med `username` och `password`. Inloggningssidan har inget formulär för den.
+
+Reglerna är desamma för båda:
+
+- Endast medlemmar i serverns organisation kan logga in, så en ny person bjuds in först.
+- Vid den första inloggningen matchas e-postadressen från leverantören eller katalogen mot en medlem. Personer får inte själva kunna ändra den adressen där.
+- Senare inloggningar utgår från det permanenta ID:t, så ett nytt namn eller en ny e-postadress ändrar ingenting.
+- Sessionen avslutas 12 timmar efter inloggningen, och [låset för inloggningsuppgifter](/sv/docs/single-sign-on#the-credential-lock) gäller.
+
+## Identiteter tillhör en enda server
+
+En självhostad server ger sig själv ett ID vid sin första inloggning med SAML eller LDAP, och varje identitet som länkas där bär det. En identitet från Rediaccs moln loggar aldrig in någon på en självhostad server, och inte heller tvärtom, inte ens när båda använder samma identitetsleverantör. Den som använder båda har två separata konton.

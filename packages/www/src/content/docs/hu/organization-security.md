@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Szervezeti biztonság
@@ -161,7 +161,7 @@ A Biztonsági ellenőrzőlista kártya azokat a védelmeket sorolja fel, amelyek
 - kétlépcsős hitelesítés minden tulajdonosnál és adminisztrátornál;
 - meg vannak adva a meghívható domainek.
 
-Egy sor lehet kész, teendő, még nem elérhető (olyan védelem, amelyet a Rediacc egyelőre nem kínál, például egyszeri bejelentkezés, SCIM, ellenőrzött domainek, IP-engedélyezőlista vagy auditexport) vagy nem alkalmazható (konfigurációtár-sor olyan szervezetben, amelynek nincs konfigurációtára). A pontszám a teljesített súly az alkalmazható súlyhoz viszonyítva, 100-as skálán, az összes sor és minden szintbeállítás alapján; egy szintbeállítás akkor számít teljesítettnek, ha eléri a Megerősített alsó határát, vagy annál szigorúbb.
+Egy sor lehet kész, teendő, még nem elérhető (olyan védelem, amelyet a Rediacc egyelőre nem kínál, például IP-engedélyezőlista vagy auditexport) vagy nem alkalmazható (konfigurációtár-sor olyan szervezetben, amelynek nincs konfigurációtára, vagy csapatelkülönítés olyan szervezetben, amely soha nem tért át rá, mivel az átállás ebben a verzióban nem érhető el). Az [egyszeri bejelentkezés](/hu/docs/single-sign-on), a SCIM és az ellenőrzött domainek nem kötelezők: mindegyik akkor kész, amikor már használatban van, addig nem alkalmazható, és nem változtat a pontszámon. A pontszám a teljesített súly az alkalmazható súlyhoz viszonyítva, 100-as skálán, az összes sor és minden szintbeállítás alapján; egy szintbeállítás akkor számít teljesítettnek, ha eléri a Megerősített alsó határát, vagy annál szigorúbb.
 
 ## Visszatartott módosítások
 

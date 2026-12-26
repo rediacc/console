@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: ro
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Stocarea configurațiilor
@@ -17,7 +17,7 @@ Stocarea configurațiilor păstrează sincronizate configurațiile CLI ale unei 
 
 ## Cum funcționează
 
-- **Cheia organizației.** În mod implicit, o singură cheie criptează configurațiile tuturor echipelor. Fiecare membru are o copie sigilată.
+- **Cheia organizației.** O singură cheie criptează configurațiile tuturor echipelor, cu excepția cazului în care [izolarea echipelor](#team-isolation) este activată. Fiecare membru are o copie sigilată.
 - **Moduri de deblocare.** O cheie de deblocare, adică o cheie de acces (passkey) care deschide seiful, sau codul de recuperare. Oricare dintre ele deschide configurația.
 - **Chei de aprobare.** Orice cheie de acces. Semnează comenzile periculoase și nu deschide niciodată configurația.
 
@@ -89,12 +89,34 @@ Când alt membru trimite o modificare, portalul află de versiunea nouă în cel
 
 ## Izolarea echipelor
 
-Trecerea la un seif pentru fiecare echipă nu este disponibilă în această versiune.
-Un proprietar al organizației poate da fiecărei echipe propriul spațiu de configurații și propria cheie. Proprietarul confirmă cu o cheie de acces, apoi ține pagina deschisă cât timp browserul mută toate versiunile salvate ale configurațiilor fiecărei echipe sub cheia nouă a acelei echipe. La sfârșit se afișează o singură dată un kit de recuperare, care deschide toate spațiile noi. Oricine a avut cheia organizației înainte de schimbare o păstrează, deci ceea ce a copiat deja rămâne accesibil pentru citire; izolarea protejează ce se scrie după aceea.
+În mod implicit, configurațiile tuturor echipelor folosesc o singură cheie a organizației, iar serverul decide cine citește ce echipă. Cu izolarea echipelor activată, fiecare echipă are propriul spațiu de configurații și propria cheie, deci un membru al unei echipe nu deține nicio cheie pentru configurațiile altei echipe.
+
+Trecerea unei organizații la un spațiu pentru fiecare echipă nu este disponibilă în această versiune. O organizație care a făcut trecerea anterior își păstrează spațiile echipelor și poate reveni.
+
+### Ce văd membrii
+
+- **Portal.** La următoarea deblocare se deschid spațiile echipelor din care face parte membrul. Când membrul deschide un spațiu pentru prima dată, portalul cere codul seifului acestuia, pe care un proprietar sau un administrator îl citește la telefon sau față în față.
+- **CLI.** Prima comandă după schimbare anunță că s-a mutat configurația. Dacă dispozitivul are deja acces la spațiul echipei, este suficient să rulați din nou comanda. Altfel, mesajul arată comanda `rdc vault enable` care trebuie rulată.
+
+### Dezactivare
+
+Numai un proprietar poate face acest lucru, la `/account/config-storage/isolation` în portal, cu **Dezactivare izolare echipe**. Browserul mută fiecare versiune salvată înapoi în spațiul organizației și șterge spațiile echipelor. Mai întâi proprietarul introduce codul fiecărui membru care avea numai spațiul unei echipe. Apoi pagina afișează linkul cu care acești membri deschid spațiul organizației.
+
+Configurațiile echipelor sunt numai pentru citire până la finalul mutării. Dacă fila se închide, deschideți din nou pagina: continuă cu echipele rămase.
+
+### Ce nu protejează
+
+- **Copiile anterioare.** Cine a deținut cheia organizației înaintea schimbării poate deschide în continuare copiile făcute înaintea ei, cum ar fi un cache offline sau un backup. Izolarea protejează ce se scrie după aceea.
+- **Configurația la nivel de organizație.** Nu este izolată, așa că un secret pe care o anumită echipă nu trebuie să îl vadă nu are ce căuta în ea.
+- **Proprietarii și administratorii.** Aceștia pot deschide spațiul fiecărei echipe.
+- **Un server ostil.** El livrează codul portalului, deci ar putea citi ceea ce decriptează browserul.
+
+După schimbare, [schimbați cheia organizației](/ro/docs/config-storage-keys#change-the-organization-key), astfel încât cheia veche a foștilor membri să nu mai deschidă configurația la nivel de organizație.
 
 ## Încă indisponibil
 
-Alegerea din portal a altei configurații implicite nu este încă disponibilă. Până la activarea izolării echipelor, configurațiile tuturor echipelor folosesc o singură cheie a organizației, iar separarea pe echipe este controlul accesului pe server, nu izolare criptografică.
+- Alegerea din portal a altei configurații implicite.
+- Trecerea unei organizații la un spațiu de configurații pentru fiecare echipă.
 
 ## Pagini conexe
 

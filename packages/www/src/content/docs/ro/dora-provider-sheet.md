@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: ro
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Această fișă enumeră ceea ce o entitate financiară, în sensul [Regulamentului (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), copiază de obicei în registrul său de informații despre un furnizor terț de servicii TIC (Regulamentul de punere în aplicare (UE) 2024/2956, modelele B_02.02, B_05.01 și B_05.02). Ea arată ce oferă Rediacc în prezent. Elementele planificate și nelivrate sunt marcate ca planificate. Clasificarea serviciului, evaluarea caracterului critic și registrul în sine rămân în sarcina entității financiare. Pentru corespondența cu reglementările, consultați [NIS2 și DORA](/ro/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ Un furnizor de modele pe care un client îl conectează la Asistentul AI sau la 
 | Schimbare de preț | Cu cel puțin 30 de zile (plată lunară) sau 60 de zile (plată anuală) înainte de perioada de facturare în care se aplică |
 | Remedierea unei încălcări semnificative înainte de reziliere | 30 de zile de la o notificare în formă de text |
 | Exportul datelor contului după încetare | În 30 de zile, apoi ștergerea din sistemele active |
-| Incident de securitate la Rediacc | Avertizare timpurie în 24 de ore și notificare în 72 de ore, ambele calculate de la momentul în care Rediacc a luat cunoștință, și un raport final în termen de o lună de la notificare. Consultați [Răspunsul la incidente de securitate](/ro/docs/security-incident-response). |
+| Incident de securitate la Rediacc | Avertizare timpurie în 24 de ore și notificare în 72 de ore de la momentul în care Rediacc a luat cunoștință. Raport final în termen de o lună de la notificare sau, pentru o vulnerabilitate exploatată activ, în 14 zile de când este disponibilă o măsură corectivă sau de atenuare. Consultați [Răspunsul la incidente de securitate](/ro/docs/security-incident-response). |
 
-O primă notificare, pe baza celor mai bune eforturi, în 4 ore de la momentul în care Rediacc a luat cunoștință, pentru organizațiile cu profil DORA, este planificată, dar încă nelivrată. Ea rămâne la nivelul celor mai bune eforturi, fără garanție, până când există un înlocuitor desemnat și o a doua cale de alertare. Până la livrare, avertizarea timpurie în 24 de ore se aplică tuturor organizațiilor.
+Pentru organizațiile cu un act adițional DORA semnat, Rediacc depune cele mai bune eforturi pentru a trimite o primă notificare în 4 ore de la momentul în care a luat cunoștință de incident. Aceasta rămâne la nivelul celor mai bune eforturi, fără garanție, până când există un înlocuitor desemnat și o a doua cale de alertare. Avertizarea timpurie în 24 de ore se aplică tuturor organizațiilor.
 
 ## Legea aplicabilă
 
@@ -93,14 +93,7 @@ Termenii și condițiile sunt guvernate de legile Republicii Estonia. Sub rezerv
 | Incidente de securitate și raportarea vulnerabilităților | [security@rediacc.com](mailto:security@rediacc.com) |
 | Întrebări despre contract, protecția datelor și subcontractanți | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Notificările de incident de la Rediacc ajung la proprietarii, administratorii și contactul de securitate al organizației afectate, în portal și prin e-mail. O adresă de contact DORA separată pentru fiecare organizație este planificată, dar încă nelivrată.
-
-### Planificat și nelivrat
-
-- O primă notificare, pe baza celor mai bune eforturi, în 4 ore de la luarea la cunoștință, pentru organizațiile cu profil DORA.
-- O adresă de contact DORA pentru fiecare organizație, ca destinatar al notificărilor de incident.
-- Proiecte de rapoarte de incident DORA în modelele Comisiei, pentru raportarea proprie a entității financiare.
-- Blocul de identificare Rediacc (denumire legală, cod de registru, EUID, LEI când există) inclus în fiecare notificare de incident.
+Notificările de incident de la Rediacc ajung la proprietarii și administratorii organizației afectate în portal și prin e-mail, iar la contactul ei de securitate prin e-mail. Cu un act adițional DORA semnat, e-mailul ajunge și la adresa de contact DORA a organizației, dacă este setată una. Fiecare notificare numește Rediacc cu denumirea legală și numărul de înregistrare, pentru raportul propriu al entității financiare.
 
 ### Ce rămâne în sarcina entității financiare
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "c16983456817e76d"
-sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
+sourceHash: "2bbceb251ed6b409"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Sicurezza dell'organizzazione
@@ -162,7 +162,7 @@ La scheda Checklist di sicurezza elenca le protezioni che nessuna preimpostazion
 - l'autenticazione a due fattori per ogni proprietario e amministratore;
 - i domini per gli inviti impostati.
 
-Una riga è completata, da fare, non ancora disponibile (una protezione che Rediacc per ora non offre, come il single sign-on, SCIM, i domini verificati, una allowlist di IP o un'esportazione di audit) o non applicabile (una riga dell'archivio di configurazione in un'organizzazione senza archivio). Il punteggio è il peso raggiunto sul peso applicabile, su 100, tra le righe e ogni impostazione di livello; un'impostazione di livello conta come raggiunta dalla soglia di Rafforzato in su.
+Una riga è completata, da fare, non ancora disponibile (una protezione che Rediacc per ora non offre, come una allowlist di IP o un'esportazione di audit) o non applicabile (una riga dell'archivio di configurazione in un'organizzazione senza archivio, oppure l'isolamento dei team in un'organizzazione che non vi è mai passata, poiché il passaggio non è disponibile in questa versione). L'[accesso unico (SSO)](/it/docs/single-sign-on), SCIM e i domini verificati sono facoltativi: ciascuno è completato quando è in uso, prima non è applicabile e non cambia il punteggio. Il punteggio è il peso raggiunto sul peso applicabile, su 100, tra le righe e ogni impostazione di livello; un'impostazione di livello conta come raggiunta dalla soglia di Rafforzato in su.
 
 ## Modifiche trattenute
 

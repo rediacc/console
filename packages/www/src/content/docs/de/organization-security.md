@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "c16983456817e76d"
-sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
+sourceHash: "2bbceb251ed6b409"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Organisationssicherheit
@@ -162,7 +162,7 @@ Die Karte Sicherheits-Checkliste führt die Schutzmaßnahmen auf, die keine Vore
 - 2FA für jeden Inhaber und Admin;
 - gesetzte Einladungs-Domains.
 
-Eine Zeile ist erledigt, offen, noch nicht verfügbar (ein Schutz, den Rediacc bisher nicht anbietet, wie Single Sign-on, SCIM, verifizierte Domains, eine IP-Allowlist oder ein Audit-Export) oder nicht anwendbar (eine Config-Store-Zeile in einer Organisation ohne Config-Store). Die Punktzahl ist das erfüllte Gewicht im Verhältnis zum anwendbaren Gewicht, von 100, über die Zeilen und jede Stufeneinstellung; eine Stufeneinstellung zählt als erfüllt ab der Untergrenze von Gehärtet oder strenger.
+Eine Zeile ist erledigt, offen, noch nicht verfügbar (ein Schutz, den Rediacc bisher nicht anbietet, wie eine IP-Allowlist oder ein Audit-Export) oder nicht anwendbar (eine Config-Store-Zeile in einer Organisation ohne Config-Store, oder die Teamisolierung in einer Organisation, die nie zu ihr gewechselt hat, da der Wechsel in dieser Version nicht verfügbar ist). [Single Sign-on](/de/docs/single-sign-on), SCIM und verifizierte Domains sind optional: Jedes zählt als erledigt, sobald es genutzt wird, vorher als nicht anwendbar, und ändert die Punktzahl nicht. Die Punktzahl ist das erfüllte Gewicht im Verhältnis zum anwendbaren Gewicht, von 100, über die Zeilen und jede Stufeneinstellung; eine Stufeneinstellung zählt als erfüllt ab der Untergrenze von Gehärtet oder strenger.
 
 ## Zurückgehaltene Änderungen
 

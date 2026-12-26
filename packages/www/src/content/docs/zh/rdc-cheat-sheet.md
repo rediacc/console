@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: zh
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # RDC CLI 速查表
@@ -28,6 +28,20 @@ sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 | `rdc repo promote <repo>:<tag>` | 把验证过的分叉提升为生产 |
 | `rdc repo resize <repo> --size <size>` | 调整已停止仓库的大小；`repo expand` 用于扩容运行中的仓库 |
 | `rdc repo delete <repo>` | 删除仓库 |
+
+## 备份的精确文件清单
+
+`rdc backup browse --at` 显示已存储快照中的文件。对于开机时不会自动启动的仓库，该清单读取自实时文件，可能与快照略有差异。无论如何，恢复出的文件都是正确的。精确浏览可使清单准确无误。它默认关闭，并要求机器上有 cryptsetup 2.7 或更高版本。
+
+| 命令 | 说明 |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | 开启；从下次挂载起生效。`--yes` 跳过确认提问 |
+| `rdc repo exact-browse disable <repo>` | 关闭并立即移除密钥；用 `-m <machine>` 代替仓库名则作用于整台机器 |
+| `rdc repo exact-browse status <repo>` | 显示设置；`keyActive` 表示密钥是否在内存中 |
+
+仓库挂载期间，其加密密钥的第二份副本保留在内核内存中。程序无法读取它，它也从不写入磁盘。机器上的 root 可以用它打开该仓库的其他副本。在内核以 `lockdown=confidentiality` 运行的机器上请保持关闭：在那里，它会赋予 root 一项 root 原本没有的能力。
+
+执行 `disable` 后，`status` 必须显示 `keyActive` 为 `no`。在机器上运行 `sudo keyctl search @u logon rediacc:vk:<guid>` 也找不到任何密钥。
 
 ## 每个仓库的密钥
 

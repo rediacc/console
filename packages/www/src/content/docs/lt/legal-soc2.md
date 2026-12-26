@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: lt
-sourceHash: "ed4ff540bf5ed343"
+sourceHash: "ca5d7eb3de3f5a5f"
 ---
 
 SOC 2 yra AICPA patvirtinimo (attestation) sistema. Auditorius tikrina, ar organizacijos kontrolės priemonės veikia pagal penkis patikimų paslaugų kriterijus (Trust Services Criteria): saugumą, pasiekiamumą, tvarkymo vientisumą, konfidencialumą ir privatumą. Šaltinis: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,7 @@ Savininkai ir administratoriai šias kontrolės priemones visai organizacijai nu
 | SSH leidimo terminas (dienos) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Atrakinimui reikalauti prieigos rakto | `config.requirePasskey` | CC6.1 |
 | Atskiras tvirtinimo raktas | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Komandų izoliacija | `config.teamIsolation` | CC6.1, CC6.3 |
 | Saugumo kontaktas | `notice.securityContact` | CC7.3 |
 
 ## Susiję puslapiai

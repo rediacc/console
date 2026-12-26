@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: ja
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # セキュリティモデル
@@ -18,7 +18,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 ## ルール
 
-1つの組織キーが、すべてのチームのconfigを暗号化します。サーバーが保存するのは暗号文だけです。サーバーは、組織キー、メンバーのロック解除用のシークレット、メンバーの秘密鍵を持つことがないため、configを復号できません。ホスト型コマンドサービスは、動作している間、configの一部を作業メモリ内で開きます。AIチャットではそれはconfigの全体ですが、AIプロバイダーのキーは使用中のものだけです。[何を、いつまで開くか](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)。
+1つの組織キーがすべてのチームのconfigを暗号化します。[チームの分離](/ja/docs/config-storage#team-isolation)がオンの場合は、チームごとに1つのキーになります。サーバーが保存するのは暗号文だけです。サーバーは、これらのキー、メンバーのロック解除用のシークレット、メンバーの秘密鍵を持つことがないため、configを復号できません。ホスト型コマンドサービスは、動作している間、configの一部を作業メモリ内で開きます。AIチャットではそれはconfigの全体ですが、AIプロバイダーのキーは使用中のものだけです。[何を、いつまで開くか](/ja/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)。
 
 ## 誰が何を見られるか
 

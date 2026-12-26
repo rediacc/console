@@ -1,6 +1,6 @@
 ---
 title: "Çoklu Oturum Açma ve Bağlı Hesaplar"
-description: "Google, GitHub, Microsoft veya GitLab ile oturum açma, bu hesapları tek bir Rediacc hesabına bağlama ve oturumların bir kuruluşa nasıl bağlı kaldığı."
+description: "Google, GitHub, Microsoft veya GitLab ile ya da kendi barındırılan bir sunucuda SAML veya LDAP üzerinden oturum açma, hesapları bağlama ve oturumların tek bir kuruluşa nasıl bağlı kaldığı."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "8e3fac202dd4dc98"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "dc031e4532b264c2"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Çoklu Oturum Açma ve Bağlı Hesaplar
@@ -57,3 +57,41 @@ Her oturum, oturum açılırken seçilen tek bir kuruluşa aittir. Birden çok k
 - Sunucunun iptal ettiği oturum 401 `SESSION_REBIND` yanıtı alır. Bu bağlamadan önce oluşturulan oturumlar bir kez daha oturum açar.
 
 CLI bu yanıtları anlaşılır iletilere çevirir. Böyle bir iletiden sonra `rdc auth login` yeniden oturum açar ya da iletideki oturum açma URL'si kullanılır, ardından komut tekrarlanır.
+
+## Bir kuruluşun tek oturum açma özelliği
+
+Rediacc bulutunda bir kuruluş, kişilerinin kendi OpenID Connect sağlayıcısı üzerinden oturum açmasını sağlayabilir. Tek oturum açma, Professional ve üzeri planlara dahildir.
+
+1. Bir sahip veya yönetici portalda **Tek oturum açma** sayfasını açar ve sağlayıcının veren (issuer) değerini, istemci kimliğini ve istemci gizli anahtarını girer.
+2. Aynı sayfadaki giriş URL adı, kişilerin oturum açtığı adresi belirler: `/account/login/<name>`.
+
+Sayfa, kuruluşun alan adlarını da bir TXT kaydıyla doğrular. Business ve üzeri planlardaki SCIM, kimlik sağlayıcısının üye eklemesine ve kaldırmasına olanak tanır. Portalda henüz bunun için bir sayfa olmadığından token'ları API üzerinden oluşturulur.
+
+## Kendi barındırılan sunucuda SAML ve LDAP
+
+[Kendi barındırılan bir sunucu](/tr/docs/on-premise), kişilerin şirketin kendi SAML sağlayıcısı veya LDAP dizini üzerinden oturum açmasını sağlayabilir. Rediacc bulutu ikisini de sunmaz; kendi barındırılan bir sunucu da sosyal oturum açma sunmaz. Tek oturum açma, Professional ve üzeri planlara dahildir.
+
+Sunucu her ikisinin ayarlarını ortam değişkenlerinden okur. Gerekli değişkenlerin yalnızca bir kısmı ayarlanmışsa sunucu başlamaz ve günlük neyin eksik olduğunu belirtir. `rdc server install` komutunun compose dosyası bu değişkenleri aktarmaz; bu nedenle kullanılan her biri, dosyadaki `web` hizmetinin `environment` listesine eklenir.
+
+**SAML** için `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` ve `PUBLIC_SITE_URL` gerekir. Giriş sayfası bu durumda sağlayıcıya götüren bir düğme gösterir. Sağlayıcı şu değerlerle ayarlanır:
+
+| Sağlayıcıdaki ayar | Değer |
+|---|---|
+| Varlık kimliği (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Yanıt adresi (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| İmza | Yalnızca yanıt değil, assertion imzalanır |
+| Name ID | Kalıcı. E-posta adresi veya geçici bir kimlik reddedilir. |
+| Öznitelik | `email` veya `mail` olarak e-posta adresi |
+
+**LDAP** için `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` ve `LDAP_BASE_DN` gerekir. Bağlantı her zaman şifrelidir: `ldaps://` veya `LDAP_START_TLS=true` ile `ldap://`. `LDAP_CA_CERT` özel bir sertifika yetkilisini belirtir, `LDAP_USER_FILTER` ise arama filtresinin yerine geçer. Filtre `{username}` içermelidir, yoksa sunucu başlamaz. Oturum açma bir istektir: `username` ve `password` ile `POST /account/api/v1/auth/ldap/login`. Giriş sayfasında bunun için bir form yoktur.
+
+Kurallar ikisi için de aynıdır:
+
+- Yalnızca sunucunun kuruluşunun üyeleri oturum açar; bu nedenle yeni bir kişi önce davet edilir.
+- İlk oturum açma, sağlayıcıdan veya dizinden gelen e-posta adresini bir üyeyle eşleştirir. Kişiler o adresi orada kendileri değiştirememelidir.
+- Sonraki oturum açmalar kalıcı kimliğe göre yapılır; bu nedenle yeni bir ad veya e-posta adresi hiçbir şeyi değiştirmez.
+- Oturum, açıldıktan 12 saat sonra sona erer ve [kimlik bilgisi kilidi](/tr/docs/single-sign-on#the-credential-lock) uygulanır.
+
+## Kimlikler tek bir sunucuya aittir
+
+Kendi barındırılan bir sunucu, ilk SAML veya LDAP oturum açmasında kendine bir kimlik (id) verir ve orada bağlanan her kimlik bunu taşır. Rediacc bulutundan gelen bir kimlik, kendi barındırılan bir sunucuda kimsenin oturumunu açmaz; ikisi aynı kimlik sağlayıcısını kullansa bile tersi de geçerlidir. İkisini de kullanan bir kişinin iki ayrı hesabı olur.

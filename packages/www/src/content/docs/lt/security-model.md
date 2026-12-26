@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: lt
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Saugumo modelis
@@ -17,7 +17,7 @@ sourceHash: "5053819b3db92c32"
 
 ## Pagrindinė taisyklė
 
-Vienas organizacijos raktas šifruoja visų komandų konfigūracijas. Serveris saugo tik šifruotą tekstą. Jis niekada neturi organizacijos rakto, nario atrakinimo paslapties ar privačiojo rakto, todėl negali iššifruoti konfigūracijos. Debesijos komandų paslauga dirbdama savo darbinėje atmintyje atveria konfigūracijos dalis. DI pokalbiui tai visa konfigūracija, tačiau iš DI tiekėjų raktų tik naudojamas. [Ką ji atveria ir kiek laikui](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Vienas organizacijos raktas šifruoja visų komandų konfigūracijas, o įjungus [komandų izoliaciją](/lt/docs/config-storage#team-isolation) kiekviena komanda turi po raktą. Serveris saugo tik šifruotą tekstą. Jis niekada neturi nė vieno iš šių raktų, nario atrakinimo paslapties ar nario privačiojo rakto, todėl negali iššifruoti konfigūracijos. Debesijos komandų paslauga dirbdama savo darbinėje atmintyje atveria konfigūracijos dalis. DI pokalbiui tai visa konfigūracija, tačiau iš DI tiekėjų raktų tik naudojamas. [Ką ji atveria ir kiek laikui](/lt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kas ką mato
 

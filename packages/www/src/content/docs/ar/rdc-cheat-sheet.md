@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ar
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # ورقة مرجعية لـ RDC CLI
@@ -28,6 +28,20 @@ sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 | `rdc repo promote <repo>:<tag>` | يرقّي نسخة متفرعة تم التحقق منها إلى الإنتاج |
 | `rdc repo resize <repo> --size <size>` | يغيّر حجم مستودع متوقف؛ ويكبّر `repo expand` مستودعاً قيد التشغيل |
 | `rdc repo delete <repo>` | يحذف مستودعاً |
+
+## قوائم ملفات دقيقة للنسخ الاحتياطية
+
+يعرض `rdc backup browse --at` الملفات الموجودة في لقطة مخزّنة. بالنسبة إلى مستودع لا يبدأ من تلقاء نفسه عند الإقلاع، تُقرأ تلك القائمة من الملفات الحية وقد تختلف قليلًا عن اللقطة. الملفات المستعادة صحيحة في الحالتين. ويجعل التصفح الدقيق القائمة دقيقة. وهو متوقف افتراضيًا ويحتاج إلى cryptsetup 2.7 أو أحدث على الجهاز.
+
+| الأمر | الوصف |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | تشغيله؛ يبدأ عند التركيب التالي. يتخطى `--yes` سؤال التأكيد |
+| `rdc repo exact-browse disable <repo>` | إيقافه وإزالة المفتاح فورًا؛ استخدام `-m <machine>` بدلًا من المستودع يشمل الجهاز كله |
+| `rdc repo exact-browse status <repo>` | عرض الإعداد؛ يبيّن `keyActive` ما إذا كان المفتاح في الذاكرة |
+
+أثناء تركيب المستودع، تبقى نسخة ثانية من مفتاح تشفيره في ذاكرة النواة. لا تستطيع البرامج قراءتها، ولا تُكتب على القرص أبدًا. يستطيع root على الجهاز استخدامها لفتح نسخ أخرى من المستودع. يُترك متوقفًا على جهاز تعمل نواته بـ`lockdown=confidentiality`: فهناك يمنح root صلاحية لا يملكها root بغير ذلك.
+
+بعد `disable`، يجب أن يعرض `status` القيمة `no` لـ`keyActive`. وعلى الجهاز، لا يجد `sudo keyctl search @u logon rediacc:vk:<guid>` عندئذ أي مفتاح.
 
 ## أسرار كل مستودع
 

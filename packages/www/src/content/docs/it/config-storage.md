@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "1ee5ff3f323743c4"
-sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Archivio di configurazione
@@ -18,7 +18,7 @@ L'archivio di configurazione mantiene sincronizzate le configurazioni della CLI 
 
 ## Come funziona
 
-- **Chiave dell'organizzazione.** Per impostazione predefinita, un'unica chiave cifra le configurazioni di ogni team. Ogni membro ne conserva una copia sigillata.
+- **Chiave dell'organizzazione.** Un'unica chiave cifra le configurazioni di ogni team, a meno che l'[isolamento dei team](#team-isolation) sia attivo. Ogni membro ne conserva una copia sigillata.
 - **Modi per sbloccare.** Una chiave di sblocco, cioè una passkey che apre la cassaforte, oppure il codice di ripristino. Ciascuno dei due apre la configurazione.
 - **Chiavi di approvazione.** Qualsiasi passkey. Firma i comandi pericolosi e non apre mai la configurazione.
 
@@ -91,13 +91,34 @@ Quando un altro membro fa un push, il portale viene a sapere della nuova version
 
 ## Isolamento dei team
 
-Il passaggio a una cassaforte per team non è disponibile in questa versione.
+Per impostazione predefinita, le configurazioni di tutti i team condividono una sola chiave dell'organizzazione, e il server decide chi legge quale team. Con l'isolamento dei team attivo, ogni team ha il proprio archivio di configurazione e la propria chiave, quindi un membro di un team non ha alcuna chiave per le configurazioni di un altro team.
 
-Un proprietario dell'organizzazione può assegnare a ogni team il proprio store di configurazioni e la propria chiave. Il proprietario conferma con una passkey e tiene aperta la pagina mentre il browser sposta ogni versione salvata delle configurazioni di ciascun team sotto la nuova chiave di quel team. Alla fine viene mostrato una sola volta un kit di ripristino che apre ogni nuovo store. Chi possedeva la chiave dell'organizzazione prima della modifica la conserva, quindi ciò che ha già acquisito resta leggibile; l'isolamento protegge ciò che viene scritto dopo.
+Il passaggio di un'organizzazione a un archivio per team non è disponibile in questa versione. Un'organizzazione passata in precedenza conserva gli archivi dei team e può tornare indietro.
+
+### Che cosa vedono i membri
+
+- **Portale.** Allo sblocco successivo si aprono gli archivi dei team del membro. Quando il membro apre un archivio per la prima volta, il portale chiede il suo codice della cassaforte, che un proprietario o un amministratore legge ad alta voce in chiamata o di persona.
+- **CLI.** Il primo comando dopo la modifica segnala che la configurazione è stata spostata. Se il dispositivo ha già accesso all'archivio del team, basta eseguire di nuovo il comando. Altrimenti il messaggio mostra il comando `rdc vault enable` da eseguire.
+
+### Disattivarlo
+
+Può farlo solo un proprietario, in `/account/config-storage/isolation` nel portale, con **Disattiva l'isolamento dei team**. Il browser riporta ogni versione salvata nell'archivio dell'organizzazione ed elimina gli archivi dei team. Prima, il proprietario digita il codice di ogni membro che aveva solo l'archivio di un team. La pagina mostra poi il link con cui quei membri aprono l'archivio dell'organizzazione.
+
+Le configurazioni dei team sono in sola lettura finché lo spostamento non è terminato. Se la scheda si chiude, si riapre la pagina: continua con i team rimasti.
+
+### Che cosa non protegge
+
+- **Copie precedenti.** Chi possedeva la chiave dell'organizzazione prima della modifica può ancora aprire le copie fatte prima, come una cache offline o un backup. L'isolamento protegge ciò che viene scritto dopo.
+- **La configurazione a livello di organizzazione.** Non è isolata, quindi un segreto che un team non deve vedere non va messo lì.
+- **Proprietari e amministratori.** Possono aprire l'archivio di ogni team.
+- **Un server ostile.** Fornisce il codice del portale, quindi potrebbe leggere ciò che il browser decifra.
+
+Dopo la modifica, [si cambia la chiave dell'organizzazione](/it/docs/config-storage-keys#change-the-organization-key), così la vecchia chiave degli ex membri non apre più la configurazione a livello di organizzazione.
 
 ## Non ancora disponibile
 
-La scelta di una diversa configurazione predefinita dal portale non è ancora disponibile. Finché l'isolamento dei team non è attivato, le configurazioni di tutti i team condividono un'unica chiave dell'organizzazione, e la delimitazione per team è un controllo di accesso lato server e non un isolamento crittografico.
+- Scegliere dal portale una diversa configurazione predefinita.
+- Il passaggio di un'organizzazione a un archivio di configurazione per team.
 
 ## Correlati
 

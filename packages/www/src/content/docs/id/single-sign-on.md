@@ -1,6 +1,6 @@
 ---
 title: Single Sign-On dan Akun Tertaut
-description: Masuk dengan Google, GitHub, Microsoft, atau GitLab, tautkan akun tersebut ke satu akun Rediacc, dan pahami bagaimana sesi tetap terikat pada satu organisasi.
+description: "Masuk dengan Google, GitHub, Microsoft, atau GitLab, atau melalui SAML atau LDAP di server yang di-hosting sendiri, tautkan akun, dan pahami bagaimana sesi tetap terikat pada satu organisasi."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Single Sign-On dan Akun Tertaut
@@ -56,3 +56,41 @@ Setiap sesi milik satu organisasi, yang dipilih saat masuk. Jika ada beberapa or
 - Sesi yang dicabut server dijawab dengan 401 `SESSION_REBIND`. Untuk sesi yang dibuat sebelum pengikatan ini ada, pengguna perlu masuk sekali lagi.
 
 CLI mengubah jawaban ini menjadi pesan yang mudah dipahami. Setelah pesan seperti itu, masuk lagi dengan `rdc auth login` atau lewat URL masuk dalam pesan, lalu ulangi perintahnya.
+
+## Single Sign-On milik organisasi
+
+Di cloud Rediacc, sebuah organisasi dapat memasukkan orang-orangnya melalui penyedia OpenID Connect miliknya sendiri. Single Sign-On termasuk dalam paket mulai dari Professional.
+
+1. Pemilik atau admin membuka **Single sign-on** di portal dan memasukkan penerbit, ID klien, dan rahasia klien dari penyedia.
+2. Nama URL masuk di halaman yang sama menentukan alamat tempat orang masuk, `/account/login/<name>`.
+
+Halaman itu juga memverifikasi domain organisasi melalui record TXT. SCIM, pada paket mulai dari Business, memungkinkan penyedia identitas menambah dan menghapus anggota. Tokennya dibuat melalui API, karena portal belum memiliki halaman untuk token tersebut.
+
+## SAML dan LDAP di server yang di-hosting sendiri
+
+[Server yang di-hosting sendiri](/id/docs/on-premise) dapat menerima proses masuk melalui penyedia SAML atau direktori LDAP milik perusahaan sendiri. Cloud Rediacc tidak menawarkan keduanya, dan server yang di-hosting sendiri tidak menawarkan masuk dengan akun sosial. Single Sign-On termasuk dalam paket mulai dari Professional.
+
+Server membaca pengaturan untuk keduanya dari variabel lingkungannya. Jika hanya sebagian variabel wajib yang diatur, server tidak mau berjalan, dan log menyebutkan apa yang kurang. File compose dari `rdc server install` tidak meneruskan variabel ini, sehingga setiap variabel yang dipakai ditambahkan ke daftar `environment` pada layanan `web`-nya.
+
+**SAML** memerlukan `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT`, dan `PUBLIC_SITE_URL`. Halaman masuk lalu menampilkan tombol yang mengarah ke penyedia. Penyedia diatur dengan nilai-nilai berikut:
+
+| Pengaturan di penyedia | Nilai |
+|---|---|
+| ID entitas (Entity ID, audience) | `https://<server>/account/api/v1/auth/saml` |
+| Alamat untuk jawaban (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Tanda tangan | Asersi (assertion) ditandatangani, bukan hanya respons |
+| Name ID | Persisten (persistent). Alamat email atau ID sementara (transient) ditolak. |
+| Atribut | Alamat email, sebagai `email` atau `mail` |
+
+**LDAP** memerlukan `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`, dan `LDAP_BASE_DN`. Koneksinya selalu terenkripsi: `ldaps://`, atau `ldap://` dengan `LDAP_START_TLS=true`. `LDAP_CA_CERT` menyebutkan otoritas sertifikat privat, dan `LDAP_USER_FILTER` menggantikan filter pencarian. Filter itu harus memuat `{username}`, jika tidak, server tidak mau berjalan. Proses masuk dilakukan dengan sebuah permintaan, `POST /account/api/v1/auth/ldap/login` dengan `username` dan `password`. Halaman masuk tidak memiliki formulir untuk itu.
+
+Aturannya sama untuk keduanya:
+
+- Hanya anggota organisasi server yang dapat masuk, jadi orang baru diundang terlebih dahulu.
+- Saat pertama kali masuk, alamat email dari penyedia atau direktori dicocokkan dengan seorang anggota. Orang tidak boleh memiliki cara untuk mengubah sendiri alamat itu di sana.
+- Proses masuk berikutnya mengikuti ID permanen, sehingga nama atau alamat email baru tidak mengubah apa pun.
+- Sesi berakhir 12 jam setelah masuk, dan [penguncian kredensial](/id/docs/single-sign-on#the-credential-lock) berlaku.
+
+## Identitas hanya milik satu server
+
+Server yang di-hosting sendiri memberi dirinya sebuah ID saat pertama kali ada yang masuk dengan SAML atau LDAP, dan setiap identitas yang ditautkan di sana membawa ID itu. Identitas dari cloud Rediacc tidak pernah dapat dipakai untuk masuk ke server yang di-hosting sendiri, dan sebaliknya, sekalipun keduanya memakai penyedia identitas yang sama. Orang yang memakai keduanya memiliki dua akun terpisah.

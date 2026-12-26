@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: hr
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Sigurnosni model
@@ -17,7 +17,7 @@ Ova stranica navodi što pohrana konfiguracija štiti, koji ključ što otvara, 
 
 ## Pravilo
 
-Jedan ključ organizacije šifrira konfiguracije svih timova. Poslužitelj pohranjuje samo šifrirani sadržaj. Nikada ne drži ključ organizacije, tajnu za otključavanje člana ni privatni ključ člana, pa ne može dešifrirati konfiguraciju. Hostirana usluga naredbi tijekom rada u svojoj radnoj memoriji otvara dijelove konfiguracije. Za AI razgovor to je cijela konfiguracija, ali od ključeva pružatelja AI usluga samo onaj koji se koristi. [Što otvara i na koliko dugo](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Jedan ključ organizacije šifrira konfiguracije svih timova, ili po jedan ključ za svaki tim kada je uključena [izolacija timova](/hr/docs/config-storage#team-isolation). Poslužitelj pohranjuje samo šifrirani sadržaj. Nikada ne drži nijedan od tih ključeva, tajnu za otključavanje člana ni privatni ključ člana, pa ne može dešifrirati konfiguraciju. Hostirana usluga naredbi tijekom rada u svojoj radnoj memoriji otvara dijelove konfiguracije. Za AI razgovor to je cijela konfiguracija, ali od ključeva pružatelja AI usluga samo onaj koji se koristi. [Što otvara i na koliko dugo](/hr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Tko što može vidjeti
 

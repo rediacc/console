@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: sv
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Det här bladet listar det som en finansiell entitet enligt [förordning (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) vanligen för in i sitt informationsregister om en tredjepartsleverantör av IKT-tjänster (genomförandeförordning (EU) 2024/2956, mallarna B_02.02, B_05.01 och B_05.02). Det anger vad Rediacc tillhandahåller i dag. Punkter som är planerade men inte levererade är markerade som planerade. Klassificeringen av tjänsten, bedömningen av hur kritisk den är och själva registret är den finansiella entitetens ansvar. Kopplingen till regelverken finns i [NIS2 och DORA](/sv/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ En modelleverantör som en kund ansluter till AI-assistenten eller till sin egen
 | Prisändring | Minst 30 dagar (månadsvis) eller 60 dagar (årsvis) före den faktureringsperiod då den gäller |
 | Rättelse av ett väsentligt avtalsbrott före uppsägning | 30 dagar efter ett meddelande i textform |
 | Export av kontodata efter uppsägning | Inom 30 dagar, därefter radering från aktiva system |
-| Säkerhetsincident hos Rediacc | Tidig varning inom 24 timmar, och anmälan inom 72 timmar, båda räknade från att Rediacc fick kännedom, och slutrapport inom en månad efter anmälan. Se [Hantering av säkerhetsincidenter](/sv/docs/security-incident-response). |
+| Säkerhetsincident hos Rediacc | Tidig varning inom 24 timmar och anmälan inom 72 timmar från att Rediacc fick kännedom. Slutrapport inom en månad efter anmälan, eller för en aktivt utnyttjad sårbarhet inom 14 dagar efter att en korrigerande eller riskreducerande åtgärd finns tillgänglig. Se [Hantering av säkerhetsincidenter](/sv/docs/security-incident-response). |
 
-Ett första meddelande efter bästa förmåga inom 4 timmar från Rediaccs kännedom, för organisationer med en DORA-profil, är planerat men inte levererat. Det förblir ett åtagande efter bästa förmåga, inte en garanti, tills det finns en namngiven ersättare och en andra väg för larm. Till dess gäller den tidiga varningen inom 24 timmar för alla organisationer.
+Rediacc försöker efter bästa förmåga skicka ett första meddelande till organisationer med ett undertecknat DORA-tilläggsavtal inom 4 timmar från det att Rediacc har fått kännedom om incidenten. Det förblir ett försök efter bästa förmåga, inte en garanti, tills det finns en namngiven ersättare och en andra väg för larm. Den tidiga varningen inom 24 timmar gäller för alla organisationer.
 
 ## Tillämplig lag
 
@@ -93,14 +93,7 @@ För Användarvillkoren gäller lagen i Republiken Estland. Med förbehåll för
 | Säkerhetsincidenter och sårbarhetsrapporter | [security@rediacc.com](mailto:security@rediacc.com) |
 | Frågor om avtal, dataskydd och underleverantörer | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Incidentmeddelanden från Rediacc når ägare, administratörer och säkerhetskontakten i en berörd organisation i portalen och via e-post. En separat DORA-kontaktadress per organisation är planerad men inte levererad.
-
-### Planerat men inte levererat
-
-- Ett första meddelande efter bästa förmåga inom 4 timmar från kännedom, för organisationer med en DORA-profil.
-- En DORA-kontaktadress per organisation som mottagare av incidentmeddelanden.
-- Utkast till DORA-incidentrapporter enligt kommissionens mallar, för den finansiella entitetens egen rapportering.
-- Rediaccs identifieringsblock (juridiskt namn, registreringskod, EUID, LEI när sådan finns) på varje incidentmeddelande.
+Incidentmeddelanden från Rediacc når ägare och administratörer i en berörd organisation i portalen och via e-post, och dess säkerhetskontakt via e-post. Med ett undertecknat DORA-tilläggsavtal får även organisationens DORA-kontaktadress, om en sådan har angetts, e-postmeddelandet. Varje meddelande anger Rediacc med juridiskt namn och registreringsnummer, för den finansiella entitetens egen rapport.
 
 ### Det som den finansiella entiteten ansvarar för
 

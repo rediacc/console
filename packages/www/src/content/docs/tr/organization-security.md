@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "c16983456817e76d"
-sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
+sourceHash: "2bbceb251ed6b409"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Kuruluş Güvenliği
@@ -162,7 +162,7 @@ Güvenlik kontrol listesi kartı, hiçbir hazır ayarın koymadığı korumalar�
 - her sahip ve yönetici için iki faktör;
 - tanımlanmış davet alan adları.
 
-Bir satır tamamlandı, yapılacak, henüz kullanılamıyor (çoklu oturum açma, SCIM, doğrulanmış alan adları, IP izin listesi ya da denetim dışa aktarımı gibi Rediacc'ın şimdiye kadar sunmadığı bir koruma) veya uygulanamaz (yapılandırma deposu olmayan bir kuruluştaki depo satırı) olabilir. Puan, satırlar ve her düzey ayarı üzerinden karşılanan ağırlığın uygulanabilir ağırlığa oranıdır, 100 üzerinden; bir düzey ayarı Güçlendirilmiş alt sınırında ya da daha sıkıysa karşılanmış sayılır.
+Bir satır tamamlandı, yapılacak, henüz kullanılamıyor (IP izin listesi ya da denetim dışa aktarımı gibi Rediacc'ın şimdiye kadar sunmadığı bir koruma) veya uygulanamaz (yapılandırma deposu olmayan bir kuruluştaki depo satırı ya da geçiş bu sürümde kullanılamadığından ekip yalıtımına hiç geçmemiş bir kuruluştaki ekip yalıtımı) olabilir. [Tek oturum açma](/tr/docs/single-sign-on), SCIM ve doğrulanmış alan adları isteğe bağlıdır: her biri kullanıma alındığında tamamlanmış sayılır, öncesinde uygulanamaz durumdadır ve puanı değiştirmez. Puan, satırlar ve her düzey ayarı üzerinden karşılanan ağırlığın uygulanabilir ağırlığa oranıdır, 100 üzerinden; bir düzey ayarı Güçlendirilmiş alt sınırında ya da daha sıkıysa karşılanmış sayılır.
 
 ## Bekletilen değişiklikler
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Organisationssikkerhed
@@ -161,7 +161,7 @@ Kortet Sikkerhedstjekliste viser de beskyttelser, en forudindstilling aldrig fas
 - tofaktorgodkendelse for alle ejere og administratorer;
 - domæner for invitationer er angivet.
 
-En række er udført, mangler, ikke tilgængelig endnu (en beskyttelse, som Rediacc ikke tilbyder endnu, for eksempel single sign-on, SCIM, verificerede domæner, en IP-tilladelsesliste eller eksport af revisionsloggen) eller ikke relevant (en række om konfigurationslageret i en organisation uden konfigurationslager). Scoren er den opfyldte vægt i forhold til den relevante vægt, ud af 100, på tværs af rækkerne og alle niveauindstillinger. En niveauindstilling tæller som opfyldt, når den er på Skærpets minimum eller strengere.
+En række er udført, mangler, ikke tilgængelig endnu (en beskyttelse, som Rediacc ikke tilbyder endnu, for eksempel en IP-tilladelsesliste eller eksport af revisionsloggen) eller ikke relevant (en række om konfigurationslageret i en organisation uden konfigurationslager, eller teamisolering i en organisation, der aldrig er gået over til den, da overgangen ikke er tilgængelig i denne version). [Single sign-on](/da/docs/single-sign-on), SCIM og verificerede domæner er valgfrie: hver af dem er udført, når den er i brug, ikke relevant før da, og ændrer ikke scoren. Scoren er den opfyldte vægt i forhold til den relevante vægt, ud af 100, på tværs af rækkerne og alle niveauindstillinger. En niveauindstilling tæller som opfyldt, når den er på Skærpets minimum eller strengere.
 
 ## Tilbageholdte ændringer
 

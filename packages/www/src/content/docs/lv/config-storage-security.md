@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: lv
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Konfigurāciju krātuves drošība
@@ -19,7 +19,7 @@ Konfigurāciju krātuve ir veidota tā, lai servera glabāto datu kompromitēša
 
 Saglabātās konfigurācijas paliek konfidenciālas arī tad, ja serveris ir kompromitēts: tajā nav ne organizācijas atslēgas, ne atbloķēšanas noslēpuma, ne privātās atslēgas. Katra konfigurācija ir piesaistīta savai krātuvei, komandai un versijai, tāpēc serveris nevar nevienu nepamanīti apmainīt vai pārveidot.
 
-Pēc noklusējuma komandas nodala **servera puses piekļuves kontrole, nevis kriptogrāfiska izolācija**: visu komandu konfigurācijas šifrē viena organizācijas atslēga, un serveris nosaka, kuru komandu konfigurācijas dalībnieks drīkst lasīt. Ar [komandu izolāciju](/lv/docs/config-storage#team-isolation) katrai komandai ir sava atslēga.
+Pēc noklusējuma komandas nodala **servera puses piekļuves kontrole, nevis kriptogrāfiska izolācija**: visu komandu konfigurācijas šifrē viena organizācijas atslēga, un serveris nosaka, kuru komandu konfigurācijas dalībnieks drīkst lasīt. Ja ir ieslēgta [komandu izolācija](/lv/docs/config-storage#team-isolation), katrai komandai ir sava atslēga; organizācijas pāreja uz to šajā versijā nav pieejama.
 
 ## Ko nevar novērst neviens risinājums
 

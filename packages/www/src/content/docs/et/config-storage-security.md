@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: et
-sourceHash: "2a70d2b640cfd757"
-sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
+sourceHash: "1f72a8885fc43081"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Konfiguratsioonisalve turvalisus
@@ -20,7 +20,7 @@ Konfiguratsioonisalv on ehitatud nii, et serverisse salvestatud andmete kompromi
 
 Salvestatud konfiguratsioonid jäävad serveri kompromiteerimise vastu konfidentsiaalseks: sel pole organisatsiooni võtit, avamissaladust ega privaatvõtit. Iga konfiguratsioon on seotud oma salve, meeskonna ja versiooniga, nii et server ei saa ühtegi märkamatult vahetada ega muuta.
 
-Vaikimisi on meeskonnad eraldatud **serveripoolse ligipääsukontrolliga, mitte krüptograafilise eraldatusega**: üks organisatsiooni võti krüptib kõigi meeskondade konfiguratsioonid ja server jõustab, milliseid meeskondi liige tohib lugeda. [Meeskondade isoleerimine](/et/docs/config-storage#team-isolation) annab igale meeskonnale oma võtme.
+Vaikimisi on meeskonnad eraldatud **serveripoolse ligipääsukontrolliga, mitte krüptograafilise eraldatusega**: üks organisatsiooni võti krüptib kõigi meeskondade konfiguratsioonid ja server jõustab, milliseid meeskondi liige tohib lugeda. Kui [meeskondade eraldamine](/et/docs/config-storage#team-isolation) on sees, on igal meeskonnal oma võti; organisatsiooni üleminek sellele pole selles versioonis saadaval.
 
 ## Mida ükski lahendus peatada ei suuda
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: hr
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Sigurnost pohrane konfiguracija
@@ -19,7 +19,7 @@ Pohrana konfiguracija izgrađena je tako da kompromitiranje podataka pohranjenih
 
 Spremljene konfiguracije ostaju povjerljive i ako je poslužitelj kompromitiran: on nema ni ključ organizacije, ni tajnu za otključavanje, ni privatni ključ. Svaka je konfiguracija vezana uz svoje spremište, tim i verziju, pa je poslužitelj ne može neprimjetno zamijeniti ili izmijeniti.
 
-Timovi su prema zadanim postavkama odvojeni **kontrolom pristupa na poslužitelju, a ne kriptografskom izolacijom**: jedan ključ organizacije šifrira konfiguracije svih timova, a poslužitelj određuje koje timove član smije čitati. [Izolacija timova](/hr/docs/config-storage#team-isolation) svakom timu daje vlastiti ključ.
+Timovi su prema zadanim postavkama odvojeni **kontrolom pristupa na poslužitelju, a ne kriptografskom izolacijom**: jedan ključ organizacije šifrira konfiguracije svih timova, a poslužitelj određuje koje timove član smije čitati. Uz [izolaciju timova](/hr/docs/config-storage#team-isolation) svaki tim ima vlastiti ključ; prelazak organizacije na nju nije dostupan u ovoj verziji.
 
 ## Što nikakav dizajn ne može spriječiti
 

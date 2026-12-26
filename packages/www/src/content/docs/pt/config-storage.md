@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "1ee5ff3f323743c4"
-sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Armazenamento de Configuração
@@ -18,7 +18,7 @@ O armazenamento de configuração mantém as configurações da CLI de uma organ
 
 ## Como funciona
 
-- **Chave da organização.** Por predefinição, uma chave encripta as configurações de todas as equipas. Cada membro tem uma cópia selada.
+- **Chave da organização.** Uma chave encripta as configurações de todas as equipas, a menos que o [isolamento por equipa](#team-isolation) esteja ativo. Cada membro tem uma cópia selada.
 - **Formas de desbloquear.** Uma chave de desbloqueio, que é uma passkey que abre o cofre, ou o código de recuperação. Qualquer uma das duas opções abre a configuração.
 - **Chaves de aprovação.** Qualquer passkey. Assina os comandos perigosos e nunca abre a configuração.
 
@@ -91,13 +91,34 @@ Quando outro membro faz push, o portal toma conhecimento da nova versão em cinc
 
 ## Isolamento por equipa
 
-A passagem para um cofre por equipa não está disponível nesta versão.
+Por predefinição, as configurações de todas as equipas partilham uma chave da organização, e o servidor decide quem lê cada equipa. Com o isolamento por equipa ativo, cada equipa tem o seu próprio armazenamento de configurações e a sua própria chave, por isso um membro de uma equipa não tem nenhuma chave para as configurações de outra equipa.
 
-Um proprietário da organização pode dar a cada equipa o seu próprio armazenamento de configurações e a sua própria chave. O proprietário confirma com uma passkey e mantém a página aberta enquanto o navegador move cada versão guardada das configurações de cada equipa para a nova chave dessa equipa. No fim é mostrado uma única vez um kit de recuperação que abre todos os novos armazenamentos. Quem tinha a chave da organização antes da alteração continua a tê-la, por isso o que já capturou permanece legível; o isolamento protege o que é escrito depois.
+A passagem de uma organização para um armazenamento por equipa não está disponível nesta versão. Uma organização que já tinha passado mantém os armazenamentos das equipas e pode voltar atrás.
+
+### O que os membros veem
+
+- **Portal.** O desbloqueio seguinte abre os armazenamentos das equipas do membro. Quando o membro abre um armazenamento pela primeira vez, o portal pede o seu código do cofre, que um proprietário ou administrador lê em voz alta numa chamada ou pessoalmente.
+- **CLI.** O primeiro comando após a alteração informa que a configuração mudou de sítio. Se o dispositivo já tiver acesso ao armazenamento da equipa, basta executar o comando novamente. Caso contrário, a mensagem mostra o comando `rdc vault enable` a executar.
+
+### Desativar
+
+Só um proprietário o pode fazer, em `/account/config-storage/isolation` no portal, com **Desativar o isolamento de equipas**. O navegador move cada versão guardada de volta para o armazenamento da organização e elimina os armazenamentos das equipas. Antes disso, o proprietário escreve o código de cada membro que só tinha o armazenamento de uma equipa. A página mostra depois a ligação com a qual esses membros abrem o armazenamento da organização.
+
+As configurações de equipa ficam só de leitura até a mudança terminar. Se o separador fechar, volta-se a abrir a página: ela continua com as equipas que faltam.
+
+### O que não protege
+
+- **Cópias anteriores.** Quem tinha a chave da organização antes da alteração continua a poder abrir cópias feitas antes dela, como uma cache offline ou uma cópia de segurança. O isolamento protege o que é escrito depois.
+- **A configuração ao nível da organização.** Não está isolada, por isso um segredo que uma equipa não pode ver não deve estar lá.
+- **Proprietários e administradores.** Podem abrir o armazenamento de todas as equipas.
+- **Um servidor hostil.** Fornece o código do portal, pelo que poderia ler o que o navegador decifra.
+
+Após a alteração, [muda-se a chave da organização](/pt/docs/config-storage-keys#change-the-organization-key), para que a chave antiga de ex-membros deixe de abrir a configuração ao nível da organização.
 
 ## Ainda não disponível
 
-A escolha de outra configuração predefinida a partir do portal ainda não está disponível. Enquanto o isolamento por equipa não estiver ativado, as configurações de todas as equipas partilham uma só chave da organização, e o âmbito por equipa é um controlo de acesso do lado do servidor e não um isolamento criptográfico.
+- Escolher no portal outra configuração predefinida.
+- A passagem de uma organização para um armazenamento de configurações por equipa.
 
 ## Relacionado
 

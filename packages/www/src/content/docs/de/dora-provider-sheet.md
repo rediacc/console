@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: de
-sourceHash: "2e99d5a345f79c07"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "367e2d8e5ac3e08f"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) üblicherweise über einen IKT-Drittdienstleister in sein Informationsregister übernimmt (Durchführungsverordnung (EU) 2024/2956, Vorlagen B_02.02, B_05.01 und B_05.02). Es beschreibt, was Rediacc heute bereitstellt. Geplante, noch nicht ausgelieferte Punkte sind als geplant gekennzeichnet. Die Einstufung des Dienstes, die Kritikalitätsbewertung und das Register selbst liegen beim Finanzunternehmen. Die Zuordnung zu den Vorschriften steht unter [NIS2 und DORA](/de/docs/legal-nis2-dora).
@@ -77,9 +77,9 @@ Ein Modellanbieter, den ein Kunde mit dem KI-Assistenten oder mit seinem eigenen
 | Preisänderung | Mindestens 30 Tage (monatlich) bzw. 60 Tage (jährlich) vor dem Abrechnungszeitraum, ab dem sie gilt |
 | Abhilfe bei einem wesentlichen Verstoß vor der Kündigung | 30 Tage nach einer Mitteilung in Textform |
 | Export der Account-Daten nach Vertragsende | Innerhalb von 30 Tagen, danach Löschung aus den aktiven Systemen |
-| Sicherheitsvorfall bei Rediacc | Frühwarnung innerhalb von 24 Stunden und Meldung innerhalb von 72 Stunden, beides gerechnet ab Kenntnis von Rediacc, sowie Abschlussbericht innerhalb eines Monats nach der Meldung. Siehe [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response). |
+| Sicherheitsvorfall bei Rediacc | Frühwarnung innerhalb von 24 Stunden und Meldung innerhalb von 72 Stunden, beides gerechnet ab Kenntnis von Rediacc. Abschlussbericht innerhalb eines Monats nach der Meldung oder, bei einer aktiv ausgenutzten Schwachstelle, innerhalb von 14 Tagen, nachdem eine korrigierende oder abmildernde Maßnahme verfügbar ist. Siehe [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response). |
 
-Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden nach Kenntnis von Rediacc für Organisationen mit DORA-Profil ist geplant und noch nicht ausgeliefert. Sie bleibt ein Bemühen und keine Zusage, bis eine benannte Vertretung und ein zweiter Alarmweg bestehen. Bis dahin gilt die Frühwarnung innerhalb von 24 Stunden für alle Organisationen.
+Rediacc bemüht sich nach bestem Vermögen, Organisationen mit unterschriebenem DORA-Nachtrag binnen 4 Stunden nach Kenntnis von Rediacc eine Erstmitteilung zu senden. Es bleibt ein Bemühen und keine Garantie, bis eine benannte Vertretung und ein zweiter Alarmweg bestehen. Die Frühwarnung innerhalb von 24 Stunden gilt für jede Organisation.
 
 ## Anwendbares Recht
 
@@ -94,14 +94,7 @@ Auf die Nutzungsbedingungen findet das Recht der Republik Estland Anwendung. Vor
 | Sicherheitsvorfälle und Meldungen von Schwachstellen | [security@rediacc.com](mailto:security@rediacc.com) |
 | Fragen zu Vertrag, Datenschutz und Unterauftragnehmern | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Vorfallmeldungen von Rediacc erreichen die Inhaber, die Administratoren und den Sicherheitskontakt einer betroffenen Organisation im Portal und per E-Mail. Eine eigene DORA-Kontaktadresse pro Organisation ist geplant und noch nicht ausgeliefert.
-
-### Geplant und noch nicht ausgeliefert
-
-- Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden nach Kenntnis für Organisationen mit DORA-Profil.
-- Eine DORA-Kontaktadresse pro Organisation als Empfänger von Vorfallmeldungen.
-- Entwürfe von DORA-Vorfallberichten in den Vorlagen der Kommission, für die eigene Berichterstattung des Finanzunternehmens.
-- Der Identifikationsblock von Rediacc (rechtlicher Name, Registrierungscode, EUID, LEI, falls vorhanden) auf jeder Vorfallmeldung.
+Vorfallmitteilungen von Rediacc erreichen die Inhaber und Admins einer betroffenen Organisation im Portal und per E-Mail und ihren Sicherheitskontakt per E-Mail. Mit unterschriebenem DORA-Nachtrag erhält auch die DORA-Kontaktadresse der Organisation, sofern eine hinterlegt ist, die E-Mail. Jede Mitteilung nennt Rediacc mit Firmenname und Registernummer, für den eigenen Bericht des Finanzunternehmens.
 
 ### Was beim Finanzunternehmen bleibt
 

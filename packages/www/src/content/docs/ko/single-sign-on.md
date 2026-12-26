@@ -1,6 +1,6 @@
 ---
 title: "싱글 사인온과 연결된 계정"
-description: "Google, GitHub, Microsoft, GitLab으로 로그인하고, 이 계정들을 하나의 Rediacc 계정에 연결하는 방법과 세션이 하나의 조직에 묶이는 방식."
+description: "Google, GitHub, Microsoft, GitLab으로, 또는 자체 호스팅 서버에서는 SAML이나 LDAP로 로그인하고, 계정을 연결하는 방법과 세션이 하나의 조직에 묶이는 방식."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ko
-sourceHash: "8e3fac202dd4dc98"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "dc031e4532b264c2"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # 싱글 사인온과 연결된 계정
@@ -57,3 +57,41 @@ sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 - 서버가 해지한 세션은 401 `SESSION_REBIND`로 응답합니다. 이 바인딩이 생기기 전에 만든 세션은 한 번 더 로그인해야 합니다.
 
 CLI는 이 응답들을 알기 쉬운 메시지로 바꿔 보여 줍니다. 메시지가 나오면 `rdc auth login`으로 다시 로그인하거나 메시지에 있는 로그인 URL을 사용한 다음 명령을 반복합니다.
+
+## 조직의 싱글 사인온
+
+Rediacc 클라우드에서는 조직이 자체 OpenID Connect 공급자를 통해 구성원을 로그인시킬 수 있습니다. 싱글 사인온은 Professional 이상 요금제에 포함됩니다.
+
+1. 소유자 또는 관리자가 포털에서 **싱글 사인온**을 열고 공급자의 발급자, 클라이언트 ID, 클라이언트 시크릿을 입력합니다.
+2. 같은 페이지의 로그인 URL 이름으로 구성원이 로그인하는 주소 `/account/login/<name>`을 정합니다.
+
+이 페이지에서는 TXT 레코드를 통해 조직의 도메인도 확인합니다. SCIM은 Business 이상 요금제에서 사용할 수 있으며, ID 공급자가 구성원을 추가하고 삭제할 수 있게 합니다. 토큰은 API로 만듭니다. 포털에는 아직 이를 위한 페이지가 없습니다.
+
+## 자체 호스팅 서버의 SAML과 LDAP
+
+[자체 호스팅 서버](/ko/docs/on-premise)는 회사의 SAML 공급자나 LDAP 디렉터리를 통해 구성원을 로그인시킬 수 있습니다. Rediacc 클라우드는 둘 다 제공하지 않으며, 자체 호스팅 서버는 소셜 로그인을 제공하지 않습니다. 싱글 사인온은 Professional 이상 요금제에 포함됩니다.
+
+서버는 두 방식의 설정을 환경 변수에서 읽습니다. 필수 변수가 일부만 설정되어 있으면 서버는 시작되지 않으며, 로그에 빠진 항목이 표시됩니다. `rdc server install`로 만든 compose 파일은 이 변수들을 전달하지 않으므로, 사용하는 변수는 각각 `web` 서비스의 `environment` 목록에 추가합니다.
+
+**SAML**에는 `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT`, `PUBLIC_SITE_URL`이 필요합니다. 그러면 로그인 페이지에 공급자로 이동하는 버튼이 표시됩니다. 공급자에는 다음 값을 설정합니다.
+
+| 공급자의 설정 | 값 |
+|---|---|
+| 엔터티 ID(audience) | `https://<server>/account/api/v1/auth/saml` |
+| 응답 주소(ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| 서명 | 응답만이 아니라 어설션에 서명합니다 |
+| Name ID | 영구 값. 이메일 주소나 임시 ID는 거부됩니다. |
+| 속성 | 이메일 주소(`email` 또는 `mail`) |
+
+**LDAP**에는 `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`, `LDAP_BASE_DN`이 필요합니다. 연결은 항상 암호화됩니다. `ldaps://`를 쓰거나, `LDAP_START_TLS=true`와 함께 `ldap://`를 씁니다. `LDAP_CA_CERT`는 사설 인증 기관을 지정하고, `LDAP_USER_FILTER`는 검색 필터를 대체합니다. 필터에는 `{username}`이 있어야 하며, 없으면 서버가 시작되지 않습니다. 로그인은 `username`과 `password`를 담은 `POST /account/api/v1/auth/ldap/login` 요청입니다. 로그인 페이지에는 이를 위한 양식이 없습니다.
+
+두 방식의 규칙은 같습니다.
+
+- 서버 조직의 구성원만 로그인할 수 있으므로, 새 사람은 먼저 초대합니다.
+- 첫 로그인에서는 공급자나 디렉터리의 이메일 주소를 구성원과 대조합니다. 사용자가 그곳에서 해당 주소를 직접 바꿀 수 없어야 합니다.
+- 이후 로그인은 영구 ID를 기준으로 하므로, 이름이나 이메일 주소가 바뀌어도 달라지는 것은 없습니다.
+- 세션은 로그인 후 12시간이 지나면 종료되며, [자격 증명 잠금](/ko/docs/single-sign-on#the-credential-lock)이 적용됩니다.
+
+## 신원은 하나의 서버에 속합니다
+
+자체 호스팅 서버는 첫 SAML 또는 LDAP 로그인 때 자신에게 ID를 부여하며, 그곳에서 연결되는 모든 신원에 이 ID가 함께 기록됩니다. Rediacc 클라우드의 신원으로는 누구도 자체 호스팅 서버에 로그인할 수 없고, 그 반대도 마찬가지이며, 둘이 같은 ID 공급자를 쓰는 경우에도 그렇습니다. 둘 다 사용하는 사람은 서로 별개의 계정 두 개를 갖습니다.

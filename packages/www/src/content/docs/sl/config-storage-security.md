@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: sl
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Varnost shrambe konfiguracij
@@ -19,7 +19,7 @@ Shramba konfiguracij je zasnovana tako, da vdor v shranjene podatke strežnika n
 
 Shranjene konfiguracije ostanejo zaupne tudi ob vdoru v strežnik: ta nima nobenega ključa organizacije, nobene skrivnosti za odklepanje in nobenega zasebnega ključa. Vsaka konfiguracija je vezana na svojo shrambo, ekipo in različico, zato je strežnik ne more neopazno zamenjati ali spremeniti.
 
-Ekipe so privzeto ločene z **nadzorom dostopa na strežniku, ne s kriptografsko izolacijo**: en ključ organizacije šifrira konfiguracije vseh ekip, strežnik pa uveljavlja, katere ekipe sme član brati. Z [izolacijo ekip](/sl/docs/config-storage#team-isolation) dobi vsaka ekipa svoj ključ.
+Ekipe so privzeto ločene z **nadzorom dostopa na strežniku, ne s kriptografsko izolacijo**: en ključ organizacije šifrira konfiguracije vseh ekip, strežnik pa uveljavlja, katere ekipe sme član brati. Pri [izolaciji ekip](/sl/docs/config-storage#team-isolation) ima vsaka ekipa svoj ključ; prehod organizacije nanjo v tej različici ni na voljo.
 
 ## Česa ne more preprečiti nobena zasnova
 

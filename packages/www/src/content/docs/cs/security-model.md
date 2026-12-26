@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: cs
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Model zabezpečení
@@ -17,7 +17,7 @@ Tato stránka uvádí, co úložiště konfigurací chrání, který klíč co o
 
 ## Pravidlo
 
-Jeden klíč organizace šifruje konfigurace všech týmů. Server uchovává jen šifrovaný text. Nikdy nemá klíč organizace, odemykací tajný údaj člena ani soukromý klíč člena, takže konfiguraci nedokáže dešifrovat. Hostovaná příkazová služba během práce otevírá ve své operační paměti části konfigurace. U AI chatu je to celá konfigurace, ale z klíčů poskytovatelů AI jen ten, který se právě používá. [Co otevírá a na jak dlouho](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Konfigurace všech týmů šifruje jeden klíč organizace, nebo má každý tým vlastní klíč, když je zapnutá [izolace týmů](/cs/docs/config-storage#team-isolation). Server uchovává jen šifrovaný text. Nikdy nemá žádný z těchto klíčů, odemykací tajný údaj člena ani soukromý klíč člena, takže konfiguraci nedokáže dešifrovat. Hostovaná příkazová služba během práce otevírá ve své operační paměti části konfigurace. U AI chatu je to celá konfigurace, ale z klíčů poskytovatelů AI jen ten, který se právě používá. [Co otevírá a na jak dlouho](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kdo co vidí
 

@@ -1,6 +1,6 @@
 ---
 title: "Authentification unique et comptes liés"
-description: "Se connecter avec Google, GitHub, Microsoft ou GitLab, lier ces comptes à un seul compte Rediacc, et comment les sessions restent rattachées à une organisation."
+description: "Se connecter avec Google, GitHub, Microsoft ou GitLab, ou via SAML ou LDAP sur un serveur auto-hébergé, lier des comptes, et comment les sessions restent rattachées à une organisation."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "8e3fac202dd4dc98"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "dc031e4532b264c2"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Authentification unique et comptes liés
@@ -57,3 +57,41 @@ Chaque session appartient à une organisation, choisie à la connexion. Avec plu
 - Une session révoquée par le serveur reçoit 401 `SESSION_REBIND`. Les sessions créées avant ce rattachement se reconnectent une fois.
 
 La CLI transforme ces réponses en messages clairs. Ensuite, `rdc auth login` reconnecte, ou l'URL de connexion du message est utilisée, puis la commande est répétée.
+
+## Authentification unique d'une organisation
+
+Sur le cloud Rediacc, une organisation peut connecter ses collaborateurs via son propre fournisseur OpenID Connect. L'authentification unique fait partie des forfaits à partir de Professional.
+
+1. Un propriétaire ou un admin ouvre **Authentification unique** dans le portail et saisit l'émetteur, l'ID client et le secret client du fournisseur.
+2. Le nom de l'URL de connexion, sur la même page, définit l'adresse à laquelle on se connecte, `/account/login/<name>`.
+
+La page vérifie aussi les domaines de l'organisation au moyen d'un enregistrement TXT. SCIM, sur les forfaits à partir de Business, permet au fournisseur d'identité d'ajouter et de supprimer des membres. Ses jetons se créent via l'API, car le portail n'a pas encore de page pour eux.
+
+## SAML et LDAP sur un serveur auto-hébergé
+
+Un [serveur auto-hébergé](/fr/docs/on-premise) peut connecter les personnes via le fournisseur SAML ou l'annuaire LDAP propre à l'entreprise. Le cloud Rediacc ne propose ni l'un ni l'autre, et un serveur auto-hébergé ne propose pas de connexion sociale. L'authentification unique fait partie des forfaits à partir de Professional.
+
+Le serveur lit les réglages des deux dans ses variables d'environnement. Si seule une partie des variables requises est définie, le serveur ne démarre pas, et le journal indique ce qui manque. Le fichier compose de `rdc server install` ne transmet pas ces variables, chaque variable utilisée est donc ajoutée à la liste `environment` de son service `web`.
+
+**SAML** nécessite `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` et `PUBLIC_SITE_URL`. La page de connexion affiche alors un bouton qui mène au fournisseur. Le fournisseur est configuré avec ces valeurs :
+
+| Réglage chez le fournisseur | Valeur |
+|---|---|
+| ID d'entité (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adresse de réponse (URL ACS) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Signature | L'assertion est signée, pas seulement la réponse |
+| Name ID | Persistant. Une adresse e-mail ou un ID transitoire est refusé. |
+| Attribut | L'adresse e-mail, sous `email` ou `mail` |
+
+**LDAP** nécessite `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` et `LDAP_BASE_DN`. La connexion est toujours chiffrée : `ldaps://`, ou `ldap://` avec `LDAP_START_TLS=true`. `LDAP_CA_CERT` désigne une autorité de certification privée, et `LDAP_USER_FILTER` remplace le filtre de recherche. Il doit contenir `{username}`, sinon le serveur ne démarre pas. La connexion est une requête, `POST /account/api/v1/auth/ldap/login` avec `username` et `password`. La page de connexion n'a pas de formulaire pour cela.
+
+Les règles sont les mêmes pour les deux :
+
+- Seuls les membres de l'organisation du serveur se connectent, une nouvelle personne est donc d'abord invitée.
+- La première connexion associe l'adresse e-mail provenant du fournisseur ou de l'annuaire à un membre. Les personnes ne doivent pas pouvoir y modifier elles-mêmes cette adresse.
+- Les connexions suivantes s'appuient sur l'ID permanent, un nouveau nom ou une nouvelle adresse e-mail ne change donc rien.
+- La session se termine 12 heures après la connexion, et [le verrou des identifiants](/fr/docs/single-sign-on#the-credential-lock) s'applique.
+
+## Les identités appartiennent à un seul serveur
+
+Un serveur auto-hébergé se donne un ID à sa première connexion SAML ou LDAP, et chaque identité qui y est liée le porte. Une identité du cloud Rediacc ne connecte jamais personne sur un serveur auto-hébergé, et inversement, même lorsque les deux utilisent le même fournisseur d'identité. Une personne qui utilise les deux a deux comptes distincts.

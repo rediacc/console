@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ko
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # RDC CLI 치트 시트
@@ -28,6 +28,20 @@ sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 | `rdc repo promote <repo>:<tag>` | 검증된 포크를 프로덕션으로 승격 |
 | `rdc repo resize <repo> --size <size>` | 중지된 리포지터리의 크기 조정. 실행 중인 리포지터리는 `repo expand`로 확장 |
 | `rdc repo delete <repo>` | 리포지터리 삭제 |
+
+## 백업의 정확한 파일 목록
+
+`rdc backup browse --at`은 저장된 스냅샷에 있는 파일을 보여 줍니다. 부팅 시 자동으로 시작되지 않는 리포지터리의 경우 이 목록은 실행 중인 파일에서 읽어 오므로 스냅샷과 조금 다를 수 있습니다. 어느 경우든 복원되는 파일은 정확합니다. 정확 탐색은 목록을 정확하게 만듭니다. 기본적으로 꺼져 있으며 머신에 cryptsetup 2.7 이상이 필요합니다.
+
+| 명령 | 설명 |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | 켭니다. 다음 마운트부터 적용됩니다. `--yes`는 확인 질문을 건너뜁니다 |
+| `rdc repo exact-browse disable <repo>` | 끄고 키를 즉시 제거합니다. 리포지터리 대신 `-m <machine>`을 지정하면 머신 전체에 적용됩니다 |
+| `rdc repo exact-browse status <repo>` | 설정을 표시합니다. `keyActive`는 키가 메모리에 있는지 알려 줍니다 |
+
+리포지터리가 마운트되어 있는 동안 암호화 키의 두 번째 사본이 커널 메모리에 남습니다. 프로그램은 이를 읽을 수 없으며, 디스크에 기록되지도 않습니다. 머신의 root는 이를 사용해 리포지터리의 다른 사본을 열 수 있습니다. 커널이 `lockdown=confidentiality`로 실행되는 머신에서는 끈 상태로 두세요. 그런 머신에서는 root가 원래 갖지 못하는 권한을 root에게 주게 됩니다.
+
+`disable` 후에는 `status`에 `keyActive`가 `no`로 표시되어야 합니다. 머신에서 `sudo keyctl search @u logon rediacc:vk:<guid>`를 실행해도 키가 발견되지 않습니다.
 
 ## 리포지터리별 시크릿
 

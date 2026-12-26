@@ -1,6 +1,6 @@
 ---
 title: Enotna prijava in povezani računi
-description: Prijava z računom Google, GitHub, Microsoft ali GitLab, povezovanje teh računov z enim uporabniškim računom Rediacc in vezava sej na eno organizacijo.
+description: "Prijava z računom Google, GitHub, Microsoft ali GitLab ali prek SAML oziroma LDAP na lastnem strežniku, povezovanje računov in vezava sej na eno organizacijo."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Enotna prijava in povezani računi
@@ -56,3 +56,41 @@ Vsaka seja pripada eni organizaciji, ki jo izberete ob prijavi. Če je organizac
 - Seja, ki jo je strežnik preklical, vrne 401 `SESSION_REBIND`. Pri sejah, ustvarjenih pred uvedbo te vezave, se je treba še enkrat prijaviti.
 
 CLI te odgovore pretvori v razumljiva sporočila. Po takem sporočilu se z `rdc auth login` prijavite znova ali uporabite URL za prijavo iz sporočila in ponovite ukaz.
+
+## Enotna prijava organizacije
+
+V oblaku Rediacc lahko organizacija svoje ljudi prijavlja prek lastnega ponudnika OpenID Connect. Enotna prijava je del paketov od Professional navzgor.
+
+1. Lastnik ali skrbnik v portalu odpre **Enotna prijava** in vnese izdajatelja, ID odjemalca in skrivnost odjemalca pri ponudniku.
+2. Ime v URL za prijavo na isti strani določa naslov, na katerem se ljudje prijavljajo: `/account/login/<name>`.
+
+Na tej strani se z zapisom TXT preverijo tudi domene organizacije. SCIM, v paketih od Business navzgor, ponudniku identitete omogoča dodajanje in odstranjevanje članov. Njegovi žetoni se ustvarijo prek API, saj portal zanje še nima strani.
+
+## SAML in LDAP na lastnem strežniku
+
+Na [lastni strežnik](/sl/docs/on-premise) se je mogoče prijaviti prek ponudnika SAML ali imenika LDAP samega podjetja. Oblak Rediacc ne ponuja nobenega od tega, lastni strežnik pa ne ponuja prijave prek družbenih računov. Enotna prijava je del paketov od Professional navzgor.
+
+Strežnik nastavitve za oboje prebere iz svojih okoljskih spremenljivk. Če so nastavljene le nekatere od obveznih spremenljivk, se strežnik ne zažene, dnevnik pa navede, kaj manjka. Datoteka compose iz `rdc server install` teh spremenljivk ne posreduje, zato se vsaka uporabljena doda na seznam `environment` njene storitve `web`.
+
+**SAML** potrebuje `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` in `PUBLIC_SITE_URL`. Stran za prijavo nato prikaže gumb, ki vodi k ponudniku. Ponudnik se nastavi s temi vrednostmi:
+
+| Nastavitev pri ponudniku | Vrednost |
+|---|---|
+| ID entitete (Entity ID, audience) | `https://<server>/account/api/v1/auth/saml` |
+| Naslov za odgovor (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Podpis | Podpisana je trditev (assertion), ne le odgovor |
+| Name ID | Trajen (persistent). E-poštni naslov ali začasen (transient) ID se zavrne. |
+| Atribut | E-poštni naslov, kot `email` ali `mail` |
+
+**LDAP** potrebuje `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` in `LDAP_BASE_DN`. Povezava je vedno šifrirana: `ldaps://` ali `ldap://` z `LDAP_START_TLS=true`. `LDAP_CA_CERT` navede zasebnega overitelja potrdil, `LDAP_USER_FILTER` pa nadomesti iskalni filter. Ta mora vsebovati `{username}`, sicer se strežnik ne zažene. Prijava je zahteva `POST /account/api/v1/auth/ldap/login` s poljema `username` in `password`. Stran za prijavo zanjo nima obrazca.
+
+Za oboje veljajo ista pravila:
+
+- Prijavljajo se samo člani organizacije strežnika, zato se nova oseba najprej povabi.
+- Ob prvi prijavi se e-poštni naslov od ponudnika ali iz imenika poveže s članom. Ljudje tam tega naslova ne smejo moči sami spremeniti.
+- Pri poznejših prijavah se uporablja trajni ID, zato novo ime ali e-poštni naslov ničesar ne spremeni.
+- Seja se konča 12 ur po prijavi, velja pa tudi [zaklep poverilnic](/sl/docs/single-sign-on#the-credential-lock).
+
+## Identitete pripadajo enemu strežniku
+
+Lastni strežnik si ob prvi prijavi SAML ali LDAP dodeli ID in vsaka tam povezana identiteta ga nosi. Z identiteto iz oblaka Rediacc se nikoli ni mogoče prijaviti na lastni strežnik in obratno, tudi če oba uporabljata istega ponudnika identitete. Oseba, ki uporablja oba, ima dva ločena uporabniška računa.

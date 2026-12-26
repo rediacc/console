@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ru
-sourceHash: "ed4ff540bf5ed343"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "ca5d7eb3de3f5a5f"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 SOC 2 это рамка аттестации от AICPA. Аудитор проверяет, работают ли средства контроля организации по пяти критериям доверия к услугам: безопасность, доступность, целостность обработки, конфиденциальность и приватность. Источник: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).

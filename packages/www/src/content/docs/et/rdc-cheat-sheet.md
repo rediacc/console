@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: et
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # RDC CLI petuleht
@@ -28,6 +28,20 @@ Käsud, mis tulevad ette igal juurutusel, rühmitatud ülesande järgi. Hoidlat 
 | `rdc repo promote <repo>:<tag>` | Edenda valideeritud hargnemine tootmisse |
 | `rdc repo resize <repo> --size <size>` | Muuda peatatud hoidla suurust; `repo expand` kasvatab töötavat |
 | `rdc repo delete <repo>` | Kustuta hoidla |
+
+## Täpsed faililoendid varukoopiates
+
+`rdc backup browse --at` näitab salvestatud hetktõmmises olevaid faile. Hoidla puhul, mis alglaadimisel ise ei käivitu, loetakse see loend praegustest failidest ja see võib hetktõmmisest veidi erineda. Taastatud failid on mõlemal juhul õiged. Täpne sirvimine teeb loendi täpseks. See on vaikimisi väljas ja vajab masinas cryptsetup 2.7 või uuemat versiooni.
+
+| Käsk | Kirjeldus |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | Lülita sisse; hakkab kehtima järgmisel monteerimisel. `--yes` jätab küsimuse vahele |
+| `rdc repo exact-browse disable <repo>` | Lülita välja ja eemalda võti kohe; `-m <machine>` hoidla asemel hõlmab kogu masina |
+| `rdc repo exact-browse status <repo>` | Näita sätet; `keyActive` ütleb, kas võti on mälus |
+
+Kuni hoidla on monteeritud, püsib tuuma mälus selle krüpteerimisvõtme teine koopia. Programmid ei saa seda lugeda ja seda ei kirjutata kunagi kettale. Masina root saab sellega avada hoidla teisi koopiaid. Masinas, mille tuum töötab sättega `lockdown=confidentiality`, tasub see jätta välja lülitatuks: seal annab see root-kasutajale võimu, mida tal muidu pole.
+
+Pärast käsku `disable` peab `status` näitama `keyActive` väärtusena `no`. Masinas ei leia `sudo keyctl search @u logon rediacc:vk:<guid>` siis ühtegi võtit.
 
 ## Hoidlapõhised saladused
 

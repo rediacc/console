@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: pt
-sourceHash: "825299a63cd083ed"
-sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
+sourceHash: "9f91578fcb39bec5"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 A ISO/IEC 27001:2022 é a norma internacional para sistemas de gestão de segurança da informação (SGSI). Referência: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).

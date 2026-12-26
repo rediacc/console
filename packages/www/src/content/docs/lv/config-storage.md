@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: lv
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Konfigurāciju krātuve
@@ -17,7 +17,7 @@ Konfigurāciju krātuve sinhronizē organizācijas CLI konfigurācijas starp ier
 
 ## Kā tas darbojas
 
-- **Organizācijas atslēga.** Pēc noklusējuma viena atslēga šifrē visu komandu konfigurācijas. Katram dalībniekam ir aizzīmogota kopija.
+- **Organizācijas atslēga.** Viena atslēga šifrē visu komandu konfigurācijas, ja vien nav ieslēgta [komandu izolācija](#team-isolation). Katram dalībniekam ir aizzīmogota kopija.
 - **Atbloķēšanas veidi.** Atbloķēšanas atslēga, tas ir, piekļuves atslēga, kas atver seifu, vai atkopšanas kods. Jebkurš no tiem atver konfigurāciju.
 - **Apstiprināšanas atslēgas.** Jebkura piekļuves atslēga. Tā paraksta bīstamas komandas un nekad neatver konfigurāciju.
 
@@ -90,13 +90,34 @@ Kad cits dalībnieks nosūta izmaiņas, portāls uzzina par jauno versiju piecu 
 
 ## Komandu izolācija
 
-Pāreja uz atsevišķu seifu katrai komandai šajā versijā nav pieejama.
+Pēc noklusējuma visu komandu konfigurācijām ir viena kopīga organizācijas atslēga, un serveris nosaka, kas kuras komandas konfigurācijas drīkst lasīt. Kad komandu izolācija ir ieslēgta, katrai komandai ir sava konfigurāciju krātuve un sava atslēga, tāpēc vienas komandas dalībniekam nav atslēgas citas komandas konfigurācijām.
 
-Organizācijas īpašnieks var piešķirt katrai komandai savu konfigurāciju krātuvi un atslēgu. Īpašnieks to apstiprina ar piekļuves atslēgu un pēc tam tur lapu atvērtu, kamēr pārlūks katras komandas visas saglabātās konfigurāciju versijas pārceļ zem šīs komandas jaunās atslēgas. Beigās vienreiz parāda atkopšanas komplektu, kas atver visas jaunās krātuves. Ikviens, kam pirms izmaiņas bija organizācijas atslēga, to patur, tāpēc viņa jau iegūtais paliek lasāms; izolācija aizsargā to, kas ierakstīts pēc tam.
+Organizācijas pāreja uz atsevišķu krātuvi katrai komandai šajā versijā nav pieejama. Organizācija, kas pārgāja agrāk, patur savas komandu krātuves un var atgriezties.
+
+### Ko redz dalībnieki
+
+- **Portāls.** Nākamajā atbloķēšanas reizē tiek atvērtas dalībnieka komandu krātuves. Kad dalībnieks kādu krātuvi atver pirmo reizi, portāls prasa tās seifa kodu, ko īpašnieks vai administrators nolasa zvanā vai klātienē.
+- **CLI.** Pirmā komanda pēc izmaiņām paziņo, ka konfigurācija ir pārcelta. Ja ierīcei jau ir piekļuve komandas krātuvei, pietiek izpildīt komandu vēlreiz. Pretējā gadījumā ziņā ir parādīta izpildāmā `rdc vault enable` komanda.
+
+### Izslēgšana
+
+To var izdarīt tikai īpašnieks portāla lapā `/account/config-storage/isolation` ar **Izslēgt komandu izolāciju**. Pārlūks visas saglabātās versijas pārvieto atpakaļ organizācijas krātuvē un izdzēš komandu krātuves. Vispirms īpašnieks ievada kodu katram dalībniekam, kam bija tikai komandas krātuve. Pēc tam lapa parāda saiti, ar kuru šie dalībnieki atver organizācijas krātuvi.
+
+Kamēr pārcelšana nav pabeigta, komandu konfigurācijas var tikai lasīt. Ja cilne aizveras, atveriet lapu vēlreiz: tā turpina ar atlikušajām komandām.
+
+### Ko tā neaizsargā
+
+- **Agrākas kopijas.** Ikviens, kam pirms izmaiņām bija organizācijas atslēga, joprojām var atvērt pirms tām tapušas kopijas, piemēram, bezsaistes kešatmiņu vai rezerves kopiju. Izolācija aizsargā to, kas ierakstīts pēc tam.
+- **Organizācijas līmeņa konfigurācija.** Tā nav izolēta, tāpēc tajā nedrīkst būt noslēpums, ko kāda komanda nedrīkst redzēt.
+- **Īpašnieki un administratori.** Viņi var atvērt katras komandas krātuvi.
+- **Ļaunprātīgs serveris.** Tas nodrošina portāla kodu, tāpēc varētu nolasīt to, ko atšifrē pārlūks.
+
+Pēc izmaiņām [nomainiet organizācijas atslēgu](/lv/docs/config-storage-keys#change-the-organization-key), lai bijušo dalībnieku vecā atslēga vairs neatvērtu organizācijas līmeņa konfigurāciju.
 
 ## Kas vēl nav pieejams
 
-Citu noklusējuma konfigurāciju portālā vēl nevar izvēlēties. Kamēr komandu izolācija nav ieslēgta, visu komandu konfigurācijām ir viena organizācijas atslēga, un komandu tvērums ir servera puses piekļuves kontrole, nevis kriptogrāfiska izolācija.
+- Citas noklusējuma konfigurācijas izvēle portālā.
+- Organizācijas pāreja uz atsevišķu konfigurāciju krātuvi katrai komandai.
 
 ## Saistītās lapas
 

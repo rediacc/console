@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: sl
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Varnostni model
@@ -17,7 +17,7 @@ Ta stran navaja, kaj ščiti shramba konfiguracij, kaj odpre posamezen ključ, k
 
 ## Pravilo
 
-En ključ organizacije šifrira konfiguracije vseh ekip. Strežnik hrani samo šifrirano vsebino. Nikoli nima ključa organizacije, skrivnosti, s katero član odklepa, ali zasebnega ključa člana, zato konfiguracije ne more dešifrirati. Gostovana ukazna storitev med delom v svojem delovnem pomnilniku odpre dele konfiguracije. Za klepet z UI je to celotna konfiguracija, vendar od ključev ponudnikov UI samo tisti, ki je v uporabi. [Kaj odpre in za koliko časa](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+En ključ organizacije šifrira konfiguracije vseh ekip, ali en ključ na ekipo, ko je vklopljena [izolacija ekip](/sl/docs/config-storage#team-isolation). Strežnik hrani samo šifrirano vsebino. Nikoli nima nobenega od teh ključev, skrivnosti, s katero član odklepa, ali zasebnega ključa člana, zato konfiguracije ne more dešifrirati. Gostovana ukazna storitev med delom v svojem delovnem pomnilniku odpre dele konfiguracije. Za klepet z UI je to celotna konfiguracija, vendar od ključev ponudnikov UI samo tisti, ki je v uporabi. [Kaj odpre in za koliko časa](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kdo lahko kaj vidi
 

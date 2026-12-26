@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "1ee5ff3f323743c4"
-sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Konfiguratsioonisalv
@@ -18,7 +18,7 @@ Konfiguratsioonisalv hoiab organisatsiooni CLI konfiguratsioonid seadmete ja mee
 
 ## Kuidas see töötab
 
-- **Organisatsiooni võti.** Vaikimisi krüptib üks võti kõigi meeskondade konfiguratsioonid. Igal liikmel on pitseeritud koopia.
+- **Organisatsiooni võti.** Üks võti krüptib kõigi meeskondade konfiguratsioonid, kui [meeskondade eraldamine](#team-isolation) pole sisse lülitatud. Igal liikmel on pitseeritud koopia.
 - **Avamise viisid.** Avamisvõti, mis on seifi avav pääsuvõti, või taastekood. Kumbki neist avab konfiguratsiooni.
 - **Kinnitusvõtmed.** Mis tahes pääsuvõti. See allkirjastab ohtlikke käske ega ava kunagi konfiguratsiooni.
 
@@ -91,13 +91,34 @@ Kui teine liige teeb pushi, saab portaal uuest versioonist teada viie minuti joo
 
 ## Meeskondade eraldamine
 
-Üleminek igale tiimile oma seifile pole selles versioonis saadaval.
+Vaikimisi jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja server otsustab, kes millist meeskonda loeb. Kui meeskondade eraldamine on sees, on igal meeskonnal oma konfiguratsioonisalv ja oma võti, seega ühe meeskonna liikmel pole ühtegi võtit teise meeskonna konfiguratsioonide jaoks.
 
-Organisatsiooni omanik saab anda igale meeskonnale oma konfiguratsioonisalve ja võtme. Omanik kinnitab pääsuvõtmega ja hoiab lehte avatuna, kuni brauser viib iga meeskonna konfiguratsioonide kõik salvestatud versioonid selle meeskonna uue võtme alla. Lõpus kuvatakse üks kord taastekomplekt, mis avab iga uue salve. Kes hoidis organisatsiooni võtit enne muutust, see jääb sellele alles, mistõttu juba kogutu jääb loetavaks; eraldamine kaitseb seda, mis kirjutatakse pärast seda.
+Organisatsiooni üleminek ühele salvele meeskonna kohta pole selles versioonis saadaval. Varem üle läinud organisatsioon säilitab oma meeskondade salved ja saab tagasi minna.
+
+### Mida liikmed näevad
+
+- **Portaal.** Järgmine avamine avab liikme meeskondade salved. Kui liige avab salve esimest korda, küsib portaal selle seifi koodi, mille omanik või administraator loeb ette kõne ajal või kohapeal.
+- **CLI.** Esimene käsk pärast muudatust teatab, et konfiguratsioon on teisaldatud. Kui seadmel on juba juurdepääs meeskonna salvele, piisab käsu uuesti käivitamisest. Muul juhul näitab teade käivitatavat käsku `rdc vault enable`.
+
+### Väljalülitamine
+
+Seda saab teha ainult omanik, portaalis aadressil `/account/config-storage/isolation` nupuga **Lülita meeskondade eraldamine välja**. Brauser teisaldab iga salvestatud versiooni tagasi organisatsiooni salve ja kustutab meeskondade salved. Kõigepealt sisestab omanik iga liikme koodi, kellel oli ainult meeskonna salv. Seejärel näitab leht linki, millega need liikmed avavad organisatsiooni salve.
+
+Meeskondade konfiguratsioonid on kuni teisaldamise lõpuni kirjutuskaitstud. Kui vaheleht suletakse, tuleb leht uuesti avada: see jätkab allesjäänud meeskondadega.
+
+### Mida see ei kaitse
+
+- **Varasemad koopiad.** Kellel oli enne muudatust organisatsiooni võti, saab endiselt avada enne seda tehtud koopiaid, näiteks võrguühenduseta vahemälu või varukoopiat. Eraldamine kaitseb seda, mis kirjutatakse pärast seda.
+- **Organisatsiooni tasandi konfiguratsioon.** See pole eraldatud, seega saladus, mida üks meeskond näha ei tohi, sinna ei kuulu.
+- **Omanikud ja administraatorid.** Nad saavad avada iga meeskonna salve.
+- **Vaenulik server.** See edastab portaali koodi, seega võiks see lugeda, mida brauser dekrüpteerib.
+
+Pärast muudatust tuleb [organisatsiooni võti välja vahetada](/et/docs/config-storage-keys#change-the-organization-key), et endiste liikmete vana võti ei avaks enam organisatsiooni tasandi konfiguratsiooni.
 
 ## Veel pole saadaval
 
-Teise vaikekonfiguratsiooni valimine portaalist pole veel saadaval. Kuni meeskondade eraldamine pole sisse lülitatud, jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja meeskonnapõhine ulatus on serveripoolne ligipääsukontroll, mitte krüptograafiline eraldatus.
+- Teise vaikekonfiguratsiooni valimine portaalist.
+- Organisatsiooni üleminek ühele konfiguratsioonisalvele meeskonna kohta.
 
 ## Seotud
 

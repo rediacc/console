@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: lt
-sourceHash: "825299a63cd083ed"
+sourceHash: "9f91578fcb39bec5"
 ---
 
 ISO/IEC 27001:2022 yra tarptautinis informacijos saugumo valdymo sistemų (ISMS) standartas. Nuoroda: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -78,6 +78,7 @@ Savininkai ir administratoriai šias priemones visai organizacijai nustato porta
 | SSH leidimo terminas (dienos) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Atrakinimui reikalauti prieigos rakto | `config.requirePasskey` | A.8.5 |
 | Atskiras tvirtinimo raktas | `config.requireSeparateApprovalKey` | A.8.2 |
+| Komandų izoliacija | `config.teamIsolation` | A.5.15 |
 | Saugumo kontaktas | `notice.securityContact` | A.5.24 |
 
 ## Susiję puslapiai

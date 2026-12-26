@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "c16983456817e76d"
-sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
+sourceHash: "2bbceb251ed6b409"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Seguridad de la organización
@@ -162,7 +162,7 @@ La tarjeta Lista de seguridad enumera las protecciones que ningún preajuste fij
 - la verificación en dos pasos de cada propietario y administrador;
 - los dominios de invitación definidos.
 
-Una fila está hecha, pendiente, aún no disponible (una protección que Rediacc no ofrece por ahora, como el inicio de sesión único, SCIM, dominios verificados, una lista de IP permitidas o una exportación de auditoría) o no aplicable (una fila del almacén de configuración en una organización sin almacén). La puntuación es el peso cumplido sobre el peso aplicable, sobre 100, entre las filas y cada ajuste de nivel; un ajuste de nivel cuenta como cumplido a partir del mínimo de Reforzado o más estricto.
+Una fila está hecha, pendiente, aún no disponible (una protección que Rediacc no ofrece por ahora, como una lista de IP permitidas o una exportación de auditoría) o no aplicable (una fila del almacén de configuración en una organización sin almacén, o el aislamiento por equipo en una organización que nunca pasó a él, ya que el cambio no está disponible en esta versión). El [inicio de sesión único](/es/docs/single-sign-on), SCIM y los dominios verificados son opcionales: cada uno cuenta como hecho cuando está en uso, como no aplicable antes, y no cambia la puntuación. La puntuación es el peso cumplido sobre el peso aplicable, sobre 100, entre las filas y cada ajuste de nivel; un ajuste de nivel cuenta como cumplido a partir del mínimo de Reforzado o más estricto.
 
 ## Cambios retenidos
 

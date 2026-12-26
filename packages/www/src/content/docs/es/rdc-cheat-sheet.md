@@ -7,8 +7,8 @@ tags:
 subcategory: cli-tools
 order: 3
 language: es
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Hoja de referencia de la CLI RDC
@@ -27,6 +27,20 @@ Los comandos que aparecen en todos los despliegues, agrupados por tarea. Un repo
 | `rdc repo promote <repo>:<tag>` | Promueve un fork validado a producción |
 | `rdc repo resize <repo> --size <size>` | Cambia el tamaño de un repositorio detenido; `repo expand` hace crecer uno en ejecución |
 | `rdc repo delete <repo>` | Elimina un repositorio |
+
+## Listas exactas de archivos en las copias de seguridad
+
+`rdc backup browse --at` muestra los archivos de una instantánea almacenada. En un repositorio que no arranca por sí solo al iniciar la máquina, esa lista se lee de los archivos actuales y puede diferir un poco de la instantánea. Los archivos restaurados son correctos en ambos casos. La exploración exacta hace que la lista sea exacta. Está desactivada de forma predeterminada y necesita cryptsetup 2.7 o posterior en la máquina.
+
+| Comando | Descripción |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | La activa; empieza en el próximo montaje. `--yes` omite la pregunta |
+| `rdc repo exact-browse disable <repo>` | La desactiva y elimina la clave de inmediato; `-m <machine>` en lugar de un repositorio abarca toda la máquina |
+| `rdc repo exact-browse status <repo>` | Muestra el ajuste; `keyActive` indica si la clave está en memoria |
+
+Mientras el repositorio está montado, una segunda copia de su clave de cifrado permanece en la memoria del kernel. Los programas no pueden leerla y nunca se escribe en disco. Root en la máquina puede usarla para abrir otras copias del repositorio. Conviene dejarla desactivada en una máquina cuyo kernel funcione con `lockdown=confidentiality`: allí da a root un poder que root no tiene de otro modo.
+
+Después de `disable`, `status` debe mostrar `keyActive` como `no`. En la máquina, `sudo keyctl search @u logon rediacc:vk:<guid>` no encuentra entonces ninguna clave.
 
 ## Secretos por repositorio
 

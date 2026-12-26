@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: da
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Sikkerhedsmodel
@@ -17,7 +17,7 @@ Denne side beskriver, hvad konfigurationslageret beskytter, hvilken nøgle der �
 
 ## Reglen
 
-Én organisationsnøgle krypterer alle teams' konfigurationer. Serveren gemmer kun krypteret tekst. Den har aldrig organisationsnøglen, et medlems oplåsningshemmelighed eller et medlems private nøgle, så den kan ikke dekryptere en konfiguration. Den hostede kommandotjeneste åbner dele af en konfiguration i sin arbejdshukommelse, mens den arbejder. Til AI-chatten er det hele konfigurationen, men af nøglerne til AI-udbydere kun den, der er i brug. [Hvad den åbner, og hvor længe](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Én organisationsnøgle krypterer alle teams' konfigurationer, eller én nøgle pr. team, når [teamisolering](/da/docs/config-storage#team-isolation) er slået til. Serveren gemmer kun krypteret tekst. Den har aldrig nogen af disse nøgler, et medlems oplåsningshemmelighed eller et medlems private nøgle, så den kan ikke dekryptere en konfiguration. Den hostede kommandotjeneste åbner dele af en konfiguration i sin arbejdshukommelse, mens den arbejder. Til AI-chatten er det hele konfigurationen, men af nøglerne til AI-udbydere kun den, der er i brug. [Hvad den åbner, og hvor længe](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Hvem der kan se hvad
 

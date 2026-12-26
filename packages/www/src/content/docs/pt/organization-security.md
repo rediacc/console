@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "c16983456817e76d"
-sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
+sourceHash: "2bbceb251ed6b409"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Segurança da organização
@@ -162,7 +162,7 @@ O cartão Lista de verificação de segurança enumera as proteções que nenhum
 - dois fatores para cada proprietário e administrador;
 - domínios de convite definidos.
 
-Uma linha está concluída, por fazer, ainda não disponível (uma proteção que o Rediacc por agora não oferece, como o início de sessão único, SCIM, domínios verificados, uma lista de IP permitidos ou uma exportação de auditoria) ou não aplicável (uma linha do armazenamento de configuração numa organização sem armazenamento). A pontuação é o peso cumprido sobre o peso aplicável, em 100, entre as linhas e cada configuração de nível; uma configuração de nível conta como cumprida a partir do mínimo de Reforçado ou mais rigorosa.
+Uma linha está concluída, por fazer, ainda não disponível (uma proteção que a Rediacc por agora não oferece, como uma lista de IP permitidos ou uma exportação de auditoria) ou não aplicável (uma linha do armazenamento de configuração numa organização sem armazenamento, ou o isolamento por equipa numa organização que nunca passou para ele, já que a passagem não está disponível nesta versão). O [início de sessão único](/pt/docs/single-sign-on), o SCIM e os domínios verificados são opcionais: cada um está concluído quando em uso, antes disso não é aplicável e não altera a pontuação. A pontuação é o peso cumprido sobre o peso aplicável, em 100, entre as linhas e cada configuração de nível; uma configuração de nível conta como cumprida a partir do mínimo de Reforçado ou mais rigorosa.
 
 ## Alterações retidas
 

@@ -1,6 +1,6 @@
 ---
 title: Autentificare unică și conturi asociate
-description: Conectați-vă cu Google, GitHub, Microsoft sau GitLab, asociați aceste conturi cu un singur cont Rediacc și aflați cum rămân sesiunile legate de o singură organizație.
+description: "Conectați-vă cu Google, GitHub, Microsoft sau GitLab, ori prin SAML sau LDAP pe un server propriu, asociați conturi și aflați cum rămân sesiunile legate de o organizație."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Autentificare unică și conturi asociate
@@ -56,3 +56,41 @@ Fiecare sesiune aparține unei singure organizații, aleasă la conectare. Dacă
 - O sesiune revocată de server primește răspunsul 401 `SESSION_REBIND`. Sesiunile create înainte de existența acestei legături trebuie să se conecteze încă o dată.
 
 CLI transformă aceste răspunsuri în mesaje simple. După un astfel de mesaj, `rdc auth login` reface conectarea sau se folosește URL-ul de conectare din mesaj, iar apoi comanda se repetă.
+
+## Autentificarea unică a unei organizații
+
+În cloudul Rediacc, o organizație își poate conecta utilizatorii prin propriul furnizor OpenID Connect. Autentificarea unică face parte din planurile de la Professional în sus.
+
+1. Un proprietar sau un administrator deschide **Autentificare unică** în portal și introduce emitentul, ID-ul client și secretul clientului de la furnizor.
+2. Numele din URL-ul de conectare de pe aceeași pagină stabilește adresa la care se conectează utilizatorii, `/account/login/<name>`.
+
+Pe pagină se verifică și domeniile organizației printr-o înregistrare TXT. SCIM, în planurile de la Business în sus, permite furnizorului de identitate să adauge și să elimine membri. Tokenurile sale se creează prin API, deoarece portalul nu are încă o pagină pentru ele.
+
+## SAML și LDAP pe un server găzduit propriu
+
+Un [server găzduit propriu](/ro/docs/on-premise) poate conecta utilizatorii prin furnizorul SAML sau directorul LDAP al companiei. Cloudul Rediacc nu oferă niciuna dintre aceste metode, iar un server găzduit propriu nu oferă conectare cu cont social. Autentificarea unică face parte din planurile de la Professional în sus.
+
+Serverul citește setările pentru ambele din variabilele sale de mediu. Dacă sunt setate numai o parte dintre variabilele obligatorii, serverul nu pornește, iar jurnalul arată ce lipsește. Fișierul compose de la `rdc server install` nu transmite mai departe aceste variabile, așa că fiecare variabilă folosită se adaugă în lista `environment` a serviciului său `web`.
+
+**SAML** necesită `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` și `PUBLIC_SITE_URL`. Pagina de conectare afișează atunci un buton care duce la furnizor. La furnizor se configurează aceste valori:
+
+| Setare la furnizor | Valoare |
+|---|---|
+| ID-ul entității (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adresa pentru răspuns (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Semnătură | Aserțiunea este semnată, nu numai răspunsul |
+| Name ID | Persistent. O adresă de e-mail sau un ID temporar (transient) este refuzat. |
+| Atribut | Adresa de e-mail, ca `email` sau `mail` |
+
+**LDAP** necesită `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` și `LDAP_BASE_DN`. Conexiunea este întotdeauna criptată: `ldaps://` sau `ldap://` cu `LDAP_START_TLS=true`. `LDAP_CA_CERT` indică o autoritate de certificare privată, iar `LDAP_USER_FILTER` înlocuiește filtrul de căutare. Acesta trebuie să conțină `{username}`, altfel serverul nu pornește. Conectarea este o cerere, `POST /account/api/v1/auth/ldap/login` cu `username` și `password`. Pagina de conectare nu are un formular pentru ea.
+
+Regulile sunt aceleași pentru ambele:
+
+- Se conectează numai membrii organizației serverului, așa că o persoană nouă este mai întâi invitată.
+- La prima conectare, adresa de e-mail de la furnizor sau din director este potrivită cu un membru. Este obligatoriu ca utilizatorii să nu poată schimba singuri această adresă acolo.
+- Conectările ulterioare se fac după ID-ul permanent, deci un nume nou sau o adresă de e-mail nouă nu schimbă nimic.
+- Sesiunea se încheie la 12 ore de la conectare și se aplică [blocarea datelor de autentificare](/ro/docs/single-sign-on#the-credential-lock).
+
+## Identitățile aparțin unui singur server
+
+Un server găzduit propriu își atribuie un ID la prima conectare prin SAML sau LDAP, iar fiecare identitate asociată acolo îl poartă. O identitate din cloudul Rediacc nu conectează niciodată pe nimeni la un server găzduit propriu, și nici invers, chiar dacă ambele folosesc același furnizor de identitate. O persoană care le folosește pe amândouă are două conturi separate.

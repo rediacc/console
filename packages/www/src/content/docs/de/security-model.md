@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Sicherheitsmodell
@@ -18,7 +18,7 @@ Diese Seite legt dar, was Config Storage schützt, welcher Schlüssel was öffne
 
 ## Die Regel
 
-Ein Organisationsschlüssel verschlüsselt die Configs aller Teams. Der Server speichert nur Chiffretext. Er hält nie den Organisationsschlüssel, das Entsperr-Secret eines Mitglieds oder den privaten Schlüssel eines Mitglieds, sodass er keine Config entschlüsseln kann. Der gehostete Befehlsdienst öffnet Teile einer Config in seinem Arbeitsspeicher, während er arbeitet. Beim KI-Chat ist das die gesamte Config, von den Schlüsseln der KI-Anbieter aber nur der gerade verwendete. [Was er öffnet, und für wie lange](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Ein Organisationsschlüssel verschlüsselt die Configs aller Teams, oder ein Schlüssel je Team, wenn die [Teamisolierung](/de/docs/config-storage#team-isolation) aktiviert ist. Der Server speichert nur Chiffretext. Er hält nie einen dieser Schlüssel, das Entsperr-Secret eines Mitglieds oder den privaten Schlüssel eines Mitglieds, sodass er keine Config entschlüsseln kann. Der gehostete Befehlsdienst öffnet Teile einer Config in seinem Arbeitsspeicher, während er arbeitet. Beim KI-Chat ist das die gesamte Config, von den Schlüsseln der KI-Anbieter aber nur der gerade verwendete. [Was er öffnet, und für wie lange](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Wer was sehen kann
 

@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: ro
-sourceHash: "ed4ff540bf5ed343"
+sourceHash: "ca5d7eb3de3f5a5f"
 ---
 
 SOC 2 este un cadru de atestare al AICPA. Un auditor testează dacă controalele unei organizații funcționează în raport cu cinci criterii Trust Services Criteria: securitate, disponibilitate, integritatea prelucrării, confidențialitate și protecția vieții private. Referință: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,7 @@ Proprietarii și administratorii stabilesc aceste controale pentru întreaga org
 | Orizont permis SSH (zile) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Cheie de acces obligatorie la deblocare | `config.requirePasskey` | CC6.1 |
 | Cheie de aprobare separată | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Izolarea echipelor | `config.teamIsolation` | CC6.1, CC6.3 |
 | Contact de securitate | `notice.securityContact` | CC7.3 |
 
 ## Pagini conexe

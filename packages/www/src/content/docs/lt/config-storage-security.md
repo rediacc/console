@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: lt
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Konfigūracijų duomenų saugyklos saugumas
@@ -19,7 +19,7 @@ Konfigūracijų duomenų saugykla sukurta taip, kad serveryje saugomų duomenų 
 
 Išsaugotos konfigūracijos išlieka konfidencialios net pažeidus serverį: jame nėra organizacijos rakto, atrakinimo paslapties ar privačiojo rakto. Kiekviena konfigūracija susieta su savo duomenų saugykla, komanda ir versija, todėl serveris negali nepastebėtai sukeisti ar pakeisti konfigūracijos.
 
-Pagal numatytuosius nustatymus komandos atskiriamos **serverio prieigos kontrole, o ne kriptografine izoliacija**: visų komandų konfigūracijas šifruoja vienas organizacijos raktas, o kurių komandų duomenis narys gali skaityti, užtikrina serveris. Įjungus [komandų izoliaciją](/lt/docs/config-storage#team-isolation), kiekviena komanda gauna savo raktą.
+Pagal numatytuosius nustatymus komandos atskiriamos **serverio prieigos kontrole, o ne kriptografine izoliacija**: visų komandų konfigūracijas šifruoja vienas organizacijos raktas, o kurių komandų duomenis narys gali skaityti, užtikrina serveris. Įjungus [komandų izoliaciją](/lt/docs/config-storage#team-isolation), kiekviena komanda turi savo raktą; organizacijos perėjimas prie jos šioje versijoje negalimas.
 
 ## Ko negali sustabdyti joks sprendimas
 

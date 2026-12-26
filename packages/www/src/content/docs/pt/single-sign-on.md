@@ -1,6 +1,6 @@
 ---
 title: "Início de sessão único e contas associadas"
-description: "Iniciar sessão com Google, GitHub, Microsoft ou GitLab, associar essas contas a uma única conta Rediacc e como as sessões ficam ligadas a uma organização."
+description: "Iniciar sessão com Google, GitHub, Microsoft ou GitLab, ou através de SAML ou LDAP num servidor auto-alojado, associar contas e como as sessões ficam ligadas a uma organização."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "8e3fac202dd4dc98"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "dc031e4532b264c2"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Início de sessão único e contas associadas
@@ -57,3 +57,41 @@ Cada sessão pertence a uma organização, escolhida no início de sessão. Com 
 - Uma sessão revogada pelo servidor recebe 401 `SESSION_REBIND`. As sessões criadas antes desta ligação iniciam sessão mais uma vez.
 
 A CLI transforma estas respostas em mensagens claras. Depois de uma delas, `rdc auth login` inicia sessão de novo, ou usa-se o URL de acesso da mensagem, e repete-se o comando.
+
+## Início de sessão único de uma organização
+
+Na nuvem da Rediacc, uma organização pode fazer com que as suas pessoas iniciem sessão através do seu próprio fornecedor OpenID Connect. O início de sessão único faz parte dos planos a partir do Professional.
+
+1. Um proprietário ou administrador abre **Início de sessão único** no portal e introduz o emissor, o ID do cliente e o segredo do cliente do fornecedor.
+2. O nome do URL de início de sessão, na mesma página, define o endereço onde se inicia sessão, `/account/login/<name>`.
+
+A página também verifica os domínios da organização através de um registo TXT. O SCIM, nos planos a partir do Business, permite ao fornecedor de identidade adicionar e remover membros. Os seus tokens são criados através da API, porque o portal ainda não tem uma página para eles.
+
+## SAML e LDAP num servidor auto-alojado
+
+Um [servidor auto-alojado](/pt/docs/on-premise) pode fazer com que as pessoas iniciem sessão através do fornecedor SAML ou do diretório LDAP da própria empresa. A nuvem da Rediacc não oferece nenhum dos dois, e um servidor auto-alojado não oferece início de sessão social. O início de sessão único faz parte dos planos a partir do Professional.
+
+O servidor lê as definições de ambos nas suas variáveis de ambiente. Se só estiverem definidas algumas das variáveis obrigatórias, o servidor não arranca e o registo indica o que falta. O ficheiro compose de `rdc server install` não passa estas variáveis, por isso cada uma das que são usadas é acrescentada à lista `environment` do respetivo serviço `web`.
+
+**SAML** precisa de `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` e `PUBLIC_SITE_URL`. A página de início de sessão mostra então um botão que leva ao fornecedor. O fornecedor é configurado com estes valores:
+
+| Definição no fornecedor | Valor |
+|---|---|
+| ID da entidade (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Endereço para a resposta (URL ACS) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Assinatura | É assinada a asserção, não apenas a resposta |
+| Name ID | Persistente. Um endereço de e-mail ou um ID transitório é recusado. |
+| Atributo | O endereço de e-mail, como `email` ou `mail` |
+
+**LDAP** precisa de `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` e `LDAP_BASE_DN`. A ligação é sempre encriptada: `ldaps://`, ou `ldap://` com `LDAP_START_TLS=true`. `LDAP_CA_CERT` indica uma autoridade de certificação privada e `LDAP_USER_FILTER` substitui o filtro de pesquisa. Tem de conter `{username}`, caso contrário o servidor não arranca. O início de sessão é um pedido, `POST /account/api/v1/auth/ldap/login` com `username` e `password`. A página de início de sessão não tem um formulário para isso.
+
+As regras são as mesmas para ambos:
+
+- Só iniciam sessão os membros da organização do servidor, por isso uma pessoa nova é primeiro convidada.
+- O primeiro início de sessão faz corresponder a um membro o endereço de e-mail vindo do fornecedor ou do diretório. Não pode ser possível às pessoas alterarem elas próprias esse endereço lá.
+- Os inícios de sessão seguintes baseiam-se no ID permanente, por isso um novo nome ou endereço de e-mail não muda nada.
+- A sessão termina 12 horas após o início de sessão e aplica-se [o bloqueio de credenciais](/pt/docs/single-sign-on#the-credential-lock).
+
+## As identidades pertencem a um só servidor
+
+Um servidor auto-alojado atribui a si próprio um id no primeiro início de sessão SAML ou LDAP, e cada identidade aí associada leva esse id. Uma identidade da nuvem da Rediacc nunca faz o início de sessão de ninguém num servidor auto-alojado, nem o contrário, mesmo quando ambos usam o mesmo fornecedor de identidade. Quem usa os dois tem duas contas separadas.

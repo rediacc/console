@@ -1,6 +1,6 @@
 ---
 title: Single sign-on og sammenkædede konti
-description: Log ind med Google, GitHub, Microsoft eller GitLab, kæd de konti sammen med én Rediacc-konto, og se, hvordan sessioner er bundet til én organisation.
+description: "Log ind med Google, GitHub, Microsoft eller GitLab, eller via SAML eller LDAP på en selvhostet server, kæd konti sammen, og se, hvordan sessioner er bundet til én organisation."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Single sign-on og sammenkædede konti
@@ -56,3 +56,41 @@ Hver session tilhører én organisation, som vælges ved login. Har du flere org
 - En session, som serveren har tilbagekaldt, får svaret 401 `SESSION_REBIND`. Sessioner, der er oprettet, før denne binding fandtes, skal logge ind én gang til.
 
 CLI'en omsætter disse svar til almindelige meddelelser. Derefter logger du ind igen med `rdc auth login`, eller du bruger login-URL'en i meddelelsen, og gentager kommandoen.
+
+## Single sign-on for en organisation
+
+I Rediaccs cloud kan en organisation logge sine brugere ind gennem sin egen OpenID Connect-udbyder. Single sign-on er en del af planerne fra Professional og opefter.
+
+1. En ejer eller administrator åbner **Single sign-on** i portalen og indtaster udbyderens udsteder, klient-id og klienthemmelighed.
+2. Navnet i login-URL'en på samme side fastlægger den adresse, hvor brugerne logger ind, `/account/login/<name>`.
+
+På siden verificeres også organisationens domæner med en TXT-post. SCIM, i planerne fra Business og opefter, lader identitetsudbyderen tilføje og fjerne medlemmer. Tokens til SCIM oprettes gennem API'et, da portalen endnu ikke har en side til dem.
+
+## SAML og LDAP på en selvhostet server
+
+En [selvhostet server](/da/docs/on-premise) kan logge personer ind gennem virksomhedens egen SAML-udbyder eller LDAP-katalog. Rediaccs cloud tilbyder ingen af delene, og en selvhostet server tilbyder ikke socialt login. Single sign-on er en del af planerne fra Professional og opefter.
+
+Serveren læser indstillingerne for begge fra sine miljøvariabler. Hvis kun nogle af de påkrævede variabler er sat, starter serveren ikke, og loggen angiver, hvad der mangler. Compose-filen fra `rdc server install` giver ikke disse variabler videre, så hver variabel, der bruges, føjes til listen `environment` for tjenesten `web`.
+
+**SAML** kræver `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` og `PUBLIC_SITE_URL`. Loginsiden viser derefter en knap, der fører til udbyderen. Udbyderen sættes op med disse værdier:
+
+| Indstilling hos udbyderen | Værdi |
+|---|---|
+| Entitets-id (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adresse til svaret (ACS-URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Signatur | Assertion-delen er signeret, ikke kun svaret |
+| Name ID | Vedvarende (persistent). En e-mailadresse eller et midlertidigt (transient) id afvises. |
+| Attribut | E-mailadressen, som `email` eller `mail` |
+
+**LDAP** kræver `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` og `LDAP_BASE_DN`. Forbindelsen er altid krypteret: `ldaps://`, eller `ldap://` med `LDAP_START_TLS=true`. `LDAP_CA_CERT` angiver en privat certifikatmyndighed, og `LDAP_USER_FILTER` erstatter søgefilteret. Det skal indeholde `{username}`, ellers starter serveren ikke. Login sker med en anmodning, `POST /account/api/v1/auth/ldap/login` med `username` og `password`. Loginsiden har ingen formular til det.
+
+Reglerne er de samme for begge:
+
+- Kun medlemmer af serverens organisation kan logge ind, så en ny person inviteres først.
+- Ved det første login matches e-mailadressen fra udbyderen eller kataloget med et medlem. Personer må ikke selv kunne ændre den adresse dér.
+- Senere login sker ud fra det permanente id, så et nyt navn eller en ny e-mailadresse ændrer intet.
+- Sessionen slutter 12 timer efter login, og [låsen for adgangsoplysninger](/da/docs/single-sign-on#the-credential-lock) gælder.
+
+## Identiteter tilhører én server
+
+En selvhostet server giver sig selv et id ved sit første SAML- eller LDAP-login, og hver identitet, der sammenkædes dér, bærer det. En identitet fra Rediaccs cloud logger aldrig nogen ind på en selvhostet server, og heller ikke omvendt, selv når begge bruger den samme identitetsudbyder. En person, der bruger begge, har to separate konti.

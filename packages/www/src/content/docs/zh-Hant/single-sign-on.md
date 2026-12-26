@@ -1,6 +1,6 @@
 ---
 title: 單一登入與連結帳戶
-description: 使用 Google、GitHub、Microsoft 或 GitLab 登入、將這些帳戶連結到同一個 Rediacc 帳戶，以及工作階段如何維持綁定於單一組織。
+description: "使用 Google、GitHub、Microsoft 或 GitLab 登入，或在自架伺服器上透過 SAML 或 LDAP 登入、連結帳戶，以及工作階段如何維持綁定於單一組織。"
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: zh-Hant
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # 單一登入與連結帳戶
@@ -60,3 +60,41 @@ sourceHash: "8e3fac202dd4dc98"
 - 被伺服器撤銷的工作階段會回應 401 `SESSION_REBIND`。在此綁定機制出現之前建立的工作階段，需要重新登入一次。
 
 CLI 會將這些回應轉成淺顯的訊息。出現後，以 `rdc auth login` 重新登入，或使用訊息中的登入 URL，然後重新執行指令。
+
+## 組織的單一登入
+
+在 Rediacc 雲端上，組織可透過自有的 OpenID Connect 提供者讓人員登入。Professional 以上的方案包含單一登入。
+
+1. 擁有者或管理員在入口網站中開啟**單一登入**，輸入提供者的簽發者、用戶端 ID 與用戶端密鑰。
+2. 同一頁面上的登入網址名稱決定人員登入的位址：`/account/login/<name>`。
+
+此頁面也可透過 TXT 記錄驗證組織的網域。Business 以上方案提供的 SCIM，可讓身分識別提供者新增與移除成員。其權杖須透過 API 建立，因為入口網站尚無管理權杖的頁面。
+
+## 自架伺服器上的 SAML 與 LDAP
+
+[自架伺服器](/zh-Hant/docs/on-premise)可透過公司自有的 SAML 提供者或 LDAP 目錄讓人員登入。Rediacc 雲端兩者都不提供，自架伺服器則不提供社群帳戶登入。Professional 以上的方案包含單一登入。
+
+伺服器從環境變數讀取兩者的設定。若只設定了部分必要變數，伺服器不會啟動，記錄檔會指出缺少哪些。`rdc server install` 產生的 compose 檔案不會傳遞這些變數，因此每個用到的變數都要加到其 `web` 服務的 `environment` 清單中。
+
+**SAML** 需要 `SAML_IDP_ENTITY_ID`、`SAML_IDP_SSO_URL`、`SAML_IDP_CERT` 和 `PUBLIC_SITE_URL`。登入頁面隨後會顯示一個前往提供者的按鈕。提供者端使用下列值設定：
+
+| 提供者端的設定 | 值 |
+|---|---|
+| Entity ID（audience） | `https://<server>/account/api/v1/auth/saml` |
+| 回應網址（ACS URL） | `https://<server>/account/api/v1/auth/saml/acs` |
+| 簽章 | 須簽署宣告（assertion），而非只簽署回應 |
+| Name ID | 持續性（persistent）。電子郵件地址或暫時性（transient）ID 會被拒絕。 |
+| 屬性 | 電子郵件地址，使用 `email` 或 `mail` |
+
+**LDAP** 需要 `LDAP_URL`、`LDAP_BIND_DN`、`LDAP_BIND_PASSWORD` 和 `LDAP_BASE_DN`。連線一律加密：`ldaps://`，或搭配 `LDAP_START_TLS=true` 的 `ldap://`。`LDAP_CA_CERT` 指定私有憑證授權單位，`LDAP_USER_FILTER` 取代搜尋篩選條件。其中必須包含 `{username}`，否則伺服器不會啟動。登入方式是送出請求：帶有 `username` 和 `password` 的 `POST /account/api/v1/auth/ldap/login`。登入頁面沒有對應的表單。
+
+兩者的規則相同：
+
+- 只有伺服器所屬組織的成員能登入，因此新人員須先受邀。
+- 首次登入時，以提供者或目錄中的電子郵件地址比對成員。必須確保人員無法在該處自行變更此地址。
+- 之後的登入依永久 ID 辨識，因此新的姓名或電子郵件地址不會有任何影響。
+- 工作階段在登入 12 小時後結束，且適用[認證資訊鎖定](/zh-Hant/docs/single-sign-on#the-credential-lock)。
+
+## 身分僅屬於一台伺服器
+
+自架伺服器在第一次 SAML 或 LDAP 登入時為自己產生一個 ID，在該處連結的每個身分都帶有此 ID。來自 Rediacc 雲端的身分永遠無法讓任何人登入自架伺服器，反之亦然，即使兩者使用同一個身分識別提供者。同時使用兩者的人擁有兩個各自獨立的帳戶。

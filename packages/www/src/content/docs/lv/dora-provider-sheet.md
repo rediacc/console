@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: lv
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Šajā lapā uzskaitīts, ko finanšu vienība, uz kuru attiecas [Regula (ES) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), parasti pārraksta savā informācijas reģistrā par trešo personu, kas sniedz IKT pakalpojumus (Īstenošanas regula (ES) 2024/2956, veidnes B_02.02, B_05.01 un B_05.02). Tajā norādīts, ko Rediacc nodrošina šodien. Plānotie un vēl neizlaistie punkti atzīmēti kā plānoti. Pakalpojuma klasificēšana, kritiskuma novērtējums un pats reģistrs paliek finanšu vienības ziņā. Atbilstību normatīvajām prasībām skatiet lapā [NIS2 un DORA](/lv/docs/legal-nis2-dora).
@@ -79,9 +79,9 @@ Modeļa pakalpojumu sniedzējs, ko klients pievieno MI asistentam vai savam MI a
 | Cenas maiņa | Vismaz 30 dienas (mēneša) vai 60 dienas (gada) pirms norēķinu perioda, kurā tā tiek piemērota |
 | Būtiska pārkāpuma novēršana pirms līguma izbeigšanas | 30 dienas pēc paziņojuma teksta formā |
 | Konta datu eksports pēc līguma izbeigšanas | 30 dienu laikā, pēc tam dzēšana no aktīvajām sistēmām |
-| Drošības incidents uzņēmumā Rediacc | Agrīns brīdinājums 24 stundu laikā un paziņojums 72 stundu laikā, abi skaitot no brīža, kad Rediacc par incidentu uzzina, un galīgais ziņojums viena mēneša laikā pēc paziņojuma. Skatiet [Reaģēšana uz drošības incidentiem](/lv/docs/security-incident-response). |
+| Drošības incidents uzņēmumā Rediacc | Agrīns brīdinājums 24 stundu laikā un paziņojums 72 stundu laikā no brīža, kad Rediacc par incidentu uzzina. Galīgais ziņojums viena mēneša laikā pēc paziņojuma vai, ja ievainojamība tiek aktīvi izmantota, 14 dienu laikā pēc tam, kad pieejams labojošs vai mazinošs pasākums. Skatiet [Reaģēšana uz drošības incidentiem](/lv/docs/security-incident-response). |
 
-Pirmais paziņojums pēc labākajām iespējām 4 stundu laikā pēc tam, kad Rediacc uzzina par incidentu, organizācijām ar DORA profilu ir plānots un vēl nav ieviests. Kamēr nav nosaukts aizvietotājs un otrs izsaukšanas ceļš, tas paliek solījums pēc labākajām iespējām, nevis garantija. Līdz tā ieviešanai 24 stundu agrīnais brīdinājums attiecas uz visām organizācijām.
+Rediacc pēc labākajām iespējām cenšas organizācijām ar parakstītu DORA papildinājumu nosūtīt pirmo paziņojumu 4 stundu laikā pēc tam, kad Rediacc uzzina par incidentu. Kamēr nav nosaukts aizvietotājs un otrs izsaukšanas ceļš, tā paliek cenšanās pēc labākajām iespējām, nevis garantija. 24 stundu agrīnais brīdinājums attiecas uz visām organizācijām.
 
 ## Piemērojamie tiesību akti
 
@@ -98,14 +98,7 @@ Pakalpojumu sniegšanas noteikumiem piemēro Igaunijas Republikas tiesību aktus
 | Drošības incidenti un ziņojumi par ievainojamībām | [security@rediacc.com](mailto:security@rediacc.com) |
 | Jautājumi par līgumu, datu aizsardzību un apakšuzņēmējiem | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Rediacc paziņojumi par incidentiem skartās organizācijas īpašniekiem, administratoriem un drošības kontaktpersonai nonāk portālā un e-pastā. Atsevišķa DORA kontaktadrese katrai organizācijai ir plānota un vēl nav ieviesta.
-
-### Plānots un vēl nav ieviests
-
-- Pirmais paziņojums pēc labākajām iespējām 4 stundu laikā pēc uzzināšanas organizācijām ar DORA profilu.
-- DORA kontaktadrese katrai organizācijai kā incidentu paziņojumu saņēmēja.
-- DORA incidentu ziņojumu melnraksti Komisijas veidnēs finanšu vienības pašas ziņošanai.
-- Rediacc identifikācijas bloks (juridiskais nosaukums, reģistrācijas kods, EUID, LEI, ja tāds ir) uz katra incidenta paziņojuma.
+Rediacc paziņojumi par incidentiem skartās organizācijas īpašniekiem un administratoriem nonāk portālā un e-pastā, bet tās drošības kontaktpersonai e-pastā. Ja ir parakstīts DORA papildinājums, e-pastu saņem arī organizācijas DORA kontaktadrese, ja tāda ir iestatīta. Katrā paziņojumā ir norādīts Rediacc juridiskais nosaukums un reģistrācijas numurs finanšu vienības pašas ziņojumam.
 
 ### Kas paliek finanšu vienības ziņā
 

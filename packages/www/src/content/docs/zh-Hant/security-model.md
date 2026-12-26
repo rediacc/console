@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: zh-Hant
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # 安全模型
@@ -17,7 +17,7 @@ sourceHash: "5053819b3db92c32"
 
 ## 基本規則
 
-一把組織金鑰加密所有團隊的設定檔。伺服器只儲存密文。它永遠不持有組織金鑰、成員的解鎖密鑰或成員的私密金鑰，因此無法解密任何設定檔。代管指令服務在運作期間，會在其工作記憶體中開啟設定檔的部分內容。對於 AI 聊天，開啟的是整個設定檔，但在 AI 供應商的金鑰中只開啟使用中的那一把。[它開啟什麼、持續多久](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)。
+一把組織金鑰加密所有團隊的設定檔；開啟[團隊隔離](/zh-Hant/docs/config-storage#team-isolation)時，則是每個團隊一把金鑰。伺服器只儲存密文。它永遠不持有其中任何一把金鑰、成員的解鎖密鑰或成員的私密金鑰，因此無法解密任何設定檔。代管指令服務在運作期間，會在其工作記憶體中開啟設定檔的部分內容。對於 AI 聊天，開啟的是整個設定檔，但在 AI 供應商的金鑰中只開啟使用中的那一把。[它開啟什麼、持續多久](/zh-Hant/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)。
 
 ## 誰能看到什麼
 

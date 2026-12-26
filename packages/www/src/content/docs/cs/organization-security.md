@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: cs
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Zabezpečení organizace
@@ -175,7 +175,7 @@ Karta **Kontrolní seznam zabezpečení** vypisuje ochrany, které žádná pře
 - dvoufaktorové ověřování u každého vlastníka a správce;
 - nastavené domény pro pozvánky.
 
-Řádek je ve stavu Hotovo, Zbývá, Zatím nedostupné (ochrana, kterou Rediacc zatím nenabízí, například jednotné přihlášení, SCIM, ověřené domény, seznam povolených IP adres nebo export auditu) nebo Netýká se (řádek o úložišti konfigurací v organizaci bez tohoto úložiště). Skóre je váha splněných položek dělená váhou použitelných položek, ze 100, přes řádky i všechna nastavení úrovní; nastavení úrovně se počítá jako splněné, když odpovídá minimu úrovně Zpevněná nebo je přísnější.
+Řádek je ve stavu Hotovo, Zbývá, Zatím nedostupné (ochrana, kterou Rediacc zatím nenabízí, například seznam povolených IP adres nebo export auditu) nebo Netýká se (řádek o úložišti konfigurací v organizaci bez tohoto úložiště nebo izolace týmů v organizaci, která na ni nikdy nepřešla, protože přechod v této verzi není dostupný). [Jednotné přihlášení](/cs/docs/single-sign-on), SCIM a ověřené domény jsou volitelné: každá z těchto položek je hotová, jakmile se používá, do té doby se netýká a skóre nemění. Skóre je váha splněných položek dělená váhou použitelných položek, ze 100, přes řádky i všechna nastavení úrovní; nastavení úrovně se počítá jako splněné, když odpovídá minimu úrovně Zpevněná nebo je přísnější.
 
 ## Pozdržené změny
 <!-- proof: governance -->

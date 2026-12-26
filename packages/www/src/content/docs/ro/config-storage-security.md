@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: ro
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Securitatea stocării configurațiilor
@@ -19,7 +19,7 @@ Stocarea configurațiilor este construită astfel încât compromiterea datelor 
 
 Configurațiile stocate rămân confidențiale dacă serverul este compromis: acesta nu deține nicio cheie a organizației, niciun secret de deblocare și nicio cheie privată. Fiecare configurație este legată de spațiul, echipa și versiunea ei, deci serverul nu o poate înlocui sau modifica fără ca acest lucru să fie detectat.
 
-În mod implicit, echipele sunt separate prin **controlul accesului pe server, nu prin izolare criptografică**: o singură cheie a organizației criptează configurațiile tuturor echipelor, iar serverul impune ce echipe poate citi un membru. [Izolarea echipelor](/ro/docs/config-storage#team-isolation) dă fiecărei echipe propria cheie.
+În mod implicit, echipele sunt separate prin **controlul accesului pe server, nu prin izolare criptografică**: o singură cheie a organizației criptează configurațiile tuturor echipelor, iar serverul impune ce echipe poate citi un membru. Cu [izolarea echipelor](/ro/docs/config-storage#team-isolation), fiecare echipă are propria cheie; trecerea unei organizații la aceasta nu este disponibilă în această versiune.
 
 ## Ce nu poate opri nicio arhitectură
 

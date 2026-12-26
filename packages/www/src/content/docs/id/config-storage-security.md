@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: id
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Keamanan penyimpanan konfigurasi
@@ -19,7 +19,7 @@ Penyimpanan konfigurasi dibangun agar penyusupan pada data yang tersimpan di ser
 
 Konfigurasi yang disimpan tetap rahasia meskipun server disusupi: server tidak menyimpan kunci organisasi, rahasia pembuka, maupun kunci privat. Setiap konfigurasi terikat pada penyimpanan, tim, dan versinya, sehingga server tidak dapat menukar atau mengubahnya tanpa terdeteksi.
 
-Secara default, tim dipisahkan oleh **kontrol akses di sisi server, bukan isolasi kriptografis**: satu kunci organisasi mengenkripsi konfigurasi semua tim, dan server menentukan tim mana yang konfigurasinya boleh dibaca seorang anggota. [Isolasi tim](/id/docs/config-storage#team-isolation) memberi setiap tim kuncinya sendiri.
+Secara default, tim dipisahkan oleh **kontrol akses di sisi server, bukan isolasi kriptografis**: satu kunci organisasi mengenkripsi konfigurasi semua tim, dan server menentukan tim mana yang konfigurasinya boleh dibaca seorang anggota. Dengan [isolasi tim](/id/docs/config-storage#team-isolation), setiap tim memiliki kuncinya sendiri; peralihan organisasi ke isolasi tim tidak tersedia di versi ini.
 
 ## Apa yang tidak dapat dicegah desain apa pun
 

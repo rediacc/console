@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ja
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # RDC CLIチートシート
@@ -28,6 +28,20 @@ sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
 | `rdc repo promote <repo>:<tag>` | 検証済みのフォークを本番に昇格します |
 | `rdc repo resize <repo> --size <size>` | 停止中のリポジトリのサイズを変更します。`repo expand`は、稼働中のリポジトリを拡張します |
 | `rdc repo delete <repo>` | リポジトリを削除します |
+
+## バックアップの正確なファイル一覧
+
+`rdc backup browse --at` は、保存されたスナップショット内のファイルを表示します。起動時に自動で開始しないリポジトリでは、この一覧は稼働中のファイルから読み取られるため、スナップショットと少し異なることがあります。復元されるファイルは、どちらの場合も正しいものです。厳密ブラウズを使うと一覧が正確になります。既定ではオフで、マシンにcryptsetup 2.7以降が必要です。
+
+| コマンド | 説明 |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | オンにします。次回のマウントから有効です。`--yes` は確認の質問を省略します |
+| `rdc repo exact-browse disable <repo>` | オフにして、キーをただちに削除します。リポジトリの代わりに `-m <machine>` を指定すると、マシン全体が対象になります |
+| `rdc repo exact-browse status <repo>` | 設定を表示します。`keyActive` はキーがメモリにあるかどうかを示します |
+
+リポジトリがマウントされている間、暗号化キーのもう一つのコピーがカーネルメモリに保持されます。プログラムはそれを読み取れず、ディスクに書き込まれることもありません。マシンのrootは、それを使ってリポジトリの別のコピーを開くことができます。カーネルが `lockdown=confidentiality` で動作しているマシンではオフのままにしてください。そこでは、rootが本来持たない権限をrootに与えてしまいます。
+
+`disable` の後、`status` で `keyActive` が `no` になっている必要があります。マシン上で `sudo keyctl search @u logon rediacc:vk:<guid>` を実行しても、キーは見つかりません。
 
 ## リポジトリごとのシークレット
 

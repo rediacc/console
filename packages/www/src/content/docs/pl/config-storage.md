@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: pl
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Magazyn konfiguracji
@@ -17,7 +17,7 @@ Magazyn konfiguracji synchronizuje konfiguracje CLI organizacji między urządze
 
 ## Jak to działa
 
-- **Klucz organizacji.** Domyślnie jeden klucz szyfruje konfiguracje wszystkich zespołów. Każdy członek ma jego zapieczętowaną kopię.
+- **Klucz organizacji.** Jeden klucz szyfruje konfiguracje wszystkich zespołów, chyba że włączona jest [izolacja zespołów](#team-isolation). Każdy członek ma jego zapieczętowaną kopię.
 - **Sposoby odblokowania.** Klucz odblokowujący, czyli klucz dostępu otwierający sejf, albo kod odzyskiwania. Każdy z nich otwiera konfigurację.
 - **Klucze zatwierdzające.** Dowolny klucz dostępu. Podpisuje niebezpieczne polecenia i nigdy nie otwiera konfiguracji.
 
@@ -90,13 +90,34 @@ Gdy inny członek wysyła zmiany, portal dowiaduje się o nowej wersji w ciągu 
 
 ## Izolacja zespołów
 
-Przejście na osobne sejfy dla poszczególnych zespołów nie jest dostępne w tej wersji.
+Domyślnie konfiguracje wszystkich zespołów mają jeden wspólny klucz organizacji, a serwer decyduje, kto czyta konfiguracje którego zespołu. Przy włączonej izolacji zespołów każdy zespół ma własny magazyn konfiguracji i własny klucz, więc członek jednego zespołu nie ma klucza do konfiguracji innego zespołu.
 
-Właściciel organizacji może dać każdemu zespołowi osobny magazyn konfiguracji i klucz. Właściciel potwierdza operację kluczem dostępu, a potem zostawia stronę otwartą, podczas gdy przeglądarka przenosi wszystkie zapisane wersje konfiguracji każdego zespołu pod nowy klucz tego zespołu. Na końcu jeden raz wyświetlany jest zestaw odzyskiwania, który otwiera wszystkie nowe magazyny. Kto miał klucz organizacji przed zmianą, nadal go ma, więc to, co już przechwycił, pozostaje dla niego czytelne. Izolacja chroni to, co zostanie zapisane później.
+Przejście organizacji na osobne magazyny dla poszczególnych zespołów nie jest dostępne w tej wersji. Organizacja, która przeszła na nie wcześniej, zachowuje magazyny zespołów i może wrócić.
+
+### Co widzą członkowie
+
+- **Portal.** Następne odblokowanie otwiera magazyny zespołów, do których należy członek. Gdy członek otwiera magazyn po raz pierwszy, portal prosi o kod sejfu tego magazynu, który właściciel lub administrator odczytuje przez telefon albo osobiście.
+- **CLI.** Pierwsze polecenie po zmianie informuje, że konfiguracja została przeniesiona. Jeśli urządzenie ma już dostęp do magazynu zespołu, wystarczy uruchomić polecenie ponownie. W przeciwnym razie komunikat pokazuje polecenie `rdc vault enable`, które należy uruchomić.
+
+### Wyłączanie
+
+Może to zrobić tylko właściciel, w portalu pod adresem `/account/config-storage/isolation`, za pomocą **Wyłącz izolację zespołów**. Przeglądarka przenosi wszystkie zapisane wersje z powrotem do magazynu organizacji i usuwa magazyny zespołów. Najpierw właściciel wpisuje kod każdego członka, który miał tylko magazyn zespołu. Strona pokazuje potem link, za pomocą którego ci członkowie otwierają magazyn organizacji.
+
+Konfiguracje zespołów są tylko do odczytu, dopóki przenoszenie się nie zakończy. Jeśli karta zostanie zamknięta, otwórz stronę ponownie: przenoszenie będzie kontynuowane dla pozostałych zespołów.
+
+### Przed czym nie chroni
+
+- **Wcześniejsze kopie.** Kto miał klucz organizacji przed zmianą, nadal może otworzyć kopie powstałe przed nią, na przykład pamięć podręczną offline lub kopię zapasową. Izolacja chroni to, co zostanie zapisane później.
+- **Konfiguracja na poziomie organizacji.** Nie jest izolowana, więc sekret, którego jeden z zespołów nie może zobaczyć, nie powinien się w niej znaleźć.
+- **Właściciele i administratorzy.** Mogą otworzyć magazyn każdego zespołu.
+- **Wrogi serwer.** To on dostarcza kod portalu, więc mógłby odczytać to, co przeglądarka odszyfrowuje.
+
+Po zmianie [zmień klucz organizacji](/pl/docs/config-storage-keys#change-the-organization-key), aby stary klucz byłych członków nie otwierał już konfiguracji na poziomie organizacji.
 
 ## Jeszcze niedostępne
 
-Wybór innej konfiguracji domyślnej w portalu nie jest jeszcze dostępny. Dopóki izolacja zespołów nie jest włączona, konfiguracje wszystkich zespołów mają jeden klucz organizacji, a podział na zespoły to kontrola dostępu po stronie serwera, a nie izolacja kryptograficzna.
+- Wybieranie innej konfiguracji domyślnej w portalu.
+- Przejście organizacji na osobny magazyn konfiguracji dla każdego zespołu.
 
 ## Powiązane
 

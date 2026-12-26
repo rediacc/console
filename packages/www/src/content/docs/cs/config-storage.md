@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: cs
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Úložiště konfigurací
@@ -17,7 +17,7 @@ sourceHash: "1ee5ff3f323743c4"
 
 ## Jak to funguje
 
-- **Klíč organizace.** Ve výchozím stavu šifruje jeden klíč konfigurace všech týmů. Každý člen má jeho zapečetěnou kopii.
+- **Klíč organizace.** Jeden klíč šifruje konfigurace všech týmů, pokud není zapnutá [izolace týmů](#team-isolation). Každý člen má jeho zapečetěnou kopii.
 - **Způsoby odemknutí.** Odemykací klíč, což je přístupový klíč, který otevírá trezor, nebo obnovovací kód. Konfiguraci otevře kterýkoli z nich.
 - **Schvalovací klíče.** Libovolný přístupový klíč. Podepisuje nebezpečné příkazy a konfiguraci nikdy neotevírá.
 
@@ -92,13 +92,34 @@ Když jiný člen odešle změny, portál se o nové verzi dozví do pěti minut
 ## Izolace týmů
 <!-- proof: config-isolation -->
 
-Přechod na samostatný trezor pro každý tým není v této verzi dostupný.
+Ve výchozím stavu sdílejí konfigurace všech týmů jeden klíč organizace a o tom, kdo čte který tým, rozhoduje server. Se zapnutou izolací týmů má každý tým vlastní úložiště konfigurací a vlastní klíč, takže člen jednoho týmu nemá žádný klíč ke konfiguracím jiného týmu.
 
-Vlastník organizace může dát každému týmu vlastní úložiště konfigurací a klíč. Potvrdí to přístupovým klíčem a nechá stránku otevřenou, dokud prohlížeč nepřevede všechny uložené verze konfigurací každého týmu pod nový klíč daného týmu. Na konci se jednou zobrazí obnovovací sada, která otevírá všechna nová úložiště. Kdo měl klíč organizace před změnou, má ho dál, takže to, co už získal, zůstává čitelné. Izolace chrání to, co se zapíše později.
+Přechod organizace na samostatné úložiště pro každý tým není v této verzi dostupný. Organizace, která přešla dříve, si úložiště týmů ponechává a může se vrátit.
+
+### Co vidí členové
+
+- **Portál.** Při dalším odemknutí se otevřou úložiště týmů, do kterých člen patří. Když člen otevírá úložiště poprvé, portál si vyžádá kód trezoru tohoto úložiště, který vlastník nebo správce přečte během hovoru nebo osobně.
+- **CLI.** První příkaz po změně oznámí, že se konfigurace přesunula. Pokud už zařízení má přístup k úložišti týmu, stačí příkaz spustit znovu. Jinak zpráva ukáže příkaz `rdc vault enable`, který je potřeba spustit.
+
+### Vypnutí
+
+Udělat to může jen vlastník, v portálu na adrese `/account/config-storage/isolation` pomocí **Vypnout izolaci týmů**. Prohlížeč přesune všechny uložené verze zpět do úložiště organizace a odstraní úložiště týmů. Vlastník nejprve zadá kód každého člena, který měl jen úložiště týmu. Stránka pak zobrazí odkaz, kterým tito členové otevřou úložiště organizace.
+
+Dokud se přesun nedokončí, jsou konfigurace týmů jen pro čtení. Pokud se karta zavře, otevřete stránku znovu: bude pokračovat se zbývajícími týmy.
+
+### Před čím nechrání
+
+- **Dřívější kopie.** Kdo měl klíč organizace před změnou, může stále otevřít kopie vytvořené před ní, například offline mezipaměť nebo zálohu. Izolace chrání to, co se zapíše později.
+- **Konfigurace na úrovni organizace.** Není izolovaná, takže do ní nepatří tajemství, které některý tým nesmí vidět.
+- **Vlastníci a správci.** Mohou otevřít úložiště každého týmu.
+- **Nepřátelský server.** Dodává kód portálu, takže by mohl číst to, co prohlížeč dešifruje.
+
+Po změně [změňte klíč organizace](/cs/docs/config-storage-keys#change-the-organization-key), aby starý klíč bývalých členů už neotevíral konfiguraci na úrovni organizace.
 
 ## Zatím není k dispozici
 
-Zvolit v portálu jinou výchozí konfiguraci zatím nelze. Dokud není zapnutá izolace týmů, sdílejí konfigurace všech týmů jeden klíč organizace a rozdělení podle týmů zajišťuje řízení přístupu na serveru, nikoli kryptografická izolace.
+- Výběr jiné výchozí konfigurace z portálu.
+- Přechod organizace na samostatné úložiště konfigurací pro každý tým.
 
 ## Související
 

@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: it
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Cheat sheet della CLI RDC
@@ -28,6 +28,20 @@ Ecco i comandi che compaiono in ogni distribuzione, raggruppati per attività. U
 | `rdc repo promote <repo>:<tag>` | Promuove in produzione un fork convalidato |
 | `rdc repo resize <repo> --size <size>` | Ridimensiona un repository fermo; `repo expand` ingrandisce uno in esecuzione |
 | `rdc repo delete <repo>` | Elimina un repository |
+
+## Elenchi esatti dei file per i backup
+
+`rdc backup browse --at` mostra i file di uno snapshot memorizzato. Per un repository che non si avvia da solo all'accensione, quell'elenco viene letto dai file attivi e può differire un po' dallo snapshot. I file ripristinati sono corretti in ogni caso. L'esplorazione esatta rende preciso l'elenco. È disattivata per impostazione predefinita e richiede cryptsetup 2.7 o più recente sulla macchina.
+
+| Comando | Descrizione |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | La attiva; ha effetto dal prossimo montaggio. `--yes` salta la domanda |
+| `rdc repo exact-browse disable <repo>` | La disattiva e rimuove subito la chiave; `-m <machine>` al posto di un repository vale per l'intera macchina |
+| `rdc repo exact-browse status <repo>` | Mostra l'impostazione; `keyActive` indica se la chiave è in memoria |
+
+Finché il repository è montato, una seconda copia della sua chiave di cifratura resta nella memoria del kernel. I programmi non possono leggerla e non viene mai scritta su disco. L'utente root della macchina può usarla per aprire altre copie del repository. Va lasciata disattivata su una macchina il cui kernel gira con `lockdown=confidentiality`: lì darebbe a root un potere che root altrimenti non ha.
+
+Dopo `disable`, `status` deve mostrare `keyActive` come `no`. Sulla macchina, `sudo keyctl search @u logon rediacc:vk:<guid>` non trova quindi alcuna chiave.
 
 ## Segreti per repository
 

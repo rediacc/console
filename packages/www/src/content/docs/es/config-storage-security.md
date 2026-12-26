@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: es
-sourceHash: "2a70d2b640cfd757"
-sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
+sourceHash: "1f72a8885fc43081"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Seguridad de Config Storage
@@ -20,7 +20,7 @@ El almacenamiento de configuración está diseñado para que un compromiso de lo
 
 Las configuraciones almacenadas siguen siendo confidenciales frente a un compromiso del servidor: este no tiene ninguna clave de la organización, ningún secreto de desbloqueo ni ninguna clave privada. Cada configuración está vinculada a su almacén, su equipo y su versión, de modo que el servidor no puede intercambiar ni alterar una sin que se detecte.
 
-De forma predeterminada, los equipos se separan mediante **un control de acceso en el servidor, no un aislamiento criptográfico**: una clave de la organización cifra las configuraciones de todos los equipos, y el servidor controla qué equipos puede leer un miembro. El [aislamiento por equipo](/es/docs/config-storage#team-isolation) da a cada equipo su propia clave.
+De forma predeterminada, los equipos se separan mediante **un control de acceso en el servidor, no un aislamiento criptográfico**: una clave de la organización cifra las configuraciones de todos los equipos, y el servidor controla qué equipos puede leer un miembro. Con el [aislamiento por equipo](/es/docs/config-storage#team-isolation), cada equipo tiene su propia clave; pasar una organización a él no está disponible en esta versión.
 
 ## Lo que ningún diseño puede impedir
 

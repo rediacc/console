@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: fi
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Konfiguraatiovaraston turvallisuus
@@ -19,7 +19,7 @@ Konfiguraatiovarasto on rakennettu niin, että palvelimelle tallennettujen tieto
 
 Tallennetut konfiguraatiot pysyvät luottamuksellisina, vaikka palvelin murrettaisiin: sillä ei ole organisaation avainta, avaussalaisuutta eikä yksityistä avainta. Jokainen konfiguraatio on sidottu omaan varastoonsa, tiimiinsä ja versioonsa, joten palvelin ei voi vaihtaa tai muuttaa sitä niin, ettei sitä havaittaisi.
 
-Oletuksena tiimit erotetaan toisistaan **palvelinpuolen pääsynvalvonnalla, ei kryptografisella eristyksellä**: yksi organisaation avain salaa kaikkien tiimien konfiguraatiot, ja palvelin valvoo, minkä tiimien konfiguraatioita jäsen saa lukea. [Tiimien eristys](/fi/docs/config-storage#team-isolation) antaa jokaiselle tiimille oman avaimen.
+Oletuksena tiimit erotetaan toisistaan **palvelinpuolen pääsynvalvonnalla, ei kryptografisella eristyksellä**: yksi organisaation avain salaa kaikkien tiimien konfiguraatiot, ja palvelin valvoo, minkä tiimien konfiguraatioita jäsen saa lukea. [Tiimien eristyksessä](/fi/docs/config-storage#team-isolation) jokaisella tiimillä on oma avaimensa; organisaation siirtäminen siihen ei ole mahdollista tässä versiossa.
 
 ## Mitä mikään rakenne ei voi estää
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "c16983456817e76d"
-sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
+sourceHash: "2bbceb251ed6b409"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Organisatsiooni turvalisus
@@ -162,7 +162,7 @@ Kaart Turvakontrollnimekiri loetleb kaitsed, mida ükski eelseadistus ei sea, ig
 - kaheastmeline autentimine igal omanikul ja administraatoril;
 - määratud kutsutavad domeenid.
 
-Rida on tehtud, tegemata, pole veel saadaval (kaitse, mida Rediacc seni ei paku, näiteks ühekordne sisselogimine, SCIM, kinnitatud domeenid, IP-lubade loend või auditi eksport) või ei kohaldu (konfiguratsioonihoidla rida organisatsioonis, kellel hoidlat pole). Skoor on täidetud kaal kohalduva kaalu suhtes 100-st, arvestades ridu ja iga taseme seadet; taseme seade loetakse täidetuks alates Tugevdatud taseme alampiirist või rangemast.
+Rida on tehtud, tegemata, pole veel saadaval (kaitse, mida Rediacc seni ei paku, näiteks IP-lubade loend või auditi eksport) või ei kohaldu (konfiguratsioonihoidla rida organisatsioonis, kellel hoidlat pole, või meeskondade eraldamine organisatsioonis, mis pole sellele kunagi üle läinud, kuna üleminek pole selles versioonis saadaval). [Ühekordne sisselogimine](/et/docs/single-sign-on), SCIM ja kinnitatud domeenid on valikulised: igaüks loetakse tehtuks, kui see on kasutusel, enne seda mittekohalduvaks, ega muuda skoori. Skoor on täidetud kaal kohalduva kaalu suhtes 100-st, arvestades ridu ja iga taseme seadet; taseme seade loetakse täidetuks alates Karmistatud taseme alampiirist või rangemast.
 
 ## Kinnipeetud muudatused
 

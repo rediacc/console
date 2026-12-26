@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: id
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Lembar ini memuat hal-hal yang biasanya disalin entitas keuangan berdasarkan [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) ke register informasinya mengenai penyedia layanan TIK pihak ketiga (Implementing Regulation (EU) 2024/2956, templat B_02.02, B_05.01, dan B_05.02). Lembar ini menyatakan apa yang disediakan Rediacc saat ini. Hal yang direncanakan tetapi belum tersedia ditandai sebagai direncanakan. Klasifikasi layanan, penilaian tingkat kekritisan, dan register itu sendiri tetap menjadi tanggung jawab entitas keuangan. Untuk pemetaan peraturan, lihat [NIS2 dan DORA](/id/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ Penyedia model yang dihubungkan pelanggan ke Asisten AI atau ke agen AI miliknya
 | Perubahan harga | Paling lambat 30 hari (bulanan) atau 60 hari (tahunan) sebelum periode penagihan tempat perubahan itu berlaku |
 | Perbaikan pelanggaran material sebelum pengakhiran | 30 hari setelah pemberitahuan dalam bentuk teks |
 | Ekspor data akun setelah pengakhiran | Dalam 30 hari, lalu dihapus dari sistem aktif |
-| Insiden keamanan di Rediacc | Peringatan dini dalam 24 jam dan pemberitahuan dalam 72 jam, keduanya dihitung sejak Rediacc mengetahuinya, dan laporan akhir dalam satu bulan setelah pemberitahuan. Lihat [Respons Insiden Keamanan](/id/docs/security-incident-response). |
+| Insiden keamanan di Rediacc | Peringatan dini dalam 24 jam dan pemberitahuan dalam 72 jam sejak Rediacc mengetahuinya. Laporan akhir dalam satu bulan setelah pemberitahuan, atau dalam 14 hari setelah tindakan korektif atau mitigasi tersedia untuk kerentanan yang dieksploitasi secara aktif. Lihat [Respons Insiden Keamanan](/id/docs/security-incident-response). |
 
-Pemberitahuan pertama yang diupayakan sebaik mungkin dalam 4 jam sejak Rediacc mengetahui insiden, untuk organisasi dengan profil DORA, direncanakan dan belum tersedia. Pemberitahuan ini tetap bersifat upaya terbaik, bukan jaminan, sampai ada petugas cadangan yang ditunjuk dan jalur panggilan kedua. Sampai tersedia, peringatan dini 24 jam berlaku untuk setiap organisasi.
+Rediacc berupaya sebaik mungkin mengirimkan pemberitahuan pertama dalam 4 jam sejak mengetahui insiden kepada organisasi dengan adendum DORA yang sudah ditandatangani. Hal ini tetap bersifat upaya terbaik, bukan jaminan, sampai ada petugas cadangan yang ditunjuk dan jalur panggilan kedua. Peringatan dini 24 jam berlaku untuk setiap organisasi.
 
 ## Hukum yang berlaku
 
@@ -93,14 +93,7 @@ Ketentuan Layanan diatur oleh hukum Republik Estonia. Dengan tunduk pada ketentu
 | Insiden keamanan dan laporan kerentanan | [security@rediacc.com](mailto:security@rediacc.com) |
 | Pertanyaan tentang perjanjian, perlindungan data, dan subkontraktor | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Pemberitahuan insiden dari Rediacc sampai kepada pemilik, admin, dan kontak keamanan organisasi yang terdampak di portal dan melalui email. Alamat kontak DORA terpisah per organisasi direncanakan dan belum tersedia.
-
-### Direncanakan dan belum tersedia
-
-- Pemberitahuan pertama yang diupayakan sebaik mungkin dalam 4 jam sejak diketahui, untuk organisasi dengan profil DORA.
-- Alamat kontak DORA per organisasi sebagai penerima pemberitahuan insiden.
-- Draf laporan insiden DORA dalam templat Komisi, untuk pelaporan entitas keuangan sendiri.
-- Blok identitas Rediacc (nama resmi, kode registri, EUID, LEI jika ada) dicetak pada setiap pemberitahuan insiden.
+Pemberitahuan insiden dari Rediacc sampai kepada pemilik dan admin organisasi yang terdampak di portal dan melalui email, dan kepada kontak keamanannya melalui email. Dengan adendum DORA yang sudah ditandatangani, alamat kontak DORA organisasi tersebut juga menerima email itu, jika alamat tersebut sudah diisi. Setiap pemberitahuan menyebutkan Rediacc dengan nama resmi dan nomor registrasinya, untuk laporan entitas keuangan itu sendiri.
 
 ### Yang tetap menjadi tanggung jawab entitas keuangan
 

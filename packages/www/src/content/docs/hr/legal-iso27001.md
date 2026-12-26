@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: hr
-sourceHash: "825299a63cd083ed"
+sourceHash: "9f91578fcb39bec5"
 ---
 
 ISO/IEC 27001:2022 međunarodna je norma za sustave upravljanja informacijskom sigurnošću (ISMS). Referenca: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -80,6 +80,7 @@ Vlasnici i administratori postavljaju ove kontrole za cijelu organizaciju na str
 | Horizont SSH propusnice (dani) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Pristupni ključ za otključavanje | `config.requirePasskey` | A.8.5 |
 | Zaseban ključ za odobravanje | `config.requireSeparateApprovalKey` | A.8.2 |
+| Izolacija timova | `config.teamIsolation` | A.5.15 |
 | Sigurnosni kontakt | `notice.securityContact` | A.5.24 |
 
 ## Povezano

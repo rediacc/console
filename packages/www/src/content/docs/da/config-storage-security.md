@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: da
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Sikkerheden i konfigurationslageret
@@ -19,7 +19,7 @@ Konfigurationslageret er bygget sådan, at et brud på de data, der er gemt på 
 
 Gemte konfigurationer forbliver fortrolige, selv hvis serveren kompromitteres: den har ingen organisationsnøgle, ingen oplåsningshemmelighed og ingen privat nøgle. Hver konfiguration er bundet til sit lager, sit team og sin version, så serveren kan ikke bytte om på eller ændre en konfiguration, uden at det opdages.
 
-Som standard holdes teams adskilt af **adgangskontrol på serveren, ikke kryptografisk isolation**: én organisationsnøgle krypterer alle teams' konfigurationer, og serveren håndhæver, hvilke teams et medlem må læse. [Teamisolation](/da/docs/config-storage#team-isolation) giver hvert team sin egen nøgle.
+Som standard holdes teams adskilt af **adgangskontrol på serveren, ikke kryptografisk isolation**: én organisationsnøgle krypterer alle teams' konfigurationer, og serveren håndhæver, hvilke teams et medlem må læse. Med [teamisolering](/da/docs/config-storage#team-isolation) har hvert team sin egen nøgle; det er ikke muligt i denne version at lade en organisation gå over til den.
 
 ## Hvad intet design kan forhindre
 

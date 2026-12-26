@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: nl
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Beveiliging van de configuratieopslag
@@ -19,7 +19,7 @@ De configuratieopslag is zo gebouwd dat een inbraak in de opgeslagen gegevens va
 
 Opgeslagen configuraties blijven vertrouwelijk bij een inbraak op de server: die bevat geen organisatiesleutel, geen ontgrendelgeheim en geen privésleutel. Elke configuratie is gebonden aan haar opslag, team en versie, zodat de server er niet ongemerkt een kan verwisselen of wijzigen.
 
-Standaard zijn teams gescheiden door **toegangscontrole aan de serverkant, niet door cryptografische isolatie**: één organisatiesleutel versleutelt de configuraties van alle teams, en de server dwingt af welke teams een lid mag lezen. Met [teamisolatie](/nl/docs/config-storage#team-isolation) krijgt elk team een eigen sleutel.
+Standaard zijn teams gescheiden door **toegangscontrole aan de serverkant, niet door cryptografische isolatie**: één organisatiesleutel versleutelt de configuraties van alle teams, en de server dwingt af welke teams een lid mag lezen. Met [teamisolatie](/nl/docs/config-storage#team-isolation) heeft elk team een eigen sleutel; een organisatie daarop laten overstappen is in deze versie niet mogelijk.
 
 ## Wat geen enkel ontwerp kan tegenhouden
 

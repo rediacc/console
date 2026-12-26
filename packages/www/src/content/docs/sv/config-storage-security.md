@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: sv
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Säkerhet för konfigurationslagringen
@@ -19,7 +19,7 @@ Konfigurationslagringen är byggd så att ett intrång i serverns lagrade data i
 
 Lagrade konfigurationer förblir konfidentiella även om servern komprometteras: den har ingen organisationsnyckel, ingen hemlighet för upplåsning och ingen privat nyckel. Varje konfiguration är bunden till sitt lager, team och sin version, så servern kan inte byta ut eller ändra en utan att det upptäcks.
 
-Som standard hålls team åtskilda av **åtkomstkontroll på serversidan, inte kryptografisk isolering**: en organisationsnyckel krypterar konfigurationerna för alla team, och servern bestämmer vilka team en medlem får läsa. Med [isolering mellan team](/sv/docs/config-storage#team-isolation) får varje team en egen nyckel.
+Som standard hålls team åtskilda av **åtkomstkontroll på serversidan, inte kryptografisk isolering**: en organisationsnyckel krypterar konfigurationerna för alla team, och servern bestämmer vilka team en medlem får läsa. Med [isolering mellan team](/sv/docs/config-storage#team-isolation) har varje team en egen nyckel; det går inte att låta en organisation gå över till den i den här versionen.
 
 ## Vad ingen lösning kan stoppa
 

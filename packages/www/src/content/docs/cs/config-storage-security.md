@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: cs
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # Zabezpečení úložiště konfigurací
@@ -19,7 +19,7 @@ sourceHash: "2a70d2b640cfd757"
 
 Uložené konfigurace zůstávají důvěrné i při kompromitaci serveru: nemá žádný klíč organizace, žádný odemykací tajný údaj ani žádný soukromý klíč. Každá konfigurace je svázána se svým úložištěm, týmem a verzí, takže server ji nemůže nepozorovaně zaměnit ani změnit.
 
-Týmy ve výchozím stavu odděluje **řízení přístupu na straně serveru, ne kryptografická izolace**: jeden klíč organizace šifruje konfigurace všech týmů a server vynucuje, které týmy smí člen číst. [Izolace týmů](/cs/docs/config-storage#team-isolation) dává každému týmu vlastní klíč.
+Týmy ve výchozím stavu odděluje **řízení přístupu na straně serveru, ne kryptografická izolace**: jeden klíč organizace šifruje konfigurace všech týmů a server vynucuje, které týmy smí člen číst. Při zapnuté [izolaci týmů](/cs/docs/config-storage#team-isolation) má každý tým vlastní klíč; přechod organizace na ni není v této verzi dostupný.
 
 ## Čemu žádný návrh nezabrání
 

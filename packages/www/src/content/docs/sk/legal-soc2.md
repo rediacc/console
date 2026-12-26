@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: sk
-sourceHash: "ed4ff540bf5ed343"
+sourceHash: "ca5d7eb3de3f5a5f"
 ---
 
 SOC 2 je atestačný rámec od AICPA. Audítor preveruje, či opatrenia organizácie spĺňajú päť kritérií Trust Services Criteria: bezpečnosť, dostupnosť, integrita spracovania, dôvernosť a ochrana súkromia. Referencia: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,7 @@ Vlastníci a správcovia nastavujú tieto opatrenia pre celú organizáciu na st
 | Platnosť priepustky SSH (dni) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Na odomknutie vyžadovať prístupový kľúč | `config.requirePasskey` | CC6.1 |
 | Samostatný schvaľovací kľúč | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Izolácia tímov | `config.teamIsolation` | CC6.1, CC6.3 |
 | Bezpečnostný kontakt | `notice.securityContact` | CC7.3 |
 
 ## Súvisiace

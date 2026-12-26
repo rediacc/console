@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: de
-sourceHash: "ed4ff540bf5ed343"
-sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
+sourceHash: "ca5d7eb3de3f5a5f"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 SOC 2 ist ein Attestierungs-Rahmenwerk des AICPA. Ein Prüfer testet, ob die Kontrollen einer Organisation gegenüber fünf Trust-Services-Kriterien wirken: Sicherheit, Verfügbarkeit, Verarbeitungsintegrität, Vertraulichkeit und Datenschutz. Referenz: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).

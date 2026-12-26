@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: sl
-sourceHash: "ed4ff540bf5ed343"
+sourceHash: "ca5d7eb3de3f5a5f"
 ---
 
 SOC 2 je okvir za potrjevanje združenja AICPA. Revizor preveri, ali kontrole organizacije delujejo glede na pet meril Trust Services Criteria: varnost, razpoložljivost, celovitost obdelave, zaupnost in zasebnost. Referenca: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -78,6 +78,7 @@ Lastniki in skrbniki te kontrole za celotno organizacijo nastavijo na strani Var
 | Vnaprej podpisane prepustnice SSH (dni) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Za odklepanje zahtevaj ključ za dostop | `config.requirePasskey` | CC6.1 |
 | Ločen ključ za odobritve | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Izolacija ekip | `config.teamIsolation` | CC6.1, CC6.3 |
 | Varnostni stik | `notice.securityContact` | CC7.3 |
 
 ## Povezane strani

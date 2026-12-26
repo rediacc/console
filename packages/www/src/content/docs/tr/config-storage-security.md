@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: tr
-sourceHash: "2a70d2b640cfd757"
-sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
+sourceHash: "1f72a8885fc43081"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Yapılandırma depolama güvenliği
@@ -20,7 +20,7 @@ Yapılandırma depolama, sunucuda saklanan verilerin ele geçirilmesinin bir yap
 
 Saklanan yapılandırmalar, sunucunun ele geçirilmesine karşı gizli kalır: sunucuda kuruluş anahtarı, kilit açma gizli değeri veya özel anahtar yoktur. Her yapılandırma deposuna, ekibine ve sürümüne bağlıdır; bu yüzden sunucu bir yapılandırmayı fark edilmeden değiştiremez veya başkasıyla yer değiştiremez.
 
-Varsayılan olarak ekipler **kriptografik yalıtımla değil, sunucu tarafı erişim denetimiyle** ayrılır: tek bir kuruluş anahtarı her ekibin yapılandırmalarını şifreler ve hangi ekiplerin bir üye tarafından okunabileceğini sunucu uygular. [Ekip yalıtımı](/tr/docs/config-storage#team-isolation) her ekibe kendi anahtarını verir.
+Varsayılan olarak ekipler **kriptografik yalıtımla değil, sunucu tarafı erişim denetimiyle** ayrılır: tek bir kuruluş anahtarı her ekibin yapılandırmalarını şifreler ve bir üyenin hangi ekipleri okuyabileceğini sunucu uygular. [Ekip yalıtımı](/tr/docs/config-storage#team-isolation) ile her ekibin kendi anahtarı olur; bir kuruluşu buna taşımak bu sürümde kullanılamıyor.
 
 ## Hiçbir tasarımın durduramadıkları
 

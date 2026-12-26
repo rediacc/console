@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Keamanan Organisasi
@@ -161,7 +161,7 @@ Kartu Daftar periksa keamanan mencantumkan perlindungan yang tidak pernah diatur
 - dua faktor untuk setiap pemilik dan admin;
 - domain undangan sudah diatur.
 
-Sebuah baris berstatus selesai, perlu dikerjakan, belum tersedia (perlindungan yang sejauh ini belum ditawarkan Rediacc, seperti single sign-on, SCIM, domain terverifikasi, daftar IP yang diizinkan, atau ekspor audit), atau tidak berlaku (baris penyimpanan konfigurasi pada organisasi yang tidak memilikinya). Skornya adalah bobot yang terpenuhi dibandingkan bobot yang berlaku, dari 100, mencakup semua baris dan setiap pengaturan tingkat; pengaturan tingkat dihitung terpenuhi jika setara dengan batas minimum Diperkuat atau lebih ketat.
+Sebuah baris berstatus selesai, perlu dikerjakan, belum tersedia (perlindungan yang sejauh ini belum ditawarkan Rediacc, seperti daftar IP yang diizinkan atau ekspor audit), atau tidak berlaku (baris penyimpanan konfigurasi pada organisasi yang tidak memilikinya, atau isolasi tim pada organisasi yang tidak pernah beralih ke isolasi tim, karena peralihan itu tidak tersedia di versi ini). [Single Sign-On](/id/docs/single-sign-on), SCIM, dan domain terverifikasi bersifat opsional: masing-masing dihitung selesai begitu digunakan, tidak berlaku sebelum itu, dan tidak mengubah skor. Skornya adalah bobot yang terpenuhi dibandingkan bobot yang berlaku, dari 100, mencakup semua baris dan setiap pengaturan tingkat; pengaturan tingkat dihitung terpenuhi jika setara dengan batas minimum Diperkuat atau lebih ketat.
 
 ## Perubahan yang ditahan
 

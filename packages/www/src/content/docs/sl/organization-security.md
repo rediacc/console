@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Varnost organizacije
@@ -161,7 +161,7 @@ Kartica Varnostni kontrolni seznam navaja zaščite, ki jih prednastavitev nikol
 - dvofaktorsko preverjanje za vsakega lastnika in skrbnika;
 - nastavljene domene za povabila.
 
-Stanje vrstice je Opravljeno, Treba urediti, Še ni na voljo (zaščita, ki je Rediacc za zdaj ne ponuja, kot so enotna prijava, SCIM, preverjene domene, seznam dovoljenih naslovov IP ali izvoz revizijskega dnevnika) ali Ne pride v poštev (vrstica o shrambi konfiguracij v organizaciji brez nje). Rezultat je teža izpolnjenih vrstic glede na težo vseh, ki pridejo v poštev, na lestvici do 100; upoštevajo se vse vrstice in vse nastavitve ravni; nastavitev ravni šteje kot izpolnjena pri spodnji meji ravni Utrjena ali strožji.
+Stanje vrstice je Opravljeno, Treba urediti, Še ni na voljo (zaščita, ki je Rediacc za zdaj ne ponuja, kot sta seznam dovoljenih naslovov IP ali izvoz revizijskega dnevnika) ali Ne pride v poštev (vrstica o shrambi konfiguracij v organizaciji brez nje ali izolacija ekip v organizaciji, ki nanjo nikoli ni prešla, ker prehod v tej različici ni na voljo). [Enotna prijava](/sl/docs/single-sign-on), SCIM in preverjene domene so neobvezni: vsak šteje za opravljenega, ko je v uporabi, pred tem ne pride v poštev in ne spremeni rezultata. Rezultat je teža izpolnjenih vrstic glede na težo vseh, ki pridejo v poštev, na lestvici do 100; upoštevajo se vse vrstice in vse nastavitve ravni; nastavitev ravni šteje kot izpolnjena pri spodnji meji ravni Utrjena ali strožji.
 
 ## Zadržane spremembe
 

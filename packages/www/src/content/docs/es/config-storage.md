@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "1ee5ff3f323743c4"
-sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Almacenamiento de configuración
@@ -18,7 +18,7 @@ El almacenamiento de configuración mantiene sincronizadas las configuraciones d
 
 ## Cómo funciona
 
-- **Clave de la organización.** De forma predeterminada, una única clave cifra las configuraciones de todos los equipos. Cada miembro tiene una copia sellada.
+- **Clave de la organización.** Una única clave cifra las configuraciones de todos los equipos, salvo que el [aislamiento por equipo](#team-isolation) esté activado. Cada miembro tiene una copia sellada.
 - **Formas de desbloquear.** Una clave de desbloqueo, que es una passkey que abre la bóveda, o el código de recuperación. Cualquiera de los dos abre la configuración.
 - **Claves de aprobación.** Cualquier passkey. Firma los comandos peligrosos y nunca abre la configuración.
 
@@ -91,13 +91,34 @@ Cuando otro miembro hace push, el portal se entera de la nueva versión en cinco
 
 ## Aislamiento por equipo
 
-Pasar a una bóveda por equipo no está disponible en esta versión.
+De forma predeterminada, las configuraciones de todos los equipos comparten una clave de la organización, y el servidor decide quién lee cada equipo. Con el aislamiento por equipo activado, cada equipo tiene su propio almacén de configuraciones y su propia clave, así que un miembro de un equipo no tiene ninguna clave de las configuraciones de otro equipo.
 
-Un propietario de la organización puede dar a cada equipo su propio almacén de configuraciones y su propia clave. El propietario confirma con una passkey y mantiene la página abierta mientras el navegador traslada cada versión guardada de las configuraciones de cada equipo a la nueva clave de ese equipo. Al final se muestra una sola vez un kit de recuperación que abre todos los almacenes nuevos. Quien tenía la clave de la organización antes del cambio la conserva, así que lo que ya obtuvo sigue siendo legible; el aislamiento protege lo que se escribe después.
+Pasar una organización a un almacén por equipo no está disponible en esta versión. Una organización que ya pasó conserva sus almacenes de equipo y puede volver atrás.
+
+### Qué ven los miembros
+
+- **Portal.** El siguiente desbloqueo abre los almacenes de los equipos del miembro. Cuando el miembro abre un almacén por primera vez, el portal pide su código de la bóveda, que un propietario o administrador lee en voz alta en una llamada o en persona.
+- **CLI.** El primer comando después del cambio informa de que la configuración se ha movido. Si el dispositivo ya tiene acceso al almacén del equipo, basta con volver a ejecutar el comando. De lo contrario, el mensaje muestra el comando `rdc vault enable` que hay que ejecutar.
+
+### Desactivarlo
+
+Solo un propietario puede hacerlo, en `/account/config-storage/isolation` en el portal con **Desactivar el aislamiento de equipos**. El navegador traslada cada versión guardada de vuelta al almacén de la organización y elimina los almacenes de los equipos. Antes, el propietario escribe el código de cada miembro que solo tenía un almacén de equipo. La página muestra después el enlace con el que esos miembros abren el almacén de la organización.
+
+Las configuraciones de equipo son de solo lectura hasta que termina el traslado. Si la pestaña se cierra, hay que abrir de nuevo la página: continúa con los equipos que faltan.
+
+### Lo que no protege
+
+- **Copias anteriores.** Quien tuviera la clave de la organización antes del cambio puede seguir abriendo las copias hechas antes, como una caché sin conexión o una copia de seguridad. El aislamiento protege lo que se escribe después.
+- **La configuración de nivel de organización.** No está aislada, así que un secreto que un equipo no deba ver no va en ella.
+- **Propietarios y administradores.** Pueden abrir el almacén de cada equipo.
+- **Un servidor hostil.** Sirve el código del portal, así que podría leer lo que el navegador descifra.
+
+Después del cambio, hay que [cambiar la clave de la organización](/es/docs/config-storage-keys#change-the-organization-key), para que la clave antigua de quienes ya no son miembros deje de abrir la configuración de nivel de organización.
 
 ## Aún no disponible
 
-Elegir otra configuración predeterminada desde el portal aún no está disponible. Mientras el aislamiento por equipo no esté activado, las configuraciones de todos los equipos comparten una clave de la organización, y la delimitación por equipo es un control de acceso en el servidor y no un aislamiento criptográfico.
+- Elegir otra configuración predeterminada desde el portal.
+- Pasar una organización a un almacén de configuraciones por equipo.
 
 ## Relacionado
 

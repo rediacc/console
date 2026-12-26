@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "2e99d5a345f79c07"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "367e2d8e5ac3e08f"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle aktardığı bilgileri listeler (Implementing Regulation (EU) 2024/2956, B_02.02, B_05.01 ve B_05.02 şablonları). Rediacc'ın bugün sunduklarını belirtir. Planlanan ancak henüz yayına alınmayan öğeler planlandı olarak işaretlenmiştir. Hizmetin sınıflandırılması, kritiklik değerlendirmesi ve kaydın kendisi finansal kuruluşta kalır. Düzenleme eşlemesi için bkz. [NIS2 ve DORA](/tr/docs/legal-nis2-dora).
@@ -77,9 +77,9 @@ Müşterinin Yapay Zekâ Asistanına veya kendi yapay zekâ ajanına bağladığ
 | Fiyat değişikliği | Uygulandığı faturalama döneminden en az 30 gün (aylık) veya 60 gün (yıllık) önce |
 | Fesihten önce esaslı ihlalin giderilmesi | Metin biçimindeki bir bildirimden sonra 30 gün |
 | Fesihten sonra hesap verilerinin dışa aktarılması | 30 gün içinde, ardından etkin sistemlerden silinir |
-| Rediacc'ta güvenlik olayı | Her ikisi de Rediacc'ın olaydan haberdar olduğu andan itibaren sayılmak üzere 24 saat içinde erken uyarı ve 72 saat içinde bildirim; ayrıca bildirimden sonra bir ay içinde nihai rapor. Bkz. [Güvenlik Olayı Müdahalesi](/tr/docs/security-incident-response). |
+| Rediacc'ta güvenlik olayı | Rediacc'ın olaydan haberdar olmasından sonraki 24 saat içinde erken uyarı ve 72 saat içinde bildirim. Bildirimden sonra bir ay içinde nihai rapor veya aktif olarak istismar edilen bir güvenlik açığı için düzeltici ya da azaltıcı bir önlem kullanıma sunulduktan sonra 14 gün içinde. Bkz. [Güvenlik Olayı Müdahalesi](/tr/docs/security-incident-response). |
 
-DORA profilindeki kuruluşlar için Rediacc'in farkına varmasından sonraki 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim planlanmıştır ve henüz yayına alınmamıştır. Adı belli bir yedek kişi ve ikinci bir çağrı yolu oluşana kadar bu bir garanti değil, azami gayret taahhüdüdür. Yayına alınana kadar 24 saatlik erken uyarı tüm kuruluşlar için geçerlidir.
+Rediacc, imzalı bir DORA ek sözleşmesi olan kuruluşlara, olayı öğrenmesinden sonraki 4 saat içinde bir ilk duyuru göndermek için elinden gelen çabayı gösterir. Adı belli bir yedek kişi ve ikinci bir çağrı yolu oluşana kadar bu, garanti değil, elden gelen çaba olarak kalır. 24 saatlik erken uyarı tüm kuruluşlar için geçerlidir.
 
 ## Uygulanacak hukuk
 
@@ -94,14 +94,7 @@ Hizmet Koşulları, Estonya Cumhuriyeti hukukuna tabidir. Şartlar'daki uyuşmaz
 | Güvenlik olayları ve güvenlik açığı bildirimleri | [security@rediacc.com](mailto:security@rediacc.com) |
 | Sözleşme, veri koruma ve alt yüklenici soruları | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Rediacc'ın olay bildirimleri, etkilenen kuruluşun sahiplerine, yöneticilerine ve güvenlik kişisine portalda ve e-posta ile ulaşır. Kuruluş başına ayrı bir DORA iletişim adresi planlanmıştır ve henüz yayına alınmamıştır.
-
-### Planlanan, henüz yayına alınmayan
-
-- DORA profilindeki kuruluşlar için farkına varıldıktan sonraki 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim.
-- Olay bildirimi alıcısı olarak kuruluş başına bir DORA iletişim adresi.
-- Finansal kuruluşun kendi raporlaması için Komisyon şablonlarında DORA olay raporu taslakları.
-- Rediacc'ın kimlik bilgisi bloğunun (tüzel kişi adı, sicil kodu, EUID ve varsa LEI) her olay bildiriminde yer alması.
+Rediacc'ın olay duyuruları, etkilenen kuruluşun sahiplerine ve yöneticilerine portalda ve e-posta ile, güvenlik iletişim kişisine ise e-posta ile ulaşır. İmzalı bir DORA ek sözleşmesi varsa ve kuruluşun DORA iletişim adresi tanımlıysa, e-posta o adrese de gider. Her duyuru, finansal kuruluşun kendi raporu için Rediacc'ı yasal unvanı ve sicil koduyla belirtir.
 
 ### Finansal kuruluşta kalanlar
 

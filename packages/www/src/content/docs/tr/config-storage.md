@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "1ee5ff3f323743c4"
-sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Yapılandırma Depolama
@@ -18,7 +18,7 @@ Yapılandırma depolama, bir kuruluşun CLI yapılandırmalarını cihazlar ve e
 
 ## Nasıl çalışır
 
-- **Kuruluş anahtarı.** Varsayılan olarak tek bir anahtar her ekibin yapılandırmalarını şifreler. Her üye mühürlü bir kopya tutar.
+- **Kuruluş anahtarı.** [Ekip yalıtımı](#team-isolation) açık olmadıkça tek bir anahtar her ekibin yapılandırmalarını şifreler. Her üye mühürlenmiş bir kopya tutar.
 - **Kilit açma yolları.** Kasayı açan bir passkey olan kilit açma anahtarı veya kurtarma kodu. Yapılandırmayı açmak için ikisinden biri yeterlidir.
 - **Onay anahtarları.** Herhangi bir passkey. Tehlikeli komutları imzalar ve yapılandırmayı asla açmaz.
 
@@ -91,13 +91,34 @@ Başka bir üye push yaptığında portal yeni sürümü beş dakika içinde, od
 
 ## Ekip yalıtımı
 
-Ekip başına ayrı kasaya geçiş bu sürümde kullanılamıyor.
+Varsayılan olarak her ekibin yapılandırmaları tek bir kuruluş anahtarını paylaşır ve hangi ekibi kimin okuyacağına sunucu karar verir. Ekip yalıtımı açıkken her ekibin kendi yapılandırma deposu ve kendi anahtarı vardır; bu nedenle bir ekibin üyesi başka bir ekibin yapılandırmalarına ait hiçbir anahtar tutmaz.
 
-Bir kuruluş sahibi, her ekibe kendi yapılandırma deposunu ve anahtarını verebilir. Sahip bir passkey ile onaylar, ardından tarayıcı her ekibin yapılandırmalarının kaydedilmiş tüm sürümlerini o ekibin yeni anahtarına taşırken sayfayı açık tutar. Sonunda bir kez gösterilen kurtarma kiti, her yeni depoyu açar. Değişiklikten önce kuruluş anahtarına sahip olan kişi onu elinde tutar; bu yüzden zaten ele geçirdikleri okunabilir kalır. Yalıtım, sonradan yazılanları korur.
+Bir kuruluşu ekip başına bir depoya taşımak bu sürümde kullanılamıyor. Daha önce geçiş yapmış bir kuruluş ekip depolarını korur ve geri dönebilir.
+
+### Üyelerin gördükleri
+
+- **Portal.** Bir sonraki kilit açmada üyenin ekiplerinin depoları açılır. Üye bir depoyu ilk kez açtığında portal, bir sahibin veya yöneticinin telefonda ya da yüz yüze sesli olarak okuduğu kasa kodunu ister.
+- **CLI.** Değişiklikten sonraki ilk komut, yapılandırmanın taşındığını bildirir. Cihazın ekip deposuna zaten erişimi varsa komutu yeniden çalıştırmak yeterlidir. Aksi halde ileti, çalıştırılacak `rdc vault enable` komutunu gösterir.
+
+### Kapatma
+
+Bunu yalnızca bir sahip, portalda `/account/config-storage/isolation` adresinde **Ekip yalıtımını kapat** ile yapabilir. Tarayıcı kayıtlı tüm sürümleri kuruluş deposuna geri taşır ve ekip depolarını siler. Sahip, önce yalnızca bir ekip deposu olan her üyenin kodunu yazar. Ardından sayfa, bu üyelerin kuruluş deposunu açacağı bağlantıyı gösterir.
+
+Taşıma bitene kadar ekip yapılandırmaları salt okunurdur. Sekme kapanırsa sayfa yeniden açılır: kalan ekiplerle devam eder.
+
+### Neleri korumaz
+
+- **Önceki kopyalar.** Değişiklikten önce kuruluş anahtarına sahip olan herkes, çevrimdışı bir önbellek veya yedek gibi değişiklikten önce alınmış kopyaları hâlâ açabilir. Yalıtım, sonradan yazılanları korur.
+- **Kuruluş düzeyindeki yapılandırma.** Yalıtılmaz; bu nedenle bir ekibin görmemesi gereken bir gizli değer orada bulunmamalıdır.
+- **Sahipler ve yöneticiler.** Her ekibin deposunu açabilirler.
+- **Kötü niyetli bir sunucu.** Portal kodunu o sunar, bu nedenle tarayıcının çözdüğü verileri okuyabilir.
+
+Değişiklikten sonra [kuruluş anahtarı değiştirilir](/tr/docs/config-storage-keys#change-the-organization-key); böylece eski üyelerin eski anahtarı artık kuruluş düzeyindeki yapılandırmayı açamaz.
 
 ## Henüz mevcut değil
 
-Portaldan farklı bir varsayılan yapılandırma seçmek henüz mevcut değildir. Ekip yalıtımı açılana kadar tüm ekiplerin yapılandırmaları tek bir kuruluş anahtarını paylaşır ve ekip kapsamı kriptografik yalıtım değil, sunucu tarafı erişim denetimidir.
+- Portaldan farklı bir varsayılan yapılandırma seçmek.
+- Bir kuruluşu ekip başına bir yapılandırma deposuna taşımak.
 
 ## İlgili sayfalar
 

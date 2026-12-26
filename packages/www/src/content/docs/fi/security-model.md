@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: fi
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Turvallisuusmalli
@@ -17,7 +17,7 @@ Tällä sivulla kerrotaan, mitä konfiguraatiovarasto suojaa, mikä avain avaa m
 
 ## Sääntö
 
-Yksi organisaation avain salaa kaikkien tiimien konfiguraatiot. Palvelin tallentaa vain salatekstiä. Sillä ei koskaan ole organisaation avainta, jäsenen avaussalaisuutta eikä jäsenen yksityistä avainta, joten se ei voi purkaa konfiguraation salausta. Rediaccin ylläpitämä komentopalvelu avaa työnsä aikana konfiguraation osia työmuistiinsa. Tekoälychattia varten se on koko konfiguraatio, mutta tekoälypalveluntarjoajien avaimista vain käytössä oleva. [Mitä se avaa ja kuinka pitkäksi aikaa](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Yksi organisaation avain salaa kaikkien tiimien konfiguraatiot, tai tiimikohtainen avain, kun [tiimien eristys](/fi/docs/config-storage#team-isolation) on päällä. Palvelin tallentaa vain salatekstiä. Sillä ei koskaan ole mitään näistä avaimista, jäsenen avaussalaisuutta eikä jäsenen yksityistä avainta, joten se ei voi purkaa konfiguraation salausta. Rediaccin ylläpitämä komentopalvelu avaa työnsä aikana konfiguraation osia työmuistiinsa. Tekoälychattia varten se on koko konfiguraatio, mutta tekoälypalveluntarjoajien avaimista vain käytössä oleva. [Mitä se avaa ja kuinka pitkäksi aikaa](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kuka näkee mitäkin
 

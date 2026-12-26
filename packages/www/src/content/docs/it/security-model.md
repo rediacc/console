@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: it
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Modello di sicurezza
@@ -18,7 +18,7 @@ Questa pagina indica cosa protegge l'archivio di configurazione, quale chiave ap
 
 ## La regola
 
-Un'unica chiave dell'organizzazione cifra le configurazioni di ogni team. Il server conserva solo testo cifrato. Non possiede mai la chiave dell'organizzazione, il segreto di sblocco di un membro né la chiave privata di un membro, quindi non può decifrare una configurazione. Il servizio di comandi ospitato apre parti di una configurazione nella sua memoria di lavoro mentre lavora. Per la chat IA si tratta dell'intera configurazione, ma delle chiavi dei fornitori di IA solo di quella in uso. [Che cosa apre, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Un'unica chiave dell'organizzazione cifra le configurazioni di ogni team, oppure una chiave per team quando l'[isolamento dei team](/it/docs/config-storage#team-isolation) è attivo. Il server conserva solo testo cifrato. Non possiede mai nessuna di queste chiavi, né il segreto di sblocco di un membro né la chiave privata di un membro, quindi non può decifrare una configurazione. Il servizio di comandi ospitato apre parti di una configurazione nella sua memoria di lavoro mentre lavora. Per la chat IA si tratta dell'intera configurazione, ma delle chiavi dei fornitori di IA solo di quella in uso. [Che cosa apre, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Chi può vedere cosa
 

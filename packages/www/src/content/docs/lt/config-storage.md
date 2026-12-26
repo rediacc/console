@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: lt
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Konfigūracijų duomenų saugykla
@@ -17,7 +17,7 @@ Konfigūracijų duomenų saugykla sinchronizuoja organizacijos CLI konfigūracij
 
 ## Kaip tai veikia
 
-- **Organizacijos raktas.** Pagal numatytuosius nustatymus vienas raktas šifruoja visų komandų konfigūracijas. Kiekvienas narys turi užšifruotą jo kopiją.
+- **Organizacijos raktas.** Vienas raktas šifruoja visų komandų konfigūracijas, nebent įjungta [komandų izoliacija](#team-isolation). Kiekvienas narys turi užšifruotą jo kopiją.
 - **Atrakinimo būdai.** Atrakinimo raktas, t. y. prieigos raktas, atveriantis seifą, arba atkūrimo kodas. Bet kuris iš jų atveria konfigūraciją.
 - **Tvirtinimo raktai.** Bet koks prieigos raktas. Juo pasirašomos pavojingos komandos, bet konfigūracijos jis niekada neatveria.
 
@@ -89,12 +89,34 @@ Kai kitas narys išsiunčia pakeitimus (push), portalas apie naują versiją su�
 
 ## Komandų atskyrimas
 
-Perėjimas prie atskiro seifo kiekvienai komandai šioje versijoje negalimas.
-Organizacijos savininkas gali suteikti kiekvienai komandai atskirą konfigūracijų duomenų saugyklą ir raktą. Savininkas patvirtina prieigos raktu ir palieka puslapį atvertą, kol naršyklė perkelia visas įrašytas kiekvienos komandos konfigūracijų versijas po nauju tos komandos raktu. Pabaigoje vieną kartą parodomas atkūrimo rinkinys, atveriantis visas naujas duomenų saugyklas. Kas iki pakeitimo turėjo organizacijos raktą, tas jį išsaugo, todėl tai, ką jau buvo gavęs, lieka perskaitoma. Atskyrimas apsaugo tai, kas įrašoma vėliau.
+Pagal numatytuosius nustatymus visų komandų konfigūracijos turi vieną bendrą organizacijos raktą, o kas kurios komandos konfigūracijas gali skaityti, sprendžia serveris. Įjungus komandų izoliaciją, kiekviena komanda turi savo konfigūracijų duomenų saugyklą ir savo raktą, todėl vienos komandos narys neturi jokio rakto prie kitos komandos konfigūracijų.
+
+Organizacijos perėjimas prie atskiros duomenų saugyklos kiekvienai komandai šioje versijoje negalimas. Anksčiau perėjusi organizacija išlaiko savo komandų duomenų saugyklas ir gali grįžti atgal.
+
+### Ką mato nariai
+
+- **Portalas.** Kito atrakinimo metu atveriamos nario komandų duomenų saugyklos. Kai narys duomenų saugyklą atveria pirmą kartą, portalas paprašo jos seifo kodo, kurį savininkas arba administratorius perskaito telefonu arba gyvai.
+- **CLI.** Pirmoji komanda po pakeitimo praneša, kad konfigūracija perkelta. Jei įrenginys jau turi prieigą prie komandos duomenų saugyklos, pakanka įvykdyti komandą dar kartą. Kitu atveju pranešime parodoma, kokią `rdc vault enable` komandą įvykdyti.
+
+### Kaip išjungti
+
+Tai padaryti gali tik savininkas, portalo puslapyje `/account/config-storage/isolation`, pasirinkęs **Išjungti komandų izoliaciją**. Naršyklė visas įrašytas versijas perkelia atgal į organizacijos duomenų saugyklą ir ištrina komandų duomenų saugyklas. Pirmiausia savininkas įveda kiekvieno nario, turėjusio tik komandos duomenų saugyklą, kodą. Tada puslapis parodo nuorodą, kuria šie nariai atveria organizacijos duomenų saugyklą.
+
+Kol perkėlimas nebaigtas, komandų konfigūracijas galima tik skaityti. Jei skirtukas užsidaro, atverkite puslapį dar kartą: jis tęsia su likusiomis komandomis.
+
+### Ko ji neapsaugo
+
+- **Ankstesnės kopijos.** Kas iki pakeitimo turėjo organizacijos raktą, vis dar gali atverti iki pakeitimo padarytas kopijas, pavyzdžiui, neprisijungus naudojamą podėlį ar atsarginę kopiją. Izoliacija apsaugo tai, kas įrašoma vėliau.
+- **Organizacijos lygio konfigūracija.** Ji neizoliuojama, todėl joje neturi būti paslapties, kurios viena komanda neturi matyti.
+- **Savininkai ir administratoriai.** Jie gali atverti kiekvienos komandos duomenų saugyklą.
+- **Priešiškas serveris.** Jis pateikia portalo kodą, todėl galėtų perskaityti tai, ką iššifruoja naršyklė.
+
+Po pakeitimo [pakeiskite organizacijos raktą](/lt/docs/config-storage-keys#change-the-organization-key), kad buvusių narių senasis raktas nebeatvertų organizacijos lygio konfigūracijos.
 
 ## Ko dar nėra
 
-Kol kas portale negalima pasirinkti kitos numatytosios konfigūracijos. Kol komandų atskyrimas neįjungtas, visų komandų konfigūracijos turi vieną bendrą organizacijos raktą, o komandų apribojimas yra serverio pusės prieigos kontrolė, o ne kriptografinis atskyrimas.
+- Kitos numatytosios konfigūracijos pasirinkimas iš portalo.
+- Organizacijos perėjimas prie atskiros konfigūracijų duomenų saugyklos kiekvienai komandai.
 
 ## Susiję puslapiai
 

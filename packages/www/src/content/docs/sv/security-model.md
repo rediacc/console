@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: sv
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Säkerhetsmodell
@@ -17,7 +17,7 @@ Den här sidan anger vad konfigurationslagringen skyddar, vilken nyckel som öpp
 
 ## Regeln
 
-En organisationsnyckel krypterar alla teams konfigurationer. Servern lagrar bara chiffertext. Den har aldrig organisationsnyckeln, en medlems upplåsningshemlighet eller en medlems privata nyckel, så den kan inte dekryptera en konfiguration. Den hostade kommandotjänsten öppnar delar av en konfiguration i sitt arbetsminne medan den arbetar. För AI-chatten är det hela konfigurationen, men av nycklarna till AI-leverantörer bara den som används. [Vad den öppnar, och hur länge](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+En organisationsnyckel krypterar alla teams konfigurationer, eller en nyckel per team när [isolering mellan team](/sv/docs/config-storage#team-isolation) är påslagen. Servern lagrar bara chiffertext. Den har aldrig någon av dessa nycklar, en medlems upplåsningshemlighet eller en medlems privata nyckel, så den kan inte dekryptera en konfiguration. Den hostade kommandotjänsten öppnar delar av en konfiguration i sitt arbetsminne medan den arbetar. För AI-chatten är det hela konfigurationen, men av nycklarna till AI-leverantörer bara den som används. [Vad den öppnar, och hur länge](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Vem som kan se vad
 

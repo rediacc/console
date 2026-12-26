@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: fi
-sourceHash: "ed4ff540bf5ed343"
+sourceHash: "ca5d7eb3de3f5a5f"
 ---
 
 SOC 2 on AICPA:n varmennuskehys. Tarkastaja testaa, toimivatko organisaation kontrollit viittä Trust Services Criteria -osa-aluetta vasten: turvallisuus, saatavuus, käsittelyn eheys, luottamuksellisuus ja tietosuoja. Viite: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -79,6 +79,7 @@ Omistajat ja ylläpitäjät asettavat nämä kontrollit koko organisaatiolle por
 | SSH-kulkuluvan aikaraja (päivää) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Vaadi pääsyavain avaamiseen | `config.requirePasskey` | CC6.1 |
 | Erillinen hyväksyntäavain | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Tiimien eristys | `config.teamIsolation` | CC6.1, CC6.3 |
 | Tietoturvayhteyshenkilö | `notice.securityContact` | CC7.3 |
 
 ## Aiheeseen liittyvää

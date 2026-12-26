@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "c16983456817e76d"
-sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
+sourceHash: "2bbceb251ed6b409"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Sécurité de l'organisation
@@ -162,7 +162,7 @@ La carte Liste de contrôle de sécurité énumère les protections qu'aucun pr�
 - l'authentification à deux facteurs pour chaque propriétaire et admin ;
 - des domaines d'invitation définis.
 
-Une ligne est faite, à faire, pas encore disponible (une protection que Rediacc ne propose pas pour l'instant, comme l'authentification unique, SCIM, les domaines vérifiés, une liste d'adresses IP autorisées ou un export d'audit) ou non applicable (une ligne du stockage de configuration dans une organisation qui n'en a pas). Le score est le poids atteint rapporté au poids applicable, sur 100, sur les lignes et chaque paramètre de niveau ; un paramètre de niveau compte comme atteint au seuil de Renforcé ou plus strict.
+Une ligne est faite, à faire, pas encore disponible (une protection que Rediacc ne propose pas pour l'instant, comme une liste d'adresses IP autorisées ou un export d'audit) ou non applicable (une ligne du stockage de configuration dans une organisation qui n'en a pas, ou l'isolation par équipe dans une organisation qui n'y est jamais passée, puisque le passage n'est pas disponible dans cette version). L'[authentification unique](/fr/docs/single-sign-on), SCIM et les domaines vérifiés sont facultatifs : chacun compte comme fait dès qu'il est utilisé, comme non applicable avant, et ne change pas le score. Le score est le poids atteint rapporté au poids applicable, sur 100, sur les lignes et chaque paramètre de niveau ; un paramètre de niveau compte comme atteint au seuil de Renforcé ou plus strict.
 
 ## Modifications retenues
 

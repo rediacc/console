@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "2e99d5a345f79c07"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "367e2d8e5ac3e08f"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Kavandatud, kuid veel kasutusele võtmata funktsioonid on märgitud kavandatuks. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt [NIS2 ja DORA](/et/docs/legal-nis2-dora).
@@ -77,9 +77,9 @@ Mudelipakkuja, mille klient AI-assistendiga või oma tehisintellekti agendiga ü
 | Hinnamuutus | Vähemalt 30 päeva (kuutellimus) või 60 päeva (aastatellimus) enne arveldusperioodi, mil see kehtima hakkab |
 | Olulise rikkumise heastamine enne lõpetamist | 30 päeva pärast kirjalikku taasesitamist võimaldavas vormis teadet |
 | Kontoandmete eksport pärast lõpetamist | 30 päeva jooksul, seejärel kustutamine aktiivsetest süsteemidest |
-| Turvaintsident Rediaccis | Varajane hoiatus 24 tunni jooksul ja teavitus 72 tunni jooksul, mõlemad arvestatuna Rediacci teadlikuks saamisest, ning lõpparuanne ühe kuu jooksul pärast teavitust. Vaata [Turvaintsidentidele reageerimine](/et/docs/security-incident-response). |
+| Turvaintsident Rediaccis | Varajane hoiatus 24 tunni jooksul ja teavitus 72 tunni jooksul, mõlemad arvestatuna Rediacci teadlikuks saamisest. Lõpparuanne ühe kuu jooksul pärast teavitust või aktiivselt ärakasutatava haavatavuse puhul 14 päeva jooksul pärast parandava või leevendava meetme saadavust. Vaata [Turvaintsidentidele reageerimine](/et/docs/security-incident-response). |
 
-DORA profiiliga organisatsioonidele Rediacci teadlikuks saamisest 4 tunni jooksul parima suutlikkuse piires saadetav esimene teavitus on kavandatud, kuid veel kasutusele võtmata. See jääb parimaks pingutuseks, mitte garantiiks, kuni nimetatud asendaja ja teine kutsekanal puuduvad. Kuni see ei ole valmis, kehtib kõigi organisatsioonide jaoks 24-tunnine varajane hoiatus.
+Rediacc püüab parima suutlikkuse piires saata allkirjastatud DORA lisaga organisatsioonidele esimese teate 4 tunni jooksul Rediacci teadlikuks saamisest. See jääb parimaks pingutuseks, mitte garantiiks, kuni puuduvad nimetatud asendaja ja teine kutsekanal. 24 tunni varajane hoiatus kehtib kõigile organisatsioonidele.
 
 ## Kohaldatav õigus
 
@@ -94,14 +94,7 @@ Kasutustingimuste suhtes kohaldatakse Eesti Vabariigi õigust. Tingimuste vaidlu
 | Turvaintsidendid ja haavatavuste teated | [security@rediacc.com](mailto:security@rediacc.com) |
 | Lepingu, andmekaitse ja alltöövõtjate küsimused | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Rediacci intsidenditeated jõuavad mõjutatud organisatsiooni omanike, administraatorite ja turvakontaktini portaalis ning e-posti teel. Eraldi DORA kontaktaadress organisatsiooni kohta on kavandatud, kuid veel kasutusele võtmata.
-
-### Kavandatud, kuid veel kasutusele võtmata
-
-- 4 tunni jooksul teadlikuks saamisest parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele.
-- DORA kontaktaadress organisatsiooni kohta intsidenditeadete saajana.
-- DORA intsidendiaruannete mustandid komisjoni mallides finantsüksuse enda aruandluse jaoks.
-- Rediacci tunnusandmete plokk (juriidiline nimi, registrikood, EUID ja LEI, kui see on olemas) igal intsidenditeatel.
+Rediacci intsidenditeated jõuavad mõjutatud organisatsiooni omanike ja administraatoriteni portaalis ning e-posti teel ja selle turvakontaktini e-posti teel. Allkirjastatud DORA lisa korral saab e-kirja ka organisatsiooni DORA kontaktaadress, kui see on määratud. Igas teates on Rediacc nimetatud juriidilise nime ja registrikoodiga, finantsüksuse enda aruande jaoks.
 
 ### Mis jääb finantsüksuse vastutusele
 

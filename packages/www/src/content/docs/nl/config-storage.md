@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: nl
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Configuratieopslag
@@ -17,7 +17,7 @@ De configuratieopslag houdt de CLI-configuraties van een organisatie gelijk tuss
 
 ## Hoe het werkt
 
-- **Organisatiesleutel.** Standaard versleutelt één sleutel de configuraties van alle teams. Elk lid heeft een verzegelde kopie.
+- **Organisatiesleutel.** Eén sleutel versleutelt de configuraties van alle teams, tenzij [teamisolatie](#team-isolation) is ingeschakeld. Elk lid heeft een verzegelde kopie.
 - **Manieren om te ontgrendelen.** Een ontgrendelsleutel, dat is een passkey die de kluis opent, of de herstelcode. Met elk van beide opent u de configuratie.
 - **Goedkeuringssleutels.** Elke passkey. Die ondertekent gevaarlijke opdrachten en opent nooit de configuratie.
 
@@ -92,13 +92,34 @@ Wanneer een ander lid wijzigingen pusht, merkt het portaal de nieuwe versie binn
 ## Teamisolatie
 <!-- proof: config-isolation -->
 
-Overstappen op één kluis per team is in deze versie niet mogelijk.
+Standaard delen de configuraties van alle teams één organisatiesleutel, en de server bepaalt wie welk team leest. Met teamisolatie ingeschakeld heeft elk team een eigen configuratieopslag en een eigen sleutel, zodat een lid van het ene team geen sleutel heeft voor de configuraties van een ander team.
 
-Een eigenaar van de organisatie kan elk team een eigen configuratieopslag en sleutel geven. De eigenaar bevestigt met een passkey en houdt de pagina open terwijl de browser elke opgeslagen versie van de configuraties van elk team onder de nieuwe sleutel van dat team brengt. Aan het eind wordt eenmalig een herstelset getoond die elke nieuwe opslag opent. Wie vóór de wijziging de organisatiesleutel had, houdt die, dus wat diegene al in handen had, blijft leesbaar. De isolatie beschermt wat daarna wordt geschreven.
+Een organisatie laten overstappen op één opslag per team is in deze versie niet mogelijk. Een organisatie die eerder is overgestapt, behoudt haar teamopslagen en kan terug.
+
+### Wat leden zien
+
+- **Portaal.** Bij de volgende ontgrendeling worden de opslagen van de teams van het lid geopend. Wanneer het lid een opslag voor het eerst opent, vraagt het portaal om de bijbehorende kluiscode, die een eigenaar of beheerder telefonisch of persoonlijk voorleest.
+- **CLI.** De eerste opdracht na de wijziging meldt dat de configuratie is verplaatst. Heeft het apparaat al toegang tot de opslag van het team, dan volstaat het de opdracht opnieuw uit te voeren. Anders toont het bericht de opdracht `rdc vault enable` die moet worden uitgevoerd.
+
+### Uitschakelen
+
+Alleen een eigenaar kan dit doen, op `/account/config-storage/isolation` in het portaal met **Teamisolatie uitschakelen**. De browser zet elke opgeslagen versie terug in de opslag van de organisatie en verwijdert de teamopslagen. De eigenaar typt eerst de code in van elk lid dat alleen een teamopslag had. De pagina toont daarna de link waarmee die leden de opslag van de organisatie openen.
+
+Teamconfiguraties zijn alleen-lezen totdat de verplaatsing klaar is. Als het tabblad wordt gesloten, opent u de pagina opnieuw: die gaat verder met de teams die overblijven.
+
+### Waartegen het niet beschermt
+
+- **Eerdere kopieën.** Wie de organisatiesleutel vóór de wijziging had, kan nog steeds kopieën openen die daarvóór zijn gemaakt, zoals een offline cache of een back-up. Isolatie beschermt wat daarna wordt geschreven.
+- **De configuratie op organisatieniveau.** Die is niet geïsoleerd, dus een geheim dat een bepaald team niet mag zien, hoort er niet in.
+- **Eigenaren en beheerders.** Zij kunnen de opslag van elk team openen.
+- **Een vijandige server.** Die levert de code van het portaal en zou dus kunnen lezen wat de browser ontsleutelt.
+
+Na de wijziging [wijzigt u de organisatiesleutel](/nl/docs/config-storage-keys#change-the-organization-key), zodat de oude sleutel van voormalige leden de configuratie op organisatieniveau niet meer opent.
 
 ## Nog niet beschikbaar
 
-Een andere standaardconfiguratie kiezen vanuit het portaal is nog niet mogelijk. Zolang teamisolatie niet is ingeschakeld, delen de configuraties van alle teams één organisatiesleutel, en is de afbakening per team toegangscontrole aan de serverkant en geen cryptografische isolatie.
+- Een andere standaardconfiguratie kiezen vanuit het portaal.
+- Een organisatie laten overstappen op één configuratieopslag per team.
 
 ## Gerelateerd
 

@@ -1,6 +1,6 @@
 ---
 title: Vienotā pierakstīšanās un piesaistītie konti
-description: Pierakstieties ar Google, GitHub, Microsoft vai GitLab, piesaistiet šos kontus vienam Rediacc kontam un uzziniet, kā sesijas paliek piesaistītas vienai organizācijai.
+description: "Pierakstieties ar Google, GitHub, Microsoft vai GitLab, vai arī ar SAML vai LDAP pašu uzturētā serverī, piesaistiet kontus un uzziniet, kā sesijas paliek piesaistītas vienai organizācijai."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Vienotā pierakstīšanās un piesaistītie konti
@@ -56,3 +56,41 @@ Katra sesija pieder vienai organizācijai, ko izvēlas pierakstoties. Ja organiz
 - Servera atsaukta sesija saņem atbildi 401 `SESSION_REBIND`. Ja sesija izveidota pirms šīs piesaistes ieviešanas, jāpierakstās vēlreiz.
 
 CLI šīs atbildes pārvērš vienkāršos ziņojumos. Pēc tāda ziņojuma pierakstieties no jauna ar `rdc auth login` vai izmantojiet ziņojumā norādīto pierakstīšanās URL un atkārtojiet komandu.
+
+## Organizācijas vienotā pierakstīšanās
+
+Rediacc mākonī organizācija var nodrošināt saviem cilvēkiem pierakstīšanos, izmantojot savu OpenID Connect nodrošinātāju. Vienotā pierakstīšanās ir iekļauta plānos, sākot ar Professional.
+
+1. Īpašnieks vai administrators portālā atver **Vienotā pierakstīšanās** un ievada nodrošinātāja izsniedzēju, klienta ID un klienta noslēpumu.
+2. Pierakstīšanās URL nosaukums tajā pašā lapā nosaka adresi, kurā cilvēki pierakstās: `/account/login/<name>`.
+
+Šajā lapā ar TXT ierakstu verificē arī organizācijas domēnus. SCIM, kas pieejams plānos, sākot ar Business, ļauj identitātes nodrošinātājam pievienot un noņemt dalībniekus. Tā pilnvaras izveido ar API, jo portālā tām vēl nav lapas.
+
+## SAML un LDAP pašu uzturētā serverī
+
+[Pašu uzturētā serverī](/lv/docs/on-premise) var pierakstīties, izmantojot paša uzņēmuma SAML nodrošinātāju vai LDAP direktoriju. Rediacc mākonis nepiedāvā nevienu no tiem, un pašu uzturēts serveris nepiedāvā pierakstīšanos ar sociālo kontu. Vienotā pierakstīšanās ir iekļauta plānos, sākot ar Professional.
+
+Abu veidu iestatījumus serveris nolasa no saviem vides mainīgajiem. Ja ir iestatīta tikai daļa no obligātajiem mainīgajiem, serveris nestartē, un žurnālā ir norādīts, kā trūkst. Compose fails no `rdc server install` šos mainīgos nenodod tālāk, tāpēc katru izmantoto pievieno tā pakalpojuma `web` sarakstam `environment`.
+
+**SAML** vajag `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` un `PUBLIC_SITE_URL`. Pēc tam pierakstīšanās lapā redzama poga, kas ved uz nodrošinātāju. Nodrošinātāju iestata ar šādām vērtībām:
+
+| Iestatījums pie nodrošinātāja | Vērtība |
+|---|---|
+| Entītijas ID (Entity ID, audience) | `https://<server>/account/api/v1/auth/saml` |
+| Atbildes adrese (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Paraksts | Tiek parakstīts apgalvojums (assertion), ne tikai atbilde |
+| Name ID | Pastāvīgs (persistent). E-pasta adrese vai īslaicīgs (transient) ID tiek noraidīts. |
+| Atribūts | E-pasta adrese kā `email` vai `mail` |
+
+**LDAP** vajag `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` un `LDAP_BASE_DN`. Savienojums vienmēr ir šifrēts: `ldaps://` vai `ldap://` ar `LDAP_START_TLS=true`. `LDAP_CA_CERT` norāda privātu sertifikācijas iestādi, un `LDAP_USER_FILTER` aizstāj meklēšanas filtru. Tajā jābūt `{username}`, citādi serveris nestartē. Pierakstīšanās ir pieprasījums `POST /account/api/v1/auth/ldap/login` ar `username` un `password`. Pierakstīšanās lapā tam nav veidlapas.
+
+Abiem veidiem ir vienādi noteikumi:
+
+- Pierakstās tikai servera organizācijas dalībnieki, tāpēc jaunu cilvēku vispirms uzaicina.
+- Pirmajā pierakstīšanās reizē e-pasta adresi no nodrošinātāja vai direktorija sasaista ar dalībnieku. Cilvēkiem tur nedrīkst būt iespējas pašiem mainīt šo adresi.
+- Turpmāk pierakstoties, izmanto pastāvīgo ID, tāpēc jauns vārds vai e-pasta adrese neko nemaina.
+- Sesija beidzas 12 stundas pēc pierakstīšanās, un ir spēkā [piekļuves datu bloķēšana](/lv/docs/single-sign-on#the-credential-lock).
+
+## Identitātes pieder vienam serverim
+
+Pašu uzturēts serveris pirmajā SAML vai LDAP pierakstīšanās reizē piešķir sev ID, un to nes katra tur piesaistītā identitāte. Ar identitāti no Rediacc mākoņa nekad nevar pierakstīties pašu uzturētā serverī, un otrādi, pat ja abi izmanto vienu un to pašu identitātes nodrošinātāju. Cilvēkam, kas lieto abus, ir divi atsevišķi konti.

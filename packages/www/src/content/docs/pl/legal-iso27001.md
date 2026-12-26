@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: pl
-sourceHash: "825299a63cd083ed"
+sourceHash: "9f91578fcb39bec5"
 ---
 
 ISO/IEC 27001:2022 to międzynarodowa norma dotycząca systemów zarządzania bezpieczeństwem informacji (ISMS). Źródło: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -79,6 +79,7 @@ Właściciele i administratorzy ustawiają te zabezpieczenia dla całej organiza
 | Horyzont przepustki SSH (dni) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Wymagaj klucza dostępu do odblokowania | `config.requirePasskey` | A.8.5 |
 | Osobny klucz zatwierdzający | `config.requireSeparateApprovalKey` | A.8.2 |
+| Izolacja zespołów | `config.teamIsolation` | A.5.15 |
 | Kontakt ds. bezpieczeństwa | `notice.securityContact` | A.5.24 |
 
 ## Powiązane

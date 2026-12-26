@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: pt
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Guia Rápido da CLI RDC
@@ -28,6 +28,20 @@ Os comandos que surgem em todas as implementações, agrupados por tarefa. Um re
 | `rdc repo promote <repo>:<tag>` | Promove um fork validado para produção |
 | `rdc repo resize <repo> --size <size>` | Redimensiona um repositório parado; `repo expand` aumenta um em execução |
 | `rdc repo delete <repo>` | Elimina um repositório |
+
+## Listas exatas de ficheiros para cópias de segurança
+
+`rdc backup browse --at` mostra os ficheiros de um snapshot guardado. Para um repositório que não arranca sozinho no arranque do sistema, essa lista é lida dos ficheiros ativos e pode diferir um pouco do snapshot. Os ficheiros restaurados estão corretos em qualquer dos casos. A navegação exata torna a lista exata. Está desativada por predefinição e precisa de cryptsetup 2.7 ou mais recente na máquina.
+
+| Comando | Descrição |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | Ativa; começa na próxima montagem. `--yes` salta a pergunta |
+| `rdc repo exact-browse disable <repo>` | Desativa e remove a chave de imediato; `-m <machine>` em vez de um repositório abrange a máquina inteira |
+| `rdc repo exact-browse status <repo>` | Mostra a definição; `keyActive` indica se a chave está em memória |
+
+Enquanto o repositório está montado, uma segunda cópia da sua chave de encriptação permanece na memória do kernel. Os programas não a conseguem ler e nunca é escrita em disco. O root da máquina pode usá-la para abrir outras cópias do repositório. Deve ficar desativada numa máquina cujo kernel corre com `lockdown=confidentiality`: aí, dá ao root um poder que o root não tem de outra forma.
+
+Depois de `disable`, `status` tem de mostrar `keyActive` como `no`. Na máquina, `sudo keyctl search @u logon rediacc:vk:<guid>` não encontra então nenhuma chave.
 
 ## Segredos por repositório
 

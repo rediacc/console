@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: id
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Penyimpanan Konfigurasi
@@ -17,7 +17,7 @@ Penyimpanan konfigurasi menjaga konfigurasi CLI sebuah organisasi tetap sinkron 
 
 ## Cara kerjanya
 
-- **Kunci organisasi.** Secara default, satu kunci mengenkripsi konfigurasi semua tim. Setiap anggota memegang salinannya yang tersegel.
+- **Kunci organisasi.** Satu kunci mengenkripsi konfigurasi semua tim, kecuali jika [isolasi tim](#team-isolation) aktif. Setiap anggota memegang salinannya yang tersegel.
 - **Cara membuka kunci.** Kunci pembuka, yaitu passkey yang membuka brankas, atau kode pemulihan. Salah satunya dapat membuka konfigurasi.
 - **Kunci persetujuan.** Passkey apa pun. Kunci ini menandatangani perintah berbahaya dan tidak pernah membuka konfigurasi.
 
@@ -90,13 +90,34 @@ Saat anggota lain melakukan push, portal mengetahui versi baru dalam lima menit,
 
 ## Isolasi tim
 
-Peralihan ke satu brankas per tim tidak tersedia di versi ini.
+Secara default konfigurasi semua tim berbagi satu kunci organisasi, dan server menentukan siapa yang boleh membaca konfigurasi tim mana. Dengan isolasi tim aktif, setiap tim memiliki penyimpanan konfigurasi dan kuncinya sendiri, sehingga anggota satu tim tidak memegang kunci ke konfigurasi tim lain.
 
-Pemilik organisasi dapat memberi setiap tim penyimpanan konfigurasi dan kunci sendiri. Pemilik mengonfirmasi dengan passkey, lalu membiarkan halaman tetap terbuka selagi browser memindahkan setiap versi tersimpan dari konfigurasi setiap tim ke kunci baru tim tersebut. Kit pemulihan ditampilkan satu kali di akhir dan membuka semua penyimpanan baru. Siapa pun yang memegang kunci organisasi sebelum perubahan tetap memegangnya, sehingga apa yang sudah mereka ambil tetap dapat dibaca; isolasi melindungi apa yang ditulis sesudahnya.
+Peralihan organisasi ke satu penyimpanan per tim tidak tersedia di versi ini. Organisasi yang sudah beralih sebelumnya tetap memiliki penyimpanan timnya dan dapat kembali.
+
+### Yang dilihat anggota
+
+- **Portal.** Pembukaan kunci berikutnya membuka penyimpanan tim-tim anggota tersebut. Saat anggota membuka sebuah penyimpanan untuk pertama kali, portal meminta kode brankasnya, yang dibacakan oleh pemilik atau admin lewat panggilan atau secara langsung.
+- **CLI.** Perintah pertama setelah perubahan melaporkan bahwa konfigurasi telah pindah. Jika perangkat sudah memiliki akses ke penyimpanan tim, menjalankan perintah lagi sudah cukup. Jika tidak, pesan menampilkan perintah `rdc vault enable` yang harus dijalankan.
+
+### Menonaktifkannya
+
+Hanya pemilik yang dapat melakukan ini, di `/account/config-storage/isolation` pada portal dengan **Nonaktifkan isolasi tim**. Browser memindahkan setiap versi tersimpan kembali ke penyimpanan organisasi dan menghapus penyimpanan tim. Pemilik terlebih dahulu mengetik kode setiap anggota yang hanya memiliki penyimpanan tim. Halaman kemudian menampilkan tautan yang dipakai anggota tersebut untuk membuka penyimpanan organisasi.
+
+Konfigurasi tim hanya dapat dibaca sampai pemindahan selesai. Jika tab tertutup, buka lagi halaman itu: prosesnya dilanjutkan dengan tim yang tersisa.
+
+### Yang tidak dilindunginya
+
+- **Salinan sebelumnya.** Siapa pun yang memegang kunci organisasi sebelum perubahan masih dapat membuka salinan yang dibuat sebelumnya, seperti cache offline atau cadangan. Isolasi melindungi apa yang ditulis sesudahnya.
+- **Konfigurasi tingkat organisasi.** Konfigurasi ini tidak diisolasi, jadi rahasia yang tidak boleh dilihat suatu tim tidak seharusnya disimpan di dalamnya.
+- **Pemilik dan admin.** Mereka dapat membuka penyimpanan setiap tim.
+- **Server yang berniat jahat.** Server menyajikan kode portal, sehingga dapat membaca apa yang didekripsi browser.
+
+Setelah perubahan, [ganti kunci organisasi](/id/docs/config-storage-keys#change-the-organization-key), agar kunci lama milik mantan anggota tidak lagi membuka konfigurasi tingkat organisasi.
 
 ## Belum tersedia
 
-Memilih konfigurasi default lain dari portal belum tersedia. Sampai isolasi tim diaktifkan, konfigurasi semua tim berbagi satu kunci organisasi, dan pembatasan cakupan tim adalah kontrol akses di sisi server, bukan isolasi kriptografis.
+- Memilih konfigurasi default lain dari portal.
+- Peralihan organisasi ke satu penyimpanan konfigurasi per tim.
 
 ## Terkait
 

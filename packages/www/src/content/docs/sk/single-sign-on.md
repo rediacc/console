@@ -1,6 +1,6 @@
 ---
 title: Jednotné prihlásenie a prepojené účty
-description: Prihláste sa cez Google, GitHub, Microsoft alebo GitLab, prepojte tieto účty s jedným účtom Rediacc a zistite, ako zostávajú relácie viazané na jednu organizáciu.
+description: "Prihláste sa cez Google, GitHub, Microsoft alebo GitLab, prípadne cez SAML alebo LDAP na vlastnom serveri, prepojte účty a zistite, ako zostávajú relácie viazané na jednu organizáciu."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Jednotné prihlásenie a prepojené účty
@@ -56,3 +56,41 @@ Každá relácia patrí jednej organizácii, ktorá sa vyberá pri prihlásení.
 - Relácia, ktorú server odvolal, odpovie 401 `SESSION_REBIND`. Relácie vytvorené pred zavedením tejto väzby sa prihlásia ešte raz.
 
 CLI tieto odpovede mení na zrozumiteľné správy. Potom sa znova prihláste cez `rdc auth login` alebo použite prihlasovaciu URL zo správy a príkaz zopakujte.
+
+## Jednotné prihlásenie organizácie
+
+V cloude Rediacc môže organizácia prihlasovať svojich ľudí cez vlastného poskytovateľa OpenID Connect. Jednotné prihlásenie je súčasťou balíkov od úrovne Professional vyššie.
+
+1. Vlastník alebo správca otvorí na portáli stránku **Jednotné prihlásenie** a zadá vydavateľa, Client ID a Client secret poskytovateľa.
+2. Názov v prihlasovacej URL na tej istej stránke určuje adresu, na ktorej sa ľudia prihlasujú, `/account/login/<name>`.
+
+Na stránke sa tiež overujú domény organizácie pomocou záznamu TXT. SCIM, dostupný v balíkoch od úrovne Business vyššie, umožňuje poskytovateľovi identity pridávať a odoberať členov. Jeho tokeny sa vytvárajú cez API, pretože portál pre ne zatiaľ nemá stránku.
+
+## SAML a LDAP na vlastnom serveri
+
+[Vlastný server](/sk/docs/on-premise) môže prihlasovať ľudí cez vlastného poskytovateľa SAML alebo adresár LDAP danej firmy. Cloud Rediacc neponúka ani jedno a na vlastnom serveri nie je k dispozícii prihlásenie cez sociálny účet. Jednotné prihlásenie je súčasťou balíkov od úrovne Professional vyššie.
+
+Server číta nastavenia pre obe možnosti zo svojich premenných prostredia. Ak je nastavená iba časť povinných premenných, server sa nespustí a v zázname je uvedené, čo chýba. Súbor compose z príkazu `rdc server install` tieto premenné neodovzdáva, preto sa každá používaná premenná pridá do zoznamu `environment` jeho služby `web`.
+
+**SAML** vyžaduje premenné `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` a `PUBLIC_SITE_URL`. Stránka na prihlásenie potom zobrazí tlačidlo, ktoré vedie k poskytovateľovi. U poskytovateľa sa nastavia tieto hodnoty:
+
+| Nastavenie u poskytovateľa | Hodnota |
+|---|---|
+| ID entity (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adresa pre odpoveď (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Podpis | Podpísané je tvrdenie (assertion), nie iba odpoveď |
+| Name ID | Trvalé (persistent). E-mailová adresa alebo dočasný identifikátor sa odmietne. |
+| Atribút | E-mailová adresa ako `email` alebo `mail` |
+
+**LDAP** vyžaduje premenné `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` a `LDAP_BASE_DN`. Spojenie je vždy šifrované: `ldaps://`, alebo `ldap://` s `LDAP_START_TLS=true`. `LDAP_CA_CERT` určuje súkromnú certifikačnú autoritu a `LDAP_USER_FILTER` nahrádza vyhľadávací filter. Filter musí obsahovať `{username}`, inak sa server nespustí. Prihlásenie je požiadavka `POST /account/api/v1/auth/ldap/login` s údajmi `username` a `password`. Stránka na prihlásenie preň nemá formulár.
+
+Pravidlá sú pre obe možnosti rovnaké:
+
+- Prihlásiť sa môžu iba členovia organizácie daného servera, preto treba novú osobu najprv pozvať.
+- Pri prvom prihlásení sa e-mailová adresa od poskytovateľa alebo z adresára priradí k členovi. Ľudia si ju tam nesmú môcť zmeniť sami.
+- Ďalšie prihlásenia sa riadia trvalým identifikátorom, takže nové meno ani e-mailová adresa nič nezmenia.
+- Relácia sa končí 12 hodín po prihlásení a platí [zámok prihlasovacích údajov](/sk/docs/single-sign-on#the-credential-lock).
+
+## Identity patria jednému serveru
+
+Vlastný server si pri prvom prihlásení cez SAML alebo LDAP pridelí identifikátor a nesie ho každá identita, ktorá sa tam prepojí. Identita z cloudu Rediacc nikdy nikoho neprihlási na vlastnom serveri a ani naopak, a to ani vtedy, keď obe používajú toho istého poskytovateľa identity. Kto používa oboje, má dva samostatné účty.

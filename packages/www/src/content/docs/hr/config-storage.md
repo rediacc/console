@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: hr
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Pohrana konfiguracija
@@ -17,7 +17,7 @@ Pohrana konfiguracija održava konfiguracije CLI-ja jedne organizacije usklađen
 
 ## Kako radi
 
-- **Ključ organizacije.** Prema zadanim postavkama jedan ključ šifrira konfiguracije svih timova. Svaki član drži zapečaćenu kopiju.
+- **Ključ organizacije.** Jedan ključ šifrira konfiguracije svih timova, osim ako je uključena [izolacija timova](#team-isolation). Svaki član drži zapečaćenu kopiju.
 - **Načini otključavanja.** Ključ za otključavanje, a to je pristupni ključ koji otvara trezor, ili kod za oporavak. Svaki od njih otvara konfiguraciju.
 - **Ključevi za odobravanje.** Bilo koji pristupni ključ. Potpisuje opasne naredbe i nikada ne otvara konfiguraciju.
 
@@ -92,13 +92,34 @@ Kada drugi član pošalje promjene, portal za novu verziju doznaje u roku od pet
 ## Izolacija timova
 <!-- proof: config-isolation -->
 
-Prelazak na zaseban trezor za svaki tim nije dostupan u ovoj verziji.
+Prema zadanim postavkama konfiguracije svih timova dijele jedan ključ organizacije, a poslužitelj odlučuje tko čita koji tim. Uz uključenu izolaciju timova svaki tim ima vlastito spremište konfiguracija i vlastiti ključ, pa član jednog tima nema ključ za konfiguracije drugog tima.
 
-Vlasnik organizacije može svakom timu dati vlastito spremište konfiguracija i ključ. Vlasnik potvrđuje pristupnim ključem, a zatim drži stranicu otvorenom dok preglednik premješta svaku spremljenu verziju konfiguracija svakog tima pod novi ključ tog tima. Komplet za oporavak prikazuje se jednom na kraju i otvara sva nova spremišta. Tko je imao ključ organizacije prije promjene, i dalje ga ima, pa ono što je već preuzeo ostaje čitljivo; izolacija štiti ono što se zapiše poslije.
+Prelazak organizacije na jedno spremište po timu nije dostupan u ovoj verziji. Organizacija koja je prešla ranije zadržava spremišta timova i može se vratiti.
+
+### Što vide članovi
+
+- **Portal.** Sljedeće otključavanje otvara spremišta timova kojima član pripada. Kada član prvi put otvara neko spremište, portal traži kod njegova trezora, koji vlasnik ili administrator čita telefonski ili osobno.
+- **CLI.** Prva naredba nakon promjene javlja da je konfiguracija premještena. Ako uređaj već ima pristup spremištu tima, dovoljno je ponovno pokrenuti naredbu. U suprotnom poruka prikazuje naredbu `rdc vault enable` koju treba pokrenuti.
+
+### Isključivanje
+
+To može učiniti samo vlasnik, na `/account/config-storage/isolation` u portalu s opcijom **Isključi izolaciju timova**. Preglednik vraća sve spremljene verzije u spremište organizacije i briše spremišta timova. Vlasnik prije toga upisuje kod svakog člana koji je imao samo spremište tima. Stranica zatim prikazuje poveznicu kojom ti članovi otvaraju spremište organizacije.
+
+Konfiguracije timova mogu se samo čitati dok prijenos ne završi. Ako se kartica zatvori, ponovno otvorite stranicu: nastavlja s preostalim timovima.
+
+### Što ne štiti
+
+- **Ranije kopije.** Tko god je imao ključ organizacije prije promjene i dalje može otvoriti kopije izrađene prije nje, primjerice izvanmrežnu predmemoriju ili sigurnosnu kopiju. Izolacija štiti ono što se zapiše nakon toga.
+- **Konfiguracija na razini organizacije.** Nije izolirana, pa tajna koju neki tim ne smije vidjeti ne pripada u nju.
+- **Vlasnici i administratori.** Mogu otvoriti spremište svakog tima.
+- **Neprijateljski poslužitelj.** On isporučuje kod portala pa bi mogao pročitati ono što preglednik dešifrira.
+
+Nakon promjene [promijenite ključ organizacije](/hr/docs/config-storage-keys#change-the-organization-key), tako da stari ključ bivših članova više ne otvara konfiguraciju na razini organizacije.
 
 ## Još nije dostupno
 
-Odabir druge zadane konfiguracije na portalu još nije dostupan. Dok se ne uključi izolacija timova, konfiguracije svih timova dijele jedan ključ organizacije, a ograničavanje po timovima je kontrola pristupa na strani poslužitelja, a ne kriptografska izolacija.
+- Odabir druge zadane konfiguracije s portala.
+- Prelazak organizacije na jedno spremište konfiguracija po timu.
 
 ## Povezano
 

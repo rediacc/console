@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: lv
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Drošības modelis
@@ -17,7 +17,7 @@ sourceHash: "5053819b3db92c32"
 
 ## Pamatnoteikums
 
-Viena organizācijas atslēga šifrē visu komandu konfigurācijas. Serveris glabā tikai šifrētu tekstu. Tam nekad nav organizācijas atslēgas, dalībnieka atbloķēšanas noslēpuma vai dalībnieka privātās atslēgas, tāpēc tas nevar atšifrēt konfigurāciju. Mitinātais komandu pakalpojums, kamēr tas strādā, savā darba atmiņā atver konfigurācijas daļas. MI tērzēšanai tā ir visa konfigurācija, bet no MI pakalpojumu sniedzēju atslēgām tikai izmantotā. [Ko tas atver un uz cik ilgu laiku](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Viena organizācijas atslēga šifrē visu komandu konfigurācijas vai, ja ir ieslēgta [komandu izolācija](/lv/docs/config-storage#team-isolation), katrai komandai ir sava atslēga. Serveris glabā tikai šifrētu tekstu. Tam nekad nav nevienas no šīm atslēgām, dalībnieka atbloķēšanas noslēpuma vai dalībnieka privātās atslēgas, tāpēc tas nevar atšifrēt konfigurāciju. Mitinātais komandu pakalpojums, kamēr tas strādā, savā darba atmiņā atver konfigurācijas daļas. MI tērzēšanai tā ir visa konfigurācija, bet no MI pakalpojumu sniedzēju atslēgām tikai izmantotā. [Ko tas atver un uz cik ilgu laiku](/lv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kas ko var redzēt
 

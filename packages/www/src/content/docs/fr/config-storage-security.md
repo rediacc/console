@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: fr
-sourceHash: "2a70d2b640cfd757"
-sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
+sourceHash: "1f72a8885fc43081"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Sécurité du stockage de configuration
@@ -20,7 +20,7 @@ Le stockage de configuration est conçu pour qu'une compromission des données s
 
 Les configurations stockées restent confidentielles face à une compromission du serveur : il ne détient ni clé d'organisation, ni secret de déverrouillage, ni clé privée. Chaque configuration est liée à son magasin, à son équipe et à sa version, de sorte que le serveur ne peut pas en échanger ou en altérer une sans être détecté.
 
-Par défaut, les équipes sont séparées par un **contrôle d'accès côté serveur, et non par une isolation cryptographique** : une même clé d'organisation chiffre les configurations de toutes les équipes, et le serveur impose les équipes qu'un membre peut lire. L'[isolation par équipe](/fr/docs/config-storage#team-isolation) donne à chaque équipe sa propre clé.
+Par défaut, les équipes sont séparées par un **contrôle d'accès côté serveur, et non par une isolation cryptographique** : une même clé d'organisation chiffre les configurations de toutes les équipes, et le serveur impose les équipes qu'un membre peut lire. Avec l'[isolation par équipe](/fr/docs/config-storage#team-isolation), chaque équipe a sa propre clé ; le passage d'une organisation à ce mode n'est pas disponible dans cette version.
 
 ## Ce qu'aucune conception ne peut empêcher
 

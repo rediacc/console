@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Organisatiebeveiliging
@@ -175,7 +175,7 @@ De kaart Beveiligingschecklist toont de beschermingen die een voorinstelling noo
 - tweefactorauthenticatie voor elke eigenaar en beheerder;
 - uitnodigingsdomeinen ingesteld.
 
-Een regel is klaar, te doen, nog niet beschikbaar (een bescherming die Rediacc tot nu toe niet aanbiedt, zoals single sign-on, SCIM, geverifieerde domeinen, een IP-toelatingslijst of een auditexport) of niet van toepassing (een regel over de configuratieopslag in een organisatie zonder configuratieopslag). De score is het gewicht van wat is behaald ten opzichte van het toepasselijke gewicht, op een schaal van 100, over de regels en elke niveau-instelling; een niveau-instelling telt als behaald op de ondergrens van Versterkt of strenger.
+Een regel is klaar, te doen, nog niet beschikbaar (een bescherming die Rediacc tot nu toe niet aanbiedt, zoals een IP-toelatingslijst of een auditexport) of niet van toepassing (een regel over de configuratieopslag in een organisatie zonder configuratieopslag, of teamisolatie in een organisatie die daar nooit op is overgestapt, omdat de overstap in deze versie niet beschikbaar is). [Single sign-on](/nl/docs/single-sign-on), SCIM en geverifieerde domeinen zijn optioneel: elk is klaar zodra het in gebruik is, daarvoor niet van toepassing, en verandert de score niet. De score is het gewicht van wat is behaald ten opzichte van het toepasselijke gewicht, op een schaal van 100, over de regels en elke niveau-instelling; een niveau-instelling telt als behaald op de ondergrens van Versterkt of strenger.
 
 ## Vastgehouden wijzigingen
 <!-- proof: governance -->

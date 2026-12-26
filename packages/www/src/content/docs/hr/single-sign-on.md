@@ -1,6 +1,6 @@
 ---
 title: Jedinstvena prijava i povezani korisnički računi
-description: Prijavite se putem usluge Google, GitHub, Microsoft ili GitLab, povežite te račune s jednim Rediacc korisničkim računom i saznajte kako sesije ostaju vezane uz jednu organizaciju.
+description: "Prijavite se putem usluge Google, GitHub, Microsoft ili GitLab, ili putem SAML-a ili LDAP-a na vlastitom poslužitelju, povežite račune i saznajte kako sesije ostaju vezane uz jednu organizaciju."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Jedinstvena prijava i povezani korisnički računi
@@ -60,3 +60,41 @@ Svaka sesija pripada jednoj organizaciji, odabranoj pri prijavi. Ako osoba pripa
 - Sesija koju je poslužitelj opozvao dobiva odgovor 401 `SESSION_REBIND`. Za sesije stvorene prije uvođenja ovog vezanja potrebna je još jedna prijava.
 
 CLI te odgovore pretvara u jednostavne poruke. Nakon takve poruke `rdc auth login` ponovno vas prijavljuje ili se koristi URL za prijavu iz poruke, a zatim se naredba ponavlja.
+
+## Jedinstvena prijava organizacije
+
+U Rediacc oblaku organizacija može prijavljivati svoje ljude putem vlastitog OpenID Connect pružatelja. Jedinstvena prijava uključena je u paket Professional i sve više pakete.
+
+1. Vlasnik ili administrator otvara na portalu stranicu **Jedinstvena prijava** i unosi izdavatelja, ID klijenta i tajnu klijenta tog pružatelja.
+2. Naziv u URL-u prijave na istoj stranici određuje adresu na kojoj se ljudi prijavljuju, `/account/login/<name>`.
+
+Na stranici se potvrđuju i domene organizacije pomoću TXT zapisa. SCIM, u paketu Business i višima, omogućuje pružatelju identiteta da dodaje i uklanja članove. Njegovi se tokeni izrađuju putem API-ja jer portal za njih još nema stranicu.
+
+## SAML i LDAP na vlastitom poslužitelju
+
+[Vlastiti poslužitelj](/hr/docs/on-premise) može prijavljivati ljude putem vlastitog SAML pružatelja ili LDAP imenika tvrtke. Rediacc oblak ne nudi ni jedno ni drugo, a vlastiti poslužitelj ne nudi prijavu putem društvenih računa. Jedinstvena prijava uključena je u paket Professional i sve više pakete.
+
+Poslužitelj čita postavke za oboje iz svojih varijabli okruženja. Ako su postavljene samo neke od obveznih varijabli, poslužitelj se ne pokreće, a dnevnik navodi što nedostaje. Compose datoteka iz naredbe `rdc server install` ne prosljeđuje te varijable, pa se svaka koja se koristi dodaje na popis `environment` njezine usluge `web`.
+
+Za **SAML** potrebni su `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` i `PUBLIC_SITE_URL`. Stranica za prijavu tada prikazuje gumb koji vodi do pružatelja. Kod pružatelja se postavljaju ove vrijednosti:
+
+| Postavka kod pružatelja | Vrijednost |
+|---|---|
+| ID entiteta (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adresa za odgovor (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Potpis | Potpisana je tvrdnja (assertion), a ne samo odgovor |
+| Name ID | Trajni (persistent). Adresa e-pošte ili privremeni ID se odbija. |
+| Atribut | Adresa e-pošte, kao `email` ili `mail` |
+
+Za **LDAP** potrebni su `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` i `LDAP_BASE_DN`. Veza je uvijek šifrirana: `ldaps://` ili `ldap://` uz `LDAP_START_TLS=true`. `LDAP_CA_CERT` određuje privatno certifikacijsko tijelo, a `LDAP_USER_FILTER` zamjenjuje filtar pretraživanja. Filtar mora sadržavati `{username}`, inače se poslužitelj ne pokreće. Prijava je zahtjev `POST /account/api/v1/auth/ldap/login` s podacima `username` i `password`. Stranica za prijavu nema obrazac za to.
+
+Pravila su jednaka za oboje:
+
+- Prijavljuju se samo članovi organizacije tog poslužitelja, pa se nova osoba najprije poziva.
+- Pri prvoj prijavi adresa e-pošte od pružatelja ili iz imenika povezuje se s članom. Ljudi ne smiju moći sami promijeniti tu adresu ondje.
+- Kasnije prijave temelje se na trajnom ID-u, pa novo ime ili adresa e-pošte ništa ne mijenja.
+- Sesija završava 12 sati nakon prijave, a primjenjuje se [zaključavanje vjerodajnica](/hr/docs/single-sign-on#the-credential-lock).
+
+## Identiteti pripadaju jednom poslužitelju
+
+Vlastiti poslužitelj pri prvoj SAML ili LDAP prijavi dodjeljuje sam sebi ID i svaki ondje povezani identitet nosi taj ID. Identitet iz Rediacc oblaka nikada nikoga ne prijavljuje na vlastiti poslužitelj, a ni obrnuto, čak ni kada oba koriste istog pružatelja identiteta. Osoba koja koristi oboje ima dva odvojena korisnička računa.

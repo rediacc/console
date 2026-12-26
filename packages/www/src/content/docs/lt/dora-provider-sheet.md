@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: lt
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Šiame lape pateikiama tai, ką finansų subjektas pagal [Reglamentą (ES) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) paprastai perkelia į savo informacijos registrą apie trečiąją šalį, IRT paslaugų teikėją (Įgyvendinimo reglamentas (ES) 2024/2956, šablonai B_02.02, B_05.01 ir B_05.02). Jame nurodoma, ką Rediacc teikia šiandien. Suplanuoti ir dar neįgyvendinti dalykai pažymėti kaip suplanuoti. Paslaugos klasifikavimas, svarbos vertinimas ir pats registras lieka finansų subjekto atsakomybe. Kaip tai susiję su reglamentų reikalavimais, žr. puslapyje [NIS2 ir DORA](/lt/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ Modelio tiekėjas, kurį klientas prijungia prie DI asistento ar prie savo DI ag
 | Kainos pakeitimas | Ne vėliau kaip likus 30 dienų (mėnesinis mokėjimas) arba 60 dienų (metinis) iki atsiskaitymo laikotarpio, kuriam ji taikoma |
 | Esminio pažeidimo pašalinimas prieš nutraukiant sutartį | 30 dienų nuo pranešimo tekstine forma |
 | Paskyros duomenų eksportas nutraukus sutartį | Per 30 dienų, po to ištrinama iš veikiančių sistemų |
-| Saugumo incidentas Rediacc | Ankstyvasis įspėjimas per 24 valandas ir pranešimas per 72 valandas, abu skaičiuojant nuo tada, kai Rediacc sužinojo, o galutinė ataskaita per vieną mėnesį nuo pranešimo. Žr. [Reagavimas į saugumo incidentus](/lt/docs/security-incident-response). |
+| Saugumo incidentas Rediacc | Ankstyvasis įspėjimas per 24 valandas ir pranešimas per 72 valandas nuo tada, kai Rediacc sužinojo. Galutinė ataskaita per vieną mėnesį nuo pranešimo arba, aktyviai išnaudojamo pažeidžiamumo atveju, per 14 dienų nuo tada, kai atsiranda taisomoji ar poveikį mažinanti priemonė. Žr. [Reagavimas į saugumo incidentus](/lt/docs/security-incident-response). |
 
-Suplanuotas, bet dar neįgyvendintas pirmasis pranešimas pagal galimybes per 4 valandas nuo tada, kai Rediacc sužinojo, organizacijoms su DORA profiliu. Jis bus siunčiamas pagal galimybes ir negarantuojamas, kol neatsiras įvardytas pavaduojantis asmuo ir antras skubaus iškvietimo kelias. Kol tai neįgyvendinta, kiekvienai organizacijai taikomas 24 valandų ankstyvasis įspėjimas.
+Rediacc pagal galimybes stengiasi organizacijoms, pasirašiusioms DORA priedą, pirmąjį pranešimą išsiųsti per 4 valandas nuo tada, kai sužino apie incidentą. Tai lieka pastangos pagal galimybes, o ne garantija, kol neatsiras įvardytas pavaduojantis asmuo ir antras skubaus iškvietimo kelias. Kiekvienai organizacijai taikomas 24 valandų ankstyvasis įspėjimas.
 
 ## Taikytina teisė
 
@@ -93,14 +93,7 @@ Paslaugų teikimo sąlygoms taikoma Estijos Respublikos teisė. Atsižvelgiant �
 | Saugumo incidentai ir pranešimai apie pažeidžiamumus | [security@rediacc.com](mailto:security@rediacc.com) |
 | Klausimai dėl sutarties, duomenų apsaugos ir subrangovų | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Rediacc pranešimai apie incidentus paveiktos organizacijos savininkus, administratorius ir saugumo kontaktą pasiekia portale ir el. paštu. Atskiras DORA kontaktinis adresas kiekvienai organizacijai yra suplanuotas, bet dar neįgyvendintas.
-
-### Suplanuota ir dar neįgyvendinta
-
-- Pirmasis pranešimas pagal galimybes per 4 valandas nuo tada, kai sužinota, organizacijoms su DORA profiliu.
-- Organizacijos DORA kontaktinis adresas kaip pranešimų apie incidentus gavėjas.
-- DORA incidentų ataskaitų juodraščiai pagal Komisijos šablonus, skirti finansų subjekto ataskaitoms teikti.
-- Rediacc identifikavimo blokas (juridinis pavadinimas, įmonės kodas, EUID, LEI, kai turimas), spausdinamas kiekviename pranešime apie incidentą.
+Rediacc pranešimai apie incidentus paveiktos organizacijos savininkus ir administratorius pasiekia portale ir el. paštu, o jos saugumo kontaktą el. paštu. Esant pasirašytam DORA priedui, el. laišką gauna ir organizacijos DORA kontaktinis adresas, jei jis nustatytas. Kiekviename pranešime nurodomas Rediacc teisinis pavadinimas ir registro kodas, skirti paties finansų subjekto pranešimui.
 
 ### Kas lieka finansų subjektui
 

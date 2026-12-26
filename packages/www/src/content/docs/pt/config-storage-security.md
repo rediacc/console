@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: pt
-sourceHash: "2a70d2b640cfd757"
-sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
+sourceHash: "1f72a8885fc43081"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Segurança do armazenamento de configuração
@@ -20,7 +20,7 @@ O armazenamento de configuração foi concebido para que o comprometimento dos d
 
 As configurações guardadas continuam confidenciais perante um comprometimento do servidor: este não tem nenhuma chave da organização, nenhum segredo de desbloqueio e nenhuma chave privada. Cada configuração está ligada ao seu armazenamento, equipa e versão, pelo que o servidor não a pode trocar nem alterar sem ser detetado.
 
-Por predefinição, as equipas são separadas por **controlo de acesso do lado do servidor, não por isolamento criptográfico**: uma chave da organização encripta as configurações de todas as equipas, e o servidor impõe quais as equipas que um membro pode ler. O [isolamento de equipas](/pt/docs/config-storage#team-isolation) dá a cada equipa a sua própria chave.
+Por predefinição, as equipas são separadas por **controlo de acesso do lado do servidor, não por isolamento criptográfico**: uma chave da organização encripta as configurações de todas as equipas, e o servidor impõe que equipas um membro pode ler. Com o [isolamento por equipa](/pt/docs/config-storage#team-isolation), cada equipa tem a sua própria chave; a passagem de uma organização para esse isolamento não está disponível nesta versão.
 
 ## O que nenhuma conceção consegue impedir
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: id
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Model keamanan
@@ -17,7 +17,7 @@ Halaman ini menjelaskan apa yang dilindungi penyimpanan konfigurasi, kunci mana 
 
 ## Aturannya
 
-Satu kunci organisasi mengenkripsi konfigurasi semua tim. Server hanya menyimpan ciphertext. Server tidak pernah memegang kunci organisasi, rahasia pembuka milik anggota, atau kunci privat anggota, sehingga tidak dapat mendekripsi konfigurasi. Layanan perintah yang di-hosting membuka bagian-bagian konfigurasi di memori kerjanya selama bekerja. Untuk obrolan AI, itu adalah seluruh konfigurasi, tetapi dari kunci penyedia AI hanya yang sedang dipakai. [Apa yang dibukanya, dan berapa lama](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Satu kunci organisasi mengenkripsi konfigurasi semua tim, atau satu kunci per tim bila [isolasi tim](/id/docs/config-storage#team-isolation) aktif. Server hanya menyimpan ciphertext. Server tidak pernah memegang satu pun dari kunci ini, rahasia pembuka milik anggota, atau kunci privat anggota, sehingga tidak dapat mendekripsi konfigurasi. Layanan perintah yang di-hosting membuka bagian-bagian konfigurasi di memori kerjanya selama bekerja. Untuk obrolan AI, itu adalah seluruh konfigurasi, tetapi dari kunci penyedia AI hanya yang sedang dipakai. [Apa yang dibukanya, dan berapa lama](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Siapa dapat melihat apa
 

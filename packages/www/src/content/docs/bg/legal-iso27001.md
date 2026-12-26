@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: bg
-sourceHash: "825299a63cd083ed"
+sourceHash: "9f91578fcb39bec5"
 ---
 
 ISO/IEC 27001:2022 е международният стандарт за системи за управление на сигурността на информацията (СУСИ). Източник: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -79,6 +79,7 @@ Rediacc е една съставна част от техническите ко
 | Срок на SSH пропуска (дни) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Отключване само с ключ за достъп | `config.requirePasskey` | A.8.5 |
 | Отделен ключ за одобрения | `config.requireSeparateApprovalKey` | A.8.2 |
+| Изолация на екипите | `config.teamIsolation` | A.5.15 |
 | Лице за контакт по сигурността | `notice.securityContact` | A.5.24 |
 
 ## Свързани теми

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Securitatea organizației
@@ -161,7 +161,7 @@ Cardul Listă de verificare a securității enumeră protecțiile pe care o pres
 - autentificare cu doi factori pentru fiecare proprietar și administrator;
 - domenii de invitare stabilite.
 
-Un rând este gata, de făcut, încă indisponibil (o protecție pe care Rediacc nu o oferă deocamdată, cum ar fi autentificarea unică, SCIM, domeniile verificate, o listă de IP-uri permise sau un export de audit) sau nu se aplică (un rând despre spațiul de configurații într-o organizație fără spațiu de configurații). Scorul este ponderea îndeplinită raportată la ponderea aplicabilă, din 100, pentru rânduri și pentru fiecare setare de nivel; o setare de nivel contează ca îndeplinită la pragul Întărit sau mai strict.
+Un rând este gata, de făcut, încă indisponibil (o protecție pe care Rediacc nu o oferă deocamdată, cum ar fi o listă de IP-uri permise sau un export de audit) sau nu se aplică (un rând despre spațiul de configurații într-o organizație fără spațiu de configurații, ori izolarea echipelor într-o organizație care nu a trecut niciodată la ea, deoarece trecerea nu este disponibilă în această versiune). [Autentificarea unică](/ro/docs/single-sign-on), SCIM și domeniile verificate sunt opționale: fiecare este gata odată ce este folosită, nu se aplică înainte și nu schimbă scorul. Scorul este ponderea îndeplinită raportată la ponderea aplicabilă, din 100, pentru rânduri și pentru fiecare setare de nivel; o setare de nivel contează ca îndeplinită la pragul Întărit sau mai strict.
 
 ## Modificări reținute
 

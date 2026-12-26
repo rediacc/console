@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: sl
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Ta list navaja, kaj finančni subjekt po [Uredbi (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) običajno prepiše v svoj register informacij o tretjem ponudniku storitev IKT (Izvedbena uredba (EU) 2024/2956, predloge B_02.02, B_05.01 in B_05.02). Navaja, kaj Rediacc zagotavlja danes. Postavke, ki so načrtovane in še niso na voljo, so označene kot načrtovane. Razvrstitev storitve, ocena kritičnosti in sam register ostanejo pri finančnem subjektu. Za regulativno preslikavo glejte [NIS2 in DORA](/sl/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ Ponudnik modela, ki ga stranka poveže s Pomočnikom UI ali s svojim agentom UI,
 | Sprememba cene | Vsaj 30 dni (mesečno plačilo) ali 60 dni (letno plačilo) pred obračunskim obdobjem, v katerem velja |
 | Odprava bistvene kršitve pred odpovedjo | 30 dni po obvestilu v besedilni obliki |
 | Izvoz podatkov uporabniškega računa po prenehanju | V 30 dneh, nato izbris iz aktivnih sistemov |
-| Varnostni incident pri Rediacc | Zgodnje opozorilo v 24 urah in priglasitev v 72 urah, oboje šteto od trenutka, ko je Rediacc za incident izvedel, ter končno poročilo v enem mesecu po priglasitvi. Glejte [Odziv na varnostne incidente](/sl/docs/security-incident-response). |
+| Varnostni incident pri Rediacc | Zgodnje opozorilo v 24 urah in priglasitev v 72 urah od trenutka, ko Rediacc izve za incident. Končno poročilo v enem mesecu po priglasitvi, pri aktivno izkoriščani ranljivosti pa v 14 dneh po tem, ko je na voljo popravni ali omilitveni ukrep. Glejte [Odziv na varnostne incidente](/sl/docs/security-incident-response). |
 
-Prvo obvestilo po najboljših močeh v 4 urah po tem, ko Rediacc izve za incident, za organizacije s profilom DORA je načrtovano in še ni na voljo. Ostane prizadevanje po najboljših močeh in ne zagotovilo, dokler ne obstajata imenovani nadomestni sodelavec in druga pot obveščanja. Dokler ni na voljo, za vsako organizacijo velja zgodnje opozorilo v 24 urah.
+Rediacc si po najboljših močeh prizadeva organizacijam s podpisanim dodatkom DORA poslati prvo obvestilo v 4 urah po tem, ko izve za incident. To ostaja prizadevanje po najboljših močeh in ne zagotovilo, dokler ne obstajata imenovani nadomestni sodelavec in druga pot obveščanja. Za vsako organizacijo velja zgodnje opozorilo v 24 urah.
 
 ## Pravo, ki se uporablja
 
@@ -93,14 +93,7 @@ Za Pogoje uporabe velja pravo Republike Estonije. Ob upoštevanju določb Pogoje
 | Varnostni incidenti in prijave ranljivosti | [security@rediacc.com](mailto:security@rediacc.com) |
 | Vprašanja o pogodbi, varstvu podatkov in podizvajalcih | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Obvestila podjetja Rediacc o incidentih prejmejo lastniki, skrbniki in varnostni stik prizadete organizacije v portalu in po e-pošti. Ločen naslov za stik po DORA za vsako organizacijo je načrtovan in še ni na voljo.
-
-### Načrtovano in še ni na voljo
-
-- Prvo obvestilo po najboljših močeh v 4 urah po seznanitvi za organizacije s profilom DORA.
-- Naslov za stik po DORA za vsako organizacijo kot prejemnik obvestil o incidentih.
-- Osnutki poročil o incidentih po DORA v predlogah Komisije za lastno poročanje finančnega subjekta.
-- Identifikacijski blok podjetja Rediacc (uradno ime, registrska številka, EUID, LEI, če ga ima), natisnjen na vsakem obvestilu o incidentu.
+Obvestila podjetja Rediacc o incidentih prejmejo lastniki in skrbniki prizadete organizacije v portalu in po e-pošti, njen varnostni stik pa po e-pošti. Ob podpisanem dodatku DORA prejme e-sporočilo tudi naslov za stik po DORA te organizacije, če je nastavljen. Vsako obvestilo navaja uradno ime in matično številko podjetja Rediacc za lastno poročilo finančnega subjekta.
 
 ### Kaj ostane pri finančnem subjektu
 

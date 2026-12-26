@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: fr
-sourceHash: "2e99d5a345f79c07"
-sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
+sourceHash: "367e2d8e5ac3e08f"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 Cette fiche reprend ce qu'une entité financière soumise au [règlement (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) reporte en général dans son registre d'informations sur un prestataire tiers de services TIC (règlement d'exécution (UE) 2024/2956, modèles B_02.02, B_05.01 et B_05.02). Elle décrit ce que Rediacc fournit aujourd'hui. Les éléments prévus mais pas encore livrés sont signalés comme planifiés. La classification du service, l'évaluation de criticité et le registre lui-même restent du ressort de l'entité financière. Pour la correspondance avec la réglementation, voir [NIS2 et DORA](/fr/docs/legal-nis2-dora).
@@ -77,9 +77,9 @@ Un fournisseur de modèle qu'un client connecte à l'Assistant IA ou à son prop
 | Changement de prix | Au moins 30 jours (mensuel) ou 60 jours (annuel) avant la période de facturation à laquelle il s'applique |
 | Correction d'un manquement grave avant résiliation | 30 jours après une notification sous forme textuelle |
 | Export des données du compte après résiliation | Sous 30 jours, puis suppression des systèmes actifs |
-| Incident de sécurité chez Rediacc | Alerte précoce sous 24 heures et notification sous 72 heures, les deux à compter de la prise de connaissance par Rediacc, puis rapport final dans un délai d'un mois après la notification. Voir [Réponse aux incidents de sécurité](/fr/docs/security-incident-response). |
+| Incident de sécurité chez Rediacc | Alerte précoce sous 24 heures et notification sous 72 heures à compter de la prise de connaissance par Rediacc. Rapport final dans un délai d'un mois après la notification, ou sous 14 jours après qu'une mesure corrective ou d'atténuation est disponible pour une vulnérabilité activement exploitée. Voir [Réponse aux incidents de sécurité](/fr/docs/security-incident-response). |
 
-Une première notification, au mieux, dans les 4 heures suivant la prise de connaissance par Rediacc, pour les organisations disposant d'un profil DORA, est planifiée mais pas encore livrée. Elle reste un engagement de moyens et non une garantie tant qu'un suppléant désigné et une seconde voie d'alerte n'existent pas. D'ici là, l'alerte précoce sous 24 heures s'applique à toutes les organisations.
+Rediacc fait de son mieux pour envoyer un premier avis dans les 4 heures suivant sa prise de connaissance aux organisations ayant un avenant DORA signé. Cela reste fait au mieux, sans garantie, tant qu'un suppléant désigné et une seconde voie d'alerte n'existent pas. L'alerte précoce sous 24 heures s'applique à toutes les organisations.
 
 ## Droit applicable
 
@@ -94,14 +94,7 @@ Les Conditions d'utilisation sont régies par le droit de la République d'Eston
 | Incidents de sécurité et signalements de vulnérabilités | [security@rediacc.com](mailto:security@rediacc.com) |
 | Questions sur le contrat, la protection des données et les sous-traitants | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Les notifications d'incident de Rediacc parviennent aux propriétaires, aux administrateurs et au contact de sécurité d'une organisation concernée, dans le portail et par e-mail. Une adresse de contact DORA distincte par organisation est planifiée mais pas encore livrée.
-
-### Planifié et pas encore livré
-
-- Une première notification, au mieux, sous 4 heures après la prise de connaissance pour les organisations disposant d'un profil DORA.
-- Une adresse de contact DORA par organisation comme destinataire des notifications d'incident.
-- Des brouillons de rapports d'incident DORA dans les modèles de la Commission, pour la propre déclaration de l'entité financière.
-- Le bloc d'identification de Rediacc (dénomination légale, code d'immatriculation, EUID, LEI s'il est détenu) imprimé sur chaque notification d'incident.
+Les avis d'incident de Rediacc parviennent aux propriétaires et aux admins d'une organisation concernée dans le portail et par e-mail, et à son contact sécurité par e-mail. Avec un avenant DORA signé, l'adresse de contact DORA de l'organisation, si elle est renseignée, reçoit aussi l'e-mail. Chaque avis désigne Rediacc par sa raison sociale et son numéro d'immatriculation, pour le rapport propre à l'entité financière.
 
 ### Ce qui reste du ressort de l'entité financière
 

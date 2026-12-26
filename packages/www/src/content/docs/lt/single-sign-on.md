@@ -1,6 +1,6 @@
 ---
 title: Bendrasis prisijungimas ir susietos paskyros
-description: Prisijunkite su Google, GitHub, Microsoft ar GitLab, susiekite šias paskyras su viena Rediacc paskyra ir sužinokite, kaip seansai priskiriami vienai organizacijai.
+description: "Prisijunkite su Google, GitHub, Microsoft ar GitLab arba per SAML ar LDAP savo infrastruktūroje įdiegtame serveryje, susiekite paskyras ir sužinokite, kaip seansai priskiriami vienai organizacijai."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Bendrasis prisijungimas ir susietos paskyros
@@ -56,3 +56,41 @@ Kiekvienas seansas priklauso vienai organizacijai, pasirenkamai prisijungiant. J
 - Į serverio atšauktą seansą atsakoma 401 `SESSION_REBIND`. Seansai, sukurti iki šio priskyrimo atsiradimo, turi prisijungti dar kartą.
 
 CLI šiuos atsakymus paverčia suprantamais pranešimais. Po tokio pranešimo vėl prisijunkite su `rdc auth login` arba pranešime pateiktu prisijungimo URL ir pakartokite komandą.
+
+## Organizacijos bendrasis prisijungimas
+
+Rediacc debesijoje organizacija gali leisti savo žmonėms prisijungti per savo pačios OpenID Connect teikėją. Bendrasis prisijungimas įeina į planus nuo Professional.
+
+1. Savininkas arba administratorius portale atveria **Bendrasis prisijungimas (SSO)** ir įveda teikėjo išdavėją, kliento ID ir kliento paslaptį.
+2. Prisijungimo URL pavadinimas tame pačiame puslapyje nustato adresą, kuriuo žmonės prisijungia: `/account/login/<name>`.
+
+Tame puslapyje taip pat patvirtinami organizacijos domenai naudojant TXT įrašą. SCIM, esantis planuose nuo Business, leidžia tapatybės teikėjui pridėti ir šalinti narius. Jo žetonai sukuriami per API, nes portale jiems dar nėra puslapio.
+
+## SAML ir LDAP savo infrastruktūroje įdiegtame serveryje
+
+Prie [savo infrastruktūroje įdiegto serverio](/lt/docs/on-premise) galima prisijungti per pačios įmonės SAML teikėją ar LDAP katalogą. Rediacc debesija nesiūlo nė vieno iš jų, o savo infrastruktūroje įdiegtas serveris nesiūlo socialinio prisijungimo. Bendrasis prisijungimas įeina į planus nuo Professional.
+
+Abiejų būdų nustatymus serveris skaito iš savo aplinkos kintamųjų. Jei nustatyti tik kai kurie privalomi kintamieji, serveris nepasileidžia, o žurnale nurodoma, ko trūksta. `rdc server install` sukurtas „compose“ failas šių kintamųjų neperduoda, todėl kiekvienas naudojamas kintamasis pridedamas į jo paslaugos `web` sąrašą `environment`.
+
+**SAML** reikia `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` ir `PUBLIC_SITE_URL`. Tada prisijungimo puslapyje rodomas mygtukas, vedantis pas teikėją. Teikėjas nustatomas šiomis reikšmėmis:
+
+| Nuostata pas teikėją | Reikšmė |
+|---|---|
+| Subjekto ID (Entity ID, audience) | `https://<server>/account/api/v1/auth/saml` |
+| Atsakymo adresas (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Parašas | Pasirašomas teiginys (assertion), ne tik atsakymas |
+| Name ID | Nuolatinis (persistent). El. pašto adresas ar laikinas (transient) ID atmetamas. |
+| Atributas | El. pašto adresas kaip `email` arba `mail` |
+
+**LDAP** reikia `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` ir `LDAP_BASE_DN`. Ryšys visada šifruojamas: `ldaps://` arba `ldap://` su `LDAP_START_TLS=true`. `LDAP_CA_CERT` nurodo privačią sertifikavimo įstaigą, o `LDAP_USER_FILTER` pakeičia paieškos filtrą. Jame turi būti `{username}`, kitaip serveris nepasileidžia. Prisijungimas yra užklausa `POST /account/api/v1/auth/ldap/login` su `username` ir `password`. Prisijungimo puslapyje tam nėra formos.
+
+Abiem būdams galioja tos pačios taisyklės:
+
+- Prisijungia tik serverio organizacijos nariai, todėl naujas žmogus pirmiausia pakviečiamas.
+- Pirmą kartą prisijungiant el. pašto adresas iš teikėjo ar katalogo susiejamas su nariu. Žmonės ten negali turėti galimybės patys pakeisti šio adreso.
+- Vėliau prisijungiant remiamasi nuolatiniu ID, todėl naujas vardas ar el. pašto adresas nieko nekeičia.
+- Seansas baigiasi praėjus 12 valandų nuo prisijungimo, ir galioja [prisijungimo duomenų užraktas](/lt/docs/single-sign-on#the-credential-lock).
+
+## Tapatybės priklauso vienam serveriui
+
+Savo infrastruktūroje įdiegtas serveris per pirmąjį SAML ar LDAP prisijungimą suteikia sau ID, ir jį turi kiekviena ten susieta tapatybė. Su Rediacc debesijos tapatybe niekada negalima prisijungti prie savo infrastruktūroje įdiegto serverio, ir atvirkščiai, net kai abu naudoja tą patį tapatybės teikėją. Žmogus, kuris naudojasi abiem, turi dvi atskiras paskyras.

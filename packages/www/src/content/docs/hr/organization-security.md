@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Sigurnost organizacije
@@ -161,7 +161,7 @@ Kartica Sigurnosni kontrolni popis navodi zaštite koje unaprijed zadana razina 
 - dvofaktorska autentifikacija za svakog vlasnika i administratora;
 - postavljene domene za pozivnice.
 
-Redak je u stanju: gotovo, treba napraviti, još nije dostupno (zaštita koju Rediacc zasad ne nudi, kao što su jedinstvena prijava, SCIM, potvrđene domene, popis dopuštenih IP adresa ili izvoz revizijskog dnevnika) ili nije primjenjivo (redak spremišta konfiguracija u organizaciji bez njega). Ocjena je udio ispunjene težine u primjenjivoj, od mogućih 100, za sve retke i sve postavke razina; postavka razine smatra se ispunjenom na donjoj granici razine Pojačana ili strože.
+Redak je u stanju: gotovo, treba napraviti, još nije dostupno (zaštita koju Rediacc zasad ne nudi, kao što su popis dopuštenih IP adresa ili izvoz revizijskog dnevnika) ili nije primjenjivo (redak spremišta konfiguracija u organizaciji bez njega ili izolacija timova u organizaciji koja nikad nije prešla na nju jer prijelaz nije dostupan u ovoj verziji). [Jedinstvena prijava](/hr/docs/single-sign-on), SCIM i potvrđene domene nisu obavezni: svaka od tih stavki gotova je kad se već koristi, prije toga nije primjenjiva i ne mijenja ocjenu. Ocjena je udio ispunjene težine u primjenjivoj, od mogućih 100, za sve retke i sve postavke razina; postavka razine smatra se ispunjenom na donjoj granici razine Pojačana ili strože.
 
 ## Zadržane promjene
 

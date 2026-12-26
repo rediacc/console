@@ -7,7 +7,7 @@ tags:
 subcategory: frameworks
 order: 2
 language: th
-sourceHash: "ed4ff540bf5ed343"
+sourceHash: "ca5d7eb3de3f5a5f"
 ---
 
 SOC 2 เป็นกรอบการรับรองของ AICPA ผู้ตรวจสอบจะทดสอบว่าการควบคุมขององค์กรได้ผลตาม Trust Services Criteria ห้าด้านหรือไม่ ได้แก่ความปลอดภัย ความพร้อมใช้งาน ความถูกต้องสมบูรณ์ของการประมวลผล การรักษาความลับ และความเป็นส่วนตัว อ้างอิง: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -79,6 +79,7 @@ Rediacc ไม่มีรายงาน SOC 2 สำหรับเครื�
 | ระยะเวลาของบัตรผ่าน SSH (วัน) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | ต้องใช้พาสคีย์เพื่อปลดล็อก | `config.requirePasskey` | CC6.1 |
 | คีย์อนุมัติแยกต่างหาก | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| การแยกทีม | `config.teamIsolation` | CC6.1, CC6.3 |
 | ผู้ติดต่อด้านความปลอดภัย | `notice.securityContact` | CC7.3 |
 
 ## ที่เกี่ยวข้อง

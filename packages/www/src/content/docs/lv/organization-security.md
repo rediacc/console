@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Organizācijas drošība
@@ -161,7 +161,7 @@ Kartītē Drošības kontrolsaraksts uzskaitīti aizsardzības pasākumi, ko sag
 - divu faktoru autentifikācija katram īpašniekam un administratoram;
 - iestatīti uzaicināmie domēni.
 
-Rindas stāvoklis ir Izdarīts, Jāizdara, Vēl nav pieejams (aizsardzība, ko Rediacc pagaidām nepiedāvā, piemēram, vienotā pierakstīšanās, SCIM, verificēti domēni, IP atļauto saraksts vai audita eksports) vai Nav attiecināms (konfigurāciju krātuves rinda organizācijā bez konfigurāciju krātuves). Vērtējums rāda, cik no 100 punktiem ir sasniegts: izpildīto prasību svaru dala ar visu attiecināmo prasību svaru, ieskaitot rindas un visus līmeņu iestatījumus. Līmeņa iestatījums skaitās izpildīts, ja tas atbilst līmeņa Pastiprināts minimumam vai ir stingrāks.
+Rindas stāvoklis ir Izdarīts, Jāizdara, Vēl nav pieejams (aizsardzība, ko Rediacc pagaidām nepiedāvā, piemēram, IP atļauto saraksts vai audita eksports) vai Nav attiecināms (konfigurāciju krātuves rinda organizācijā bez konfigurāciju krātuves vai komandu izolācija organizācijā, kas uz to nekad nav pārgājusi, jo šajā versijā pāreja nav pieejama). [Vienotā pierakstīšanās](/lv/docs/single-sign-on), SCIM un verificēti domēni nav obligāti: katrs skaitās izpildīts, tiklīdz to izmanto, pirms tam nav attiecināms un nemaina vērtējumu. Vērtējums rāda, cik no 100 punktiem ir sasniegts: izpildīto prasību svaru dala ar visu attiecināmo prasību svaru, ieskaitot rindas un visus līmeņu iestatījumus. Līmeņa iestatījums skaitās izpildīts, ja tas atbilst līmeņa Pastiprināts minimumam vai ir stingrāks.
 
 ## Aizturētās izmaiņas
 

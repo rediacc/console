@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Bezpieczeństwo organizacji
@@ -175,7 +175,7 @@ Karta Lista kontrolna bezpieczeństwa wymienia zabezpieczenia, których żaden g
 - uwierzytelnianie dwuskładnikowe u każdego właściciela i administratora;
 - ustawione domeny zaproszeń.
 
-Wiersz ma stan: gotowe, do zrobienia, jeszcze niedostępne (zabezpieczenie, którego Rediacc na razie nie oferuje, takie jak logowanie jednokrotne, SCIM, zweryfikowane domeny, lista dozwolonych adresów IP lub eksport audytu) albo nie dotyczy (wiersz magazynu konfiguracji w organizacji, która go nie ma). Wynik to suma wag spełnionych pozycji podzielona przez sumę wag pozycji, które mają zastosowanie, w skali do 100, obejmująca wiersze i każde ustawienie poziomu. Ustawienie poziomu liczy się jako spełnione przy minimum poziomu Wzmocniony lub ostrzejszym.
+Wiersz ma stan: gotowe, do zrobienia, jeszcze niedostępne (zabezpieczenie, którego Rediacc na razie nie oferuje, takie jak lista dozwolonych adresów IP lub eksport audytu) albo nie dotyczy (wiersz magazynu konfiguracji w organizacji, która go nie ma, lub izolacja zespołów w organizacji, która nigdy na nią nie przeszła, ponieważ przejście nie jest dostępne w tej wersji). [Logowanie jednokrotne](/pl/docs/single-sign-on), SCIM i zweryfikowane domeny są opcjonalne: każda z tych pozycji jest gotowa, gdy jest używana, wcześniej nie dotyczy i nie zmienia wyniku. Wynik to suma wag spełnionych pozycji podzielona przez sumę wag pozycji, które mają zastosowanie, w skali do 100, obejmująca wiersze i każde ustawienie poziomu. Ustawienie poziomu liczy się jako spełnione przy minimum poziomu Wzmocniony lub ostrzejszym.
 
 ## Wstrzymane zmiany
 <!-- proof: governance -->

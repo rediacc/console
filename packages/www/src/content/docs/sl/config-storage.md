@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: sl
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Shramba konfiguracij
@@ -17,7 +17,7 @@ Shramba konfiguracij ohranja konfiguracije CLI organizacije usklajene med naprav
 
 ## Kako deluje
 
-- **Ključ organizacije.** Privzeto en ključ šifrira konfiguracije vseh ekip. Vsak član ima zapečateno kopijo.
+- **Ključ organizacije.** En ključ šifrira konfiguracije vseh ekip, razen če je vklopljena [izolacija ekip](#team-isolation). Vsak član ima zapečateno kopijo.
 - **Načini odklepanja.** Ključ za odklepanje, to je ključ za dostop, ki odpre trezor, ali obnovitvena koda. Konfiguracijo odpre kateri koli od njiju.
 - **Ključi za odobritve.** Kateri koli ključ za dostop. Podpisuje nevarne ukaze in nikoli ne odpre konfiguracije.
 
@@ -90,13 +90,34 @@ Ko drug član objavi spremembo, portal za novo različico izve v petih minutah a
 
 ## Izolacija ekip
 
-Prehod na ločen trezor za vsako ekipo v tej različici ni na voljo.
+Privzeto si konfiguracije vseh ekip delijo en ključ organizacije, strežnik pa odloča, kdo sme brati konfiguracije katere ekipe. Ko je izolacija ekip vklopljena, ima vsaka ekipa svojo shrambo konfiguracij in svoj ključ, zato član ene ekipe nima ključa do konfiguracij druge ekipe.
 
-Lastnik organizacije lahko vsaki ekipi da lastno shrambo konfiguracij in ključ. Lastnik to potrdi s ključem za dostop in nato pusti stran odprto, medtem ko brskalnik vse shranjene različice konfiguracij vsake ekipe prestavi pod novi ključ te ekipe. Na koncu se enkrat prikaže komplet za obnovitev, ki odpre vse nove shrambe. Kdor je imel ključ organizacije pred spremembo, ga obdrži, zato ostane to, kar je že zajel, berljivo. Izolacija ščiti, kar se zapiše pozneje.
+Prehod organizacije na eno shrambo za vsako ekipo v tej različici ni na voljo. Organizacija, ki je prešla že prej, obdrži shrambe ekip in se lahko vrne nazaj.
+
+### Kaj vidijo člani
+
+- **Portal.** Naslednje odklepanje odpre shrambe ekip, v katerih je član. Ko član neko shrambo odpre prvič, portal zahteva kodo njenega trezorja, ki jo lastnik ali skrbnik prebere po telefonu ali osebno.
+- **CLI.** Prvi ukaz po spremembi sporoči, da se je konfiguracija preselila. Če naprava že ima dostop do shrambe ekipe, zadošča, da se ukaz znova zažene. Sicer sporočilo pokaže ukaz `rdc vault enable`, ki ga je treba zagnati.
+
+### Izklop
+
+To lahko naredi samo lastnik, na `/account/config-storage/isolation` v portalu z možnostjo **Izklopi izolacijo ekip**. Brskalnik vse shranjene različice premakne nazaj v shrambo organizacije in izbriše shrambe ekip. Lastnik najprej vnese kodo vsakega člana, ki je imel samo shrambo ekipe. Stran nato pokaže povezavo, s katero ti člani odprejo shrambo organizacije.
+
+Dokler selitev ni končana, so konfiguracije ekip samo za branje. Če se zavihek zapre, znova odprite stran: nadaljuje s preostalimi ekipami.
+
+### Česa ne ščiti
+
+- **Starejše kopije.** Kdor je imel pred spremembo ključ organizacije, lahko še vedno odpre kopije, narejene pred njo, na primer predpomnilnik brez povezave ali varnostno kopijo. Izolacija ščiti, kar je zapisano pozneje.
+- **Konfiguracija na ravni organizacije.** Ni izolirana, zato vanjo ne spada skrivnost, ki je ena ekipa ne sme videti.
+- **Lastniki in skrbniki.** Odprejo lahko shrambo vsake ekipe.
+- **Sovražen strežnik.** Streže kodo portala, zato bi lahko prebral, kar dešifrira brskalnik.
+
+Po spremembi [zamenjajte ključ organizacije](/sl/docs/config-storage-keys#change-the-organization-key), da stari ključ nekdanjih članov ne bo več odpiral konfiguracije na ravni organizacije.
 
 ## Še ni na voljo
 
-Izbira druge privzete konfiguracije v portalu še ni na voljo. Dokler izolacija ekip ni vklopljena, si konfiguracije vseh ekip delijo en ključ organizacije, omejitev po ekipah pa je nadzor dostopa na strani strežnika in ne kriptografska izolacija.
+- Izbira druge privzete konfiguracije v portalu.
+- Prehod organizacije na eno shrambo konfiguracij za vsako ekipo.
 
 ## Povezane strani
 

@@ -1,6 +1,6 @@
 ---
 title: Egyszeri bejelentkezés és összekapcsolt fiókok
-description: Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, ezek összekapcsolása egyetlen Rediacc-fiókkal, és a munkamenetek egy szervezethez kötése.
+description: "Bejelentkezés Google-, GitHub-, Microsoft- vagy GitLab-fiókkal, illetve saját üzemeltetésű kiszolgálón SAML vagy LDAP használatával, a fiókok összekapcsolása, és a munkamenetek egy szervezethez kötése."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Egyszeri bejelentkezés és összekapcsolt fiókok
@@ -56,3 +56,41 @@ Minden munkamenet egy szervezethez tartozik, amelyet a bejelentkezéskor válasz
 - A kiszolgáló által visszavont munkamenet 401 `SESSION_REBIND` választ ad. A kötés bevezetése előtt létrehozott munkameneteknél még egyszer be kell jelentkezni.
 
 A CLI ezeket a válaszokat érthető üzenetekké alakítja. Ilyen üzenet után jelentkezzen be újra az `rdc auth login` paranccsal vagy az üzenetben lévő bejelentkezési URL-en, majd ismételje meg a parancsot.
+
+## Egy szervezet egyszeri bejelentkezése
+
+A Rediacc felhőben egy szervezet a saját OpenID Connect-szolgáltatóján keresztül jelentkeztetheti be a munkatársait. Az egyszeri bejelentkezés a Professional csomagtól felfelé része a csomagoknak.
+
+1. Egy tulajdonos vagy adminisztrátor megnyitja a portálon az **Egyszeri bejelentkezés** oldalt, és megadja a szolgáltató kibocsátóját, ügyfélazonosítóját és ügyféltitkát.
+2. Az ugyanezen az oldalon lévő bejelentkezési URL neve határozza meg a címet, ahol a felhasználók bejelentkeznek: `/account/login/<name>`.
+
+Az oldal a szervezet domainjeit is ellenőrzi egy TXT-rekorddal. A SCIM a Business csomagtól felfelé érhető el, és lehetővé teszi, hogy az identitásszolgáltató tagokat vegyen fel és távolítson el. A tokenjei az API-n keresztül hozhatók létre, mert a portálon még nincs hozzájuk oldal.
+
+## SAML és LDAP saját üzemeltetésű kiszolgálón
+
+A [saját üzemeltetésű kiszolgáló](/hu/docs/on-premise) a vállalat saját SAML-szolgáltatóján vagy LDAP-címtárán keresztül is be tudja jelentkeztetni a felhasználókat. A Rediacc felhő egyiket sem kínálja, a saját üzemeltetésű kiszolgáló pedig nem kínál közösségi bejelentkezést. Az egyszeri bejelentkezés a Professional csomagtól felfelé része a csomagoknak.
+
+A kiszolgáló mindkettő beállításait a környezeti változóiból olvassa ki. Ha a kötelező változóknak csak egy része van megadva, a kiszolgáló nem indul el, és a napló megnevezi, mi hiányzik. Az `rdc server install` által létrehozott compose fájl nem adja tovább ezeket a változókat, ezért minden használt változót fel kell venni a `web` szolgáltatás `environment` listájába.
+
+A **SAML** használatához a `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` és `PUBLIC_SITE_URL` változó szükséges. A bejelentkezési oldalon ekkor megjelenik egy gomb, amely a szolgáltatóhoz vezet. A szolgáltatónál a következő értékeket kell beállítani:
+
+| Beállítás a szolgáltatónál | Érték |
+|---|---|
+| Entitásazonosító (audience) | `https://<server>/account/api/v1/auth/saml` |
+| A válasz címe (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Aláírás | Az assertion is alá van írva, nem csak a válasz |
+| Name ID | Állandó (persistent). Az e-mail-cím vagy az átmeneti azonosító elutasításra kerül. |
+| Attribútum | Az e-mail-cím, `email` vagy `mail` néven |
+
+Az **LDAP** használatához az `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` és `LDAP_BASE_DN` változó szükséges. A kapcsolat mindig titkosított: `ldaps://`, vagy `ldap://` az `LDAP_START_TLS=true` beállítással. Az `LDAP_CA_CERT` egy saját hitelesítésszolgáltatót ad meg, az `LDAP_USER_FILTER` pedig a keresési szűrőt cseréli le. A szűrőnek tartalmaznia kell a `{username}` helyőrzőt, különben a kiszolgáló nem indul el. A bejelentkezés egy kérés: `POST /account/api/v1/auth/ldap/login` a `username` és a `password` mezővel. A bejelentkezési oldalon nincs hozzá űrlap.
+
+A szabályok mindkettőnél azonosak:
+
+- Csak a kiszolgáló szervezetének tagjai jelentkezhetnek be, ezért az új személyt előbb meg kell hívni.
+- Az első bejelentkezés a szolgáltatótól vagy a címtárból származó e-mail-címet egy taghoz rendeli. A felhasználóknak nem szabad tudniuk ott maguknak módosítani ezt a címet.
+- A későbbi bejelentkezések az állandó azonosítón alapulnak, így egy új név vagy e-mail-cím semmit sem változtat.
+- A munkamenet 12 órával a bejelentkezés után ér véget, és érvényes [a hitelesítő adatok zárolása](/hu/docs/single-sign-on#the-credential-lock).
+
+## Az identitások egyetlen kiszolgálóhoz tartoznak
+
+A saját üzemeltetésű kiszolgáló az első SAML- vagy LDAP-bejelentkezéskor azonosítót ad magának, és minden ott összekapcsolt identitás hordozza azt. A Rediacc felhőből származó identitás soha senkit nem jelentkeztet be saját üzemeltetésű kiszolgálón, és fordítva sem, még akkor sem, ha mindkettő ugyanazt az identitásszolgáltatót használja. Aki mindkettőt használja, két külön fiókkal rendelkezik.

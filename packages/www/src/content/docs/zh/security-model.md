@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: zh
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # 安全模型
@@ -18,7 +18,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 ## 基本规则
 
-一个组织密钥加密每个团队的配置。服务器只存储密文。它从不持有组织密钥、成员的解锁密钥或成员的私钥，所以无法解密配置。托管命令服务在工作期间会在其工作内存中打开配置的部分内容。对于 AI 聊天，打开的是整个配置，但 AI 提供商的密钥只打开正在使用的那一个。[它打开什么、打开多久](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)。
+一个组织密钥加密每个团队的配置；开启[团队隔离](/zh/docs/config-storage#team-isolation)时，则每个团队一个密钥。服务器只存储密文。它从不持有这些密钥中的任何一个、成员的解锁密钥或成员的私钥，所以无法解密配置。托管命令服务在工作期间会在其工作内存中打开配置的部分内容。对于 AI 聊天，打开的是整个配置，但 AI 提供商的密钥只打开正在使用的那一个。[它打开什么、打开多久](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)。
 
 ## 谁能看到什么
 

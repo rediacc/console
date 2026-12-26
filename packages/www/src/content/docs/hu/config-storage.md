@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: hu
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Konfigurációtár
@@ -17,7 +17,7 @@ A konfigurációtár szinkronban tartja a szervezet CLI-konfigurációit az eszk
 
 ## Hogyan működik
 
-- **Szervezeti kulcs.** Alapértelmezés szerint egyetlen kulcs titkosítja minden csapat konfigurációit. Minden tagnak van egy lepecsételt másolata.
+- **Szervezeti kulcs.** Egyetlen kulcs titkosítja minden csapat konfigurációit, kivéve, ha a [csapatelkülönítés](#team-isolation) be van kapcsolva. Minden tagnak van egy lepecsételt másolata.
 - **Feloldási módok.** Egy feloldókulcs, vagyis egy passkey, amely megnyitja a széfet, vagy a helyreállítási kód. Bármelyik megnyitja a konfigurációt.
 - **Jóváhagyó kulcsok.** Bármilyen passkey. A veszélyes parancsokat írja alá, a konfigurációt sosem nyitja meg.
 
@@ -90,13 +90,34 @@ Ha egy másik tag feltölt, a portál öt percen belül, fókuszba kerüléskor 
 
 ## Csapatelkülönítés
 
-A csapatonkénti külön széfre való átállás ebben a verzióban nem érhető el.
+Alapértelmezés szerint minden csapat konfigurációi egyetlen szervezeti kulcson osztoznak, és a kiszolgáló dönti el, ki melyik csapatét olvashatja. Bekapcsolt csapatelkülönítéssel minden csapatnak saját konfigurációtára és saját kulcsa van, így egy csapat tagja nem birtokol kulcsot egy másik csapat konfigurációihoz.
 
-A szervezet tulajdonosa minden csapatnak saját konfigurációtárat és kulcsot adhat. A tulajdonos passkey-vel erősíti meg, majd nyitva tartja az oldalt, amíg a böngésző minden csapat konfigurációinak összes mentett verzióját az adott csapat új kulcsa alá helyezi. A végén egyszer megjelenik egy helyreállítási készlet, amely minden új tárat megnyit. Aki a módosítás előtt birtokolta a szervezeti kulcsot, az megtartja, így amit már megszerzett, az olvasható marad; az elkülönítés az ezután írtakat védi.
+Egy szervezet átállítása csapatonkénti külön tárra ebben a verzióban nem érhető el. A korábban átállt szervezet megtartja a csapattárait, és visszaállhat.
+
+### Mit látnak a tagok
+
+- **Portál.** A következő feloldás megnyitja a tag csapatainak tárait. Amikor a tag először nyit meg egy tárat, a portál a tár széfkódját kéri, amelyet egy tulajdonos vagy adminisztrátor olvas fel telefonon vagy személyesen.
+- **CLI.** A változás utáni első parancs jelzi, hogy a konfiguráció átkerült. Ha az eszköz már hozzáfér a csapat tárához, elég újra futtatni a parancsot. Ellenkező esetben az üzenet megmutatja a futtatandó `rdc vault enable` parancsot.
+
+### Kikapcsolás
+
+Ezt csak tulajdonos teheti meg, a portál `/account/config-storage/isolation` oldalán a **Csapatelkülönítés kikapcsolása** gombbal. A böngésző minden mentett verziót visszavisz a szervezet tárába, és törli a csapattárakat. A tulajdonos először beírja minden olyan tag kódját, akinek csak csapattára volt. Az oldal ezután megmutatja azt a hivatkozást, amellyel ezek a tagok megnyithatják a szervezet tárát.
+
+A csapatkonfigurációk az átvitel befejezéséig csak olvashatók. Ha a lap bezárul, nyissa meg újra az oldalt: a hátralévő csapatokkal folytatja.
+
+### Amit nem véd
+
+- **Korábbi másolatok.** Aki a változtatás előtt birtokolta a szervezeti kulcsot, továbbra is meg tudja nyitni az előtte készült másolatokat, például egy offline gyorsítótárat vagy biztonsági mentést. Az elkülönítés azt védi, amit ezután írnak.
+- **A szervezeti szintű konfiguráció.** Ez nincs elkülönítve, ezért olyan titok, amelyet valamelyik csapat nem láthat, nem való bele.
+- **Tulajdonosok és adminisztrátorok.** Minden csapattárat meg tudnak nyitni.
+- **Ellenséges kiszolgáló.** Ez szolgálja ki a portál kódját, így elolvashatná, amit a böngésző visszafejt.
+
+A változtatás után [cserélje le a szervezeti kulcsot](/hu/docs/config-storage-keys#change-the-organization-key), hogy a volt tagok régi kulcsa már ne nyissa meg a szervezeti szintű konfigurációt.
 
 ## Még nem érhető el
 
-Másik alapértelmezett konfiguráció kiválasztása a portálon még nem érhető el. Amíg a csapatelkülönítés nincs bekapcsolva, minden csapat konfigurációi egy közös szervezeti kulcson osztoznak, a csapatokra szűkítés pedig kiszolgálóoldali hozzáférés-szabályozás, nem kriptográfiai elkülönítés.
+- Másik alapértelmezett konfiguráció választása a portálon.
+- Egy szervezet átállítása csapatonként egy konfigurációtárra.
 
 ## Kapcsolódó oldalak
 

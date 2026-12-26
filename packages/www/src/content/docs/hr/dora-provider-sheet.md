@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: hr
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Ovaj list navodi što financijski subjekt na koji se primjenjuje [Uredba (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) obično prepisuje u svoj registar informacija o trećoj strani pružatelju IKT usluga (Provedbena uredba (EU) 2024/2956, obrasci B_02.02, B_05.01 i B_05.02). Navodi ono što Rediacc danas pruža. Stavke koje su planirane, a još nisu isporučene, označene su kao planirane. Razvrstavanje usluge, procjena kritičnosti i sam registar ostaju na financijskom subjektu. Za pregled u odnosu na propise pogledajte [NIS2 i DORA](/hr/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ Pružatelj modela kojeg kupac poveže s AI asistentom ili s vlastitim AI agentom
 | Promjena cijene | Najmanje 30 dana (mjesečno) ili 60 dana (godišnje) prije obračunskog razdoblja u kojem se primjenjuje |
 | Otklanjanje bitne povrede prije raskida ugovora | 30 dana od obavijesti u tekstualnom obliku |
 | Izvoz podataka korisničkog računa nakon prestanka ugovora | U roku od 30 dana, a zatim brisanje iz aktivnih sustava |
-| Sigurnosni incident u tvrtki Rediacc | Rano upozorenje u roku od 24 sata i obavijest u roku od 72 sata, oboje od trenutka kad Rediacc sazna za incident, te završno izvješće u roku od mjesec dana od obavijesti. Pogledajte [Odgovor na sigurnosne incidente](/hr/docs/security-incident-response). |
+| Sigurnosni incident u tvrtki Rediacc | Rano upozorenje u roku od 24 sata i obavijest u roku od 72 sata od trenutka kad Rediacc sazna za incident. Završno izvješće u roku od mjesec dana od obavijesti ili, za ranjivost koja se aktivno iskorištava, u roku od 14 dana nakon što je dostupna korektivna mjera ili mjera ublažavanja. Pogledajte [Odgovor na sigurnosne incidente](/hr/docs/security-incident-response). |
 
-Prva obavijest prema najboljim mogućnostima u roku od 4 sata od trenutka kad Rediacc sazna za incident, za organizacije s profilom DORA, planirana je i nije isporučena. Ostaje nastojanje prema najboljim mogućnostima, a ne jamstvo, dok ne postoje imenovana zamjenska osoba i drugi kanal za uzbunjivanje. Dok to ne bude isporučeno, na svaku se organizaciju primjenjuje rano upozorenje u roku od 24 sata.
+Rediacc prema najboljim mogućnostima nastoji organizacijama s potpisanim dodatkom o DORA-i poslati prvu obavijest u roku od 4 sata od trenutka kad sazna za incident. To ostaje nastojanje prema najboljim mogućnostima, a ne jamstvo, dok ne postoje imenovana zamjenska osoba i drugi kanal za uzbunjivanje. Na svaku se organizaciju primjenjuje rano upozorenje u roku od 24 sata.
 
 ## Mjerodavno pravo
 
@@ -93,14 +93,7 @@ Uvjeti korištenja uređeni su pravom Republike Estonije. Podložno odredbama Uv
 | Sigurnosni incidenti i prijave ranjivosti | [security@rediacc.com](mailto:security@rediacc.com) |
 | Pitanja o ugovoru, zaštiti podataka i podizvođačima | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Obavijesti o incidentima tvrtke Rediacc stižu vlasnicima, administratorima i sigurnosnom kontaktu pogođene organizacije na portalu i e-poštom. Zasebna kontaktna adresa za DORA-u po organizaciji planirana je i nije isporučena.
-
-### Planirano i neisporučeno
-
-- Prva obavijest prema najboljim mogućnostima u roku od 4 sata od saznanja za organizacije s profilom DORA.
-- Kontaktna adresa za DORA-u po organizaciji kao primatelj obavijesti o incidentima.
-- Nacrti izvješća o incidentima prema DORA-i u obrascima Komisije, za vlastito izvješćivanje financijskog subjekta.
-- Identifikacijski podaci tvrtke Rediacc (pravni naziv, registarski broj, EUID, LEI ako postoji) ispisani na svakoj obavijesti o incidentu.
+Obavijesti o incidentima tvrtke Rediacc stižu vlasnicima i administratorima pogođene organizacije na portalu i e-poštom, a njezin sigurnosni kontakt dobiva ih e-poštom. Uz potpisan dodatak o DORA-i, e-poštu dobiva i kontaktna adresa organizacije za DORA-u, ako je postavljena. Svaka obavijest navodi Rediacc s pravnim nazivom i registarskim brojem, za vlastito izvješćivanje financijskog subjekta.
 
 ### Što ostaje na financijskom subjektu
 

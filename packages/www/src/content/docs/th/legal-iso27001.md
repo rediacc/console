@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: th
-sourceHash: "825299a63cd083ed"
+sourceHash: "9f91578fcb39bec5"
 ---
 
 ISO/IEC 27001:2022 เป็นมาตรฐานสากลสำหรับระบบบริหารจัดการความมั่นคงปลอดภัยสารสนเทศ (ISMS) อ้างอิง: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
@@ -80,6 +80,7 @@ Rediacc เป็นองค์ประกอบหนึ่งของมา
 | ระยะเวลาของบัตรผ่าน SSH (วัน) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | ต้องใช้พาสคีย์เพื่อปลดล็อก | `config.requirePasskey` | A.8.5 |
 | คีย์อนุมัติแยกต่างหาก | `config.requireSeparateApprovalKey` | A.8.2 |
+| การแยกทีม | `config.teamIsolation` | A.5.15 |
 | ผู้ติดต่อด้านความปลอดภัย | `notice.securityContact` | A.5.24 |
 
 ## ที่เกี่ยวข้อง

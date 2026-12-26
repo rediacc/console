@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: hu
-sourceHash: "2a70d2b640cfd757"
+sourceHash: "1f72a8885fc43081"
 ---
 
 # A konfigurációtár biztonsága
@@ -19,7 +19,7 @@ A konfigurációtár úgy épül fel, hogy a kiszolgálón tárolt adatok feltö
 
 A tárolt konfigurációk a kiszolgáló feltörése esetén is bizalmasak maradnak: a kiszolgáló nem birtokol szervezeti kulcsot, feloldó titkot és privát kulcsot. Minden konfiguráció a tárához, csapatához és verziójához van kötve, így a kiszolgáló nem cserélheti ki és nem módosíthatja észrevétlenül.
 
-A csapatokat alapértelmezés szerint **kiszolgálóoldali hozzáférés-szabályozás választja el, nem kriptográfiai elszigetelés**: egyetlen szervezeti kulcs titkosítja minden csapat konfigurációját, és a kiszolgáló érvényesíti, hogy egy tag mely csapatok konfigurációit olvashatja. A [csapatelkülönítéssel](/hu/docs/config-storage#team-isolation) minden csapat saját kulcsot kap.
+A csapatokat alapértelmezés szerint **kiszolgálóoldali hozzáférés-szabályozás választja el, nem kriptográfiai elszigetelés**: egyetlen szervezeti kulcs titkosítja minden csapat konfigurációját, és a kiszolgáló érvényesíti, hogy egy tag mely csapatok konfigurációit olvashatja. A [csapatelkülönítéssel](/hu/docs/config-storage#team-isolation) minden csapat saját kulcsot kap; egy szervezet átállítása erre ebben a verzióban nem érhető el.
 
 ## Amit semmilyen megoldás nem állíthat meg
 

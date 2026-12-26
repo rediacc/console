@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: hu
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Biztonsági modell
@@ -17,7 +17,7 @@ Ez az oldal leírja, mit véd a konfigurációtár, melyik kulcs mit nyit, hogya
 
 ## A szabály
 
-Egyetlen szervezeti kulcs titkosítja minden csapat konfigurációit. A kiszolgáló csak titkosított adatot tárol. Sosem birtokolja a szervezeti kulcsot, egy tag feloldó titkát vagy privát kulcsát, ezért nem tud konfigurációt visszafejteni. Az üzemeltetett parancsszolgáltatás működés közben a konfiguráció részeit nyitja meg a munkamemóriájában. Az AI-csevegésnél ez a teljes konfiguráció, de az AI-szolgáltatói kulcsok közül csak a használatban lévő. [Mit nyit meg, és mennyi időre](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Egyetlen szervezeti kulcs titkosítja minden csapat konfigurációit, vagy csapatonként egy kulcs, ha a [csapatelkülönítés](/hu/docs/config-storage#team-isolation) be van kapcsolva. A kiszolgáló csak titkosított adatot tárol. Sosem birtokolja e kulcsok egyikét sem, sem egy tag feloldó titkát vagy privát kulcsát, ezért nem tud konfigurációt visszafejteni. Az üzemeltetett parancsszolgáltatás működés közben a konfiguráció részeit nyitja meg a munkamemóriájában. Az AI-csevegésnél ez a teljes konfiguráció, de az AI-szolgáltatói kulcsok közül csak a használatban lévő. [Mit nyit meg, és mennyi időre](/hu/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Ki mit láthat
 

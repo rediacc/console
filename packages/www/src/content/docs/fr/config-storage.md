@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "1ee5ff3f323743c4"
-sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Stockage de configuration
@@ -18,7 +18,7 @@ Le stockage de configuration garde les configurations de la CLI d'une organisati
 
 ## Comment cela fonctionne
 
-- **Clé d'organisation.** Par défaut, une seule clé chiffre les configurations de toutes les équipes. Chaque membre détient une copie scellée.
+- **Clé d'organisation.** Une seule clé chiffre les configurations de toutes les équipes, sauf si l'[isolation par équipe](#team-isolation) est activée. Chaque membre détient une copie scellée.
 - **Moyens de déverrouillage.** Une clé de déverrouillage, c'est-à-dire une passkey qui ouvre le coffre-fort, ou le code de récupération. L'un comme l'autre ouvre la configuration.
 - **Clés d'approbation.** N'importe quelle passkey. Elle signe les commandes dangereuses et n'ouvre jamais la configuration.
 
@@ -91,13 +91,34 @@ Quand un autre membre fait un push, le portail apprend l'existence de la nouvell
 
 ## Isolation par équipe
 
-Le passage à un coffre par équipe n'est pas disponible dans cette version.
+Par défaut, les configurations de toutes les équipes partagent une même clé d'organisation, et le serveur décide qui lit quelle équipe. Avec l'isolation par équipe activée, chaque équipe a son propre magasin de configurations et sa propre clé, si bien qu'un membre d'une équipe ne détient aucune clé des configurations d'une autre équipe.
 
-Un propriétaire de l'organisation peut donner à chaque équipe son propre magasin de configurations et sa propre clé. Le propriétaire confirme avec une passkey, puis garde la page ouverte pendant que le navigateur déplace chaque version enregistrée des configurations de chaque équipe sous la nouvelle clé de cette équipe. Un kit de récupération s'affiche une seule fois à la fin et ouvre chaque nouveau magasin. Quiconque détenait la clé de l'organisation avant le changement la conserve, de sorte que ce qu'il a déjà capturé reste lisible ; l'isolation protège ce qui est écrit ensuite.
+Le passage d'une organisation à un magasin par équipe n'est pas disponible dans cette version. Une organisation qui y est passée auparavant conserve ses magasins d'équipe et peut revenir en arrière.
+
+### Ce que voient les membres
+
+- **Portail.** Le déverrouillage suivant ouvre les magasins des équipes du membre. Lorsque le membre ouvre un magasin pour la première fois, le portail demande son code du coffre, qu'un propriétaire ou un admin lit à voix haute au téléphone ou en personne.
+- **CLI.** La première commande après le changement signale que la configuration a été déplacée. Si l'appareil a déjà accès au magasin de l'équipe, il suffit de relancer la commande. Sinon, le message affiche la commande `rdc vault enable` à exécuter.
+
+### La désactiver
+
+Seul un propriétaire peut le faire, à l'adresse `/account/config-storage/isolation` dans le portail avec **Désactiver l'isolation des équipes**. Le navigateur replace chaque version enregistrée dans le magasin de l'organisation et supprime les magasins des équipes. Le propriétaire saisit d'abord le code de chaque membre qui n'avait qu'un magasin d'équipe. La page affiche ensuite le lien avec lequel ces membres ouvrent le magasin de l'organisation.
+
+Les configurations d'équipe sont en lecture seule jusqu'à la fin du déplacement. Si l'onglet se ferme, rouvrir la page : elle continue avec les équipes restantes.
+
+### Ce qu'elle ne protège pas
+
+- **Les copies antérieures.** Quiconque détenait la clé de l'organisation avant le changement peut encore ouvrir les copies faites avant celui-ci, comme un cache hors ligne ou une sauvegarde. L'isolation protège ce qui est écrit ensuite.
+- **La configuration au niveau de l'organisation.** Elle n'est pas isolée, un secret qu'une équipe ne doit pas voir n'y a donc pas sa place.
+- **Les propriétaires et les admins.** Ils peuvent ouvrir le magasin de chaque équipe.
+- **Un serveur hostile.** Il fournit le code du portail, il pourrait donc lire ce que le navigateur déchiffre.
+
+Après le changement, [changer la clé d'organisation](/fr/docs/config-storage-keys#change-the-organization-key), pour que l'ancienne clé des anciens membres n'ouvre plus la configuration au niveau de l'organisation.
 
 ## Pas encore disponible
 
-Le choix d'une autre configuration par défaut depuis le portail n'est pas encore disponible. Tant que l'isolation par équipe n'est pas activée, les configurations de toutes les équipes partagent une même clé d'organisation, et le cloisonnement par équipe est un contrôle d'accès côté serveur plutôt qu'une isolation cryptographique.
+- Le choix d'une autre configuration par défaut depuis le portail.
+- Le passage d'une organisation à un magasin de configurations par équipe.
 
 ## Voir aussi
 

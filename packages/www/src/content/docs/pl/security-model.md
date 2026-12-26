@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: pl
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Model bezpieczeństwa
@@ -17,7 +17,7 @@ Ta strona mówi, co chroni magazyn konfiguracji, który klucz co otwiera, jak za
 
 ## Zasada
 
-Jeden klucz organizacji szyfruje konfiguracje wszystkich zespołów. Serwer przechowuje tylko szyfrogram. Nigdy nie ma klucza organizacji, sekretu odblokowującego członka ani klucza prywatnego członka, więc nie może odszyfrować konfiguracji. Hostowana usługa poleceń podczas pracy otwiera w swojej pamięci operacyjnej części konfiguracji. Na potrzeby czatu AI jest to cała konfiguracja, ale z kluczy dostawców AI tylko ten używany. [Co otwiera i na jak długo](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Jeden klucz organizacji szyfruje konfiguracje wszystkich zespołów, a gdy włączona jest [izolacja zespołów](/pl/docs/config-storage#team-isolation), każdy zespół ma własny klucz. Serwer przechowuje tylko szyfrogram. Nigdy nie ma żadnego z tych kluczy, sekretu odblokowującego członka ani klucza prywatnego członka, więc nie może odszyfrować konfiguracji. Hostowana usługa poleceń podczas pracy otwiera w swojej pamięci operacyjnej części konfiguracji. Na potrzeby czatu AI jest to cała konfiguracja, ale z kluczy dostawców AI tylko ten używany. [Co otwiera i na jak długo](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kto co widzi
 

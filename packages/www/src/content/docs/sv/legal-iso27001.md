@@ -8,7 +8,7 @@ tags:
 subcategory: frameworks
 order: 5
 language: sv
-sourceHash: "825299a63cd083ed"
+sourceHash: "9f91578fcb39bec5"
 ---
 
 ISO/IEC 27001:2022 är den internationella standarden för ledningssystem för informationssäkerhet (ISMS). Referens: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -79,6 +79,7 @@ Granskningsloggen visar vad som har gjorts, inte om ändringen var godkänd. God
 | Giltighetshorisont för SSH-pass (dagar) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Kräv passkey för upplåsning | `config.requirePasskey` | A.8.5 |
 | Separat godkännandenyckel | `config.requireSeparateApprovalKey` | A.8.2 |
+| Teamisolering | `config.teamIsolation` | A.5.15 |
 | Säkerhetskontakt | `notice.securityContact` | A.5.24 |
 
 ## Relaterat

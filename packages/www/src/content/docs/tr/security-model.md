@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Güvenlik modeli
@@ -18,7 +18,7 @@ Bu sayfa yapılandırma depolamanın neyi koruduğunu, hangi anahtarın neyi aç
 
 ## Kural
 
-Tek bir kuruluş anahtarı her ekibin yapılandırmalarını şifreler. Sunucu yalnızca şifreli veri saklar. Kuruluş anahtarını, bir üyenin kilit açma gizli değerini veya bir üyenin özel anahtarını asla tutmaz; bu yüzden bir yapılandırmanın şifresini çözemez. Barındırılan komut hizmeti, çalışırken bir yapılandırmanın bölümlerini çalışma belleğinde açar. Yapay zekâ sohbeti için bu, yapılandırmanın tamamıdır; ancak yapay zekâ sağlayıcılarının anahtarlarından yalnızca kullanılan açılır. [Neyi açtığı ve ne kadar süreyle](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+Tek bir kuruluş anahtarı her ekibin yapılandırmalarını şifreler; [ekip yalıtımı](/tr/docs/config-storage#team-isolation) açıkken ise her ekip için bir anahtar kullanılır. Sunucu yalnızca şifreli veri saklar. Bu anahtarların hiçbirini, bir üyenin kilit açma gizli değerini veya bir üyenin özel anahtarını asla tutmaz; bu nedenle bir yapılandırmanın şifresini çözemez. Barındırılan komut hizmeti, çalışırken bir yapılandırmanın bölümlerini çalışma belleğinde açar. Yapay zeka sohbeti için bu, yapılandırmanın tamamıdır; ancak yapay zeka sağlayıcılarının anahtarlarından yalnızca kullanımda olan açılır. [Neyi, ne kadar süreyle açar](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Kimin neyi görebildiği
 

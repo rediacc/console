@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14
 language: ko
-sourceHash: "5053819b3db92c32"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "202e6d7d5c694fd0"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # 보안 모델
@@ -18,7 +18,7 @@ sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 
 ## 규칙
 
-조직 키 하나가 모든 팀의 구성을 암호화합니다. 서버는 암호문만 저장합니다. 조직 키도, 구성원의 잠금 해제 시크릿도, 구성원의 개인 키도 절대 보유하지 않으므로 구성을 복호화할 수 없습니다. 호스팅 명령 서비스는 작동하는 동안 구성의 일부를 작업 메모리에서 엽니다. AI 채팅의 경우에는 구성 전체를 열지만, AI 공급자의 키는 사용 중인 것만 엽니다. [무엇을 여는지, 얼마 동안인지](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+조직 키 하나가 모든 팀의 구성을 암호화하며, [팀 격리](/ko/docs/config-storage#team-isolation)가 켜져 있으면 팀마다 키가 하나씩 있습니다. 서버는 암호문만 저장합니다. 이 키들도, 구성원의 잠금 해제 시크릿도, 구성원의 개인 키도 절대 보유하지 않으므로 구성을 복호화할 수 없습니다. 호스팅 명령 서비스는 작동하는 동안 구성의 일부를 작업 메모리에서 엽니다. AI 채팅의 경우에는 구성 전체를 열지만, AI 공급자의 키는 사용 중인 것만 엽니다. [무엇을 여는지, 얼마 동안인지](/ko/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## 누가 무엇을 볼 수 있는가
 

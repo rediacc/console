@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: fi
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Tällä sivulla luetellaan, mitä [asetuksen (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) soveltamisalaan kuuluva finanssiyhteisö yleensä kopioi tietorekisteriinsä kolmantena osapuolena olevasta TVT-palveluntarjoajasta (täytäntöönpanoasetus (EU) 2024/2956, mallit B_02.02, B_05.01 ja B_05.02). Siinä kerrotaan, mitä Rediacc tarjoaa tällä hetkellä. Suunnitellut, vielä toimittamattomat asiat on merkitty suunnitelluiksi. Palvelun luokittelu, kriittisyyden arviointi ja itse rekisteri jäävät finanssiyhteisön vastuulle. Sääntelyn vastaavuudet löytyvät sivulta [NIS2 ja DORA](/fi/docs/legal-nis2-dora).
@@ -82,9 +82,9 @@ Mallintarjoaja, jonka asiakas yhdistää tekoälyavustajaan tai omaan tekoälyag
 | Hinnanmuutos | Vähintään 30 päivää (kuukausilaskutus) tai 60 päivää (vuosilaskutus) ennen laskutusjaksoa, jolla sitä sovelletaan |
 | Olennaisen sopimusrikkomuksen korjaaminen ennen päättämistä | 30 päivää tekstimuotoisen ilmoituksen jälkeen |
 | Tilin tietojen vienti päättymisen jälkeen | 30 päivän kuluessa, sitten poisto aktiivisista järjestelmistä |
-| Tietoturvapoikkeama Rediaccilla | Ennakkovaroitus 24 tunnin ja ilmoitus 72 tunnin kuluessa, molemmat laskettuna siitä, kun Rediacc sai tiedon, sekä loppuraportti yhden kuukauden kuluessa ilmoituksesta. Katso [Tietoturvapoikkeamien käsittely](/fi/docs/security-incident-response). |
+| Tietoturvapoikkeama Rediaccilla | Ennakkovaroitus 24 tunnin ja ilmoitus 72 tunnin kuluessa siitä, kun Rediacc sai tiedon. Loppuraportti yhden kuukauden kuluessa ilmoituksesta; aktiivisesti hyväksikäytetyn haavoittuvuuden tapauksessa 14 päivän kuluessa siitä, kun korjaava tai lieventävä toimenpide on saatavilla. Katso [Tietoturvapoikkeamien käsittely](/fi/docs/security-incident-response). |
 
-DORA-profiilia käyttäville organisaatioille annettava ensi-ilmoitus parhaan kyvyn mukaan 4 tunnin kuluessa siitä, kun Rediacc sai tiedon, on suunniteltu mutta ei vielä toimitettu. Se pysyy parhaan kyvyn mukaisena pyrkimyksenä, ei takuuna, kunnes on olemassa nimetty varahenkilö ja toinen hälytysreitti. Siihen asti 24 tunnin ennakkovaroitus koskee jokaista organisaatiota.
+Rediacc pyrkii parhaan kykynsä mukaan lähettämään organisaatioille, joilla on allekirjoitettu DORA-lisäsopimus, ensi-ilmoituksen 4 tunnin kuluessa siitä, kun Rediacc on saanut tiedon poikkeamasta. Se pysyy parhaan kyvyn mukaisena pyrkimyksenä, ei takuuna, kunnes on olemassa nimetty varahenkilö ja toinen hälytysreitti. 24 tunnin ennakkovaroitus koskee jokaista organisaatiota.
 
 ## Sovellettava laki
 
@@ -103,14 +103,7 @@ Käyttöehtoihin sovelletaan Viron tasavallan lakia. Jollei ehtojen riitojenratk
 | Tietoturvapoikkeamat ja haavoittuvuusilmoitukset | [security@rediacc.com](mailto:security@rediacc.com) |
 | Sopimus-, tietosuoja- ja alihankkijakysymykset | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Rediaccin poikkeamailmoitukset tavoittavat asianomaisen organisaation omistajat, ylläpitäjät ja tietoturvayhteyshenkilön portaalissa ja sähköpostitse. Erillinen DORA-yhteysosoite organisaatiota kohti on suunniteltu mutta ei vielä toimitettu.
-
-### Suunniteltu mutta ei vielä toimitettu
-
-- Parhaan kyvyn mukainen ensi-ilmoitus 4 tunnin kuluessa tiedon saamisesta DORA-profiilia käyttäville organisaatioille.
-- DORA-yhteysosoite organisaatiota kohti poikkeamailmoitusten vastaanottajaksi.
-- DORA-poikkeamaraporttien luonnokset komission malleissa finanssiyhteisön omaa raportointia varten.
-- Rediaccin yksilöintitiedot (virallinen nimi, rekisterikoodi, EUID, LEI, jos sellainen on) painettuina jokaiseen poikkeamailmoitukseen.
+Rediaccin poikkeamailmoitukset tavoittavat asianomaisen organisaation omistajat ja ylläpitäjät portaalissa ja sähköpostitse sekä sen tietoturvayhteyshenkilön sähköpostitse. Kun DORA-lisäsopimus on allekirjoitettu, ilmoitus lähetetään sähköpostitse myös organisaation DORA-yhteysosoitteeseen, jos sellainen on asetettu. Jokaisessa ilmoituksessa Rediacc mainitaan virallisella nimellään ja rekisterikoodillaan finanssiyhteisön omaa raportointia varten.
 
 ### Mikä jää finanssiyhteisön vastuulle
 

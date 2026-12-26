@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Organisationens säkerhet
@@ -161,7 +161,7 @@ Kortet Säkerhetschecklista listar de skydd som en förinställning aldrig stäl
 - tvåfaktorsautentisering för varje ägare och administratör;
 - domäner för inbjudningar är inställda.
 
-En rad är klar, att göra, inte tillgänglig än (ett skydd som Rediacc ännu inte erbjuder, till exempel enkel inloggning, SCIM, verifierade domäner, en lista över tillåtna IP-adresser eller en granskningsexport) eller ej tillämplig (en rad om konfigurationslagret i en organisation utan konfigurationslager). Poängen är den uppfyllda vikten delat med den tillämpliga vikten, av 100, för raderna och alla nivåinställningar. En nivåinställning räknas som uppfylld vid Härdads miniminivå eller strängare.
+En rad är klar, att göra, inte tillgänglig än (ett skydd som Rediacc ännu inte erbjuder, till exempel en lista över tillåtna IP-adresser eller en granskningsexport) eller ej tillämplig (en rad om konfigurationslagret i en organisation utan konfigurationslager, eller isolering mellan team i en organisation som aldrig har gått över till den, eftersom övergången inte är tillgänglig i den här versionen). [Enkel inloggning](/sv/docs/single-sign-on), SCIM och verifierade domäner är valfria: var och en är klar när den används, ej tillämplig dessförinnan, och ändrar inte poängen. Poängen är den uppfyllda vikten delat med den tillämpliga vikten, av 100, för raderna och alla nivåinställningar. En nivåinställning räknas som uppfylld vid Härdads miniminivå eller strängare.
 
 ## Pausade ändringar
 

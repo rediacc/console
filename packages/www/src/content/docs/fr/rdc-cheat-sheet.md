@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: fr
-sourceHash: "3dc0fa805f770826"
-sourceCommit: "763ba7e1c8a4eadada2d986cd1965b48af26d62d"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Aide-mémoire de la CLI RDC
@@ -28,6 +28,20 @@ Les commandes qui reviennent à chaque déploiement, regroupées par tâche. Un 
 | `rdc repo promote <repo>:<tag>` | Promouvoir un fork validé en production |
 | `rdc repo resize <repo> --size <size>` | Redimensionner un dépôt arrêté ; `repo expand` agrandit un dépôt en marche |
 | `rdc repo delete <repo>` | Supprimer un dépôt |
+
+## Listes exactes de fichiers pour les sauvegardes
+
+`rdc backup browse --at` affiche les fichiers d'un instantané stocké. Pour un dépôt qui ne démarre pas de lui-même au démarrage de la machine, cette liste est lue à partir des fichiers actuels et peut différer un peu de l'instantané. Les fichiers restaurés sont corrects dans les deux cas. Le parcours exact rend la liste exacte. Il est désactivé par défaut et nécessite cryptsetup 2.7 ou plus récent sur le serveur.
+
+| Commande | Description |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | L'activer ; commence au prochain montage. `--yes` passe la question |
+| `rdc repo exact-browse disable <repo>` | Le désactiver et retirer la clé immédiatement ; `-m <machine>` au lieu d'un dépôt couvre tout le serveur |
+| `rdc repo exact-browse status <repo>` | Afficher le paramètre ; `keyActive` indique si la clé est en mémoire |
+
+Tant que le dépôt est monté, une seconde copie de sa clé de chiffrement reste dans la mémoire du noyau. Les programmes ne peuvent pas la lire, et elle n'est jamais écrite sur le disque. Root sur le serveur peut s'en servir pour ouvrir d'autres copies du dépôt. Mieux vaut laisser cette option désactivée sur un serveur dont le noyau fonctionne avec `lockdown=confidentiality` : là, elle donne à root un pouvoir que root n'a pas autrement.
+
+Après `disable`, `status` doit afficher `keyActive` à `no`. Sur le serveur, `sudo keyctl search @u logon rediacc:vk:<guid>` ne trouve alors aucune clé.
 
 ## Secrets par dépôt
 

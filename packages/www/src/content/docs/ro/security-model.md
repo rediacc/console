@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: ro
-sourceHash: "5053819b3db92c32"
+sourceHash: "202e6d7d5c694fd0"
 ---
 
 # Modelul de securitate
@@ -17,7 +17,7 @@ Această pagină arată ce protejează stocarea configurațiilor, ce deschide fi
 
 ## Regula
 
-O singură cheie a organizației criptează configurațiile tuturor echipelor. Serverul stochează numai text cifrat. Nu deține niciodată cheia organizației, secretul de deblocare al unui membru sau cheia privată a unui membru, așa că nu poate decripta o configurație. Serviciul de comenzi găzduit deschide în memoria sa de lucru părți ale unei configurații cât timp lucrează. Pentru chatul AI, aceasta este întreaga configurație, dar dintre cheile furnizorilor de AI numai cea în uz. [Ce deschide și pentru cât timp](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+O singură cheie a organizației criptează configurațiile tuturor echipelor sau câte o cheie pentru fiecare echipă când [izolarea echipelor](/ro/docs/config-storage#team-isolation) este activată. Serverul stochează numai text cifrat. Nu deține niciodată vreuna dintre aceste chei, secretul de deblocare al unui membru sau cheia privată a unui membru, așa că nu poate decripta o configurație. Serviciul de comenzi găzduit deschide în memoria sa de lucru părți ale unei configurații cât timp lucrează. Pentru chatul AI, aceasta este întreaga configurație, dar dintre cheile furnizorilor de AI numai cea în uz. [Ce deschide și pentru cât timp](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Cine ce poate vedea
 

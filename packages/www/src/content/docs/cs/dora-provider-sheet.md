@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: cs
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Tento list uvádí, co finanční subjekt podle [nařízení (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) obvykle přebírá do svého registru informací o poskytovateli služeb IKT z řad třetích stran (prováděcí nařízení (EU) 2024/2956, šablony B_02.02, B_05.01 a B_05.02). Popisuje, co Rediacc poskytuje dnes. Položky, které jsou naplánované a ještě nedodané, jsou označené jako plánované. Klasifikace služby, posouzení kritičnosti i samotný registr zůstávají na finančním subjektu. Přiřazení k předpisům najdete na stránce [NIS2 a DORA](/cs/docs/legal-nis2-dora).
@@ -76,9 +76,9 @@ Poskytovatel modelu, kterého zákazník připojí k AI asistentovi nebo k vlast
 | Změna ceny | Nejméně 30 dní (měsíční platba) nebo 60 dní (roční platba) před fakturačním obdobím, ve kterém začne platit |
 | Náprava podstatného porušení před ukončením | 30 dní od oznámení v textové podobě |
 | Export dat účtu po ukončení | Do 30 dnů, poté odstranění z aktivních systémů |
-| Bezpečnostní incident u Rediacc | Včasné varování do 24 hodin a oznámení do 72 hodin, obojí počítáno od chvíle, kdy se o incidentu Rediacc dozví, a závěrečná zpráva do jednoho měsíce od oznámení. Viz [Reakce na bezpečnostní incident](/cs/docs/security-incident-response). |
+| Bezpečnostní incident u Rediacc | Včasné varování do 24 hodin a oznámení do 72 hodin od chvíle, kdy se o incidentu Rediacc dozví. Závěrečná zpráva do jednoho měsíce od oznámení, nebo u aktivně zneužívané zranitelnosti do 14 dnů poté, co je k dispozici nápravné nebo zmírňující opatření. Viz [Reakce na bezpečnostní incident](/cs/docs/security-incident-response). |
 
-Pro organizace s profilem DORA je naplánované první oznámení do 4 hodin od chvíle, kdy se o incidentu Rediacc dozví, podle možností a bez záruky. Zatím není dodané. Zárukou se nestane, dokud nebude existovat jmenovaný zástup a druhá cesta pro přivolání pohotovosti. Než bude dodané, platí pro všechny organizace 24hodinové včasné varování.
+Organizacím s podepsaným dodatkem DORA se Rediacc podle možností snaží poslat první oznámení do 4 hodin od chvíle, kdy se o incidentu dozví. Jde o snahu podle možností, nikoli o záruku, a to do té doby, než bude existovat jmenovaný zástup a druhá cesta pro přivolání pohotovosti. Pro všechny organizace platí 24hodinové včasné varování.
 
 ## Rozhodné právo
 
@@ -93,14 +93,7 @@ Obchodní podmínky se řídí právem Estonské republiky. S výhradou ustanove
 | Bezpečnostní incidenty a hlášení zranitelností | [security@rediacc.com](mailto:security@rediacc.com) |
 | Otázky ke smlouvě, ochraně údajů a subdodavatelům | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Oznámení Rediacc o incidentech dostávají vlastníci, správci a bezpečnostní kontakt dotčené organizace v portálu a e-mailem. Samostatná kontaktní adresa pro DORA pro každou organizaci je naplánovaná a ještě nedodaná.
-
-### Plánované a ještě nedodané
-
-- První oznámení do 4 hodin od zjištění incidentu, podle možností a bez záruky, pro organizace s profilem DORA.
-- Kontaktní adresa pro DORA pro každou organizaci jako příjemce oznámení o incidentech.
-- Koncepty zpráv o incidentech podle DORA v šablonách Komise pro vlastní ohlašování finančního subjektu.
-- Identifikační blok Rediacc (právní název, registrační kód, EUID, LEI, pokud ho máme) vytištěný na každém oznámení o incidentu.
+Oznámení Rediacc o incidentech dostávají vlastníci a správci dotčené organizace v portálu a e-mailem a její bezpečnostní kontakt e-mailem. Při podepsaném dodatku DORA dostane e-mail také kontaktní adresa organizace pro DORA, pokud je nastavena. Každé oznámení uvádí Rediacc s jeho oficiálním názvem a registračním číslem, pro vlastní zprávu finančního subjektu.
 
 ### Co zůstává na finančním subjektu
 

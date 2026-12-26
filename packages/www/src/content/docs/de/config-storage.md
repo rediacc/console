@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "1ee5ff3f323743c4"
-sourceCommit: "54c48390a714896a893c354c92b43da3be27837f"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Config Storage
@@ -18,7 +18,7 @@ Config Storage hält die CLI-Configs einer Organisation über Geräte und Teammi
 
 ## Wie es funktioniert
 
-- **Organisationsschlüssel.** Standardmäßig verschlüsselt ein Schlüssel die Configs aller Teams. Jedes Mitglied hält eine versiegelte Kopie.
+- **Organisationsschlüssel.** Ein Schlüssel verschlüsselt die Configs aller Teams, sofern die [Teamisolierung](#team-isolation) nicht aktiviert ist. Jedes Mitglied hält eine versiegelte Kopie.
 - **Möglichkeiten zum Entsperren.** Ein Entsperrschlüssel, also ein Passkey, der den Tresor öffnet, oder der Recovery-Code. Eines von beiden genügt, um die Config zu öffnen.
 - **Freigabeschlüssel.** Jeder Passkey. Er signiert gefährliche Befehle und öffnet nie die Config.
 
@@ -91,13 +91,34 @@ Wenn ein anderes Mitglied pusht, erfährt das Portal innerhalb von fünf Minuten
 
 ## Teamisolierung
 
-Der Wechsel zu einem Tresor pro Team ist in dieser Version nicht verfügbar.
+Standardmäßig teilen sich die Configs aller Teams einen Organisationsschlüssel, und der Server entscheidet, wer welches Team liest. Ist die Teamisolierung aktiviert, hat jedes Team seinen eigenen Config-Store und seinen eigenen Schlüssel, sodass ein Mitglied eines Teams keinen Schlüssel zu den Configs eines anderen Teams besitzt.
 
-Ein Owner der Organisation kann jedem Team einen eigenen Config-Store mit eigenem Schlüssel geben. Der Owner bestätigt mit einem Passkey und lässt die Seite danach geöffnet, während der Browser jede gespeicherte Version der Team-Configs unter den neuen Schlüssel des Teams verschiebt. Am Ende wird einmalig ein Recovery-Kit angezeigt, das jeden neuen Store öffnet. Wer den Organisationsschlüssel vor der Umstellung besaß, behält ihn, sodass bereits Erfasstes lesbar bleibt; die Isolation schützt, was danach geschrieben wird.
+Der Wechsel einer Organisation zu einem Store pro Team ist in dieser Version nicht verfügbar. Eine Organisation, die früher gewechselt hat, behält ihre Team-Stores und kann zurückwechseln.
+
+### Was Mitglieder sehen
+
+- **Portal.** Das nächste Entsperren öffnet die Stores der Teams des Mitglieds. Wenn das Mitglied einen Store zum ersten Mal öffnet, fragt das Portal nach dessen Tresorcode, den ein Inhaber oder Admin am Telefon oder persönlich vorliest.
+- **CLI.** Der erste Befehl nach der Änderung meldet, dass die Config verschoben wurde. Hat das Gerät bereits Zugriff auf den Store des Teams, genügt es, den Befehl erneut auszuführen. Andernfalls zeigt die Meldung den auszuführenden Befehl `rdc vault enable` an.
+
+### Ausschalten
+
+Das kann nur ein Inhaber, unter `/account/config-storage/isolation` im Portal mit **Team-Isolation ausschalten**. Der Browser verschiebt jede gespeicherte Version zurück in den Store der Organisation und löscht die Team-Stores. Vorher gibt der Inhaber den Code jedes Mitglieds ein, das nur einen Team-Store hatte. Danach zeigt die Seite den Link, mit dem diese Mitglieder den Store der Organisation öffnen.
+
+Bis das Verschieben abgeschlossen ist, sind die Team-Configs schreibgeschützt. Wird der Tab geschlossen, die Seite erneut öffnen: Sie macht mit den verbleibenden Teams weiter.
+
+### Was sie nicht schützt
+
+- **Frühere Kopien.** Wer den Organisationsschlüssel vor der Änderung besaß, kann weiterhin davor angelegte Kopien öffnen, etwa einen Offline-Cache oder ein Backup. Die Isolation schützt, was danach geschrieben wird.
+- **Die Config auf Organisationsebene.** Sie ist nicht isoliert, ein Secret, das ein Team nicht sehen darf, gehört also nicht hinein.
+- **Inhaber und Admins.** Sie können den Store jedes Teams öffnen.
+- **Ein feindlicher Server.** Er liefert den Portalcode aus und könnte daher lesen, was der Browser entschlüsselt.
+
+Nach der Änderung [den Organisationsschlüssel wechseln](/de/docs/config-storage-keys#change-the-organization-key), damit der alte Schlüssel ehemaliger Mitglieder die Config auf Organisationsebene nicht mehr öffnet.
 
 ## Noch nicht verfügbar
 
-Die Wahl einer anderen Standard-Config im Portal ist noch nicht verfügbar. Solange die Teamisolierung nicht aktiviert ist, teilen sich die Configs aller Teams einen Organisationsschlüssel, und die Abgrenzung der Teams ist serverseitige Zugriffskontrolle statt kryptografischer Isolation.
+- Die Wahl einer anderen Standard-Config im Portal.
+- Der Wechsel einer Organisation zu einem Config-Store pro Team.
 
 ## Verwandte Themen
 

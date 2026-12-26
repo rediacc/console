@@ -1,6 +1,6 @@
 ---
 title: Single sign-on en gekoppelde accounts
-description: Log in met Google, GitHub, Microsoft of GitLab, koppel die accounts aan één Rediacc-account en lees hoe sessies aan één organisatie gebonden blijven.
+description: "Log in met Google, GitHub, Microsoft of GitLab, of via SAML of LDAP op een self-hosted server, koppel accounts en lees hoe sessies aan één organisatie gebonden blijven."
 category: Guides
 tags:
   - account
@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "8e3fac202dd4dc98"
+sourceHash: "dc031e4532b264c2"
 ---
 
 # Single sign-on en gekoppelde accounts
@@ -60,3 +60,41 @@ Elke sessie hoort bij één organisatie, gekozen bij het inloggen. Hoort u bij m
 - Een sessie die de server heeft ingetrokken, geeft 401 `SESSION_REBIND`. Sessies die zijn gemaakt voordat deze binding bestond, moeten één keer opnieuw inloggen.
 
 De CLI zet deze antwoorden om in begrijpelijke meldingen. Log na zo'n melding opnieuw in met `rdc auth login`, of gebruik de inlog-URL in de melding, en herhaal de opdracht.
+
+## Single sign-on van een organisatie
+
+In de Rediacc-cloud kan een organisatie haar mensen laten inloggen via haar eigen OpenID Connect-provider. Single sign-on hoort bij de abonnementen vanaf Professional.
+
+1. Een eigenaar of beheerder opent **Single sign-on** in het portaal en voert de uitgever, de client-ID en het clientgeheim van de provider in.
+2. De naam in de inlog-URL op dezelfde pagina bepaalt het adres waar mensen inloggen, `/account/login/<name>`.
+
+Op de pagina worden ook de domeinen van de organisatie geverifieerd met een TXT-record. SCIM, in de abonnementen vanaf Business, laat de identiteitsprovider leden toevoegen en verwijderen. De tokens ervoor worden via de API aangemaakt, omdat het portaal daar nog geen pagina voor heeft.
+
+## SAML en LDAP op een self-hosted server
+
+Een [self-hosted server](/nl/docs/on-premise) kan mensen laten inloggen via de eigen SAML-provider of LDAP-directory van het bedrijf. De Rediacc-cloud biedt geen van beide, en een self-hosted server biedt geen social login. Single sign-on hoort bij de abonnementen vanaf Professional.
+
+De server leest de instellingen voor beide uit zijn omgevingsvariabelen. Is maar een deel van de vereiste variabelen ingesteld, dan start de server niet, en het logboek noemt wat ontbreekt. Het compose-bestand van `rdc server install` geeft deze variabelen niet door, dus elke gebruikte variabele wordt toegevoegd aan de lijst `environment` van de service `web`.
+
+**SAML** vereist `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` en `PUBLIC_SITE_URL`. De inlogpagina toont dan een knop die naar de provider leidt. Bij de provider worden deze waarden ingesteld:
+
+| Instelling bij de provider | Waarde |
+|---|---|
+| Entiteits-ID (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Adres voor het antwoord (ACS-URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Handtekening | De assertion is ondertekend, niet alleen het antwoord |
+| Name ID | Persistent. Een e-mailadres of een tijdelijke (transient) ID wordt geweigerd. |
+| Attribuut | Het e-mailadres, als `email` of `mail` |
+
+**LDAP** vereist `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` en `LDAP_BASE_DN`. De verbinding is altijd versleuteld: `ldaps://`, of `ldap://` met `LDAP_START_TLS=true`. `LDAP_CA_CERT` wijst een private certificaatautoriteit aan, en `LDAP_USER_FILTER` vervangt het zoekfilter. Dat moet `{username}` bevatten, anders start de server niet. Inloggen gaat met een verzoek, `POST /account/api/v1/auth/ldap/login` met `username` en `password`. De inlogpagina heeft er geen formulier voor.
+
+Voor beide gelden dezelfde regels:
+
+- Alleen leden van de organisatie van de server kunnen inloggen, dus een nieuwe persoon wordt eerst uitgenodigd.
+- Bij de eerste login wordt het e-mailadres van de provider of directory aan een lid gekoppeld. Mensen mogen dat adres daar niet zelf kunnen wijzigen.
+- Latere logins gaan op basis van de vaste ID, dus een nieuwe naam of een nieuw e-mailadres verandert niets.
+- De sessie eindigt 12 uur na het inloggen, en [de vergrendeling van inloggegevens](/nl/docs/single-sign-on#the-credential-lock) is van toepassing.
+
+## Identiteiten horen bij één server
+
+Een self-hosted server geeft zichzelf een ID bij de eerste login via SAML of LDAP, en elke identiteit die daar wordt gekoppeld, draagt die ID. Een identiteit uit de Rediacc-cloud logt nooit iemand in op een self-hosted server, en andersom ook niet, zelfs als beide dezelfde identiteitsprovider gebruiken. Wie beide gebruikt, heeft twee aparte accounts.

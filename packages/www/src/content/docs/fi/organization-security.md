@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "c16983456817e76d"
+sourceHash: "2bbceb251ed6b409"
 ---
 
 # Organisaation suojaus
@@ -161,7 +161,7 @@ Kortti Tietoturvan tarkistuslista luettelee suojaukset, joita valmis taso ei kos
 - kaksivaiheinen todennus jokaisella omistajalla ja ylläpitäjällä;
 - kutsuttavat verkkotunnukset asetettu.
 
-Rivi on joko tehty, tekemättä, ei vielä saatavilla (suojaus, jota Rediacc ei toistaiseksi tarjoa, kuten kertakirjautuminen, SCIM, vahvistetut verkkotunnukset, sallittujen IP-osoitteiden luettelo tai auditoinnin vienti) tai ei sovellettavissa (konfiguraatiovaraston rivi organisaatiossa, jolla ei ole konfiguraatiovarastoa). Pistemäärä on täytettyjen kohtien paino jaettuna sovellettavien kohtien painolla, asteikolla 0–100, kaikkien rivien ja jokaisen tason asetuksen yli. Tason asetus lasketaan täytetyksi, kun se on Kovennetun vähimmäisvaatimuksen mukainen tai tiukempi.
+Rivi on joko tehty, tekemättä, ei vielä saatavilla (suojaus, jota Rediacc ei toistaiseksi tarjoa, kuten sallittujen IP-osoitteiden luettelo tai auditoinnin vienti) tai ei sovellettavissa (konfiguraatiovaraston rivi organisaatiossa, jolla ei ole konfiguraatiovarastoa, tai tiimien eristys organisaatiossa, joka ei ole koskaan siirtynyt siihen, koska siirtyminen ei ole käytettävissä tässä versiossa). [Kertakirjautuminen](/fi/docs/single-sign-on), SCIM ja vahvistetut verkkotunnukset ovat valinnaisia: kukin on tehty, kun se on käytössä, sitä ennen ei sovellettavissa, eikä se muuta pistemäärää. Pistemäärä on täytettyjen kohtien paino jaettuna sovellettavien kohtien painolla, asteikolla, jonka enimmäisarvo on 100, kaikkien rivien ja jokaisen tason asetuksen yli. Tason asetus lasketaan täytetyksi, kun se on Kovennetun vähimmäisvaatimuksen mukainen tai tiukempi.
 
 ## Odottamaan jäävät muutokset
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: da
-sourceHash: "1ee5ff3f323743c4"
+sourceHash: "3182e96ad172917d"
 ---
 
 # Konfigurationslager
@@ -17,7 +17,7 @@ Konfigurationslageret holder en organisations CLI-konfigurationer synkroniseret 
 
 ## Sådan virker det
 
-- **Organisationsnøgle.** Som standard krypterer én nøgle alle teams' konfigurationer. Hvert medlem har en forseglet kopi.
+- **Organisationsnøgle.** Én nøgle krypterer alle teams' konfigurationer, medmindre [teamisolering](#team-isolation) er slået til. Hvert medlem har en forseglet kopi.
 - **Måder at låse op på.** En oplåsningsnøgle, som er en adgangsnøgle, der åbner boksen, eller gendannelseskoden. Hver af dem åbner konfigurationen.
 - **Godkendelsesnøgler.** En hvilken som helst adgangsnøgle. Den signerer farlige kommandoer og åbner aldrig konfigurationen.
 
@@ -92,13 +92,34 @@ Når et andet medlem pusher, får portalen besked om den nye version inden for f
 ## Teamisolering
 <!-- proof: config-isolation -->
 
-Skiftet til én boks pr. team er ikke tilgængeligt i denne version.
+Som standard deler alle teams' konfigurationer én organisationsnøgle, og serveren bestemmer, hvem der læser hvilket team. Med teamisolering slået til har hvert team sit eget konfigurationslager og sin egen nøgle, så et medlem af ét team ikke har nogen nøgle til et andet teams konfigurationer.
 
-En organisations ejer kan give hvert team sit eget konfigurationslager og sin egen nøgle. Ejeren bekræfter med en adgangsnøgle og holder derefter siden åben, mens browseren flytter alle gemte versioner af hvert teams konfigurationer over under teamets nye nøgle. Et gendannelsessæt vises én gang til sidst, og det åbner alle de nye lagre. Alle, der havde organisationsnøglen før ændringen, beholder den, så det, de allerede har fået fat i, forbliver læsbart. Isoleringen beskytter det, der skrives bagefter.
+Det er ikke muligt i denne version at lade en organisation skifte til ét lager pr. team. En organisation, der har skiftet tidligere, beholder sine teamlagre og kan gå tilbage.
+
+### Hvad medlemmerne ser
+
+- **Portal.** Næste oplåsning åbner lagrene for medlemmets teams. Når medlemmet åbner et lager for første gang, beder portalen om lagerets bokskode, som en ejer eller administrator læser op i et opkald eller personligt.
+- **CLI.** Den første kommando efter ændringen melder, at konfigurationen er flyttet. Har enheden allerede adgang til teamets lager, er det nok at køre kommandoen igen. Ellers viser meddelelsen den `rdc vault enable`-kommando, der skal køres.
+
+### Slå det fra
+
+Kun en ejer kan gøre dette, på `/account/config-storage/isolation` i portalen med **Slå teamisolering fra**. Browseren flytter alle gemte versioner tilbage til organisationens lager og sletter teamlagrene. Ejeren indtaster først koden for hvert medlem, der kun havde et teamlager. Siden viser derefter det link, som de medlemmer åbner organisationens lager med.
+
+Teamkonfigurationerne er skrivebeskyttede, indtil flytningen er færdig. Lukkes fanen, så åbn siden igen: den fortsætter med de teams, der mangler.
+
+### Hvad det ikke beskytter mod
+
+- **Tidligere kopier.** Den, der havde organisationsnøglen før ændringen, kan stadig åbne kopier, der er lavet før den, for eksempel en offlinecache eller en sikkerhedskopi. Isolering beskytter det, der skrives bagefter.
+- **Konfigurationen på organisationsniveau.** Den er ikke isoleret, så en hemmelighed, som ét team ikke må se, hører ikke hjemme i den.
+- **Ejere og administratorer.** De kan åbne alle teams' lagre.
+- **En fjendtlig server.** Den leverer portalens kode, så den ville kunne læse det, browseren dekrypterer.
+
+[Skift organisationsnøglen](/da/docs/config-storage-keys#change-the-organization-key) efter ændringen, så tidligere medlemmers gamle nøgle ikke længere åbner konfigurationen på organisationsniveau.
 
 ## Endnu ikke tilgængeligt
 
-Det er endnu ikke muligt at vælge en anden standardkonfiguration fra portalen. Indtil teamisolering er slået til, deler alle teams' konfigurationer én organisationsnøgle, og afgrænsningen til teams er adgangskontrol på serversiden, ikke kryptografisk isolering.
+- At vælge en anden standardkonfiguration fra portalen.
+- At lade en organisation skifte til ét konfigurationslager pr. team.
 
 ## Relateret
 

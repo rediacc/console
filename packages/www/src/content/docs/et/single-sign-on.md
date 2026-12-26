@@ -1,6 +1,6 @@
 ---
 title: "Ühekordne sisselogimine ja lingitud kontod"
-description: "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga, nende linkimine ühe Rediacci kontoga ning see, kuidas seansid seotakse ühe organisatsiooniga."
+description: "Sisselogimine Google'i, GitHubi, Microsofti või GitLabi kontoga või SAML-i või LDAP-i kaudu ise majutatud serveris, kontode linkimine ning see, kuidas seansid seotakse ühe organisatsiooniga."
 category: Guides
 tags:
   - account
@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "8e3fac202dd4dc98"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "dc031e4532b264c2"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Ühekordne sisselogimine ja lingitud kontod
@@ -57,3 +57,41 @@ Iga seanss kuulub ühele organisatsioonile, mis valitakse sisselogimisel. Kui or
 - Serveri tühistatud seanss vastab 401 `SESSION_REBIND`. Enne seda sidumist loodud seansid logivad sisse veel ühe korra.
 
 CLI muudab need vastused selgeteks teadeteks. Pärast sellist teadet logib `rdc auth login` uuesti sisse või kasutatakse teates olevat sisselogimise URL-i, ning käsk korratakse.
+
+## Organisatsiooni ühekordne sisselogimine
+
+Rediacci pilves saab organisatsioon lasta oma inimestel sisse logida oma OpenID Connecti pakkuja kaudu. Ühekordne sisselogimine kuulub pakettidesse alates Professionalist.
+
+1. Omanik või administraator avab portaalis lehe **Ühekordne sisselogimine** ning sisestab pakkuja väljaandja, kliendi ID ja kliendisaladuse.
+2. Samal lehel olev sisselogimise URL-i nimi määrab aadressi, kus sisse logitakse, `/account/login/<name>`.
+
+Leht kinnitab ka organisatsiooni domeenid TXT-kirje abil. SCIM, pakettides alates Businessist, võimaldab identiteedipakkujal liikmeid lisada ja eemaldada. Selle tokenid luuakse API kaudu, kuna portaalis pole nende jaoks veel lehte.
+
+## SAML ja LDAP ise majutatud serveris
+
+[Ise majutatud server](/et/docs/on-premise) saab inimesi sisse logida ettevõtte enda SAML-i pakkuja või LDAP-kataloogi kaudu. Rediacci pilv ei paku kumbagi ja ise majutatud server ei paku sotsiaalset sisselogimist. Ühekordne sisselogimine kuulub pakettidesse alates Professionalist.
+
+Server loeb mõlema seaded oma keskkonnamuutujatest. Kui määratud on ainult osa nõutavatest muutujatest, siis server ei käivitu ja logis on kirjas, mis puudub. Käsuga `rdc server install` saadav compose-fail neid muutujaid edasi ei anna, seega lisatakse iga kasutatav muutuja selle `web`-teenuse loendisse `environment`.
+
+**SAML** vajab muutujaid `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` ja `PUBLIC_SITE_URL`. Sisselogimislehel on siis nupp, mis viib pakkuja juurde. Pakkuja seadistatakse nende väärtustega:
+
+| Säte pakkuja juures | Väärtus |
+|---|---|
+| Entity ID (sihtrühm) | `https://<server>/account/api/v1/auth/saml` |
+| Vastuse aadress (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Allkiri | Allkirjastatud on kinnitus (assertion), mitte ainult vastus |
+| Name ID | Püsiv. E-posti aadressi või ajutist ID-d ei võeta vastu. |
+| Atribuut | E-posti aadress nimega `email` või `mail` |
+
+**LDAP** vajab muutujaid `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` ja `LDAP_BASE_DN`. Ühendus on alati krüpteeritud: `ldaps://` või `ldap://` koos sättega `LDAP_START_TLS=true`. `LDAP_CA_CERT` määrab privaatse sertifitseerimisasutuse ja `LDAP_USER_FILTER` asendab otsingufiltri. See peab sisaldama `{username}`, muidu server ei käivitu. Sisselogimine on päring `POST /account/api/v1/auth/ldap/login` väljadega `username` ja `password`. Sisselogimislehel selle jaoks vormi pole.
+
+Reeglid on mõlemal samad:
+
+- Sisse logivad ainult serveri organisatsiooni liikmed, seega uus inimene kutsutakse kõigepealt.
+- Esimene sisselogimine seob pakkujalt või kataloogist saadud e-posti aadressi liikmega. Inimestel ei tohi olla võimalik seda aadressi seal ise muuta.
+- Hilisemad sisselogimised lähtuvad püsivast ID-st, seega uus nimi või e-posti aadress ei muuda midagi.
+- Seanss lõpeb 12 tundi pärast sisselogimist ja kehtib [mandaadilukk](/et/docs/single-sign-on#the-credential-lock).
+
+## Identiteedid kuuluvad ühele serverile
+
+Ise majutatud server annab endale esimesel SAML-i või LDAP-i sisselogimisel ID ja iga seal lingitud identiteet kannab seda. Rediacci pilve identiteet ei logi kunagi kedagi ise majutatud serverisse sisse ega ka vastupidi, isegi kui mõlemad kasutavad sama identiteedipakkujat. Inimesel, kes kasutab mõlemat, on kaks eraldi kontot.

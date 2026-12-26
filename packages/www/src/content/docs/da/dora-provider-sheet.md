@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: da
-sourceHash: "2e99d5a345f79c07"
+sourceHash: "367e2d8e5ac3e08f"
 ---
 
 Dette ark opregner det, en finansiel enhed efter [forordning (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) typisk skriver ind i sit register over oplysninger om en tredjepartsudbyder af IKT-tjenester (gennemførelsesforordning (EU) 2024/2956, skemaerne B_02.02, B_05.01 og B_05.02). Det angiver, hvad Rediacc leverer i dag. Punkter, der er planlagt og ikke leveret, er markeret som planlagte. Klassificeringen af tjenesten, vurderingen af kritikalitet og selve registeret er fortsat den finansielle enheds ansvar. Se [NIS2 og DORA](/da/docs/legal-nis2-dora) for sammenhængen med reglerne.
@@ -82,9 +82,9 @@ En modeludbyder, som en kunde forbinder til AI-Assistenten eller til sin egen AI
 | Prisændring | Mindst 30 dage (månedlig) eller 60 dage (årlig) før den faktureringsperiode, hvor den gælder |
 | Afhjælpning af en væsentlig misligholdelse før opsigelse | 30 dage efter en meddelelse i tekstform |
 | Eksport af kontodata efter ophør | Inden for 30 dage, derefter sletning fra aktive systemer |
-| Sikkerhedshændelse hos Rediacc | Tidlig varsling inden for 24 timer og underretning inden for 72 timer, begge regnet fra det tidspunkt, hvor Rediacc bliver bekendt med hændelsen, og en endelig rapport inden for en måned efter underretningen. Se [Håndtering af sikkerhedshændelser](/da/docs/security-incident-response). |
+| Sikkerhedshændelse hos Rediacc | Tidlig varsling inden for 24 timer og underretning inden for 72 timer fra det tidspunkt, hvor Rediacc bliver bekendt med hændelsen. Endelig rapport inden for en måned efter underretningen, eller for en aktivt udnyttet sårbarhed inden for 14 dage efter, at en korrigerende eller afbødende foranstaltning er tilgængelig. Se [Håndtering af sikkerhedshændelser](/da/docs/security-incident-response). |
 
-En første besked efter bedste evne inden for 4 timer efter at Rediacc bliver bekendt med hændelsen, til organisationer med en DORA-profil er planlagt og ikke leveret. Beskeden gives efter bedste evne og er ikke en garanti, før der findes en navngiven stedfortræder og en anden tilkaldevej. Indtil den leveres, gælder den tidlige varsling inden for 24 timer for alle organisationer.
+Rediacc forsøger efter bedste evne at sende en første besked til organisationer med en underskrevet DORA-tillægsaftale inden for 4 timer efter, at Rediacc bliver bekendt med hændelsen. Det forbliver et forsøg efter bedste evne og ikke en garanti, indtil der findes en navngiven stedfortræder og en anden tilkaldevej. Den tidlige varsling inden for 24 timer gælder for alle organisationer.
 
 ## Lovvalg
 
@@ -103,14 +103,7 @@ Servicevilkårene er underlagt lovgivningen i Republikken Estland. Med forbehold
 | Sikkerhedshændelser og indberetning af sårbarheder | [security@rediacc.com](mailto:security@rediacc.com) |
 | Spørgsmål om aftale, databeskyttelse og underleverandører | [contact@rediacc.com](mailto:contact@rediacc.com) |
 
-Meddelelser om hændelser fra Rediacc når ejere, administratorer og sikkerhedskontakten i en berørt organisation i portalen og pr. e-mail. En særskilt DORA-kontaktadresse pr. organisation er planlagt og ikke leveret.
-
-### Planlagt og ikke leveret
-
-- En første besked efter bedste evne inden for 4 timer efter kendskab til hændelsen, til organisationer med en DORA-profil.
-- En DORA-kontaktadresse pr. organisation som modtager af meddelelser om hændelser.
-- Udkast til DORA-hændelsesrapporter i Kommissionens skemaer til den finansielle enheds egen indberetning.
-- Rediaccs identifikationsblok (juridisk navn, registreringsnummer, EUID, LEI, hvis der er en) trykt på hver meddelelse om en hændelse.
+Meddelelser om hændelser fra Rediacc når ejere og administratorer i en berørt organisation i portalen og pr. e-mail, og dens sikkerhedskontakt pr. e-mail. Med en underskrevet DORA-tillægsaftale får organisationens DORA-kontaktadresse, hvis der er angivet en, også e-mailen. Hver meddelelse nævner Rediacc med juridisk navn og registreringsnummer til brug for den finansielle enheds egen rapport.
 
 ### Hvad der bliver hos den finansielle enhed
 
