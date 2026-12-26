@@ -161,6 +161,15 @@ def test_daily_create_is_admitted_and_a_move_refused(tmp_path, monkeypatch, caps
     assert "never moved" in err
 
 
+def test_snapshot_stamp_reads_the_stamp_and_a_name_without_one_is_a_value_error():
+    """Review d226ddbf.2: `_snapshot_stamp` raises ValueError, not AttributeError, for a name with no stamp. Its one caller takes names `gitlab_branch_name` admitted, and that admits a snapshot only with a stamp, so the raise is unreachable from a push."""
+    name = GH.GITLAB_SNAPSHOT + "20261216T1200Z"
+    assert GH._snapshot_stamp(name) == datetime.datetime(2026, 12, 16, 12, 0, tzinfo=datetime.UTC)
+    assert GH.gitlab_branch_name(GH.GITLAB_BRANCH_SPACE + GH.GITLAB_SNAPSHOT + "no-stamp") == ""
+    with pytest.raises(ValueError, match="no snapshot stamp"):
+        GH._snapshot_stamp(GH.GITLAB_SNAPSHOT + "no-stamp")
+
+
 def test_snapshot_delete_follows_retention(tmp_path, monkeypatch, capsys):
     w, one, _ = _two(tmp_path)
     now = datetime.datetime(2026, 11, 11, 12, 0, tzinfo=datetime.UTC)

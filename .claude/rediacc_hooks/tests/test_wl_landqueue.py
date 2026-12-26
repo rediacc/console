@@ -1072,3 +1072,31 @@ def test_a_staged_changes_deferral_is_left_to_the_staged_order():
     assert land_queue.STAGED_RE.match(staged)
     assert LQ.setaside_class(staged) is None
     assert LQ.setaside_class("floor red (verify-changed rc=1): test_z failed") == LQ.FLOOR_RED
+
+
+def _kept(at):
+    return LQ.KeptTick(
+        key="k",
+        label="PLAN-x.md#abcd1234 open",
+        agent="agent",
+        verdict="owed",
+        why="w",
+        at=at,
+        sig="s",
+    )
+
+
+def test_kept_rows_name_each_row_with_the_age_of_its_queue_stamp():
+    """The kept-tick row reads its stamp through `_age`; a second `_age` defined further down the module (the set-aside waits, a number of seconds) shadowed it, so a string stamp raised TypeError inside the Stop hook."""
+    stamp = (datetime.datetime.now(datetime.UTC) - datetime.timedelta(minutes=125)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    text = LQ.kept_rows([_kept(stamp), _kept("not-a-stamp")])
+    assert "(agent agent, queued 2 h 5 min ago, owed): w" in text.splitlines()[0]
+    assert "queued at an unreadable time 'not-a-stamp'," in text.splitlines()[1]
+
+
+def test_control_the_setaside_age_still_reads_seconds():
+    assert LQ._seconds_age(None) == "age unknown"
+    assert LQ._seconds_age(90 * 60) == "1 h 30 min"
+    assert LQ._seconds_age(5 * 60) == "5 min"
