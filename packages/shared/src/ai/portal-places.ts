@@ -19,6 +19,12 @@ export interface PortalPlace {
   words: string;
 }
 
+/**
+ * The card of open security points. The page draws it in the chat itself, from the checklist the signed-in person may read:
+ * the model learns that it was shown and nothing of what is on it (operator ruling of 2026-12-26).
+ */
+export const SAFETY_TIPS_PATH = '/account/org-security#tips';
+
 const settings = (slug: string, name: string, words: string): PortalPlace => ({
   path: `/account/settings/${slug}`,
   name: `Settings > ${name}`,
@@ -128,6 +134,12 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
       'security of the organization, security level, security checklist, safer, compliance export',
   },
   {
+    path: SAFETY_TIPS_PATH,
+    name: 'Safety tips',
+    words:
+      'what would make us safer, make my account safer more secure, better security of the organization, recommend security, first thing to do to be safer, only one admin, is that a problem, risks',
+  },
+  {
     path: '/account/org-security#two-factor',
     name: 'Org security > Two-factor authentication',
     words: 'require two-factor authentication 2fa for everybody all members',
@@ -146,7 +158,7 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
     path: '/account/config-storage/keys',
     name: 'Settings > Vault > Key slots',
     words:
-      'new recovery kit, change rotate the vault key, add a passkey or security key to the vault, unlock key',
+      'add a passkey, for signing in too, new recovery kit, change rotate the vault key, unlock key, security key',
   },
   { path: '/account/machines', name: 'Machines', words: 'list of my machines, servers' },
   {

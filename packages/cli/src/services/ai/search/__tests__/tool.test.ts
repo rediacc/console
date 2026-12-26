@@ -31,7 +31,12 @@ describe('the search tool over the real index', () => {
 
   it.each([
     ['two-factor authentication', '/account/settings/account/security#two-factor'],
+    // One passkey opens the vault and signs in: both are added under the key slots.
     ['add passkey', '/account/config-storage/keys'],
+    ['passkey signing in', '/account/config-storage/keys'],
+    ['make us safer', '/account/org-security#tips'],
+    ['better security organization', '/account/org-security#tips'],
+    ['only one admin problem', '/account/org-security#tips'],
     ['invite member', '/account/settings/members#invite'],
     ['active sessions', '/account/settings/account/security#sessions'],
     ['change password', '/account/settings/account/security#password'],

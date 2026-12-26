@@ -60,6 +60,7 @@ export const SCRIPT_IDS = [
   'feedback-offer',
   'provider-error',
   'place',
+  'safer',
 ] as const;
 
 export type ScriptId = (typeof SCRIPT_IDS)[number];
@@ -242,6 +243,24 @@ const SCRIPTS: Record<ScriptId, AiScript> = {
         ],
         finish: 'stop',
         usage: { inputTokens: 120, outputTokens: 20 },
+      },
+    ],
+    smoke: PASS,
+  },
+  safer: {
+    id: 'safer',
+    summary:
+      'an answer that points at the card of open security points, which the page fills itself',
+    steps: [
+      {
+        parts: [
+          {
+            type: 'text',
+            text: 'Here is what is open: [Safety tips](/account/org-security#tips).',
+          },
+        ],
+        finish: 'stop',
+        usage: { inputTokens: 120, outputTokens: 14 },
       },
     ],
     smoke: PASS,

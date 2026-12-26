@@ -20,6 +20,7 @@ describe('scripted AI provider', () => {
       'feedback-offer',
       'provider-error',
       'place',
+      'safer',
     ]);
   });
 
