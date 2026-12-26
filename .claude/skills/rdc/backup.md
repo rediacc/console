@@ -55,7 +55,7 @@ rdc repo up <repo>      # Starts from the disk
 ### Host networking
 
 - **Host networking is forced by renet**: `renet compose` overwrites all services to `network_mode: host` regardless of what the compose file says.
-- **Per-repo Docker daemons** have `"experimental": true` in their generated daemon.json. You don't need to enable this manually.
+- **Per-repo Docker daemons** have `"experimental": true` in their generated daemon.json. There is no need to enable this by hand.
 
 ## Backup scheduling
 
