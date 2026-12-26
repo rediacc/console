@@ -194,13 +194,9 @@ describe('the answer that resumes the model', () => {
     expect(parsed.success).toBe(true);
   });
 
-  it('says who answered only where the organization lets names be told', () => {
-    // The author is what this service stores with the message; the model is told of nobody by it.
+  it('does not say who answered', () => {
     const stored = { messages: history, author: { userId: 'u-2', name: 'Ayse' } };
     expect(JSON.stringify(messagesOf(stored, createRedactor()))).not.toMatch(/Ayse|answeredBy/);
-    expect(JSON.stringify(messagesOf(stored, createRedactor(), 'Ayse'))).toContain(
-      '"answeredBy":"Ayse"'
-    );
   });
 
   it('reads as the ask_user call and one result holding every answer', () => {

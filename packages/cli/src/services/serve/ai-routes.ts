@@ -409,11 +409,7 @@ export function registerAiRoutes(
     if (!io.continuation) await record.opening();
     warnUnrecorded(turn, io.emit);
     const reply = replyFold(body.conversationId);
-    const messages = messagesOf(
-      body,
-      session.redactor,
-      callerFor(body.caller, profile)?.names?.person
-    );
+    const messages = messagesOf(body, session.redactor);
     if (io.continuation) messages.push({ role: 'user', content: io.continuation });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();

@@ -16,7 +16,11 @@ export const CALLER_NAME_MAX = 80;
 /** The most teams that are told. */
 export const CALLER_TEAMS_MAX = 10;
 
-const NameSchema = z.string().min(1).max(CALLER_NAME_MAX);
+/** Some characters count as two here, so the longest name of characters is twice as long. */
+const NameSchema = z
+  .string()
+  .min(1)
+  .max(2 * CALLER_NAME_MAX);
 
 export const AiCallerSchema = z.strictObject({
   role: z.enum(['owner', 'admin', 'member']),
@@ -46,8 +50,8 @@ export function plainName(name: string): string | undefined {
     .normalize('NFC')
     .replaceAll(/[^\p{L}\p{M}\p{N} .,&'()_/-]/gu, ' ')
     .replaceAll(/\s+/g, ' ')
-    .trim()
-    .slice(0, CALLER_NAME_MAX)
     .trim();
-  return plain === '' ? undefined : plain;
+  // By characters: a cut through the middle of one leaves a broken half.
+  const short = [...plain].slice(0, CALLER_NAME_MAX).join('').trim();
+  return short === '' ? undefined : short;
 }

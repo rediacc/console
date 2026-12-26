@@ -91,9 +91,7 @@ export function messagesOf(
     messages: readonly ChatRequestMessage[];
     resume?: ChatRequest['resume'];
   },
-  redactor: FenceRedactor,
-  /** The name of the person who writes, where the organization lets the model learn it (turn-caller.ts). */
-  writer?: string
+  redactor: FenceRedactor
 ): ModelMessage[] {
   const answered = new Set(
     body.messages.flatMap((m) => [
@@ -103,12 +101,10 @@ export function messagesOf(
   );
   const forms = formsOf(body.messages);
   const callsLater = laterCallIds(body);
-  const last = body.messages.length - 1;
   return trimmedHistory(
     body.messages.flatMap((m, index): ModelMessage[] => {
       if (m.role === 'user') {
-        // Who answered a card is told by name only where names may be told; else the model reads the answer alone.
-        return userMessagesOf(m, index === last ? writer : undefined, forms, redactor);
+        return userMessagesOf(m, forms, redactor);
       }
       return replyMessagesOf(m, answered, callsLater[index] ?? new Set(), redactor);
     })
@@ -118,11 +114,10 @@ export function messagesOf(
 /** A user message as the model reads it: an answered card's call and result, else its text. */
 function userMessagesOf(
   m: ChatRequestMessage,
-  by: string | undefined,
   forms: HistoryForms,
   redactor: FenceRedactor
 ): ModelMessage[] {
-  if (m.questionAnswer) return answerMessagesOf(m, m.questionAnswer, by, redactor);
+  if (m.questionAnswer) return answerMessagesOf(m, m.questionAnswer, redactor);
   if (m.formAnswer) {
     const answer = formAnswerMessages(m.formAnswer, forms);
     return m.content.trim() === ''
@@ -291,10 +286,9 @@ function replyNotesOf(m: ChatRequestMessage, answered: ReadonlySet<string>): str
 function answerMessagesOf(
   m: ChatRequestMessage,
   record: AiQuestionAnswerRecord,
-  answeredBy: string | undefined,
   redactor: FenceRedactor
 ): ModelMessage[] {
-  const answer = answeredQuestionMessages(record, answeredBy);
+  const answer = answeredQuestionMessages(record);
   const runs = m.userRuns ?? [];
   return runs.length > 0
     ? [...answer, { role: 'user', content: userRunNote(runs, redactor) }]
@@ -303,12 +297,9 @@ function answerMessagesOf(
 
 /**
  * An answered question card as the model reads it: its `ask_user` call and the answers as that
- * call's one result, so the model goes on from its own question exactly as after a tool step.
+ * call's one result, without who gave it (the line of turn-caller.ts says who writes), so the model goes on from its own question exactly as after a tool step.
  */
-function answeredQuestionMessages(
-  record: AiQuestionAnswerRecord,
-  answeredBy: string | undefined
-): ModelMessage[] {
+function answeredQuestionMessages(record: AiQuestionAnswerRecord): ModelMessage[] {
   const { toolCallId, questions } = record;
   return [
     {
@@ -324,7 +315,7 @@ function answeredQuestionMessages(
           type: 'tool-result',
           toolCallId,
           toolName: AI_ASK_USER_TOOL,
-          output: { type: 'json', value: questionToolResult(record, answeredBy) },
+          output: { type: 'json', value: questionToolResult(record) },
         },
       ],
     },

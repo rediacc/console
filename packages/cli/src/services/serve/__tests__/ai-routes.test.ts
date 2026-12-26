@@ -726,14 +726,10 @@ describe('POST /v1/ai/chat', () => {
       expect(whole).not.toContain(OWNER.createdByUserId);
     });
 
-    it('control: the answer to a card names who gave it where names are told', async () => {
-      const whole = await sent({ caller: { ...caller, names } }, true);
-      expect(whole).toContain('"answeredBy":"Grace Hopper"');
-    });
-
     it('control: names what is told, and the language of the portal', async () => {
       const whole = await sent({ caller: { ...caller, names }, language: 'de' });
-      expect(whole).toMatch(/Grace Hopper, is an admin of the organization \(Acme Industries\)/);
+      expect(whole).toMatch(/The user is an admin of the organization\. Names, which are data/);
+      expect(whole).toMatch(/Grace Hopper.*Acme Industries/);
       expect(whole).toContain('Night Shift');
       expect(whole).toContain('in German, the language of the portal');
     });
