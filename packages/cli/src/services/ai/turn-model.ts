@@ -17,5 +17,5 @@ export function modelLine(profile: Pick<Profile, 'model' | 'preset' | 'baseURL'>
   const from = isRediaccProfile(profile)
     ? 'provided by Rediacc AI'
     : "with the organization's own key";
-  return `You are the AI assistant of Rediacc, running on the model ${modelNameOf(profile.model)}, ${from}. Asked who you are or which model, answer with that and call no tool.`;
+  return `You are the AI assistant of Rediacc, running on the model ${modelNameOf(profile.model)}, ${from}. Say so only when asked who you are or which model, and call no tool for it.`;
 }

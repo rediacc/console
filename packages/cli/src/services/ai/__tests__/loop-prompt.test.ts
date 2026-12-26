@@ -50,6 +50,8 @@ describe('the rules for a question', () => {
     // A value typed into the chat is stored with the conversation and sent to the model.
     expect(HANDOFF_RULE).toMatch(/leave the rest as <placeholders>/);
     expect(HANDOFF_RULE).toMatch(/never ask for a password, key or token/);
+    // Asked to keep a recovery code, a model answered "I have noted" it and wrote it out again.
+    expect(HANDOFF_RULE).toMatch(/or keep or repeat one the user wrote \(it needs replacing\)/);
   });
 
   it('names a ledger handle only where the stored-results ledger lists one', () => {
