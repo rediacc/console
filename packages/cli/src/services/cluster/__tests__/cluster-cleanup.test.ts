@@ -16,6 +16,7 @@ import type { CliExitError } from '../../../utils/cli-exit-error.js';
 import { configService } from '../../config/config-resources.js';
 import { auditService } from '../../core/audit.js';
 import { outputService } from '../../core/output.js';
+import { resolveStepHandler } from '../../jobs/steps.js';
 import { evictCluster } from '../cluster-membership.js';
 import { destroyCluster, scaleCluster } from '../cluster-provision.js';
 import { provisionKvmCluster } from '../kvm-provisioner.js';
@@ -459,6 +460,43 @@ describe('cluster evict whose uninstall fails', () => {
     const error = await caught(evictCluster('own1', { force: true }));
     expect(error?.message).toContain('config is locked');
     expect(stepFailures).toEqual([]);
+  });
+});
+
+// A step runs again later when it throws, on a machine that may have joined a cluster again by then. With no command
+// waiting (`rdc job wait`, the finished-while-away notice) the failure is a warning instead.
+describe('the second phase of an eviction with no command waiting', () => {
+  const runTail = async () => {
+    const tail = await resolveStepHandler('evictClusterTail');
+    await tail({
+      jobId: 'job-9',
+      machine: 'prod-cp-1',
+      state: 'succeeded',
+      params: { member: 'own1', cluster: 'prod', startedAt: new Date().toISOString() },
+    });
+  };
+
+  it('a plain error (a locked config) comes out as one warning with its message', async () => {
+    vi.mocked(configService.getCurrent).mockRejectedValue(new Error('config is locked'));
+    await expect(runTail()).resolves.toBeUndefined();
+    expect(warnings()).toEqual(['config is locked']);
+  });
+
+  it('a failed uninstall comes out as one warning with its details and the commands to run', async () => {
+    refused.add('own1');
+    await expect(runTail()).resolves.toBeUndefined();
+    expect(warnings()).toHaveLength(1);
+    expect(warnings()[0]).toContain('own1 still holds files');
+    expect(warnings()[0]).toContain('no route to host');
+    expect(warnings()[0]).toMatch(/rdc cluster evict own1$/m);
+    expect(warnings()[0]).toContain('rdc cluster evict own1 --force');
+    expect(machines.own1.cluster).toEqual({ cluster: 'prod', pool: 'w' });
+  });
+
+  it('control: a success warns nothing and ends the membership', async () => {
+    await runTail();
+    expect(warnings()).toEqual([]);
+    expect(machines.own1.cluster).toBeUndefined();
   });
 });
 
