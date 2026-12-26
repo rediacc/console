@@ -129,9 +129,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
+      "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
     }
   },
   "backup manifests": {
@@ -213,7 +213,7 @@
     }
   },
   "backup restore": {
-    "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+    "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
     "for": [
       "restore the backup",
       "bring a backup back as a repository",
@@ -229,7 +229,7 @@
       "get one deleted file back from a backup"
     ],
     "heldOut": [4],
-    "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at). A bare name means the app, refused if only a fork is left; a fork is name:tag.",
+    "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at), lineage fork a copy that sends no mail. A bare name is the app; a fork is name:tag.",
     "cliOnly": null,
     "sources": [
       {
@@ -238,9 +238,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
+      "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
     }
   },
   "backup retention preview": {
@@ -342,9 +342,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "d59a8701799e689b3d457a6121aa55edd63f67fcbca76c3ad05632b5bf6e8a3e"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "14f91cbc9f21836fdbfef2fcd6afcdabc61efa1d3fd0392c1ed4c03eb09413f3"
     }
   },
   "backup status": {

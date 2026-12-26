@@ -231,9 +231,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "1158001774d0d8e39c0758843ed9cf72c78b9615fd1839547745fa1381e98e4f"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "3e9aa8cd03ae4fcd553c3380b07d76f901c0a6eb3fe2c47058ee7ee3677e0660"
     }
   },
   "machine infra push": {
@@ -465,9 +465,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "125b45302ae90a2db7650b9e257ec6e9d0e12c7ec725f8a9e768b8fbb3fd3600"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "f5dd9b1da704337a8edd045d792b8ed5bb504044348b4e3e55a35688af886df5"
     }
   },
   "machine remove": {
@@ -631,9 +631,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-25",
-      "sourceHash": "ee7a3640b347b3b582cd61f5d11502c20b58278b63f78545bc892e62f00400a8"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "73b0316068dd93e918a31eb918d0ad7ab423a7688129108795d21a285375fe22"
     }
   }
 }

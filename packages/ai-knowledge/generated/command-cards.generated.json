@@ -217,9 +217,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
+        "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
       },
       "sourcesHash": "069c1d12b5183d36e293dd71f996f465268c0e47e390f9bd112c5e196cce4305"
     },
@@ -305,7 +305,7 @@
       "sourcesHash": "3bd0cc7083f780de79f4602491e6b2c2e610dd3349be2826a23539d960ede2bd"
     },
     "backup restore": {
-      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
       "for": [
         "restore the backup",
         "bring a backup back as a repository",
@@ -321,7 +321,7 @@
         "get one deleted file back from a backup"
       ],
       "heldOut": [4],
-      "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at). A bare name means the app, refused if only a fork is left; a fork is name:tag.",
+      "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at), lineage fork a copy that sends no mail. A bare name is the app; a fork is name:tag.",
       "cliOnly": null,
       "sources": [
         {
@@ -330,9 +330,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
+        "sourceHash": "811f016692e2d675ce926eb51f71e747fa73263d7baa4ae5e9bca93c5f44ffd3"
       },
       "sourcesHash": "ed07079eb25f4fcdb07d444bdc88054d30e3a26d308b0da361cfae4991c5edbd"
     },
@@ -438,9 +438,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "d59a8701799e689b3d457a6121aa55edd63f67fcbca76c3ad05632b5bf6e8a3e"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "14f91cbc9f21836fdbfef2fcd6afcdabc61efa1d3fd0392c1ed4c03eb09413f3"
       },
       "sourcesHash": "66074bd6d29804240895dddb16e90d620d439f12e1ef7f5ed763d6930cce0136"
     },
@@ -1282,7 +1282,7 @@
       "sourcesHash": "9cfbbd60745501eebb9594b65c01364c3876791aa621db794fab1b6ac9607478"
     },
     "datastore attach": {
-      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine. A datastore fork also needs writes: local or ceph.",
+      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine; --force takes it over from a machine that did not give it up. A datastore fork also needs writes: local or ceph.",
       "for": ["attach a datastore", "connect a datastore to a machine"],
       "notFor": [],
       "questions": [
@@ -1293,7 +1293,7 @@
         "plug a datastore into a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd one can move. A datastore fork also needs writes: local or ceph.",
+      "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd one can move; force takes it over from a machine that did not give it up. A fork needs writes: local or ceph.",
       "cliOnly": null,
       "sources": [
         {
@@ -1302,9 +1302,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "4a18d3dd7ef0ba5b5f45166a097c75dd7d0667e3de6342b52d85cc783c0a0a3b"
     },
@@ -1329,9 +1329,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "13fd7972b0c824353f67ffa4205c25d9f67f2e4868ee933eeb17c3336654acee"
     },
@@ -1356,14 +1356,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "1e03799f6b845b1ba8c8653e771fb8d20c3020c9887cace26e6bedcfe03855fb"
     },
     "datastore detach": {
-      "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
+      "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
       "for": ["detach a datastore", "disconnect a datastore"],
       "notFor": [],
       "questions": [
@@ -1374,7 +1374,7 @@
         "release a datastore"
       ],
       "heldOut": [4],
-      "aiDescription": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
+      "aiDescription": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
       "cliOnly": null,
       "sources": [
         {
@@ -1383,9 +1383,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "d99d442518ae89044baa87a013a77e93d1efef02efd2dd77592f5b896a1414e7"
     },
@@ -1410,9 +1410,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "2d2925e16c85b19dcdafa3ad82f676b7af3602d4465d97869072462acbb43fbd"
     },
@@ -1437,14 +1437,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "cac6ec67473fd1ba0bea0414017f8c204b9a4cf7018cc4b39391f65e5bc1a2c7"
     },
     "datastore resize": {
-      "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
+      "purpose": "Grows or shrinks a local datastore offline: detach it first, then attach it again.",
       "for": ["resize a datastore", "make a datastore bigger"],
       "notFor": [],
       "questions": [
@@ -1455,7 +1455,7 @@
         "change datastore size"
       ],
       "heldOut": [4],
-      "aiDescription": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
+      "aiDescription": "Grows or shrinks a local datastore offline: detach it first, then attach it again.",
       "cliOnly": null,
       "sources": [
         {
@@ -1464,9 +1464,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "1c1815450a396fc32d25a3bbd16f914ce7e83f4553a5efc1877e93e4d532121e"
     },
@@ -1491,9 +1491,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "7f2cbde007649a7f5b8f0f124cf146370ba4ac6a3673d9c61af6fd1a6a7f5a18"
     },
@@ -1518,9 +1518,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "01fcfb23a50b8bf922e29f429316432523d811fc0fb0ca7bd01e43542bfe7fb8"
     },
@@ -1545,9 +1545,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+        "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
       },
       "sourcesHash": "651ae1c5abe68f5976bd296da357012667322902185ded14ac0a00da87c5ead4"
     },
@@ -1709,7 +1709,7 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+        "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
       },
       "sourcesHash": "f9cc393150c7590cbf5ceba5e2eca1b53ac7277d4736f043de3d7ed7042296ad"
     },
@@ -1736,7 +1736,7 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+        "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
       },
       "sourcesHash": "a3a7420b23bc4d5acfef2252c628b2362a956496f9a7c5053f36e5cb4ccdf3ea"
     },
@@ -1763,7 +1763,7 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+        "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
       },
       "sourcesHash": "6f216c1c56c4a8ef8c11dcf4df8f768205e2b70d75c24724e7fa557539b51763"
     },
@@ -1790,7 +1790,7 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+        "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
       },
       "sourcesHash": "3a2accbe261d6214f41aceced1d4138f39d241800e50dcccd05410c5f6475188"
     },
@@ -1817,7 +1817,7 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+        "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
       },
       "sourcesHash": "e533a9852032402284099057f4bacfef4b3407f42d84aba6dadba5c0c03c4c66"
     },
@@ -1844,7 +1844,7 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+        "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
       },
       "sourcesHash": "fc17f580f4ea835518fa5131d80399477fc76981bcc647a1dbbe6e015901abe5"
     },
@@ -1871,7 +1871,7 @@
       "review": {
         "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+        "sourceHash": "8d9fb8103f91240c8e0c9aeabd161668bc2d801669837a9f0e2562b471f33bd8"
       },
       "sourcesHash": "64864dc9b259a5fbae73ed8aaae967e1e4fbc2bb526deae580a0f62a42389490"
     },
@@ -2169,9 +2169,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "1158001774d0d8e39c0758843ed9cf72c78b9615fd1839547745fa1381e98e4f"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "3e9aa8cd03ae4fcd553c3380b07d76f901c0a6eb3fe2c47058ee7ee3677e0660"
       },
       "sourcesHash": "89656ff6d865bf4124e66f3635073a22a1571a3052378a51f9f98152ea5bd905"
     },
@@ -2412,9 +2412,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "125b45302ae90a2db7650b9e257ec6e9d0e12c7ec725f8a9e768b8fbb3fd3600"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "f5dd9b1da704337a8edd045d792b8ed5bb504044348b4e3e55a35688af886df5"
       },
       "sourcesHash": "df0a7b0897b4b66dcb215ae18e328add2d64754fce5a965f1eff5c3e095f115a"
     },
@@ -2584,9 +2584,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "ee7a3640b347b3b582cd61f5d11502c20b58278b63f78545bc892e62f00400a8"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "73b0316068dd93e918a31eb918d0ad7ab423a7688129108795d21a285375fe22"
       },
       "sourcesHash": "6d8d1f6668aa8e8d960adaf654702fb59273f4461a6d448e1b0dff6ca636c95d"
     },
@@ -3206,9 +3206,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
       "sourcesHash": "bdee4ff447c6b8a0441d96280d4a5ece55cc76301546598d7480fcd9c86d1e50"
     },
@@ -3562,9 +3562,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
       "sourcesHash": "9d4e365551a3587360f810ecfa845123fde3621321c9d93895e9dc6dc52a6f60"
     },
@@ -3670,9 +3670,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "7245dfbd050e8d4271ceb5800bdb377c2946f02264c21043fffb1b9bd893a13f"
+        "sourceHash": "8248b2764923e9f9668d33ddb9ee8a18a6b919f9ae8cb2153f0aea9563246e7d"
       },
       "sourcesHash": "326e03db3dbc6922e476a4de76403d49b464f05b39b2c4d586efd953a894b867"
     },
@@ -3704,7 +3704,7 @@
       "sourcesHash": "5a2896c557d3eca2e7d3e2533b94db4bcbf3a409b31795b16fae05cde73b24dd"
     },
     "repo policy get": {
-      "purpose": "Shows the size policy: the machine default, the repo override and the effective value.",
+      "purpose": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
       "for": ["show the size policy", "what is the repo size policy"],
       "notFor": [],
       "questions": [
@@ -3715,7 +3715,7 @@
         "display policy"
       ],
       "heldOut": [4],
-      "aiDescription": "Shows the size policy: the machine default, the repo override and the effective value.",
+      "aiDescription": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
       "cliOnly": null,
       "sources": [
         {
@@ -3724,14 +3724,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
       },
       "sourcesHash": "2b50a940fe65853620e8d62a9421eb022132bd17b82f5d0bb8d480135a9698a3"
     },
     "repo policy set": {
-      "purpose": "Sets the size policy fields, for the machine default or for one repo.",
+      "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
       "for": ["set the size policy", "change the repo size limit"],
       "notFor": [],
       "questions": [
@@ -3742,7 +3742,7 @@
         "configure repo sizing"
       ],
       "heldOut": [4],
-      "aiDescription": "Sets the size policy fields, for the machine default or for one repo.",
+      "aiDescription": "Sets the size policy, for the machine default or one repo, and for a fork its network. Only a person may let its mailers and workers run, or say whether a repo is a fork or an original.",
       "cliOnly": null,
       "sources": [
         {
@@ -3751,9 +3751,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
       },
       "sourcesHash": "747a393f8fd5255577fbe4e6763dd6e4d1d389d86addc76af76d894ebabbc7e9"
     },
@@ -3778,9 +3778,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
       },
       "sourcesHash": "f7efbe48228c02da29b17919a7d80e9db5a0e08797a0f73d75b5a2961bd76b27"
     },
@@ -3805,9 +3805,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
       },
       "sourcesHash": "bfa38a813cef859e8fa8dad2a4e43322fab60881747797f31dc0f6e5551080aa"
     },
@@ -3832,9 +3832,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
+        "by": "rdc-set-1226",
+        "at": "2026-12-26",
+        "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
       },
       "sourcesHash": "7439ca9d4b9bf439ecda1f177a093c1126b6fb8412f8782990eb45dafd96ac85"
     },
@@ -3918,9 +3918,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
+        "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
       },
       "sourcesHash": "8fb4df1c93677795144003673d266530e91c9bce502f0cfb0180aee01cdf524b"
     },
@@ -3954,9 +3954,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
+        "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
       },
       "sourcesHash": "ab4027a734653d9397aceca2729a90055ffa48fd4b5e77528243daed8e649bec"
     },
@@ -4224,9 +4224,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
       "sourcesHash": "ce18256cb11bcd71bfa7f96f699770dfecb8c917309c5f5bba5542092f5c0777"
     },
@@ -4306,9 +4306,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1226",
+        "by": "rdc-set-1226",
         "at": "2026-12-26",
-        "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+        "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
       },
       "sourcesHash": "93eb190856d4cda71b14cf6dbaeb8cbd68ec54c969c7a99b0965695a4cc16950"
     },

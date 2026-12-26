@@ -463,9 +463,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
     }
   },
   "repo exact-browse disable": {
@@ -806,9 +806,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
     }
   },
   "repo log": {
@@ -910,9 +910,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "7245dfbd050e8d4271ceb5800bdb377c2946f02264c21043fffb1b9bd893a13f"
+      "sourceHash": "8248b2764923e9f9668d33ddb9ee8a18a6b919f9ae8cb2153f0aea9563246e7d"
     }
   },
   "repo opens": {
@@ -942,7 +942,7 @@
     }
   },
   "repo policy get": {
-    "purpose": "Shows the size policy: the machine default, the repo override and the effective value.",
+    "purpose": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
     "for": ["show the size policy", "what is the repo size policy"],
     "notFor": [],
     "questions": [
@@ -953,7 +953,7 @@
       "display policy"
     ],
     "heldOut": [4],
-    "aiDescription": "Shows the size policy: the machine default, the repo override and the effective value.",
+    "aiDescription": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
     "cliOnly": null,
     "sources": [
       {
@@ -962,13 +962,13 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
     }
   },
   "repo policy set": {
-    "purpose": "Sets the size policy fields, for the machine default or for one repo.",
+    "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
     "for": ["set the size policy", "change the repo size limit"],
     "notFor": [],
     "questions": [
@@ -979,7 +979,7 @@
       "configure repo sizing"
     ],
     "heldOut": [4],
-    "aiDescription": "Sets the size policy fields, for the machine default or for one repo.",
+    "aiDescription": "Sets the size policy, for the machine default or one repo, and for a fork its network. Only a person may let its mailers and workers run, or say whether a repo is a fork or an original.",
     "cliOnly": null,
     "sources": [
       {
@@ -988,9 +988,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "26d20f1583b71c8c0f4ec042d46f5624c5d4044ef8e99cc4934aa317313b55c6"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
     }
   },
   "repo privilege grant": {
@@ -1014,9 +1014,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
     }
   },
   "repo privilege revoke": {
@@ -1040,9 +1040,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
     }
   },
   "repo privilege show": {
@@ -1066,9 +1066,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "ed61b010ad9f6d7ab1f3a95ec7a491e4d1a081fef53f20fa08e87095e9318eb5"
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "e776042e6bc6bef05539f95fd33dca37b8a1f37ac00516bbe1b54d7960dbffab"
     }
   },
   "repo promote": {
@@ -1127,7 +1127,10 @@
     "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull.",
     "for": ["pull a repo", "fetch a repository from another machine"],
     "notFor": [
-      { "use": "backup restore", "when": "a point in time should be restored from a backup" }
+      {
+        "use": "backup restore",
+        "when": "a point in time should be restored from a backup"
+      }
     ],
     "questions": [
       "pull a repo",
@@ -1146,17 +1149,23 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
+      "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
     }
   },
   "repo push": {
     "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
     "for": ["push a repo", "send a repository to another machine"],
     "notFor": [
-      { "use": "repo migrate", "when": "the repository should move to the other machine" },
-      { "use": "repo fork", "when": "an independent copy with a new identity is needed" }
+      {
+        "use": "repo migrate",
+        "when": "the repository should move to the other machine"
+      },
+      {
+        "use": "repo fork",
+        "when": "an independent copy with a new identity is needed"
+      }
     ],
     "questions": [
       "push a repo",
@@ -1175,9 +1184,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
+      "sourceHash": "ba9dfd10afbc72519ca6fbcc0f2ac1acfdec5b09f9986e9c6d37272b74b30e0c"
     }
   },
   "repo repair": {
@@ -1435,9 +1444,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
     }
   },
   "repo thaw": {
@@ -1514,9 +1523,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "7eacf71018cc20992ed1a85bb7167b962e8665139865103996e1486ef2fffb26"
+      "sourceHash": "a5462b29948cab31c03574b541fc0f198471b558bbdc11600e3dc4224a2216be"
     }
   }
 }

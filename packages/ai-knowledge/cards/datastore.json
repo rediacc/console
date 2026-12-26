@@ -1,6 +1,6 @@
 {
   "datastore attach": {
-    "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine. A datastore fork also needs writes: local or ceph.",
+    "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine; --force takes it over from a machine that did not give it up. A datastore fork also needs writes: local or ceph.",
     "for": ["attach a datastore", "connect a datastore to a machine"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "plug a datastore into a machine"
     ],
     "heldOut": [4],
-    "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd one can move. A datastore fork also needs writes: local or ceph.",
+    "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd one can move; force takes it over from a machine that did not give it up. A fork needs writes: local or ceph.",
     "cliOnly": null,
     "sources": [
       {
@@ -20,9 +20,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore create": {
@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore delete": {
@@ -72,13 +72,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore detach": {
-    "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
+    "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
     "for": ["detach a datastore", "disconnect a datastore"],
     "notFor": [],
     "questions": [
@@ -89,7 +89,7 @@
       "release a datastore"
     ],
     "heldOut": [4],
-    "aiDescription": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
+    "aiDescription": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
     "cliOnly": null,
     "sources": [
       {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore fork": {
@@ -124,9 +124,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore list": {
@@ -150,13 +150,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore resize": {
-    "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
+    "purpose": "Grows or shrinks a local datastore offline: detach it first, then attach it again.",
     "for": ["resize a datastore", "make a datastore bigger"],
     "notFor": [],
     "questions": [
@@ -167,7 +167,7 @@
       "change datastore size"
     ],
     "heldOut": [4],
-    "aiDescription": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
+    "aiDescription": "Grows or shrinks a local datastore offline: detach it first, then attach it again.",
     "cliOnly": null,
     "sources": [
       {
@@ -176,9 +176,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore snapshot create": {
@@ -202,9 +202,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore snapshot list": {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   },
   "datastore status": {
@@ -254,9 +254,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1226",
+      "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+      "sourceHash": "dce8401e831a8ac70e0d0de075647fb6e0efb4c8c754c010d02e25a9d702aba0"
     }
   }
 }

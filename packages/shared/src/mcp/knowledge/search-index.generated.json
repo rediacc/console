@@ -402,7 +402,7 @@
     },
     {
       "path": "backup restore",
-      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+      "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
       "notFor": [],
       "signature": "<artifact-ref> [--machine <name>] [--datastore <name>] [--lineage <kind>]",
       "example": "rdc backup restore shop@backup-1 -m prod-1",
@@ -1608,7 +1608,7 @@
     },
     {
       "path": "datastore attach",
-      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine. A datastore fork also needs writes: local or ceph.",
+      "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine; --force takes it over from a machine that did not give it up. A datastore fork also needs writes: local or ceph.",
       "notFor": [],
       "signature": "<datastore> --to <machine> [--writes <disposition>]",
       "example": "rdc datastore attach data-1 --to prod-1",
@@ -1668,7 +1668,7 @@
     },
     {
       "path": "datastore detach",
-      "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
+      "purpose": "Detaches a datastore from its machine; the repositories inside must be stopped first. A fork with local writes loses them and needs discard.",
       "notFor": [],
       "signature": "<datastore>",
       "example": "rdc datastore detach <datastore>",
@@ -1728,7 +1728,7 @@
     },
     {
       "path": "datastore resize",
-      "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
+      "purpose": "Grows or shrinks a local datastore offline: detach it first, then attach it again.",
       "notFor": [],
       "signature": "<datastore> --size <size>",
       "example": "rdc datastore resize <datastore> --size <size>",
@@ -3988,7 +3988,7 @@
     },
     {
       "path": "repo policy get",
-      "purpose": "Shows the size policy: the machine default, the repo override and the effective value.",
+      "purpose": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
       "notFor": [],
       "signature": "[ref] [--machine <name>]",
       "example": "rdc repo policy get [ref] [--machine <name>]",
@@ -4009,7 +4009,7 @@
     },
     {
       "path": "repo policy set",
-      "purpose": "Sets the size policy fields, for the machine default or for one repo.",
+      "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
       "notFor": [],
       "signature": "[ref] [--auto-grow <bool>] [--auto-trim <bool>] [--egress-shells <mode>] [--lineage <kind>] [--workers <state>] [--machine <name>]",
       "example": "rdc repo policy set shop:fix --egress registry",
