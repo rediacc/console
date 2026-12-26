@@ -58,6 +58,8 @@ describe('the search tool over the real index', () => {
     ['set portal language German', '/account/change/language/<value>'],
     ['dark mode', '/account/change/look/<value>'],
     ['turn off popups', '/account/change/popups/<value>'],
+    ['require two-factor for everybody', '/account/change/require-two-factor/<value>'],
+    ['shorten session time for everybody', '/account/change/idle-limit/<value>'],
   ])(
     '%s: offers the change as a link to write, and says that it is only a proposal',
     async (query, form) => {
@@ -68,10 +70,12 @@ describe('the search tool over the real index', () => {
     }
   );
 
-  it('offers no change for a setting of safety, money or people', async () => {
+  it('offers no change that loosens safety, costs money or touches people', async () => {
     for (const query of [
       'turn off two-factor authentication',
-      'require two-factor for everybody',
+      'disable two-factor for everybody',
+      'remove two-factor rule for all members',
+      'longer session time for everybody',
       'upgrade plan',
       'invite member',
       'change my password',

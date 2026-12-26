@@ -4,8 +4,10 @@
  * address that this list knows, and for no other. Nothing changes before the person clicks, and the page makes the change
  * itself, as the signed-in person, the way its own settings page does (operator ruling of 2026-12-26).
  *
- * This first list holds the person's own settings alone. None of them is about safety, money, members or roles: for those
- * the chat opens the place (./portal-places.ts).
+ * Two kinds stand here. The person's own harmless settings, changed with a click and undone with another. And settings of
+ * the organization that can only get STRICTER this way (`tightens`), each time with a passkey: the values are such that
+ * none of them loosens, and the page compares with what stands before it offers one. Loosening, money, members, roles, the
+ * vault and every password stay out: for those the chat opens the place (./portal-places.ts).
  */
 import { SUPPORTED_LANGUAGES } from '../i18n/types.js';
 
@@ -16,6 +18,8 @@ export interface PortalChange {
   /** What people call it, in English: the search is asked in English words. */
   words: string;
   values: readonly string[];
+  /** The setting of policy/security-levels.ts that it makes stricter; absent for the person's own. */
+  tightens?: string;
 }
 
 export const PORTAL_CHANGES = [
@@ -39,6 +43,22 @@ export const PORTAL_CHANGES = [
       'popups pop-up notices in the portal, turn switch pop-ups on off, stop the messages in the corner',
     values: ['on', 'off'],
   },
+  {
+    id: 'require-two-factor',
+    name: 'two-factor rule for everybody',
+    words:
+      'require turn on two-factor authentication 2fa for everybody everyone all members of the organization company',
+    values: ['on'],
+    tightens: 'identity.twoFactorRequired',
+  },
+  {
+    id: 'idle-limit',
+    name: 'idle time after which everybody is signed out, in minutes',
+    words:
+      'shorten session time idle limit for everybody everyone all members, sign out sooner after minutes hour',
+    values: ['15', '30', '60', '120', '240', '480'],
+    tightens: 'session.idleMinutes',
+  },
 ] as const satisfies readonly PortalChange[];
 
 export type PortalChangeId = (typeof PORTAL_CHANGES)[number]['id'];
@@ -57,7 +77,7 @@ export function portalChangeOf(path: string): { id: PortalChangeId; value: strin
   return known === undefined ? undefined : { id: change.id, value: known };
 }
 
-/** How the model writes a change of this setting: the values it can choose from, at most eight named. */
+/** How the model writes a change of this setting, and the values it can choose from. */
 export function changeForm({ id, name, values }: PortalChange): string {
   const shown = id === 'language' ? 'a code such as de, tr, fr or zh' : values.join(' or ');
   return `[Change the ${name}](${PREFIX}${id}/<value>), where <value> is ${shown}`;
