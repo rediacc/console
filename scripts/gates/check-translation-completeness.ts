@@ -39,6 +39,8 @@ import { halfLeftToEnglish, type LocaleSet, leftToEnglish } from '../lib/english
 import { isEntryPoint } from '../lib/entry-point.js';
 import { truncatedLines } from '../lib/findings-report.js';
 import { type Glossary, readGlossary, sameWordsInBoth } from '../lib/glossary.js';
+import { readLocaleList } from '../lib/locale-list.js';
+import { REPO_ROOT } from '../lib/repo-root.js';
 import { requireSubmodule, submodulePath, submoduleRoot } from '../lib/submodule-presence.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1642,6 +1644,10 @@ function main(): void {
     },
   ];
 
+  // Only the mails keep their list of legal texts in the submodule. All other lists are files of this repository, which is there when the submodule is not.
+  const siteList = readLocaleList(REPO_ROOT);
+  const rootOf = (name: string) => (name === 'account-emails' ? submoduleRoot() : REPO_ROOT);
+
   for (const set of LOCALE_SETS) {
     if (
       set.submoduleMarker &&
@@ -1671,11 +1677,11 @@ function main(): void {
       only: asked !== null,
       english: (lang) =>
         Object.hasOwn(ENGLISH_SETS, set.name)
-          ? leftToEnglish(submoduleRoot(), set.name as LocaleSet, lang)
+          ? leftToEnglish(rootOf(set.name), set.name as LocaleSet, lang, siteList)
           : [],
       generated: (lang) =>
-        set.name.startsWith('www-client') ? leftToEnglish(submoduleRoot(), 'www', lang) : [],
-      glossary: (lang) => readGlossary(submoduleRoot(), lang),
+        set.name.startsWith('www-client') ? leftToEnglish(REPO_ROOT, 'www', lang, siteList) : [],
+      glossary: (lang) => readGlossary(REPO_ROOT, lang),
     });
     allErrors.push(...errors);
     allWarnings.push(...warnings);
