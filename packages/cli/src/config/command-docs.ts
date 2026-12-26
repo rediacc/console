@@ -205,11 +205,11 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   ],
   'repo secret set': [
     {
-      command: 'rdc repo secret set shop --key API_TOKEN --value s3cr3t',
+      command: 'rdc repo secret set shop --key API_TOKEN --value -',
       descriptionKey: 'commands.repo.secret.set.examples.basic',
     },
     {
-      command: 'rdc repo secret set shop --key DB_PASSWORD --value hunter2 --mode env',
+      command: 'rdc repo secret set shop --key DB_PASSWORD --value - --mode env',
       descriptionKey: 'commands.repo.secret.set.examples.envMode',
     },
   ],

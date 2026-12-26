@@ -756,7 +756,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "76ffc4c74db80dc90cff0d7dc2d6b0393d960e65cc325edb797f5cd4452be4d3"
+      "sourcesHash": "6211ed4e165b46de66355522149b7bf0f72b756613a9e7ce0823f2e0fe849f65"
     },
     "cluster destroy": {
       "purpose": "Destroys a cluster and the machines provisioned for it. Machines that were joined by hand stay and are cleaned of its files.",
@@ -783,7 +783,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "ef9e43bf2d7cf23282560bbfd9a15ebffa9a3c0bdc0f9d8286beb62644a26a42"
+      "sourcesHash": "15cd5b44ee307edebe5b601410f7004ea5d69ffdc10b7ba734b71b38ef6845b1"
     },
     "cluster evict": {
       "purpose": "Removes one node from its cluster.",
@@ -810,7 +810,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "282913ce2f99dc49fa04efbe6cce559c9eade93e038dc1ef23078bae933b6dba"
+      "sourcesHash": "ef9a903160e106baa158bf98de6311a12e6493154d5cd7e9cbd6b872e0f7a4e7"
     },
     "cluster fork": {
       "purpose": "Clones a whole cluster together with its data.",
@@ -837,7 +837,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "e22331b2d196608651576f43206331e9bfbdf91b34658875301e6f3bbbce67ae"
+      "sourcesHash": "7e3892c0526107af7a5c3e17264ce43d4f4c9521ae8e1ebe670a06ffb1b8e987"
     },
     "cluster join": {
       "purpose": "Adds a machine to a cluster as an agent.",
@@ -864,7 +864,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "91db6f0da6854cc44e5931cc7e6b3fe906d24cf9e15cbc83288f420dfac62451"
+      "sourcesHash": "259b8748738b9a2362c620c60ef581795da284a910382fbe054025a435a3a545"
     },
     "cluster migrate": {
       "purpose": "Moves a whole cluster to another machine on the same Ceph storage.",
@@ -891,7 +891,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "8165759b028d93fb096907c49e5a4862f887ff1b7a43f6e0d92a0af2683b5ba1"
+      "sourcesHash": "5f37ac8ee333dc09b79bd446e9a00cdc49821de171055aa4c70eac68e447ba74"
     },
     "cluster rehearse": {
       "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
@@ -918,7 +918,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "0435a61768a0c7a25999e8d0aed1176242891aa5dae0c28fdbf69078fa84eada"
+      "sourcesHash": "80a5692c8dfb51b562f2ca39c38a87c4436483c010aeb78b64a0c93d91aaa447"
     },
     "cluster scale": {
       "purpose": "Scales a cluster pool up or down.",
@@ -945,7 +945,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "c9cedb2536946fb72b7963f800790bcf8510a43b65877944796143ba87636185"
+      "sourcesHash": "0a058670bf7ee4fc6815eb165f4341f746c376cbce96e916e73f9364a487b09c"
     },
     "cluster snapshot create": {
       "purpose": "Takes a snapshot of a whole cluster.",
@@ -972,7 +972,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "5d6c1ed058aefb658990b352574f7d10a091621431bcf682fc948d8d7a9a9353"
+      "sourcesHash": "e49554e3eca5dd46981bcc096bed9d31323427b59b73381c196165c1ce8eb902"
     },
     "cluster snapshot list": {
       "purpose": "Lists the snapshots of a cluster.",
@@ -999,7 +999,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "ef9532e160f4af5894c0963607b0eb1e164a1087090d350253cde73de64a0ba0"
+      "sourcesHash": "14ea71e05c1655e5424aad471673fd557a11fcd4377549124cc9ea882ab4786e"
     },
     "cluster status": {
       "purpose": "Shows the clusters and their pools.",
@@ -1026,7 +1026,7 @@
         "at": "2026-12-24",
         "sourceHash": "c3eb64cf95af3029578e0f9f13dbeb0dee77c0d5def6e1c91414c7253aed6566"
       },
-      "sourcesHash": "21cc583b3ed7f6f4ceb3a1bde5284d4e2fe95327476370f9b0a5ce6e72290749"
+      "sourcesHash": "68c41902a4abde842eef96bc5c89bf0ee6a52ab4e78b1b135e406e405f308640"
     },
     "config access list": {
       "purpose": "Lists the access keys of the config.",
@@ -4033,7 +4033,7 @@
         "at": "2026-12-22",
         "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
       },
-      "sourcesHash": "ff1856c5d050ce4c8a2e02e1b1397d10337ac3a29502a825c085639c786bd391"
+      "sourcesHash": "da6e52c2d214286db30553430446dbb5d2d0c3769c90c6478d9c4d1e789a696b"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
@@ -4060,7 +4060,7 @@
         "at": "2026-12-22",
         "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
       },
-      "sourcesHash": "c00b46b440d7f0d7e015a583f7d37d00e7d45a548beaca6a22cdb394ea39a21e"
+      "sourcesHash": "1bbb0a557e91151120200cf9d38c73b288792ddf897cd7fda69a988aaa5f15ff"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",

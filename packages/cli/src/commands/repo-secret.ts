@@ -215,39 +215,50 @@ async function resolveSecretRepoKey(ref: string): Promise<{ name: string; repoKe
   return { name, repoKey: `${name}:${tag}` };
 }
 
+/** What a refused change was, for the commands that its refusal offers. */
+interface RefusedChange {
+  repoKey: string;
+  key: string;
+  /** The rest of a `set`, without any value; undefined for an `unset`. */
+  set?: string;
+  /** The key has a value now. */
+  exists: boolean;
+}
+
 /**
- * Build the structured next-action hint for a precondition failure.
- * Two options: re-read the digest and retry with --current, or skip the
- * precondition via --rotate-secret. That one is not honoured for an agent, which
- * is told to state the current value instead. The original argv is reconstructed
- * so the agent can relay the exact retry command verbatim.
+ * The structured next-action hint for a precondition failure. A person looks at the digest again, or rotates, which is not
+ * honoured for an agent. An agent states the current value. No offered command has a place for a value: on a command line it
+ * would be in the process list and in the transcript, so each one is read from stdin. That holds one value, so an agent
+ * overwrites in two commands.
  */
-function buildPreconditionNext(repoKey: string, key: string, originalArgs: string[]): NextAction {
+function buildPreconditionNext({ repoKey, key, set, exists }: RefusedChange): NextAction {
+  const target = `${repoKey} --key ${key}`;
+  const unsetRun = `rdc repo secret unset ${target}`;
+  const setRun = `rdc repo secret set ${target} ${set}`;
   if (isAiAsking()) {
+    const current = {
+      description: t('errors.precondition.next.options.current.description'),
+      run: `${unsetRun} --current -`,
+    };
+    const fresh = {
+      description: t('errors.precondition.next.options.fresh.description'),
+      run: `${setRun} --current ""`,
+    };
     return {
       summary: t('errors.precondition.next.agentSummary'),
-      options: [
-        {
-          description: t('errors.precondition.next.options.current.description'),
-          run: [...originalArgs, '--current', '"<current value>"'].join(' '),
-        },
-      ],
+      options: [...(exists ? [current] : []), ...(set === undefined ? [] : [fresh])],
     };
   }
-  const rotateCmd = [...originalArgs.filter((a) => a !== '--rotate-secret'), '--rotate-secret'];
   return {
     summary: t('errors.precondition.next.summary'),
     options: [
       {
         description: t('errors.precondition.next.options.confirm.description'),
-        run: t('errors.precondition.next.options.confirm.run', {
-          repository: repoKey,
-          key,
-        }),
+        run: t('errors.precondition.next.options.confirm.run', { repository: repoKey, key }),
       },
       {
         description: t('errors.precondition.next.options.rotate.description'),
-        run: rotateCmd.join(' '),
+        run: `${set === undefined ? unsetRun : setRun} --rotate-secret`,
       },
     ],
   };
@@ -317,7 +328,7 @@ function runMutationGate(
   options: { current?: string; rotateSecret?: boolean; key: string },
   repoKey: string,
   config: NonNullable<Awaited<ReturnType<typeof configService.getCurrent>>>,
-  originalArgs: string[]
+  set?: string
 ): void {
   const knowledge: Record<string, string> = {};
   if (options.current !== undefined) {
@@ -341,7 +352,12 @@ function runMutationGate(
       });
       throw new PreconditionValidationError(
         err.message,
-        buildPreconditionNext(repoKey, options.key, originalArgs)
+        buildPreconditionNext({
+          repoKey,
+          key: options.key,
+          set,
+          exists: entry.previousValue !== undefined,
+        })
       );
     }
     throw err;
@@ -428,13 +444,7 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
     gateOptions,
     repoKey,
     config,
-    [
-      'rdc repo secret set',
-      repoKey,
-      `--key ${options.key}`,
-      `--value <new-value>`,
-      `--mode ${mode}`,
-    ]
+    `--value - --mode ${mode}`
   );
 
   await writeRepositorySecret(await configService.getResourceState(), repoKey, options.key, entry);
@@ -494,8 +504,7 @@ async function handleSecretUnset(ref: string, options: SecretUnsetOptions): Prom
     { pointer, previousValue: previousEntry.value, newValue: undefined },
     await currentFromArgs(options),
     repoKey,
-    config,
-    ['rdc repo secret unset', repoKey, `--key ${options.key}`]
+    config
   );
 
   await deleteRepositorySecret(await configService.getResourceState(), name, repoKey, options.key);

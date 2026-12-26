@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '72cc67d7e09f5b93';
+export const CLI_CONTRACT_VERSION = '1a8235fbaae66d65';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "72cc67d7e09f5b93",
+  "version": "1a8235fbaae66d65",
   "languages": [
     "en"
   ],
@@ -19784,21 +19784,21 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "examples": [
         {
-          "command": "rdc repo secret set shop --key API_TOKEN --value s3cr3t",
+          "command": "rdc repo secret set shop --key API_TOKEN --value -",
           "values": {
             "ref": "shop",
             "key": "API_TOKEN",
-            "value": "s3cr3t"
+            "value": "-"
           },
           "descriptionKey": "commands.repo.secret.set.examples.basic",
           "label": "Store a secret for a repository."
         },
         {
-          "command": "rdc repo secret set shop --key DB_PASSWORD --value hunter2 --mode env",
+          "command": "rdc repo secret set shop --key DB_PASSWORD --value - --mode env",
           "values": {
             "ref": "shop",
             "key": "DB_PASSWORD",
-            "value": "hunter2",
+            "value": "-",
             "mode": "env"
           },
           "descriptionKey": "commands.repo.secret.set.examples.envMode",

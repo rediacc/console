@@ -4415,7 +4415,7 @@
       "invalidEmail": "Invalid email address: \"{{value}}\".",
       "noActiveConfig": "No active config",
       "pointerNotFound": "Pointer \"{{pointer}}\" not found",
-      "stdinTwice": "stdin holds one value, so --new and --current cannot both be `-`. Read one from stdin and pass the other as a value.",
+      "stdinTwice": "stdin holds one value, so --new and --current cannot both be `-`. To keep both off the command line, take the old one out first with \"rdc config field unset\" and --current -, then set the new one with --new -.",
       "retiredKey": "The default \"{{key}}\" no longer exists. Valid keys: {{keys}}"
     },
     "container": {
@@ -4491,13 +4491,16 @@
     "precondition": {
       "next": {
         "summary": "Provide the current value or acknowledge rotation.",
-        "agentSummary": "State the current value.",
+        "agentSummary": "State the current value, through stdin.",
         "options": {
           "current": {
-            "description": "Repeat the command with the value that the secret has now. For an empty one that is --current \"\""
+            "description": "Take the secret out with the value that it has now, which this command reads from stdin and which so stays out of the process list"
+          },
+          "fresh": {
+            "description": "Then set the new value, which is read from stdin too; --current \"\" says that there is no value yet"
           },
           "confirm": {
-            "description": "Re-read current digest, then retry with --current",
+            "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
             "run": "rdc repo secret get {{repository}} --key {{key}}"
           },
           "rotate": {
@@ -4535,7 +4538,7 @@
     "repo": {
       "secret": {
         "emptyValue": "Secret value cannot be empty (stdin produced no bytes).",
-        "stdinTwice": "stdin holds one value, so --value and --current cannot both be `-`. Read one from stdin and pass the other as a value.",
+        "stdinTwice": "stdin holds one value, so --value and --current cannot both be `-`. To keep both off the command line, take the old one out first with \"rdc repo secret unset\" and --current -, then set the new one with --value -.",
         "badMode": "Invalid --mode \"{{mode}}\". Allowed: env, file.",
         "mutuallyExclusive": "--current and --rotate-secret are mutually exclusive. Pick one: --current to verify the prior value, or --rotate-secret to rotate without verification."
       },

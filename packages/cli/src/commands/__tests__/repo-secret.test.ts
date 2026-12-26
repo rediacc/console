@@ -450,26 +450,33 @@ describe('rdc repo secret get/list', () => {
       expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
     });
 
-    it('names an agent the way that it has, the current value, and no rotation', async () => {
-      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: '' });
+    /** What the refusal of a change offers. */
+    const offered = async (...argv: string[]): Promise<string[]> => {
       mockGetCurrent.mockResolvedValue(familyConfig('latest', grandRepo));
-      const refused = await run([
-        'repo',
-        'secret',
-        'set',
-        'app',
-        '--key',
-        'X',
-        '--value',
-        'v',
-      ]).then(
+      const refused = await run(['repo', 'secret', ...argv]).then(
         () => undefined,
-        (error: { next?: { options?: { run: string }[] }; message: string }) => error
+        (error: { next?: { options?: { run: string }[] } }) => error
       );
-      expect(refused?.next?.options?.map((o) => o.run)).toEqual([
-        expect.stringMatching(/^rdc repo secret set .*--key X .*--current "<current value>"$/),
+      return refused?.next?.options?.map((o) => o.run) ?? [];
+    };
+    const SET = ['set', 'app', '--key', 'X', '--value', 'the-new-secret', '--mode', 'file'];
+
+    it('names an agent the way that it has: both values through stdin, one after the other', async () => {
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'the-old-secret' });
+      expect(await offered(...SET)).toEqual([
+        'rdc repo secret unset app:latest --key X --current -',
+        'rdc repo secret set app:latest --key X --value - --mode file --current ""',
       ]);
-      expect(JSON.stringify(refused?.next)).not.toContain('--rotate-secret');
+      expect(await offered('unset', 'app', '--key', 'X')).toEqual([
+        'rdc repo secret unset app:latest --key X --current -',
+      ]);
+    });
+
+    it('and for a key that has no value yet, one command', async () => {
+      mockReadRepositorySecret.mockReturnValue(undefined);
+      expect(await offered(...SET)).toEqual([
+        'rdc repo secret set app:latest --key X --value - --mode file --current ""',
+      ]);
     });
 
     it('--rotate-secret is refused for an agent, even with a TTY on stdin', async () => {
@@ -726,7 +733,9 @@ describe('rdc repo secret get/list', () => {
         expect(next.options).toHaveLength(2);
         // Second option should be the rotate-skip variant. The original command is reconstructed verbatim and ends with --rotate-secret.
         const rotateOption = next.options?.find((o) => o.run.includes('--rotate-secret'));
-        expect(rotateOption).toBeDefined();
+        expect(rotateOption?.run).toBe(
+          'rdc repo secret set app:latest --key STRIPE --value - --mode file --rotate-secret'
+        );
         // First option's `run` is the i18n key stub (mocked t returns the key + params verbatim), so we assert the params interpolation reaches the structured payload, the test mocks t to return the key path, which is enough to confirm the helper wiring is correct.
         const verifyOption = next.options?.find((o) =>
           o.run.startsWith('errors.precondition.next.options.confirm.run')

@@ -14,20 +14,21 @@ Sensitive changes follow the `passwd(1)` rule: to change a secret, prove the cur
 
 ## The `--current` precondition
 
-1. The caller supplies the current plaintext with `--current "$OLD"`.
+1. The caller hands the current plaintext over with `--current -`, through stdin.
 2. The CLI hashes it and compares the hash with the stored value's digest.
 3. A match writes the change. A mismatch is refused and audited.
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+printf '%s' "$OLD_CF_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 ```
 
-`--new -` reads the new value from stdin, which keeps it out of shell history and the process list. The old value in this example stays on the command line and in the process list. `--current -` reads it from stdin instead, but only one of the two can use stdin in one call, so the new value takes the stdin slot, since the old value stops working once the change lands. The same `-` form works for `--value` on `rdc repo secret set`.
+`-` reads a value from stdin, which keeps it out of shell history and the process list. One call reads one value, so the old one is taken out first, and `--current null` then says that there is none. For a per-repo secret the two commands are `rdc repo secret unset <repo> --key <KEY> --current -` and `rdc repo secret set <repo> --key <KEY> --value - --current ""`.
 
 An agent that never had the old value cannot satisfy the gate. The gate blocks silent rotation, blocks probing for plaintext (the digest response carries none), and catches setting a test value from a production shell.
 
-To rotate without the old value, a human at an interactive terminal runs `rdc config field rotate --pointer <pointer> --new <value>`, or passes `--rotate-secret` to `rdc repo secret set`. Agents and scripts without a terminal still need `--current`.
+To rotate without the old value, a human at an interactive terminal runs `rdc config field rotate --pointer <pointer> --new -`, or passes `--rotate-secret` to `rdc repo secret set`. Agents and scripts without a terminal still need `--current`.
 
 To list the fields a caller must treat as sensitive, run `rdc config field list --sensitive --output json`. It returns each pointer template and its kind (`secret`, `credential`, `pii` or `identifier`).
 

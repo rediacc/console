@@ -101,7 +101,7 @@ When we first published this post, one gap remained: a fork copies the app's dat
 Per-repository secrets close that gap. A secret is stored apart from the repository's data, so a fork starts with an empty secret list and its containers boot with no production credentials. Secrets are write-only: `rdc repo secret get` returns a digest, never the value, to humans and agents alike. Agents can list secret names through MCP without seeing values.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value "<value>" --current ""
+rdc repo secret set shop --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
 rdc repo fork shop --tag agent-test
 rdc repo secret list shop:agent-test   # empty

@@ -33,8 +33,8 @@ Write-only deploy-time credentials. `get` returns a digest, never the value. For
 
 | Command | Description |
 |---------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current ""` | Create a secret; `--mode env\|file` picks delivery |
-| `rdc repo secret set ... --current <prev>` | Overwrite after verifying the previous value; `--rotate-secret` skips the check and is audited |
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Create a secret, with the value from stdin; `--mode env\|file` picks delivery |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Take a secret out, with its value from stdin as the proof; then set the new one. `--rotate-secret` skips the check and is audited |
 | `rdc repo secret list <repo>` | Names and delivery modes |
 | `rdc repo secret get <repo> --key <KEY>` | Digest and mode |
 | `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Delete a secret |
