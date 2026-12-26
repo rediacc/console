@@ -545,14 +545,19 @@ def check_env_shell_vars(errors: Errors, root: pathlib.Path, workflow_dir: str) 
         errors.count += 1
 
 
-# A `sudo` right behind a quoted assignment (`RUN="sudo -E ..."`) counts too: the variable is run later.
+# A `sudo` behind a quoted assignment (`RUN="sudo -E ..."`) counts too: the variable is run later.
+# So does one behind words that run the command after them (`time`, `env A=b`, `timeout 60`, `if`, `!`), or behind `A=b` alone.
+RUNS_NEXT = (
+    r"(?:(?:time|env|exec|command|nohup|nice|timeout|if|elif|then|else|while|until|do|!)"
+    r"(?:[ \t]+(?:-\S+|\d+[smhd]?|[A-Za-z_]\w*=\S*))*[ \t]+|[A-Za-z_]\w*=\S*[ \t]+)*"
+)
 # Options that may sit between `sudo` and `-E`: `-H`, `-n`, `--login`, and the ones that take a value (`-u root`, `-g grp`, ...).
 SUDO_OPT = (
     r"(?:-[A-Za-z]*[ugCDRTUrtph][ \t]+[^\s-][^\s;&|)]*|-[A-Za-z]+|--[a-z-]+(?:=[^\s;&|)]+)?)[ \t]+"
 )
 SUDO_E_RE = re.compile(
-    r"(^|[;&|(`]|\$\(|=[\"'])[ \t]*sudo[ \t]+(?:%s)*(-[A-Za-z]*E[A-Za-z]*|--preserve-env([ \t]|$))"
-    % SUDO_OPT
+    r"(^|[;&|(`]|\$\(|=[\"'])[ \t]*%ssudo[ \t]+(?:%s)*(-[A-Za-z]*E[A-Za-z]*|--preserve-env([ \t]|$))"
+    % (RUNS_NEXT, SUDO_OPT)
 )
 
 
