@@ -428,7 +428,7 @@ describe('config import-machine', () => {
       datastores: { pool: { backend: { kind: 'local', machine: 'hostinger', path: '/mnt/pool' } } },
       repositories: {
         ...src.repositories,
-        viaPool: {
+        'via-pool': {
           placement: { datastore: 'pool' },
           grand: 'latest',
           tags: { latest: { repositoryGuid: GUID_OTHER, credential: 'cred-pool' } },
@@ -437,12 +437,12 @@ describe('config import-machine', () => {
     });
     await run(['hostinger', '--from', SRC]);
     const dst = await load(DST);
-    expect(dst.repositories?.viaPool?.placement).toEqual({ datastore: 'pool' });
+    expect(dst.repositories?.['via-pool']?.placement).toEqual({ datastore: 'pool' });
     expect(dst.datastores?.pool).toEqual({
       backend: { kind: 'local', machine: 'hostinger', path: '/mnt/pool' },
     });
     expect(status('pool', 'datastore')).toBe('added');
-    expect(status('viaPool:latest')).toBe('added');
+    expect(status('via-pool:latest')).toBe('added');
   });
 
   it('never prints a credential, key or GUID value, in JSON or table output, on success or refusal', async () => {

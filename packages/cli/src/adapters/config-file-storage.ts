@@ -266,14 +266,15 @@ export class ConfigFileStorage {
   /** Migrate and strictly parse the at-rest text of a config file. */
   private async parseAtRest(
     content: string,
-    name: string
+    name: string,
+    context = `config "${name}"`
   ): Promise<{ config: RdcConfig; migrated: boolean }> {
     const raw = parseJsonText(content) as unknown;
     const migration = await runMigrations(raw, this.migrationContext());
     // Hydrate encrypted leaves with type-valid stubs so the strict parse of the at-rest form succeeds without prompting for the master password. Sensitive values are decrypted lazily (loadDecrypted / update), never at load.
     const hydrated = injectEncryptedStubs(migration.config as RdcConfig);
     return {
-      config: parseConfig(RdcConfigSchema, hydrated, `config "${name}"`),
+      config: parseConfig(RdcConfigSchema, hydrated, context),
       migrated: migration.migrated,
     };
   }
@@ -353,6 +354,9 @@ export class ConfigFileStorage {
    * Order: a newly minted keyring key is stored BEFORE the temp-file rename and deleted when the
    * write does not land, so the file never names a key secure storage lacks. When the seal identity
    * changes (seal, re-seal, unseal, password change), `.bak` is overwritten with the new bytes.
+   *
+   * The bytes are read back the way the next load reads them before they replace the file: a value the schema refuses would
+   * make every later command on the config fail, so the write fails instead and the old file stays.
    */
   private async saveUnlocked(
     config: RdcConfig,
@@ -381,6 +385,7 @@ export class ConfigFileStorage {
       // `pid.Date.now()` alone can collide: two saveUnlocked calls for the SAME name that land in the same millisecond compute the identical tempPath. Whichever renames second then hits ENOENT, because the first already moved that path away (observed live: run 30512465488, storage.test.ts's "should not corrupt file under concurrent writes", a lock-window race under CI-runner load that did not reproduce under local stress testing). The random suffix makes every tempPath unique regardless of timing.
       const tempPath = `${configPath}.tmp.${process.pid}.${Date.now()}.${randomUUID()}`;
       content = stringifyConfig(encrypted);
+      await this.parseAtRest(content, name, `config "${name}", which was not saved`);
 
       await fs.writeFile(tempPath, content, { mode: 0o600 });
       await fs.rename(tempPath, configPath);

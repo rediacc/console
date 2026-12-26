@@ -37,7 +37,7 @@ const API_URL = 'https://account.example.com';
 
 const baseConfig = {
   schemaVersion: 3,
-  id: 'cfg-id',
+  id: '44444444-4444-4444-8444-444444444444',
   version: 2,
   remote: {
     apiUrl: API_URL,
@@ -51,7 +51,7 @@ const baseConfig = {
   resources: {
     machines: { m1: { ip: '10.0.0.1', user: 'root' } },
     repositories: {
-      rOld: {
+      'r-old': {
         grand: 'latest',
         tags: { latest: { repositoryGuid: '11111111-1111-4111-8111-aaaaaaaaaaaa' } },
       },
@@ -237,12 +237,12 @@ describe('RemoteResourceState persist', () => {
     adapter.pull.mockResolvedValue({
       config: {
         ...structuredClone(baseConfig),
-        policy: { version: 1, defaults: { allowGrandRepos: true } },
+        infra: { certEmail: 'b@example.com' },
         defaults: { universalUser: 'from-b' },
         resources: {
           machines: { m1: { ip: '10.0.0.1', user: 'root' } },
           repositories: {
-            rNew: {
+            'r-new': {
               grand: 'latest',
               tags: { latest: { repositoryGuid: '22222222-2222-4222-8222-bbbbbbbbbbbb' } },
             },
@@ -264,13 +264,13 @@ describe('RemoteResourceState persist', () => {
     // Replay is based on the fresh server version...
     expect(replayVersion).toBe(5);
     // ...carries the OTHER device's repositories change...
-    expect(replayDoc.resources?.repositories).toHaveProperty('rNew');
-    expect(replayDoc.resources?.repositories).not.toHaveProperty('rOld');
+    expect(replayDoc.resources?.repositories).toHaveProperty('r-new');
+    expect(replayDoc.resources?.repositories).not.toHaveProperty('r-old');
     // ...and re-applies our machines mutation.
     expect(replayDoc.resources?.machines).toHaveProperty('m2');
     // Families outside the resource buckets go back as the other device left them, not from the
     // stale cache (F6): the rebase wrote the fresh pull into the cache the replay builds from.
-    expect(replayDoc.policy).toEqual({ version: 1, defaults: { allowGrandRepos: true } });
+    expect(replayDoc.infra).toEqual({ certEmail: 'b@example.com' });
     expect(replayDoc.defaults).toEqual({ universalUser: 'from-b' });
 
     // Two cache writes: the rebase's fresh pull, then the successful push.
@@ -413,11 +413,11 @@ describe('RemoteResourceState persist', () => {
       adapter.push.mockResolvedValue({ version: 5 });
       const state = loadState(adapter);
       const repos = state.getRepositories();
-      expect(repos['rOld:latest'].tag).toBe('latest');
-      repos['rOld:kept'] = repos['rOld:latest'];
+      expect(repos['r-old:latest'].tag).toBe('latest');
+      repos['r-old:kept'] = repos['r-old:latest'];
       await state.setRepositories(repos);
       const [doc] = adapter.push.mock.calls[0] as [RdcConfig];
-      expect(guidsOf(doc)).toEqual([`rOld:latest ${OLD}`, `rOld:kept ${OLD}`]);
+      expect(guidsOf(doc)).toEqual([`r-old:latest ${OLD}`, `r-old:kept ${OLD}`]);
     });
 
     it('no push takes a name over from another repository', async () => {
@@ -426,11 +426,11 @@ describe('RemoteResourceState persist', () => {
       adapter.pull.mockResolvedValue({ config, version: 4, sdkEpoch: 1 });
       const state = loadState(adapter);
       const repos = state.getRepositories();
-      repos['rOld:latest'] = { repositoryGuid: NEW };
-      await expect(state.setRepositories(repos)).rejects.toThrow('"rOld:latest" is the entry of');
+      repos['r-old:latest'] = { repositoryGuid: NEW };
+      await expect(state.setRepositories(repos)).rejects.toThrow('"r-old:latest" is the entry of');
       expect(adapter.push).not.toHaveBeenCalled();
       expect(adapter.pull).toHaveBeenCalledTimes(1);
-      expect(state.getRepositories()['rOld:latest'].repositoryGuid).toBe(OLD);
+      expect(state.getRepositories()['r-old:latest'].repositoryGuid).toBe(OLD);
     });
 
     it.each([
@@ -446,12 +446,12 @@ describe('RemoteResourceState persist', () => {
         adapter.push.mockResolvedValue({ version: 6 });
         const state = loadState(adapter);
         const repos = state.getRepositories();
-        repos['rOld:latest'] = { repositoryGuid: NEW };
+        repos['r-old:latest'] = { repositoryGuid: NEW };
         await state.setRepositories(repos);
         expect(adapter.pull).toHaveBeenCalledTimes(1);
         const [doc, version] = adapter.push.mock.calls[0] as [RdcConfig, number];
         expect(version).toBe(5);
-        expect(guidsOf(doc)).toContain(`rOld:latest ${NEW}`);
+        expect(guidsOf(doc)).toContain(`r-old:latest ${NEW}`);
         expect(guidsOf(doc)).toHaveLength(1 + Object.keys(repositories).length);
       }
     );
@@ -513,7 +513,7 @@ describe('RemoteResourceState persist', () => {
       adapter.push.mockResolvedValue({ version: 6 });
       const state = loadState(adapter);
       const repos = state.getRepositories();
-      repos['rOld:latest'] = { repositoryGuid: NEW };
+      repos['r-old:latest'] = { repositoryGuid: NEW };
       const unreadable = new Error('EACCES: permission denied');
       const read = mockConfigFileStorage.loadDecrypted.getMockImplementation();
       let reads = 0;
@@ -523,14 +523,14 @@ describe('RemoteResourceState persist', () => {
         return reads === 2 ? Promise.reject(unreadable) : read?.(name);
       });
       const refused = state.setRepositories(repos);
-      await expect(refused).rejects.toThrow('"rOld:latest" is the entry of');
+      await expect(refused).rejects.toThrow('"r-old:latest" is the entry of');
       await expect(refused).rejects.toMatchObject({ cause: unreadable });
       expect(reads).toBe(2);
       // Both are the copy of the server: the next write brings neither the refused edit nor a loss of what is new there.
-      expect(state.getRepositories()['rOld:latest'].repositoryGuid).toBe(OLD);
+      expect(state.getRepositories()['r-old:latest'].repositoryGuid).toBe(OLD);
       await state.setMachines({ ...state.getMachines(), m2: { ip: '10.0.0.2', user: 'root' } });
       const doc = adapter.push.mock.calls.at(-1)?.[0] as RdcConfig;
-      expect(guidsOf(doc).sort()).toEqual([`mail:latest ${MAIL}`, `rOld:latest ${OLD}`]);
+      expect(guidsOf(doc).sort()).toEqual([`mail:latest ${MAIL}`, `r-old:latest ${OLD}`]);
     });
 
     it('nor does the replay, when another device has given the same name first', async () => {

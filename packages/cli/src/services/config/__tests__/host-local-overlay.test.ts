@@ -94,20 +94,23 @@ const REMOTE = {
   cachedAt: '2026-09-25T00:00:00.000Z',
 };
 
-const FAMILY = { grand: 'latest', tags: { latest: { repositoryGuid: 'guid-shop' } } };
+const FAMILY = {
+  grand: 'latest',
+  tags: { latest: { repositoryGuid: '33333333-3333-4333-8333-333333333333' } },
+};
 
 /** The on-disk cache of a remote-enabled config, carrying every host-local section. */
 function localDisk(): Record<string, unknown> {
   return {
     schemaVersion: 3,
-    id: 'cfg-id',
+    id: '44444444-4444-4444-8444-444444444444',
     version: 12,
     remote: REMOTE,
     encryption: { mode: 'plaintext' },
     renetPath: '/opt/dev/renet',
     credentials: { ssh: { privateKey: 'OLD' }, masterPasswordVerifier: 'mpv-hash' },
     state: {
-      repos: { shop: { latest: { networkId: 2816, registryPort: 5001 } } },
+      repos: { shop: { latest: { networkId: 2816, registryPort: 21001 } } },
       networkIds: { next: 2880 },
     },
     resources: {
@@ -122,7 +125,7 @@ function localDisk(): Record<string, unknown> {
 function serverDoc(): Record<string, unknown> {
   return {
     schemaVersion: 3,
-    id: 'cfg-id',
+    id: '44444444-4444-4444-8444-444444444444',
     version: 7,
     encryption: { mode: 'plaintext' },
     credentials: { ssh: { privateKey: 'PRIV' } },
@@ -160,7 +163,7 @@ describe('device-local pointers and state across pull + write', () => {
     expect(h.pushed[0]).toHaveProperty('state.networkIds.next', 2880);
     expect(h.pushed[0]).toHaveProperty(['state', 'repos', 'shop', 'latest', 'networkId'], 2816);
     expect(disk().resources?.machines).toHaveProperty('m2');
-    expect(disk().state?.repos?.shop.latest).toEqual({ networkId: 2816, registryPort: 5001 });
+    expect(disk().state?.repos?.shop.latest).toEqual({ networkId: 2816, registryPort: 21001 });
     expect(disk().state?.networkIds).toEqual({ next: 2880 });
   });
 

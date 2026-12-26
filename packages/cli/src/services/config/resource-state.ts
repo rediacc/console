@@ -18,11 +18,15 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import {
   merge3,
+  normalizeV3Document,
   type Placement,
+  parseConfig,
   type RdcConfig,
+  RdcConfigSchema,
   type RepoFamily,
   type RepoRecord,
   resolve,
+  stringifyConfig,
 } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import {
@@ -457,6 +461,18 @@ function rebaseOnto(
   return withoutLostEntry(written, fresh);
 }
 
+/**
+ * Refuse a document the next read of the config would refuse. The store takes any bytes (it cannot read them), so a pushed
+ * one would break the config on every device; checked before the push, the server and the cache keep the old copy.
+ */
+function assertReadableDocument(configName: string, doc: RdcConfig): void {
+  parseConfig(
+    RdcConfigSchema,
+    normalizeV3Document(JSON.parse(stringifyConfig(doc)) as unknown),
+    `config "${configName}", which was not pushed`
+  );
+}
+
 /** A push attempt that lost the compare-and-swap, or the document it pushed. */
 type PushAttempt = { conflict: RemoteVersionConflictError } | { pushed: RdcConfig };
 
@@ -668,6 +684,7 @@ export class RemoteResourceState implements ResourceState {
     const merged = build(structuredClone(base));
     // Nothing a push carries changed: the version stays, no push goes out (R2). The cache may lag the server, though, and "equals the cache" then says nothing about the server's copy: a newer server value would win over the intended one. So a no-op is skipped only after one pull confirms the server is still at the version this state was built on; otherwise the push goes out, takes the 409 and replays the intended value as it always did.
     if (isNoopPush(merged, base) && (await this.serverIsAt(this.version))) return { pushed: base };
+    assertReadableDocument(this.configName, merged);
     // Consent comes before any request, so a refusal writes nothing (MA12, R9).
     await assertStoredKeyConsent(merged, base);
     try {
