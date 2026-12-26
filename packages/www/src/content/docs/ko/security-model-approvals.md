@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: ko
-sourceHash: "96b3df9a9269fc57"
-sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
+sourceHash: "ed66a23f2d519ccb"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # 보안 모델: 승인, 키 변경, 복구
@@ -31,6 +31,28 @@ sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 - **위험 허용.** 조직이 켭니다(기본값은 꺼짐). 구성원은 15분에서 8시간 동안 켤 수 있고, 켜져 있는 동안 배너가 표시되며, 구성이 잠기면 끝납니다.
 - **적용되지 않는 경우.** 그랜드 리포지터리와 리포지터리 전체 삭제는 위험 허용이 켜져 있는 동안에도 묻고, 위험 허용은 AI가 제안하는 명령에는 적용되지 않습니다. AI는 일부 단계 전에는 먼저 묻고, 다른 단계는 묻지 않고 실행할 수 있습니다.
 - **예약된 루틴.** 보안 점검, 백업, 상태 점검은 관리자가 미리 승인한 수정 유형만, 승인된 머신과 리포지터리에서 적용합니다. 그 밖의 것은 사람을 기다립니다.
+
+## 패스키를 요청하는 명령
+
+웹 콘솔에서 다음 명령은 패스키를 요청합니다. 그 밖의 모든 명령은 패스키 없이 실행됩니다. 미리보기(`--dry-run`, 또는 `--apply`를 지정하기 전까지 미리보기만 하는 명령)는 아무것도 바꾸지 않으며 패스키가 필요하지 않습니다.
+
+| 영역 | 명령 |
+|---|---|
+| 리포지터리 | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| 백업 | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| 머신 | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| 클러스터와 데이터스토어 | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| 구성과 보관함 | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| 기타 | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+일부 명령은 특정한 경우에만 요청합니다.
+
+- **사본이 아닌 원본 리포지터리에서 실행할 때:** `repo merge`, `repo pull`.
+- **머신을 구매하는 옵션을 사용할 때:** `repo push --provision`, `repo migrate --provision`.
+- **데이터를 폐기하는 옵션을 사용할 때:** `ops up --discard-snapshots`, `ops up --discard-disks`.
+- **머신에 처음 로그인하기 위한 암호를 사용할 때:** `machine add --password`.
+
+이 목록은 명령이 어떻게 확인되는지를 알려 주며, 모든 명령을 웹 콘솔에서 실행할 수 있다는 뜻은 아닙니다.
 
 ## 키 변경
 

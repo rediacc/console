@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Organizacijos saugumas
@@ -27,7 +27,7 @@ Kai nustačius dviejų veiksnių autentifikavimą parodomi atsarginiai kodai, my
 
 ## Reikalavimas naudoti dviejų veiksnių autentifikavimą
 
-Savininkas arba administratorius puslapyje „Organizacijos saugumas“ įjungia **Reikalauti dviejų veiksnių autentifikavimo**. Pakeitimui reikia trijų dalykų:
+Savininkas arba administratorius puslapyje „Organizacijos saugumas“ įjungia **Reikalauti dviejų veiksnių autentifikavimo**, arba tai patvirtina prieigos raktu kortelėje [asistento pokalbyje](/lt/docs/ai-console#portal-settings-in-the-chat). Pakeitimui reikia trijų dalykų:
 
 - Dviejų veiksnių autentifikavimo, įjungto pakeitimą atliekančiam asmeniui. Be jo užklausa atmetama.
 - Padidintų teisių seanso.

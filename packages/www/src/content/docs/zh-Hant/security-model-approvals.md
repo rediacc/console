@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: zh-Hant
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # 安全模型：核准、金鑰變更與復原
@@ -30,6 +30,28 @@ sourceHash: "96b3df9a9269fc57"
 - **危險允許。** 由組織啟用（預設關閉）。成員可開啟 15 分鐘到 8 小時，開啟期間顯示橫幅，設定檔鎖定時即結束。
 - **不涵蓋的項目。** 即使開啟「危險允許」，主儲存庫（Grand repo）與刪除整個儲存庫仍會詢問，且「危險允許」不涵蓋 AI 提議的指令。AI 在某些步驟前會詢問成員，其他步驟可能不經詢問就執行。
 - **排程例行工作。** 安全檢查、備份與健康檢查只會在已核准的機器與儲存庫上套用管理員預先核准的修復類型。其他任何操作都要等待人員處理。
+
+## 哪些指令需要通行密鑰
+
+在網頁主控台中，下列指令需要通行密鑰。其他所有指令不需要通行密鑰即可執行。預覽（`--dry-run`，或在給出 `--apply` 之前只做預覽的指令）不會變更任何內容，也不需要通行密鑰。
+
+| 類別 | 指令 |
+|---|---|
+| 儲存庫 | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| 備份 | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| 機器 | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| 叢集與資料儲存區 | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| 設定檔與保險庫 | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| 其他 | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+有些指令只在特定情況下需要：
+
+- **在原始儲存庫上執行，而非副本：**`repo merge` 和 `repo pull`。
+- **使用會購買機器的選項時：**`repo push --provision` 和 `repo migrate --provision`。
+- **使用會捨棄資料的選項時：**`ops up --discard-snapshots` 和 `ops up --discard-disks`。
+- **使用密碼首次登入機器時：**`machine add --password`。
+
+此清單說明指令如何確認，並不表示每個指令都能在網頁主控台中執行。
 
 ## 金鑰變更
 

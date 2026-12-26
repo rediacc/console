@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: cs
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Zabezpečení organizace
@@ -30,7 +30,7 @@ Když nastavení dvoufaktorového ověřování zobrazí záložní kódy, tlač
 ## Vyžadování dvoufaktorového ověřování
 <!-- proof: require-route -->
 
-Vlastník nebo správce zapne na stránce Zabezpečení organizace volbu **Vyžadovat dvoufaktorové ověřování**. Změna vyžaduje tři věci:
+Vlastník nebo správce zapne na stránce Zabezpečení organizace volbu **Vyžadovat dvoufaktorové ověřování**, nebo to potvrdí přístupovým klíčem na kartě v [chatu s asistentem](/cs/docs/ai-console#portal-settings-in-the-chat). Změna vyžaduje tři věci:
 
 - Ten, kdo ji provádí, má dvoufaktorové ověřování zapnuté. Jinak se požadavek odmítne.
 - Relaci se zvýšeným oprávněním.

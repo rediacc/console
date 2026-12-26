@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Organisationens säkerhet
@@ -27,7 +27,7 @@ När konfigurationen av tvåfaktorsautentisering har visat reservkoderna registr
 
 ## Kräv tvåfaktorsautentisering
 
-En ägare eller administratör slår på Kräv tvåfaktorsautentisering på sidan Organisationens säkerhet. Ändringen kräver tre saker:
+En ägare eller administratör slår på Kräv tvåfaktorsautentisering på sidan Organisationens säkerhet, eller bekräftar det med en passkey på ett kort i [assistentchatten](/sv/docs/ai-console#portal-settings-in-the-chat). Ändringen kräver tre saker:
 
 - Den som gör ändringen har tvåfaktorsautentisering aktiverad. Annars nekas förfrågan.
 - En förstärkt session.

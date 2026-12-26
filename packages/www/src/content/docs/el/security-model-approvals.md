@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: el
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Μοντέλο ασφαλείας: εγκρίσεις, αλλαγή κλειδιού και ανάκτηση
@@ -30,6 +30,28 @@ sourceHash: "96b3df9a9269fc57"
 - **Επικίνδυνη αποδοχή.** Την ενεργοποιεί ο οργανισμός (ανενεργή από προεπιλογή). Ένα μέλος την ανοίγει για 15 λεπτά έως 8 ώρες, ένα πλαίσιο ειδοποίησης εμφανίζεται όσο είναι ανοιχτή και τελειώνει όταν κλειδώσει η διαμόρφωση.
 - **Δεν καλύπτονται.** Τα αποθετήρια grand και οι διαγραφές ολόκληρων αποθετηρίων ζητούν έγκριση και όσο η Επικίνδυνη αποδοχή είναι ενεργή, και η Επικίνδυνη αποδοχή δεν καλύπτει εντολές που προτείνει ένα AI. Το AI ρωτά το μέλος πριν από ορισμένα βήματα, ενώ άλλα βήματα μπορούν να εκτελεστούν χωρίς ερώτηση.
 - **Προγραμματισμένες ρουτίνες.** Οι έλεγχοι ασφαλείας, τα αντίγραφα ασφαλείας και οι έλεγχοι υγείας εφαρμόζουν μόνο τους τύπους διορθώσεων που έχει προεγκρίνει ένας διαχειριστής, στα εγκεκριμένα μηχανήματα και αποθετήρια. Οτιδήποτε άλλο περιμένει έναν άνθρωπο.
+
+## Ποιες εντολές ζητούν κλειδί πρόσβασης
+
+Στην κονσόλα web, αυτές οι εντολές ζητούν κλειδί πρόσβασης. Κάθε άλλη εντολή εκτελείται χωρίς αυτό. Μια προεπισκόπηση (`--dry-run`, ή μια εντολή που κάνει μόνο προεπισκόπηση μέχρι να δοθεί το `--apply`) δεν αλλάζει τίποτα και δεν χρειάζεται κλειδί πρόσβασης.
+
+| Περιοχή | Εντολές |
+|---|---|
+| Αποθετήρια | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Αντίγραφα ασφαλείας | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Μηχανήματα | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Συμπλέγματα και datastore | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Διαμόρφωση και θησαυροφυλάκιο | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Άλλα | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Ορισμένες εντολές το ζητούν μόνο σε συγκεκριμένες περιπτώσεις:
+
+- **Σε πρωτότυπο αποθετήριο, όχι σε αντίγραφο:** `repo merge` και `repo pull`.
+- **Με επιλογή που αγοράζει μηχάνημα:** `repo push --provision` και `repo migrate --provision`.
+- **Με επιλογή που απορρίπτει δεδομένα:** `ops up --discard-snapshots` και `ops up --discard-disks`.
+- **Με κωδικό πρόσβασης για την πρώτη σύνδεση σε μηχάνημα:** `machine add --password`.
+
+Η λίστα δείχνει πώς επιβεβαιώνεται μια εντολή και όχι ότι κάθε εντολή μπορεί να εκτελεστεί στην κονσόλα web.
 
 ## Αλλαγή κλειδιού
 

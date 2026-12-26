@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ja
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # 組織のセキュリティ
@@ -28,7 +28,7 @@ sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 
 ## 二要素認証の必須化
 
-所有者または管理者が、「組織のセキュリティ」ページで「二要素認証を必須にする」をオンにします。変更には次の3つが必要です。
+所有者または管理者が、「組織のセキュリティ」ページで「二要素認証を必須にする」をオンにするか、[アシスタントチャット](/ja/docs/ai-console#portal-settings-in-the-chat)のカード上でパスキーを使って確認します。変更には次の3つが必要です。
 
 - 操作する本人の2FAが有効であること。無効の場合、リクエストは拒否されます。
 - 昇格済みのセッション。

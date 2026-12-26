@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: ar
-sourceHash: "59a58d822d2a2d02"
-sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
+sourceHash: "e9cda77a0d476cf7"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 تضم بوابة الويب ثلاث صفحات للذكاء الاصطناعي: محادثة المساعد، وقائمة المزوّدين التي تعتمد عليها المحادثة، وصفحة تبلّغ عن استخدام النماذج ورصيد Rediacc AI. تقرأ المحادثة ملف الذكاء الاصطناعي الخاص بها من الإعدادات المشفّرة، لذلك يتعطل الإرسال ما دامت الإعدادات مقفلة ([تخزين الإعدادات](/ar/docs/config-storage)).

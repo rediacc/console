@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "59a58d822d2a2d02"
+sourceHash: "e9cda77a0d476cf7"
 ---
 
 Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana ([Pohrana konfiguracija](/hr/docs/config-storage)).

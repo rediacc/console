@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Organisatsiooni turvalisus
@@ -28,7 +28,7 @@ Kui 2FA seadistus on varukoodid kuvanud, märgib nupp `Olen oma koodid salvestan
 
 ## Kaheastmelise autentimise nõue
 
-Omanik või admin lülitab lehel Org turvalisus sisse valiku Nõua kaheastmelist autentimist. Muudatus vajab kolme asja:
+Omanik või admin lülitab lehel Org turvalisus sisse valiku Nõua kaheastmelist autentimist, või kinnitab selle pääsuvõtmega kaardil [assistendi vestluses](/et/docs/ai-console#portal-settings-in-the-chat). Muudatus vajab kolme asja:
 
 - Muudatuse tegijal on 2FA sisse lülitatud. Ilma selleta lükatakse päring tagasi.
 - Tõstetud õigustega seanss.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Varnost organizacije
@@ -27,7 +27,7 @@ Ko nastavitev dvofaktorskega preverjanja pokaže rezervne kode, gumb **Kode so s
 
 ## Zahtevajte dvofaktorsko preverjanje
 
-Lastnik ali skrbnik na strani Varnost organizacije vklopi Zahtevaj dvofaktorsko preverjanje. Za spremembo so potrebne tri stvari:
+Lastnik ali skrbnik na strani Varnost organizacije vklopi Zahtevaj dvofaktorsko preverjanje ali to potrdi s ključem za dostop na kartici v [klepetu s pomočnikom](/sl/docs/ai-console#portal-settings-in-the-chat). Za spremembo so potrebne tri stvari:
 
 - Izvajalec spremembe ima vklopljeno dvofaktorsko preverjanje. Brez tega je zahteva zavrnjena.
 - Seja s povišanimi pravicami.

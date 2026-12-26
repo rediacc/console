@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: es
-sourceHash: "96b3df9a9269fc57"
-sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
+sourceHash: "ed66a23f2d519ccb"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Modelo de seguridad: aprobaciones, cambio de clave y recuperación
@@ -31,6 +31,28 @@ Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o 
 - **Permitir con riesgo.** La organización lo activa (desactivado por defecto). Un miembro lo enciende durante un periodo de 15 minutos a 8 horas, un banner se muestra mientras está activo y termina cuando la configuración se bloquea.
 - **No cubierto.** Los repositorios grand y el borrado de repositorios enteros preguntan también mientras Permitir con riesgo está activado, y Permitir con riesgo no cubre los comandos que propone una IA. La IA te pregunta antes de algunos pasos, y otros pasos pueden ejecutarse sin preguntar.
 - **Rutinas programadas.** Las comprobaciones de seguridad, las copias de seguridad y las comprobaciones de salud aplican solo los tipos de corrección que un administrador aprobó de antemano, en las máquinas y los repositorios aprobados. Todo lo demás espera a una persona.
+
+## Qué comandos piden una passkey
+
+En la consola web, estos comandos piden una passkey. Todos los demás se ejecutan sin ella. Una vista previa (`--dry-run`, o un comando que solo muestra una vista previa hasta que se indica `--apply`) no cambia nada y no necesita passkey.
+
+| Área | Comandos |
+|---|---|
+| Repositorios | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Copias de seguridad | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Máquinas | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Clústeres y datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Configuración y bóveda | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Otros | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Algunos comandos la piden solo en ciertos casos:
+
+- **En un repositorio original, no en una copia:** `repo merge` y `repo pull`.
+- **Con una opción que compra una máquina:** `repo push --provision` y `repo migrate --provision`.
+- **Con una opción que descarta datos:** `ops up --discard-snapshots` y `ops up --discard-disks`.
+- **Con una contraseña para el primer inicio de sesión en una máquina:** `machine add --password`.
+
+La lista dice cómo se confirma un comando, y no que todos los comandos puedan ejecutarse en la consola web.
 
 ## Cambio de clave
 

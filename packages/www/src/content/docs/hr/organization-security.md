@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Sigurnost organizacije
@@ -27,7 +27,7 @@ Nakon što postavljanje dvofaktorske autentifikacije prikaže rezervne kodove, g
 
 ## Obavezna dvofaktorska autentifikacija
 
-Vlasnik ili administrator na stranici Sigurnost organizacije uključuje postavku Obavezna dvofaktorska autentifikacija. Za promjenu su potrebne tri stvari:
+Vlasnik ili administrator na stranici Sigurnost organizacije uključuje postavku Obavezna dvofaktorska autentifikacija, ili to potvrđuje pristupnim ključem na kartici u [razgovoru s asistentom](/hr/docs/ai-console#portal-settings-in-the-chat). Za promjenu su potrebne tri stvari:
 
 - Osoba koja je provodi ima uključenu dvofaktorsku autentifikaciju. Bez nje zahtjev se odbija.
 - Sesija s povišenim ovlastima.

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Sécurité de l'organisation
@@ -28,7 +28,7 @@ Une fois que la configuration de la 2FA a affiché les codes de secours, le bout
 
 ## Imposer la double authentification
 
-Un propriétaire ou un admin active Exiger l'authentification à deux facteurs sur la page Sécurité de l'org. Le changement demande trois choses :
+Un propriétaire ou un admin active Exiger l'authentification à deux facteurs sur la page Sécurité de l'org, ou le confirme avec une passkey sur une carte dans le [chat de l'assistant](/fr/docs/ai-console#portal-settings-in-the-chat). Le changement demande trois choses :
 
 - La personne qui agit a activé la 2FA. Sans elle, la requête est refusée.
 - Une session élevée.

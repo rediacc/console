@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: pl
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Model bezpieczeństwa: zatwierdzenia, zmiana klucza i odzyskiwanie
@@ -30,6 +30,28 @@ Domyślnie jeden klucz dostępu robi jedno i drugie, jeśli potrafi odblokowywa�
 - **Niebezpieczne zezwolenie.** Włącza je organizacja (domyślnie wyłączone). Członek uruchamia je na okres od 15 minut do 8 godzin, w tym czasie widoczny jest baner, a kończy się po zablokowaniu konfiguracji.
 - **Poza zakresem.** Repozytoria nadrzędne i usuwanie całych repozytoriów wymagają zatwierdzenia także przy włączonym Niebezpiecznym zezwoleniu, a Niebezpieczne zezwolenie nie obejmuje poleceń proponowanych przez AI. Przed niektórymi krokami AI pyta członka, a inne kroki mogą się wykonać bez pytania.
 - **Zadania cykliczne.** Kontrole bezpieczeństwa, kopie zapasowe i kontrole stanu stosują tylko te rodzaje napraw, które administrator zatwierdził z góry, na zatwierdzonych maszynach i repozytoriach. Wszystko inne czeka na człowieka.
+
+## Które polecenia wymagają klucza dostępu
+
+W konsoli internetowej te polecenia wymagają klucza dostępu. Każde inne polecenie działa bez niego. Podgląd (`--dry-run` lub polecenie, które tylko pokazuje podgląd, dopóki nie zostanie podane `--apply`) niczego nie zmienia i nie wymaga klucza dostępu.
+
+| Obszar | Polecenia |
+|---|---|
+| Repozytoria | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Kopie zapasowe | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Maszyny | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klastry i magazyny danych | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfiguracja i sejf | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Inne | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Niektóre polecenia wymagają go tylko w określonych przypadkach:
+
+- **Na oryginalnym repozytorium, nie na kopii:** `repo merge` i `repo pull`.
+- **Z opcją, która kupuje maszynę:** `repo push --provision` i `repo migrate --provision`.
+- **Z opcją, która odrzuca dane:** `ops up --discard-snapshots` i `ops up --discard-disks`.
+- **Z hasłem do pierwszego logowania na maszynie:** `machine add --password`.
+
+Lista mówi, jak potwierdza się polecenie, a nie że każde polecenie można uruchomić w konsoli internetowej.
 
 ## Zmiana klucza
 

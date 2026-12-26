@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Organisationssicherheit
@@ -28,7 +28,7 @@ Nachdem die 2FA-Einrichtung die Backup-Codes angezeigt hat, hält die Schaltflä
 
 ## Zwei-Faktor-Pflicht
 
-Inhaber oder Admin aktiviert auf der Seite Org-Sicherheit die Option Zwei-Faktor-Authentifizierung verlangen. Für die Änderung braucht es drei Dinge:
+Inhaber oder Admin aktiviert auf der Seite Org-Sicherheit die Option Zwei-Faktor-Authentifizierung verlangen, oder bestätigt dies mit einem Passkey auf einer Karte im [Assistenten-Chat](/de/docs/ai-console#portal-settings-in-the-chat). Für die Änderung braucht es drei Dinge:
 
 - Die ausführende Person hat selbst 2FA aktiviert. Ohne sie wird die Anfrage abgelehnt.
 - Eine erhöhte Sitzung.

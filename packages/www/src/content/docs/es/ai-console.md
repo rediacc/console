@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: es
-sourceHash: "59a58d822d2a2d02"
-sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
+sourceHash: "e9cda77a0d476cf7"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 El portal web incluye tres páginas de IA: el chat del asistente, la lista de proveedores que usa el chat y una página que informa del uso de modelos y del saldo de créditos de Rediacc AI. El chat lee su perfil de IA de la configuración cifrada, por lo que el envío queda desactivado mientras la configuración está bloqueada ([Almacenamiento de configuración](/es/docs/config-storage)).

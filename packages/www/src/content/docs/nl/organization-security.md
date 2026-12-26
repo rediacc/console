@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Organisatiebeveiliging
@@ -30,7 +30,7 @@ Nadat bij het instellen van tweefactorauthenticatie de back-upcodes zijn getoond
 ## Tweefactorauthenticatie verplichten
 <!-- proof: require-route -->
 
-Een eigenaar of beheerder zet op de pagina Organisatiebeveiliging Tweefactorauthenticatie verplichten aan. Voor de wijziging zijn drie dingen nodig:
+Een eigenaar of beheerder zet op de pagina Organisatiebeveiliging Tweefactorauthenticatie verplichten aan, of bevestigt dit met een passkey op een kaart in de [chat met de assistent](/nl/docs/ai-console#portal-settings-in-the-chat). Voor de wijziging zijn drie dingen nodig:
 
 - Degene die de wijziging doet, heeft zelf tweefactorauthenticatie ingeschakeld. Anders wordt het verzoek geweigerd.
 - Een verhoogde sessie.

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Seguridad de la organización
@@ -28,7 +28,7 @@ Cuando la configuración de 2FA muestra los códigos de respaldo, el botón `He 
 
 ## Exigir dos pasos
 
-Un propietario o administrador activa Exigir autenticación en dos pasos en la página Seguridad de la org. El cambio necesita tres cosas:
+Un propietario o administrador activa Exigir autenticación en dos pasos en la página Seguridad de la org, o lo confirma con una passkey en una tarjeta del [chat del asistente](/es/docs/ai-console#portal-settings-in-the-chat). El cambio necesita tres cosas:
 
 - Quien lo hace tiene 2FA activada. Sin ella, la solicitud se rechaza.
 - Una sesión elevada.

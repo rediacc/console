@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Bezpieczeństwo organizacji
@@ -30,7 +30,7 @@ Gdy po konfiguracji uwierzytelniania dwuskładnikowego pojawią się kody zapaso
 ## Wymagaj uwierzytelniania dwuskładnikowego
 <!-- proof: require-route -->
 
-Właściciel lub administrator włącza opcję Wymagaj uwierzytelniania dwuskładnikowego na stronie Bezpieczeństwo organizacji. Zmiana wymaga trzech rzeczy:
+Właściciel lub administrator włącza opcję Wymagaj uwierzytelniania dwuskładnikowego na stronie Bezpieczeństwo organizacji, albo potwierdza to kluczem dostępu na karcie w [czacie z asystentem](/pl/docs/ai-console#portal-settings-in-the-chat). Zmiana wymaga trzech rzeczy:
 
 - Osoba wprowadzająca zmianę ma włączone uwierzytelnianie dwuskładnikowe. Bez niego żądanie jest odrzucane.
 - Sesja z podwyższonymi uprawnieniami.

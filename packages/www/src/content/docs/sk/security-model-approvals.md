@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: sk
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Bezpečnostný model: schvaľovanie, zmena kľúča a obnova
@@ -30,6 +30,28 @@ Predvolene robí obe úlohy jeden prístupový kľúč, ak dokáže odomykať. �
 - **Rizikové povolenie.** Povoľuje ho organizácia (predvolene vypnuté). Člen ho zapne na 15 minút až 8 hodín, počas platnosti sa zobrazuje banner a skončí sa, keď sa konfigurácia zamkne.
 - **Nevzťahuje sa.** Zmeny hlavných (grand) repozitárov a odstránenie celého repozitára vyžadujú schválenie aj vtedy, keď je Rizikové povolenie zapnuté, a Rizikové povolenie sa nevzťahuje na príkazy, ktoré navrhne AI. AI sa pred niektorými krokmi pýta člena a iné kroky môžu prebehnúť bez otázky.
 - **Plánované rutiny.** Bezpečnostné kontroly, zálohy a kontroly stavu uplatňujú len typy opráv, ktoré správca vopred schválil, a len na schválených strojoch a repozitároch. Všetko ostatné čaká na človeka.
+
+## Ktoré príkazy vyžadujú prístupový kľúč
+
+Vo webovej konzole tieto príkazy vyžadujú prístupový kľúč. Každý iný príkaz sa spustí bez neho. Náhľad (`--dry-run` alebo príkaz, ktorý len zobrazuje náhľad, kým nedostane `--apply`) nič nemení a prístupový kľúč nepotrebuje.
+
+| Oblasť | Príkazy |
+|---|---|
+| Repozitáre | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Zálohy | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Stroje | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klastre a dátové úložiská | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfigurácia a trezor | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Ostatné | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Niektoré príkazy ho vyžadujú len v určitých prípadoch:
+
+- **Pri pôvodnom repozitári, nie pri kópii:** `repo merge` a `repo pull`.
+- **S prepínačom, ktorý kúpi stroj:** `repo push --provision` a `repo migrate --provision`.
+- **S prepínačom, ktorý zahodí dáta:** `ops up --discard-snapshots` a `ops up --discard-disks`.
+- **S heslom na prvé prihlásenie k stroju:** `machine add --password`.
+
+Zoznam hovorí, ako sa príkaz potvrdzuje, a nie to, že každý príkaz sa dá spustiť vo webovej konzole.
 
 ## Zmena kľúča
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Securitatea organizației
@@ -27,7 +27,7 @@ După ce configurarea autentificării cu doi factori arată codurile de rezervă
 
 ## Impunerea autentificării cu doi factori
 
-Un proprietar sau un administrator activează Impunerea autentificării cu doi factori pe pagina Securitate organizație. Modificarea cere trei lucruri:
+Un proprietar sau un administrator activează Impunerea autentificării cu doi factori pe pagina Securitate organizație sau confirmă acest lucru cu o cheie de acces pe un card din [chatul asistentului](/ro/docs/ai-console#portal-settings-in-the-chat). Modificarea cere trei lucruri:
 
 - Cel care o face are autentificarea cu doi factori activată. Fără ea, cererea este refuzată.
 - O sesiune cu privilegii ridicate.

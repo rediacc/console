@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Sicurezza dell'organizzazione
@@ -28,7 +28,7 @@ Dopo che la configurazione della 2FA ha mostrato i codici di backup, il pulsante
 
 ## Richiedere i due fattori
 
-Un proprietario o un admin attiva Richiedi l'autenticazione a due fattori nella pagina Sicurezza org. La modifica richiede tre cose:
+Un proprietario o un admin attiva Richiedi l'autenticazione a due fattori nella pagina Sicurezza org, oppure lo conferma con una passkey su una scheda nella [chat dell'assistente](/it/docs/ai-console#portal-settings-in-the-chat). La modifica richiede tre cose:
 
 - Chi la esegue ha la 2FA attiva. Senza, la richiesta viene rifiutata.
 - Una sessione elevata.

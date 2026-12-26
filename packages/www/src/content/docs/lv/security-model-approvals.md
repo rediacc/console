@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: lv
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Drošības modelis: apstiprinājumi, atslēgas maiņa un atkopšana
@@ -30,6 +30,28 @@ Pēc noklusējuma viena piekļuves atslēga veic abus uzdevumus, ja tā spēj at
 - **Atļaut ar risku.** To atļauj organizācija (pēc noklusējuma izslēgts). Dalībnieks to ieslēdz uz laiku no 15 minūtēm līdz 8 stundām. Kamēr režīms ir ieslēgts, redzama josla; tas beidzas, kad konfigurācija bloķējas.
 - **Neattiecas.** Pamatrepozitoriji un visa repozitorija dzēšana prasa apstiprinājumu arī tad, kad ir ieslēgts režīms „Atļaut ar risku”, un šis režīms neattiecas uz komandām, ko piedāvā MI. Pirms dažiem soļiem MI jautā dalībniekam, bet citi soļi var notikt bez jautājuma.
 - **Plānotās rutīnas.** Drošības pārbaudes, rezerves kopijas un darbspējas pārbaudes veic tikai tos labojumu veidus, ko administrators iepriekš apstiprinājis, apstiprinātajās ierīcēs un repozitorijos. Viss pārējais gaida cilvēka lēmumu.
+
+## Kuras komandas prasa piekļuves atslēgu
+
+Tīmekļa konsolē šīs komandas prasa piekļuves atslēgu. Visas pārējās komandas darbojas bez tās. Priekšskatījums (`--dry-run` vai komanda, kas tikai parāda priekšskatījumu, līdz tiek norādīts `--apply`) neko nemaina, un piekļuves atslēga tam nav vajadzīga.
+
+| Joma | Komandas |
+|---|---|
+| Repozitoriji | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Rezerves kopijas | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Ierīces | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klasteri un datu krātuves | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfigurācija un seifs | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Citi | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Dažas komandas to prasa tikai noteiktos gadījumos:
+
+- **Sākotnējā repozitorijā, nevis kopijā:** `repo merge` un `repo pull`.
+- **Ar opciju, kas nopērk ierīci:** `repo push --provision` un `repo migrate --provision`.
+- **Ar opciju, kas izmet datus:** `ops up --discard-snapshots` un `ops up --discard-disks`.
+- **Ar paroli pirmajai pierakstīšanās reizei ierīcē:** `machine add --password`.
+
+Saraksts norāda, kā komandu apstiprina, nevis to, ka katru komandu var izpildīt tīmekļa konsolē.
 
 ## Atslēgas maiņa
 

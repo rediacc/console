@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Organisaation suojaus
@@ -27,7 +27,7 @@ Kun kaksivaiheisen todennuksen määritys on näyttänyt varakoodit, painike **O
 
 ## Vaadi kaksivaiheinen todennus
 
-Omistaja tai ylläpitäjä ottaa Organisaation suojaus -sivulla käyttöön asetuksen Vaadi kaksivaiheinen todennus. Muutos edellyttää kolmea asiaa:
+Omistaja tai ylläpitäjä ottaa Organisaation suojaus -sivulla käyttöön asetuksen Vaadi kaksivaiheinen todennus, tai vahvistaa sen pääsyavaimella [avustajan keskustelun](/fi/docs/ai-console#portal-settings-in-the-chat) kortilla. Muutos edellyttää kolmea asiaa:
 
 - Tekijällä on kaksivaiheinen todennus käytössä. Muuten pyyntö hylätään.
 - Korotettu istunto.

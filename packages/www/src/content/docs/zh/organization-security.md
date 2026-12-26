@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: zh
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # 组织安全
@@ -28,7 +28,7 @@ sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 
 ## 强制双因素认证
 
-所有者或管理员在“组织安全”页面打开“要求双因素认证”。这项更改需要满足三个条件：
+所有者或管理员在“组织安全”页面打开“要求双因素认证”，或在[助手聊天](/zh/docs/ai-console#portal-settings-in-the-chat)的卡片上用通行密钥确认。这项更改需要满足三个条件：
 
 - 操作者自己已启用 2FA。否则请求会被拒绝。
 - 提升权限的会话。

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: tr
-sourceHash: "96b3df9a9269fc57"
-sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
+sourceHash: "ed66a23f2d519ccb"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Güvenlik modeli: onaylar, anahtar değişikliği ve kurtarma
@@ -31,6 +31,28 @@ Kilit açabildiğinde varsayılan olarak tek bir passkey ikisini de yapar. Bir �
 - **Riskli izin.** Kuruluş etkinleştirir (varsayılan olarak kapalıdır). Bir üye onu 15 dakika ile 8 saat arasında açar, açıkken bir başlık gösterilir ve yapılandırma kilitlendiğinde sona erer.
 - **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir.
 - **Zamanlanmış rutinler.** Güvenlik denetimleri, yedekler ve sağlık denetimleri yalnızca bir yöneticinin önceden onayladığı düzeltme türlerini, onaylanan makinelerde ve depolarda uygular. Diğer her şey bir kişiyi bekler.
+
+## Hangi komutlar passkey ister
+
+Web konsolunda bu komutlar passkey ister. Diğer tüm komutlar passkey olmadan çalışır. Önizleme (`--dry-run` veya `--apply` verilene kadar yalnızca önizleme yapan bir komut) hiçbir şeyi değiştirmez ve passkey gerektirmez.
+
+| Alan | Komutlar |
+|---|---|
+| Depolar | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Yedekler | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Makineler | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Kümeler ve veri depoları | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Yapılandırma ve kasa | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Diğer | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Bazı komutlar yalnızca belirli durumlarda ister:
+
+- **Kopyada değil, özgün bir depoda:** `repo merge` ve `repo pull`.
+- **Makine satın alan bir seçenekle:** `repo push --provision` ve `repo migrate --provision`.
+- **Veri atan bir seçenekle:** `ops up --discard-snapshots` ve `ops up --discard-disks`.
+- **Bir makinede ilk oturum açma için parolayla:** `machine add --password`.
+
+Liste bir komutun nasıl onaylandığını söyler; her komutun web konsolunda çalıştırılabileceğini söylemez.
 
 ## Anahtar değişikliği
 

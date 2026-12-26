@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Szervezeti biztonság
@@ -27,7 +27,7 @@ Miután a kétlépcsős hitelesítés beállítása megjelenítette a tartalék 
 
 ## Kétlépcsős hitelesítés megkövetelése
 
-Egy tulajdonos vagy adminisztrátor a Szervezeti biztonság oldalon kapcsolja be a Kétlépcsős hitelesítés megkövetelése beállítást. A módosításhoz három dolog kell:
+Egy tulajdonos vagy adminisztrátor a Szervezeti biztonság oldalon kapcsolja be a Kétlépcsős hitelesítés megkövetelése beállítást, vagy ezt passkeyjel erősíti meg az [asszisztenscsevegés](/hu/docs/ai-console#portal-settings-in-the-chat) egyik kártyáján. A módosításhoz három dolog kell:
 
 - A műveletet végzőnél be van kapcsolva a kétlépcsős hitelesítés. Ennek hiányában a kérést a rendszer elutasítja.
 - Emelt jogosultságú munkamenet.

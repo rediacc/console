@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: th
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # โมเดลความปลอดภัย: การอนุมัติ การเปลี่ยนคีย์ และการกู้คืน
@@ -30,6 +30,28 @@ sourceHash: "96b3df9a9269fc57"
 - **Dangerously allow** องค์กรเป็นผู้เปิดใช้ (ปิดโดยค่าเริ่มต้น) สมาชิกเปิดได้ 15 นาทีถึง 8 ชั่วโมง มีแบนเนอร์แสดงขณะเปิดอยู่ และสิ้นสุดเมื่อคอนฟิกถูกล็อก
 - **สิ่งที่ไม่ครอบคลุม** รีโพซิทอรี grand และการลบทั้งรีโพซิทอรียังถามแม้เปิด Dangerously allow อยู่ และ Dangerously allow ไม่ครอบคลุมคำสั่งที่ AI เสนอ AI จะถามสมาชิกก่อนบางขั้นตอน ส่วนขั้นตอนอื่นรันได้โดยไม่ถาม
 - **งานตามกำหนดเวลา** การตรวจความปลอดภัย การสำรองข้อมูล และการตรวจสุขภาพ จะใช้เฉพาะประเภทการแก้ไขที่ผู้ดูแลระบบอนุมัติไว้ล่วงหน้า บนเครื่องและรีโพซิทอรีที่อนุมัติ เรื่องอื่นต้องรอให้คนตัดสินใจ
+
+## คำสั่งใดบ้างที่ขอพาสคีย์
+
+ในเว็บคอนโซล คำสั่งต่อไปนี้จะขอพาสคีย์ ส่วนคำสั่งอื่นทั้งหมดรันได้โดยไม่ต้องใช้ การแสดงตัวอย่าง (`--dry-run` หรือคำสั่งที่แสดงเพียงตัวอย่างจนกว่าจะระบุ `--apply`) ไม่เปลี่ยนแปลงสิ่งใดและไม่ต้องใช้พาสคีย์
+
+| หมวด | คำสั่ง |
+|---|---|
+| รีโพซิทอรี | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| ข้อมูลสำรอง | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| เครื่อง | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| คลัสเตอร์และดาต้าสโตร์ | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| คอนฟิกและห้องนิรภัย | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| อื่น ๆ | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+บางคำสั่งขอพาสคีย์เฉพาะในบางกรณี:
+
+- **เมื่อรันกับรีโพซิทอรีต้นฉบับ ไม่ใช่สำเนา:** `repo merge` และ `repo pull`
+- **เมื่อใช้ตัวเลือกที่ซื้อเครื่อง:** `repo push --provision` และ `repo migrate --provision`
+- **เมื่อใช้ตัวเลือกที่ทิ้งข้อมูล:** `ops up --discard-snapshots` และ `ops up --discard-disks`
+- **เมื่อใช้รหัสผ่านสำหรับการเข้าสู่เครื่องครั้งแรก:** `machine add --password`
+
+รายการนี้บอกว่าคำสั่งได้รับการยืนยันอย่างไร ไม่ได้หมายความว่าทุกคำสั่งรันในเว็บคอนโซลได้
 
 ## การเปลี่ยนคีย์
 

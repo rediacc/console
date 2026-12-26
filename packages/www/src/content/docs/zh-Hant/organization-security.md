@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: zh-Hant
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # 組織安全
@@ -30,7 +30,7 @@ sourceHash: "94d23c7e216b5cec"
 ## 要求雙重驗證
 <!-- proof: require-route -->
 
-擁有者或管理員在「組織安全」頁面開啟「要求雙重驗證」。此變更需要三項條件：
+擁有者或管理員在「組織安全」頁面開啟「要求雙重驗證」，或在[助理聊天](/zh-Hant/docs/ai-console#portal-settings-in-the-chat)的卡片上以通行密鑰確認。此變更需要三項條件：
 
 - 操作者已啟用雙重驗證。否則請求會被拒絕。
 - 經重新驗證的工作階段。

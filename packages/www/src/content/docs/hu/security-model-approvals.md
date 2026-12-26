@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: hu
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Biztonsági modell: jóváhagyások, kulcscsere és helyreállítás
@@ -30,6 +30,28 @@ Alapértelmezés szerint egy passkey mindkettőt ellátja, ha képes feloldani. 
 - **Veszélyes engedélyezés.** A szervezet engedélyezi (alapértelmezés szerint ki van kapcsolva). Egy tag 15 perctől 8 óráig bekapcsolhatja, amíg be van kapcsolva, egy sáv jelzi, és a konfiguráció zárolásakor véget ér.
 - **Nem terjed ki rá.** A grand adattárak és a teljes adattárak törlése a Veszélyes engedélyezés bekapcsolt állapotában is kérdez, és a Veszélyes engedélyezés nem terjed ki az AI által javasolt parancsokra. Az AI egyes lépések előtt megkérdezi a tagot, más lépések pedig kérdés nélkül is futhatnak.
 - **Ütemezett rutinok.** A biztonsági ellenőrzések, biztonsági mentések és állapotellenőrzések csak az adminisztrátor által előre jóváhagyott javítástípusokat alkalmazzák, a jóváhagyott gépeken és adattárakon. Minden más emberre vár.
+
+## Mely parancsok kérnek passkeyt
+
+A webkonzolban ezek a parancsok passkeyt kérnek. Minden más parancs nélküle fut. Az előnézet (`--dry-run`, vagy olyan parancs, amely csak előnézetet ad, amíg meg nem kapja a `--apply` kapcsolót) semmit sem változtat, és nem kell hozzá passkey.
+
+| Terület | Parancsok |
+|---|---|
+| Adattárak | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Biztonsági mentések | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Gépek | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Fürtök és datastore-ok | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfiguráció és széf | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Egyéb | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Egyes parancsok csak bizonyos esetekben kérik:
+
+- **Eredeti adattáron, nem másolaton:** `repo merge` és `repo pull`.
+- **Gépet vásárló kapcsolóval:** `repo push --provision` és `repo migrate --provision`.
+- **Adatot eldobó kapcsolóval:** `ops up --discard-snapshots` és `ops up --discard-disks`.
+- **Jelszóval egy gépre való első bejelentkezéshez:** `machine add --password`.
+
+A lista azt mondja meg, hogyan erősíthető meg egy parancs, és nem azt, hogy minden parancs futtatható a webkonzolban.
 
 ## Kulcscsere
 

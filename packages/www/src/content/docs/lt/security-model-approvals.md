@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: lt
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Saugumo modelis: patvirtinimai, rakto keitimas ir atkūrimas
@@ -30,6 +30,28 @@ Pagal numatytuosius nustatymus vienas prieigos raktas atlieka abu vaidmenis, jei
 - **Leisti rizikingai.** Šį režimą leidžia organizacija (pagal numatytuosius nustatymus išjungtas). Narys įjungia jį laikotarpiui nuo 15 minučių iki 8 valandų, kol jis įjungtas, rodoma juosta, o užsirakinus konfigūracijai jis baigiasi.
 - **Netaikoma.** Pagrindinėms (grand) saugykloms ir visos saugyklos ištrynimui patvirtinimo prašoma ir tada, kai įjungta „Leisti rizikingai“, o DI siūlomoms komandoms „Leisti rizikingai“ netaikoma. Prieš kai kuriuos veiksmus DI paklausia nario, o kiti veiksmai gali būti atliekami neklausiant.
 - **Suplanuotos reguliarios užduotys.** Saugumo patikros, atsarginės kopijos ir būklės patikros taiko tik tų tipų pataisymus, kurias administratorius patvirtino iš anksto, ir tik patvirtintuose įrenginiuose bei saugyklose. Visa kita laukia žmogaus.
+
+## Kurios komandos prašo prieigos rakto
+
+Žiniatinklio konsolėje šios komandos prašo prieigos rakto. Visos kitos komandos vykdomos be jo. Peržiūra (`--dry-run` arba komanda, kuri tik rodo peržiūrą, kol nenurodoma `--apply`) nieko nekeičia ir prieigos rakto nereikalauja.
+
+| Sritis | Komandos |
+|---|---|
+| Saugyklos | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Atsarginės kopijos | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Įrenginiai | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klasteriai ir duomenų talpyklos | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfigūracija ir seifas | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Kita | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Kai kurios komandos jo prašo tik tam tikrais atvejais:
+
+- **Pradinėje saugykloje, ne kopijoje:** `repo merge` ir `repo pull`.
+- **Su parinktimi, kuri nuperka įrenginį:** `repo push --provision` ir `repo migrate --provision`.
+- **Su parinktimi, kuri pašalina duomenis:** `ops up --discard-snapshots` ir `ops up --discard-disks`.
+- **Su slaptažodžiu pirmajam prisijungimui prie įrenginio:** `machine add --password`.
+
+Sąrašas nurodo, kaip komanda patvirtinama, o ne tai, kad kiekvieną komandą galima vykdyti žiniatinklio konsolėje.
 
 ## Rakto keitimas
 

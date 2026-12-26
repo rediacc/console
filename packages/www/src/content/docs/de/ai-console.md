@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "59a58d822d2a2d02"
-sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
+sourceHash: "e9cda77a0d476cf7"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Guthaben für Rediacc AI ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist ([Config Storage](/de/docs/config-storage)).

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Keamanan Organisasi
@@ -27,7 +27,7 @@ Setelah penyiapan dua faktor menampilkan kode cadangan, tombol **Kode sudah saya
 
 ## Mewajibkan dua faktor
 
-Pemilik atau admin mengaktifkan Wajibkan autentikasi dua faktor di halaman Keamanan organisasi. Perubahan ini memerlukan tiga hal:
+Pemilik atau admin mengaktifkan Wajibkan autentikasi dua faktor di halaman Keamanan organisasi, atau mengonfirmasinya dengan passkey pada kartu di [obrolan asisten](/id/docs/ai-console#portal-settings-in-the-chat). Perubahan ini memerlukan tiga hal:
 
 - Pelaku sudah mengaktifkan dua faktor. Tanpa itu, permintaan ditolak.
 - Sesi terverifikasi (autentikasi ulang).

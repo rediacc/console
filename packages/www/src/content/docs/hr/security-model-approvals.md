@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: hr
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Sigurnosni model: odobrenja, promjena ključa i oporavak
@@ -30,6 +30,28 @@ Prema zadanim postavkama jedan pristupni ključ radi oboje kada može otključav
 - **Opasno dopusti.** Organizacija ga omogućuje (prema zadanim postavkama isključeno). Član ga uključuje na 15 minuta do 8 sati, dok je uključen prikazuje se traka s obavijesti, a završava kada se konfiguracija zaključa.
 - **Nije obuhvaćeno.** Grand repozitoriji i brisanja cijelih repozitorija traže odobrenje i kada je „Opasno dopusti” uključeno, a „Opasno dopusti” ne obuhvaća naredbe koje predloži AI. AI prije nekih koraka pita člana, a drugi se koraci mogu izvršiti bez pitanja.
 - **Zakazane rutine.** Sigurnosne provjere, sigurnosne kopije i provjere ispravnosti primjenjuju samo vrste popravaka koje je administrator unaprijed odobrio, na odobrenim strojevima i repozitorijima. Sve ostalo čeka osobu.
+
+## Koje naredbe traže pristupni ključ
+
+U web-konzoli ove naredbe traže pristupni ključ. Svaka druga naredba izvršava se bez njega. Pregled (`--dry-run` ili naredba koja samo prikazuje pregled dok se ne zada `--apply`) ništa ne mijenja i ne treba pristupni ključ.
+
+| Područje | Naredbe |
+|---|---|
+| Repozitoriji | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Sigurnosne kopije | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Strojevi | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klasteri i spremišta podataka | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfiguracija i trezor | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Ostalo | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Neke ga naredbe traže samo u određenim slučajevima:
+
+- **Na izvornom repozitoriju, ne na kopiji:** `repo merge` i `repo pull`.
+- **Uz opciju koja kupuje stroj:** `repo push --provision` i `repo migrate --provision`.
+- **Uz opciju koja odbacuje podatke:** `ops up --discard-snapshots` i `ops up --discard-disks`.
+- **Uz lozinku za prvu prijavu na stroj:** `machine add --password`.
+
+Popis govori kako se naredba potvrđuje, a ne da se svaka naredba može izvršiti u web-konzoli.
 
 ## Promjena ključa
 

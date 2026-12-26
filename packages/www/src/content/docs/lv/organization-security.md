@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Organizācijas drošība
@@ -27,7 +27,7 @@ Kad divu faktoru iestatīšana parāda rezerves kodus, dalībnieks ar pogu **Kod
 
 ## Prasīt divu faktoru autentifikāciju
 
-Īpašnieks vai administrators lapā Organizācijas drošība ieslēdz Prasīt divu faktoru autentifikāciju. Izmaiņai vajadzīgas trīs lietas:
+Īpašnieks vai administrators lapā Organizācijas drošība ieslēdz Prasīt divu faktoru autentifikāciju, vai apstiprina to ar piekļuves atslēgu kartītē [asistenta tērzēšanā](/lv/docs/ai-console#portal-settings-in-the-chat). Izmaiņai vajadzīgas trīs lietas:
 
 - Pašam izmaiņas veicējam ir ieslēgta divu faktoru autentifikācija. Bez tās pieprasījums tiek atteikts.
 - Paaugstināta sesija.

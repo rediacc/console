@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Kuruluş Güvenliği
@@ -28,7 +28,7 @@ Sahipler ve yöneticiler Üyeler sayfasında 2FA sütununu görür. Her üye iç
 
 ## İki faktörü zorunlu kılma
 
-Bir sahip veya yönetici, Kuruluş güvenliği sayfasında İki faktörlü kimlik doğrulamasını zorunlu kıl seçeneğini açar. Değişiklik için üç şey gerekir:
+Bir sahip veya yönetici, Kuruluş güvenliği sayfasında İki faktörlü kimlik doğrulamasını zorunlu kıl seçeneğini açar veya bunu [Asistan Sohbeti](/tr/docs/ai-console#portal-settings-in-the-chat) içindeki bir kartta passkey ile onaylar. Değişiklik için üç şey gerekir:
 
 - Değişikliği yapanın 2FA'sı açıktır. Açık değilse istek reddedilir.
 - Yükseltilmiş bir oturum.

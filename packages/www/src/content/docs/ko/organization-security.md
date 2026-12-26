@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: ko
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # 조직 보안
@@ -28,7 +28,7 @@ sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 
 ## 2단계 인증 필수 설정
 
-소유자나 관리자가 조직 보안 페이지에서 2단계 인증 필수를 켭니다. 변경에는 세 가지가 필요합니다.
+소유자나 관리자가 조직 보안 페이지에서 2단계 인증 필수를 켜거나, [어시스턴트 채팅](/ko/docs/ai-console#portal-settings-in-the-chat)의 카드에서 패스키로 확인합니다. 변경에는 세 가지가 필요합니다.
 
 - 변경하는 사람의 2FA가 켜져 있어야 합니다. 꺼져 있으면 요청이 거부됩니다.
 - 상승된 세션.

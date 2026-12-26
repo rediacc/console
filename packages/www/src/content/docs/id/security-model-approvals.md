@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: id
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Model keamanan: persetujuan, pergantian kunci, dan pemulihan
@@ -30,6 +30,28 @@ Secara default, satu passkey menjalankan keduanya jika dapat membuka kunci. Seor
 - **Izin Berbahaya.** Organisasi mengaktifkannya (nonaktif secara default). Anggota menyalakannya selama 15 menit sampai 8 jam, banner tampil selama aktif, dan mode ini berakhir saat konfigurasi dikunci.
 - **Tidak tercakup.** Repositori grand dan penghapusan seluruh repositori tetap meminta persetujuan meskipun Izin Berbahaya sedang aktif, dan Izin Berbahaya tidak mencakup perintah yang diusulkan AI. AI bertanya kepada anggota sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan.
 - **Rutinitas terjadwal.** Pemeriksaan keamanan, pencadangan, dan pemeriksaan kesehatan hanya menerapkan jenis perbaikan yang sudah disetujui admin sebelumnya, pada mesin dan repositori yang disetujui. Tindakan lain menunggu keputusan orang.
+
+## Perintah mana yang meminta passkey
+
+Di konsol web, perintah berikut meminta passkey. Semua perintah lainnya berjalan tanpa passkey. Pratinjau (`--dry-run`, atau perintah yang hanya menampilkan pratinjau sampai `--apply` diberikan) tidak mengubah apa pun dan tidak memerlukan passkey.
+
+| Area | Perintah |
+|---|---|
+| Repositori | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Cadangan | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Mesin | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klaster dan datastore | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfigurasi dan brankas | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Lainnya | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Beberapa perintah hanya memintanya dalam kasus tertentu:
+
+- **Pada repositori asli, bukan pada salinan:** `repo merge` dan `repo pull`.
+- **Dengan opsi yang membeli mesin:** `repo push --provision` dan `repo migrate --provision`.
+- **Dengan opsi yang membuang data:** `ops up --discard-snapshots` dan `ops up --discard-disks`.
+- **Dengan kata sandi untuk masuk pertama kali ke mesin:** `machine add --password`.
+
+Daftar ini menyatakan cara suatu perintah dikonfirmasi, bukan bahwa setiap perintah dapat dijalankan di konsol web.
 
 ## Pergantian kunci
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: zh-Hant
-sourceHash: "59a58d822d2a2d02"
+sourceHash: "e9cda77a0d476cf7"
 ---
 
 入口網站有三個 AI 頁面：助理聊天、聊天所使用的供應商清單，以及回報模型用量與 Rediacc AI 點數餘額的頁面。聊天會從加密的設定檔讀取 AI 設定，因此設定檔鎖定時無法傳送訊息（[設定檔儲存空間](/zh-Hant/docs/config-storage)）。

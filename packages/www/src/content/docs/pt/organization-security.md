@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "94d23c7e216b5cec"
-sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
+sourceHash: "2cabf357535d6711"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Segurança da organização
@@ -28,7 +28,7 @@ Depois de a configuração da 2FA mostrar os códigos de backup, o botão `Guard
 
 ## Exigir dois fatores
 
-Um proprietário ou administrador ativa Exigir autenticação de dois fatores na página Segurança da org. A alteração precisa de três coisas:
+Um proprietário ou administrador ativa Exigir autenticação de dois fatores na página Segurança da org, ou confirma-o com uma passkey num cartão no [chat do assistente](/pt/docs/ai-console#portal-settings-in-the-chat). A alteração precisa de três coisas:
 
 - Quem a faz tem a 2FA ativa. Sem ela, o pedido é recusado.
 - Uma sessão elevada.

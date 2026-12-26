@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: da
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Sikkerhedsmodel: godkendelser, nøgleskift og gendannelse
@@ -30,6 +30,28 @@ Denne side handler om de adgangsnøgler, der låser op og godkender, godkendelse
 - **Tillad med risiko.** Organisationen slår det til (slået fra som standard). Et medlem kan aktivere det i 15 minutter til 8 timer, et banner vises, mens det er slået til, og det slutter, når konfigurationen låses.
 - **Ikke omfattet.** Grand-repositories og sletning af hele repositories kræver også godkendelse, mens Tillad med risiko er slået til, og Tillad med risiko dækker ikke kommandoer, som en AI foreslår. AI'en spørger medlemmet før nogle trin, og andre trin kan køre uden et spørgsmål.
 - **Planlagte rutiner.** Sikkerhedstjek, sikkerhedskopieringer og sundhedstjek anvender kun de typer af rettelser, som en administrator har forhåndsgodkendt, på de godkendte maskiner og repositories. Alt andet venter på en medarbejder.
+
+## Hvilke kommandoer beder om en adgangsnøgle
+
+I webkonsollen beder disse kommandoer om en adgangsnøgle. Alle andre kommandoer kører uden. En forhåndsvisning (`--dry-run` eller en kommando, der kun viser en forhåndsvisning, indtil `--apply` angives) ændrer intet og kræver ingen adgangsnøgle.
+
+| Område | Kommandoer |
+|---|---|
+| Repositories | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Sikkerhedskopier | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Maskiner | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klynger og datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfiguration og boks | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Andet | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Nogle kommandoer beder kun om den i bestemte tilfælde:
+
+- **På et originalt repository, ikke på en kopi:** `repo merge` og `repo pull`.
+- **Med en indstilling, der køber en maskine:** `repo push --provision` og `repo migrate --provision`.
+- **Med en indstilling, der kasserer data:** `ops up --discard-snapshots` og `ops up --discard-disks`.
+- **Med en adgangskode til det første login på en maskine:** `machine add --password`.
+
+Listen fortæller, hvordan en kommando bekræftes, og ikke at alle kommandoer kan køre i webkonsollen.
 
 ## Nøgleskift
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Organisationssikkerhed
@@ -27,7 +27,7 @@ Når opsætningen af tofaktorgodkendelse har vist backupkoderne, registrerer kna
 
 ## Kræv tofaktorgodkendelse
 
-En ejer eller administrator slår Kræv tofaktorgodkendelse til på siden Organisationssikkerhed. Ændringen kræver tre ting:
+En ejer eller administrator slår Kræv tofaktorgodkendelse til på siden Organisationssikkerhed, eller bekræfter det med en adgangsnøgle på et kort i [assistentchatten](/da/docs/ai-console#portal-settings-in-the-chat). Ændringen kræver tre ting:
 
 - Den, der udfører den, har selv slået tofaktorgodkendelse til. Ellers afvises forespørgslen.
 - En session med ekstra bekræftelse.

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: et
-sourceHash: "96b3df9a9269fc57"
-sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
+sourceHash: "ed66a23f2d519ccb"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Turvamudel: kinnitused, võtmevahetus ja taaste
@@ -31,6 +31,28 @@ See leht katab pääsuvõtmeid, mis avavad ja kinnitavad, ohtlike käskude kinni
 - **Ohtlik lubamine.** Organisatsioon lülitab selle sisse (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks, sees olles on näha bänner ning see lõpeb, kui konfiguratsioon lukustub.
 - **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Ohtlik lubamine on sisse lülitatud, ning Ohtlik lubamine ei hõlma käske, mida AI pakub. Tehisintellekt küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata.
 - **Ajastatud rutiinid.** Turvakontrollid, varukoopiad ja tervisekontrollid rakendavad ainult parandusliike, mille administraator on eelnevalt heaks kiitnud, heakskiidetud masinatel ja hoidlatel. Kõik muu ootab inimest.
+
+## Millised käsud küsivad pääsuvõtit
+
+Veebikonsoolis küsivad need käsud pääsuvõtit. Iga muu käsk käivitub ilma selleta. Eelvaade (`--dry-run` või käsk, mis näitab ainult eelvaadet, kuni antakse `--apply`) ei muuda midagi ega vaja pääsuvõtit.
+
+| Valdkond | Käsud |
+|---|---|
+| Hoidlad | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Varukoopiad | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Masinad | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klastrid ja andmehoidlad | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfiguratsioon ja seif | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Muu | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Mõned käsud küsivad seda ainult teatud juhtudel:
+
+- **Algse hoidla, mitte koopia puhul:** `repo merge` ja `repo pull`.
+- **Valikuga, mis ostab masina:** `repo push --provision` ja `repo migrate --provision`.
+- **Valikuga, mis kustutab andmed:** `ops up --discard-snapshots` ja `ops up --discard-disks`.
+- **Parooliga masinasse esmakordseks sisselogimiseks:** `machine add --password`.
+
+Loend näitab, kuidas käsku kinnitatakse, mitte seda, et iga käsku saab veebikonsoolis käivitada.
 
 ## Võtmevahetus
 

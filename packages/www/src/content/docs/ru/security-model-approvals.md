@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.3
 language: ru
-sourceHash: "96b3df9a9269fc57"
-sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
+sourceHash: "ed66a23f2d519ccb"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
 ---
 
 # Модель безопасности: подтверждения, смена ключа и восстановление
@@ -31,6 +31,28 @@ sourceCommit: "bb7011f71a5759fd627296e13f316a393f0b2659"
 - **Разрешить на свой риск.** Этот режим включает организация (по умолчанию выключено). Участник включает его на срок от 15 минут до 8 часов, пока он включён, показывается баннер, а когда конфигурация блокируется, режим заканчивается.
 - **Не охвачено.** Grand-репозитории и удаление репозитория целиком спрашивают и тогда, когда режим «Разрешить на свой риск» включён, а режим «Разрешить на свой риск» не распространяется на команды, которые предлагает ИИ. ИИ спрашивает вас перед некоторыми шагами, а другие шаги могут выполняться без вопроса.
 - **Плановые рутины.** Проверки безопасности, резервные копии и проверки работоспособности применяют только те типы исправлений, которые администратор заранее одобрил, и только на одобренных машинах и репозиториях. Всё остальное ждёт человека.
+
+## Какие команды запрашивают ключ доступа
+
+В веб-консоли эти команды запрашивают ключ доступа. Любая другая команда выполняется без него. Предварительный просмотр (`--dry-run` или команда, которая только показывает предварительный просмотр, пока не указан `--apply`) ничего не меняет и не требует ключа доступа.
+
+| Область | Команды |
+|---|---|
+| Репозитории | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Резервные копии | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Машины | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Кластеры и хранилища данных | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Конфигурация и сейф | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Прочее | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Некоторые команды запрашивают его только в определённых случаях:
+
+- **Для оригинального репозитория, а не копии:** `repo merge` и `repo pull`.
+- **С опцией, которая покупает машину:** `repo push --provision` и `repo migrate --provision`.
+- **С опцией, которая отбрасывает данные:** `ops up --discard-snapshots` и `ops up --discard-disks`.
+- **С паролем для первого входа на машину:** `machine add --password`.
+
+Список показывает, как подтверждается команда, а не то, что любую команду можно выполнить в веб-консоли.
 
 ## Смена ключа
 

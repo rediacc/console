@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "94d23c7e216b5cec"
+sourceHash: "2cabf357535d6711"
 ---
 
 # Zabezpečenie organizácie
@@ -24,7 +24,7 @@ Prístupový kľúč viazaný na ktorúkoľvek identitu konfigurácie člena sa 
 Keď nastavenie dvojfaktorového overenia zobrazí záložné kódy, tlačidlom **Kódy mám uložené** člen potvrdí, že si ich uložil. Po vygenerovaní nových kódov sa toto potvrdenie zruší. Kontrolný zoznam zabezpečenia má riadok Záložné kódy sú uložené, ktorý sa riadi týmto potvrdením. Pozrite si [Zabezpečenie účtu a API](/sk/docs/account-security).
 
 ## Vyžadovanie dvojfaktorového overenia
-Vlastník alebo správca zapne na stránke Zabezpečenie organizácie voľbu Vyžadovať dvojfaktorové overenie. Zmena vyžaduje tri veci:
+Vlastník alebo správca zapne na stránke Zabezpečenie organizácie voľbu Vyžadovať dvojfaktorové overenie, alebo to potvrdí prístupovým kľúčom na karte v [chate s asistentom](/sk/docs/ai-console#portal-settings-in-the-chat). Zmena vyžaduje tri veci:
 
 - Ten, kto ju robí, má zapnuté dvojfaktorové overenie. Bez neho sa požiadavka odmietne.
 - Zvýšenú reláciu.

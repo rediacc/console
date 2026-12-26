@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: bg
-sourceHash: "96b3df9a9269fc57"
+sourceHash: "ed66a23f2d519ccb"
 ---
 
 # Модел на сигурност: одобрения, смяна на ключа и възстановяване
@@ -30,6 +30,28 @@ sourceHash: "96b3df9a9269fc57"
 - **Разрешаване на опасни действия.** Организацията го позволява (изключено по подразбиране). Член го включва за време от 15 минути до 8 часа. Докато е включено, се показва банер, а режимът приключва, когато конфигурацията се заключи.
 - **Извън обхвата.** За оригиналните хранилища и за изтриване на цели хранилища се иска одобрение и докато „Разрешаване на опасни действия“ е включено, а то не обхваща команди, предложени от AI. AI пита члена преди някои стъпки, а други стъпки могат да се изпълнят без въпрос.
 - **Планирани рутинни задачи.** Проверките за сигурност, резервните копия и проверките на състоянието прилагат само видовете поправки, одобрени предварително от администратор, върху одобрените машини и хранилища. Всичко друго чака решение на човек.
+
+## Кои команди искат ключ за достъп
+
+В уеб конзолата тези команди искат ключ за достъп. Всяка друга команда се изпълнява без него. Прегледът (`--dry-run` или команда, която само показва преглед, докато не се подаде `--apply`) не променя нищо и не изисква ключ за достъп.
+
+| Област | Команди |
+|---|---|
+| Хранилища | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Резервни копия | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Машини | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Клъстери и хранилища за данни | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Конфигурация и трезор | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Други | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Някои команди искат ключ само в определени случаи:
+
+- **При оригинално хранилище, не при копие:** `repo merge` и `repo pull`.
+- **С опция, която купува машина:** `repo push --provision` и `repo migrate --provision`.
+- **С опция, която изтрива данни:** `ops up --discard-snapshots` и `ops up --discard-disks`.
+- **С парола за първото влизане в машина:** `machine add --password`.
+
+Списъкът показва как се потвърждава дадена команда, а не че всяка команда може да се изпълни в уеб конзолата.
 
 ## Смяна на ключа
 
