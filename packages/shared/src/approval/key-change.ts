@@ -38,6 +38,8 @@ export const KEY_CHANGE_TARGETS = {
   'vault setup': ['orgId'],
   'vault store delete': ['storeId'],
   'vault rotate-key begin': ['storeId'],
+  // An open change that somebody left behind, or that is in the way: ended by the person who began it, or by an owner.
+  'vault rotate-key end': ['storeId', 'rotationId'],
   // `parts`: how many versions went up before, and one digest over them (config-crypto/key-change-parts.ts).
   'vault rotate-key complete': ['storeId', 'rotationId', 'parts'],
   'vault slot add': ['storeId', 'method'],
