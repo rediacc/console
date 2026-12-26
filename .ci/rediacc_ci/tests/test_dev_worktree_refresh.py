@@ -803,7 +803,8 @@ def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
     land(repo, spike.must(tree, "rev-parse", "HEAD"))
     row = row_of(run_gc(repo.root, "--write").stdout, "r")
     assert row.split()[0] == "KEEP", row
-    assert "1 unlanded commit(s): %s" % before["."][:12] in row
+    # Only the reflog keeps the replaced head now, so land does not pick it and every reader names it reflog-only (#d7a6b276).
+    assert "1 reflog-only commit(s) land does not pick: %s" % before["."][:12] in row
     assert tree.is_dir()
 
 

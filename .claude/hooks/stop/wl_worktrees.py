@@ -765,7 +765,7 @@ def _ledger_rows(path):
 
 
 def superseded_commits(tree, shas, tip, pending=frozenset()):
-    """The members of `shas` the ledger waives, each only while its landed sha is still an ancestor of `tip`, or, for a row recorded as `pending:<lease-id>` (R20261117.6), while that lease is in `pending` (`pending_alive`): the change waits in a second live lease, so this commit is no work of its own, and the waiver ends with that lease."""
+    """The members of `shas` the ledger waives: a `dropped` row (`gc --drop`) always, others each only while its landed sha is still an ancestor of `tip`, or, for a row recorded as `pending:<lease-id>` (R20261117.6), while that lease is in `pending` (`pending_alive`): the change waits in a second live lease, so this commit is no work of its own, and the waiver ends with that lease."""
     if not tip:
         return set()
     out = set()
@@ -776,6 +776,10 @@ def superseded_commits(tree, shas, tip, pending=frozenset()):
             # A lease cannot wait on itself: its own commits are the work.
             if waiting in pending and waiting != str(row.get("lease") or ""):
                 out.add(sha)
+            continue
+        if sha in shas and row.get("dropped") is True and not landed:
+            # `gc --drop` is the lead's recorded decision to give this commit up with no landed twin: it is no work to land, for land, the listing and gc alike (lease d778be9d-1451 kept listing a dropped 8ae6aab41f; item #87533612 point 2).
+            out.add(sha)
             continue
         # A change split across commits records them joined with "+"; every one must still be on the tip, and a row with no part at all ("+", "++") waives nothing (review 918cfd41.2).
         parts = [part for part in landed.split("+") if part]

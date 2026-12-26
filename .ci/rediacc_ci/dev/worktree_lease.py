@@ -1193,7 +1193,7 @@ TRAILER_KEY = "PR-TASK"
 
 
 def unlanded(tree, head, pin, tip, base, rewritten=False):
-    """The commits of `head` and `pin` the live `tip` does not hold, by the Stop hook's own reader (patch-id, then the `-x` line), or None when git could not say. Land, the listing and gc all read through this one function; `rewritten` is set for the older heads a reflog keeps."""
+    """The commits of `head` and `pin` the live `tip` does not hold, by the Stop hook's own reader (patch-id, then the `-x` line), or None when git could not say. Land, the listing and gc all read it through `repo_commits`; `rewritten` is set for the older heads a reflog keeps."""
     return _hook_module("wl_worktrees").unlanded_commits(
         tree, head, pin, tip, base, rewritten=rewritten
     )
@@ -1305,8 +1305,8 @@ def _merges(tree, tip, key, lease_id):
     return ["%s %s: is a merge" % (key, sha[:12]) for sha in listed.splitlines()]
 
 
-def _repo_plan(root, record, key):
-    """`(lease tree, live tip, shas oldest first)` for one repo of a lease, or None when the lease holds none there."""
+def _repo_plan(root, record, key, stranded=None):
+    """`(lease tree, live tip, shas oldest first)` for one repo of a lease, or None when the lease holds none there. The shas are `repo_commits`' `unlanded`, the reading `leases` and `gc` list; `stranded`, when a list, gains `(key, sha)` for each commit only the reflog keeps, which land never picks."""
     tree = pathlib.Path(record["path"]) if key == "." else pathlib.Path(record["path"]) / key
     console = _live_dir(root, record)
     live = console if key == "." else console / key
@@ -1326,11 +1326,35 @@ def _repo_plan(root, record, key):
     pin = spike.out(
         tree, "rev-parse", "--verify", "-q", "%s%s^{commit}" % (spike.PIN_SPACE, record["id"])
     )
-    shas = unlanded(tree, head, pin, tip, record.get("base", {}).get(key, ""))
-    if shas is None:
+    reading = repo_commits(
+        tree,
+        key,
+        head,
+        pin,
+        tip,
+        record.get("base", {}).get(key, ""),
+        refresh_replaced(record, key),
+        reflog=stranded is not None,
+    )
+    if reading is None:
         message = "git could not say what %s holds that %s lacks" % (tree, tip[:12])
         raise LeaseRefusedError(message)
-    return tree, tip, _ordered(tree, shas, tip)
+    if stranded is not None:
+        stranded.extend((key, sha) for sha in reading.stranded)
+    return tree, tip, _ordered(tree, reading.unlanded, tip)
+
+
+def _stranded_notes(lease_id, stranded):
+    """One `note:` line per repo naming the commits only the reflog keeps: the dry reading names what `leases` and `gc` name, and says why land leaves them."""
+    by_key: dict = {}
+    for key, sha in stranded:
+        by_key.setdefault(key, []).append(sha)
+    return [
+        "note: %s holds %d %s commit(s) land does not pick: %s; gc keeps the tree until each "
+        "lands or `./run.sh worktree gc --write --id %s` names it with --superseded-by or --drop"
+        % (key, len(shas), STRANDED_WORD, " ".join(sha[:SHA_SHOWN] for sha in shas), lease_id)
+        for key, shas in sorted(by_key.items())
+    ]
 
 
 def land_plan(root, lease_id, notes=None):
@@ -1344,8 +1368,9 @@ def land_plan(root, lease_id, notes=None):
     keys = [*sorted(k for k in record.get("base", {}) if k != "."), "."]
     plans = {}
     refused = []
+    stranded: list | None = [] if notes is not None else None
     for key in keys:
-        plan = _repo_plan(root, record, key)
+        plan = _repo_plan(root, record, key, stranded)
         if plan is None:
             continue
         plans[key] = plan
@@ -1363,6 +1388,7 @@ def land_plan(root, lease_id, notes=None):
                 message = spike.must(plans[key][0], "show", "-s", "--format=%B", sha)
                 notes.append("%s %s serves %s" % (key, sha[:12], "; ".join(_boxes_named(message))))
                 notes += _follow_ups(root, message)
+        notes += _stranded_notes(lease_id, stranded or [])
     lines = []
     # A lease cut from the landing tree lands there, so every line names that tree; one cut from the main checkout keeps the lines the lead runs where it stands.
     live = _live_dir(root, record)
@@ -2109,6 +2135,8 @@ Usage: ./run.sh worktree leases [--json]
 Read-only. List every lease with its owner, base, dirty count, unlanded
 commits per repo and the plan boxes its record names (`declared` by
 `lease --box` or `bind`, `trailer` from a commit's `Plan-Box:` at the pin move).
+The unlanded commits are the ones `land <id>` picks; a commit only the reflog
+keeps is listed apart as reflog-only, as the dry reading and gc name it.
 """
 GC_HELP = """\
 Usage: ./run.sh worktree gc [--write] [--id <id>]
@@ -2125,7 +2153,8 @@ Nothing changes without --write, which deletes what passes every rule:
      with --id drops these two, since a writer starting leaves no other trace;
   3. the tree and each submodule have no uncommitted or untracked path, a moved
      gitlink row (SC..) excepted, since the submodule is judged on its own;
-  4. every commit of HEAD and of the pin, in each repo, is landed on the live tip.
+  4. every commit of HEAD and of the pin, in each repo, is landed on the live tip,
+     and so is every reflog-only commit (one an aborted rebase made is not work).
 
 Ignored files do not keep a tree and die with it, so a result worth keeping goes
 in a report or a commit. A pin of a removed tree goes with its record once its
@@ -2170,6 +2199,8 @@ RULE_CLEAN = "rule 3"
 RULE_LANDED = "rule 4"
 PER_TREE_REFS = ("refs/worktree", "refs/bisect", "refs/rewritten")
 SHA_SHOWN = 12
+# The word every reader names a commit only the reflog keeps by (`repo_commits`).
+STRANDED_WORD = "reflog-only"
 ROSTER_ERRORS = (OSError, ValueError, RuntimeError, AttributeError, TypeError, KeyError)
 # How long a sweep believes a writer may be on a tree with nothing else to show for it. The harness writes an agent's meta 1 to 3 seconds after the record (measured 2026-11-05), and a lead hands a `./run.sh worktree lease` tree to a writer it has yet to spawn.
 WRITER_DOUBT_S = 600
@@ -2191,7 +2222,7 @@ class World(NamedTuple):
 
 
 class Facts(NamedTuple):
-    """One lease read across its repos: `repos` is {key: {"dirty", "commits"}}, `problems` the phrases that keep it, `subs` the submodule trees it holds."""
+    """One lease read across its repos: `repos` is {key: {"dirty", "commits", "stranded"}} (`repo_commits`' unlanded and reflog-only commits), `problems` the phrases that keep it, `subs` the submodule trees it holds."""
 
     repos: dict
     problems: list
@@ -2397,7 +2428,8 @@ def _hidden_tips(tree, known, replaced=()):
     gone = {
         sha for sha, times in dict(replaced).items() if times is None or named.count(sha) <= times
     }
-    tips = [sha for sha in dict.fromkeys((logged + refs).split()) if sha not in gone]
+    thrown = _aborted_rebase_copies(tree)
+    tips = [sha for sha in dict.fromkeys((logged + refs).split()) if sha not in gone | thrown]
     if not tips:
         return []
     # The replaced heads stand with the known ones: their older reflog ancestors are carried into HEAD too, so they are no hidden tips either.
@@ -2406,6 +2438,40 @@ def _hidden_tips(tree, known, replaced=()):
         return None
     reached = set(alone.split())
     return [sha for sha in tips if sha in reached]
+
+
+REBASE_START = re.compile(r"^rebase(?: -i)? \(start\)")
+REBASE_ABORT = re.compile(r"^rebase(?: -i)? \(abort\)")
+REBASE_FINISH = re.compile(r"^rebase(?: -i)? \(finish\)")
+REBASE_STEP = re.compile(r"^(?:rebase(?: -i)? \(|commit)")
+RESET_TO = "reset: moving to "
+
+
+def _aborted_rebase_copies(tree):
+    """The commits a rebase made and then gave up: every head a rebase entry (or a commit at one of its stops) wrote between its `rebase (start)` and a `rebase (abort)`, or a `reset: moving to` back onto the head the rebase started from. HEAD went back to that head, which still holds their originals, so none is work of its own (worklist #d7a6b276: the copies an aborted `worktree refresh --resolve` left read as unlanded in leases 893 and 909, which land never picks). A rebase that finishes, or that the reflog leaves any other way, keeps every head it made judged. An unreadable reflog gives up nothing."""
+    logged = _quiet(tree, "log", "-g", "--format=%H%x00%gs", "HEAD")
+    if logged is None:
+        return set()
+    # Oldest first: an entry's old head is the new head of the entry before it.
+    entries = [ln.split("\0", 1) for ln in reversed(logged.splitlines()) if "\0" in ln]
+    thrown: set[str] = set()
+    start: str | None = None
+    made: set[str] = set()
+    for i, (new, subject) in enumerate(entries):
+        old = entries[i - 1][0] if i else ""
+        if REBASE_START.match(subject):
+            start, made = old, set()
+        elif start is None:
+            continue
+        elif REBASE_ABORT.match(subject) or (subject.startswith(RESET_TO) and new == start):
+            if new == start:
+                thrown |= made
+            start, made = None, set()
+        elif REBASE_FINISH.match(subject) or not REBASE_STEP.match(subject):
+            start, made = None, set()
+        else:
+            made.add(new)
+    return thrown - {entries[-1][0]} if entries else thrown
 
 
 # A reflog entry that rewrote the head before it in place: an amend, or a step inside a rebase already under way. `rebase (start)` (a rebase by hand begins), `rebase (finish)` (it ends, replacing nothing) and a plain `commit` (HEAD moved on, keeping the head as a parent) replace nothing in place.
@@ -2431,29 +2497,59 @@ def _rewritten_in_place(tree, hidden):
     }
 
 
-def _commit_problems(tree, key, tips, tip, base, hidden=()):
-    """(unlanded shas, problems) over every (head, pin) pair; a head in `hidden` is an older head from the reflog, read as landed too when the tip holds its rewritten twin. `git cherry` omits a merge, so a merge not on the live tip is its own problem: the reader would call what it resolved landed."""
-    found = []
-    for head, pin in tips:
-        shas = unlanded(tree, head, pin, tip, base, rewritten=head in hidden)
+class Reading(NamedTuple):
+    """What one repo of a lease holds that the live tip lacks. `unlanded` is what land picks (HEAD's and the pin's commits); `stranded` is the commits only the reflog or a per-tree ref keeps, which land never picks and gc never loses; `problems` are gc's rule 4 phrases for both and for a merge."""
+
+    unlanded: list
+    stranded: list
+    problems: list
+
+
+def repo_commits(tree, key, head, pin, tip, base, replaced=(), reflog=True):
+    """THE ONE READING of what a lease repo holds that the live `tip` lacks: `land` (`_repo_plan`), `leases` and `gc` (`_repo_facts`, `_store_facts`) all read through it, so they give one answer (worklist #d7a6b276: the dry reading said "nothing to land" while the listing and gc counted reflog heads as unlanded commits). A patch-equivalent commit, or one a `-x` line, a `Lease-Landed-As:` row or a superseded-ledger row stands for, is in neither list. `reflog` False reads HEAD and the pin alone, for a repo with no tree on disk. None when git could not say what HEAD and the pin hold."""
+    found = unlanded(tree, head, pin, tip, base)
+    if found is None:
+        return None
+    problems, stranded, hidden = [], [], []
+    if reflog and head:
+        got = _hidden_tips(tree, [head, *([pin] if pin else []), tip], replaced)
+        if got is None:
+            problems.append("%s: git could not read the reflog of %s" % (RULE_LANDED, key))
+        else:
+            hidden = got
+    rewritten = _rewritten_in_place(tree, hidden)
+    for sha in hidden:
+        shas = unlanded(tree, sha, "", tip, base, rewritten=sha in rewritten)
         if shas is None:
-            return [], ["%s: %s: git could not say what is landed" % (RULE_LANDED, key)]
-        found += [sha for sha in shas if sha not in found]
-    problems = []
+            problems.append("%s: %s: git could not say what is landed" % (RULE_LANDED, key))
+            break
+        stranded += [s for s in shas if s not in found and s not in stranded]
     if found:
         shown = " ".join(sha[:SHA_SHOWN] for sha in found)
-        problems.append(
-            "%s: %s holds %d unlanded commit(s): %s" % (RULE_LANDED, key, len(found), shown)
+        problems.insert(
+            0, "%s: %s holds %d unlanded commit(s): %s" % (RULE_LANDED, key, len(found), shown)
         )
-    named = [ref for pair in tips for ref in pair if ref]
-    merges = _quiet(tree, "rev-list", "--merges", *named, "--not", tip)
+    if stranded:
+        shown = " ".join(sha[:SHA_SHOWN] for sha in stranded)
+        problems.append(
+            "%s: %s holds %d %s commit(s) land does not pick: %s"
+            % (RULE_LANDED, key, len(stranded), STRANDED_WORD, shown)
+        )
+    named = [ref for ref in (head, pin, *hidden) if ref]
+    merges = _quiet(tree, "rev-list", "--merges", *named, "--not", tip) if named else ""
     if merges is None:
         problems.append("%s: %s: git could not list its merges" % (RULE_LANDED, key))
     elif merges.strip():
         problems.append(
             "%s: %s holds the merge %s" % (RULE_LANDED, key, merges.split()[0][:SHA_SHOWN])
         )
-    return found, problems
+    return Reading(found, stranded, problems)
+
+
+def _reading_or_problem(reading, key):
+    if reading is None:
+        return Reading([], [], ["%s: %s: git could not say what is landed" % (RULE_LANDED, key)])
+    return reading
 
 
 def _repo_facts(tree, key, tip, pin, base, replaced=()):
@@ -2477,26 +2573,16 @@ def _repo_facts(tree, key, tip, pin, base, replaced=()):
     if not head:
         problems.append("%s: %s has no readable HEAD" % (RULE_LANDED, key))
         return {"dirty": dirty, "commits": []}, problems
-    hidden = _hidden_tips(tree, [head, *([pin] if pin else []), tip], replaced)
-    if hidden is None:
-        problems.append("%s: git could not read the reflog of %s" % (RULE_LANDED, key))
-        hidden = []
-    commits, more = _commit_problems(
-        tree,
-        key,
-        [(head, pin), *((sha, "") for sha in hidden)],
-        tip,
-        base,
-        hidden=_rewritten_in_place(tree, hidden),
-    )
-    problems += more
+    reading = _reading_or_problem(repo_commits(tree, key, head, pin, tip, base, replaced), key)
+    problems += reading.problems
+    commits = reading.unlanded
     apart = pin and spike.git(tree, "merge-base", "--is-ancestor", pin, head).returncode != 0
     if apart and commits:
         problems.append(
             "%s: %s HEAD %s does not descend from its pin %s, so both tips stay"
             % (RULE_LANDED, key, head[:SHA_SHOWN], pin[:SHA_SHOWN])
         )
-    return {"dirty": dirty, "commits": commits}, problems
+    return {"dirty": dirty, "commits": commits, "stranded": reading.stranded}, problems
 
 
 def _base_of(record):
@@ -2565,8 +2651,8 @@ def _store_facts(world, key, pin, head, base, tip=None):
         tip = world.tip if key == CONSOLE else spike.out(store, "rev-parse", "HEAD")
     if not tip:
         return {"dirty": 0, "commits": []}, ["%s: %s has no live tip" % (RULE_LANDED, key)]
-    commits, problems = _commit_problems(store, key, [(head, pin)], tip, base)
-    return {"dirty": 0, "commits": commits}, problems
+    reading = _reading_or_problem(repo_commits(store, key, head, pin, tip, base, reflog=False), key)
+    return {"dirty": 0, "commits": reading.unlanded, "stranded": []}, reading.problems
 
 
 def _lease_facts(world, lease_id, path, record):
@@ -2937,8 +3023,10 @@ def _is_dirty_problem(why):
 
 
 def _is_unlanded_problem(why):
-    """Rule 4's phrase for commits no landed commit stands for."""
-    return why.startswith(RULE_LANDED + ":") and "unlanded commit(s)" in why
+    """Rule 4's phrase for commits no landed commit stands for: HEAD's and the pin's, or the reflog's alone."""
+    return why.startswith(RULE_LANDED + ":") and (
+        "unlanded commit(s)" in why or "%s commit(s)" % STRANDED_WORD in why
+    )
 
 
 def _rules_of(whys):
@@ -2947,10 +3035,15 @@ def _rules_of(whys):
 
 
 def _unlanded_of(world, lease_id):
-    """{repo key: [unlanded shas]} of one lease."""
+    """{repo key: [unlanded shas]} of one lease: what land picks, then what only the reflog keeps, so `gc --superseded-by` and `--drop` can name either."""
     path = world.root / spike.HOLDER / lease_id
     facts = _lease_facts(world, lease_id, path, world.records.get(lease_id))
-    return {key: list(row["commits"]) for key, row in facts.repos.items() if row["commits"]}
+    found = {}
+    for key, row in facts.repos.items():
+        shas = [*row["commits"], *(s for s in row.get("stranded") or () if s not in row["commits"])]
+        if shas:
+            found[key] = shas
+    return found
 
 
 def _pending_alive(world, waiting):
@@ -3572,6 +3665,11 @@ def lease_rows(root):
                 "unlanded": {
                     key: entry["commits"] for key, entry in facts.repos.items() if entry["commits"]
                 },
+                "stranded": {
+                    key: entry["stranded"]
+                    for key, entry in facts.repos.items()
+                    if entry.get("stranded")
+                },
                 "problems": facts.problems,
                 "hold": _hold_row(world, lease_id),
                 "boxes": [row for row in record.get("boxes") or [] if isinstance(row, dict)],
@@ -3639,6 +3737,12 @@ def _lease_line(row):
         "%s %d (%s)" % (key, len(shas), " ".join(sha[:SHA_SHOWN] for sha in shas))
         for key, shas in sorted(row["unlanded"].items())
     )
+    stranded = ", ".join(
+        "%s %d (%s)" % (key, len(shas), " ".join(sha[:SHA_SHOWN] for sha in shas))
+        for key, shas in sorted((row.get("stranded") or {}).items())
+    )
+    if stranded:
+        commits = "%s  %s: %s" % (commits or "none", STRANDED_WORD, stranded)
     base = str(row["base"].get(CONSOLE) or "unknown")[:SHA_SHOWN]
     tree = "" if row["exists"] else "  (no tree on disk)"
     hold = row.get("hold")

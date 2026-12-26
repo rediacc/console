@@ -3107,8 +3107,11 @@ def refused_lease(live, lease_id, why) -> BatchLease:
     return BatchLease(plan, steps, "", (), str(why) or "refused")
 
 
-# A `leases --json` row's `problems` are gc's KEEP reasons; this one (worktree_lease `_repo_facts`) is the state of every finished lease, the reason to land it. Every other problem leaves the lease out.
-LANDABLE_RE = re.compile(r"^rule 4: \S+ holds \d+ unlanded commit\(s\): [0-9a-f ]+$")
+# A `leases --json` row's `problems` are gc's KEEP reasons; these two (worktree_lease `repo_commits`) are the state of every finished lease, the reason to land it, and the commits only its reflog keeps, which land leaves and gc still keeps the tree for. Every other problem leaves the lease out.
+LANDABLE_RE = re.compile(
+    r"^rule 4: \S+ holds \d+ "
+    r"(?:unlanded commit\(s\)|reflog-only commit\(s\) land does not pick): [0-9a-f ]+$"
+)
 
 
 def select_batch(rows, me, unfinished):
