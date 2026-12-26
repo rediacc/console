@@ -74,31 +74,6 @@
         "ingest:local-machine-l1vm"
       ],
       "reason": "State of a local test machine, not code: since 2026-12-25T08:42Z the health check of the ops VM l1vm (192.168.111.11) reports rediacc-netaudit.service running a replaced binary, after the proof of migration 0242 put another renet there. The session cyber runs its round with release 4.0.1 on this VM until its own word, so no service is restarted there now. Lift: drop this entry when that round has ended, the VM carries the branch's renet with restarted services and the next probe posts green."
-    },
-    {
-      "gate": "check:ci-cf-inventory",
-      "findings": [
-        "cf:new:154bf2c4b78515e4",
-        "cf:new:d0e944722685de2f",
-        "cf:new:f680e56a93deb75a"
-      ],
-      "reason": "State of the three benches, not code: this branch declares the Durable Object InterviewSession for account-bench-eu, -us and -asia, and the benches still run the Workers of before it, so each is declared and not deployed. The benches are deployed from the pushed head right after this push. Only these three keys are carried. Lift: drop this entry when the bench deploys of that head are through (2026-12-27)."
-    },
-    {
-      "gate": "check:ci-cf-inventory-readonly",
-      "findings": [
-        "cf:new:154bf2c4b78515e4",
-        "cf:new:d0e944722685de2f",
-        "cf:new:f680e56a93deb75a"
-      ],
-      "reason": "State of the three benches, not code: this branch declares the Durable Object InterviewSession for account-bench-eu, -us and -asia, and the benches still run the Workers of before it, so each is declared and not deployed. The benches are deployed from the pushed head right after this push. Only these three keys are carried. Lift: drop this entry when the bench deploys of that head are through (2026-12-27)."
-    },
-    {
-      "gate": "check:ci-pytest",
-      "findings": [
-        "pytest-slow:.ci.rediacc_ci.tests.test_private_license_e2e::test_port_matches_the_twins_recorded_output#a-fixture-install-failing-before-the-battery-is-fatal#"
-      ],
-      "reason": "All 29,000 tests of the run passed; one took 10.6 s of CPU against a line of 10 s, as seven siblings of the same test do. It is listed in .ci/policy/pytest-slow-allow.json in the commit of this entry, which the pushed commit 0c26455e does not hold yet. Lift: drop this entry with the next full run."
     }
   ]
 }
