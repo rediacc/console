@@ -59,7 +59,7 @@ interface ShortCredits {
 export class RediaccRefusalError extends Error {
   readonly refusal: CreditRefusalCode;
   readonly statusCode: number;
-  /** Set when the ledger said how many credits are missing. */
+  /** Set when the ledger said what the call wanted to hold and what is left. */
   readonly credits?: ShortCredits;
 
   constructor(refusal: CreditRefusalCode, statusCode: number, credits?: ShortCredits) {

@@ -25,11 +25,21 @@ const aiEvents = [
   { type: 'usage', inputTokens: 10, outputTokens: 4 },
   { type: 'finish', reason: 'stop' },
   { type: 'error', message: 'provider refused', code: 'AI_PROVIDER' },
+  { type: 'error', message: 'too few', credits: { needed: 12, balance: 0 } },
 ] as const;
 
 describe('AiEventSchema', () => {
   it.each(aiEvents)('round-trips $type', (event) => {
     expect(AiEventSchema.parse(event)).toEqual(event);
+  });
+
+  it.each([
+    { needed: 1.5, balance: 3 },
+    { needed: -1, balance: 3 },
+    { needed: 4, balance: -2 },
+    { needed: 4 },
+  ])('refuses credits that are no whole numbers from zero: %j', (credits) => {
+    expect(AiEventSchema.safeParse({ type: 'error', message: 'x', credits }).success).toBe(false);
   });
 
   it('refuses an unknown type and a tool call without its id', () => {

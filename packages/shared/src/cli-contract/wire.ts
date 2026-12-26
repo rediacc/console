@@ -439,7 +439,9 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     message: z.string(),
     code: z.string().optional(),
     /** With a refusal for too few AI credits: what the call wanted to hold, and what is left for it. */
-    credits: z.object({ needed: z.number(), balance: z.number() }).optional(),
+    credits: z
+      .object({ needed: z.number().int().nonnegative(), balance: z.number().int().nonnegative() })
+      .optional(),
   }),
 ]);
 

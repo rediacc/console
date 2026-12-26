@@ -17,6 +17,15 @@ it('names the field that was meant when only its spelling differs', () => {
   );
 });
 
+it.each(['repo_down', 'repo_fork', 'repo_migrate', 'repo_push'])(
+  'refuses a call of %s that names checkpoint, which stays with a person in a terminal',
+  (tool) => {
+    expect(refusalOf(tool, { ref: 'shop:test', checkpoint: true })).toContain(
+      `The ${tool} tool has no checkpoint field`
+    );
+  }
+);
+
 it('names the fields there are, without the one only the MCP servers take', () => {
   const reason = refusalOf('repo_delete', { repository: 'shop:test' });
   expect(reason).toMatch(/^The repo_delete tool has no repository field; (its|did you mean)/);
