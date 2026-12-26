@@ -10,7 +10,7 @@
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
-import { flattenRepositories } from '../../config/resource-state.js';
+import { flattenRepositories } from '../../config/flat-repositories.js';
 import { normalisedRef, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardStop } from './pipeline.js';
 

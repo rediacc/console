@@ -8,14 +8,16 @@ import {
   planLevel,
   SECURITY_LEVELS,
   SECURITY_SETTINGS,
-  SecurityLevelError,
   type SecuritySetting,
   type SecuritySettingKey,
-  type SettingDirection,
   SOC2_CONTROLS,
-  stricterOrEqual,
   tightenOnly,
 } from '../security-levels.js';
+import {
+  SecurityLevelError,
+  type SettingDirection,
+  stricterOrEqual,
+} from '../setting-strictness.js';
 
 /** The registry at its declared element type, so `levels` reads on every entry (a ceremony has none). */
 const SETTINGS: readonly SecuritySetting[] = SECURITY_SETTINGS;

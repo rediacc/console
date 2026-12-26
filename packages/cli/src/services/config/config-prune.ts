@@ -42,9 +42,9 @@ import {
   expiredRecords,
 } from './config-resources-archive.js';
 import { buildArchivedRecord } from './config-resources-resolve.js';
+import { flattenRepositories } from './flat-repositories.js';
 import { storedGrandTag } from './grand-tag.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
-import { flattenRepositories } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;

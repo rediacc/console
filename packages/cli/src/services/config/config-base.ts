@@ -127,7 +127,7 @@ export class ConfigServiceBase {
    * config is active.
    *
    * Writes `placement` onto EVERY flat `family:*` record: the flat-view
-   * decompose is first-wins (resource-state.ts groupFlatRepos), so editing only
+   * decompose is first-wins (flat-repositories.ts groupFlatRepos), so editing only
    * one record would be order-dependent and could silently drop the change.
    */
   async setRepositoryPlacement(family: string, placement: Placement): Promise<void> {

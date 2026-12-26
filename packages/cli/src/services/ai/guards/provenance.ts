@@ -30,7 +30,7 @@ import { type AiQuestion, AiQuestionsSchema } from '@rediacc/shared/ai/question'
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
-import { flattenRepositories } from '../../config/resource-state.js';
+import { flattenRepositories } from '../../config/flat-repositories.js';
 import { deleteWithCopiesStop } from './delete-with-copies.js';
 import { normalisedRef, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';

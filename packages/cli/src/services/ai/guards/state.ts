@@ -24,7 +24,7 @@
 import { createHash } from 'node:crypto';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
-import { flattenRepositories } from '../../config/resource-state.js';
+import { flattenRepositories } from '../../config/flat-repositories.js';
 import type { ApprovalState } from '../approvals.js';
 import { changesState } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';

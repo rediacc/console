@@ -1,6 +1,7 @@
 /** Only a setting and a value of the list make a proposal; whatever else a text holds makes none. */
 import { describe, expect, it } from 'vitest';
-import { getSecuritySetting, stricterOrEqual } from '../../policy/security-levels.js';
+import { getSecuritySetting } from '../../policy/security-levels.js';
+import { stricterOrEqual } from '../../policy/setting-strictness.js';
 import { changeForm, PORTAL_CHANGES, portalChangeOf } from '../portal-changes.js';
 
 describe('portalChangeOf', () => {

@@ -16,7 +16,7 @@ import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig, RepositoryConfig } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../config/config-resources-resolve.js';
-import { flattenRepositories } from '../config/resource-state.js';
+import { flattenRepositories } from '../config/flat-repositories.js';
 
 /** Commands whose repository ref may name one the config does not hold. */
 const REPO_MAY_BE_ABSENT_DOMAINS: ReadonlySet<string> = new Set(['backup']);

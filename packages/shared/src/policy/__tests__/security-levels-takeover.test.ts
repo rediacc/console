@@ -3,11 +3,10 @@ import * as registry from '../security-levels.js';
 import {
   getSecuritySetting,
   planLevel,
-  SecurityLevelError,
   type SecuritySetting,
-  stricterOrEqual,
   tightenOnly,
 } from '../security-levels.js';
+import { SecurityLevelError, stricterOrEqual } from '../setting-strictness.js';
 
 /** The registered takeover entry, or a failure naming the key: never an empty stand-in. */
 function takeover(): SecuritySetting {

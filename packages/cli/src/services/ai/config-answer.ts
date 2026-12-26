@@ -11,7 +11,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import type { McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { grandTagsOf } from '../config/config-resources-resolve.js';
-import { flattenRepositories } from '../config/resource-state.js';
+import { flattenRepositories } from '../config/flat-repositories.js';
 import { BACKGROUND_FIELD } from './tools/request.js';
 
 const SOURCE =

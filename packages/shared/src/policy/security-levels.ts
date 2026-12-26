@@ -17,6 +17,12 @@
 
 import { STEP_UP_METHODS } from '../auth/step-up.js';
 import type { PolicyRuleKey } from './schema.js';
+import {
+  invalidSettingValue,
+  SecurityLevelError,
+  type SettingDirection,
+  stricterOrEqual,
+} from './setting-strictness.js';
 
 /** The three presets, loosest first. */
 export const SECURITY_LEVELS = ['standard', 'hardened', 'strict'] as const;
@@ -52,26 +58,6 @@ export const ISO27001_CONTROLS = [
   'A.8.16',
 ] as const;
 export type Iso27001Control = (typeof ISO27001_CONTROLS)[number];
-
-/**
- * Which way is stricter.
- *
- * - `lower-stricter`: a number; `null` means off or unbounded and is the loosest (a session idle
- *   limit that is off), while `0` is the smallest number and so the strictest (unattended off).
- * - `higher-stricter`: a number; `null` is the loosest.
- * - `true-stricter`: a boolean.
- * - `superset-stricter`: a list of strings; more members is stricter, order is ignored.
- * - `{ order }`: one member of `order`, strongest first (step-up methods).
- * - `off-or-lower-cap`: `{ enabled, maxMinutes }`; off is the strictest whatever the cap, and two
- *   enabled values compare by cap, where a null cap is unbounded.
- */
-export type SettingDirection =
-  | 'lower-stricter'
-  | 'higher-stricter'
-  | 'true-stricter'
-  | 'superset-stricter'
-  | 'off-or-lower-cap'
-  | { readonly order: readonly string[] };
 
 /**
  * Where a setting lives. A column setting names its table and every column its value spans (the
@@ -443,96 +429,8 @@ export function getSecuritySetting(key: string): SecuritySetting | undefined {
   return (SECURITY_SETTINGS as readonly SecuritySetting[]).find((s) => s.key === key);
 }
 
-export type SecurityLevelErrorCode = 'UNKNOWN_LEVEL' | 'UNKNOWN_SETTING' | 'INVALID_VALUE';
-
-/** A refusal of a caller's input: an unknown level or key, or a value of the wrong shape. */
-export class SecurityLevelError extends Error {
-  readonly code: SecurityLevelErrorCode;
-  constructor(code: SecurityLevelErrorCode, message: string) {
-    super(message);
-    this.name = 'SecurityLevelError';
-    this.code = code;
-  }
-}
-
 export function isSecurityLevel(value: unknown): value is SecurityLevel {
   return typeof value === 'string' && (SECURITY_LEVELS as readonly string[]).includes(value);
-}
-
-function invalid(direction: SettingDirection, value: unknown): SecurityLevelError {
-  const name = typeof direction === 'string' ? direction : `order ${direction.order.join('>')}`;
-  return new SecurityLevelError('INVALID_VALUE', `${JSON.stringify(value)} is not a ${name} value`);
-}
-
-/** A number, or null for off/unbounded, read as +Infinity (the loosest for lower-stricter). */
-function boundOrInfinity(direction: SettingDirection, value: unknown): number {
-  if (value === null) return Number.POSITIVE_INFINITY;
-  if (typeof value === 'number' && !Number.isNaN(value)) return value;
-  throw invalid(direction, value);
-}
-
-function stringList(direction: SettingDirection, value: unknown): Set<string> {
-  if (!Array.isArray(value) || !value.every((v) => typeof v === 'string')) {
-    throw invalid(direction, value);
-  }
-  return new Set(value as string[]);
-}
-
-function capSwitch(direction: SettingDirection, value: unknown): { enabled: boolean; cap: number } {
-  if (typeof value !== 'object' || value === null) throw invalid(direction, value);
-  const { enabled, maxMinutes } = value as { enabled?: unknown; maxMinutes?: unknown };
-  if (typeof enabled !== 'boolean') throw invalid(direction, value);
-  if (maxMinutes !== null && (typeof maxMinutes !== 'number' || Number.isNaN(maxMinutes))) {
-    throw invalid(direction, value);
-  }
-  return { enabled, cap: maxMinutes ?? Number.POSITIVE_INFINITY };
-}
-
-type NamedDirection = Exclude<SettingDirection, { readonly order: readonly string[] }>;
-
-function orderStricter(order: readonly string[], a: unknown, b: unknown): boolean {
-  const ia = typeof a === 'string' ? order.indexOf(a) : -1;
-  const ib = typeof b === 'string' ? order.indexOf(b) : -1;
-  if (ia < 0) throw invalid({ order }, a);
-  if (ib < 0) throw invalid({ order }, b);
-  return ia <= ib;
-}
-
-function boolean(direction: SettingDirection, value: unknown): boolean {
-  if (typeof value !== 'boolean') throw invalid(direction, value);
-  return value;
-}
-
-function boundOrMinusInfinity(direction: SettingDirection, value: unknown): number {
-  return value === null ? Number.NEGATIVE_INFINITY : boundOrInfinity(direction, value);
-}
-
-const NAMED_STRICTER: Record<NamedDirection, (a: unknown, b: unknown) => boolean> = {
-  'lower-stricter': (a, b) =>
-    boundOrInfinity('lower-stricter', a) <= boundOrInfinity('lower-stricter', b),
-  'higher-stricter': (a, b) =>
-    boundOrMinusInfinity('higher-stricter', a) >= boundOrMinusInfinity('higher-stricter', b),
-  'true-stricter': (a, b) => {
-    const ba = boolean('true-stricter', a);
-    const bb = boolean('true-stricter', b);
-    return ba || !bb;
-  },
-  'superset-stricter': (a, b) => {
-    const sa = stringList('superset-stricter', a);
-    return [...stringList('superset-stricter', b)].every((v) => sa.has(v));
-  },
-  'off-or-lower-cap': (a, b) => {
-    const ca = capSwitch('off-or-lower-cap', a);
-    const cb = capSwitch('off-or-lower-cap', b);
-    if (!ca.enabled) return true;
-    return cb.enabled && ca.cap <= cb.cap;
-  },
-};
-
-/** True when `a` is at least as strict as `b` under `direction`. Throws INVALID_VALUE on a mis-shaped value. */
-export function stricterOrEqual(direction: SettingDirection, a: unknown, b: unknown): boolean {
-  if (typeof direction === 'object') return orderStricter(direction.order, a, b);
-  return NAMED_STRICTER[direction](a, b);
 }
 
 export type TightenResult =
@@ -567,6 +465,9 @@ const TAKEOVER_PATHS: Record<RepositoryTakeoverPolicy, RepositoryTakeover> = {
   'approval-only': { policy: 'approval-only', path: 'approval', windowDays: null },
 };
 
+/** The path of an org that never touched the setting: Standard of `repository.takeover`. */
+const STANDARD_TAKEOVER_POLICY: RepositoryTakeoverPolicy = 'possession-7d';
+
 /**
  * The takeover path and reject window of the org whose values these are (ruling R15). An absent
  * or null value is an org that never touched the knob and reads Standard; any other value outside
@@ -574,11 +475,11 @@ const TAKEOVER_PATHS: Record<RepositoryTakeoverPolicy, RepositoryTakeover> = {
  */
 export function resolveRepositoryTakeover(values: SecurityValues): RepositoryTakeover {
   const raw = values['repository.takeover'];
-  const policy = raw ?? 'possession-7d';
+  const policy = raw ?? STANDARD_TAKEOVER_POLICY;
   if (typeof policy === 'string' && Object.hasOwn(TAKEOVER_PATHS, policy)) {
     return { ...TAKEOVER_PATHS[policy as RepositoryTakeoverPolicy] };
   }
-  throw invalid({ order: REPOSITORY_TAKEOVER_POLICIES }, raw);
+  throw invalidSettingValue({ order: REPOSITORY_TAKEOVER_POLICIES }, raw);
 }
 
 function presetEntries(values: SecurityValues): SecuritySetting[] {

@@ -7,8 +7,8 @@ import {
   SECURITY_SETTINGS,
   type SecuritySetting,
   SOC2_CONTROLS,
-  stricterOrEqual,
 } from '../security-levels.js';
+import { stricterOrEqual } from '../setting-strictness.js';
 
 const byText = (a: string, b: string) => a.localeCompare(b);
 

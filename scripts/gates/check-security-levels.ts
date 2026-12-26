@@ -72,10 +72,12 @@ import {
   ISO27001_CONTROLS,
   SECURITY_SETTINGS,
   type SecuritySetting,
-  type SettingDirection,
   SOC2_CONTROLS,
-  stricterOrEqual,
 } from '../../packages/shared/src/policy/security-levels.js';
+import {
+  type SettingDirection,
+  stricterOrEqual,
+} from '../../packages/shared/src/policy/setting-strictness.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, dispatchSelftest, refuse, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';

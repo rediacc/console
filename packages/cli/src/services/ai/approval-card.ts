@@ -21,7 +21,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import type { DecisionTarget } from '@rediacc/shared/policy';
 import { grandTagsOf, resolveRepoKey } from '../config/config-resources-resolve.js';
-import { flattenRepositories } from '../config/resource-state.js';
+import { flattenRepositories } from '../config/flat-repositories.js';
 
 /** Destructive by severity, but what they stop or drop comes back with one command, or they make something new. */
 const COMES_BACK: ReadonlySet<string> = new Set([

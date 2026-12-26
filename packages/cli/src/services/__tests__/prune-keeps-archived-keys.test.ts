@@ -43,7 +43,7 @@ vi.mock('../config/config-base.js', () => ({
   },
 }));
 
-const { flattenRepositories } = await import('../config/resource-state.js');
+const { flattenRepositories } = await import('../config/flat-repositories.js');
 const { applyConfigPrune } = await import('../config/config-prune.js');
 const { archiveKeyOf } = await import('../config/config-resources-archive.js');
 const { purgeExpiredArchives } = await import('../repo/prune.js');
