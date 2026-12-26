@@ -131,7 +131,7 @@ run_cmd "rdc repo down my-app --unmount"
 pause 2
 
 section "Step 4: Restore the copy into a live repository"
-run_cmd "rdc backup restore my-app@$M2 --as my-app-restored --machine $M2 --yes"
+run_cmd "rdc backup restore my-app@$M2 --as my-app-restored --machine $M2 --lineage original --yes"
 
 pause 2
 
