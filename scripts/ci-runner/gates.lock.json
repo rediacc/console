@@ -9664,7 +9664,8 @@
     "gate": true,
     "paths": [
       "scripts/ci-runner/**",
-      ".ci/config/gate-costs.json"
+      ".ci/config/gate-costs.json",
+      ".github/workflows/ci-quality.yml"
     ],
     "pathsOrigin": "declared",
     "leaves": [

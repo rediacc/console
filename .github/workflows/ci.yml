@@ -2617,6 +2617,9 @@ jobs:
         with:
           build-packages: 'true'
 
+      - name: Tools of the traced gates
+        uses: ./.github/actions/trace-tools
+
       - name: Trace every gate of today's rotation bucket
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq strace

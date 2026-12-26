@@ -2159,7 +2159,7 @@ jobs:
   # restore that no other gate wants.
   # ============================================================================
   quality-i18n:
-    name: i18n
+    name: i18n (${{ matrix.part }})
     # ubuntu-latest, not ubuntu-slim: this job restores the tutorial-narration
     # audio cache from R2 (see the step below), which needs the AWS CLI. Every
     # other `aws s3` consumer in this repo already runs on ubuntu-latest, and
@@ -2177,6 +2177,11 @@ jobs:
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
+    # The `gates` leg runs the i18n gates; legs 1 to 3 trace one part each of check:ci-gate-paths-honest and nothing else. In run 52009317304 (2026-12-26) 261 gates shared one 420 s budget: 182 were traced in 1,079 s of gate time, 79 were left, and the job was cut at its 15 minutes with later i18n steps unread. With the recorded seconds of the 79, the heaviest of three parts needs about 330 s. The parts are legs and not a job of their own because a new job would be one more that fetches the App key on a pull request (check:ci-bws-pr-path). trace-honest-lane.test.ts holds this list to the `/3` of the step.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [gates, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -2230,14 +2235,30 @@ jobs:
       # @rediacc/provisioning, whose package main is ./dist/index.js. Without
       # this the gate does not fail — it CRASHES with ERR_MODULE_NOT_FOUND,
       # which is why it went unnoticed locally, where dist/ is already warm.
+      # The gate steps below ask for `steps.setup`, which a trace leg skips, so none of them runs there.
       - id: setup
+        if: ${{ matrix.part == 'gates' }}
         uses: ./.github/actions/setup-workspace
         with:
           account: 'true'
           build-packages: 'true'
 
+      - name: Set up a trace leg
+        id: trace-setup
+        if: ${{ matrix.part != 'gates' }}
+        uses: ./.github/actions/setup-workspace
+        with:
+          account: 'true'
+          build-packages: 'true'
+
+      - name: Tools of the traced gates
+        id: trace-tools
+        if: ${{ !cancelled() && steps.trace-setup.outcome == 'success' }}
+        uses: ./.github/actions/trace-tools
+
       - name: Install the pinned aws CLI
         id: aws
+        if: ${{ matrix.part == 'gates' }}
         uses: ./.github/actions/setup-aws
         with:
           export-env: 'false'
@@ -2251,12 +2272,12 @@ jobs:
       # merge-base is HEAD, the quick selection is empty and the step passes
       # without tracing: the trace judges a pull request's gate changes, and a
       # push to main is covered by the pull request that carried them.
-      # trace-honest-lane.ts traces, four at a time, every selected gate this job's
-      # setup can answer for, and prints each one it cannot (a submodule that is
+      # trace-honest-lane.ts traces, four at a time, every selected gate of the leg's
+      # part that the setup can answer for, and prints each one it cannot (a submodule that is
       # not checked out here, a suite too long for the budget) as NOT JUDGED HERE.
-      # Runs before the R2 audio restore, so every trace sees a clean checkout: after the restore, gates that walk packages/www list the untracked audio directories (GP-1 lease control, 3 findings). build:www is one of its needs (manifest).
+      # A trace leg never restores the R2 audio, so every trace sees a clean checkout: after the restore, gates that walk packages/www list the untracked audio directories (GP-1 lease control, 3 findings). build:www is one of its needs (manifest).
       - name: Gate paths are honest
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.trace-tools.outcome == 'success' }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq strace
           npm run build:cli
@@ -2264,7 +2285,7 @@ jobs:
           npx tsx scripts/ci-runner/trace-honest.ts --selftest
           # This clone is blob:none, so a gate that reads a file at the merge base would fetch it mid-trace, and the trace would name the fetch as an undeclared network read. One diff brings every blob that differs from the base in one request.
           git diff --no-renames "origin/${GITHUB_BASE_REF:-main}...HEAD" > /dev/null
-          npx tsx scripts/ci-runner/trace-honest-lane.ts --base "origin/${GITHUB_BASE_REF:-main}"
+          npx tsx scripts/ci-runner/trace-honest-lane.ts --base "origin/${GITHUB_BASE_REF:-main}" --part "${{ matrix.part }}/3"
         env:
           # REQUIRED: the build:www above fetches the latest release from the GitHub API and throws when unauthenticated calls hit the shared 60/hour per-IP cap (see the "Build www (produces dist/route-manifest.json)" step). `github.token` is injected automatically and is read-only.
           GITHUB_TOKEN: ${{ github.token }}

@@ -321,6 +321,37 @@ def test_the_hand_written_step_carries_the_github_token_the_manifest_declares() 
     assert "GITHUB_TOKEN: '${{ github.token }}'" in entry
 
 
+# Run 52009317304 (2026-12-26): five gates were red under the trace because the tracing job lacked what their own lane installs, so a linter was downloaded mid-trace, mypy was absent and the worker suites had no dependencies.
+TRACE_TOOLS_USE = "uses: ./.github/actions/trace-tools"
+TRACE_CALL = re.compile(
+    r"^\s+npx tsx scripts/ci-runner/trace-honest(?:-lane)?\.ts --(?!selftest)", re.MULTILINE
+)
+
+
+def _tracing_jobs_without_tools(text: str) -> tuple[int, list[str]]:
+    """(how many jobs trace gates, those of them with no trace-tools step before the trace)."""
+    blocks = re.split(r"^  (?=[A-Za-z0-9_-]+:$)", text, flags=re.MULTILINE)
+    tracing = [(b, m.start()) for b in blocks if (m := TRACE_CALL.search(b))]
+    lacking = [b.split(":", 1)[0] for b, at in tracing if TRACE_TOOLS_USE not in b[:at]]
+    return len(tracing), lacking
+
+
+@pytest.mark.parametrize("name", ["ci.yml", "ci-quality.yml"])
+def test_every_job_that_traces_gates_installs_their_tools_first(name: str) -> None:
+    text = pathlib.Path(paths.from_root(".github", "workflows", name)).read_text(encoding="utf-8")
+    assert _tracing_jobs_without_tools(text) == (1, [])
+    count, lacking = _tracing_jobs_without_tools(text.replace(TRACE_TOOLS_USE, "run: true"))
+    assert (count, len(lacking)) == (1, 1), "CONTROL: a job without the step is found"
+
+
+def test_the_trace_tools_cover_the_five_gates_that_lacked_one() -> None:
+    action = pathlib.Path(paths.from_root(".github", "actions", "trace-tools", "action.yml"))
+    text = action.read_text(encoding="utf-8")
+    needed = ["acquire shellcheck", "acquire shfmt", "ensure_actionlint", '"mypy==${MYPY_VERSION}"']
+    needed += ["npm ci --prefix workers/%s" % w for w in ("www", "proxy", "ops-health", "mcp")]
+    assert [n for n in needed if n not in text] == []
+
+
 def test_the_control_a_step_without_the_env_is_detected() -> None:
     stripped = _step_block(
         "      - name: %s\n        run: |\n          npm run build:www\n      - name: next\n"

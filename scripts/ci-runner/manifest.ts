@@ -9405,7 +9405,12 @@ export const GATES: readonly GateSpec[] = [
     budgetS: 240,
     gate: true,
     // The leaf must be inside the paths, or editing the runner does not select the gate that checks the runner (check:ci-gate-manifest asserts this). gate-costs.json: the selftest holds every declared `heavy` to the measured peak RSS there (lanes.ts measuredHeavyFindings, PLAN-ciquick-cpu W14).
-    paths: ['scripts/ci-runner/**', '.ci/config/gate-costs.json'],
+    // ci-quality.yml: trace-honest-lane.test.ts holds the matrix of quality-i18n to the part count of its step.
+    paths: [
+      'scripts/ci-runner/**',
+      '.ci/config/gate-costs.json',
+      '.github/workflows/ci-quality.yml',
+    ],
     pathsOrigin: 'declared',
     leaves: [
       'scripts/ci-runner/__tests__/gate-timeout.test.ts',
@@ -34314,7 +34319,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // A traced gate reads the build output its needs edges name, so every producer a candidate needs runs first and the trace sees what the gate sees in its own lane. trace-honest.ts missingProducers reports a selected gate whose producer is outside this closure, or whose output is absent, as untraced (2026-11-29: nine build:www consumers were red under the trace in a tree with no packages/www/dist).
     needs: ['build:packages', 'build:cli', 'build:www'],
-    // Slow: its needs closure reaches build:www, and it re-runs every selected gate under strace. The budget is the quality-i18n lane's 15 minutes.
+    // Slow: its needs closure reaches build:www, and it re-runs every selected gate under strace. The budget is the 15 minutes of one leg of the quality-i18n lane.
     slow: true,
     budgetS: 900,
     // The build:www it runs fetches the latest release from the GitHub API, which an unauthenticated runner hits at the shared 60/hour cap.
