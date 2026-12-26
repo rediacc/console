@@ -233,7 +233,7 @@
     "review": {
       "by": "rdc-set-1226",
       "at": "2026-12-26",
-      "sourceHash": "3e9aa8cd03ae4fcd553c3380b07d76f901c0a6eb3fe2c47058ee7ee3677e0660"
+      "sourceHash": "48417c094ba9c2326ab3bdad1b818f1b12e0ea606599b9a1be56787a229c2e32"
     }
   },
   "machine infra push": {
@@ -555,7 +555,7 @@
     "review": {
       "by": "re-review-1226",
       "at": "2026-12-26",
-      "sourceHash": "847b56e33db978dcca3811b97da9560d193e2339822ac49336dd3e155f5fcb53"
+      "sourceHash": "87e1712a1a43fc2f7240988c08a44a4c3c41b1af3992f0b0ada8a7b50bb7f17c"
     }
   },
   "machine scan-keys": {
