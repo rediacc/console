@@ -3004,6 +3004,8 @@
           "freeProUsers": "{{n}} (eğitim ve açık kaynak projeleri için {{special}})",
           "keyEverywhere": "Konsol, yapay zekâ ajanları, yerel rdc ve MCP",
           "repoOwnership": "Kuruluşunuzda kalır: hiçbir ücretsiz hesap onu devralamaz, ücretli bir hesap da yalnızca güvenlik seviyenizin izin verdiği şekilde devralabilir.",
+          "quoteDefaultPerLicense": "Teklifinizde belirlenir (varsayılan: lisans başına {{value}})",
+          "setupsShared": "Her lisans, tüm makinelerinizin birlikte kullandığı tek bir kotaya ayda {{n}} sunucu kurulumu ekler.",
           "quoteDefault": "Teklifinizde belirlenir (varsayılan {{value}})",
           "hostedQuoteDefault": "Rediacc tarafından barındırılan, teklifinizde belirlenir (varsayılan {{size}})"
         },
@@ -3362,7 +3364,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Özel",
-            "jobsPerMonth": "Teklifinizde belirlenir (varsayılan Lisans başına 5.000)",
+            "jobsPerMonth": "Teklifinizde belirlenir (varsayılan: lisans başına 5.000)",
             "repositories": "Sınır yok",
             "repoSize": "Teklifinizde belirlenir (varsayılan 1 TB)",
             "usersTeams": "Sınırsız"

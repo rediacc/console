@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} ({{special}} pre vzdelávacie a open source projekty)",
           "keyEverywhere": "Konzola, AI agenti, lokálne rdc a MCP",
           "repoOwnership": "Zostáva vašej organizácii: bezplatný účet ho nemôže prevziať a platený len tak, ako dovoľuje vaša úroveň zabezpečenia.",
+          "quoteDefaultPerLicense": "Určené v cenovej ponuke (predvolene {{value}} na licenciu)",
+          "setupsShared": "Každá licencia pridáva {{n}} nových serverov mesačne do jedného spoločného limitu pre všetky vaše stroje.",
           "quoteDefault": "Určené v cenovej ponuke (predvolene {{value}})",
           "hostedQuoteDefault": "Hosťované v Rediacc, určené v cenovej ponuke (predvolene {{size}})"
         },

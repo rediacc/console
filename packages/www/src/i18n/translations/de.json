@@ -3029,6 +3029,8 @@
           "freeProUsers": "{{n}} ({{special}} für Bildungs- und Open-Source-Projekte)",
           "keyEverywhere": "Konsole, KI-Agenten, lokales rdc und MCP",
           "repoOwnership": "Bleibt bei Ihrer Organisation: Kein kostenloses Konto kann es übernehmen, ein kostenpflichtiges nur so, wie es Ihre Sicherheitsstufe erlaubt.",
+          "quoteDefaultPerLicense": "Laut Ihrem Preisangebot (Standard {{value}} pro Lizenz)",
+          "setupsShared": "Jede Lizenz erhöht das gemeinsame Kontingent für alle Ihre Maschinen um {{n}} Server-Setups pro Monat.",
           "quoteDefault": "Laut Ihrem Preisangebot (Standard {{value}})",
           "hostedQuoteDefault": "Von Rediacc gehostet, laut Ihrem Preisangebot (Standard {{size}})"
         },

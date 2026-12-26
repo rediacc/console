@@ -1096,7 +1096,7 @@
             "usersTeams": "無限制"
           },
           "enterprise": {
-            "jobsPerMonth": "於報價單中訂定（預設 每份授權 5,000）",
+            "jobsPerMonth": "於報價單中訂定（預設每份授權 5,000）",
             "repoSize": "於報價單中訂定（預設 1 TB）",
             "repositories": "無上限",
             "floatingLicenses": "客製",
@@ -1565,6 +1565,8 @@
           "freeProUsers": "{{n}}（教育與開放原始碼專案為 {{special}}）",
           "keyEverywhere": "主控台、AI 代理程式、本機 rdc 與 MCP",
           "repoOwnership": "保留在您的組織：免費帳戶無法接管，付費帳戶僅能依您的安全層級所允許的方式接管。",
+          "quoteDefaultPerLicense": "於報價單中訂定（預設每份授權 {{value}}）",
+          "setupsShared": "每份授權都會為您所有機器共用的同一份額度增加每月 {{n}} 次伺服器建置。",
           "quoteDefault": "於報價單中訂定（預設 {{value}}）",
           "hostedQuoteDefault": "Rediacc 代管容量於報價單中訂定（預設 {{size}}）"
         },

@@ -3022,6 +3022,8 @@
           "freeProUsers": "{{n}}（教育およびオープンソースプロジェクトは{{special}}）",
           "keyEverywhere": "コンソール、AIエージェント、ローカルのrdcとMCP",
           "repoOwnership": "組織に属し続け、無料アカウントは引き継げず、有料の組織もセキュリティレベルが認める方法でしか引き継げません。",
+          "quoteDefaultPerLicense": "お見積もりで設定（デフォルトはライセンスあたり{{value}}）",
+          "setupsShared": "各ライセンスは、すべてのマシンで共有する一つの利用枠に、月{{n}}回分のサーバーセットアップを追加します。",
           "quoteDefault": "お見積もりで設定（デフォルト{{value}}）",
           "hostedQuoteDefault": "Rediaccホスト型、お見積もりで設定（デフォルト{{size}}）"
         },
@@ -3380,7 +3382,7 @@
           },
           "enterprise": {
             "floatingLicenses": "カスタム",
-            "jobsPerMonth": "お見積もりで設定（デフォルトライセンスあたり5,000）",
+            "jobsPerMonth": "お見積もりで設定（デフォルトはライセンスあたり5,000）",
             "repositories": "無制限",
             "repoSize": "お見積もりで設定（デフォルト1 TB）",
             "usersTeams": "無制限"

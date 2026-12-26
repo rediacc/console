@@ -1575,6 +1575,8 @@
           "freeProUsers": "{{n}} ({{special}} for uddannelses- og open source-projekter)",
           "keyEverywhere": "Konsol, AI-agenter, lokal rdc og MCP",
           "repoOwnership": "Bliver hos din organisation: ingen gratis konto kan overtage det, og en betalt kun, som dit sikkerhedsniveau tillader.",
+          "quoteDefaultPerLicense": "Fastsat i dit tilbud (standard {{value}} pr. licens)",
+          "setupsShared": "Hver licens lægger {{n}} serversetups om måneden til én fælles kvote for alle dine maskiner.",
           "quoteDefault": "Fastsat i dit tilbud (standard {{value}})",
           "hostedQuoteDefault": "Hostet af Rediacc, fastsat i dit tilbud (standard {{size}})"
         },

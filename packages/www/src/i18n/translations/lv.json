@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} ({{special}} izglītības un atvērtā koda projektiem)",
           "keyEverywhere": "Konsole, MI aģenti, vietējā rdc un MCP",
           "repoOwnership": "Paliek jūsu organizācijai: bezmaksas konts to nevar pārņemt, bet maksas konts tikai tā, kā atļauj jūsu drošības līmenis.",
+          "quoteDefaultPerLicense": "Noteikts cenu piedāvājumā (noklusējums {{value}} par licenci)",
+          "setupsShared": "Katra licence pievieno {{n}} serveru uzstādīšanas mēnesī vienam kopīgam limitam visām jūsu ierīcēm.",
           "quoteDefault": "Noteikts cenu piedāvājumā (noklusējums {{value}})",
           "hostedQuoteDefault": "Rediacc mitināta, noteikta cenu piedāvājumā (noklusējums {{size}})"
         },

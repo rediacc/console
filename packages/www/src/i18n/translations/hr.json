@@ -1106,7 +1106,7 @@
             "usersTeams": "Neograničeno"
           },
           "enterprise": {
-            "jobsPerMonth": "Određeno u ponudi (zadano 5.000 po licenci)",
+            "jobsPerMonth": "Prema ponudi (zadano 5.000 po licenci)",
             "repoSize": "Određeno u ponudi (zadano 1 TB)",
             "repositories": "Bez ograničenja",
             "floatingLicenses": "Po mjeri",
@@ -1575,6 +1575,8 @@
           "freeProUsers": "{{n}} ({{special}} za obrazovne projekte i projekte otvorenog koda)",
           "keyEverywhere": "Konzola, AI agenti, lokalni rdc i MCP",
           "repoOwnership": "Ostaje vašoj organizaciji: nijedan ga besplatni korisnički račun ne može preuzeti, a plaćeni samo onako kako dopušta vaša razina sigurnosti.",
+          "quoteDefaultPerLicense": "Prema ponudi (zadano {{value}} po licenci)",
+          "setupsShared": "Svaka licenca dodaje {{n}} postavljanja poslužitelja mjesečno u jednu zajedničku kvotu za sve vaše strojeve.",
           "quoteDefault": "Prema ponudi (zadano {{value}})",
           "hostedQuoteDefault": "Hostira Rediacc, prema ponudi (zadano {{size}})"
         },

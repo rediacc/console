@@ -1575,6 +1575,8 @@
           "freeProUsers": "{{n}} ({{special}} u vzdělávacích a open source projektů)",
           "keyEverywhere": "Konzole, AI agenti, místní rdc a MCP",
           "repoOwnership": "Zůstává vaší organizaci: bezplatný účet ho převzít nemůže a placený jen tak, jak to dovoluje vaše úroveň zabezpečení.",
+          "quoteDefaultPerLicense": "Podle cenové nabídky (výchozí {{value}} na licenci)",
+          "setupsShared": "Každá licence přidává {{n}} zřízení serverů měsíčně do jednoho společného limitu pro všechny vaše stroje.",
           "quoteDefault": "Podle cenové nabídky (výchozí {{value}})",
           "hostedQuoteDefault": "Hostováno u Rediacc podle cenové nabídky (výchozí {{size}})"
         },

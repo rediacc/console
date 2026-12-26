@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} ({{special}} dla edukacji i projektów open source)",
           "keyEverywhere": "Konsola, agenci AI, lokalne rdc i MCP",
           "repoOwnership": "Zostaje w twojej organizacji: żadne bezpłatne konto go nie przejmie, a płatne tylko tak, jak pozwala twój poziom bezpieczeństwa.",
+          "quoteDefaultPerLicense": "Określone w wycenie (domyślnie {{value}} na licencję)",
+          "setupsShared": "Każda licencja dodaje {{n}} konfiguracji serwerów miesięcznie do jednej wspólnej puli dla wszystkich twoich maszyn.",
           "quoteDefault": "Określone w wycenie (domyślnie {{value}})",
           "hostedQuoteDefault": "Hostowane przez Rediacc, określone w wycenie (domyślnie {{size}})"
         },

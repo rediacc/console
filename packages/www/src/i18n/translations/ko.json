@@ -3020,6 +3020,8 @@
           "freeProUsers": "{{n}}(교육 및 오픈 소스 프로젝트는 {{special}})",
           "keyEverywhere": "콘솔, AI 에이전트, 로컬 rdc 및 MCP",
           "repoOwnership": "조직에 계속 속하며, 무료 계정은 가져갈 수 없고 유료 조직도 보안 수준이 허용하는 방식으로만 가져갈 수 있어요.",
+          "quoteDefaultPerLicense": "견적에서 결정(기본값 라이선스당 {{value}})",
+          "setupsShared": "라이선스마다 월 서버 셋업 {{n}}회가 모든 머신이 함께 쓰는 하나의 한도에 더해져요.",
           "quoteDefault": "견적에서 결정(기본값 {{value}})",
           "hostedQuoteDefault": "Rediacc 호스팅, 견적에서 결정(기본값 {{size}})"
         },

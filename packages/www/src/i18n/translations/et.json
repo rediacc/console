@@ -3004,6 +3004,8 @@
           "freeProUsers": "{{n}} (haridus- ja avatud lähtekoodiga projektidele {{special}})",
           "keyEverywhere": "Konsool, AI-agendid, kohalik rdc ja MCP",
           "repoOwnership": "Jääb sinu organisatsioonile: ükski tasuta konto ei saa seda üle võtta ja tasuline ainult nii, nagu sinu turvatase lubab.",
+          "quoteDefaultPerLicense": "Määratakse sinu pakkumises (vaikimisi {{value}} litsentsi kohta)",
+          "setupsShared": "Iga litsents lisab {{n}} serveri seadistust kuus ühisesse kvooti, mida kasutavad kõik sinu masinad.",
           "quoteDefault": "Määratakse sinu pakkumises (vaikimisi {{value}})",
           "hostedQuoteDefault": "Rediacci majutatud ruum määratakse sinu pakkumises (vaikimisi {{size}})"
         },

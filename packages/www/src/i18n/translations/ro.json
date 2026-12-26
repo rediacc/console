@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} ({{special}} pentru proiecte educaționale și open source)",
           "keyEverywhere": "Consolă, agenți AI, rdc local și MCP",
           "repoOwnership": "Rămâne la organizația dumneavoastră: niciun cont gratuit nu îl poate prelua, iar unul plătit doar cât permite nivelul dumneavoastră de securitate.",
+          "quoteDefaultPerLicense": "Stabilite în oferta de preț (implicit {{value}} pe licență)",
+          "setupsShared": "Fiecare licență adaugă {{n}} de configurări de server pe lună la o singură cotă, comună pentru toate sistemele dumneavoastră.",
           "quoteDefault": "Stabilit în oferta de preț (implicit {{value}})",
           "hostedQuoteDefault": "Stocarea găzduită de Rediacc se stabilește în oferta de preț (implicit {{size}})"
         },

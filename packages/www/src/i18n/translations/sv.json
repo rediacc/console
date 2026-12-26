@@ -1575,6 +1575,8 @@
           "freeProUsers": "{{n}} ({{special}} för utbildningsprojekt och projekt med öppen källkod)",
           "keyEverywhere": "Konsol, AI-agenter, lokal rdc och MCP",
           "repoOwnership": "Stannar hos din organisation: inget gratiskonto kan ta över det, och ett betalande bara så som din säkerhetsnivå tillåter.",
+          "quoteDefaultPerLicense": "Anges i din offert (standard {{value}} per licens)",
+          "setupsShared": "Varje licens tillför {{n}} serveruppsättningar i månaden till en gemensam kvot för alla dina maskiner.",
           "quoteDefault": "Anges i din offert (standard {{value}})",
           "hostedQuoteDefault": "Hos Rediacc, anges i din offert (standard {{size}})"
         },

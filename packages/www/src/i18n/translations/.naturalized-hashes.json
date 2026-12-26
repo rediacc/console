@@ -1905,7 +1905,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -7725,7 +7725,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "de": {
       "announcement.text": "bdefce2e",
@@ -9607,7 +9609,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -15434,7 +15436,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "es": {
       "announcement.text": "bdefce2e",
@@ -17314,7 +17318,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -23143,7 +23147,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "fr": {
       "announcement.text": "bdefce2e",
@@ -25026,7 +25032,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -30852,7 +30858,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "it": {
       "announcement.text": "bdefce2e",
@@ -32732,7 +32740,7 @@
       "pages.pricing.technicalSummary.values.professional.floatingLicenses": "dbc401f8",
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -38580,7 +38588,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "pt": {
       "announcement.text": "bdefce2e",
@@ -40461,7 +40471,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -46308,7 +46318,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "ar": {
       "announcement.text": "bdefce2e",
@@ -48190,7 +48202,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -54017,7 +54029,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "ru": {
       "announcement.text": "bdefce2e",
@@ -55898,7 +55912,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -61726,7 +61740,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "zh": {
       "announcement.text": "bdefce2e",
@@ -63608,7 +63624,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -69435,7 +69451,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "ja": {
       "announcement.text": "bdefce2e",
@@ -71317,7 +71335,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -77144,7 +77162,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "ko": {
       "announcement.text": "bdefce2e",
@@ -79025,7 +79045,7 @@
       "pages.pricing.technicalSummary.values.professional.floatingLicenses": "dbc401f8",
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -84872,7 +84892,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "et": {
       "announcement.text": "bdefce2e",
@@ -86753,7 +86775,7 @@
       "pages.pricing.technicalSummary.values.business.jobsPerMonth": "46fe273a",
       "pages.pricing.technicalSummary.values.business.repoSize": "abd8c804",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.partnerStrip.cta": "91bc5a93",
       "pages.pricing.calculator.heading": "77d2a920",
       "pages.pricing.calculator.description": "e0bb1164",
@@ -92581,7 +92603,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "nl": {
       "common.close": "d2c0aec0",
@@ -93266,7 +93290,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -99656,7 +99680,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "pl": {
       "common.close": "d2c0aec0",
@@ -100341,7 +100367,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -106731,7 +106757,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "sv": {
       "common.close": "d2c0aec0",
@@ -107416,7 +107444,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -113806,7 +113834,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "da": {
       "common.close": "d2c0aec0",
@@ -114491,7 +114521,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -120881,7 +120911,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "fi": {
       "common.close": "d2c0aec0",
@@ -121566,7 +121598,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -127956,7 +127988,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "cs": {
       "common.close": "d2c0aec0",
@@ -128641,7 +128675,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -135031,7 +135065,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "sk": {
       "common.close": "d2c0aec0",
@@ -135716,7 +135752,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -142106,7 +142142,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "sl": {
       "common.close": "d2c0aec0",
@@ -142791,7 +142829,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -149181,7 +149219,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "hr": {
       "common.close": "d2c0aec0",
@@ -149866,7 +149906,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -156256,7 +156296,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "hu": {
       "common.close": "d2c0aec0",
@@ -156941,7 +156983,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -163331,7 +163373,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "ro": {
       "common.close": "d2c0aec0",
@@ -164016,7 +164060,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -170406,7 +170450,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "bg": {
       "common.close": "d2c0aec0",
@@ -171091,7 +171137,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -177481,7 +177527,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "el": {
       "common.close": "d2c0aec0",
@@ -178166,7 +178214,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -184556,7 +184604,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "lv": {
       "common.close": "d2c0aec0",
@@ -185241,7 +185291,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -191631,7 +191681,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "lt": {
       "common.close": "d2c0aec0",
@@ -192316,7 +192368,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -198706,7 +198758,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "zh-Hant": {
       "common.close": "d2c0aec0",
@@ -199391,7 +199445,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -205781,7 +205835,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "id": {
       "common.close": "d2c0aec0",
@@ -206466,7 +206522,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -212856,7 +212912,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     },
     "th": {
       "common.close": "d2c0aec0",
@@ -213541,7 +213599,7 @@
       "pages.pricing.technicalSummary.values.business.repositories": "a704300c",
       "pages.pricing.technicalSummary.values.business.floatingLicenses": "68e07e2c",
       "pages.pricing.technicalSummary.values.business.usersTeams": "5e612b47",
-      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "e81b262b",
+      "pages.pricing.technicalSummary.values.enterprise.jobsPerMonth": "1b264ce7",
       "pages.pricing.technicalSummary.values.enterprise.repoSize": "6fbc55cc",
       "pages.pricing.technicalSummary.values.enterprise.repositories": "9ad329f1",
       "pages.pricing.technicalSummary.values.enterprise.floatingLicenses": "f22813ad",
@@ -219931,7 +219989,9 @@
       "pages.blog.words.selfHosted": "384ededb",
       "pages.blog.words.sovereignty": "805b5799",
       "pages.blog.words.supplyChain": "37973c82",
-      "pages.blog.words.welcome": "f876582f"
+      "pages.blog.words.welcome": "f876582f",
+      "pages.pricing.table.values.quoteDefaultPerLicense": "801368b0",
+      "pages.pricing.table.values.setupsShared": "a13d822d"
     }
   }
 }

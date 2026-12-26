@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} ({{special}} untuk proyek pendidikan dan open source)",
           "keyEverywhere": "Konsol, agen AI, rdc lokal, dan MCP",
           "repoOwnership": "Tetap pada organisasi Anda: akun gratis tidak dapat mengambil alihnya, dan akun berbayar hanya sejauh diizinkan tingkat keamanan Anda.",
+          "quoteDefaultPerLicense": "Ditetapkan dalam penawaran harga Anda (default {{value}} per lisensi)",
+          "setupsShared": "Setiap lisensi menambahkan {{n}} penyiapan server per bulan ke satu kuota bersama untuk semua mesin Anda.",
           "quoteDefault": "Ditetapkan dalam penawaran harga Anda (default {{value}})",
           "hostedQuoteDefault": "Di-hosting Rediacc, ditetapkan dalam penawaran harga Anda (default {{size}})"
         },

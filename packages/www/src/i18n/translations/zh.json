@@ -3007,6 +3007,8 @@
           "freeProUsers": "{{n}}（教育和开源项目为 {{special}}）",
           "keyEverywhere": "控制台、AI 代理、本地 rdc 和 MCP",
           "repoOwnership": "始终归属您的组织：免费账户无法接管，付费组织也只能按您的安全级别允许的方式接管。",
+          "quoteDefaultPerLicense": "按报价约定（默认每个许可证 {{value}}）",
+          "setupsShared": "每个许可证都会为您所有机器共用的同一额度增加每月 {{n}} 次服务器部署。",
           "quoteDefault": "按报价约定（默认 {{value}}）",
           "hostedQuoteDefault": "Rediacc 托管，按报价约定（默认 {{size}}）"
         },
@@ -3361,7 +3363,7 @@
           },
           "enterprise": {
             "floatingLicenses": "定制",
-            "jobsPerMonth": "按报价约定（默认 每个许可证 5,000）",
+            "jobsPerMonth": "按报价约定（默认每个许可证 5,000）",
             "repositories": "无限",
             "repoSize": "按报价约定（默认 1 TB）",
             "usersTeams": "无限"

@@ -3025,6 +3025,8 @@
           "freeProUsers": "{{n}} ({{special}} para proyectos educativos y de código abierto)",
           "keyEverywhere": "Consola, agentes de IA, rdc y MCP locales",
           "repoOwnership": "Se queda en tu organización: ninguna cuenta gratuita puede quedárselo, y una de pago solo como lo permita tu nivel de seguridad.",
+          "quoteDefaultPerLicense": "Según tu presupuesto (por defecto, {{value}} por licencia)",
+          "setupsShared": "Cada licencia añade {{n}} configuraciones de servidor al mes a un único cupo compartido por todas tus máquinas.",
           "quoteDefault": "Según tu presupuesto ({{value}} por defecto)",
           "hostedQuoteDefault": "Alojado por Rediacc, según tu presupuesto ({{size}} por defecto)"
         },
@@ -3383,7 +3385,7 @@
           },
           "enterprise": {
             "floatingLicenses": "Personalizado",
-            "jobsPerMonth": "Según tu presupuesto (5.000 por licencia por defecto)",
+            "jobsPerMonth": "Según tu presupuesto (por defecto, 5.000 por licencia)",
             "repositories": "Sin límite",
             "repoSize": "Según tu presupuesto (1 TB por defecto)",
             "usersTeams": "Ilimitados"

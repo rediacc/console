@@ -1575,6 +1575,8 @@
           "freeProUsers": "{{n}} ({{special}} za izobraževalne in odprtokodne projekte)",
           "keyEverywhere": "Konzola, agenti UI, lokalni rdc in MCP",
           "repoOwnership": "Ostane pri vaši organizaciji: brezplačni račun ga ne more prevzeti, račun s plačljivim paketom pa samo, kot dovoljuje vaša raven varnosti.",
+          "quoteDefaultPerLicense": "Določeno v ponudbi (privzeto {{value}} na licenco)",
+          "setupsShared": "Vsaka licenca doda {{n}} postavitev strežnikov na mesec v eno skupno kvoto za vse vaše stroje.",
           "quoteDefault": "Določeno v ponudbi (privzeto {{value}})",
           "hostedQuoteDefault": "Gosti Rediacc, določeno v ponudbi (privzeto {{size}})"
         },

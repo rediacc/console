@@ -3025,6 +3025,8 @@
           "freeProUsers": "{{n}} ({{special}} pour les projets d'enseignement et open source)",
           "keyEverywhere": "Console, agents IA, rdc et MCP en local",
           "repoOwnership": "Reste rattaché à votre organisation : aucun compte gratuit ne peut le reprendre, et un compte payant seulement comme votre niveau de sécurité le permet.",
+          "quoteDefaultPerLicense": "Fixé dans votre devis (par défaut {{value}} par licence)",
+          "setupsShared": "Chaque licence ajoute {{n}} mises en place de serveurs par mois à un quota unique, commun à toutes vos machines.",
           "quoteDefault": "Fixé dans votre devis (par défaut {{value}})",
           "hostedQuoteDefault": "Hébergé par Rediacc, fixé dans votre devis (par défaut {{size}})"
         },

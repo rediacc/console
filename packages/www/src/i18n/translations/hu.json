@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} (oktatási és nyílt forráskódú projekteknél {{special}})",
           "keyEverywhere": "Konzol, AI-ügynökök, helyi rdc és MCP",
           "repoOwnership": "A szervezeténél marad: ingyenes fiók nem veheti át, fizetős pedig csak a biztonsági szintje által megengedett módon.",
+          "quoteDefaultPerLicense": "Az árajánlatban rögzítve (alapértelmezés: {{value}} licencenként)",
+          "setupsShared": "Minden licenc havi {{n}} kiszolgáló-létrehozással növeli azt az egyetlen keretet, amelyet az összes gépe közösen használ.",
           "quoteDefault": "Az árajánlatban rögzítve (alapértelmezés: {{value}})",
           "hostedQuoteDefault": "Rediacc által üzemeltetett, az árajánlatban rögzítve (alapértelmezés: {{size}})"
         },

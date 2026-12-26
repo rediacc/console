@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} ({{special}} opetus- ja avoimen lähdekoodin hankkeille)",
           "keyEverywhere": "Konsoli, tekoälyagentit, paikallinen rdc ja MCP",
           "repoOwnership": "Pysyy organisaatiollasi: maksuton tili ei voi ottaa sitä haltuun, ja maksullinen vain turvatasosi sallimalla tavalla.",
+          "quoteDefaultPerLicense": "Määritetään tarjouksessa (oletus {{value}} lisenssiä kohti)",
+          "setupsShared": "Jokainen lisenssi lisää {{n}} palvelinpystytystä kuukaudessa yhteen kiintiöön, joka on yhteinen kaikille koneillesi.",
           "quoteDefault": "Määritetään tarjouksessa (oletus {{value}})",
           "hostedQuoteDefault": "Rediaccin ylläpitämä, määritetään tarjouksessa (oletus {{size}})"
         },

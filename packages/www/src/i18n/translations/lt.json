@@ -1578,6 +1578,8 @@
           "freeProUsers": "{{n}} ({{special}} švietimo ir atvirojo kodo projektams)",
           "keyEverywhere": "Konsolė, DI agentai, vietinis rdc ir MCP",
           "repoOwnership": "Lieka jūsų organizacijai: nemokama paskyra jos perimti negali, o mokama tik taip, kaip leidžia jūsų saugumo lygis.",
+          "quoteDefaultPerLicense": "Nurodoma pasiūlyme (numatyta {{value}} vienai licencijai)",
+          "setupsShared": "Su kiekviena licencija prie vienos bendros visų jūsų įrenginių kvotos pridedama {{n}} serverių diegimų per mėnesį.",
           "quoteDefault": "Nurodoma pasiūlyme (numatyta {{value}})",
           "hostedQuoteDefault": "Rediacc debesijoje, nurodoma pasiūlyme (numatyta {{size}})"
         },
