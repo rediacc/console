@@ -221,9 +221,9 @@ const noteData: NoteData = {
   limits: noteLimits(sizeModel, { size: FREE_LICENSE_FACTS.repoSizeGb }),
 };
 const notes = planNotes(sizeModel, noteData, lang);
-/** How many plans of a group an audience shows. */
 /** Several rows merge their cells while the page is parsed. */
 const SPANS = sharedBoot('ptSpans', applySpans);
+/** How many plans of a group an audience shows. */
 const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
   group.filter((id) => AUDIENCE_COLUMNS[audience].includes(id)).length;
 ---
