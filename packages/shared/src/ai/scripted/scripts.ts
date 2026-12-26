@@ -61,6 +61,7 @@ export const SCRIPT_IDS = [
   'provider-error',
   'place',
   'safer',
+  'change',
 ] as const;
 
 export type ScriptId = (typeof SCRIPT_IDS)[number];
@@ -261,6 +262,23 @@ const SCRIPTS: Record<ScriptId, AiScript> = {
         ],
         finish: 'stop',
         usage: { inputTokens: 120, outputTokens: 14 },
+      },
+    ],
+    smoke: PASS,
+  },
+  change: {
+    id: 'change',
+    summary: 'an answer that proposes a change of a setting, and one that is not on the list',
+    steps: [
+      {
+        parts: [
+          {
+            type: 'text',
+            text: 'I can propose that: [Change the look of the portal](/account/change/look/dark). Not this: /account/change/two-factor/off.',
+          },
+        ],
+        finish: 'stop',
+        usage: { inputTokens: 120, outputTokens: 24 },
       },
     ],
     smoke: PASS,

@@ -1,8 +1,8 @@
 import { AI_ASK_FORM_TOOL } from '@rediacc/shared/ai/form';
-import type { PortalPlace } from '@rediacc/shared/ai/portal-places';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { docName, type Found, type SearchKind } from '@rediacc/shared/mcp/knowledge/search';
 import { permitRows } from '../../../config/command-reversibility.js';
+import { NO_PORTAL, type PortalHits } from './places.js';
 
 /** The most characters one search answer takes in the model's context, by kind (about four to a token). */
 export const ANSWER_MAX_CHARS: Record<SearchKind, number> = {
@@ -48,9 +48,11 @@ function commandShown({ path, purpose, signature, run }: Found['commands'][numbe
     : { cmd, does, how: 'handoff', tool: 'none', line: run.line, ...note };
 }
 
-/** How the chat points at a page of the portal; the page draws the link as a button. */
+/** How the chat points at a page of the portal, and proposes a change of a setting; the page draws both. */
 const PLACE_NOTE =
   'portal: pages of the web portal. To point at one, copy its link into your answer as it is.';
+const CHANGE_NOTE =
+  'change: when the person wants this set, write that link with the value; the page asks them to click. Say that you propose it, not that it is done.';
 
 /** The parts of an answer, each in order of use. */
 interface Parts {
@@ -58,11 +60,13 @@ interface Parts {
   also: string[];
   docs: Shown[];
   portal: string[];
+  change: string[];
   note?: string;
 }
 
-function written({ commands, also, docs, portal, note }: Parts): string {
+function written({ commands, also, docs, portal, change, note }: Parts): string {
   return JSON.stringify({
+    ...(change.length > 0 ? { change } : {}),
     ...(portal.length > 0 ? { portal } : {}),
     ...(commands.length > 0 ? { commands } : {}),
     ...(also.length > 0 ? { also } : {}),
@@ -78,18 +82,18 @@ function dropLast({ commands, also, docs }: Parts): boolean {
   return commands.length > 1 && commands.pop() !== undefined;
 }
 
-function noteOf(weak: boolean, hasPlaces: boolean): { note?: string } {
-  if (hasPlaces) return { note: PLACE_NOTE };
+function noteOf(weak: boolean, { places, changes }: PortalHits): { note?: string } {
+  const notes = [
+    ...(changes.length > 0 ? [CHANGE_NOTE] : []),
+    ...(places.length > 0 ? [PLACE_NOTE] : []),
+  ];
+  if (notes.length > 0) return { note: notes.join(' ') };
   return weak ? { note: WEAK_MATCH } : {};
 }
 
 /** What `search` answers the model, as one JSON text within the cap of its kind. */
-export function searchAnswer(
-  found: Found,
-  kind: SearchKind,
-  places: readonly PortalPlace[] = []
-): string {
-  if (found.commands.length + found.docs.length + places.length === 0)
+export function searchAnswer(found: Found, kind: SearchKind, hits: PortalHits = NO_PORTAL): string {
+  if (found.commands.length + found.docs.length + hits.places.length + hits.changes.length === 0)
     return JSON.stringify({ note: NO_MATCH });
   const parts: Parts = {
     commands: found.commands.map(commandShown),
@@ -99,8 +103,9 @@ export function searchAnswer(
       url: `${WK_SITE_ORIGIN}${d.url}`,
       text: kind === 'docs' ? d.text : clip(d.text, EXCERPT_MAX_CHARS),
     })),
-    portal: places.map(({ name, path }) => `[${name}](${path})`),
-    ...noteOf(found.weak && places.length === 0, places.length > 0),
+    portal: hits.places,
+    change: hits.changes,
+    ...noteOf(found.weak, hits),
   };
   while (written(parts).length > ANSWER_MAX_CHARS[kind] && dropLast(parts));
   return written(parts);

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { FenceRedactor } from '../untrusted.js';
 import { fenceUntrusted } from '../untrusted.js';
 import { searchAnswer } from './answer.js';
-import { placesFor } from './places.js';
+import { NO_PORTAL, portalHits } from './places.js';
 
 /** The tool that looks up CLI commands and docs by words; it runs no command. */
 export const SEARCH_TOOL = AI_SEARCH_TOOL;
@@ -44,8 +44,8 @@ export function searchTool(redactor: FenceRedactor): ToolSet {
       description: SEARCH_DESCRIPTION,
       inputSchema: SearchInputSchema,
       execute: async ({ query, kind = 'any' }) => {
-        const places = kind === 'commands' ? [] : placesFor(query);
-        const text = searchAnswer(await knowledge.search(query, kind), kind, places);
+        const hits = kind === 'commands' ? NO_PORTAL : portalHits(query);
+        const text = searchAnswer(await knowledge.search(query, kind), kind, hits);
         return { status: 'ok', exitCode: 0, output: fenceUntrusted(text, asIs).text };
       },
     }),

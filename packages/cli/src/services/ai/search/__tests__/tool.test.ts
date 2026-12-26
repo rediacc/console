@@ -54,6 +54,33 @@ describe('the search tool over the real index', () => {
     expect(answer.note).toContain('copy its link');
   });
 
+  it.each([
+    ['set portal language German', '/account/change/language/<value>'],
+    ['dark mode', '/account/change/look/<value>'],
+    ['turn off popups', '/account/change/popups/<value>'],
+  ])(
+    '%s: offers the change as a link to write, and says that it is only a proposal',
+    async (query, form) => {
+      const { answer } = await ask(query);
+      expect(answer.change).toHaveLength(1);
+      expect(answer.change[0]).toContain(`(${form})`);
+      expect(answer.note).toContain('not that it is done');
+    }
+  );
+
+  it('offers no change for a setting of safety, money or people', async () => {
+    for (const query of [
+      'turn off two-factor authentication',
+      'require two-factor for everybody',
+      'upgrade plan',
+      'invite member',
+      'change my password',
+      'change role to owner',
+    ]) {
+      expect((await ask(query)).answer.change, query).toBeUndefined();
+    }
+  });
+
   it('names no page of the portal for work on a repository, nor in a search for commands', async () => {
     for (const query of [
       'freeze a repo',

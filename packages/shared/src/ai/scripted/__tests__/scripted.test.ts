@@ -21,6 +21,7 @@ describe('scripted AI provider', () => {
       'provider-error',
       'place',
       'safer',
+      'change',
     ]);
   });
 
