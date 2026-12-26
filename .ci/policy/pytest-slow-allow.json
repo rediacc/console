@@ -195,6 +195,10 @@
       "reason": "baseline 2026-11-17: 80.3 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
+      "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_port_matches_the_twins_recorded_output[a-fixture-install-failing-before-the-battery-is-fatal]",
+      "reason": "2026-12-26: 10.6 s of CPU in the full run and again on a quiet machine; it runs the license script to the first copy, like its seven siblings of this list; drop the entry once the test runs under 10 s"
+    },
+    {
       "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_port_matches_the_twins_recorded_output[arguments-are-ignored]",
       "reason": "baseline 2026-11-17: 43.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -315,6 +319,10 @@
       "reason": "baseline 2026-11-17: 18.6 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
+      "test": ".ci.rediacc_ci.tests.test_security_actionlint::test_the_real_repository_passes_with_the_real_actionlint",
+      "reason": "measured 2026-11-28: 11.6 s of CPU in ci:quick 49, judged on CPU time since c7371be66c (K4), so this is the test's own work, not load; drop the entry once it runs under 10 s"
+    },
+    {
       "test": ".ci.rediacc_ci.tests.test_sibling_agreement::test_every_region_kind_the_linter_sees_is_also_seen_by_the_reflow",
       "reason": "baseline 2026-11-17: 110.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -345,6 +353,10 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-cli-contract]",
       "reason": "measured 2026-11-19: 26.3 s in a serial run of this file under load average 25, after the plan-renders siblings dropped below 10 s with the plan-record checker fix; the case regenerates the CLI contract, which grew with the rdc feedback group, then runs the hook over the commit; drop the entry once the test runs under 10 s"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-gates-lock]",
+      "reason": "measured 2026-11-28: 10.0 s of CPU in ci:quick 49, judged on CPU time since c7371be66c (K4), so this is the test's own work, not load; drop the entry once it runs under 10 s"
     },
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-mcp-registry]",
@@ -381,6 +393,10 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[../rediacc_hooks/guards/test-block_git_hook_bypass.py]",
       "reason": "baseline 2026-11-17: 43.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[../rediacc_hooks/guards/test-block_landing_one_way.py]",
+      "reason": "2026-11-21: 10.6 s in the ci:quick full run; the suite builds a bare origin, a main checkout and a linked landing tree in real git and judges each row through the dispatcher, plus its planted-DEFECT run; drop the entry once it runs under 10 s"
     },
     {
       "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[../rediacc_hooks/guards/test-block_lease_boundary.py]",
@@ -471,6 +487,22 @@
       "reason": "baseline 2026-11-17: 29.7 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
+      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landclaim.py]",
+      "reason": "2026-12-25: 45 cases side by side, each against the real worklist program started two or three times: 3.4 s wall, 12 to 14 s CPU summed over the cores; drop the entry once the suite runs under 10 s CPU"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landing-stack.py]",
+      "reason": "measured 2026-11-28: 15.8 s in ci:quick 38 (re-timed serially by the ratchet, still over 10 s); drop the entry once the test runs under 10 s"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landing-store.py]",
+      "reason": "measured 2026-11-21: 10.9 s in PR 605 CI run 44884489459 (Quality / Pytest 4/6, CI runner); the landing-store control suite builds real two-tree repositories; drop the entry once it runs under 10 s"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landing-wiring.py]",
+      "reason": "2026-11-21: 29.5 s in the ci:quick full run; the suite drives the real Stop hook copy against two real git trees, a gh stub and a local bare origin, once per effort level (quiet to ultra) plus seven mutants; drop the entry once it runs under 10 s"
+    },
+    {
       "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-wl_worktrees.py]",
       "reason": "baseline 2026-11-17: 70.6 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -553,34 +585,6 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_wl_queue_settings::test_rq_settings_is_a_finding_for_a_malformed_block_and_silent_for_a_good_one",
       "reason": "baseline 2026-11-17: 15.1 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landing-wiring.py]",
-      "reason": "2026-11-21: 29.5 s in the ci:quick full run; the suite drives the real Stop hook copy against two real git trees, a gh stub and a local bare origin, once per effort level (quiet to ultra) plus seven mutants; drop the entry once it runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[../rediacc_hooks/guards/test-block_landing_one_way.py]",
-      "reason": "2026-11-21: 10.6 s in the ci:quick full run; the suite builds a bare origin, a main checkout and a linked landing tree in real git and judges each row through the dispatcher, plus its planted-DEFECT run; drop the entry once it runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landing-store.py]",
-      "reason": "measured 2026-11-21: 10.9 s in PR 605 CI run 44884489459 (Quality / Pytest 4/6, CI runner); the landing-store control suite builds real two-tree repositories; drop the entry once it runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landing-stack.py]",
-      "reason": "measured 2026-11-28: 15.8 s in ci:quick 38 (re-timed serially by the ratchet, still over 10 s); drop the entry once the test runs under 10 s"
-    },
-    {
-      "test": ".ci.rediacc_ci.tests.test_security_actionlint::test_the_real_repository_passes_with_the_real_actionlint",
-      "reason": "measured 2026-11-28: 11.6 s of CPU in ci:quick 49, judged on CPU time since c7371be66c (K4), so this is the test's own work, not load; drop the entry once it runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-gates-lock]",
-      "reason": "measured 2026-11-28: 10.0 s of CPU in ci:quick 49, judged on CPU time since c7371be66c (K4), so this is the test's own work, not load; drop the entry once it runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_hooks_delegates::test_an_orphan_control_suite_runs_and_says_something[stop/test-landclaim.py]",
-      "reason": "2026-12-25: 45 cases side by side, each against the real worklist program started two or three times: 3.4 s wall, 12 to 14 s CPU summed over the cores; drop the entry once the suite runs under 10 s CPU"
     }
   ]
 }
