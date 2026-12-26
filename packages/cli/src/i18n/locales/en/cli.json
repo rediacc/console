@@ -1158,6 +1158,7 @@
         "csiWorkerEnabled": "CSI is enabled for \"{{ref}}\" on {{machine}}.",
         "csiWorkerLookupFailed": "Could not look up the cluster of datastore \"{{ref}}\" ({{error}}), so the attach to {{machine}} goes ahead without enabling CSI. Dynamic PVCs on {{machine}} stay Pending until CSI is enabled.",
         "csiWorkerStepFailed": "Datastore \"{{ref}}\" is attached to {{machine}}, but enabling CSI failed at {{step}}: {{error}}. Dynamic PVCs on it stay Pending until the step succeeds.",
+        "csiWorkerRetry": "To try again, repeat the command: rdc datastore attach {{ref}} --to {{machine}}.",
         "noop": "Datastore \"{{ref}}\" is already attached to {{machine}} the same way. Nothing to do.",
         "relocating": "Moving \"{{ref}}\" from {{from}} to {{to}} (it detaches from {{from}} first)...",
         "examples": {

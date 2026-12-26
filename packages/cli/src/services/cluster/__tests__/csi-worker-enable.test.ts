@@ -47,11 +47,21 @@ function execMock(failOn?: string) {
   });
 }
 
+/** What the worker reports as its hostname; k3s registers the node under it in lower case. */
+let hostname: string;
+vi.mock('../../machine/machine-status.js', () => ({
+  fetchMachineStatus: (machine: string) =>
+    hostname === 'down'
+      ? Promise.reject(new Error(`${machine} is unreachable`))
+      : Promise.resolve({ system: { hostname } }),
+}));
+
 const csiCalls = (exec: ReturnType<typeof execMock>) =>
   exec.mock.calls.map((c) => c[0]).filter((c) => c.functionName?.startsWith('kube_csi_'));
 
 let restoreJobDeps: () => void;
 beforeEach(() => {
+  hostname = 'Rediacc12';
   restoreJobDeps = installJobDeps((options) => localExecutorService.execute(options));
 });
 afterEach(() => {
@@ -60,7 +70,7 @@ afterEach(() => {
 });
 
 describe('enableCsiOnWorker', () => {
-  it('runs csr on the worker, sign on the control node, then install on the worker, carrying the CSR and the grant', async () => {
+  it('names the node by its hostname, and runs csr on the worker, sign on the control node, then install on the worker, carrying the CSR and the grant', async () => {
     stub();
     const exec = execMock();
     const res = await enableCsiOnWorker({ datastore: 'data', cluster: 'prod', machine: 'agent-1' });
@@ -71,11 +81,29 @@ describe('enableCsiOnWorker', () => {
       ['kube_csi_sign', 'prod-cp-1'],
       ['kube_csi_node_install', 'agent-1'],
     ]);
-    expect(calls[0].params).toMatchObject({ node: 'agent-1', cluster: 'prod' });
-    expect(calls[1].params).toMatchObject({ node: 'agent-1', datastore: 'data', csr: CSR });
+    expect(calls[0].params).toMatchObject({ node: 'rediacc12', cluster: 'prod' });
+    expect(calls[1].params).toMatchObject({ node: 'rediacc12', datastore: 'data', csr: CSR });
     // Exactly these: no mount_path, since the worker's kubelet root is read on the node from its joined k3s unit.
-    expect(calls[2].params).toEqual({ node: 'agent-1', cluster: 'prod', grant: GRANT });
+    expect(calls[2].params).toEqual({ node: 'rediacc12', cluster: 'prod', grant: GRANT });
   });
+
+  it.each(['down', 'unknown', ''])(
+    'a worker that does not tell its name (%j) gets no hop, and the step is named',
+    async (answer) => {
+      stub();
+      hostname = answer;
+      const exec = execMock();
+      const warn = vi.spyOn(outputService, 'warn').mockReturnValue(undefined);
+      const res = await enableCsiOnWorker({
+        datastore: 'data',
+        cluster: 'prod',
+        machine: 'agent-1',
+      });
+      expect(res).toMatchObject({ enabled: false, reason: 'failed', step: 'node_name' });
+      expect(csiCalls(exec)).toEqual([]);
+      expect(String(warn.mock.calls[0][0])).toContain('node_name');
+    }
+  );
 
   it('warns naming the step and does not run the next hop when sign is refused', async () => {
     stub();

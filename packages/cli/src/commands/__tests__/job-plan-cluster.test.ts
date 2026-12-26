@@ -499,19 +499,46 @@ describe('datastore fork and delete (a second phase as a step)', () => {
     ]);
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
       'recordDatastore-guarded',
+      'setDatastoreState-guarded',
       'attachForkedDatastore-guarded',
     ]);
     expect(m.recordDatastore).not.toHaveBeenCalled();
     expect(direct).toHaveLength(0);
   });
 
-  it('control: followed, fork records the fork then attaches it on the second machine', async () => {
+  it('control: followed, fork records the fork, gives the second machine its registry row, then attaches it there', async () => {
+    const row = { name: 'tier1:t', backend: 'ceph', fork: { parentImage: 'i' } };
+    m.direct.mockImplementation((options: unknown) => {
+      direct.push(options as Executed);
+      return Promise.resolve({ ...FINISHED, stdout: JSON.stringify([row]) });
+    });
     await run('fork', 'tier1', '--tag', 't', '--attach-to', 'm2', '--writes', 'ceph');
     expect(m.recordDatastore.mock.calls[0][0]).toBe('tier1:t');
     expect(direct.map((o) => [o.functionName, o.machineName])).toEqual([
+      ['datastore_list', 'm1'],
+      ['datastore_adopt', 'm2'],
       ['datastore_attach', 'm2'],
     ]);
-    expect(m.setDatastoreState.mock.calls[0][0]).toBe('tier1:t');
+    // A fork's row is adopted as a fork: renet refuses it under `plain`.
+    expect(direct[1].params).toEqual({
+      name: 'tier1:t',
+      record_b64: Buffer.from(JSON.stringify(row)).toString('base64'),
+    });
+    expect(m.setDatastoreState.mock.calls).toEqual([
+      ['tier1:t', { lastHolder: 'm1' }],
+      ['tier1:t', expect.objectContaining({ attachedTo: 'm2', writes: 'ceph', lastHolder: 'm1' })],
+    ]);
+  });
+
+  it('control: a fork attached on the machine that made it needs no registry copy', async () => {
+    await run('fork', 'tier1', '--tag', 't', '--attach-to', 'm1', '--writes', 'ceph');
+    expect(direct.map((o) => o.functionName)).toEqual(['datastore_attach']);
+  });
+
+  it('a fork without --attach-to records the machine that holds its registry row', async () => {
+    await run('fork', 'tier1', '--tag', 't');
+    expect(direct).toHaveLength(0);
+    expect(m.setDatastoreState.mock.calls).toEqual([['tier1:t', { lastHolder: 'm1' }]]);
   });
 
   it('delete of an attached datastore detaches as the job and unlinks from its step', async () => {

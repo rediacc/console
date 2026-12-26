@@ -41,9 +41,15 @@ import {
   runCommandJob,
 } from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
-import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
+import {
+  bindStepHandler,
+  type PlannedStep,
+  planStep,
+  type StepHandler,
+} from '../services/jobs/steps.js';
 import { assertImagesNamed } from '../services/repo/orphan-repos.js';
 import { ERROR_CODES } from '../types/errors.js';
+import { EXIT_CODES } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { requires, rulesOn } from '../utils/command-rules.js';
@@ -200,6 +206,28 @@ async function ferryDatastoreRecord(
   );
 }
 
+/** True when `machine` needs the client's CSI hops for `cluster`; a datastore of no cluster never does. */
+async function needsClientCsi(
+  ref: string,
+  cluster: string | undefined,
+  machine: string
+): Promise<boolean> {
+  return cluster !== undefined && (await resolveWorkerCsi(ref, cluster, machine));
+}
+
+/** Enable CSI on the worker a cluster datastore was attached to. The attach stands when it fails, and the command ends with an error code. */
+async function enableClientCsi(
+  ref: string,
+  cluster: string,
+  machine: string,
+  debug?: boolean
+): Promise<void> {
+  const result = await enableCsiOnWorker({ datastore: ref, cluster, machine, debug });
+  if (result.enabled || result.reason !== 'failed') return;
+  outputService.warn(t('commands.datastore.attach.csiWorkerRetry', { ref, machine }));
+  setExitCode(EXIT_CODES.INFRA_FAILED);
+}
+
 function boolParam(value: unknown): boolean {
   return value === true;
 }
@@ -210,6 +238,44 @@ function writesParam(value: unknown): 'local' | 'ceph' | undefined {
 
 function strParam(value: unknown): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
+/** Attach `ref` on `to` as a step of another machine's job, record it, and enable CSI when `to` is a cluster's worker. */
+async function attachFromStep(
+  ref: string,
+  to: string,
+  params: Parameters<StepHandler>[0]['params'],
+  lastHolder: string | undefined,
+  finishedAt: string | undefined
+): Promise<void> {
+  const debug = boolParam(params.debug);
+  const writes = writesParam(params.writes);
+  const cowSize = strParam(params.cowSize);
+  const { cluster } = await getDatastore(ref);
+  const csiByClient = await needsClientCsi(ref, cluster, to);
+  await dispatch(
+    'datastore_attach',
+    to,
+    {
+      name: ref,
+      ...(csiByClient && { csi_by_client: true }),
+      ...(writes && { writes }),
+      ...(cowSize && { cow_size: cowSize }),
+      ...(boolParam(params.force) && { force: true }),
+      ...(boolParam(params.noAuto) && { no_auto: true }),
+    },
+    { debug }
+  );
+  await setDatastoreState(ref, {
+    attachedTo: to,
+    ...(writes && { writes }),
+    // Carried, not dropped: the schema's contract is that lastHolder is never cleared, only overwritten by the next detach. Attaching does not make the previous holder's registry row untrue.
+    ...(lastHolder && { lastHolder }),
+    mounted: true,
+    attachedAt: finishedAt ?? new Date().toISOString(),
+  });
+  outputService.success(t('commands.datastore.attach.attached', { ref, machine: to }));
+  if (csiByClient && cluster) await enableClientCsi(ref, cluster, to, debug);
 }
 
 /**
@@ -223,56 +289,24 @@ bindStepHandler('relocateDatastore', async ({ params, machine, output, finishedA
   const ref = String(params.datastore);
   const to = String(params.to);
   const debug = boolParam(params.debug);
-  const writes = writesParam(params.writes);
   await ferryDatastoreRecord(output, machine, to, ref, debug);
   if (boolParam(params.detach)) {
     // Single-mounter relocation (02 §3): the old holder gives it up first, and a failed detach aborts the move with the old attach intact.
     await dispatch('datastore_detach', machine, { name: ref }, { debug });
   }
-  const cowSize = strParam(params.cowSize);
-  await dispatch(
-    'datastore_attach',
-    to,
-    {
-      name: ref,
-      ...(writes && { writes }),
-      ...(cowSize && { cow_size: cowSize }),
-      ...(boolParam(params.force) && { force: true }),
-      ...(boolParam(params.noAuto) && { no_auto: true }),
-    },
-    { debug }
-  );
-  const lastHolder = strParam(params.lastHolder);
-  await setDatastoreState(ref, {
-    attachedTo: to,
-    ...(writes && { writes }),
-    // Carried, not dropped: the schema's contract is that lastHolder is never cleared, only overwritten by the next detach. Attaching does not make the previous holder's registry row untrue.
-    ...(lastHolder && { lastHolder }),
-    mounted: true,
-    attachedAt: finishedAt ?? new Date().toISOString(),
-  });
-  outputService.success(t('commands.datastore.attach.attached', { ref, machine: to }));
+  await attachFromStep(ref, to, params, strParam(params.lastHolder), finishedAt);
 });
 
-/** The attach leg of `datastore fork --attach-to`: the fork is the ticket's job, the attach on the second machine follows it. */
-bindStepHandler('attachForkedDatastore', async ({ params, finishedAt }) => {
+/** The attach leg of `datastore fork --attach-to`: the fork is the ticket's job, the attach follows it. The job wrote the fork's registry row on its own machine only, so another machine gets the row first. */
+bindStepHandler('attachForkedDatastore', async ({ params, machine, finishedAt }) => {
   const ref = String(params.datastore);
   const to = String(params.to);
-  const writes = writesParam(params.writes);
-  const cowSize = strParam(params.cowSize);
-  await dispatch(
-    'datastore_attach',
-    to,
-    { name: ref, writes, ...(cowSize && { cow_size: cowSize }) },
-    { debug: boolParam(params.debug) }
-  );
-  await setDatastoreState(ref, {
-    attachedTo: to,
-    writes,
-    mounted: true,
-    attachedAt: finishedAt ?? new Date().toISOString(),
-  });
-  outputService.success(t('commands.datastore.attach.attached', { ref, machine: to }));
+  if (to !== machine) {
+    const debug = boolParam(params.debug);
+    const rows = await dispatch('datastore_list', machine, {}, { debug, capture: true });
+    await ferryDatastoreRecord(rows, machine, to, ref, debug);
+  }
+  await attachFromStep(ref, to, params, machine, finishedAt);
 });
 
 /** The tail of `datastore delete` on an attached datastore: the detach was the job, the unlink and the record follow it. */
@@ -502,6 +536,10 @@ function registerAttach(datastore: Command): void {
             outputService.success(
               t('commands.datastore.attach.noop', { ref, machine: options.to })
             );
+            // The command a failed CSI step names is this one, and the steps can be repeated.
+            if (record.cluster && (await needsClientCsi(ref, record.cluster, options.to))) {
+              await enableClientCsi(ref, record.cluster, options.to, options.debug);
+            }
             return;
           }
           if (current === options.to) {
@@ -543,9 +581,7 @@ function registerAttach(datastore: Command): void {
           }
 
           // A cluster datastore on a non-control node has no admin kubeconfig to deploy CSI from; the CLI runs the CSR hops after the attach (W4).
-          const csiByClient =
-            record.cluster !== undefined &&
-            (await resolveWorkerCsi(ref, record.cluster, options.to));
+          const csiByClient = await needsClientCsi(ref, record.cluster, options.to);
           const outcome = await dispatchAsJob(
             'datastore attach',
             'datastore_attach',
@@ -584,13 +620,7 @@ function registerAttach(datastore: Command): void {
             t('commands.datastore.attach.attached', { ref, machine: options.to })
           );
           if (csiByClient && record.cluster) {
-            // Warn-and-succeed: a failed hop names its step and leaves the attach in place.
-            await enableCsiOnWorker({
-              datastore: ref,
-              cluster: record.cluster,
-              machine: options.to,
-              debug: options.debug,
-            });
+            await enableClientCsi(ref, record.cluster, options.to, options.debug);
           }
         } catch (error) {
           handleError(error);
@@ -722,6 +752,11 @@ function registerFork(datastore: Command): void {
                   ...(record.size && { size: record.size }),
                   parent: { datastore: name },
                 }),
+              }),
+              // The fork's registry row exists on this machine only: a later attach elsewhere, or a delete, starts from it.
+              planStep('setDatastoreState', {
+                datastore: forkRef,
+                state: JSON.stringify({ lastHolder: host }),
               }),
               ...(options.attachTo
                 ? [
