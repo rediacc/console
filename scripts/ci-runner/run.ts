@@ -235,13 +235,11 @@ import { unitsFrom } from './unit-enumerators';
 import { leaseBase as recordedLeaseBase } from './verify-changed';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-// Per-gate process-tree profiling (agent/plans/PLAN-shell-resource-profiling.md). ON by default: captures land in .ci/cache/profiles (untracked), and the previous run's set is rotated to profiles.prev at start so check:ci-resprofile judges COMPLETE captures,
-// never the torn files of gates still running. CI_PROFILE=off disables it; CI_PROFILE_DIR
-// redirects it. One run id per process so the E4 cross-gate join can pair captures.
+// Per-gate process sampling: ON by default, so each gate's peak RSS and CPU reach the duration cache the scheduler plans memory by (applyCaptures). CI_PROFILE=off disables it; CI_PROFILE_DIR redirects the capture folder. One run id per process, so a nested runner's lines are told apart.
 const PROFILE_OPTS = ((): { profileDir?: string; profileRunId?: string } => {
   if (process.env.CI_PROFILE === 'off') return {};
   try {
-    // A NESTED RUNNER MUST NOT ROTATE. test_gate_ci_runner.py runs this very file as a gate, so without this the inner run rotated the pointer and aimed it at its own two selftest captures -- last writer wins, and a full 292-gate run left a profiles.current naming a directory with two files in it. The inner run inherits the outer run's directory and id and simply writes beside it.
+    // A NESTED RUNNER INHERITS THE OUTER RUN'S FOLDER AND ID and writes beside it: test_gate_ci_runner.py runs this very file as a gate.
     const inherited = process.env.CI_PROFILE_RUN;
     if (inherited !== undefined && inherited !== '') {
       const [id, ...rest] = inherited.split('\u0000');
@@ -253,15 +251,9 @@ const PROFILE_OPTS = ((): { profileDir?: string; profileRunId?: string } => {
       // Time-based, durable, outside the tree: one folder per day, one per run.
       const slug = REPO_ROOT.replace(/^\/+/, '').replace(/\//g, '-');
       const day = new Date().toISOString().slice(0, 10);
-      dir = path.join(os.homedir(), '.claude', 'resprofile', slug, day, runId);
+      dir = path.join(os.homedir(), '.claude', 'gate-samples', slug, day, runId);
     }
     fs.mkdirSync(dir, { recursive: true });
-    const cache = path.join(REPO_ROOT, '.ci', 'cache');
-    fs.mkdirSync(cache, { recursive: true });
-    const pointer = path.join(cache, 'profiles.current');
-    const prev = path.join(cache, 'profiles.prev');
-    if (fs.existsSync(pointer)) fs.writeFileSync(prev, fs.readFileSync(pointer));
-    fs.writeFileSync(pointer, dir);
     process.env.CI_PROFILE_RUN = `${runId}\u0000${dir}`;
     return { profileDir: dir, profileRunId: runId };
   } catch {
@@ -9509,7 +9501,6 @@ const SELFTEST_KEY_ROOTS: readonly { rel: string; filter?: (rel: string) => bool
     filter: (rel) => rel.endsWith('.py') && !rel.split(path.sep).includes('tests'),
   },
   { rel: '.claude/hooks/stop/wl_ressample.py' },
-  { rel: '.claude/hooks/stop/wl_resprofile.py' },
   { rel: '.claude/rediacc_hooks/syspath.py' },
 ];
 

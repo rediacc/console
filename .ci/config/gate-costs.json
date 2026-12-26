@@ -1530,14 +1530,6 @@
       "peak_rss_mb": 54,
       "rank": 229
     },
-    "check:ci-resprofile": {
-      "cpu_s": 0.265,
-      "wall_s": 4.223,
-      "eff_cores": 0.06,
-      "capped": false,
-      "peak_rss_mb": null,
-      "rank": 216
-    },
     "check:ci-retired-commands": {
       "cpu_s": 0.52,
       "wall_s": 0.473,

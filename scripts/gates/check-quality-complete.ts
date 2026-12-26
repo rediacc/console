@@ -58,7 +58,7 @@
  *
  * WHY THE OBVIOUS MOVE WAS REFUSED, having been attempted and reverted once already.
  * `quality-branch` hosts the other hand-registered structural gates
- * (`check_plan_boxes.py`, `check_resprofile.py`) and is unshardable, because it has no
+ * (`check_plan_boxes.py` and others) and is unshardable, because it has no
  * `- id: setup` and invariant 11 therefore forbids a region there at all. It
  * also runs on ubuntu-slim, which has no node, and node is this gate's declared need.
  * `quality-submodule-branches` is the same shape. Every OTHER lane has node and is a

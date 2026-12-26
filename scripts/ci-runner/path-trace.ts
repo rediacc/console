@@ -81,7 +81,7 @@ export const IGNORED_PREFIXES: ReadonlyArray<{ prefix: string; why: string }> = 
   },
   {
     prefix: '.claude/hooks/profile/',
-    why: 'the resprofile shell and python hooks (BASH_ENV, sitecustomize) every process on this host sources; they are the profiler, not a gate input',
+    why: 'the BASH_ENV shim every shell on this host sources (the per-lease TMPDIR); it is the environment, not a gate input',
   },
 ];
 /**
@@ -3609,10 +3609,10 @@ async function selftest(): Promise<number> {
   );
   check(
     v11.kind === 'paths' && v11.paths.join(',') === 'a/one.txt' && v11.lists === undefined,
-    'profiler hook and out-of-repo reads and listings are not inputs'
+    'BASH_ENV shim and out-of-repo reads and listings are not inputs'
   );
 
-  // The profiler rule, with the file TRACKED: without the rule a tracked profile file a gate never meant to read would be a path (ffa5756e.4).
+  // The BASH_ENV shim rule, with the file TRACKED: without the rule a tracked shim file a gate never meant to read would be a path (ffa5756e.4).
   const profileView: RepoView = {
     ...view,
     files: [...view.files, '.claude/hooks/profile/bash_env.sh'],
@@ -3627,7 +3627,7 @@ async function selftest(): Promise<number> {
   );
   check(
     !vProfile.reads.has('.claude/hooks/profile/bash_env.sh') && vProfile.reads.has('a/one.txt'),
-    'a TRACKED profiler hook is ignored by its prefix; CONTROL: an ordinary tracked read stays'
+    'a TRACKED BASH_ENV shim is ignored by its prefix; CONTROL: an ordinary tracked read stays'
   );
   // A dependency read names the root lockfile when it is tracked (1b2c643e.3).
   const lockView: RepoView = { ...view, files: [...view.files, 'package-lock.json'] };

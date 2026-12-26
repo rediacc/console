@@ -173,7 +173,6 @@ BASELINE: dict[str, tuple[str, ...]] = {
     ".claude/hooks/stop/test-teammate-idle.py": ("cac5257d3f9d",),
     ".claude/hooks/stop/wl_planindex.py": ("cac5257d3f9d",),
     ".claude/hooks/stop/wl_proc.py": ("dbee896ecaff",),  # FRESH
-    ".claude/hooks/stop/wl_profile.py": ("0f4656206187",),
     ".claude/hooks/stop/worklist.py": ("16811be88177",),
     ".claude/hooks/why-on-edit.py": ("8b7733d72e0c", "97bcfa3db44a"),
     ".claude/rediacc_hooks/dispatch.py": ("068d93dec96d",),

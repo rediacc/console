@@ -377,7 +377,6 @@ def run_setup(ctx: Ctx, options: Options, _constants: dict[str, str]) -> int:
     # KEPT, not replaced by `system_tools`. `ensure_host_tools` also checks zstd, curl and git, which none of the installers cover, so deleting it would quietly narrow the preflight while looking like a simplification.
     if bridge.call("ensure_host_tools", ctx.root, ctx.env) != 0:
         return 1
-    bridge.call("ensure_bashcov_sup", ctx.root, ctx.env)
     ctx.say()
 
     ctx.step("Git and GitHub account")

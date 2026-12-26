@@ -4676,43 +4676,6 @@ def _renet_tests_report(worklist, session_id, state_doc):
             outq_add(worklist, session_id, state_doc, "renet-tests", text, 3)
 
 
-def _resprofile_report(worklist, session_id, state_doc):
-    """Report-only structural findings from the previous CI run's captures, and the tier-0 -> tier-1 fold. NEVER blocks: the judge gates an exit so "cannot decide" must not be an escape, but this describes how work was done, so "we did not measure" must never become "the stop is refused". Every failure is swallowed; the off switch is
-    WORKLIST_PROFILE=off. See agent/plans/PLAN-shell-resource-profiling.md section 3."""
-    if os.environ.get("WORKLIST_PROFILE") == "off":
-        return
-    with contextlib.suppress(Exception):
-        import wl_resprofile
-
-        wl_resprofile.fold()
-    with contextlib.suppress(Exception):
-        import wl_profile
-
-        root = C.project_root(C.project_start())
-        cdir = pathlib.Path(root) / ".ci" / "cache" / "profiles.prev"
-        if not cdir.is_dir():
-            return
-        caps = [c for c in (wl_profile.load_capture(x) for x in sorted(cdir.glob("*.jsonl"))) if c]
-        j = sum(c.judgeable for c in caps)
-        if not caps or j < 0.5 * len(caps):
-            return  # unjudgeable is silence, never a verdict
-        findings = wl_profile.derive(caps)
-        if not findings:
-            return
-        lines = ["%s  %s" % (f["class"], f["why"]) for f in findings[:8]]
-        outq_add(
-            worklist,
-            session_id,
-            state_doc,
-            "resprofile",
-            "RESOURCE PROFILE (report-only, %d judgeable capture(s) from the last `npm run ci`):\n  "
-            % j
-            + "\n  ".join(lines)
-            + "\n  Verdicts live in check:ci-resprofile; nothing here blocks.",
-            3,
-        )
-
-
 # The STATE.md verdicts that, inside the late context band, make compaction due: the recovery document is not current (wl_floor.FLOOR_WHEN_COMPACTING, and the stand-down profiles' compaction keys).
 _COMPACTION_ASTATES = (
     "missing",
@@ -5473,7 +5436,6 @@ def _stop_setup(ns):
 
     fold = S.load(worklist, sync=True)
     state_doc = S.load_state(worklist, session_id)
-    _resprofile_report(worklist, session_id, state_doc)
     _soaked_pins_daily(own, wl_prscope.tree_role(C.landing_record(pathlib.Path(root)), own))
     _soaked_pins_report(worklist, session_id, state_doc)
     _renet_tests_report(worklist, session_id, state_doc)

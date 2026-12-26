@@ -85,11 +85,6 @@ const CWD_ALLOW: { file: string; text: string; why: string }[] = [
     why: "last ancestor walk for a module lookup, after the hook file's own ancestors",
   },
   {
-    file: 'wl_resprofile.py',
-    text: 'Path(cwd or os.getcwd())',
-    why: 'in_scope asks whether the given or process cwd lies inside the repo; cwd is the question',
-  },
-  {
     file: 'wl_reggate.py',
     text: 'else os.getcwd()',
     why: '--prove defaults its target to the directory the operator typed it in',

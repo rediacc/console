@@ -76,7 +76,6 @@ PHASES: tuple[Phase, ...] = (
     Phase("setup_go_toolchain", ".ci/lib/setup.sh:339", True),
     Phase("setup_gh_cli", ".ci/lib/setup.sh:485", True),
     Phase("ensure_host_tools", ".ci/rediacc_ci/core/local_common.py", True),
-    Phase("ensure_bashcov_sup", ".ci/rediacc_ci/core/local_common.py", False),
     Phase("setup_git_identity", ".ci/lib/setup.sh:609", False),
     Phase("setup_git_credentials", ".ci/lib/setup.sh:689", True),
     # `ensure_deps` is called bare: its exit code is IGNORED by setup(), which is why `fatal` is False here even though the function itself can fail.

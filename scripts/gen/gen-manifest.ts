@@ -9,8 +9,7 @@
  * `agent/plans/PLAN-tooling-transformation.md`'s C1 box:
  *
  *   1. No hand-only field. `paths`, `reads`, `heavy`, `mutex`,
- *      `writesTree`, `cores`, `noProfile` -- the last of which the box's own list
- *      omits, and two entries carry it. `cores` (the elastic width range) replaced
+ *      `writesTree`, `cores`. `cores` (the elastic width range) replaced
  *      `weight` on 2026-10-05 (agent/plans/PLAN-prepush-full-cpu.md PF1).
  *   2. Exactly one leaf, and it is a real file. A bare tool name (`biome`, `tsc`,
  *      `knip`) is a CORRECT leaf per `scripts/ci-runner/gate-spec.ts:106-110` --
@@ -75,16 +74,7 @@ const MANIFEST = path.join(ROOT, 'scripts/ci-runner/manifest.ts');
 const WORKFLOW_REL = '.github/workflows/ci-quality.yml';
 const WORKFLOW = path.join(ROOT, WORKFLOW_REL);
 
-const HAND_ONLY = [
-  'paths',
-  'reads',
-  'heavy',
-  'mutex',
-  'writesTree',
-  'cores',
-  'ciOnly',
-  'noProfile',
-] as const;
+const HAND_ONLY = ['paths', 'reads', 'heavy', 'mutex', 'writesTree', 'cores', 'ciOnly'] as const;
 
 const BEGIN = (n: number): string => `  // >>> gen-manifest: region ${n}`;
 const END = (n: number): string => `  // <<< gen-manifest: region ${n}`;

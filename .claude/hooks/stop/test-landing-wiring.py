@@ -843,25 +843,6 @@ def stop1_review_cases(check):
     )
     wl_core_mod._LANDING_READS.clear()
 
-    # ---- core: 9649ce27.1, a None stderr cannot change the exit code ---------------------------------------
-    prefix = "wl_"
-    probe = "import sys\nsys.modules[%r] = None\nsys.path.insert(0, %r)\nimport %s\n" % (
-        prefix + "resprofile",
-        str(_HERE),
-        prefix + "core",
-    )
-
-    def _close_stderr():
-        os.close(2)
-
-    proc = subprocess.run(
-        [sys.executable, "-c", probe],
-        stdout=subprocess.PIPE,
-        preexec_fn=_close_stderr,
-        check=False,
-    )
-    check("stderr closed at startup: importing wl_core still exits 0", proc.returncode, 0)
-
     # ---- gh_mod: 5f716ec0.1, no os.getuid ----------------------------------------------------------------------
     cache = scratch() / "c.json"
     cache.write_text('{"a": 1}', encoding="utf-8")

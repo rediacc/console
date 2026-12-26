@@ -4605,12 +4605,6 @@
     ".ci/rediacc_ci/tests/gates/test_gate_renet_security_keys.py": [
       "private/renet"
     ],
-    ".ci/rediacc_ci/tests/gates/test_gate_resprofile.py": [
-      ".ci/scripts/quality/check_resprofile.py",
-      ".claude/hooks/stop/wl_common.py",
-      ".claude/hooks/stop/wl_profile.py",
-      ".claude/hooks/stop/wl_ressample.py"
-    ],
     ".ci/rediacc_ci/tests/gates/test_gate_retired_terms.py": [
       ".ci/config/retired-terms.json",
       ".ci/scripts/quality/check_retired_terms.py"
@@ -16399,7 +16393,6 @@
       ".claude/hooks/post-bash/**",
       ".claude/hooks/post-tool/commit_remind.py",
       ".claude/hooks/profile/bash_env.sh",
-      ".claude/hooks/profile/py/sitecustomize.py",
       ".claude/hooks/stop/calibrate-judge-rules.py",
       ".claude/hooks/stop/test-adhoc-watch.py",
       ".claude/hooks/stop/test-always-tier.py",
@@ -16772,7 +16765,6 @@
       ".claude/hooks/post-bash/**",
       ".claude/hooks/post-tool/commit_remind.py",
       ".claude/hooks/profile/bash_env.sh",
-      ".claude/hooks/profile/py/sitecustomize.py",
       ".claude/hooks/stop/calibrate-judge-rules.py",
       ".claude/hooks/stop/test-adhoc-watch.py",
       ".claude/hooks/stop/test-always-tier.py",
@@ -17431,7 +17423,6 @@
       ".claude/hooks/lib/sanctioned.py",
       ".claude/hooks/post-bash/**",
       ".claude/hooks/post-tool/commit_remind.py",
-      ".claude/hooks/profile/py/sitecustomize.py",
       ".claude/hooks/stop/calibrate-judge-rules.py",
       ".claude/hooks/stop/test-adhoc-watch.py",
       ".claude/hooks/stop/test-always-tier.py",

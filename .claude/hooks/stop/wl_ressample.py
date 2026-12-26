@@ -1,9 +1,7 @@
 """wl_ressample: sample a process TREE from /proc at a cadence, forklessly.
 
-WHY A SAMPLER AND NOT JUST THE EXIT RECORDER. wl_resprofile writes one record when a process EXITS -- totals, cheap, every process. But the findings that matter are about SHAPE OVER TIME: were the children sequential or overlapping (E1/E4), what state was each in (R-fraction, the only load-invariant saturation measure), did zombies accumulate under a live parent (E6), which paths
-were held write-open (E4). None of that exists at exit. It has to be observed while the tree is alive,
-from the outside, rooted at a pid the caller owns -- for CI gates that root is the
-child `scripts/ci-runner/exec.ts:65` spawns.
+A /proc process-tree sampler for CI gates: it feeds each gate's peak RSS and CPU into the runner's duration cache (scripts/ci-runner/run.ts applyCaptures), which the scheduler plans memory by. It observes a tree while it is alive, from the outside, rooted at a pid the caller owns -- for CI gates that root is the
+child `scripts/ci-runner/exec.ts` spawns.
 
 THE DISCIPLINE, copied from .ci/scripts/ci/profiler/sampler-linux.sh and report.awk because they already paid for it:
   * NO FORKS in the loop. Every reading is an open()+read() of a /proc file; a
@@ -16,7 +14,7 @@ THE DISCIPLINE, copied from .ci/scripts/ci/profiler/sampler-linux.sh and report.
     one interval is "<interval, unsampled", never 0.
   * `wchan` is read verbatim (symbolic on both host and devbox, verified). The
     partition into DEFERRING {do_wait, anon_pipe_read, pipe_read} and TERMINAL is the
-    CONSUMER's job (wl_profile), not this module's: a sampler that classifies is a
+    CONSUMER's job, not this module's: a sampler that classifies is a
     sampler that lies consistently.
 
 WHAT IS RECORDED PER PROCESS PER TICK, and what is not. pid, ppid, comm, state, wchan, utime/stime/cutime/cstime (clock ticks), minflt/majflt, VmHWM/VmRSS (kB), voluntary/nonvoluntary ctxt switches, and the WRITABLE fd targets that resolve to a path under the repo root. NEVER argv, never cmdline, never environ, never any fd target outside the repo root (a socket or a /tmp path can
@@ -28,7 +26,6 @@ SAFETY. Runs beside the thing it measures, so a bug here must cost samples, neve
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import json
 import os
 import sys
@@ -328,9 +325,7 @@ def watch(
         os.close(fd)
 
 
-# A fixture that spawns bash must NOT be re-exec'd under the profiler's own supervisor (BASH_ENV is live on this machine): the tree would gain a bashcov-sup layer and every depth assertion shifts by one. Caught by the hook battery the first time it ran with profiling on -- the profiler measuring its
-# own test. The BASH_ENV file honours WORKLIST_PROFILE=off.
-_FIXTURE_ENV = {**os.environ, "WORKLIST_PROFILE": "off"}
+_FIXTURE_ENV = {**os.environ}
 
 
 def selftest() -> int:
@@ -421,28 +416,6 @@ def selftest() -> int:
     return check.failures
 
 
-def fold_rollup() -> bool:
-    """Fold the exit records into the per-shape rollup (wl_resprofile.fold), once the watched tree has exited.
-
-    THE FOLD MOVED HERE FROM THE STOP HOOK (agent/plans/PLAN-tooling-speed.md D3): the sampler starts for every gate of a local CI run, so the rollup is refreshed several times a day while no stop pays for it. Concurrent samplers serialize on the rollup lock, and the loser skips; it never raises, because a sampler bug must cost a fold, never the run.
-    """
-    try:
-        helper = Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
-        spec = importlib.util.spec_from_file_location("_rediacc_syspath", helper)
-        if spec is None or spec.loader is None:
-            raise ImportError("cannot load %s" % helper)
-        syspath = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(syspath)
-        syspath.on_sys_path(syspath.STOP_DIR)
-        import wl_resprofile
-
-        return wl_resprofile.fold() is not None
-    except Exception as exc:
-        # False stays the answer (a failed fold never takes the sampler down), but the reason is said so a rollup that stops refreshing is seen.
-        sys.stderr.write("ressample: rollup fold failed (%s: %s)\n" % (type(exc).__name__, exc))
-        return False
-
-
 def main(argv: list[str]) -> int:
     if "--selftest" in argv:
         n = selftest()
@@ -463,7 +436,6 @@ def main(argv: list[str]) -> int:
         rid = argv[argv.index("--run") + 1] if "--run" in argv else ""
         t0 = int(argv[argv.index("--t0") + 1]) if "--t0" in argv else None
         run = watch(pid, out, interval_ms=ms, run_id=rid, t0_ms=t0)
-        fold_rollup()
         print(
             json.dumps(
                 {

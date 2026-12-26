@@ -1403,19 +1403,6 @@ What makes it expensive is the order: the assert is correct and loud, but the gr
 **Rules that held once adopted:** anchor on something the formatter cannot touch (a unique string literal, a `def` name, a comment line) and replace by regex or by index range; or replace the whole function between two `def` lines; never anchor on a multi-line call. And put the verification in a SEPARATE step from the edit, so a skipped write cannot borrow the previous run's pass.
 
 
-## A profiler measures its own test, and the finding is correct
-Trap-Id: profiler-measures-its-own-fixture
-Enforced-By: file:scripts/ci-runner/manifest.ts
-Residue: Any instrument that observes every process. A fixture that plants a defect on purpose is a real defect to the instrument, and a fixture that spawns the instrumented shell gets instrumented.
-
-Two instances in one afternoon, both from the resource profiler landing default-on. The tree sampler's selftest spawned a `bash` tree to sample -- and with `BASH_ENV` live that bash was re-exec'd under the profiler's own supervisor, so every depth assertion shifted by one; three controls failed under the hook battery while passing standalone. Then `check:ci-resprofile` ran the
-deriver's selftest, whose E6 fixture deliberately leaves four zombies under a live parent -- and the sampler attached to that gate reported a live E6. **Both findings were correct.** That is what makes the trap: nothing was wrong except that the thing being measured was the measurer.
-
-The fix is never to weaken the predicate. Fixtures opt out (`WORKLIST_PROFILE=off` for anything that spawns a shell), gates that PLANT defects carry `noProfile: true` in the manifest so `exec.ts` does not attach a sampler, and -- the one design consequence -- the deriver treats a single-child `bashcov-sup` root as transparent, because under the supervisor every capture has that
-shape and a child-counting predicate would otherwise be permanently blind.
-
-Related to "buffered-suite-looks-hung" above: both are cases where the instrument's own mechanics produce the signal it was built to detect.
-
 ## A waiter armed on a GUESSED threshold outlives the thing it waits for
 Trap-Id: waiter-threshold-guessed-not-derived
 Enforced-By: JUDGMENT-ONLY

@@ -189,7 +189,6 @@ ROOT_SEAMS = [
     ("plan_boxes", "ROOT", "PLAN_BOXES_ROOT"),
     ("plan_citations", "ROOT", "PLAN_CITATIONS_ROOT"),
     ("decision_ids", "ROOT", "DECISION_IDS_ROOT"),
-    ("resprofile", "ROOT", "RESPROFILE_ROOT"),
 ]
 
 # (module, attribute holding the floor, the floor's seam, the root seam that licenses it, the default)

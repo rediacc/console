@@ -236,7 +236,6 @@ PORTED_FUNCTIONS = (
     ("check_node_version", "check_node_version"),
     ("check_go_installed", "check_go_installed"),
     ("ensure_go_installed", "ensure_go_installed"),
-    ("ensure_bashcov_sup", "ensure_bashcov_sup"),
     ("ensure_host_tools", "ensure_host_tools"),
     ("reexec_with_docker_group", "reexec_with_docker_group"),
     ("_reset_docker_memo", "reset_docker_memo"),
@@ -254,9 +253,9 @@ PORTED_FUNCTIONS = (
 NOT_PORTED_FUNCTIONS: tuple[str, ...] = ()
 
 
-def test_the_ported_set_is_the_thirty_three_functions_the_twin_had() -> None:
+def test_the_ported_set_is_the_thirty_two_functions_left_of_the_twin() -> None:
     """Thirty-three, measured while the twin existed (its `name() {` lines) and recorded here."""
-    assert len(PORTED_FUNCTIONS) + len(NOT_PORTED_FUNCTIONS) == 33
+    assert len(PORTED_FUNCTIONS) + len(NOT_PORTED_FUNCTIONS) == 32
     assert len({name for name, _ in PORTED_FUNCTIONS}) == len(PORTED_FUNCTIONS)
 
 
@@ -667,7 +666,7 @@ def test_every_ported_action_is_driven() -> None:
     """ANTI-VACUITY: every machine-mutating function has at least one case."""
     driven = {actions_driver.FN[c.verb] for _, c in ACTION_CASES}
     actions = {name for name, _ in PORTED_FUNCTIONS[9:]}
-    assert len(actions) == 24
+    assert len(actions) == 23
     assert actions <= driven, "not driven: %s" % sorted(actions - driven)
 
 

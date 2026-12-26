@@ -513,9 +513,6 @@
     "hint-corpus-err": {
       "block": "on"
     },
-    "resprofile": {
-      "block": "on"
-    },
     "shapedup-wide": {
       "block": "on"
     },

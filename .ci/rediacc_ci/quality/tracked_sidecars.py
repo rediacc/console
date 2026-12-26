@@ -21,7 +21,7 @@ PORT NOTES.
 
 THE TWIN SHELLS OUT TO PYTHON ALREADY, and that is the single most important fact about this port. Its pattern parser is a `python3 - "$STORE" <<'PY'` heredoc running a `re.search(r"The sidecars \\((.*?)\\)", src, re.S)` and a `re.split(r"[,\\s]+", ...)`. Those two expressions are carried here VERBATIM, because rewriting them into "cleaner" Python would change which tokens the gate
 derives and therefore which paths it globs. The non-greedy `(.*?)` stopping at the FIRST closing paren is behaviour, not an accident: the docstring's list ends
-with `.resprofile.*)` and any later paren in the file must not be reached.
+with `.epics)` and any later paren in the file must not be reached.
 
 `re.S` (DOTALL) is what lets the list span five physical lines. Without it the match would stop at the first newline and the gate would derive four patterns instead of twenty-one, which is the collapsed-corpus failure this gate is supposed to be immune to.
 

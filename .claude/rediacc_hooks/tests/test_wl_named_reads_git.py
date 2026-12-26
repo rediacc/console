@@ -1,8 +1,8 @@
-"""Named read failures in wl_review, wl_schedred, wl_histfirst and wl_resprofile (SF5 of agent/plans/PLAN-silent-failure-sweep.md).
+"""Named read failures in wl_review, wl_schedred and wl_histfirst (SF5 of agent/plans/PLAN-silent-failure-sweep.md).
 
 THE CLASS: a broad handler that turned a failed read into the same value as "nothing there". Each changed site either names the failure in the text it already speaks (the review CLI's stderr, a SessionStart line, a red's cause, the history block), or keeps a conservative default that carries a `# swallowed-failure-ok:` reason saying why that default is the safe one.
 
-Every red case has a silent twin, and a structural test holds the four files to the rule SF9's gate will hold them to.
+Every red case has a silent twin, and a structural test holds the three files to the rule SF9's gate will hold them to.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import wl_store
 
 from rediacc_hooks.tests import wlfix
 
-FILES = ("wl_review.py", "wl_schedred.py", "wl_histfirst.py", "wl_resprofile.py")
+FILES = ("wl_review.py", "wl_schedred.py", "wl_histfirst.py")
 WAIVER = "# swallowed-failure-ok:"
 
 

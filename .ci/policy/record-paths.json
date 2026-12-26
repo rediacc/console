@@ -284,10 +284,6 @@
           "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
         },
         {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
-        },
-        {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
         },
@@ -689,10 +685,6 @@
           "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
         },
         {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
-        },
-        {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
         },
@@ -1073,10 +1065,6 @@
           "evidence": "scripts/ci-runner/gates.lock.json:6192 (declared) paths agent/reggate/**"
         },
         {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
-        },
-        {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
         },
@@ -1443,10 +1431,6 @@
         {
           "id": "check:ci-python-types",
           "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
-        },
-        {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
@@ -2348,10 +2332,6 @@
           "reason": "Its only citation is the selftest fixture path agent/plans/PLAN-x.json (.ci/scripts/quality/check_config_server_key_constant.py, case `R1 negative: prose and records are not source`), written into a scratch tree to prove records are NOT scanned; the real run skips agent/."
         },
         {
-          "id": "check:ci-resprofile",
-          "reason": "Its citations are a selftest fixture path (agent/plans/PLAN-resprofile-wave2.md in an acts_outside control) and the agent/ prefix acts_outside drops from a list of changed-path strings (.ci/scripts/quality/check_resprofile.py); it compares path names and opens no file under agent/."
-        },
-        {
           "id": "check:ci-prose-duplication",
           "reason": "Its only citation of this record is scope_mirrors.CORPUS_GLOBS (agent/plans/QUEUE.md), which it imports for normalize, md_blocks, parse_anchors and mirror_spans; it never calls corpus_files, and its verdict reads only its fixed family (CLAUDE.md, .claude/commands/pr-babysit.md, .claude/agents/pr-babysitter.md, .claude/commands/pr-merge.md) and .ci/config/scope-mirrors.json."
         },
@@ -2714,10 +2694,6 @@
         {
           "id": "check:ci-dead-translation-keys",
           "reason": "Its only citation of this record is the key-site pattern '*.*' in a selftest fixture (scripts/gates/check-dead-translation-keys.ts), a string the selftest feeds its own matcher; the real run reads the translation JSON and the www and CLI sources."
-        },
-        {
-          "id": "check:ci-resprofile",
-          "reason": "Its citations are a selftest fixture path (agent/plans/PLAN-resprofile-wave2.md in an acts_outside control) and the agent/ prefix acts_outside drops from a list of changed-path strings (.ci/scripts/quality/check_resprofile.py); it compares path names and opens no file under agent/."
         },
         {
           "id": "check:ci-pin-freshness",
@@ -3430,10 +3406,6 @@
           "reason": "Its only citation of this record is the key-site pattern '*.*' in a selftest fixture (scripts/gates/check-dead-translation-keys.ts), a string the selftest feeds its own matcher; the real run reads the translation JSON and the www and CLI sources."
         },
         {
-          "id": "check:ci-resprofile",
-          "reason": "Its citations are a selftest fixture path (agent/plans/PLAN-resprofile-wave2.md in an acts_outside control) and the agent/ prefix acts_outside drops from a list of changed-path strings (.ci/scripts/quality/check_resprofile.py); it compares path names and opens no file under agent/."
-        },
-        {
           "id": "check:ci-operator-rulings",
           "reason": "Its ledger is agent/rulings/*.jsonl (.claude/hooks/stop/wl_ruling.py rulings_dir, RULINGS_DIR_NAME); the *.jsonl glob the derivation cites runs over that one directory, and it reads nothing under agent/ledgers/."
         },
@@ -3775,10 +3747,6 @@
         {
           "id": "check:ci-dead-translation-keys",
           "reason": "Its only citation of this record is the key-site pattern '*.*' in a selftest fixture (scripts/gates/check-dead-translation-keys.ts), a string the selftest feeds its own matcher; the real run reads the translation JSON and the www and CLI sources."
-        },
-        {
-          "id": "check:ci-resprofile",
-          "reason": "Its citations are a selftest fixture path (agent/plans/PLAN-resprofile-wave2.md in an acts_outside control) and the agent/ prefix acts_outside drops from a list of changed-path strings (.ci/scripts/quality/check_resprofile.py); it compares path names and opens no file under agent/."
         },
         {
           "id": "check:ci-operator-rulings",
@@ -4128,10 +4096,6 @@
           "reason": "Its only citation of this record is the key-site pattern '*.*' in a selftest fixture (scripts/gates/check-dead-translation-keys.ts), a string the selftest feeds its own matcher; the real run reads the translation JSON and the www and CLI sources."
         },
         {
-          "id": "check:ci-resprofile",
-          "reason": "Its citations are a selftest fixture path (agent/plans/PLAN-resprofile-wave2.md in an acts_outside control) and the agent/ prefix acts_outside drops from a list of changed-path strings (.ci/scripts/quality/check_resprofile.py); it compares path names and opens no file under agent/."
-        },
-        {
           "id": "check:ci-operator-rulings",
           "reason": "Its ledger is agent/rulings/*.jsonl (.claude/hooks/stop/wl_ruling.py rulings_dir, RULINGS_DIR_NAME); the *.jsonl glob the derivation cites runs over that one directory, and it reads nothing under agent/ledgers/."
         },
@@ -4435,10 +4399,6 @@
         {
           "id": "check:ci-python-types",
           "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
-        },
-        {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
@@ -4820,10 +4780,6 @@
           "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
         },
         {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
-        },
-        {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
         },
@@ -5203,10 +5159,6 @@
           "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
         },
         {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
-        },
-        {
           "id": "check:ci-retired-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:6044 (declared) names **"
         },
@@ -5584,10 +5536,6 @@
         {
           "id": "check:ci-python-types",
           "evidence": "scripts/ci-runner/gates.lock.json:8869 (declared) names **"
-        },
-        {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:235 (root) agent/"
         },
         {
           "id": "check:ci-retired-commands",
@@ -6031,10 +5979,6 @@
         {
           "id": "check:ci-removed-env-vars",
           "evidence": ".ci/scripts/quality/check_removed_env_vars.py:174 (cite) agent/ledgers/x.jsonl"
-        },
-        {
-          "id": "check:ci-resprofile",
-          "evidence": ".ci/rediacc_ci/quality/resprofile.py:129 (cite) agent/plans/PLAN-resprofile-wave2.md"
         },
         {
           "id": "check:ci-retired-commands",

@@ -1,4 +1,4 @@
-"""Git answers keyed on HEAD, and the resprofile fold off the stop path (agent/plans/PLAN-tooling-speed.md SP2, designs D2 and D3).
+"""Git answers keyed on HEAD (agent/plans/PLAN-tooling-speed.md SP2, design D2).
 
 HOW THE PROCESSES ARE COUNTED. The hook runs in a real subprocess under a launcher that installs a `sys.addaudithook` probe before `runpy` starts worklist.py. CPython raises `subprocess.Popen` for every child the hook starts, so the probe records each one with its argv and the innermost hook frame that started it.
 
@@ -18,8 +18,6 @@ import time
 
 import pytest
 import wl_core as C
-import wl_resprofile
-import wl_ressample
 
 from rediacc_hooks.tests import wlfix
 
@@ -58,7 +56,6 @@ OWNED_MODULES = (
     "wl_loopspeed.py",
     "wl_uncommitted.py",
     "wl_histfirst.py",
-    "wl_resprofile.py",
     "wl_ressample.py",
     "wl_reggate.py",
 )
@@ -350,112 +347,3 @@ def test_a_config_variable_joins_the_key(repo, monkeypatch, tmp_path):
 )
 def test_only_read_only_state_queries_are_cacheable(args, want):
     assert C.git_cacheable(args) is want
-
-
-# ---- the resprofile fold off the stop path ----------------------------------
-
-
-@pytest.fixture
-def prof(tmp_path, monkeypatch):
-    monkeypatch.setenv("RESPROFILE_ROOT", str(tmp_path / "rp"))
-    monkeypatch.delenv("WORKLIST_PROFILE", raising=False)
-    paths = wl_resprofile.store_paths()
-    assert paths is not None
-    return paths
-
-
-def rec(n):
-    return {"v": 1, "shape": "py:x", "cpu_ms": n, "rss_kb": n}
-
-
-def fold(prof) -> dict:
-    """`wl_resprofile.fold`, asserting it folded: `None` means the store was unreachable, which fails the test rather than reading as an empty rollup."""
-    roll = wl_resprofile.fold(prof)
-    assert roll is not None
-    return roll
-
-
-def test_the_fold_reads_from_its_byte_cursor(prof):
-    t0, _t1 = prof
-    for n in range(3):
-        wl_resprofile.append(rec(n), prof)
-    roll = fold(prof)
-    assert roll["shapes"]["py:x"]["n"] == 3
-    assert roll["cursor_bytes"][str(t0)] == t0.stat().st_size
-    wl_resprofile.append(rec(9), prof)
-    roll = fold(prof)
-    assert roll["shapes"]["py:x"]["n"] == 4
-    assert roll["folded_lines"] == 1
-
-
-def test_a_torn_last_line_waits_for_the_next_fold(prof):
-    t0, _t1 = prof
-    wl_resprofile.append(rec(1), prof)
-    with t0.open("ab") as fh:
-        fh.write(b'{"v":1,"shape":"py:x"')
-    roll = fold(prof)
-    assert roll["shapes"]["py:x"]["n"] == 1
-    with t0.open("ab") as fh:
-        fh.write(b',"cpu_ms":2,"rss_kb":2}\n')
-    assert fold(prof)["shapes"]["py:x"]["n"] == 2
-
-
-def test_a_line_cursor_converts_without_folding_twice(prof):
-    t0, t1 = prof
-    for n in range(4):
-        wl_resprofile.append(rec(n), prof)
-    t1.write_text(
-        json.dumps({"format": 1, "shapes": {"py:x": {"n": 2}}, "cursor": {str(t0): 2}}),
-        encoding="utf-8",
-    )
-    roll = fold(prof)
-    assert roll["shapes"]["py:x"]["n"] == 4
-    assert "cursor" not in roll
-
-
-def test_the_stop_process_reads_the_rollup_and_never_folds(prof, tmp_path):
-    """A Stop process (worklist.py with `_RUN["stop"]`) gets the rollup as it stands; the same call outside a Stop folds. CONTROL first."""
-    t0, t1 = prof
-    wl_resprofile.append(rec(1), prof)
-    script = tmp_path / "s.py"
-    script.write_text(
-        textwrap.dedent(
-            """
-            import json, pathlib, sys
-            sys.path.insert(0, sys.argv[1])
-            if sys.argv[2] == "stop":
-                _RUN = {"stop": True}
-            import wl_resprofile
-            roll = wl_resprofile.fold((pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])))
-            print(json.dumps(roll.get("folded_lines")))
-            """
-        ),
-        encoding="utf-8",
-    )
-
-    def run(mode):
-        return subprocess.run(
-            [sys.executable, str(script), str(wlfix.STOP_DIR), mode, str(t0), str(t1)],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-
-    assert run("stop") == "null"
-    assert not t1.exists(), "the Stop process wrote the rollup"
-    assert run("cli") == "1"
-    assert t1.exists()
-
-
-def test_the_sampler_folds_after_its_watch(prof, tmp_path, monkeypatch):
-    t0, t1 = prof
-    wl_resprofile.append(rec(5), prof)
-    monkeypatch.setattr(wl_resprofile, "store_paths", lambda: prof)
-    child = subprocess.Popen([sys.executable, "-c", "pass"])
-    child.wait()
-    rc = wl_ressample.main(
-        ["--watch", str(child.pid), "--out", str(tmp_path / "cap.jsonl"), "--interval-ms", "50"]
-    )
-    assert rc == 0
-    assert json.loads(t1.read_text(encoding="utf-8"))["shapes"]["py:x"]["n"] == 1
-    assert t0.is_file()

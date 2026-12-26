@@ -17,7 +17,7 @@ with no false positives by construction.
 
 THE PREDICATE. Inside a CONTROL REGION, a call `X.replace(...)` or `re.sub(..., X)` where `X` is a BARE NAME is a finding. `plant(...)` and `plant_re(...)` are not.
 
-The bare-Name restriction IS the exemption mechanism, and it is why this gate needs no allowlist file. A receiver that is itself a call -- `str(ROOT).lstrip( "/").replace("/", "-")` in `check_resprofile.py`, `match.group(1).replace(" ", "")` in `release_signing_coverage.py`, `(out + "\\n").replace("\\n", " ")` in `drill_verdicts.py` -- is parsing, not planting, and is invisible
+The bare-Name restriction IS the exemption mechanism, and it is why this gate needs no allowlist file. A receiver that is itself a call -- `str(ROOT).lstrip( "/").replace("/", "-")` in `host_temp.py`, `match.group(1).replace(" ", "")` in `release_signing_coverage.py`, `(out + "\\n").replace("\\n", " ")` in `drill_verdicts.py` -- is parsing, not planting, and is invisible
 here. Measured:
 with the restriction 12 files, without it 14, and both extras are false
 positives. One AST condition instead of a JSON file nobody drains.

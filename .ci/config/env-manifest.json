@@ -1001,7 +1001,6 @@
       "RELEASE_DECIDE_SCRIPT",
       "RELEASE_KEY_ROOT",
       "RENET_DIR",
-      "RESPROFILE_ROOT",
       "RETIRE_MIN_WORKFLOWS",
       "RETIRE_ROOT",
       "ROTATION_BOUND",
@@ -1375,7 +1374,6 @@
       "BAO_ACTION_DIR",
       "BAO_ENV_ROOT",
       "BAO_RETRY_DELAYS",
-      "BASHCOV_CALL",
       "BENCH_LOCK_WAIT_S",
       "BENCH_LOGIN_NO_FANOUT",
       "BP_ACCESS_EMAILS",
@@ -1718,7 +1716,6 @@
       "WORKLIST_PLAN_ORIENT_FILES",
       "WORKLIST_POLL_WAIT_MIN",
       "WORKLIST_POPUP_PROBABILITY",
-      "WORKLIST_PROFILE",
       "WORKLIST_PROGRAM_SURFACE",
       "WORKLIST_PROJECTS_DIR",
       "WORKLIST_PROOFCHECK_MAX_FIRES",
@@ -1772,8 +1769,7 @@
       "WORKLIST_UNREAD_ROTATE_MIN",
       "WORKLIST_WHY_MAX_CHARS",
       "WORKLIST_WHY_MAX_RECORDS",
-      "_DEVBOX_DOCKER",
-      "_WL_SITEPROFILE"
+      "_DEVBOX_DOCKER"
     ],
     "tombstone": [
       "APP_TOKEN",
@@ -1790,6 +1786,7 @@
       "AUTOPILOT_GIT_NAME",
       "AUTOPILOT_LABEL",
       "AUTOPILOT_MAX_ROUNDS",
+      "BASHCOV_CALL",
       "BOT",
       "CAMPAIGN",
       "COMMENT_ID",
@@ -1827,6 +1824,7 @@
       "REDIACC_TEAM",
       "RENET_KEYLESS",
       "REPO",
+      "RESPROFILE_ROOT",
       "ROUND",
       "RULESET_REPO",
       "RUN_URL",
@@ -1834,7 +1832,9 @@
       "SIG_COUNT",
       "STEPS",
       "TEMPLATE",
-      "X25519_PUBLIC_KEY"
+      "WORKLIST_PROFILE",
+      "X25519_PUBLIC_KEY",
+      "_WL_SITEPROFILE"
     ]
   },
   "python_reads": {
@@ -2143,7 +2143,6 @@
       ".ci/rediacc_ci/core/local_common.py": [
         "ACCOUNT_ED25519_PUBLIC_KEY",
         "CONSOLE_ROOT_DIR",
-        "HOME",
         "LANG",
         "LC_ALL",
         "LC_CTYPE",
@@ -2764,6 +2763,12 @@
         "CF_JOB_TOKEN",
         "CF_MANAGEMENT_TOKEN"
       ],
+      ".ci/rediacc_ci/ops/config_blob_audit.py": [
+        "CF_JOB_TOKEN",
+        "CF_MANAGEMENT_TOKEN",
+        "REDIACC_BWS_PROFILES",
+        "REDIACC_CI_ROOT"
+      ],
       ".ci/rediacc_ci/ops/d1_recover.py": [
         "CLOUDFLARE_JOB_D1_EXPORT_READ_ACCESS_KEY_ID",
         "CLOUDFLARE_JOB_D1_EXPORT_READ_SECRET_ACCESS_KEY"
@@ -3356,9 +3361,6 @@
         "*name",
         "GITHUB_REPOSITORY",
         "PR_NUMBER"
-      ],
-      ".ci/rediacc_ci/quality/resprofile.py": [
-        "RESPROFILE_ROOT"
       ],
       ".ci/rediacc_ci/quality/retired_terms.py": [
         "WORKLIST_STORE_DIR"
@@ -4546,11 +4548,6 @@
         "COMMIT_REVIEW_CHILD",
         "STOPHOOK_CHILD"
       ],
-      ".claude/hooks/profile/py/sitecustomize.py": [
-        "TMPDIR",
-        "WORKLIST_PROFILE",
-        "_WL_SITEPROFILE"
-      ],
       ".claude/hooks/stop/test-ci-carried.py": [
         "*k",
         "TMPDIR",
@@ -4648,7 +4645,6 @@
         "WORKLIST_PLAN_DRIFT_MIN",
         "WORKLIST_PLAN_ORIENT_BYTES",
         "WORKLIST_PLAN_ORIENT_FILES",
-        "WORKLIST_PROFILE",
         "WORKLIST_PROGRAM_SURFACE",
         "WORKLIST_PROJECTS_DIR",
         "WORKLIST_PUBLISH_REF",
@@ -4803,13 +4799,6 @@
         "WORKLIST_REPORT_SURFACE_MAX",
         "WORKLIST_REPORT_TRANSCRIPT_MAX_BYTES",
         "WORKLIST_RESUME_SELF_MAX"
-      ],
-      ".claude/hooks/stop/wl_resprofile.py": [
-        "BASHCOV_CALL",
-        "RESPROFILE_ROOT",
-        "TMPDIR",
-        "WORKLIST_PROFILE",
-        "_WL_SITEPROFILE"
       ],
       ".claude/hooks/stop/wl_review.py": [
         "COMMIT_REVIEW_CHILD",
@@ -5060,9 +5049,6 @@
       ],
       ".claude/rediacc_hooks/tests/test_project_dir_containment.py": [
         "CLAUDE_PROJECT_DIR"
-      ],
-      ".claude/rediacc_hooks/tests/test_resprofile_trust.py": [
-        "PATH"
       ],
       ".claude/rediacc_hooks/tests/test_review_commit_hook.py": [
         "REDIACC_REVIEW_LAND_TEST_PROCFS"
@@ -5817,15 +5803,6 @@
         "defaults": [
           "str(POP_PROBABILITY)"
         ]
-      },
-      "WORKLIST_PROFILE": {
-        "kind": "corpus",
-        "class": "harness",
-        "defaults": [
-          "''",
-          "NONE"
-        ],
-        "why": "`off` disables the tier-0 resource profiler (wl_resprofile.py:197 and :369). Compared with `== \"off\"` in both places, so every other spelling leaves profiling on. Classed as a corpus rather than a flag because the bash side reads it with a different default spelling, which is itself worth seeing in this table."
       },
       "WORKLIST_PROGRAM_SURFACE": {
         "kind": "corpus",

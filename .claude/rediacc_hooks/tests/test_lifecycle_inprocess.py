@@ -72,7 +72,6 @@ def count_bash_call(tmp_path: pathlib.Path, extra: dict | None = None) -> dict[s
             "CLAUDE_PROJECT_DIR": str(REPO),
             "PYTHONPATH": str(site),
             "TMPDIR": str(state),
-            "WORKLIST_PROFILE": "off",
             "WORKLIST_SESSION_ID": "deadbeef-1111-2222-3333-444444444444",
         }
     )

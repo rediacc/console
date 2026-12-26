@@ -1601,24 +1601,3 @@ def transcript_tail(path, want=None, tries=6, delay=0.25):
         time.sleep(delay)
         return transcript_tail(path, want, tries - 1, delay)
     return last_text, since_user, readable
-
-
-# ARM THE EXIT RECORDER, LAST, and inside a guard that turns any Exception into one stderr line.
-#
-# wl_core is imported by 16 modules and by every one of the ~880 python3 invocations the case suite makes, so this line is the single seam that turns "profile every hook process" into one edit with no settings change, no wrapper and no per-guard work. It is also, for the same reason, the single line that could break every hook at once -- which is why the import itself is guarded,
-# why wl_resprofile.install() never raises, why its exit handler writes nothing to
-# stdout or stderr, and why WORKLIST_PROFILE=off exists. A profiler that can
-# change the exit code of the thing it measures is not a profiler.
-try:
-    import wl_resprofile as _resprofile
-
-    _resprofile.install()
-except Exception as _profiler_exc:
-    # Only Exception: SystemExit and KeyboardInterrupt are the hook's own to raise and must propagate. The failure is named once on stderr and never changes the exit code or stdout of the hook it measures.
-    # A closed or broken stderr cannot carry the line; the hook's exit code stays its own.
-    # sys.stderr is None when fd 2 was invalid at startup, so the write raises AttributeError; that is suppressed too.
-    with contextlib.suppress(OSError, ValueError, AttributeError):
-        sys.stderr.write(
-            "wl_core: resprofile profiler not armed (%s: %s)\n"
-            % (type(_profiler_exc).__name__, _profiler_exc)
-        )

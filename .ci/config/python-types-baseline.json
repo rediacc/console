@@ -2081,34 +2081,6 @@
       "message": "Cannot assign to a type"
     },
     {
-      "id": "60bc16bf5f93230c",
-      "file": ".claude/hooks/stop/wl_profile.py",
-      "code": "arg-type",
-      "count": 1,
-      "message": "Argument 1 to \"get\" of \"dict\" has incompatible type \"Any | None\"; expected \"int\""
-    },
-    {
-      "id": "9718b98fd59c18e2",
-      "file": ".claude/hooks/stop/wl_profile.py",
-      "code": "arg-type",
-      "count": 1,
-      "message": "Argument 1 to \"get\" of \"dict\" has incompatible type \"int | None\"; expected \"int\""
-    },
-    {
-      "id": "738b5f640f1af2b5",
-      "file": ".claude/hooks/stop/wl_profile.py",
-      "code": "operator",
-      "count": 1,
-      "message": "Unsupported operand types for + (\"object\" and \"int\")"
-    },
-    {
-      "id": "e08dcf973d4ecfdc",
-      "file": ".claude/hooks/stop/wl_profile.py",
-      "code": "var-annotated",
-      "count": 1,
-      "message": "Need type annotation for \"found\" (hint: \"found: dict[<type>, <type>] = ...\")"
-    },
-    {
       "id": "1aa304897b6d6de7",
       "file": ".claude/hooks/stop/wl_reggate.py",
       "code": "var-annotated",
@@ -2128,27 +2100,6 @@
       "code": "var-annotated",
       "count": 1,
       "message": "Need type annotation for \"out\" (hint: \"out: list[<type>] = ...\")"
-    },
-    {
-      "id": "716e77f197d440ca",
-      "file": ".claude/hooks/stop/wl_resprofile.py",
-      "code": "arg-type",
-      "count": 2,
-      "message": "Argument 1 to \"append\" has incompatible type \"dict[Any, Any] | None\"; expected \"dict[Any, Any]\""
-    },
-    {
-      "id": "39612f7f782fd67a",
-      "file": ".claude/hooks/stop/wl_resprofile.py",
-      "code": "index",
-      "count": 1,
-      "message": "Value of type \"dict[Any, Any] | None\" is not indexable"
-    },
-    {
-      "id": "547238573ed60a7c",
-      "file": ".claude/hooks/stop/wl_resprofile.py",
-      "code": "operator",
-      "count": 1,
-      "message": "Unsupported left operand type for / (\"None\")"
     },
     {
       "id": "6b7a2b35ac0d5cf7",

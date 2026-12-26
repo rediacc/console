@@ -15,15 +15,15 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2052,
- "files": 563,
+ "count": 2047,
+ "files": 561,
  "by_rule": {
-  "R1": 916,
+  "R1": 915,
   "R11": 96,
   "R18": 1,
   "R19": 21,
-  "R2": 627,
-  "R7": 391
+  "R2": 625,
+  "R7": 389
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -548,11 +548,6 @@
   ".ci/rediacc_ci/tests/gates/test_gate_renet_deadcode.py": {
    "R7": [
     "4b74eb05bf6964a7"
-   ]
-  },
-  ".ci/rediacc_ci/tests/gates/test_gate_resprofile.py": {
-   "R7": [
-    "60602da684a982ca"
    ]
   },
   ".ci/rediacc_ci/tests/gates/test_gate_scope_engine.py": {
@@ -1310,18 +1305,6 @@
    ],
    "R7": [
     "d117ab51791fc4b4"
-   ]
-  },
-  ".claude/hooks/stop/wl_profile.py": {
-   "R1": [
-    "c8cbaa9055b4ab22"
-   ],
-   "R2": [
-    "0c12d9038e650b87",
-    "56c2c2cb78325a80"
-   ],
-   "R7": [
-    "84b5bd17180a09e2"
    ]
   },
   ".claude/hooks/stop/wl_reggate.py": {

@@ -39,7 +39,7 @@ class Checker:
     """`check(label, cond, detail="")` prints one control line and counts the failures.
 
     style "arrow"   FAIL lines end `  <- <detail>` (wl_admit, wl_ci, wl_planfid, wl_roundlog).
-    style "indent"  a failing control's detail goes on its own line, indented, and only when non-empty (wl_profile, wl_resprofile, wl_ressample).
+    style "indent"  a failing control's detail goes on its own line, indented, and only when non-empty (wl_ressample).
     """
 
     def __init__(self, style="arrow"):

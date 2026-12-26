@@ -24,7 +24,7 @@ THE SCENARIOS
   misc      `prompt_continue` over a corpus of answers, `open_browser` on four platforms and with no `xdg-open`, `run_npm_script`, `check_node_version`, `check_go_installed`.
   go        (ENVIRONMENT-BOUND: whether `/etc/profile.d/golang.sh` exists is read from the REAL filesystem on both sides, so only the branch this host is on is compared; a planted `if True` there is silent on a host without the file, and that is recorded rather than hidden.)
             `ensure_go_installed` with no go.mod, a current Go, an old Go that gets replaced, a toolchain-less go.mod, a non-Linux host, an unsupported arch, a failed download, an invalid tarball, and a failed unpack.
-  host      `ensure_host_tools` complete, missing tools installed, a failing apt, a non-Linux host; `ensure_bashcov_sup` built, up to date, no gcc, and a failing build.
+  host      `ensure_host_tools` complete, missing tools installed, a failing apt, a non-Linux host.
   docker    `reexec_with_docker_group` at every early return and at the exec, `ensure_docker_installed` usable, sudo-only, non-Linux, and the full renet-installer path, `_ensure_docker_group` in all four states, `_reset_docker_memo` with the memo set, unset and empty.
             (The twin's reset is a no-op when devbox.sh is NOT loaded, and the port's always drops the memo; the harness loads devbox.sh, the only shape any caller has, so that branch is not compared.)
   lane      `gate_lane_decide` down every rule (inside the box, `REDIACC_LANE` valid and not, the sticky state value present and empty, a running and a stopped container, docker only via sudo), `gate_lane_should_route` at all three answers including a broken mount and the dubious-ownership identity, and `gate_lane_run` passing the routed status through and refusing when nothing runs.
@@ -88,7 +88,6 @@ FN = {
     "check-node-version": "check_node_version",
     "check-go-installed": "check_go_installed",
     "ensure-go-installed": "ensure_go_installed",
-    "ensure-bashcov-sup": "ensure_bashcov_sup",
     "ensure-host-tools": "ensure_host_tools",
     "reexec-docker-group": "reexec_with_docker_group",
     "reset-docker-memo": "_reset_docker_memo",
@@ -229,12 +228,6 @@ def fx_cli_dir(root: pathlib.Path) -> None:
     link.mkdir()
 
 
-def fx_bashcov_old_bin(root: pathlib.Path) -> None:
-    binary = root / "home" / ".local" / "share" / "rediacc" / "bin" / "bashcov-sup"
-    _write(binary, "#!/bin/sh\nexit 0\n", 0o755)
-    os.utime(binary, (FIXED_MTIME + 10**9, FIXED_MTIME + 10**9))
-
-
 def fx_sticky_devbox(root: pathlib.Path) -> None:
     _write(root / ".devbox-state", "slot=4\ngate_lane=devbox\n")
 
@@ -272,7 +265,6 @@ def _renet_build_sh(subdir: str) -> str:
 
 RENET_BUILD_SH = _renet_build_sh("bin")
 MKTEMP_SH = 'd="$STUB_ROOT/mktmp"; mkdir -p "$d"; printf "%s\\n" "$d"'
-GCC_SH = 'out=""; while [ $# -gt 0 ]; do if [ "$1" = -o ]; then out="$2"; fi; shift; done; printf "#!/bin/sh\\nexit 0\\n" > "$out"; chmod +x "$out"'
 
 GROUP_MEMBER = row("getent", "group docker", out="docker:x:999:alice,sandbox-user\n")
 GROUP_OTHER = row("getent", "group docker", out="docker:x:999:alice\n")
@@ -619,12 +611,6 @@ SCENARIOS: dict[str, list[Case]] = {
             "ensure-host-tools",
             hidden=("zstd",),
             rows=[row("uname", "-s", out="Darwin\n")],
-        ),
-        Case("bashcov-build", "ensure-bashcov-sup", rows=[row("gcc", sh=GCC_SH)]),
-        Case("bashcov-current", "ensure-bashcov-sup", setup=("bashcov_old_bin",)),
-        Case("bashcov-no-gcc", "ensure-bashcov-sup", unstub=("gcc",), hidden=("gcc",)),
-        Case(
-            "bashcov-gcc-fails", "ensure-bashcov-sup", rows=[row("gcc", rc=1, err="cc1: error\n")]
         ),
     ],
     "docker": [

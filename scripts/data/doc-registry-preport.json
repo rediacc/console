@@ -24,7 +24,7 @@
   "recorded_at_commit": "ac817a647322c219763e22d93c970d96beec886f",
   "providers": {
     "gates": {
-      "rows": 403,
+      "rows": 401,
       "keys": [
         "build:packages",
         "build:www",
@@ -195,7 +195,6 @@
         "check:ci-renet",
         "check:ci-renet-tiers",
         "check:ci-renet-types",
-        "check:ci-resprofile",
         "check:ci-retention-knob-parity",
         "check:ci-retired-commands",
         "check:ci-review-cap-coherence",
@@ -382,7 +381,6 @@
         "gate-test:releaseversion-inject-env",
         "gate-test:releaseversion-tag-fetch",
         "gate-test:renet-deadcode",
-        "gate-test:resprofile",
         "gate-test:review-labels",
         "gate-test:review-status",
         "gate-test:run-all-parallel",
@@ -432,7 +430,7 @@
       ]
     },
     "hook-guards": {
-      "rows": 154,
+      "rows": 151,
       "keys": [
         ".claude/hooks/context/band-notice.py",
         ".claude/hooks/context/ctx_budget.py",
@@ -446,7 +444,6 @@
         ".claude/hooks/pre-bash/block-pathspecless-git-commit.sh",
         ".claude/hooks/pre-bash/lib/command-scan.sh",
         ".claude/hooks/profile/bash_env.sh",
-        ".claude/hooks/profile/py/sitecustomize.py",
         ".claude/hooks/require-jq.sh",
         ".claude/hooks/require-python.sh",
         ".claude/hooks/stop/calibrate-judge-rules.py",
@@ -480,11 +477,9 @@
         ".claude/hooks/stop/wl_planfile.py",
         ".claude/hooks/stop/wl_planindex.py",
         ".claude/hooks/stop/wl_planrec.py",
-        ".claude/hooks/stop/wl_profile.py",
         ".claude/hooks/stop/wl_reggate.py",
         ".claude/hooks/stop/wl_report.py",
         ".claude/hooks/stop/wl_requests.py",
-        ".claude/hooks/stop/wl_resprofile.py",
         ".claude/hooks/stop/wl_ressample.py",
         ".claude/hooks/stop/wl_roundlog.py",
         ".claude/hooks/stop/wl_rules.py",

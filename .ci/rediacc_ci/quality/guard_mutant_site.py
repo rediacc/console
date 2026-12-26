@@ -6,7 +6,7 @@ THE SEAM is `SourceFileLoader.get_code`, which every route into the module passe
 
 THE LOG is the anti-vacuity half: a run whose log is empty never loaded the planted copy, so its verdict says nothing about the plant, and the gate reports it as UNREACHED rather than reading green as "undetected" or red as "caught".
 
-CHAINING. This environment already ships a sitecustomize on PYTHONPATH (.claude/hooks/profile/py, the resource recorder, which itself re-exports the distro one). Shadowing it would silently drop that recorder from every suite process, so the next `sitecustomize.py` on sys.path is executed after the redirect is installed.
+CHAINING. This environment already ships a sitecustomize on PYTHONPATH (the distro or a tool venv one). Shadowing it would silently drop it from every suite process, so the next `sitecustomize.py` on sys.path is executed after the redirect is installed.
 
 SEPARATE FROM guard_mutants.py ON PURPOSE. This runs at the start of every interpreter a suite spawns, which is thousands per run, so it imports only what interpreter startup has already loaded (os, sys, importlib), never ast, json or pathlib. Never print. An exception raised here is caught and reported by `site` itself without aborting the interpreter, and an uninstalled redirect shows up as an empty log, which the gate refuses.
 """

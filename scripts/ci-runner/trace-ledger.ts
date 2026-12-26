@@ -2748,17 +2748,6 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.2,
     seconds: 10.3,
   },
-  'check:ci-resprofile': {
-    tracedAt: '2026-11-24T09:02Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'whole-tree',
-    reason:
-      'reads git history no named ref pins (git log --since=30.days --format=%H%x00%B%x01; /home/developer/console/.git/objects/02/409651673786a4efa59c315519b5310e53c1ae; /home/developer/console/.git/objects/02/b66cdb120ecdb734ad05a7b887685a779e8ae8; and 172 more)',
-    reads: 11,
-    listed: 6,
-    coveragePct: 100,
-    seconds: 9.5,
-  },
   'check:ci-retention-knob-parity': {
     tracedAt: '2026-12-06T08:46Z',
     tree: 'becbf7a261c747dc9a0add53fd4571452b038937',

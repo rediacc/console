@@ -1,6 +1,6 @@
-"""`.ci/lib/local-common.sh`, ported function for function: all thirty-three.
+"""`.ci/lib/local-common.sh`, ported function for function: all thirty-two.
 
-PORTED FROM `.ci/lib/local-common.sh` (30 functions at 2026-09-24; 33 since 2026-09-30, when `_deps_hash`, `deps_are_current` and `_reset_docker_memo` were split out).
+PORTED FROM `.ci/lib/local-common.sh` (30 functions at 2026-09-24; 33 since 2026-09-30, when `_deps_hash`, `deps_are_current` and `_reset_docker_memo` were split out; 32 since `ensure_bashcov_sup` went with the resource-profiling layer).
 The twin, `.ci/lib/local-common.sh`, is DELETED (PLAN-retire-bash-oracles B3): its transcripts are frozen in `.ci/rediacc_ci/tests/goldens/twins/lib.local-common.jsonl`, and a Rule-T change to the port is recorded with `regolden --source port`. Its callers reach this module directly: `rdc.sh` and `rediacc_ci.native` through `prepare_cli` / `prepare_node_deps_packages`, `.ci/media/media-entry.sh` through three one-line wrappers over the `ensure-deps`, `ensure-packages-built` and `check-node-version` verbs, `rediacc_ci.setup.bridge` in process, and the gate lane (`gate_lane_*`) from `run.sh`.
 
 --------------------------------------------------------------------------
@@ -8,12 +8,12 @@ TWO HALVES, TWO DIFFERENTIALS
 --------------------------------------------------------------------------
 THE PURE HALF (2026-09-23), nine functions whose whole answer is computation over a local file or a local git read: `_sha256sum`, `_sed_i`, `compute_hash_for_package_dirs`, `_git_tree_fingerprint`, `compute_tree_hash`, `read_stamp_hash`, `write_stamp_hash`, `_version_gte` and `has_npm_script`. Proved by `tests/harness_local_common.py`, ledger `w7p5b-local-common`.
 
-THE MACHINE-MUTATING HALF (2026-09-24), the other twenty-four: the installers and builders (`ensure_cpu_features_gypi`, `_deps_hash`, `deps_are_current`, `ensure_deps`, `ensure_packages_built`, `ensure_cli_built`, `run_npm_script`, `ensure_go_installed`, `ensure_bashcov_sup`, `ensure_host_tools`, `ensure_docker_installed`, `_ensure_docker_group`, `ensure_renet_built`), the interactive and session-altering ones (`prompt_continue`, `open_browser`, `reexec_with_docker_group`, `_reset_docker_memo`), the checks (`check_node_version`, `check_go_installed`), renet's two fingerprints (`_renet_source_hash`, `_renet_artifact_fp`) and the three lane functions (`gate_lane_decide`, `gate_lane_should_route`, `gate_lane_run`), which reach devbox through `core.devbox`, the port of `.ci/lib/devbox.sh`.
+THE MACHINE-MUTATING HALF (2026-09-24), the other twenty-three: the installers and builders (`ensure_cpu_features_gypi`, `_deps_hash`, `deps_are_current`, `ensure_deps`, `ensure_packages_built`, `ensure_cli_built`, `run_npm_script`, `ensure_go_installed`, `ensure_host_tools`, `ensure_docker_installed`, `_ensure_docker_group`, `ensure_renet_built`), the interactive and session-altering ones (`prompt_continue`, `open_browser`, `reexec_with_docker_group`, `_reset_docker_memo`), the checks (`check_node_version`, `check_go_installed`), renet's two fingerprints (`_renet_source_hash`, `_renet_artifact_fp`) and the three lane functions (`gate_lane_decide`, `gate_lane_should_route`, `gate_lane_run`), which reach devbox through `core.devbox`, the port of `.ci/lib/devbox.sh`.
 Proved by `tests/harness_local_common_actions.py`, ledger `w7p5b-local-common-actions`, by the STUB-FARM TRANSCRIPT technique (`core/stubfarm.py`): every external program the function would run is a stub that logs its argv, and the comparison covers rc, both streams, the ordered call list and the sandbox tree afterwards. See the section note above `ensure_cpu_features_gypi` for what that forces on the code.
 
 `check_node_version` exists TWICE in Python: here, and an older copy in `core/account.py` with its own version compare. `account.py` was under another writer's live rewrite when this landed, so removing its copy is handed over; `test_check_node_version_agrees_with_the_account_copy` pins the two together meanwhile.
 
-TWO LIVE TWIN DEFECTS WERE FIXED IN THE TWIN IN THE SAME CHANGE, both found by this port's scenarios: `ensure_bashcov_sup` read an undefined `$REPO_ROOT` and died on `set -u` every time (so `./run.sh setup` never built the supervisor), and `ensure_cli_built` died silently whenever `build-packages.stamp` was missing. Each function's docstring has the detail.
+A LIVE TWIN DEFECT WAS FIXED IN THE TWIN IN THE SAME CHANGE, found by this port's scenarios: `ensure_cli_built` died silently whenever `build-packages.stamp` was missing. Each function's docstring has the detail.
 
 --------------------------------------------------------------------------
 THE MEASUREMENT THIS PORT IS TRUE AGAINST, WHICH IS NOT THE ONE ANYBODY EXPECTS
@@ -1151,47 +1151,6 @@ def ensure_go_installed(env: dict[str, str] | None = None) -> bool:
     return True
 
 
-def ensure_bashcov_sup(env: dict[str, str] | None = None) -> bool:
-    """`ensure_bashcov_sup`, `.ci/lib/local-common.sh:536`. Always True, as the twin always returns 0.
-
-    TWIN DEFECT FIXED IN THE SAME CHANGE, 2026-09-24: the twin read `$REPO_ROOT`, which nothing on its load path defines, so under `set -u` it died with "REPO_ROOT: unbound variable" on EVERY call and `./run.sh setup` (which calls it through `setup/bridge.py`) never built the supervisor. The twin now reads `LOCAL_ROOT_DIR`; so does this.
-    """
-    src = os.path.join(local_root_dir(env), ".devcontainer", "bashcov-sup.c")
-    binary = os.path.join(
-        os.environ.get("HOME", ""), ".local", "share", "rediacc", "bin", "bashcov-sup"
-    )
-    if not os.path.isfile(src):
-        return True
-    if os.access(binary, os.X_OK) and not _newer(src, binary):
-        return True
-    if shutil.which("gcc") is None:
-        log.warn(
-            "gcc missing: bashcov-sup not built; Bash profiling stays off until setup runs with a compiler"
-        )
-        return True
-    os.makedirs(os.path.dirname(binary), exist_ok=True)
-    if _run(["gcc", "-O2", "-Wall", "-o", binary, src]) == 0 and _run([binary, "--", "true"]) == 0:
-        log.info("built bashcov-sup -> %s" % binary)
-    else:
-        log.warn("bashcov-sup build failed; Bash profiling stays off")
-        with contextlib.suppress(OSError):
-            os.remove(binary)
-    return True
-
-
-def _newer(one: str, two: str) -> bool:
-    """`[[ one -nt two ]]`: true when `one` is newer, or exists while `two` does not."""
-    try:
-        first = os.stat(one).st_mtime_ns
-    except OSError:
-        return False
-    try:
-        second = os.stat(two).st_mtime_ns
-    except OSError:
-        return True
-    return first > second
-
-
 def ensure_host_tools() -> bool:
     """`ensure_host_tools`, `.ci/lib/local-common.sh:557`."""
     missing = [tool for tool in ("jq", "zstd", "curl", "git") if shutil.which(tool) is None]
@@ -1797,7 +1756,6 @@ USAGE = """rediacc_ci.core.local_common -- .ci/lib/local-common.sh, every functi
   check-node-version [min]           check_node_version
   check-go-installed                 check_go_installed
   ensure-go-installed                ensure_go_installed
-  ensure-bashcov-sup                 ensure_bashcov_sup
   ensure-host-tools                  ensure_host_tools
   reexec-docker-group [args...]      reexec_with_docker_group (reads SCRIPT_ENTRYPOINT)
   reset-docker-memo                  _reset_docker_memo, then the memo a child would inherit
@@ -1827,7 +1785,6 @@ _BOOL_VERBS = {
         rest[0] if rest and rest[0] else "18.0.0"
     ),
     "ensure-go-installed": lambda _rest: ensure_go_installed(),
-    "ensure-bashcov-sup": lambda _rest: ensure_bashcov_sup(),
     "ensure-host-tools": lambda _rest: ensure_host_tools(),
     "reexec-docker-group": reexec_with_docker_group,
     "ensure-docker-installed": lambda _rest: ensure_docker_installed(),

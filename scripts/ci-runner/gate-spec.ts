@@ -19,14 +19,6 @@
  */
 
 export interface GateSpec {
-  /**
-   * Skip the per-gate process-tree sampler for this gate. Only for gates that
-   * PLANT structural defects on purpose: check:ci-resprofile's selftest spawns an
-   * unreaping parent with four zombies, and the sampler caught it on the first
-   * default-on run -- a correct finding on a fixture, which would have poisoned
-   * the E6 fire rate in any seed. The profiler must not profile its own test.
-   */
-  noProfile?: boolean;
   /** npm script key, or a synthetic node id like 'build:packages'. */
   id: string;
   /** Exact command to run, and the exact rerun line printed on failure. */
@@ -214,7 +206,7 @@ export type CiCoverage =
  *   `kind: local-only`       ci: { kind: 'local-only', blocker }
  *   `lane:` (else placed)    ci.job
  *
- * Hand-only fields (`paths`, `reads`, `heavy`, `mutex`, `writesTree`, `cores`, `ciOnly`, `noProfile`, `needs` ordering edges) have no header spelling on purpose: a gate needing one stays a hand entry in manifest.ts, which is the "overrides" half of D2.
+ * Hand-only fields (`paths`, `reads`, `heavy`, `mutex`, `writesTree`, `cores`, `ciOnly`, `needs` ordering edges) have no header spelling on purpose: a gate needing one stays a hand entry in manifest.ts, which is the "overrides" half of D2.
  */
 
 /** A header reduced to the fields the spec reads; `GateHeader` below satisfies it. */

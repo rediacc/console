@@ -416,7 +416,7 @@ export function execGate(spec: GateSpec, opts: ExecOptions): Promise<ExecOutcome
       !path.resolve(opts.profileDir).startsWith(path.resolve(opts.cwd) + path.sep)
         ? opts.profileDir
         : undefined;
-    if (profileDir !== undefined && child.pid !== undefined && spec.noProfile !== true) {
+    if (profileDir !== undefined && child.pid !== undefined) {
       // Detached on purpose and carrying no death watch of its own: wl_ressample.py --watch exits by itself once the watched gate pid is gone, and the gate dies with its runner (RUSAGE_WRAPPER), so the sampler outlives neither. Unreferenced: the runner must not wait on the sampler, and the sampler must not keep the runner alive. `--t0` is the absolute clock E4 needs to decide whether two gates' lifetimes overlapped.
       try {
         const sampler = spawn(

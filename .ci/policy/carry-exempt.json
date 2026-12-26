@@ -129,11 +129,6 @@
       "kind": "history"
     },
     {
-      "id": "check:ci-resprofile",
-      "reason": "Fails past a sunset 30 days after seeding (check_resprofile.py:62,196, time.time) and judges the previous run's untracked captures, so its verdict moves with the calendar at an identical tree.",
-      "kind": "clock"
-    },
-    {
       "id": "check:ci-go-deps",
       "reason": "Ages blocklist entries and the release-age window against the wall clock (go_deps.py:257-258, agecheck.entry_age_days and verdict) on top of live go list -u and OSV answers, so the calendar flips it at an identical tree.",
       "kind": "clock"

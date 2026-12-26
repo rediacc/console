@@ -15,7 +15,7 @@ A gate is declared once, in the `---- gate ----` header of its own module (`scri
 
 `npm run gen:gates -- --check` (the default mode) is the one check over every copy of a declaration, registered as the gate `check:ci-gen-gates`, which replaced eight gates that each held one copy. It runs every leg's `--selftest` and then the legs, concurrently, and reports each leg on its own line, so one red leg cannot hide another: the manifest regions, the lock (`gen-gates-lock.ts`), the workflow regions and shards (`gate-bind --dry-run --fail-on-drift`), the bindings (`gate-bind.ts`), the CI surface (`check-ci-parity.ts`), the manifest rules (`check-gate-manifest.ts`), the doc tables, the doc regions, step env and orphan step keys. A hand edit to any generated copy turns its leg red; the fix is `--write`, never an edit of the copy. Retiring a header-declared gate names its step: `npm run gen:gates -- --write --allow-drop '<step>'`, since the binder refuses a silent step removal.
 
-A gate needing a hand-only field (`paths`, `reads`, `heavy`, `mutex`, `writesTree`, `cores`, `ciOnly`, `noProfile`, ordering `needs`) stays a hand entry in manifest.ts; its header still binds it, and the hand entry wins.
+A gate needing a hand-only field (`paths`, `reads`, `heavy`, `mutex`, `writesTree`, `cores`, `ciOnly`, ordering `needs`) stays a hand entry in manifest.ts; its header still binds it, and the hand entry wins.
 
 ## The pre-push lane (`npm run ci:quick`)
 

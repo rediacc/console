@@ -46,8 +46,6 @@ GIT_HOOKS = HOOKS + "/git"
 TREES = (HOOKS, ".claude/hooks", ".ci/rediacc_ci")
 # Importable package -> the directory its parent is on sys.path as.
 PACKAGES = {"rediacc_hooks": ".claude", "rediacc_ci": ".ci"}
-# The recorder `sitecustomize` every interpreter under this repository loads through PYTHONPATH or a `.pth` file (guard_mutant_site.py chains it), so every suite reaches it with no import in sight.
-AMBIENT = (".claude/hooks/profile/py/sitecustomize.py", ".claude/hooks/profile/pth_loader.py")
 
 REGISTRY = (GUARDS + "/__init__.py", HOOKS + "/dispatch.py", GUARDS + "/_harness.py")
 CHAIN_MARKERS = re.compile(
@@ -618,7 +616,6 @@ class Index:
 
 # (file, function) of a load or a listing the reader cannot place, with the reason it reaches no file of the trees beyond the ones already listed. Any other one makes every guard that reaches it wide, and an entry whose site is gone fails test_quality_guard_reach.py.
 NAMED_SITES: dict[tuple[str, str], str] = {
-    (".claude/hooks/profile/pth_loader.py", "_run"): "loads the recorder AMBIENT names",
     (GUARDS + "/_push_receipts.py", "resolve"): "its modules are the `ci:<module>:<name>` and "
     "`stop:<module>:<name>` strings of the ROWS table, each an edge (MODULE_SPEC)",
     (".claude/hooks/stop/wl_review.py", "_stdlib_has"): "imports a module of "
@@ -1783,7 +1780,7 @@ def _git_listing(call: ast.Call) -> bool:
 
 def roots_of(stem: str, index: Index) -> list[str]:
     own = (GUARDS + "/%s.py", GUARDS + "/test-%s.py", CASES + "/%s.py")
-    return [rel for rel in [*(o % stem for o in own), *AMBIENT] if rel in index.files]
+    return [rel for rel in [o % stem for o in own] if rel in index.files]
 
 
 def read(root: pathlib.Path, changed: Iterable[str] = ()) -> dict:
