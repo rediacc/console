@@ -32,10 +32,10 @@ Do not set CRIU capabilities by hand. `renet compose` adds the minimum a labelle
 | `rdc repo down <repo> --checkpoint` | Saves process state before stopping. The next `repo up` restores it. This is the main same-machine flow. |
 | `rdc repo push <repo> --to <machine> --checkpoint` | Captures memory and disk state of labelled containers and transfers the volume. Restore on the target. |
 | `rdc repo fork <repo> --tag <tag> --checkpoint` | Clones the running parent's state into a fork. The fork's `repo up` restores it while the parent keeps running. |
-| `rdc repo migrate <repo> --to <machine> --checkpoint` | Moves a repository with its process state. |
+| `rdc repo migrate <repo> --to <machine> --checkpoint` | Refused for now. Without the option the app moves with its disk and starts fresh on the new machine. |
 | `rdc repo up <repo> --skip-checkpoint` | Ignores saved state and starts fresh. |
 
-`repo up` restores checkpoint data automatically when it exists. Restore follows compose `depends_on`: databases start and become healthy first, then labelled application containers are restored.
+`repo up` restores checkpoint data automatically when it exists. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. Restore follows compose `depends_on`: databases start and become healthy first, then labelled application containers are restored.
 
 Restored processes that hold the parent's addresses reach the fork's own services instead, so they use the fork's data and never the parent's.
 

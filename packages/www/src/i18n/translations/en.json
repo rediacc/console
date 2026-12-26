@@ -7587,7 +7587,7 @@
             },
             {
               "traditional": "pg_dump: one database engine at a time",
-              "rediacc": "The database files come along with the app, whatever the engine. The copy is crash-consistent, like a power cut, unless taken with --checkpoint"
+              "rediacc": "The database files come along with the app, whatever the engine. The copy is crash-consistent, like a power cut"
             },
             {
               "traditional": "Ten clones need ten times the storage",

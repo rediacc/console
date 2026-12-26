@@ -26,7 +26,7 @@ rdc backup download mail@prod --to /mnt/usb
 
 Every run writes a file of its own, so earlier copies stay. To save transfer and space, add `--update`: the run then turns the newest earlier copy into the new snapshot by rsync delta, and the target needs room for one copy, not two. The older copy no longer exists afterwards, and the output names both snapshots. `--update <file>` picks another copy. Free space is checked first.
 
-Useful flags: `--all -m <machine>` copies every grand repository on the machine (`--include-forks` adds forks), `--bwlimit <rate>` caps bandwidth (`100Mbps`, `12.5M`), `--checkpoint` freezes the repository first, `--retries <n>` sets retries after a network failure (default 3), `--skip-verify` skips the sha256 comparison and `--skip-space-check` warns instead of refusing when free space may be short.
+Useful flags: `--all -m <machine>` copies every grand repository on the machine (`--include-forks` adds forks), `--bwlimit <rate>` caps bandwidth (`100Mbps`, `12.5M`), `--checkpoint` freezes the repository first (the memory image is put back only when nothing has run on the disk since), `--retries <n>` sets retries after a network failure (default 3), `--skip-verify` skips the sha256 comparison and `--skip-space-check` warns instead of refusing when free space may be short.
 
 ### Interrupted runs
 

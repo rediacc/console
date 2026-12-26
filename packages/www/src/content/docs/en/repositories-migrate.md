@@ -1,6 +1,6 @@
 ---
 title: "Migrate a repository"
-description: "Live-migrate a repository to another machine with minimal downtime, and clean up leftovers after failed operations."
+description: "Move a repository to another machine with a short stop, and clean up leftovers after failed operations."
 category: "Guides"
 tags:
   - repositories
@@ -12,7 +12,7 @@ language: en
 
 # Migrate a repository
 
-`rdc repo migrate` moves a repository from one machine to another while it keeps running. Downtime is limited to the final sync, usually seconds to a few minutes depending on how fast data is being written.
+`rdc repo migrate` moves a repository from one machine to another. The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is that last copy plus the start of the app, usually seconds to a few minutes, depending on how fast data is being written.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
@@ -34,7 +34,7 @@ By default the source images are deleted once the move succeeds. Pass `--keep-so
 |---|---|
 | `--to <place>` | Destination machine or cluster |
 | `--provision <provider>` | Provision the target through a cloud provider first, for example `hetzner` or `linode` |
-| `--checkpoint` | Capture and restore process memory with CRIU |
+| `--checkpoint` | Not accepted for now. The app starts fresh from its disk on the target |
 | `--bwlimit <limit>` | Transfer cap, for example `12.5M`, `12Mi` or `100Mbps` |
 | `--skip-dns` | Leave DNS records unchanged |
 | `--keep-source` | Keep the source images after a successful move |

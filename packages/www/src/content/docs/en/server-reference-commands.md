@@ -80,7 +80,7 @@ A checkpoint saves the state of running containers, so a fork or restore can res
 rdc repo fork my-app --tag {tag} --checkpoint
 ```
 
-The fork resumes the saved processes on its first `rdc repo up`. See [Live Migration Rules](/en/docs/rules-of-rediacc-criu).
+The fork resumes the saved processes on its first `rdc repo up`. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. See [Live Migration Rules](/en/docs/rules-of-rediacc-criu).
 
 ## Backups
 

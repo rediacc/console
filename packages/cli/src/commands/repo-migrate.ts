@@ -6,7 +6,7 @@
  *   Phase 2: Cutover (stop source, delta rsync, unmount)
  *   Phase 3: Start on target + DNS switch
  *
- * Optional --checkpoint for CRIU live migration (process memory capture + restore).
+ * --checkpoint is refused for now (assertNoCheckpoint).
  * Optional --provision to auto-create the target machine via cloud provider.
  */
 
@@ -342,8 +342,14 @@ export async function completeOnTarget(params: {
   outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
 }
 
+/** A move with its running memory is not taken for now: refused before a machine is created or anything is sent. */
+function assertNoCheckpoint(checkpoint: boolean | undefined): void {
+  if (checkpoint) throw new ValidationError(t('commands.repo.migrate.checkpointRefused'));
+}
+
 export async function migrateRepo(ref: string, options: MigrateOptions): Promise<void> {
   const { provision, bwlimit, debug } = options;
+  assertNoCheckpoint(options.checkpoint);
   // Refused before any provisioning or transfer, not at the first phase that reads it.
   assertBwlimit(bwlimit);
 

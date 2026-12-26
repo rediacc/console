@@ -199,7 +199,7 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
   'repo migrate': rowRp(
     'U target tool',
     CLICK_ON_GRAND,
-    'Live-migrate a repository between machines. Changes repo data in place; an original needs a recovery point first (R14).'
+    'Move a repository to another machine with a short stop. Changes repo data in place; an original needs a recovery point first (R14).'
   ),
   'repo opens': row('R local tool', FREE, "List a repository's recorded file opens. Reads only."),
   'repo policy get': row(

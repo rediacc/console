@@ -313,21 +313,32 @@ describe('a caller that hangs up', () => {
   });
 
   it('while the body of an answer that is not streamed is on its way says nothing either', async () => {
+    let body!: ReadableStreamDefaultController<Uint8Array>;
     const run = setup({
       upstream: () =>
         new Response(
-          new ReadableStream({
+          new ReadableStream<Uint8Array>({
             start: (c) => {
+              body = c;
               c.enqueue(new TextEncoder().encode('{'));
-              setTimeout(() => c.close(), 50);
             },
           }),
-          {
-            headers: { 'content-type': 'application/json' },
-          }
+          { headers: { 'content-type': 'application/json' } }
         ),
     });
-    await readOnceAndCancel(run, 61_000, messages());
+    const response = await run.egress.fetch(messages());
+    const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+    await reader.read();
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + 61_000);
+    // The body is still open when the caller hangs up, and until the last look at what was told.
+    const left = reader.cancel();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(run.calls.reports).toEqual([]);
+    expect(run.calls.commits).toEqual([]);
+    body.close();
+    await left;
+    await run.settle();
     expect(run.calls.commits).toHaveLength(1);
     expect(run.calls.reports).toEqual([]);
   });

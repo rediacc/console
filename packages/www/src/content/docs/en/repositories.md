@@ -103,5 +103,5 @@ Deleting destroys the repository and its data and cannot be undone. A fork's con
 - [Storage and sizing](/en/docs/repositories-storage): resize, trim and automatic growth
 - [Resource limits](/en/docs/repositories-limits): memory, CPU, I/O and RAM volume
 - [Secrets](/en/docs/repositories-secrets): deploy-time credentials
-- [Move a repository](/en/docs/repositories-migrate): live migration and cleanup
+- [Move a repository](/en/docs/repositories-migrate): how a move runs, and cleanup
 - [Services](/en/docs/services)

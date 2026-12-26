@@ -13,7 +13,7 @@ Repositories are isolated application deployments. Each gets an encrypted LUKS v
 `rdc repo up <ref>` runs the Rediaccfile lifecycle: `up()`. The machine is derived from the ref.
 - Mounting is automatic. First deploy and forks are mounted for you, so the old `repo mount` command is gone, and so is `repo up --mount`.
 - `--no-start`: Mount and prepare the repo without running `up()`. This is what folded in the retired `repo mount`.
-- `--skip-checkpoint`: Force a fresh start instead of restoring a CRIU checkpoint. Checkpoint restore is auto-detected by default; when checkpoint data is found the Rediaccfile is **not executed** and containers resume from saved state.
+- `--skip-checkpoint`: Force a fresh start instead of restoring a CRIU checkpoint. Checkpoint restore is auto-detected by default. The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so. When it is put back, the Rediaccfile is **not executed** and containers resume from saved state.
 - Fork credentials are resolved automatically. A fork inherits the parent's encryption key, so there is no `--grand` flag on `repo up` any more.
 - `--all -m <machine>`: Batch form. Deploy every repository whose home is that machine.
 

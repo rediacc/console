@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'db6c32be073ba79c';
+export const CLI_CONTRACT_VERSION = '5c717303b27037ea';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "db6c32be073ba79c",
+  "version": "5c717303b27037ea",
   "languages": [
     "en"
   ],
@@ -923,7 +923,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.download.optionCheckpoint",
-          "label": "Checkpoint and freeze the repository before the snapshot (hot backup)"
+          "label": "Checkpoint and freeze the repository before the snapshot (hot backup). The memory image is put back only when nothing has run on the disk since"
         },
         {
           "flags": "--retries <n>",
@@ -16181,7 +16181,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.fork.description",
-      "label": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved). CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
+      "label": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved), unless something has run on its disk before. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
       "summaryKey": "commands.repo.fork.descriptionShort",
       "summary": "Near-instant fork of a repository (new GUID, own network and domain)",
       "severity": "caution",
@@ -16206,7 +16206,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.fork.checkpointOption",
-          "label": "Create CRIU checkpoint on source before forking (capture process memory state for restore on fork)"
+          "label": "Create CRIU checkpoint on source before forking (capture process memory state). The memory image is put back on the fork only when nothing has run on its disk since"
         },
         {
           "flags": "--immutable",
@@ -17323,9 +17323,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.migrate.description",
-      "label": "Live-migrate a repository from one machine to another with minimal downtime. Two-phase rsync: bulk transfer while running, then brief stop for delta sync. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports CRIU checkpoint for process memory migration and auto-provisioning of target machines",
+      "label": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted for now",
       "summaryKey": "commands.repo.migrate.descriptionShort",
-      "summary": "Live-migrate a repository between machines",
+      "summary": "Move a repository to another machine with a short stop",
       "severity": "caution",
       "options": [
         {
@@ -17378,7 +17378,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.migrate.optionCheckpoint",
-          "label": "CRIU live migration: capture and restore process memory state"
+          "label": "Not accepted for now: the app starts fresh from its disk on the target"
         },
         {
           "flags": "--delta-base <guid>",
@@ -18693,7 +18693,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.push.optionCheckpoint",
-          "label": "Create CRIU checkpoint before backup (captures process memory state for live migration)"
+          "label": "Create CRIU checkpoint before the copy (captures process memory state). The memory image is put back only when nothing has run on the disk since"
         },
         {
           "flags": "--force",

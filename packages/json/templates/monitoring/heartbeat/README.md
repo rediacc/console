@@ -7,11 +7,11 @@ A minimal PostgreSQL + Node.js heartbeat app designed as a reference for writing
 - PostgreSQL stores heartbeat records (DB counter persists across restarts)
 - Node.js app writes a beat every 5 seconds with an in-memory counter
 - In-memory counter resets on container restart but survives CRIU checkpoint/restore
-- After CRIU restore, the counter continues from where it was checkpointed (proving live migration)
+- After CRIU restore, the counter continues from where it was checkpointed
 
 ## CRIU compatibility rules
 
-Any Rediacc template that should survive `backup push --checkpoint` must follow these rules:
+Any Rediacc template that should survive `rdc repo push --checkpoint` must follow these rules:
 
 ### Networking
 

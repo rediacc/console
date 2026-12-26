@@ -216,7 +216,7 @@
         "at": "2026-12-25",
         "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
       },
-      "sourcesHash": "70b3fc4187f5322126bf97b2b767133b2d358f1624b3cad88705d1fda35bd95a"
+      "sourcesHash": "ad7f8aab23a5b3d1c67f30c30748d2450325661f4dc8f9e6740c9f6d4ef2f4af"
     },
     "backup manifests": {
       "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
@@ -324,7 +324,7 @@
         "at": "2026-12-25",
         "sourceHash": "20048345805e87360c42a9c83601209f536b4e177dd651219422175d0c76ae64"
       },
-      "sourcesHash": "a13b1786d5dfc3074b9121adc1bef84846ba685862cc945ebde656c95fdfaf74"
+      "sourcesHash": "3571486d4890659eb649729a814a3dd71117b1a8c7ee9409df589489be997462"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -1188,7 +1188,7 @@
         "at": "2026-12-25",
         "sourceHash": "0d55a9eef13809915d694011da1ff99f99fcc3c1bfcc1e2453c65f0d2480ba20"
       },
-      "sourcesHash": "689266d1ec9d8a944d915dcf9d8ae6d8400b22eada6d80e03ec8416a9de78703"
+      "sourcesHash": "85f075ba9d19338cd976956f2aeb86742185253fb479e8cb3d51705cb7437361"
     },
     "config reconcile": {
       "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
@@ -3523,18 +3523,18 @@
       "sourcesHash": "0e9effaf9b48e92eef7fa275c749dbc98dc63dba9c504e12e3258feae79dad86"
     },
     "repo migrate": {
-      "purpose": "Live migrates a repository between machines.",
+      "purpose": "Moves a repository to another machine with a short stop.",
       "for": ["migrate a repo", "move a repository to another machine"],
       "notFor": [],
       "questions": [
         "migrate a repo",
         "move a repository to another machine",
-        "live migrate the app",
+        "move the app to a new machine",
         "relocate a repo to a new server",
-        "transfer a repo with no downtime"
+        "transfer a repo with a short stop"
       ],
       "heldOut": [4],
-      "aiDescription": "Live migrates a repository between machines.",
+      "aiDescription": "Moves a repository to another machine with a short stop.",
       "cliOnly": null,
       "sources": [
         {
@@ -3547,7 +3547,7 @@
         "at": "2026-12-23",
         "sourceHash": "2ad12ce7e2464bfe5d3b7b7717d887e757713515db9e9ba22cfcbcbb212b9a46"
       },
-      "sourcesHash": "e58044af5cdd5d2e595219929f884da7806f019e006ef6b21c39ef69c4396490"
+      "sourcesHash": "dc3d8a475354018dd490a65e18888b3d551f5910af32a6eca98a2678ef1969f1"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",

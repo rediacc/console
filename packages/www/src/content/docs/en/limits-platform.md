@@ -30,13 +30,14 @@ All five systems provide the kernel features Rediacc needs, including cgroups v2
 
 ## Checkpoint and restore limits
 
-Live migration with CRIU has these constraints:
+`rdc repo migrate` does not take `--checkpoint` for now. Checkpoints of the other commands have these constraints:
 
 - **Opt-in.** Only containers labeled `rediacc.checkpoint=true` are checkpointed. Databases and stateless services start fresh on restore.
 - **Kernel.** Linux 6.1 or later on both machines.
 - **Host networking.** Containers on custom network configurations cannot be checkpointed.
 - **Memory.** The checkpoint is as large as the resident memory of the process. A process caching 4 GB produces a 4 GB checkpoint.
 - **TCP connections.** Active connections are not preserved. The restored process sees closed sockets and must reconnect.
+- **Unchanged disk.** The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so.
 - **Same-machine live fork.** `rdc repo fork <name> --tag <tag> --checkpoint` followed by `rdc repo up` works while the parent runs. Restored processes are redirected from the parent's addresses to the fork's own, and the first reuse of a restored TCP connection still fails.
 
 ## Related

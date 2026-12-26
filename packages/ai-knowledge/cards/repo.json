@@ -806,18 +806,18 @@
     }
   },
   "repo migrate": {
-    "purpose": "Live migrates a repository between machines.",
+    "purpose": "Moves a repository to another machine with a short stop.",
     "for": ["migrate a repo", "move a repository to another machine"],
     "notFor": [],
     "questions": [
       "migrate a repo",
       "move a repository to another machine",
-      "live migrate the app",
+      "move the app to a new machine",
       "relocate a repo to a new server",
-      "transfer a repo with no downtime"
+      "transfer a repo with a short stop"
     ],
     "heldOut": [4],
-    "aiDescription": "Live migrates a repository between machines.",
+    "aiDescription": "Moves a repository to another machine with a short stop.",
     "cliOnly": null,
     "sources": [
       {

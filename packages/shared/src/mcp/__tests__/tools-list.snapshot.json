@@ -2425,7 +2425,7 @@
         },
         "checkpoint": {
           "type": "boolean",
-          "description": "Create CRIU checkpoint on source before forking (capture process memory state for restore on fork)"
+          "description": "Create CRIU checkpoint on source before forking (capture process memory state). The memory image is put back on the fork only when nothing has run on its disk since"
         },
         "immutable": {
           "type": "boolean",
@@ -2689,7 +2689,7 @@
         },
         "checkpoint": {
           "type": "boolean",
-          "description": "CRIU live migration: capture and restore process memory state"
+          "description": "Not accepted for now: the app starts fresh from its disk on the target"
         },
         "delta_base": {
           "type": "string",
@@ -2841,7 +2841,7 @@
         },
         "checkpoint": {
           "type": "boolean",
-          "description": "Create CRIU checkpoint before backup (captures process memory state for live migration)"
+          "description": "Create CRIU checkpoint before the copy (captures process memory state). The memory image is put back only when nothing has run on the disk since"
         },
         "force": {
           "type": "boolean",

@@ -57,7 +57,7 @@ A strategy binds a destination, a schedule and a mode. `backup schedule` deploys
 | `rdc repo push <repo> --to <machine>` | Copy to another machine as a backup artifact |
 | `rdc repo pull <repo>@<machine> --from <machine>` | Pull from another machine; `--up` starts it |
 | `rdc repo migrate <repo> --to <machine>` | Move a repository and update DNS |
-| `--checkpoint` | On push, pull or migrate: keep process memory state |
+| `--checkpoint` | On push: keep process memory state. Migrate does not take it for now |
 | `--provision <provider>` | Create the destination at a cloud provider |
 | `--bwlimit <limit>` | Limit transfer bandwidth, such as `10M` |
 | `--skip-dns` | On migrate: leave DNS unchanged |

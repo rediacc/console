@@ -32,7 +32,7 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 |--------|--------|
 | `--to <remote>`, `--to-machine <machine>` | Destination. A storage name is refused |
 | `--provision <provider>` | Create the target through a cloud provider if missing |
-| `--checkpoint` | Create a CRIU checkpoint first, for containers labelled `rediacc.checkpoint=true` |
+| `--checkpoint` | Create a CRIU checkpoint first, for containers labelled `rediacc.checkpoint=true`. The memory image is put back only when nothing has run on the disk since; otherwise the app starts from its disk, and rdc says so |
 | `--force` | Override an existing backup |
 | `--bwlimit <limit>` | Transfer cap, such as `10M` |
 | `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Choose the base image or block-delta strategy explicitly |
@@ -66,7 +66,7 @@ Migration transfers in two phases, a bulk copy while the repository runs and a b
 | Option | Effect |
 |--------|--------|
 | `--provision <provider>` | Create the target through a provider such as `hetzner` or `linode` |
-| `--checkpoint` | Move process memory too |
+| `--checkpoint` | Not accepted for now. The app starts fresh from its disk on the target |
 | `--skip-dns` | Skip updating DNS records |
 | `--bwlimit`, `--delta-base`, `--strategy` | As for push |
 

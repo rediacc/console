@@ -112,7 +112,7 @@ rdc repo push <repo>:<tag> --to <target>
 rdc backup restore <repo>:<tag>@<target> --as <repo> -m <target> --up
 ```
 
-## Quick-start: Live migration with CRIU
+## Quick-start: Copy or move to another machine
 
 ```bash
 # Checkpoint + push (captures process memory + disk state, source keeps running).
@@ -120,9 +120,12 @@ rdc backup restore <repo>:<tag>@<target> --as <repo> -m <target> --up
 rdc repo push <repo> --to <target> --checkpoint
 rdc backup restore <repo>@<target> --as <repo> -m <target> --up
 
-# Or move the repo outright (two-phase, minimal downtime, placement follows)
-rdc repo migrate <repo> --to <target> --checkpoint
+# Or move the repo outright (two-phase, minimal downtime, placement follows).
+# migrate does not take --checkpoint for now: the app starts fresh from its disk.
+rdc repo migrate <repo> --to <target>
 ```
+
+The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so.
 
 ## Quick-start: Same-machine fork with CRIU
 

@@ -7,7 +7,7 @@ order: 2
 language: pt
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "335b3f9d4a9561e5"
+sourceHash: "d3fa2ea5701ede50"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3230,9 +3230,9 @@ rdc repo migrate <ref> [options]
 
 - migrate a repo
 - move a repository to another machine
-- live migrate the app
+- move the app to a new machine
 - relocate a repo to a new server
-- transfer a repo with no downtime
+- transfer a repo with a short stop
 
 **{{t:cliReference.cardLabels.for}}**
 

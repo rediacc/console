@@ -40,9 +40,9 @@ services:
         condition: service_healthy
 ```
 
-### Live migration with CRIU checkpoint
+### Copy to another machine with a CRIU checkpoint
 
-CRIU (Checkpoint/Restore In Userspace) captures running process memory state. The process resumes on the target exactly where it left off — in-memory variables, open connections, counters all preserved.
+CRIU (Checkpoint/Restore In Userspace) captures running process memory state. The process resumes on the target where it left off, with its in-memory variables, timers and open files. Network connections do not survive, so the app has to connect again.
 
 ```bash
 # Checkpoint labeled containers + push (captures process memory + disk state).
@@ -51,8 +51,11 @@ rdc repo push <repo> --to <target> --checkpoint
 rdc backup restore <repo>@<target> --as <repo> -m <target> --up
 
 # Or move the repo outright: two-phase rsync, brief cutover, placement follows.
-rdc repo migrate <repo> --to <target> --checkpoint
+# migrate does not take --checkpoint for now: the app starts fresh from its disk.
+rdc repo migrate <repo> --to <target>
 ```
+
+**When it is put back**: The memory image is put back only when nothing has run on the disk since it was taken. Otherwise the app starts from its disk, and rdc says so.
 
 **What's preserved**: Process memory, open file descriptors, in-memory variables, timers. The app continues from the exact instruction where it was checkpointed.
 

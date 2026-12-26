@@ -281,6 +281,15 @@ describe('repo migrate — source disposition (R3)', () => {
   });
 });
 
+describe('repo migrate --checkpoint', () => {
+  it('is refused before a server is created or anything is sent', async () => {
+    const run = migrateRepo('shop', { to: 'm2', checkpoint: true, provision: 'hetzner' });
+    await expect(run).rejects.toBeInstanceOf(ValidationError);
+    await expect(run).rejects.toThrow('does not take --checkpoint for now');
+    expect(h.order).toEqual([]);
+  });
+});
+
 describe('repo migrate --provision: the license contact (N32)', () => {
   it('asks before the server is created, and a no creates none', async () => {
     await migrateRepo('shop', { to: 'm2', provision: 'hetzner' });
