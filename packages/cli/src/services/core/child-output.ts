@@ -6,17 +6,18 @@
  */
 
 import type { ChildProcess } from 'node:child_process';
+import { currentRequestContext, writeStderr, writeStdout } from './request-context.js';
 
 type OutputStream = 'stdout' | 'stderr';
 
-/** The stdio entry of a child whose output belongs on `stream`. */
+/** The stdio entry of a child whose output belongs on `stream`. Inside a dispatch it belongs to the request, never to the server's own terminal. */
 export function childOutput(stream: OutputStream): number | 'pipe' {
-  if (process[stream].isTTY !== true) return 'pipe';
+  if (currentRequestContext() || process[stream].isTTY !== true) return 'pipe';
   return stream === 'stdout' ? 1 : 2;
 }
 
 /** Pass on what a child started with {@link childOutput} prints; `stdout` names where its stdout belongs. */
 export function passOnOutput(child: ChildProcess, stdout: OutputStream = 'stdout'): void {
-  child.stdout?.on('data', (chunk: Buffer) => process[stdout].write(chunk));
-  child.stderr?.on('data', (chunk: Buffer) => process.stderr.write(chunk));
+  child.stdout?.on('data', stdout === 'stdout' ? writeStdout : writeStderr);
+  child.stderr?.on('data', writeStderr);
 }

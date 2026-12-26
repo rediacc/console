@@ -99,11 +99,6 @@ ALLOWED: dict[str, Allowed] = {
         "BLOCKER: vscode connect, list, cleanup and check edit the local SSH config and launch a"
         " local VS Code; the contract marks all four proxyCapable false, so none runs in a dispatch",
     ),
-    "services/core/child-output.ts": Allowed(
-        1,
-        "BLOCKER: the bytes of a child process (docker, the renet build, the host setup) are passed on"
-        " as they come; only commands that work on this computer start one, never a dispatch",
-    ),
     "templates/embedded.generated.ts": Allowed(
         1,
         "BLOCKER: the matches are inside generated template text (a Node server shipped to"
