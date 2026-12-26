@@ -63,7 +63,8 @@ from rediacc_ci.well_known import RELEASES_ORIGIN
 HOMEBREW_FORMULA_PATH = "Formula/rediacc-cli.rb"
 
 # The formula said "MIT" for software under the Rediacc Source License. Homebrew's word for a licence that has no SPDX name; not in the twin.
-LICENSE_SED = "s/^( *)license .*$/\\1license :cannot_represent/"
+LICENSE_LINE = "license :cannot_represent"
+LICENSE_SED = "s/^( *)license .*$/\\1%s/" % LICENSE_LINE
 
 # `.ci/config/constants.sh:200`: `${RELEASES_BASE_URL:-https://releases.rediacc.com}`,
 # so the environment still wins.
