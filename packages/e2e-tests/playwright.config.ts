@@ -103,9 +103,9 @@ export default test.defineConfig({
       ? []
       : [{ name: 'test-12', testMatch: ['12a-*.test.ts', '12b-*.test.ts', '12d-*.test.ts'] }]),
     { name: 'test-13', testMatch: '13-*.test.ts' },
-    // 13b (live CRIU fork checkpoint, console#440) is genuinely distro-sensitive (CRIU availability + kernel interaction), so it rides the FULL_INTEGRATION
-    // legs only. On those legs CRIU_EXPECTED=1 flips its "CRIU absent" guard from
-    // a silent skip into a failure (prove-the-instrument).
+    // 13b (live fork of a running repository, console#440; a fork with the memory of the app is refused in this version) rides the FULL_INTEGRATION
+    // legs only. On those legs CRIU_EXPECTED=1 also asks that `renet setup` has
+    // installed CRIU (prove-the-instrument); the suite itself never skips.
     ...(process.env.CI && process.env.FULL_INTEGRATION !== '1'
       ? []
       : [{ name: 'test-13b', testMatch: '13b-*.test.ts' }]),

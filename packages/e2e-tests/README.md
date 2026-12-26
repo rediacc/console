@@ -16,8 +16,8 @@ Suites are selected per CI job by the `playwright.*.config.ts` files. Which conf
 
 ## Leg-gated suites (run in CI, but not on every leg)
 
-- **12a/12b/12d (full-integration composition) + 13b (live CRIU fork)** run only on
-the `FULL_INTEGRATION` legs of E2E Workers (`ubuntu-24.04` + `fedora-43`; `ct-tests.yml` matrix `include`). Composition logic is distro-agnostic, so two legs — one apt-family, one rpm-family — are the honest floor. On those legs `CRIU_EXPECTED=1` turns 13b's "CRIU absent" guard from a silent skip into a hard failure. **Locally (no `CI`) all of these always run**, so they can never
+- **12a/12b/12d (full-integration composition) + 13b (live fork)** run only on
+the `FULL_INTEGRATION` legs of E2E Workers (`ubuntu-24.04` + `fedora-43`; `ct-tests.yml` matrix `include`). Composition logic is distro-agnostic, so two legs — one apt-family, one rpm-family — are the honest floor. On those legs `CRIU_EXPECTED=1` makes a worker without CRIU a failure of 13b. The memory of containers is refused in this version, so no suite needs CRIU and none skips without it. **Locally (no `CI`) all of these always run**, so they can never
 go dark on a developer machine.
 
 ## Deliberately not in CI

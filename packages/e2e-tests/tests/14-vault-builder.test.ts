@@ -10,6 +10,7 @@ import {
 import { e2eRepoGuid } from '../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../src/utils/renet-functions/types';
+import { expectMemoryRefused } from '../src/utils/savedMemory';
 import { VaultBuilder } from '../src/utils/vault/VaultBuilder';
 
 /**
@@ -207,20 +208,28 @@ test.describe('VaultBuilder with Renet @bridge @vault', () => {
     expectRan(runner, result);
   });
 
-  test('push with checkpoint flag should work', async () => {
+  test('push with checkpoint flag should be refused, and send nothing', async () => {
+    // A repository of its own: the pushes above may have left the other one on the second worker.
+    const own = await licensedRepository(runner);
     const vault = new VaultBuilder()
       .withFunction('backup_push')
       .withTeam(TEST_TEAM)
-      .withRepository(guid, TEST_REPOSITORY_NAME)
+      .withRepository(own, TEST_REPOSITORY_NAME)
       .withMachine(DEFAULT_WORKER_1_IP, TEST_USER, DEFAULT_DATASTORE_PATH)
       .withPushParams({
         destinationType: 'machine',
+        to: DEFAULT_WORKER_2_IP,
         checkpoint: true,
       });
 
     const result = await runner.pushWithVault(vault);
-    expectRan(runner, result);
-    // Checkpoint flag should be processed without errors
+    // The flag has come from the vault to the command, which is what refuses it.
+    expectMemoryRefused(runner, result, 'push');
+    const arrived = await runner.executeOnWorker2(
+      `sudo find ${DEFAULT_DATASTORE_PATH}/ -maxdepth 2 -name "${own}*" 2>/dev/null; true`
+    );
+    expect(arrived.code, runner.getCombinedOutput(arrived)).toBe(0);
+    expect(arrived.stdout.trim()).toBe('');
   });
 
   test('pull with grand param should work', async () => {

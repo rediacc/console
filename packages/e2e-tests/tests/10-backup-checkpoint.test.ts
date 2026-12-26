@@ -3,6 +3,7 @@ import { DEFAULT_DATASTORE_PATH } from '../src/constants';
 import { e2eRepoGuid } from '../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../src/utils/renet-functions/types';
+import { expectMemoryRefused, savedMemoryOf } from '../src/utils/savedMemory';
 
 /**
  * A repository with no licence is refused with exit 10 (LICENSE_REQUIRED) before any command is built, and that refusal passes a syntax check while running nothing.
@@ -11,6 +12,19 @@ import type { ExecResult } from '../src/utils/renet-functions/types';
 function expectRan(runner: RenetFunctionsTestRunner, result: ExecResult): void {
   expect(result.code, runner.getCombinedOutput(result)).not.toBe(10);
   expect(runner.hasValidCommandSyntax(result), runner.getCombinedOutput(result)).toBe(true);
+}
+
+/**
+ * The memory of containers is neither saved nor put back in this version (see src/utils/savedMemory.ts).
+ * The call reaches renet's own command, which refuses it with its own text, and saves nothing in the volume.
+ */
+async function expectCheckpointRefused(
+  runner: RenetFunctionsTestRunner,
+  result: ExecResult,
+  repository: string
+): Promise<void> {
+  expectMemoryRefused(runner, result, 'checkpoint');
+  expect(await savedMemoryOf(runner, DEFAULT_DATASTORE_PATH, repository)).toEqual([]);
 }
 
 /** License a fresh repository on the runner's target, so the calls below reach the function itself. */
@@ -25,13 +39,13 @@ async function licensedRepository(runner: RenetFunctionsTestRunner): Promise<str
  * Backup/Checkpoint Operations Tests
  *
  * Tests push, pull, and checkpoint functions.
- * These functions handle data transfer between machines and state preservation.
+ * Push and pull transfer data between machines. The checkpoint functions are refused in this version, whatever they are asked for.
  *
  * Functions tested:
  * - backup_push (push repository to remote machine or storage)
  * - backup_pull (pull repository from remote machine or storage)
- * - checkpoint_create
- * - checkpoint_restore
+ * - checkpoint_create (refused)
+ * - checkpoint_restore (refused)
  *
  * Note: checkpoint_list, checkpoint_info, checkpoint_delete are not implemented in Go.
  * Available checkpoint functions: checkpoint_create, checkpoint_restore, checkpoint_validate, checkpoint_cleanup, checkpoint_check_compat
@@ -68,21 +82,21 @@ test.describe('Checkpoint Operations @bridge', () => {
     testRepo = await licensedRepository(runner);
   });
 
-  test('checkpoint_create should not have shell syntax errors', async () => {
+  test('checkpoint_create should be refused, and not for a syntax error', async () => {
     const result = await runner.checkpointCreate(testRepo, checkpointName, DEFAULT_DATASTORE_PATH);
-    expectRan(runner, result);
+    await expectCheckpointRefused(runner, result, testRepo);
   });
 
-  test('checkpoint_restore should not have shell syntax errors', async () => {
+  test('checkpoint_restore should be refused, and not for a syntax error', async () => {
     const result = await runner.checkpointRestore(testRepo, checkpointName, DEFAULT_DATASTORE_PATH);
-    expectRan(runner, result);
+    await expectCheckpointRefused(runner, result, testRepo);
   });
 });
 
 /**
  * Checkpoint Lifecycle Tests
  *
- * Tests the checkpoint create/restore lifecycle.
+ * Tests that no step of the checkpoint create/restore lifecycle gets anywhere: a second try is refused like the first.
  * Note: checkpoint_list, checkpoint_info, checkpoint_delete are not implemented in Go.
  */
 test.describe
@@ -98,19 +112,19 @@ test.describe
       repositoryName = await licensedRepository(runner);
     });
 
-    test('1. checkpoint_create: create first checkpoint', async () => {
+    test('1. checkpoint_create: the first checkpoint is refused', async () => {
       const result = await runner.checkpointCreate(repositoryName, checkpoint1, datastorePath);
-      expectRan(runner, result);
+      await expectCheckpointRefused(runner, result, repositoryName);
     });
 
-    test('2. checkpoint_create: create second checkpoint', async () => {
+    test('2. checkpoint_create: the second checkpoint is refused', async () => {
       const result = await runner.checkpointCreate(repositoryName, checkpoint2, datastorePath);
-      expectRan(runner, result);
+      await expectCheckpointRefused(runner, result, repositoryName);
     });
 
-    test('3. checkpoint_restore: restore to checkpoint1', async () => {
+    test('3. checkpoint_restore: a restore to checkpoint1 is refused', async () => {
       const result = await runner.checkpointRestore(repositoryName, checkpoint1, datastorePath);
-      expectRan(runner, result);
+      await expectCheckpointRefused(runner, result, repositoryName);
     });
   });
 
@@ -138,9 +152,9 @@ test.describe('Backup/Checkpoint Error Handling @bridge', () => {
     expectRan(runner, result);
   });
 
-  test('restore nonexistent checkpoint should handle gracefully', async () => {
+  test('restore nonexistent checkpoint should be refused like any other', async () => {
     const result = await runner.checkpointRestore(repo, 'nonexistent-ckpt', DEFAULT_DATASTORE_PATH);
-    expectRan(runner, result);
+    await expectCheckpointRefused(runner, result, repo);
   });
 });
 
@@ -173,7 +187,7 @@ test.describe('Multi-Machine Backup Operations @bridge @multi-machine', () => {
 /**
  * Checkpoint Naming Tests
  *
- * Tests various checkpoint name formats.
+ * Tests that no format of a checkpoint name gets around the refusal.
  */
 test.describe('Checkpoint Naming @bridge', () => {
   let runner: RenetFunctionsTestRunner;
@@ -184,33 +198,33 @@ test.describe('Checkpoint Naming @bridge', () => {
     repositoryName = await licensedRepository(runner);
   });
 
-  test('checkpoint with timestamp name should work', async () => {
+  test('checkpoint with timestamp name should be refused', async () => {
     const name = `ckpt-${new Date().toISOString().replaceAll(/[:.]/g, '-')}`;
     const result = await runner.checkpointCreate(repositoryName, name, DEFAULT_DATASTORE_PATH);
-    expectRan(runner, result);
+    await expectCheckpointRefused(runner, result, repositoryName);
   });
 
-  test('checkpoint with simple name should work', async () => {
+  test('checkpoint with simple name should be refused', async () => {
     const result = await runner.checkpointCreate(
       repositoryName,
       'daily-backup',
       DEFAULT_DATASTORE_PATH
     );
-    expectRan(runner, result);
+    await expectCheckpointRefused(runner, result, repositoryName);
   });
 
-  test('checkpoint with version name should work', async () => {
+  test('checkpoint with version name should be refused', async () => {
     const result = await runner.checkpointCreate(repositoryName, 'v1.0.0', DEFAULT_DATASTORE_PATH);
-    expectRan(runner, result);
+    await expectCheckpointRefused(runner, result, repositoryName);
   });
 
-  test('checkpoint with underscores should work', async () => {
+  test('checkpoint with underscores should be refused', async () => {
     const result = await runner.checkpointCreate(
       repositoryName,
       'pre_release_v2',
       DEFAULT_DATASTORE_PATH
     );
-    expectRan(runner, result);
+    await expectCheckpointRefused(runner, result, repositoryName);
   });
 });
 
