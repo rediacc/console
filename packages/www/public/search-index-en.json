@@ -988,8 +988,8 @@
   {
     "id": "search-1085",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/en/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -9419,7 +9419,7 @@
   {
     "id": "search-18508",
     "content": "What the server can and cannot do",
-    "body": "| The server can | The server cannot | |---|---| | See config ids, teams, version numbers, timestamps, blob sizes, field counts and types, and client IP addresses | See machine, repository or storage names (they are blinded) or any config value | | See the number of sealed parts of a config (each machine, repository and AI provider is a part of its own, and so are settings and keys), and so see that a part was added or removed | See the name of a part | | Refuse, delay or delete configs and their history | Serve one config's content as another's, or edit it, without the device detecting it | | Serve an old version to a device that never saw a newer one | Serve the CLI a version older than one it already saw | | Hide a version from you, or keep a copy of one you erased | Pass one version off as another |",
+    "body": "| The server can | The server cannot | |---|---| | See config ids, teams, version numbers, timestamps, blob sizes, field counts and types, and client IP addresses | See machine, repository or storage names (they are blinded) or any config value | | See the number of sealed parts of a config (each machine, repository and AI provider is a part of its own, and so are settings and keys), and so see that a part was added or removed | See the name of a part | | Refuse, delay or delete configs and their history | Serve one config's content as another's, or edit it, without the device detecting it | | Serve an old version to a device that never saw a newer one | Serve the CLI a version older than one it already saw | | Hide a version from its owner, or keep a copy of an erased one | Pass one version off as another |",
     "excerpt": "| The server can | The server cannot | |---|---| | See config ids, teams, version numbers, timestamps, blob sizes, field counts and types, and client...",
     "category": "Documentation",
     "page": "/en/docs/config-storage-security",
@@ -11605,7 +11605,7 @@
   {
     "id": "search-18702",
     "content": "Incident Response: Investigate, Declare and Preserve Evidence",
-    "excerpt": "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour, 72 hour and one month clocks, and export it with rdc.",
+    "excerpt": "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour and 72 hour clocks, and export it with rdc.",
     "category": "Documentation",
     "page": "/en/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -11614,8 +11614,8 @@
   },
   {
     "id": "search-18703",
-    "content": "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour, 72 hour and one month clocks, and export it with rdc.",
-    "excerpt": "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour, 72 hour and one month c...",
+    "content": "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour and 72 hour clocks, and export it with rdc.",
+    "excerpt": "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour and 72 hour clocks, and...",
     "category": "Documentation",
     "page": "/en/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -12745,8 +12745,8 @@
   {
     "id": "search-18804",
     "content": "Breach Notification",
-    "body": "On paid plans, Incident Response records network flow data for chosen repositories, supplies an investigation timeline, and starts the 24-hour, 72-hour and one-month clocks when an incident is declared. Flow records show volume and destination, not content. Whether a breach is notifiable, and what is filed, stays the controller's judgement. See Incident Reports.",
-    "excerpt": "On paid plans, Incident Response records network flow data for chosen repositories, supplies an investigation timeline, and starts the 24-hour, 72-hou...",
+    "body": "On paid plans, Incident Response records network flow data for chosen repositories, supplies an investigation timeline, and starts the 24-hour and 72-hour clocks when an incident is declared. The month for the final report counts from the notification. Flow records show volume and destination, not content. Whether a breach is notifiable, and what is filed, stays the controller's judgement. See Incident Reports.",
+    "excerpt": "On paid plans, Incident Response records network flow data for chosen repositories, supplies an investigation timeline, and starts the 24-hour and 72-...",
     "category": "Documentation",
     "page": "/en/docs/legal-gdpr",
     "fragment": "breach-notification",
@@ -13068,7 +13068,7 @@
   {
     "id": "search-18833",
     "content": "NIS2",
-    "body": "Directive (EU) 2022/2555 covers \"essential\" and \"important\" entities. | Requirement | Rediacc capability | |-------------|--------------------| | Risk management (Art. 21) | Per-repository encryption at rest, per-repository isolation, SSH-only machine access, audit log. | | Incident handling (Art. 21(2)(b)) | On paid plans, per-repository network flow records at a level chosen per repository, and an investigation timeline. Flow records show volume and destination, not content. | | Business continuity (Art. 21(2)(c)) | rdc repo push and rdc repo pull to encrypted backup destinations, and forks for rollback. | | Supply chain (Art. 21(2)(d)) | Repository data stays on the customer's machines, except hosted backups and what the hosted command service and the AI chat read. Hosted backups are stored encrypted at Cloudflare, a US company. Rediacc's account service remains a supplier, unless the customer runs it. With Rediacc AI, Anthropic is a further supplier in the chain. | | Network security (Art. 21(2)(e)) | One Docker daemon and network per repository. | | Encryption (Art. 21(2)(h)) | Every repository encrypted at rest with its own key. Config store encrypted on the client. | | Access control (Art. 21(2)(i)) | SSH keys, scoped API tokens with IP binding, optional two-factor authentication. | | Incident reporting (Art. 23) | Declaring an incident starts the 24-hour, 72-hour and one-month clocks. |",
+    "body": "Directive (EU) 2022/2555 covers \"essential\" and \"important\" entities. | Requirement | Rediacc capability | |-------------|--------------------| | Risk management (Art. 21) | Per-repository encryption at rest, per-repository isolation, SSH-only machine access, audit log. | | Incident handling (Art. 21(2)(b)) | On paid plans, per-repository network flow records at a level chosen per repository, and an investigation timeline. Flow records show volume and destination, not content. | | Business continuity (Art. 21(2)(c)) | rdc repo push and rdc repo pull to encrypted backup destinations, and forks for rollback. | | Supply chain (Art. 21(2)(d)) | Repository data stays on the customer's machines, except hosted backups and what the hosted command service and the AI chat read. Hosted backups are stored encrypted at Cloudflare, a US company. Rediacc's account service remains a supplier, unless the customer runs it. With Rediacc AI, Anthropic is a further supplier in the chain. | | Network security (Art. 21(2)(e)) | One Docker daemon and network per repository. | | Encryption (Art. 21(2)(h)) | Every repository encrypted at rest with its own key. Config store encrypted on the client. | | Access control (Art. 21(2)(i)) | SSH keys, scoped API tokens with IP binding, optional two-factor authentication. | | Incident reporting (Art. 23) | Declaring an incident starts the 24-hour and 72-hour clocks. The month for the final report counts from the notification. |",
     "excerpt": "Directive (EU) 2022/2555 covers \"essential\" and \"important\" entities. | Requirement | Rediacc capability | |-------------|--------------------| | Risk...",
     "category": "Documentation",
     "page": "/en/docs/legal-nis2-dora",

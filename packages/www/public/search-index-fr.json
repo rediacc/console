@@ -988,8 +988,8 @@
   {
     "id": "search-1749",
     "content": "Quand un incident survient",
-    "body": "L'Article 23 de NIS2 fixe trois échéances : une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final sous un mois. Le compte à rebours tourne pendant que l'équipe est encore en train de rétablir le service. L'arbitrage habituel consiste à choisir entre restaurer pour servir les clients et figer pour conserver les preuves. Une copie supprime cet arbitrage : forkez le dépôt compromis pour conserver son état à des fins d'analyse, et remettez le service en route à côté à partir de la dernière sauvegarde saine. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures, 72 heures et un mois, et Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF (Rapports d'incident). Les enregistrements de flux réseau montrent le volume et la destination, pas le contenu (Forensique).",
-    "excerpt": "L'Article 23 de NIS2 fixe trois échéances : une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final sous un mois. Le co...",
+    "body": "L'Article 23 de NIS2 fixe trois échéances : une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final sous un mois à compter de cette notification. Le compte à rebours tourne pendant que l'équipe est encore en train de rétablir le service. L'arbitrage habituel consiste à choisir entre restaurer pour servir les clients et figer pour conserver les preuves. Une copie supprime cet arbitrage : forkez le dépôt compromis pour conserver son état à des fins d'analyse, et remettez le service en route à côté à partir de la dernière sauvegarde saine. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures et 72 heures, et le mois pour le rapport final court à partir de la notification. Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF (Rapports d'incident). Les enregistrements de flux réseau montrent le volume et la destination, pas le contenu (Forensique).",
+    "excerpt": "L'Article 23 de NIS2 fixe trois échéances : une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final sous un mois à comp...",
     "category": "Blog",
     "page": "/fr/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -11605,7 +11605,7 @@
   {
     "id": "search-27170",
     "content": "Réponse aux incidents : enquêter, déclarer et préserver les preuves",
-    "excerpt": "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures, 72 heures et un mois, et exportez-le avec rdc.",
+    "excerpt": "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures et 72 heures, et exportez-le avec rdc.",
     "category": "Documentation",
     "page": "/fr/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -11614,8 +11614,8 @@
   },
   {
     "id": "search-27171",
-    "content": "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures, 72 heures et un mois, et exportez-le avec rdc.",
-    "excerpt": "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures, 7...",
+    "content": "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures et 72 heures, et exportez-le avec rdc.",
+    "excerpt": "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures et...",
     "category": "Documentation",
     "page": "/fr/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -12745,7 +12745,7 @@
   {
     "id": "search-27272",
     "content": "Notification de violation",
-    "body": "Sur les forfaits payants, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation et lance les horloges de 24 heures, 72 heures et un mois lorsqu'un incident est déclaré. Les enregistrements de flux montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir Rapports d'incident.",
+    "body": "Sur les forfaits payants, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation et lance les horloges de 24 heures et 72 heures lorsqu'un incident est déclaré. Le mois pour le rapport final court à partir de la notification. Les enregistrements de flux montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir Rapports d'incident.",
     "excerpt": "Sur les forfaits payants, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation e...",
     "category": "Documentation",
     "page": "/fr/docs/legal-gdpr",
@@ -13068,7 +13068,7 @@
   {
     "id": "search-27301",
     "content": "NIS2",
-    "body": "La Directive (UE) 2022/2555 couvre les entités « essentielles » et « importantes ». | Exigence | Capacité de Rediacc | |-------------|--------------------| | Gestion des risques (art. 21) | Chiffrement au repos par dépôt, isolation par dépôt, accès aux machines uniquement par SSH, journal d'audit. | | Gestion des incidents (art. 21(2)(b)) | Sur les forfaits payants, enregistrements de flux réseau par dépôt à un niveau choisi pour chaque dépôt, et chronologie d'investigation. Les enregistrements de flux montrent le volume et la destination, pas le contenu. | | Continuité des activités (art. 21(2)(c)) | rdc repo push et rdc repo pull vers des destinations de sauvegarde chiffrées, et forks pour le retour arrière. | | Chaîne d'approvisionnement (art. 21(2)(d)) | Les données des dépôts restent sur les machines du client, à l'exception des sauvegardes hébergées et de ce que lisent le service de commandes hébergé et le chat IA. Les sauvegardes hébergées sont stockées chiffrées chez Cloudflare, une entreprise américaine. Le service de comptes de Rediacc reste un fournisseur, sauf si le client l'exploite lui-même. Avec Rediacc AI, Anthropic est un fournisseur de plus dans la chaîne. | | Sécurité réseau (art. 21(2)(e)) | Un daemon Docker et un réseau par dépôt. | | Chiffrement (art. 21(2)(h)) | Chaque dépôt chiffré au repos avec sa propre clé. Stockage de configuration chiffré côté client. | | Contrôle d'accès (art. 21(2)(i)) | Clés SSH, tokens d'API limités avec liaison à l'IP, authentification à deux facteurs facultative. | | Notification des incidents (art. 23) | Déclarer un incident lance les horloges de 24 heures, 72 heures et un mois. |",
+    "body": "La Directive (UE) 2022/2555 couvre les entités « essentielles » et « importantes ». | Exigence | Capacité de Rediacc | |-------------|--------------------| | Gestion des risques (art. 21) | Chiffrement au repos par dépôt, isolation par dépôt, accès aux machines uniquement par SSH, journal d'audit. | | Gestion des incidents (art. 21(2)(b)) | Sur les forfaits payants, enregistrements de flux réseau par dépôt à un niveau choisi pour chaque dépôt, et chronologie d'investigation. Les enregistrements de flux montrent le volume et la destination, pas le contenu. | | Continuité des activités (art. 21(2)(c)) | rdc repo push et rdc repo pull vers des destinations de sauvegarde chiffrées, et forks pour le retour arrière. | | Chaîne d'approvisionnement (art. 21(2)(d)) | Les données des dépôts restent sur les machines du client, à l'exception des sauvegardes hébergées et de ce que lisent le service de commandes hébergé et le chat IA. Les sauvegardes hébergées sont stockées chiffrées chez Cloudflare, une entreprise américaine. Le service de comptes de Rediacc reste un fournisseur, sauf si le client l'exploite lui-même. Avec Rediacc AI, Anthropic est un fournisseur de plus dans la chaîne. | | Sécurité réseau (art. 21(2)(e)) | Un daemon Docker et un réseau par dépôt. | | Chiffrement (art. 21(2)(h)) | Chaque dépôt chiffré au repos avec sa propre clé. Stockage de configuration chiffré côté client. | | Contrôle d'accès (art. 21(2)(i)) | Clés SSH, tokens d'API limités avec liaison à l'IP, authentification à deux facteurs facultative. | | Notification des incidents (art. 23) | Déclarer un incident lance les horloges de 24 heures et 72 heures. Le mois pour le rapport final court à partir de la notification. |",
     "excerpt": "La Directive (UE) 2022/2555 couvre les entités « essentielles » et « importantes ». | Exigence | Capacité de Rediacc | |-------------|----------------...",
     "category": "Documentation",
     "page": "/fr/docs/legal-nis2-dora",

@@ -988,8 +988,8 @@
   {
     "id": "search-2413",
     "content": "Quando si verifica un incidente",
-    "body": "L'articolo 23 di NIS2 fissa tre scadenze: un preallarme entro 24 ore, una notifica entro 72 ore e una relazione finale entro un mese. L'orologio corre mentre il team sta ancora ripristinando il servizio. Il compromesso abituale è ripristinare per servire i clienti, oppure congelare tutto per conservare le prove. Una copia elimina il compromesso: fai il fork del repository compromesso per conservarne lo stato per l'analisi, e rimetti in piedi il servizio dall'ultimo backup pulito accanto a esso. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore, delle 72 ore e di un mese, e Rediacc genera le tre relazioni previste a partire dalle prove registrate, come JSON firmato, STIX 2.1 o PDF (Report sugli incidenti). I record dei flussi di rete mostrano volume e destinazione, non il contenuto (Analisi forense).",
-    "excerpt": "L'articolo 23 di NIS2 fissa tre scadenze: un preallarme entro 24 ore, una notifica entro 72 ore e una relazione finale entro un mese. L'orologio corre...",
+    "body": "L'articolo 23 di NIS2 fissa tre scadenze: un preallarme entro 24 ore, una notifica entro 72 ore e una relazione finale entro un mese da tale notifica. L'orologio corre mentre il team sta ancora ripristinando il servizio. Il compromesso abituale è ripristinare per servire i clienti, oppure congelare tutto per conservare le prove. Una copia elimina il compromesso: fai il fork del repository compromesso per conservarne lo stato per l'analisi, e rimetti in piedi il servizio dall'ultimo backup pulito accanto a esso. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore e delle 72 ore, e il mese per la relazione finale decorre dalla notifica. Rediacc genera le tre relazioni previste a partire dalle prove registrate, come JSON firmato, STIX 2.1 o PDF (Report sugli incidenti). I record dei flussi di rete mostrano volume e destinazione, non il contenuto (Analisi forense).",
+    "excerpt": "L'articolo 23 di NIS2 fissa tre scadenze: un preallarme entro 24 ore, una notifica entro 72 ore e una relazione finale entro un mese da tale notifica....",
     "category": "Blog",
     "page": "/it/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -11605,7 +11605,7 @@
   {
     "id": "search-35638",
     "content": "Risposta agli incidenti: indagare, dichiarare e preservare le prove",
-    "excerpt": "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore, 72 ore e un mese, ed esportalo con rdc.",
+    "excerpt": "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore e 72 ore, ed esportalo con rdc.",
     "category": "Documentation",
     "page": "/it/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -11614,8 +11614,8 @@
   },
   {
     "id": "search-35639",
-    "content": "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore, 72 ore e un mese, ed esportalo con rdc.",
-    "excerpt": "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore, 72 ore e un mes...",
+    "content": "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore e 72 ore, ed esportalo con rdc.",
+    "excerpt": "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore e 72 ore, ed esp...",
     "category": "Documentation",
     "page": "/it/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -12745,7 +12745,7 @@
   {
     "id": "search-35740",
     "content": "Notifica di violazione",
-    "body": "Nei piani a pagamento, la risposta agli incidenti registra i dati dei flussi di rete per i repository scelti, fornisce una timeline dell'indagine e avvia i timer di 24 ore, 72 ore e un mese quando viene dichiarato un incidente. Un record di flusso mostra volume e destinazione, non il contenuto. Stabilire se una violazione sia notificabile, e cosa venga presentato, resta una valutazione del titolare del trattamento. Vedi Report di incidente.",
+    "body": "Nei piani a pagamento, la risposta agli incidenti registra i dati dei flussi di rete per i repository scelti, fornisce una timeline dell'indagine e avvia i timer di 24 ore e 72 ore quando viene dichiarato un incidente. Il mese per il report finale decorre dalla notifica. Un record di flusso mostra volume e destinazione, non il contenuto. Stabilire se una violazione sia notificabile, e cosa venga presentato, resta una valutazione del titolare del trattamento. Vedi Report di incidente.",
     "excerpt": "Nei piani a pagamento, la risposta agli incidenti registra i dati dei flussi di rete per i repository scelti, fornisce una timeline dell'indagine e av...",
     "category": "Documentation",
     "page": "/it/docs/legal-gdpr",
@@ -13068,7 +13068,7 @@
   {
     "id": "search-35769",
     "content": "NIS2",
-    "body": "La Direttiva (UE) 2022/2555 riguarda i soggetti \"essenziali\" e \"importanti\". | Requisito | Funzionalità di Rediacc | |-------------|--------------------| | Gestione del rischio (art. 21) | Cifratura a riposo per repository, isolamento per repository, accesso alle macchine solo via SSH, registro di audit. | | Gestione degli incidenti (art. 21(2)(b)) | Nei piani a pagamento, record dei flussi di rete per repository a un livello scelto per ciascun repository, e una timeline dell'indagine. Un record di flusso mostra volume e destinazione, non il contenuto. | | Continuità operativa (art. 21(2)(c)) | rdc repo push e rdc repo pull verso destinazioni di backup cifrate, e fork per il rollback. | | Catena di fornitura (art. 21(2)(d)) | I dati dei repository restano sulle macchine del cliente, tranne i backup ospitati e ciò che leggono il servizio di comandi ospitato e la chat IA. I backup in hosting sono archiviati cifrati presso Cloudflare, un'azienda statunitense. Il servizio account di Rediacc resta un fornitore, a meno che non lo gestisca il cliente. Con Rediacc AI, Anthropic è un ulteriore fornitore nella catena. | | Sicurezza di rete (art. 21(2)(e)) | Un daemon Docker e una rete per repository. | | Cifratura (art. 21(2)(h)) | Ogni repository cifrato a riposo con una propria chiave. Archivio di configurazione cifrato sul client. | | Controllo degli accessi (art. 21(2)(i)) | Chiavi SSH, token API con ambito e vincolo all'IP, autenticazione a due fattori facoltativa. | | Notifica degli incidenti (art. 23) | Dichiarare un incidente avvia i timer di 24 ore, 72 ore e un mese. |",
+    "body": "La Direttiva (UE) 2022/2555 riguarda i soggetti \"essenziali\" e \"importanti\". | Requisito | Funzionalità di Rediacc | |-------------|--------------------| | Gestione del rischio (art. 21) | Cifratura a riposo per repository, isolamento per repository, accesso alle macchine solo via SSH, registro di audit. | | Gestione degli incidenti (art. 21(2)(b)) | Nei piani a pagamento, record dei flussi di rete per repository a un livello scelto per ciascun repository, e una timeline dell'indagine. Un record di flusso mostra volume e destinazione, non il contenuto. | | Continuità operativa (art. 21(2)(c)) | rdc repo push e rdc repo pull verso destinazioni di backup cifrate, e fork per il rollback. | | Catena di fornitura (art. 21(2)(d)) | I dati dei repository restano sulle macchine del cliente, tranne i backup ospitati e ciò che leggono il servizio di comandi ospitato e la chat IA. I backup in hosting sono archiviati cifrati presso Cloudflare, un'azienda statunitense. Il servizio account di Rediacc resta un fornitore, a meno che non lo gestisca il cliente. Con Rediacc AI, Anthropic è un ulteriore fornitore nella catena. | | Sicurezza di rete (art. 21(2)(e)) | Un daemon Docker e una rete per repository. | | Cifratura (art. 21(2)(h)) | Ogni repository cifrato a riposo con una propria chiave. Archivio di configurazione cifrato sul client. | | Controllo degli accessi (art. 21(2)(i)) | Chiavi SSH, token API con ambito e vincolo all'IP, autenticazione a due fattori facoltativa. | | Notifica degli incidenti (art. 23) | Dichiarare un incidente avvia i timer di 24 ore e 72 ore. Il mese per il report finale decorre dalla notifica. |",
     "excerpt": "La Direttiva (UE) 2022/2555 riguarda i soggetti \"essenziali\" e \"importanti\". | Requisito | Funzionalità di Rediacc | |-------------|------------------...",
     "category": "Documentation",
     "page": "/it/docs/legal-nis2-dora",

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.3
 language: pt
-sourceHash: "bad31ff484d9a90e"
-sourceCommit: "429bac36f3b90020cb173cc57ba6d4b618fcf02a"
+sourceHash: "2a70d2b640cfd757"
+sourceCommit: "3ace9296975c166eb7e31923b58d5001022835e8"
 ---
 
 # Segurança do armazenamento de configuração

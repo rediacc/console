@@ -988,8 +988,8 @@
   {
     "id": "search-3741",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/ro/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-52290",
     "content": "Răspunsul la incidente: investigare, declarare și păstrarea dovezilor",
-    "excerpt": "Deschideți o investigație pentru un depozit sau un sistem, verificați dovezile, declarați un incident pentru a le îngheța și a porni termenele de 24 de ore, 72 de ore și o lună și exportați totul cu rdc.",
+    "excerpt": "Deschideți o investigație pentru un depozit sau un sistem, verificați dovezile, declarați un incident pentru a le îngheța și a porni termenele de 24 de ore și 72 de ore și exportați totul cu rdc.",
     "category": "Documentation",
     "page": "/ro/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,7 +8241,7 @@
   },
   {
     "id": "search-52291",
-    "content": "Deschideți o investigație pentru un depozit sau un sistem, verificați dovezile, declarați un incident pentru a le îngheța și a porni termenele de 24 de ore, 72 de ore și o lună și exportați totul cu rdc.",
+    "content": "Deschideți o investigație pentru un depozit sau un sistem, verificați dovezile, declarați un incident pentru a le îngheța și a porni termenele de 24 de ore și 72 de ore și exportați totul cu rdc.",
     "excerpt": "Deschideți o investigație pentru un depozit sau un sistem, verificați dovezile, declarați un incident pentru a le îngheța și a porni termenele de 24 d...",
     "category": "Documentation",
     "page": "/ro/docs/incident-response",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-52392",
     "content": "Notificarea încălcărilor",
-    "body": "În planurile plătite, Răspunsul la incidente înregistrează date despre fluxurile de rețea pentru depozitele alese, oferă o cronologie a investigației și pornește cronometrele de 24 de ore, 72 de ore și o lună când este declarat un incident. Înregistrările de flux arată volumul și destinația, nu conținutul. Dacă o încălcare trebuie notificată și ce se depune rămân la aprecierea operatorului. Vedeți Rapoarte de incident.",
+    "body": "În planurile plătite, Răspunsul la incidente înregistrează date despre fluxurile de rețea pentru depozitele alese, oferă o cronologie a investigației și pornește cronometrele de 24 de ore și 72 de ore când este declarat un incident. Luna pentru raportul final se calculează de la notificare. Înregistrările de flux arată volumul și destinația, nu conținutul. Dacă o încălcare trebuie notificată și ce se depune rămân la aprecierea operatorului. Vedeți Rapoarte de incident.",
     "excerpt": "În planurile plătite, Răspunsul la incidente înregistrează date despre fluxurile de rețea pentru depozitele alese, oferă o cronologie a investigației...",
     "category": "Documentation",
     "page": "/ro/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-52421",
     "content": "NIS2",
-    "body": "Directiva (UE) 2022/2555 vizează entitățile „esențiale” și „importante”. | Cerință | Capabilitatea Rediacc | |-------------|--------------------| | Gestionarea riscurilor (art. 21) | Criptare în repaus pentru fiecare depozit, izolare pentru fiecare depozit, acces la sisteme doar prin SSH, jurnal de audit. | | Gestionarea incidentelor (art. 21 alin. (2) lit. (b)) | La planurile plătite, înregistrări ale fluxurilor de rețea pentru fiecare depozit, la un nivel ales pentru fiecare, și o cronologie pentru investigație. Înregistrările fluxurilor arată volumul și destinația, nu conținutul. | | Continuitatea activității (art. 21 alin. (2) lit. (c)) | rdc repo push și rdc repo pull către destinații de backup criptate și forkuri pentru revenire. | | Lanțul de aprovizionare (art. 21 alin. (2) lit. (d)) | Datele depozitelor rămân pe sistemele clientului, cu excepția backupurilor găzduite și a ceea ce citesc serviciul de comenzi găzduit și chatul AI. Backupurile găzduite sunt stocate criptat la Cloudflare, o companie din SUA. Serviciul de conturi Rediacc rămâne un furnizor, cu excepția cazului în care clientul îl rulează singur. Cu Rediacc AI, Anthropic este un furnizor în plus în lanț. | | Securitatea rețelei (art. 21 alin. (2) lit. (e)) | Un daemon Docker și o rețea pentru fiecare depozit. | | Criptare (art. 21 alin. (2) lit. (h)) | Fiecare depozit este criptat în repaus cu propria cheie. Spațiul de configurații este criptat pe partea de client. | | Controlul accesului (art. 21 alin. (2) lit. (i)) | Chei SSH, tokenuri API cu permisiuni limitate și legate de IP, autentificare cu doi factori opțională. | | Raportarea incidentelor (art. 23) | Declararea unui incident pornește termenele de 24 de ore, de 72 de ore și de o lună. |",
+    "body": "Directiva (UE) 2022/2555 vizează entitățile „esențiale” și „importante”. | Cerință | Capabilitatea Rediacc | |-------------|--------------------| | Gestionarea riscurilor (art. 21) | Criptare în repaus pentru fiecare depozit, izolare pentru fiecare depozit, acces la sisteme doar prin SSH, jurnal de audit. | | Gestionarea incidentelor (art. 21 alin. (2) lit. (b)) | La planurile plătite, înregistrări ale fluxurilor de rețea pentru fiecare depozit, la un nivel ales pentru fiecare, și o cronologie pentru investigație. Înregistrările fluxurilor arată volumul și destinația, nu conținutul. | | Continuitatea activității (art. 21 alin. (2) lit. (c)) | rdc repo push și rdc repo pull către destinații de backup criptate și forkuri pentru revenire. | | Lanțul de aprovizionare (art. 21 alin. (2) lit. (d)) | Datele depozitelor rămân pe sistemele clientului, cu excepția backupurilor găzduite și a ceea ce citesc serviciul de comenzi găzduit și chatul AI. Backupurile găzduite sunt stocate criptat la Cloudflare, o companie din SUA. Serviciul de conturi Rediacc rămâne un furnizor, cu excepția cazului în care clientul îl rulează singur. Cu Rediacc AI, Anthropic este un furnizor în plus în lanț. | | Securitatea rețelei (art. 21 alin. (2) lit. (e)) | Un daemon Docker și o rețea pentru fiecare depozit. | | Criptare (art. 21 alin. (2) lit. (h)) | Fiecare depozit este criptat în repaus cu propria cheie. Spațiul de configurații este criptat pe partea de client. | | Controlul accesului (art. 21 alin. (2) lit. (i)) | Chei SSH, tokenuri API cu permisiuni limitate și legate de IP, autentificare cu doi factori opțională. | | Raportarea incidentelor (art. 23) | Declararea unui incident pornește termenele de 24 de ore și de 72 de ore. Luna pentru raportul final se calculează de la notificare. |",
     "excerpt": "Directiva (UE) 2022/2555 vizează entitățile „esențiale” și „importante”. | Cerință | Capabilitatea Rediacc | |-------------|--------------------| | Ge...",
     "category": "Documentation",
     "page": "/ro/docs/legal-nis2-dora",

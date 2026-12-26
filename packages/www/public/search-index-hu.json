@@ -988,8 +988,8 @@
   {
     "id": "search-2081",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/hu/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-31120",
     "content": "Incidenskezelés: kivizsgálás, rögzítés és bizonyítékok megőrzése",
-    "excerpt": "Indítson vizsgálatot egy adattáron vagy gépen, ellenőrizze a bizonyítékokat, rögzítse az incidenst, hogy a bizonyítékok befagyjanak, és elinduljon a 24 órás, a 72 órás és az egyhónapos határidő, majd exportálja rdc-vel.",
+    "excerpt": "Indítson vizsgálatot egy adattáron vagy gépen, ellenőrizze a bizonyítékokat, rögzítse az incidenst, hogy a bizonyítékok befagyjanak, és elinduljon a 24 órás és a 72 órás határidő, majd exportálja rdc-vel.",
     "category": "Documentation",
     "page": "/hu/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,7 +8241,7 @@
   },
   {
     "id": "search-31121",
-    "content": "Indítson vizsgálatot egy adattáron vagy gépen, ellenőrizze a bizonyítékokat, rögzítse az incidenst, hogy a bizonyítékok befagyjanak, és elinduljon a 24 órás, a 72 órás és az egyhónapos határidő, majd exportálja rdc-vel.",
+    "content": "Indítson vizsgálatot egy adattáron vagy gépen, ellenőrizze a bizonyítékokat, rögzítse az incidenst, hogy a bizonyítékok befagyjanak, és elinduljon a 24 órás és a 72 órás határidő, majd exportálja rdc-vel.",
     "excerpt": "Indítson vizsgálatot egy adattáron vagy gépen, ellenőrizze a bizonyítékokat, rögzítse az incidenst, hogy a bizonyítékok befagyjanak, és elinduljon a 2...",
     "category": "Documentation",
     "page": "/hu/docs/incident-response",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-31222",
     "content": "Adatvédelmi incidens bejelentése",
-    "body": "Fizetős csomagokban az incidenskezelés rögzíti a kiválasztott adattárak hálózati forgalmi adatait, kivizsgálási idővonalat ad, és incidens bejelentésekor elindítja a 24 órás, a 72 órás és az egy hónapos órát. A forgalmi rekordok a mennyiséget és a célt mutatják, a tartalmat nem. Az adatkezelő dönti el, hogy egy incidenst be kell-e jelenteni, és mit nyújt be. Lásd Incidensjelentések.",
+    "body": "Fizetős csomagokban az incidenskezelés rögzíti a kiválasztott adattárak hálózati forgalmi adatait, kivizsgálási idővonalat ad, és incidens bejelentésekor elindítja a 24 órás és a 72 órás órát. A zárójelentés egy hónapos határideje az illetékes hatóságnak tett bejelentéstől számít. A forgalmi rekordok a mennyiséget és a célt mutatják, a tartalmat nem. Az adatkezelő dönti el, hogy egy incidenst be kell-e jelenteni, és mit nyújt be. Lásd Incidensjelentések.",
     "excerpt": "Fizetős csomagokban az incidenskezelés rögzíti a kiválasztott adattárak hálózati forgalmi adatait, kivizsgálási idővonalat ad, és incidens bejelentése...",
     "category": "Documentation",
     "page": "/hu/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-31251",
     "content": "NIS2",
-    "body": "Az (EU) 2022/2555 irányelv az „alapvető” és a „fontos” szervezetekre terjed ki. | Követelmény | A Rediacc képessége | |-------------|--------------------| | Kockázatkezelés (21. cikk) | Adattáranként titkosítás nyugalmi állapotban, adattáranként elkülönítés, gépelérés csak SSH-n, auditnapló. | | Incidenskezelés (21. cikk (2) bekezdés b) pont) | Fizetős csomagokban adattáranként hálózatifolyam-bejegyzések, adattáranként választott szinten, és vizsgálati idővonal. A folyambejegyzések a mennyiséget és a célt mutatják, a tartalmat nem. | | Üzletmenet-folytonosság (21. cikk (2) bekezdés c) pont) | rdc repo push és rdc repo pull titkosított mentési célhelyekre, valamint forkok a visszagörgetéshez. | | Ellátási lánc (21. cikk (2) bekezdés d) pont) | Az adattárak adatai az ügyfél gépein maradnak, kivéve az üzemeltetett biztonsági mentéseket és azt, amit az üzemeltetett parancsszolgáltatás és az AI-csevegés beolvas. Az üzemeltetett mentések titkosítva a Cloudflare, egy amerikai vállalat rendszerében tárolódnak. A Rediacc fiókszolgáltatása beszállító marad, hacsak nem az ügyfél üzemelteti. A Rediacc AI esetében az Anthropic további beszállító a láncban. | | Hálózatbiztonság (21. cikk (2) bekezdés e) pont) | Adattáranként egy Docker-démon és hálózat. | | Titkosítás (21. cikk (2) bekezdés h) pont) | Minden adattár nyugalmi állapotban titkosított, saját kulccsal. A konfigurációtár titkosítása a kliensoldalon történik. | | Hozzáférés-szabályozás (21. cikk (2) bekezdés i) pont) | SSH-kulcsok, hatókörrel és IP-kötéssel ellátott API-tokenek, választható kétlépcsős hitelesítés. | | Incidensbejelentés (23. cikk) | Az incidens rögzítése elindítja a 24 órás, 72 órás és egy hónapos határidőt. |",
+    "body": "Az (EU) 2022/2555 irányelv az „alapvető” és a „fontos” szervezetekre terjed ki. | Követelmény | A Rediacc képessége | |-------------|--------------------| | Kockázatkezelés (21. cikk) | Adattáranként titkosítás nyugalmi állapotban, adattáranként elkülönítés, gépelérés csak SSH-n, auditnapló. | | Incidenskezelés (21. cikk (2) bekezdés b) pont) | Fizetős csomagokban adattáranként hálózatifolyam-bejegyzések, adattáranként választott szinten, és vizsgálati idővonal. A folyambejegyzések a mennyiséget és a célt mutatják, a tartalmat nem. | | Üzletmenet-folytonosság (21. cikk (2) bekezdés c) pont) | rdc repo push és rdc repo pull titkosított mentési célhelyekre, valamint forkok a visszagörgetéshez. | | Ellátási lánc (21. cikk (2) bekezdés d) pont) | Az adattárak adatai az ügyfél gépein maradnak, kivéve az üzemeltetett biztonsági mentéseket és azt, amit az üzemeltetett parancsszolgáltatás és az AI-csevegés beolvas. Az üzemeltetett mentések titkosítva a Cloudflare, egy amerikai vállalat rendszerében tárolódnak. A Rediacc fiókszolgáltatása beszállító marad, hacsak nem az ügyfél üzemelteti. A Rediacc AI esetében az Anthropic további beszállító a láncban. | | Hálózatbiztonság (21. cikk (2) bekezdés e) pont) | Adattáranként egy Docker-démon és hálózat. | | Titkosítás (21. cikk (2) bekezdés h) pont) | Minden adattár nyugalmi állapotban titkosított, saját kulccsal. A konfigurációtár titkosítása a kliensoldalon történik. | | Hozzáférés-szabályozás (21. cikk (2) bekezdés i) pont) | SSH-kulcsok, hatókörrel és IP-kötéssel ellátott API-tokenek, választható kétlépcsős hitelesítés. | | Incidensbejelentés (23. cikk) | Az incidens rögzítése elindítja a 24 órás és a 72 órás határidőt. A zárójelentés egy hónapos határideje a bejelentéstől számít. |",
     "excerpt": "Az (EU) 2022/2555 irányelv az „alapvető” és a „fontos” szervezetekre terjed ki. | Követelmény | A Rediacc képessége | |-------------|-----------------...",
     "category": "Documentation",
     "page": "/hu/docs/legal-nis2-dora",

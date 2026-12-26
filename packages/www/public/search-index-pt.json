@@ -988,8 +988,8 @@
   {
     "id": "search-3575",
     "content": "Quando acontece um incidente",
-    "body": "O Artigo 23 da NIS2 define três prazos: um alerta precoce em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês. O relógio corre enquanto a equipa ainda está a restabelecer o serviço. O dilema habitual é restaurar para servir os clientes ou congelar para preservar provas. Uma cópia elimina o dilema: faça o fork do repositório comprometido para guardar o seu estado para análise, e reponha o serviço a partir da última cópia de segurança limpa ao lado dele. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Nos planos pagos, um incidente declarado inicia os relógios de 24 horas, 72 horas e um mês, e o Rediacc gera os três relatórios faseados a partir das provas registadas, em JSON assinado, STIX 2.1 ou PDF (Relatórios de incidentes). Os registos de fluxos de rede mostram volume e destino, não conteúdo (Análise forense).",
-    "excerpt": "O Artigo 23 da NIS2 define três prazos: um alerta precoce em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês. O relógio...",
+    "body": "O Artigo 23 da NIS2 define três prazos: um alerta precoce em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês após essa notificação. O relógio corre enquanto a equipa ainda está a restabelecer o serviço. O dilema habitual é restaurar para servir os clientes ou congelar para preservar provas. Uma cópia elimina o dilema: faça o fork do repositório comprometido para guardar o seu estado para análise, e reponha o serviço a partir da última cópia de segurança limpa ao lado dele. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Nos planos pagos, um incidente declarado inicia os relógios de 24 horas e 72 horas, e o mês para o relatório final conta a partir da notificação. O Rediacc gera os três relatórios faseados a partir das provas registadas, em JSON assinado, STIX 2.1 ou PDF (Relatórios de incidentes). Os registos de fluxos de rede mostram volume e destino, não conteúdo (Análise forense).",
+    "excerpt": "O Artigo 23 da NIS2 define três prazos: um alerta precoce em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês após essa n...",
     "category": "Blog",
     "page": "/pt/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -11605,7 +11605,7 @@
   {
     "id": "search-50457",
     "content": "Resposta a Incidentes: Investigar, Declarar e Preservar Provas",
-    "excerpt": "Abra uma investigação sobre um repositório ou máquina, verifique as provas, declare um incidente para as congelar e iniciar os relógios de 24 horas, 72 horas e um mês, e exporte-o com o rdc.",
+    "excerpt": "Abra uma investigação sobre um repositório ou máquina, verifique as provas, declare um incidente para as congelar e iniciar os relógios de 24 horas e 72 horas, e exporte-o com o rdc.",
     "category": "Documentation",
     "page": "/pt/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -11614,8 +11614,8 @@
   },
   {
     "id": "search-50458",
-    "content": "Abra uma investigação sobre um repositório ou máquina, verifique as provas, declare um incidente para as congelar e iniciar os relógios de 24 horas, 72 horas e um mês, e exporte-o com o rdc.",
-    "excerpt": "Abra uma investigação sobre um repositório ou máquina, verifique as provas, declare um incidente para as congelar e iniciar os relógios de 24 horas, 7...",
+    "content": "Abra uma investigação sobre um repositório ou máquina, verifique as provas, declare um incidente para as congelar e iniciar os relógios de 24 horas e 72 horas, e exporte-o com o rdc.",
+    "excerpt": "Abra uma investigação sobre um repositório ou máquina, verifique as provas, declare um incidente para as congelar e iniciar os relógios de 24 horas e...",
     "category": "Documentation",
     "page": "/pt/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -12745,7 +12745,7 @@
   {
     "id": "search-50559",
     "content": "Notificação de violações",
-    "body": "Nos planos pagos, a Resposta a Incidentes regista dados de fluxos de rede dos repositórios escolhidos, fornece uma linha cronológica de investigação e inicia os relógios de 24 horas, 72 horas e um mês quando um incidente é declarado. Os registos de fluxo mostram o volume e o destino, não o conteúdo. Saber se uma violação é notificável, e o que se apresenta, continua a ser uma avaliação do responsável pelo tratamento. Consulte Relatórios de Incidentes.",
+    "body": "Nos planos pagos, a Resposta a Incidentes regista dados de fluxos de rede dos repositórios escolhidos, fornece uma linha cronológica de investigação e inicia os relógios de 24 horas e 72 horas quando um incidente é declarado. O mês para o relatório final conta a partir da notificação. Os registos de fluxo mostram o volume e o destino, não o conteúdo. Saber se uma violação é notificável, e o que se apresenta, continua a ser uma avaliação do responsável pelo tratamento. Consulte Relatórios de Incidentes.",
     "excerpt": "Nos planos pagos, a Resposta a Incidentes regista dados de fluxos de rede dos repositórios escolhidos, fornece uma linha cronológica de investigação e...",
     "category": "Documentation",
     "page": "/pt/docs/legal-gdpr",
@@ -13068,7 +13068,7 @@
   {
     "id": "search-50588",
     "content": "NIS2",
-    "body": "A Diretiva (UE) 2022/2555 abrange as entidades \"essenciais\" e \"importantes\". | Requisito | Capacidade do Rediacc | |-------------|--------------------| | Gestão de riscos (art. 21.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso às máquinas apenas por SSH, registo de auditoria. | | Tratamento de incidentes (art. 21.º, n.º 2, alínea b) | Nos planos pagos, registos de fluxos de rede por repositório num nível escolhido por repositório e uma linha cronológica de investigação. Os registos de fluxo mostram o volume e o destino, não o conteúdo. | | Continuidade das atividades (art. 21.º, n.º 2, alínea c) | rdc repo push e rdc repo pull para destinos de backup encriptados, e forks para reversão. | | Cadeia de abastecimento (art. 21.º, n.º 2, alínea d) | Os dados dos repositórios ficam nas máquinas do cliente, exceto os backups alojados e o que o serviço de comandos alojado e o chat com IA leem. Os backups alojados são guardados encriptados na Cloudflare, uma empresa norte-americana. O serviço de conta do Rediacc continua a ser um fornecedor, a menos que o cliente o execute. Com a Rediacc AI, a Anthropic é mais um fornecedor na cadeia. | | Segurança das redes (art. 21.º, n.º 2, alínea e) | Um daemon Docker e uma rede por repositório. | | Encriptação (art. 21.º, n.º 2, alínea h) | Cada repositório encriptado em repouso com a sua própria chave. Armazenamento de configuração encriptado no cliente. | | Controlo de acesso (art. 21.º, n.º 2, alínea i) | Chaves SSH, tokens de API com âmbito e associação a IP, autenticação de dois fatores opcional. | | Notificação de incidentes (art. 23.º) | Declarar um incidente inicia os relógios de 24 horas, 72 horas e um mês. |",
+    "body": "A Diretiva (UE) 2022/2555 abrange as entidades \"essenciais\" e \"importantes\". | Requisito | Capacidade do Rediacc | |-------------|--------------------| | Gestão de riscos (art. 21.º) | Encriptação em repouso por repositório, isolamento por repositório, acesso às máquinas apenas por SSH, registo de auditoria. | | Tratamento de incidentes (art. 21.º, n.º 2, alínea b) | Nos planos pagos, registos de fluxos de rede por repositório num nível escolhido por repositório e uma linha cronológica de investigação. Os registos de fluxo mostram o volume e o destino, não o conteúdo. | | Continuidade das atividades (art. 21.º, n.º 2, alínea c) | rdc repo push e rdc repo pull para destinos de backup encriptados, e forks para reversão. | | Cadeia de abastecimento (art. 21.º, n.º 2, alínea d) | Os dados dos repositórios ficam nas máquinas do cliente, exceto os backups alojados e o que o serviço de comandos alojado e o chat com IA leem. Os backups alojados são guardados encriptados na Cloudflare, uma empresa norte-americana. O serviço de conta do Rediacc continua a ser um fornecedor, a menos que o cliente o execute. Com a Rediacc AI, a Anthropic é mais um fornecedor na cadeia. | | Segurança das redes (art. 21.º, n.º 2, alínea e) | Um daemon Docker e uma rede por repositório. | | Encriptação (art. 21.º, n.º 2, alínea h) | Cada repositório encriptado em repouso com a sua própria chave. Armazenamento de configuração encriptado no cliente. | | Controlo de acesso (art. 21.º, n.º 2, alínea i) | Chaves SSH, tokens de API com âmbito e associação a IP, autenticação de dois fatores opcional. | | Notificação de incidentes (art. 23.º) | Declarar um incidente inicia os relógios de 24 horas e 72 horas. O mês para o relatório final conta a partir da notificação. |",
     "excerpt": "A Diretiva (UE) 2022/2555 abrange as entidades \"essenciais\" e \"importantes\". | Requisito | Capacidade do Rediacc | |-------------|--------------------...",
     "category": "Documentation",
     "page": "/pt/docs/legal-nis2-dora",

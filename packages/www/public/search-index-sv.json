@@ -988,8 +988,8 @@
   {
     "id": "search-4405",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/sv/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-60758",
     "content": "Incidenthantering: utred, deklarera och säkra bevis",
-    "excerpt": "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar, 72 timmar och en månad, och exportera med rdc.",
+    "excerpt": "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar och 72 timmar, och exportera med rdc.",
     "category": "Documentation",
     "page": "/sv/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-60759",
-    "content": "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar, 72 timmar och en månad, och exportera med rdc.",
-    "excerpt": "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar, 72...",
+    "content": "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar och 72 timmar, och exportera med rdc.",
+    "excerpt": "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar och...",
     "category": "Documentation",
     "page": "/sv/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-60860",
     "content": "Anmälan av personuppgiftsincident",
-    "body": "I betalda planer registrerar Incident Response data om nätverksflöden för valda repositoryn, ger en tidslinje för utredningen och startar klockorna på 24 timmar, 72 timmar och en månad när en incident deklareras. Flödesposterna visar volym och mål, inte innehåll. Om en incident måste anmälas, och vad som lämnas in, är fortfarande den personuppgiftsansvariges bedömning. Se Incidentrapporter.",
+    "body": "I betalda planer registrerar Incident Response data om nätverksflöden för valda repositoryn, ger en tidslinje för utredningen och startar klockorna på 24 timmar och 72 timmar när en incident deklareras. Månaden för slutrapporten räknas från anmälan. Flödesposterna visar volym och mål, inte innehåll. Om en incident måste anmälas, och vad som lämnas in, är fortfarande den personuppgiftsansvariges bedömning. Se Incidentrapporter.",
     "excerpt": "I betalda planer registrerar Incident Response data om nätverksflöden för valda repositoryn, ger en tidslinje för utredningen och startar klockorna på...",
     "category": "Documentation",
     "page": "/sv/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-60889",
     "content": "NIS2",
-    "body": "Direktiv (EU) 2022/2555 omfattar \"väsentliga\" och \"viktiga\" entiteter. | Krav | Funktion i Rediacc | |-------------|--------------------| | Riskhantering (art. 21) | Kryptering i vila per repository, isolering per repository, åtkomst till maskiner endast via SSH, granskningslogg. | | Incidenthantering (art. 21.2 b) | I betalda planer poster över nätverksflöden per repository, på en nivå som väljs för varje repository, och en tidslinje för utredningen. Flödesposterna visar volym och destination, inte innehåll. | | Driftskontinuitet (art. 21.2 c) | rdc repo push och rdc repo pull till krypterade mål för säkerhetskopior, och forkar för återgång. | | Leveranskedjan (art. 21.2 d) | Repositoryts data stannar på kundens maskiner, utom säkerhetskopiorna hos Rediacc och det som den hostade kommandotjänsten och AI-chatten läser. Säkerhetskopiorna hos Rediacc lagras krypterade hos Cloudflare, ett amerikanskt företag. Rediaccs kontotjänst är fortfarande en leverantör, om inte kunden driver den själv. Med Rediacc AI är Anthropic ytterligare en leverantör i kedjan. | | Nätverkssäkerhet (art. 21.2 e) | En Docker-daemon och ett nätverk per repository. | | Kryptering (art. 21.2 h) | Varje repository är krypterat i vila med en egen nyckel. Konfigurationslagret krypteras hos klienten. | | Åtkomstkontroll (art. 21.2 i) | SSH-nycklar, API-tokens med avgränsade behörigheter och IP-bindning, valfri tvåfaktorsautentisering. | | Incidentrapportering (art. 23) | När en incident deklareras startar klockorna för 24 timmar, 72 timmar och en månad. |",
+    "body": "Direktiv (EU) 2022/2555 omfattar \"väsentliga\" och \"viktiga\" entiteter. | Krav | Funktion i Rediacc | |-------------|--------------------| | Riskhantering (art. 21) | Kryptering i vila per repository, isolering per repository, åtkomst till maskiner endast via SSH, granskningslogg. | | Incidenthantering (art. 21.2 b) | I betalda planer poster över nätverksflöden per repository, på en nivå som väljs för varje repository, och en tidslinje för utredningen. Flödesposterna visar volym och destination, inte innehåll. | | Driftskontinuitet (art. 21.2 c) | rdc repo push och rdc repo pull till krypterade mål för säkerhetskopior, och forkar för återgång. | | Leveranskedjan (art. 21.2 d) | Repositoryts data stannar på kundens maskiner, utom säkerhetskopiorna hos Rediacc och det som den hostade kommandotjänsten och AI-chatten läser. Säkerhetskopiorna hos Rediacc lagras krypterade hos Cloudflare, ett amerikanskt företag. Rediaccs kontotjänst är fortfarande en leverantör, om inte kunden driver den själv. Med Rediacc AI är Anthropic ytterligare en leverantör i kedjan. | | Nätverkssäkerhet (art. 21.2 e) | En Docker-daemon och ett nätverk per repository. | | Kryptering (art. 21.2 h) | Varje repository är krypterat i vila med en egen nyckel. Konfigurationslagret krypteras hos klienten. | | Åtkomstkontroll (art. 21.2 i) | SSH-nycklar, API-tokens med avgränsade behörigheter och IP-bindning, valfri tvåfaktorsautentisering. | | Incidentrapportering (art. 23) | När en incident deklareras startar klockorna för 24 timmar och 72 timmar. Månaden för slutrapporten räknas från anmälan. |",
     "excerpt": "Direktiv (EU) 2022/2555 omfattar \"väsentliga\" och \"viktiga\" entiteter. | Krav | Funktion i Rediacc | |-------------|--------------------| | Riskhanter...",
     "category": "Documentation",
     "page": "/sv/docs/legal-nis2-dora",

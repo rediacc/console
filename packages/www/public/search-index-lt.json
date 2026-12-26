@@ -988,8 +988,8 @@
   {
     "id": "search-2911",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/lt/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-41705",
     "content": "Reagavimas į incidentus: tyrimas, paskelbimas ir įrodymų išsaugojimas",
-    "excerpt": "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų, 72 valandų ir vieno mėnesio terminai, ir eksportuokite su rdc.",
+    "excerpt": "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų ir 72 valandų terminai, ir eksportuokite su rdc.",
     "category": "Documentation",
     "page": "/lt/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-41706",
-    "content": "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų, 72 valandų ir vieno mėnesio terminai, ir eksportuokite su rdc.",
-    "excerpt": "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų, 72 valandų ir...",
+    "content": "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų ir 72 valandų terminai, ir eksportuokite su rdc.",
+    "excerpt": "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų ir 72 valandų t...",
     "category": "Documentation",
     "page": "/lt/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-41807",
     "content": "Pranešimas apie pažeidimą",
-    "body": "Mokamuose planuose funkcija Incident Response įrašo pasirinktų saugyklų tinklo srautų duomenis, pateikia tyrimo eigą laiko tvarka ir, paskelbus incidentą, paleidžia 24 valandų, 72 valandų ir vieno mėnesio laikmačius. Srautų įrašai rodo duomenų kiekį ir paskirtį, bet ne turinį. Ar apie pažeidimą reikia pranešti ir kas pateikiama, sprendžia duomenų valdytojas. Žr. Incidentų ataskaitos.",
+    "body": "Mokamuose planuose funkcija Incident Response įrašo pasirinktų saugyklų tinklo srautų duomenis, pateikia tyrimo eigą laiko tvarka ir, paskelbus incidentą, paleidžia 24 valandų ir 72 valandų laikmačius. Galutinės ataskaitos mėnuo skaičiuojamas nuo pranešimo. Srautų įrašai rodo duomenų kiekį ir paskirtį, bet ne turinį. Ar apie pažeidimą reikia pranešti ir kas pateikiama, sprendžia duomenų valdytojas. Žr. Incidentų ataskaitos.",
     "excerpt": "Mokamuose planuose funkcija Incident Response įrašo pasirinktų saugyklų tinklo srautų duomenis, pateikia tyrimo eigą laiko tvarka ir, paskelbus incide...",
     "category": "Documentation",
     "page": "/lt/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-41836",
     "content": "NIS2",
-    "body": "Direktyva (ES) 2022/2555 taikoma „esminiams“ ir „svarbiems“ subjektams. | Reikalavimas | Rediacc galimybė | |-------------|--------------------| | Rizikos valdymas (21 str.) | Kiekvienos saugyklos šifravimas saugant, saugyklų izoliavimas, prieiga prie įrenginio tik per SSH, audito žurnalas. | | Incidentų valdymas (21 str. 2 d. b p.) | Mokamuose planuose kiekvienos saugyklos tinklo srauto įrašai kiekvienai saugyklai pasirinktu lygiu ir tyrimo laiko juosta. Srauto įrašai rodo apimtį ir paskirties vietą, o ne turinį. | | Veiklos tęstinumas (21 str. 2 d. c p.) | rdc repo push ir rdc repo pull į šifruotas atsarginių kopijų paskirties vietas bei atšakos grįžimui atgal. | | Tiekimo grandinė (21 str. 2 d. d p.) | Saugyklų duomenys lieka kliento įrenginiuose, išskyrus debesijos atsargines kopijas ir tai, ką perskaito debesijos komandų paslauga ir DI pokalbis. Debesijos atsarginės kopijos saugomos užšifruotos pas JAV įmonę Cloudflare. Rediacc paskyrų paslauga lieka tiekėju, nebent klientas ją paleidžia pats. Naudojant Rediacc AI, Anthropic yra dar vienas tiekėjas grandinėje. | | Tinklo saugumas (21 str. 2 d. e p.) | Po vieną Docker demoną ir tinklą kiekvienai saugyklai. | | Šifravimas (21 str. 2 d. h p.) | Kiekviena saugykla saugant šifruojama savo raktu. Konfigūracijų duomenų saugykla šifruojama kliento pusėje. | | Prieigos kontrolė (21 str. 2 d. i p.) | SSH raktai, apibrėžtos srities API žetonai su IP susiejimu, pasirenkamas dviejų veiksnių autentifikavimas. | | Pranešimas apie incidentus (23 str.) | Paskelbus incidentą, pradedami skaičiuoti 24 valandų, 72 valandų ir vieno mėnesio terminai. |",
+    "body": "Direktyva (ES) 2022/2555 taikoma „esminiams“ ir „svarbiems“ subjektams. | Reikalavimas | Rediacc galimybė | |-------------|--------------------| | Rizikos valdymas (21 str.) | Kiekvienos saugyklos šifravimas saugant, saugyklų izoliavimas, prieiga prie įrenginio tik per SSH, audito žurnalas. | | Incidentų valdymas (21 str. 2 d. b p.) | Mokamuose planuose kiekvienos saugyklos tinklo srauto įrašai kiekvienai saugyklai pasirinktu lygiu ir tyrimo laiko juosta. Srauto įrašai rodo apimtį ir paskirties vietą, o ne turinį. | | Veiklos tęstinumas (21 str. 2 d. c p.) | rdc repo push ir rdc repo pull į šifruotas atsarginių kopijų paskirties vietas bei atšakos grįžimui atgal. | | Tiekimo grandinė (21 str. 2 d. d p.) | Saugyklų duomenys lieka kliento įrenginiuose, išskyrus debesijos atsargines kopijas ir tai, ką perskaito debesijos komandų paslauga ir DI pokalbis. Debesijos atsarginės kopijos saugomos užšifruotos pas JAV įmonę Cloudflare. Rediacc paskyrų paslauga lieka tiekėju, nebent klientas ją paleidžia pats. Naudojant Rediacc AI, Anthropic yra dar vienas tiekėjas grandinėje. | | Tinklo saugumas (21 str. 2 d. e p.) | Po vieną Docker demoną ir tinklą kiekvienai saugyklai. | | Šifravimas (21 str. 2 d. h p.) | Kiekviena saugykla saugant šifruojama savo raktu. Konfigūracijų duomenų saugykla šifruojama kliento pusėje. | | Prieigos kontrolė (21 str. 2 d. i p.) | SSH raktai, apibrėžtos srities API žetonai su IP susiejimu, pasirenkamas dviejų veiksnių autentifikavimas. | | Pranešimas apie incidentus (23 str.) | Paskelbus incidentą, pradedami skaičiuoti 24 valandų ir 72 valandų terminai. Galutinės ataskaitos mėnuo skaičiuojamas nuo pranešimo. |",
     "excerpt": "Direktyva (ES) 2022/2555 taikoma „esminiams“ ir „svarbiems“ subjektams. | Reikalavimas | Rediacc galimybė | |-------------|--------------------| | Riz...",
     "category": "Documentation",
     "page": "/lt/docs/legal-nis2-dora",

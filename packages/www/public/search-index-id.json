@@ -988,8 +988,8 @@
   {
     "id": "search-2247",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/id/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-33237",
     "content": "Respons Insiden: Selidiki, Nyatakan, dan Amankan Bukti",
-    "excerpt": "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam, 72 jam, dan satu bulan, lalu ekspor dengan rdc.",
+    "excerpt": "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam dan 72 jam, lalu ekspor dengan rdc.",
     "category": "Documentation",
     "page": "/id/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-33238",
-    "content": "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam, 72 jam, dan satu bulan, lalu ekspor dengan rdc.",
-    "excerpt": "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam, 72 jam, dan satu bulan...",
+    "content": "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam dan 72 jam, lalu ekspor dengan rdc.",
+    "excerpt": "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam dan 72 jam, lalu ekspor...",
     "category": "Documentation",
     "page": "/id/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-33339",
     "content": "Pemberitahuan pelanggaran",
-    "body": "Pada paket berbayar, Incident Response merekam data aliran jaringan untuk repositori yang dipilih, menyediakan lini masa investigasi, dan memulai penghitung waktu 24 jam, 72 jam, dan satu bulan saat insiden dinyatakan. Catatan aliran menunjukkan volume dan tujuan, bukan isinya. Apakah suatu pelanggaran wajib diberitahukan, dan apa yang dilaporkan, tetap menjadi penilaian pengendali. Lihat Laporan Insiden.",
+    "body": "Pada paket berbayar, Incident Response merekam data aliran jaringan untuk repositori yang dipilih, menyediakan lini masa investigasi, dan memulai penghitung waktu 24 jam dan 72 jam saat insiden dinyatakan. Jangka satu bulan untuk laporan akhir dihitung sejak pemberitahuan. Catatan aliran menunjukkan volume dan tujuan, bukan isinya. Apakah suatu pelanggaran wajib diberitahukan, dan apa yang dilaporkan, tetap menjadi penilaian pengendali. Lihat Laporan Insiden.",
     "excerpt": "Pada paket berbayar, Incident Response merekam data aliran jaringan untuk repositori yang dipilih, menyediakan lini masa investigasi, dan memulai peng...",
     "category": "Documentation",
     "page": "/id/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-33368",
     "content": "NIS2",
-    "body": "Directive (EU) 2022/2555 mencakup entitas \"esensial\" dan \"penting\". | Persyaratan | Kemampuan Rediacc | |-------------|--------------------| | Manajemen risiko (Art. 21) | Enkripsi saat disimpan per repositori, isolasi per repositori, akses mesin hanya lewat SSH, log audit. | | Penanganan insiden (Art. 21(2)(b)) | Pada paket berbayar, catatan aliran jaringan per repositori pada tingkat yang dipilih per repositori, dan lini masa investigasi. Catatan aliran menunjukkan volume dan tujuan, bukan isi. | | Kelangsungan bisnis (Art. 21(2)(c)) | rdc repo push dan rdc repo pull ke tujuan cadangan terenkripsi, serta fork untuk rollback. | | Rantai pasok (Art. 21(2)(d)) | Data repositori tetap di mesin pelanggan, kecuali cadangan yang di-hosting serta apa yang dibaca layanan perintah yang di-hosting dan obrolan AI. Cadangan yang di-hosting disimpan terenkripsi di Cloudflare, sebuah perusahaan AS. Layanan akun Rediacc tetap merupakan pemasok, kecuali pelanggan menjalankannya sendiri. Dengan Rediacc AI, Anthropic adalah pemasok tambahan dalam rantai tersebut. | | Keamanan jaringan (Art. 21(2)(e)) | Satu daemon Docker dan satu jaringan per repositori. | | Enkripsi (Art. 21(2)(h)) | Setiap repositori dienkripsi saat disimpan dengan kuncinya sendiri. Penyimpanan konfigurasi dienkripsi di klien. | | Kontrol akses (Art. 21(2)(i)) | Kunci SSH, token API bercakupan terbatas dengan pengikatan IP, autentikasi dua faktor opsional. | | Pelaporan insiden (Art. 23) | Pernyataan insiden memulai penghitung waktu 24 jam, 72 jam, dan satu bulan. |",
+    "body": "Directive (EU) 2022/2555 mencakup entitas \"esensial\" dan \"penting\". | Persyaratan | Kemampuan Rediacc | |-------------|--------------------| | Manajemen risiko (Art. 21) | Enkripsi saat disimpan per repositori, isolasi per repositori, akses mesin hanya lewat SSH, log audit. | | Penanganan insiden (Art. 21(2)(b)) | Pada paket berbayar, catatan aliran jaringan per repositori pada tingkat yang dipilih per repositori, dan lini masa investigasi. Catatan aliran menunjukkan volume dan tujuan, bukan isi. | | Kelangsungan bisnis (Art. 21(2)(c)) | rdc repo push dan rdc repo pull ke tujuan cadangan terenkripsi, serta fork untuk rollback. | | Rantai pasok (Art. 21(2)(d)) | Data repositori tetap di mesin pelanggan, kecuali cadangan yang di-hosting serta apa yang dibaca layanan perintah yang di-hosting dan obrolan AI. Cadangan yang di-hosting disimpan terenkripsi di Cloudflare, sebuah perusahaan AS. Layanan akun Rediacc tetap merupakan pemasok, kecuali pelanggan menjalankannya sendiri. Dengan Rediacc AI, Anthropic adalah pemasok tambahan dalam rantai tersebut. | | Keamanan jaringan (Art. 21(2)(e)) | Satu daemon Docker dan satu jaringan per repositori. | | Enkripsi (Art. 21(2)(h)) | Setiap repositori dienkripsi saat disimpan dengan kuncinya sendiri. Penyimpanan konfigurasi dienkripsi di klien. | | Kontrol akses (Art. 21(2)(i)) | Kunci SSH, token API bercakupan terbatas dengan pengikatan IP, autentikasi dua faktor opsional. | | Pelaporan insiden (Art. 23) | Pernyataan insiden memulai penghitung waktu 24 jam dan 72 jam. Jangka satu bulan untuk laporan akhir dihitung sejak pemberitahuan. |",
     "excerpt": "Directive (EU) 2022/2555 mencakup entitas \"esensial\" dan \"penting\". | Persyaratan | Kemampuan Rediacc | |-------------|--------------------| | Manajem...",
     "category": "Documentation",
     "page": "/id/docs/legal-nis2-dora",

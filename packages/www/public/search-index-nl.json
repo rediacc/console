@@ -988,8 +988,8 @@
   {
     "id": "search-3243",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/nl/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-45939",
     "content": "Incidentrespons: onderzoeken, melden en bewijs bewaren",
-    "excerpt": "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur, 72 uur en één maand te starten, en exporteer het met rdc.",
+    "excerpt": "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur en 72 uur te starten, en exporteer het met rdc.",
     "category": "Documentation",
     "page": "/nl/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-45940",
-    "content": "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur, 72 uur en één maand te starten, en exporteer het met rdc.",
-    "excerpt": "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur, 72 uur...",
+    "content": "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur en 72 uur te starten, en exporteer het met rdc.",
+    "excerpt": "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur en 72 u...",
     "category": "Documentation",
     "page": "/nl/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-46041",
     "content": "Melding van inbreuken",
-    "body": "Bij betaalde abonnementen registreert Incident Response netwerkstroomgegevens voor gekozen repository's, levert het een tijdlijn voor onderzoek en start het de klokken van 24 uur, 72 uur en één maand wanneer een incident wordt gemeld. Stroomrecords tonen omvang en bestemming, niet de inhoud. Of een inbreuk gemeld moet worden en wat wordt ingediend, blijft het oordeel van de verwerkingsverantwoordelijke. Zie Incidentrapporten.",
+    "body": "Bij betaalde abonnementen registreert Incident Response netwerkstroomgegevens voor gekozen repository's, levert het een tijdlijn voor onderzoek en start het de klokken van 24 uur en 72 uur wanneer een incident wordt gemeld. De maand voor het eindverslag telt vanaf de melding aan de bevoegde instantie. Stroomrecords tonen omvang en bestemming, niet de inhoud. Of een inbreuk gemeld moet worden en wat wordt ingediend, blijft het oordeel van de verwerkingsverantwoordelijke. Zie Incidentrapporten.",
     "excerpt": "Bij betaalde abonnementen registreert Incident Response netwerkstroomgegevens voor gekozen repository's, levert het een tijdlijn voor onderzoek en sta...",
     "category": "Documentation",
     "page": "/nl/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-46070",
     "content": "NIS2",
-    "body": "Richtlijn (EU) 2022/2555 geldt voor “essentiële” en “belangrijke” entiteiten. | Eis | Wat Rediacc biedt | |-------------|--------------------| | Risicobeheer (art. 21) | Versleuteling in rust per repository, isolatie per repository, toegang tot machines alleen via SSH, auditlogboek. | | Incidentenbehandeling (art. 21(2)(b)) | Bij betaalde abonnementen: records van netwerkstromen per repository op een per repository gekozen niveau, en een tijdlijn voor onderzoek. Stroomrecords tonen volume en bestemming, niet de inhoud. | | Bedrijfscontinuïteit (art. 21(2)(c)) | rdc repo push en rdc repo pull naar versleutelde back-upbestemmingen, en forks om terug te draaien. | | Toeleveringsketen (art. 21(2)(d)) | Repositorygegevens blijven op de machines van de klant, behalve gehoste back-ups en wat de gehoste opdrachtdienst en de AI-chat lezen. Gehoste back-ups worden versleuteld opgeslagen bij Cloudflare, een Amerikaans bedrijf. De accountdienst van Rediacc blijft een leverancier, tenzij de klant die dienst zelf draait. Bij Rediacc AI is Anthropic een verdere leverancier in de keten. | | Netwerkbeveiliging (art. 21(2)(e)) | Eén Docker-daemon en netwerk per repository. | | Versleuteling (art. 21(2)(h)) | Elke repository is in rust versleuteld met een eigen sleutel. De configuratieopslag wordt op de client versleuteld. | | Toegangscontrole (art. 21(2)(i)) | SSH-sleutels, API-tokens met beperkte rechten en IP-binding, optionele tweefactorauthenticatie. | | Incidentmelding (art. 23) | Het melden van een incident start de klokken van 24 uur, 72 uur en één maand. |",
+    "body": "Richtlijn (EU) 2022/2555 geldt voor “essentiële” en “belangrijke” entiteiten. | Eis | Wat Rediacc biedt | |-------------|--------------------| | Risicobeheer (art. 21) | Versleuteling in rust per repository, isolatie per repository, toegang tot machines alleen via SSH, auditlogboek. | | Incidentenbehandeling (art. 21(2)(b)) | Bij betaalde abonnementen: records van netwerkstromen per repository op een per repository gekozen niveau, en een tijdlijn voor onderzoek. Stroomrecords tonen volume en bestemming, niet de inhoud. | | Bedrijfscontinuïteit (art. 21(2)(c)) | rdc repo push en rdc repo pull naar versleutelde back-upbestemmingen, en forks om terug te draaien. | | Toeleveringsketen (art. 21(2)(d)) | Repositorygegevens blijven op de machines van de klant, behalve gehoste back-ups en wat de gehoste opdrachtdienst en de AI-chat lezen. Gehoste back-ups worden versleuteld opgeslagen bij Cloudflare, een Amerikaans bedrijf. De accountdienst van Rediacc blijft een leverancier, tenzij de klant die dienst zelf draait. Bij Rediacc AI is Anthropic een verdere leverancier in de keten. | | Netwerkbeveiliging (art. 21(2)(e)) | Eén Docker-daemon en netwerk per repository. | | Versleuteling (art. 21(2)(h)) | Elke repository is in rust versleuteld met een eigen sleutel. De configuratieopslag wordt op de client versleuteld. | | Toegangscontrole (art. 21(2)(i)) | SSH-sleutels, API-tokens met beperkte rechten en IP-binding, optionele tweefactorauthenticatie. | | Incidentmelding (art. 23) | Het melden van een incident start de klokken van 24 uur en 72 uur. De maand voor het eindverslag telt vanaf de melding aan de bevoegde instantie. |",
     "excerpt": "Richtlijn (EU) 2022/2555 geldt voor “essentiële” en “belangrijke” entiteiten. | Eis | Wat Rediacc biedt | |-------------|--------------------| | Risic...",
     "category": "Documentation",
     "page": "/nl/docs/legal-nis2-dora",

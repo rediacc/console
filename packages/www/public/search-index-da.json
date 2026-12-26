@@ -988,8 +988,8 @@
   {
     "id": "search-587",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/da/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-12067",
     "content": "Hændelseshåndtering: undersøg, erklær og bevar beviser",
-    "excerpt": "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer, 72 timer og en måned, og eksportér det hele med rdc.",
+    "excerpt": "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer og 72 timer, og eksportér det hele med rdc.",
     "category": "Documentation",
     "page": "/da/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-12068",
-    "content": "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer, 72 timer og en måned, og eksportér det hele med rdc.",
-    "excerpt": "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer, 72 ti...",
+    "content": "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer og 72 timer, og eksportér det hele med rdc.",
+    "excerpt": "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer og 72...",
     "category": "Documentation",
     "page": "/da/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-12169",
     "content": "Anmeldelse af brud",
-    "body": "På betalte planer registrerer Hændelseshåndtering data om netværksflows for valgte repositories, leverer en tidslinje til undersøgelsen og starter urene på 24 timer, 72 timer og en måned, når en hændelse erklæres. Flowdata viser mængde og destination, ikke indhold. Om et brud skal anmeldes, og hvad der indberettes, afgør den dataansvarlige. Se Hændelsesrapporter.",
+    "body": "På betalte planer registrerer Hændelseshåndtering data om netværksflows for valgte repositories, leverer en tidslinje til undersøgelsen og starter urene på 24 timer og 72 timer, når en hændelse erklæres. Måneden for den endelige rapport regnes fra underretningen. Flowdata viser mængde og destination, ikke indhold. Om et brud skal anmeldes, og hvad der indberettes, afgør den dataansvarlige. Se Hændelsesrapporter.",
     "excerpt": "På betalte planer registrerer Hændelseshåndtering data om netværksflows for valgte repositories, leverer en tidslinje til undersøgelsen og starter ure...",
     "category": "Documentation",
     "page": "/da/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-12198",
     "content": "NIS2",
-    "body": "Direktiv (EU) 2022/2555 omfatter ”væsentlige” og ”vigtige” enheder. | Krav | Det kan Rediacc | |-------------|--------------------| | Risikostyring (art. 21) | Kryptering i hvile pr. repository, isolation pr. repository, adgang til maskinen kun via SSH, revisionslog. | | Håndtering af hændelser (art. 21, stk. 2, litra b) | På betalte planer: poster om netværksflows pr. repository på et niveau, der vælges pr. repository, og en tidslinje til undersøgelsen. Flowposter viser mængde og destination, ikke indhold. | | Driftskontinuitet (art. 21, stk. 2, litra c) | rdc repo push og rdc repo pull til krypterede destinationer for sikkerhedskopier, og forks til tilbagerulning. | | Forsyningskæde (art. 21, stk. 2, litra d) | Repository-data bliver på kundens maskiner, bortset fra hostede sikkerhedskopier og det, som den hostede kommandotjeneste og AI-chatten læser. Hostede sikkerhedskopier gemmes krypteret hos Cloudflare, en amerikansk virksomhed. Rediaccs kontotjeneste er fortsat en leverandør, medmindre kunden selv driver den. Med Rediacc AI er Anthropic endnu en leverandør i kæden. | | Netværkssikkerhed (art. 21, stk. 2, litra e) | Én Docker-daemon og ét netværk pr. repository. | | Kryptering (art. 21, stk. 2, litra h) | Hvert repository krypteres i hvile med sin egen nøgle. Konfigurationslageret krypteres på klienten. | | Adgangskontrol (art. 21, stk. 2, litra i) | SSH-nøgler, API-tokens med begrænsede rettigheder og IP-binding, valgfri tofaktorgodkendelse. | | Indberetning af hændelser (art. 23) | Når en hændelse erklæres, starter fristerne på 24 timer, 72 timer og en måned. |",
+    "body": "Direktiv (EU) 2022/2555 omfatter ”væsentlige” og ”vigtige” enheder. | Krav | Det kan Rediacc | |-------------|--------------------| | Risikostyring (art. 21) | Kryptering i hvile pr. repository, isolation pr. repository, adgang til maskinen kun via SSH, revisionslog. | | Håndtering af hændelser (art. 21, stk. 2, litra b) | På betalte planer: poster om netværksflows pr. repository på et niveau, der vælges pr. repository, og en tidslinje til undersøgelsen. Flowposter viser mængde og destination, ikke indhold. | | Driftskontinuitet (art. 21, stk. 2, litra c) | rdc repo push og rdc repo pull til krypterede destinationer for sikkerhedskopier, og forks til tilbagerulning. | | Forsyningskæde (art. 21, stk. 2, litra d) | Repository-data bliver på kundens maskiner, bortset fra hostede sikkerhedskopier og det, som den hostede kommandotjeneste og AI-chatten læser. Hostede sikkerhedskopier gemmes krypteret hos Cloudflare, en amerikansk virksomhed. Rediaccs kontotjeneste er fortsat en leverandør, medmindre kunden selv driver den. Med Rediacc AI er Anthropic endnu en leverandør i kæden. | | Netværkssikkerhed (art. 21, stk. 2, litra e) | Én Docker-daemon og ét netværk pr. repository. | | Kryptering (art. 21, stk. 2, litra h) | Hvert repository krypteres i hvile med sin egen nøgle. Konfigurationslageret krypteres på klienten. | | Adgangskontrol (art. 21, stk. 2, litra i) | SSH-nøgler, API-tokens med begrænsede rettigheder og IP-binding, valgfri tofaktorgodkendelse. | | Indberetning af hændelser (art. 23) | Når en hændelse erklæres, starter fristerne på 24 timer og 72 timer. Måneden for den endelige rapport regnes fra underretningen. |",
     "excerpt": "Direktiv (EU) 2022/2555 omfatter ”væsentlige” og ”vigtige” enheder. | Krav | Det kan Rediacc | |-------------|--------------------| | Risikostyring (a...",
     "category": "Documentation",
     "page": "/da/docs/legal-nis2-dora",

@@ -988,8 +988,8 @@
   {
     "id": "search-3409",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/pl/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-48056",
     "content": "Reagowanie na incydenty: zbadaj, ogłoś i zabezpiecz dowody",
-    "excerpt": "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin, 72 godzin i jednego miesiąca, i wyeksportuj je za pomocą rdc.",
+    "excerpt": "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin i 72 godzin, i wyeksportuj je za pomocą rdc.",
     "category": "Documentation",
     "page": "/pl/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-48057",
-    "content": "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin, 72 godzin i jednego miesiąca, i wyeksportuj je za pomocą rdc.",
-    "excerpt": "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin, 72 godzin i j...",
+    "content": "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin i 72 godzin, i wyeksportuj je za pomocą rdc.",
+    "excerpt": "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin i 72 godzin, i...",
     "category": "Documentation",
     "page": "/pl/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-48158",
     "content": "Zgłaszanie naruszeń",
-    "body": "W planach płatnych Incident Response rejestruje dane o przepływach sieciowych dla wybranych repozytoriów, dostarcza oś czasu dochodzenia i po zgłoszeniu incydentu uruchamia zegary 24 godzin, 72 godzin i jednego miesiąca. Zapisy przepływów pokazują ilość danych i ich cel, a nie treść. To, czy naruszenie podlega zgłoszeniu i co się zgłasza, pozostaje oceną administratora. Zobacz Raporty o incydentach.",
+    "body": "W planach płatnych Incident Response rejestruje dane o przepływach sieciowych dla wybranych repozytoriów, dostarcza oś czasu dochodzenia i po zgłoszeniu incydentu uruchamia zegary 24 godzin i 72 godzin. Miesiąc na sprawozdanie końcowe liczy się od zgłoszenia go właściwemu organowi. Zapisy przepływów pokazują ilość danych i ich cel, a nie treść. To, czy naruszenie podlega zgłoszeniu i co się zgłasza, pozostaje oceną administratora. Zobacz Raporty o incydentach.",
     "excerpt": "W planach płatnych Incident Response rejestruje dane o przepływach sieciowych dla wybranych repozytoriów, dostarcza oś czasu dochodzenia i po zgłoszen...",
     "category": "Documentation",
     "page": "/pl/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-48187",
     "content": "NIS2",
-    "body": "Dyrektywa (UE) 2022/2555 obejmuje podmioty „kluczowe” i „ważne”. | Wymaganie | Możliwość Rediacc | |-------------|--------------------| | Zarządzanie ryzykiem (art. 21) | Szyfrowanie danych w spoczynku osobno dla każdego repozytorium, izolacja repozytoriów, dostęp do maszyn tylko przez SSH, dziennik audytu. | | Obsługa incydentów (art. 21 ust. 2 lit. b) | W planach płatnych rekordy przepływów sieciowych dla każdego repozytorium, na poziomie wybieranym dla repozytorium, oraz oś czasu dochodzenia. Rekordy przepływów pokazują ilość i cel, nie treść. | | Ciągłość działania (art. 21 ust. 2 lit. c) | rdc repo push i rdc repo pull do zaszyfrowanych miejsc docelowych kopii zapasowych oraz forki do wycofywania zmian. | | Łańcuch dostaw (art. 21 ust. 2 lit. d) | Dane repozytoriów pozostają na maszynach klienta, z wyjątkiem hostowanych kopii zapasowych oraz tego, co odczytują hostowana usługa poleceń i czat AI. Hostowane kopie zapasowe są przechowywane w postaci zaszyfrowanej w Cloudflare, firmie z USA. Usługa konta Rediacc pozostaje dostawcą, chyba że klient sam ją prowadzi. W przypadku Rediacc AI Anthropic jest w łańcuchu kolejnym dostawcą. | | Bezpieczeństwo sieci (art. 21 ust. 2 lit. e) | Osobny demon Docker i osobna sieć dla każdego repozytorium. | | Szyfrowanie (art. 21 ust. 2 lit. h) | Każde repozytorium szyfrowane w spoczynku własnym kluczem. Magazyn konfiguracji szyfrowany po stronie klienta. | | Kontrola dostępu (art. 21 ust. 2 lit. i) | Klucze SSH, tokeny API z ograniczonym zakresem i powiązaniem z adresem IP, opcjonalne uwierzytelnianie dwuskładnikowe. | | Zgłaszanie incydentów (art. 23) | Ogłoszenie incydentu uruchamia liczenie terminów: 24 godziny, 72 godziny i jeden miesiąc. |",
+    "body": "Dyrektywa (UE) 2022/2555 obejmuje podmioty „kluczowe” i „ważne”. | Wymaganie | Możliwość Rediacc | |-------------|--------------------| | Zarządzanie ryzykiem (art. 21) | Szyfrowanie danych w spoczynku osobno dla każdego repozytorium, izolacja repozytoriów, dostęp do maszyn tylko przez SSH, dziennik audytu. | | Obsługa incydentów (art. 21 ust. 2 lit. b) | W planach płatnych rekordy przepływów sieciowych dla każdego repozytorium, na poziomie wybieranym dla repozytorium, oraz oś czasu dochodzenia. Rekordy przepływów pokazują ilość i cel, nie treść. | | Ciągłość działania (art. 21 ust. 2 lit. c) | rdc repo push i rdc repo pull do zaszyfrowanych miejsc docelowych kopii zapasowych oraz forki do wycofywania zmian. | | Łańcuch dostaw (art. 21 ust. 2 lit. d) | Dane repozytoriów pozostają na maszynach klienta, z wyjątkiem hostowanych kopii zapasowych oraz tego, co odczytują hostowana usługa poleceń i czat AI. Hostowane kopie zapasowe są przechowywane w postaci zaszyfrowanej w Cloudflare, firmie z USA. Usługa konta Rediacc pozostaje dostawcą, chyba że klient sam ją prowadzi. W przypadku Rediacc AI Anthropic jest w łańcuchu kolejnym dostawcą. | | Bezpieczeństwo sieci (art. 21 ust. 2 lit. e) | Osobny demon Docker i osobna sieć dla każdego repozytorium. | | Szyfrowanie (art. 21 ust. 2 lit. h) | Każde repozytorium szyfrowane w spoczynku własnym kluczem. Magazyn konfiguracji szyfrowany po stronie klienta. | | Kontrola dostępu (art. 21 ust. 2 lit. i) | Klucze SSH, tokeny API z ograniczonym zakresem i powiązaniem z adresem IP, opcjonalne uwierzytelnianie dwuskładnikowe. | | Zgłaszanie incydentów (art. 23) | Ogłoszenie incydentu uruchamia liczenie terminów: 24 godziny i 72 godziny. Miesiąc na sprawozdanie końcowe liczy się od zgłoszenia incydentu. |",
     "excerpt": "Dyrektywa (UE) 2022/2555 obejmuje podmioty „kluczowe” i „ważne”. | Wymaganie | Możliwość Rediacc | |-------------|--------------------| | Zarządzanie...",
     "category": "Documentation",
     "page": "/pl/docs/legal-nis2-dora",

@@ -988,8 +988,8 @@
   {
     "id": "search-421",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/cs/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-9950",
     "content": "Reakce na incident: vyšetření, vyhlášení a zajištění důkazů",
-    "excerpt": "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin, 72 hodin a jeden měsíc, a exportujte ho pomocí rdc.",
+    "excerpt": "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin a 72 hodin, a exportujte ho pomocí rdc.",
     "category": "Documentation",
     "page": "/cs/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-9951",
-    "content": "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin, 72 hodin a jeden měsíc, a exportujte ho pomocí rdc.",
-    "excerpt": "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin, 72 hodin a jeden měsíc,...",
+    "content": "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin a 72 hodin, a exportujte ho pomocí rdc.",
+    "excerpt": "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin a 72 hodin, a exportujte...",
     "category": "Documentation",
     "page": "/cs/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-10052",
     "content": "Ohlášení porušení",
-    "body": "V placených tarifech zaznamenává Reakce na incident u vybraných repozitářů údaje o síťových tocích, poskytuje časovou osu vyšetřování a při vyhlášení incidentu spouští lhůty 24 hodin, 72 hodin a jeden měsíc. Záznamy toků ukazují objem a cíl, ne obsah. Zda se porušení ohlašuje a co se podává, rozhoduje správce. Viz Zprávy o incidentu.",
+    "body": "V placených tarifech zaznamenává Reakce na incident u vybraných repozitářů údaje o síťových tocích, poskytuje časovou osu vyšetřování a při vyhlášení incidentu spouští lhůty 24 hodin a 72 hodin. Měsíc na závěrečnou zprávu běží od oznámení incidentu. Záznamy toků ukazují objem a cíl, ne obsah. Zda se porušení ohlašuje a co se podává, rozhoduje správce. Viz Zprávy o incidentu.",
     "excerpt": "V placených tarifech zaznamenává Reakce na incident u vybraných repozitářů údaje o síťových tocích, poskytuje časovou osu vyšetřování a při vyhlášení...",
     "category": "Documentation",
     "page": "/cs/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-10081",
     "content": "NIS2",
-    "body": "Směrnice (EU) 2022/2555 se vztahuje na „základní“ a „důležité“ subjekty. | Požadavek | Co nabízí Rediacc | |-------------|--------------------| | Řízení rizik (čl. 21) | Šifrování uložených dat a izolace pro každý repozitář zvlášť, přístup ke strojům jen přes SSH, auditní log. | | Řešení incidentů (čl. 21 odst. 2 písm. b)) | U placených tarifů záznamy síťových toků každého repozitáře na úrovni, kterou pro něj zvolíte, a časová osa vyšetřování. Záznamy toků ukazují objem a cíl, ne obsah. | | Kontinuita provozu (čl. 21 odst. 2 písm. c)) | rdc repo push a rdc repo pull do šifrovaných cílů záloh a forky pro návrat zpět. | | Dodavatelský řetězec (čl. 21 odst. 2 písm. d)) | Data repozitářů zůstávají na strojích zákazníka, s výjimkou hostovaných záloh a toho, co čtou hostovaná příkazová služba a AI chat. Hostované zálohy jsou uloženy šifrované u Cloudflare, americké společnosti. Služba účtů Rediacc zůstává dodavatelem, pokud ji zákazník neprovozuje sám. S Rediacc AI je dalším dodavatelem v řetězci Anthropic. | | Bezpečnost sítě (čl. 21 odst. 2 písm. e)) | Každý repozitář má vlastního démona Dockeru a vlastní síť. | | Šifrování (čl. 21 odst. 2 písm. h)) | Uložená data každého repozitáře jsou šifrována jeho vlastním klíčem. Úložiště konfigurací je šifrováno na straně klienta. | | Řízení přístupu (čl. 21 odst. 2 písm. i)) | Klíče SSH, API tokeny s omezeným rozsahem a vazbou na IP adresu, volitelné dvoufaktorové ověřování. | | Hlášení incidentů (čl. 23) | Vyhlášení incidentu spustí lhůty 24 hodin, 72 hodin a jeden měsíc. |",
+    "body": "Směrnice (EU) 2022/2555 se vztahuje na „základní“ a „důležité“ subjekty. | Požadavek | Co nabízí Rediacc | |-------------|--------------------| | Řízení rizik (čl. 21) | Šifrování uložených dat a izolace pro každý repozitář zvlášť, přístup ke strojům jen přes SSH, auditní log. | | Řešení incidentů (čl. 21 odst. 2 písm. b)) | U placených tarifů záznamy síťových toků každého repozitáře na úrovni, kterou pro něj zvolíte, a časová osa vyšetřování. Záznamy toků ukazují objem a cíl, ne obsah. | | Kontinuita provozu (čl. 21 odst. 2 písm. c)) | rdc repo push a rdc repo pull do šifrovaných cílů záloh a forky pro návrat zpět. | | Dodavatelský řetězec (čl. 21 odst. 2 písm. d)) | Data repozitářů zůstávají na strojích zákazníka, s výjimkou hostovaných záloh a toho, co čtou hostovaná příkazová služba a AI chat. Hostované zálohy jsou uloženy šifrované u Cloudflare, americké společnosti. Služba účtů Rediacc zůstává dodavatelem, pokud ji zákazník neprovozuje sám. S Rediacc AI je dalším dodavatelem v řetězci Anthropic. | | Bezpečnost sítě (čl. 21 odst. 2 písm. e)) | Každý repozitář má vlastního démona Dockeru a vlastní síť. | | Šifrování (čl. 21 odst. 2 písm. h)) | Uložená data každého repozitáře jsou šifrována jeho vlastním klíčem. Úložiště konfigurací je šifrováno na straně klienta. | | Řízení přístupu (čl. 21 odst. 2 písm. i)) | Klíče SSH, API tokeny s omezeným rozsahem a vazbou na IP adresu, volitelné dvoufaktorové ověřování. | | Hlášení incidentů (čl. 23) | Vyhlášení incidentu spustí lhůty 24 hodin a 72 hodin. Měsíc na závěrečnou zprávu běží od oznámení incidentu. |",
     "excerpt": "Směrnice (EU) 2022/2555 se vztahuje na „základní“ a „důležité“ subjekty. | Požadavek | Co nabízí Rediacc | |-------------|--------------------| | Říze...",
     "category": "Documentation",
     "page": "/cs/docs/legal-nis2-dora",

@@ -988,8 +988,8 @@
   {
     "id": "search-1583",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/fi/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-24769",
     "content": "Poikkeamiin reagointi: tutki, ilmoita ja säilytä näyttö",
-    "excerpt": "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin, 72 tunnin ja yhden kuukauden määräajat alkavat, ja vie se rdc:llä.",
+    "excerpt": "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin ja 72 tunnin määräajat alkavat, ja vie se rdc:llä.",
     "category": "Documentation",
     "page": "/fi/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-24770",
-    "content": "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin, 72 tunnin ja yhden kuukauden määräajat alkavat, ja vie se rdc:llä.",
-    "excerpt": "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin, 72 tunnin ja yhden kuukauden mää...",
+    "content": "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin ja 72 tunnin määräajat alkavat, ja vie se rdc:llä.",
+    "excerpt": "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin ja 72 tunnin määräajat alkavat, j...",
     "category": "Documentation",
     "page": "/fi/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-24871",
     "content": "Loukkauksesta ilmoittaminen",
-    "body": "Maksullisissa paketeissa Poikkeamiin reagointi tallentaa verkkoliikenteen tiedot valituista säilöistä, tuottaa tutkinnan aikajanan ja käynnistää 24 tunnin, 72 tunnin ja yhden kuukauden määräaikalaskurit, kun poikkeama ilmoitetaan järjestelmään. Liikennetietueet näyttävät liikenteen määrän ja kohteen, eivät sisältöä. Rekisterinpitäjä arvioi itse, onko loukkauksesta ilmoitettava ja mitä ilmoitetaan. Katso Poikkeamaraportit.",
+    "body": "Maksullisissa paketeissa Poikkeamiin reagointi tallentaa verkkoliikenteen tiedot valituista säilöistä, tuottaa tutkinnan aikajanan ja käynnistää 24 tunnin ja 72 tunnin määräaikalaskurit, kun poikkeama ilmoitetaan järjestelmään. Loppuraportin kuukauden määräaika lasketaan viranomaiselle tehdystä poikkeamailmoituksesta. Liikennetietueet näyttävät liikenteen määrän ja kohteen, eivät sisältöä. Rekisterinpitäjä arvioi itse, onko loukkauksesta ilmoitettava ja mitä ilmoitetaan. Katso Poikkeamaraportit.",
     "excerpt": "Maksullisissa paketeissa Poikkeamiin reagointi tallentaa verkkoliikenteen tiedot valituista säilöistä, tuottaa tutkinnan aikajanan ja käynnistää 24 tu...",
     "category": "Documentation",
     "page": "/fi/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-24900",
     "content": "NIS2",
-    "body": "Direktiivi (EU) 2022/2555 koskee \"keskeisiä\" ja \"tärkeitä\" toimijoita. | Vaatimus | Rediaccin ominaisuus | |-------------|--------------------| | Riskienhallinta (21 artikla) | Säilökohtainen salaus levossa, säilökohtainen eristys, pääsy koneille vain SSH:lla, auditointiloki. | | Poikkeamien käsittely (21 artiklan 2 kohdan b alakohta) | Maksullisissa paketeissa säilökohtaiset liikennetietueet säilökohtaisesti valitulla tasolla sekä tutkinnan aikajana. Liikennetietueet näyttävät määrän ja kohteen, eivät sisältöä. | | Toiminnan jatkuvuus (21 artiklan 2 kohdan c alakohta) | rdc repo push ja rdc repo pull salattuihin varmuuskopiointikohteisiin sekä haaraumat edelliseen tilaan palaamista varten. | | Toimitusketju (21 artiklan 2 kohdan d alakohta) | Säilöjen data pysyy asiakkaan koneilla, lukuun ottamatta Rediaccin ylläpitämiä varmuuskopioita ja sitä, mitä Rediaccin ylläpitämä komentopalvelu ja tekoälychat lukevat. Rediaccin ylläpitämät varmuuskopiot tallennetaan salattuina Cloudflarelle, joka on yhdysvaltalainen yritys. Rediaccin tilipalvelu on edelleen toimittaja, ellei asiakas ylläpidä sitä itse. Rediacc AI:ta käytettäessä Anthropic on ketjussa vielä yksi toimittaja. | | Verkon turvallisuus (21 artiklan 2 kohdan e alakohta) | Yksi Docker-daemon ja verkko säilöä kohti. | | Salaus (21 artiklan 2 kohdan h alakohta) | Jokainen säilö salataan levossa omalla avaimellaan. Konfiguraatiovarasto salataan asiakaspäässä. | | Pääsynhallinta (21 artiklan 2 kohdan i alakohta) | SSH-avaimet, käyttöalueilla rajatut ja IP-osoitteeseen sidotut API-tunnukset, valinnainen kaksivaiheinen todennus. | | Poikkeamien raportointi (23 artikla) | Poikkeaman ilmoittaminen käynnistää 24 tunnin, 72 tunnin ja yhden kuukauden määräajat. |",
+    "body": "Direktiivi (EU) 2022/2555 koskee \"keskeisiä\" ja \"tärkeitä\" toimijoita. | Vaatimus | Rediaccin ominaisuus | |-------------|--------------------| | Riskienhallinta (21 artikla) | Säilökohtainen salaus levossa, säilökohtainen eristys, pääsy koneille vain SSH:lla, auditointiloki. | | Poikkeamien käsittely (21 artiklan 2 kohdan b alakohta) | Maksullisissa paketeissa säilökohtaiset liikennetietueet säilökohtaisesti valitulla tasolla sekä tutkinnan aikajana. Liikennetietueet näyttävät määrän ja kohteen, eivät sisältöä. | | Toiminnan jatkuvuus (21 artiklan 2 kohdan c alakohta) | rdc repo push ja rdc repo pull salattuihin varmuuskopiointikohteisiin sekä haaraumat edelliseen tilaan palaamista varten. | | Toimitusketju (21 artiklan 2 kohdan d alakohta) | Säilöjen data pysyy asiakkaan koneilla, lukuun ottamatta Rediaccin ylläpitämiä varmuuskopioita ja sitä, mitä Rediaccin ylläpitämä komentopalvelu ja tekoälychat lukevat. Rediaccin ylläpitämät varmuuskopiot tallennetaan salattuina Cloudflarelle, joka on yhdysvaltalainen yritys. Rediaccin tilipalvelu on edelleen toimittaja, ellei asiakas ylläpidä sitä itse. Rediacc AI:ta käytettäessä Anthropic on ketjussa vielä yksi toimittaja. | | Verkon turvallisuus (21 artiklan 2 kohdan e alakohta) | Yksi Docker-daemon ja verkko säilöä kohti. | | Salaus (21 artiklan 2 kohdan h alakohta) | Jokainen säilö salataan levossa omalla avaimellaan. Konfiguraatiovarasto salataan asiakaspäässä. | | Pääsynhallinta (21 artiklan 2 kohdan i alakohta) | SSH-avaimet, käyttöalueilla rajatut ja IP-osoitteeseen sidotut API-tunnukset, valinnainen kaksivaiheinen todennus. | | Poikkeamien raportointi (23 artikla) | Poikkeaman ilmoittaminen käynnistää 24 tunnin ja 72 tunnin määräajat. Loppuraportin kuukauden määräaika lasketaan viranomaiselle tehdystä poikkeamailmoituksesta. |",
     "excerpt": "Direktiivi (EU) 2022/2555 koskee \"keskeisiä\" ja \"tärkeitä\" toimijoita. | Vaatimus | Rediaccin ominaisuus | |-------------|--------------------| | Risk...",
     "category": "Documentation",
     "page": "/fi/docs/legal-nis2-dora",

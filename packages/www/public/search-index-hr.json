@@ -988,8 +988,8 @@
   {
     "id": "search-1915",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/hr/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-29003",
     "content": "Odgovor na incident: istražite, prijavite i sačuvajte dokaze",
-    "excerpt": "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata, 72 sata i mjesec dana te ih izvezite naredbom rdc.",
+    "excerpt": "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata i 72 sata te ih izvezite naredbom rdc.",
     "category": "Documentation",
     "page": "/hr/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-29004",
-    "content": "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata, 72 sata i mjesec dana te ih izvezite naredbom rdc.",
-    "excerpt": "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata, 72 sata i mje...",
+    "content": "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata i 72 sata te ih izvezite naredbom rdc.",
+    "excerpt": "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata i 72 sata te i...",
     "category": "Documentation",
     "page": "/hr/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-29105",
     "content": "Obavijest o povredi",
-    "body": "U plaćenim paketima Incident Response bilježi podatke o mrežnim tokovima za odabrane repozitorije, daje vremensku crtu istrage i pri proglašenju incidenta pokreće odbrojavanje rokova od 24 sata, 72 sata i jednog mjeseca. Zapisi o tokovima pokazuju količinu i odredište, a ne sadržaj. Voditelj obrade i dalje procjenjuje treba li povredu prijaviti i što se predaje. Pogledajte Izvješća o incidentima.",
+    "body": "U plaćenim paketima Incident Response bilježi podatke o mrežnim tokovima za odabrane repozitorije, daje vremensku crtu istrage i pri proglašenju incidenta pokreće odbrojavanje rokova od 24 sata i 72 sata. Mjesec dana za završno izvješće računa se od obavijesti. Zapisi o tokovima pokazuju količinu i odredište, a ne sadržaj. Voditelj obrade i dalje procjenjuje treba li povredu prijaviti i što se predaje. Pogledajte Izvješća o incidentima.",
     "excerpt": "U plaćenim paketima Incident Response bilježi podatke o mrežnim tokovima za odabrane repozitorije, daje vremensku crtu istrage i pri proglašenju incid...",
     "category": "Documentation",
     "page": "/hr/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-29134",
     "content": "NIS2",
-    "body": "Direktiva (EU) 2022/2555 obuhvaća „ključne” i „važne” subjekte. | Zahtjev | Mogućnost sustava Rediacc | |-------------|--------------------| | Upravljanje rizicima (čl. 21.) | Šifriranje u mirovanju po repozitoriju, izolacija po repozitoriju, pristup strojevima samo putem SSH-a, revizijski dnevnik. | | Postupanje s incidentima (čl. 21. st. 2. točka (b)) | Na plaćenim paketima zapisi o mrežnom toku po repozitoriju na razini odabranoj po repozitoriju i vremenska crta istrage. Zapisi o toku pokazuju količinu i odredište, ne sadržaj. | | Kontinuitet poslovanja (čl. 21. st. 2. točka (c)) | rdc repo push i rdc repo pull na šifrirana odredišta sigurnosnih kopija te forkovi za vraćanje na prethodno stanje. | | Lanac opskrbe (čl. 21. st. 2. točka (d)) | Podaci repozitorija ostaju na strojevima kupca, osim hostiranih sigurnosnih kopija i onoga što hostirana usluga naredbi i AI razgovor čitaju. Hostirane sigurnosne kopije pohranjene su šifrirane kod američke tvrtke Cloudflare. Usluga korisničkih računa tvrtke Rediacc i dalje je dobavljač, osim ako je kupac sam ne pokreće. Uz Rediacc AI Anthropic je još jedan dobavljač u lancu. | | Sigurnost mreže (čl. 21. st. 2. točka (e)) | Jedan Docker daemon i mreža po repozitoriju. | | Šifriranje (čl. 21. st. 2. točka (h)) | Svaki repozitorij šifriran je u mirovanju vlastitim ključem. Spremište konfiguracija šifrira se na klijentu. | | Kontrola pristupa (čl. 21. st. 2. točka (i)) | SSH ključevi, API tokeni s opsezima i vezanjem na IP, neobavezna dvofaktorska prijava. | | Izvješćivanje o incidentima (čl. 23.) | Prijava incidenta pokreće rokove od 24 sata, 72 sata i jednog mjeseca. |",
+    "body": "Direktiva (EU) 2022/2555 obuhvaća „ključne” i „važne” subjekte. | Zahtjev | Mogućnost sustava Rediacc | |-------------|--------------------| | Upravljanje rizicima (čl. 21.) | Šifriranje u mirovanju po repozitoriju, izolacija po repozitoriju, pristup strojevima samo putem SSH-a, revizijski dnevnik. | | Postupanje s incidentima (čl. 21. st. 2. točka (b)) | Na plaćenim paketima zapisi o mrežnom toku po repozitoriju na razini odabranoj po repozitoriju i vremenska crta istrage. Zapisi o toku pokazuju količinu i odredište, ne sadržaj. | | Kontinuitet poslovanja (čl. 21. st. 2. točka (c)) | rdc repo push i rdc repo pull na šifrirana odredišta sigurnosnih kopija te forkovi za vraćanje na prethodno stanje. | | Lanac opskrbe (čl. 21. st. 2. točka (d)) | Podaci repozitorija ostaju na strojevima kupca, osim hostiranih sigurnosnih kopija i onoga što hostirana usluga naredbi i AI razgovor čitaju. Hostirane sigurnosne kopije pohranjene su šifrirane kod američke tvrtke Cloudflare. Usluga korisničkih računa tvrtke Rediacc i dalje je dobavljač, osim ako je kupac sam ne pokreće. Uz Rediacc AI Anthropic je još jedan dobavljač u lancu. | | Sigurnost mreže (čl. 21. st. 2. točka (e)) | Jedan Docker daemon i mreža po repozitoriju. | | Šifriranje (čl. 21. st. 2. točka (h)) | Svaki repozitorij šifriran je u mirovanju vlastitim ključem. Spremište konfiguracija šifrira se na klijentu. | | Kontrola pristupa (čl. 21. st. 2. točka (i)) | SSH ključevi, API tokeni s opsezima i vezanjem na IP, neobavezna dvofaktorska prijava. | | Izvješćivanje o incidentima (čl. 23.) | Prijava incidenta pokreće rokove od 24 sata i 72 sata. Mjesec dana za završno izvješće računa se od obavijesti. |",
     "excerpt": "Direktiva (EU) 2022/2555 obuhvaća „ključne” i „važne” subjekte. | Zahtjev | Mogućnost sustava Rediacc | |-------------|--------------------| | Upravlj...",
     "category": "Documentation",
     "page": "/hr/docs/legal-nis2-dora",

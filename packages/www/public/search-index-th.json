@@ -988,8 +988,8 @@
   {
     "id": "search-4571",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/th/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-62875",
     "content": "การรับมือเหตุการณ์: สืบสวน ประกาศ และเก็บรักษาหลักฐาน",
-    "excerpt": "เปิดการสืบสวนบนรีโพซิทอรีหรือเครื่อง ตรวจยืนยันหลักฐาน ประกาศเหตุการณ์เพื่อตรึงหลักฐานและเริ่มนับเวลา 24 ชั่วโมง 72 ชั่วโมง และหนึ่งเดือน แล้วส่งออกด้วย rdc",
+    "excerpt": "เปิดการสืบสวนบนรีโพซิทอรีหรือเครื่อง ตรวจยืนยันหลักฐาน ประกาศเหตุการณ์เพื่อตรึงหลักฐานและเริ่มนับเวลา 24 ชั่วโมงและ 72 ชั่วโมง แล้วส่งออกด้วย rdc",
     "category": "Documentation",
     "page": "/th/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-62876",
-    "content": "เปิดการสืบสวนบนรีโพซิทอรีหรือเครื่อง ตรวจยืนยันหลักฐาน ประกาศเหตุการณ์เพื่อตรึงหลักฐานและเริ่มนับเวลา 24 ชั่วโมง 72 ชั่วโมง และหนึ่งเดือน แล้วส่งออกด้วย rdc",
-    "excerpt": "เปิดการสืบสวนบนรีโพซิทอรีหรือเครื่อง ตรวจยืนยันหลักฐาน ประกาศเหตุการณ์เพื่อตรึงหลักฐานและเริ่มนับเวลา 24 ชั่วโมง 72 ชั่วโมง และหนึ่งเดือน แล้วส่งออกด้...",
+    "content": "เปิดการสืบสวนบนรีโพซิทอรีหรือเครื่อง ตรวจยืนยันหลักฐาน ประกาศเหตุการณ์เพื่อตรึงหลักฐานและเริ่มนับเวลา 24 ชั่วโมงและ 72 ชั่วโมง แล้วส่งออกด้วย rdc",
+    "excerpt": "เปิดการสืบสวนบนรีโพซิทอรีหรือเครื่อง ตรวจยืนยันหลักฐาน ประกาศเหตุการณ์เพื่อตรึงหลักฐานและเริ่มนับเวลา 24 ชั่วโมงและ 72 ชั่วโมง แล้วส่งออกด้วย rdc",
     "category": "Documentation",
     "page": "/th/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,8 +9372,8 @@
   {
     "id": "search-62977",
     "content": "การแจ้งเหตุละเมิด",
-    "body": "ในแพ็กเกจแบบชำระเงิน การรับมือเหตุการณ์จะบันทึกข้อมูลการไหลของเครือข่ายของรีโพซิทอรีที่เลือก จัดเตรียมไทม์ไลน์การสืบสวน และเริ่มนาฬิกา 24 ชั่วโมง 72 ชั่วโมง และหนึ่งเดือนเมื่อมีการประกาศเหตุการณ์ บันทึกการไหลแสดงปริมาณและปลายทาง ไม่แสดงเนื้อหา เหตุละเมิดต้องแจ้งหรือไม่ และจะยื่นอะไร ยังเป็นดุลยพินิจของผู้ควบคุมข้อมูล ดูรายงานเหตุการณ์",
-    "excerpt": "ในแพ็กเกจแบบชำระเงิน การรับมือเหตุการณ์จะบันทึกข้อมูลการไหลของเครือข่ายของรีโพซิทอรีที่เลือก จัดเตรียมไทม์ไลน์การสืบสวน และเริ่มนาฬิกา 24 ชั่วโมง 72 ช...",
+    "body": "ในแพ็กเกจแบบชำระเงิน การรับมือเหตุการณ์จะบันทึกข้อมูลการไหลของเครือข่ายของรีโพซิทอรีที่เลือก จัดเตรียมไทม์ไลน์การสืบสวน และเริ่มนาฬิกา 24 ชั่วโมงและ 72 ชั่วโมงเมื่อมีการประกาศเหตุการณ์ ส่วนเวลาหนึ่งเดือนสำหรับรายงานฉบับสุดท้ายนับจากการแจ้งเหตุ บันทึกการไหลแสดงปริมาณและปลายทาง ไม่แสดงเนื้อหา เหตุละเมิดต้องแจ้งหรือไม่ และจะยื่นอะไร ยังเป็นดุลยพินิจของผู้ควบคุมข้อมูล ดูรายงานเหตุการณ์",
+    "excerpt": "ในแพ็กเกจแบบชำระเงิน การรับมือเหตุการณ์จะบันทึกข้อมูลการไหลของเครือข่ายของรีโพซิทอรีที่เลือก จัดเตรียมไทม์ไลน์การสืบสวน และเริ่มนาฬิกา 24 ชั่วโมงและ 7...",
     "category": "Documentation",
     "page": "/th/docs/legal-gdpr",
     "fragment": "breach-notification",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-63006",
     "content": "NIS2",
-    "body": "Directive (EU) 2022/2555 ครอบคลุมหน่วยงาน \"essential\" และ \"important\" | ข้อกำหนด | ความสามารถของ Rediacc | |-------------|--------------------| | การบริหารความเสี่ยง (Art. 21) | การเข้ารหัสข้อมูลขณะจัดเก็บแยกตามรีโพซิทอรี การแยกตามรีโพซิทอรี การเข้าถึงเครื่องผ่าน SSH เท่านั้น บันทึกการตรวจสอบ | | การจัดการเหตุการณ์ (Art. 21(2)(b)) | ในแพ็กเกจแบบชำระเงิน มีบันทึกโฟลว์เครือข่ายแยกตามรีโพซิทอรี โดยเลือกระดับของแต่ละรีโพซิทอรีได้ และมีไทม์ไลน์การสืบสวน บันทึกโฟลว์แสดงปริมาณและปลายทาง ไม่แสดงเนื้อหา | | ความต่อเนื่องทางธุรกิจ (Art. 21(2)(c)) | rdc repo push และ rdc repo pull ไปยังปลายทางสำรองข้อมูลแบบเข้ารหัส และฟอร์กสำหรับย้อนกลับ | | ห่วงโซ่อุปทาน (Art. 21(2)(d)) | ข้อมูลรีโพซิทอรีอยู่บนเครื่องของลูกค้า ยกเว้นข้อมูลสำรองที่เราโฮสต์ และสิ่งที่บริการคำสั่งแบบโฮสต์กับแชต AI อ่าน ข้อมูลสำรองที่เราโฮสต์จัดเก็บแบบเข้ารหัสที่ Cloudflare ซึ่งเป็นบริษัทสหรัฐอเมริกา บริการบัญชีของ Rediacc ยังถือเป็นผู้ให้บริการภายนอก เว้นแต่ลูกค้าจะรันเอง เมื่อใช้ Rediacc AI Anthropic เป็นผู้ให้บริการภายนอกอีกรายหนึ่งในห่วงโซ่ | | ความมั่นคงของเครือข่าย (Art. 21(2)(e)) | หนึ่ง Docker daemon และหนึ่งเครือข่ายต่อรีโพซิทอรี | | การเข้ารหัส (Art. 21(2)(h)) | ทุกรีโพซิทอรีเข้ารหัสขณะจัดเก็บด้วยคีย์ของตัวเอง ที่เก็บคอนฟิกเข้ารหัสที่ฝั่งไคลเอนต์ | | การควบคุมการเข้าถึง (Art. 21(2)(i)) | คีย์ SSH โทเค็น API แบบจำกัดสโคปพร้อมผูก IP และการยืนยันตัวตนสองปัจจัยแบบเลือกใช้ได้ | | การรายงานเหตุการณ์ (Art. 23) | การประกาศเหตุการณ์เริ่มนับเวลา 24 ชั่วโมง 72 ชั่วโมง และหนึ่งเดือน |",
+    "body": "Directive (EU) 2022/2555 ครอบคลุมหน่วยงาน \"essential\" และ \"important\" | ข้อกำหนด | ความสามารถของ Rediacc | |-------------|--------------------| | การบริหารความเสี่ยง (Art. 21) | การเข้ารหัสข้อมูลขณะจัดเก็บแยกตามรีโพซิทอรี การแยกตามรีโพซิทอรี การเข้าถึงเครื่องผ่าน SSH เท่านั้น บันทึกการตรวจสอบ | | การจัดการเหตุการณ์ (Art. 21(2)(b)) | ในแพ็กเกจแบบชำระเงิน มีบันทึกโฟลว์เครือข่ายแยกตามรีโพซิทอรี โดยเลือกระดับของแต่ละรีโพซิทอรีได้ และมีไทม์ไลน์การสืบสวน บันทึกโฟลว์แสดงปริมาณและปลายทาง ไม่แสดงเนื้อหา | | ความต่อเนื่องทางธุรกิจ (Art. 21(2)(c)) | rdc repo push และ rdc repo pull ไปยังปลายทางสำรองข้อมูลแบบเข้ารหัส และฟอร์กสำหรับย้อนกลับ | | ห่วงโซ่อุปทาน (Art. 21(2)(d)) | ข้อมูลรีโพซิทอรีอยู่บนเครื่องของลูกค้า ยกเว้นข้อมูลสำรองที่เราโฮสต์ และสิ่งที่บริการคำสั่งแบบโฮสต์กับแชต AI อ่าน ข้อมูลสำรองที่เราโฮสต์จัดเก็บแบบเข้ารหัสที่ Cloudflare ซึ่งเป็นบริษัทสหรัฐอเมริกา บริการบัญชีของ Rediacc ยังถือเป็นผู้ให้บริการภายนอก เว้นแต่ลูกค้าจะรันเอง เมื่อใช้ Rediacc AI Anthropic เป็นผู้ให้บริการภายนอกอีกรายหนึ่งในห่วงโซ่ | | ความมั่นคงของเครือข่าย (Art. 21(2)(e)) | หนึ่ง Docker daemon และหนึ่งเครือข่ายต่อรีโพซิทอรี | | การเข้ารหัส (Art. 21(2)(h)) | ทุกรีโพซิทอรีเข้ารหัสขณะจัดเก็บด้วยคีย์ของตัวเอง ที่เก็บคอนฟิกเข้ารหัสที่ฝั่งไคลเอนต์ | | การควบคุมการเข้าถึง (Art. 21(2)(i)) | คีย์ SSH โทเค็น API แบบจำกัดสโคปพร้อมผูก IP และการยืนยันตัวตนสองปัจจัยแบบเลือกใช้ได้ | | การรายงานเหตุการณ์ (Art. 23) | การประกาศเหตุการณ์เริ่มนับเวลา 24 ชั่วโมงและ 72 ชั่วโมง ส่วนเวลาหนึ่งเดือนสำหรับรายงานฉบับสุดท้ายนับจากการแจ้งเหตุ |",
     "excerpt": "Directive (EU) 2022/2555 ครอบคลุมหน่วยงาน \"essential\" และ \"important\" | ข้อกำหนด | ความสามารถของ Rediacc | |-------------|--------------------| | การบ...",
     "category": "Documentation",
     "page": "/th/docs/legal-nis2-dora",

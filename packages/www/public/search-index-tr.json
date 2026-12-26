@@ -988,8 +988,8 @@
   {
     "id": "search-4737",
     "content": "Bir olay yaşandığında",
-    "body": "NIS2 Madde 23 üç süre belirler: 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor. Saat, ekip hizmeti hâlâ geri getirmeye çalışırken işler. Olağan ikilem şudur: müşterilere hizmet vermek için geri yükle ya da kanıtı korumak için dondur. Bir kopya bu ikilemi ortadan kaldırır: ele geçirilmiş depoyu durumunu analiz için korumak üzere fork'layın ve hizmeti onun yanında son temiz yedekten ayağa kaldırın. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Ücretli planlarda, ilan edilen bir olay 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır ve Rediacc kaydedilen kanıtlardan üç aşamalı raporu imzalı JSON, STIX 2.1 ya da PDF olarak üretir (Olay raporları). Ağ akış kayıtları içeriği değil, hacmi ve hedefi gösterir (Adli inceleme).",
-    "excerpt": "NIS2 Madde 23 üç süre belirler: 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor. Saat, ekip hizmeti hâlâ geri getirme...",
+    "body": "NIS2 Madde 23 üç süre belirler: 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bu bildirimden sonraki bir ay içinde nihai rapor. Saat, ekip hizmeti hâlâ geri getirmeye çalışırken işler. Olağan ikilem şudur: müşterilere hizmet vermek için geri yükle ya da kanıtı korumak için dondur. Bir kopya bu ikilemi ortadan kaldırır: ele geçirilmiş depoyu durumunu analiz için korumak üzere fork'layın ve hizmeti onun yanında son temiz yedekten ayağa kaldırın. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 Ücretli planlarda, ilan edilen bir olay 24 saatlik ve 72 saatlik sayaçları başlatır; nihai rapor için bir aylık süre ise bildirimden itibaren işler. Rediacc kaydedilen kanıtlardan üç aşamalı raporu imzalı JSON, STIX 2.1 ya da PDF olarak üretir (Olay raporları). Ağ akış kayıtları içeriği değil, hacmi ve hedefi gösterir (Adli inceleme).",
+    "excerpt": "NIS2 Madde 23 üç süre belirler: 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bu bildirimden sonraki bir ay içinde nihai rapor. Saat, ekip hi...",
     "category": "Blog",
     "page": "/tr/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -11605,7 +11605,7 @@
   {
     "id": "search-65276",
     "content": "Olay Müdahalesi: Soruşturma, Bildirim ve Kanıtı Koruma",
-    "excerpt": "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saat, 72 saat ve bir aylık sayaçları başlatın ve rdc ile dışa aktarın.",
+    "excerpt": "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saatlik ve 72 saatlik sayaçları başlatın ve rdc ile dışa aktarın.",
     "category": "Documentation",
     "page": "/tr/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -11614,8 +11614,8 @@
   },
   {
     "id": "search-65277",
-    "content": "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saat, 72 saat ve bir aylık sayaçları başlatın ve rdc ile dışa aktarın.",
-    "excerpt": "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saat, 72 saat ve bir aylık sayaçları başlatın ve rdc...",
+    "content": "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saatlik ve 72 saatlik sayaçları başlatın ve rdc ile dışa aktarın.",
+    "excerpt": "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saatlik ve 72 saatlik sayaçları başlatın ve rdc ile...",
     "category": "Documentation",
     "page": "/tr/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -12745,7 +12745,7 @@
   {
     "id": "search-65378",
     "content": "İhlal Bildirimi",
-    "body": "Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. Olay Raporları.",
+    "body": "Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde 24 saatlik ve 72 saatlik sayaçları başlatır. Nihai rapor için bir aylık süre yetkili makama yapılan bildirimden itibaren işler. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. Olay Raporları.",
     "excerpt": "Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde...",
     "category": "Documentation",
     "page": "/tr/docs/legal-gdpr",
@@ -13068,7 +13068,7 @@
   {
     "id": "search-65407",
     "content": "NIS2",
-    "body": "Directive (EU) 2022/2555, \"temel\" ve \"önemli\" kuruluşları kapsar. | Gereksinim | Rediacc yeteneği | |-------------|--------------------| | Risk yönetimi (Madde 21) | Depo başına durağan şifreleme, depo başına yalıtım, yalnızca SSH ile makine erişimi, denetim günlüğü. | | Olay yönetimi (Madde 21(2)(b)) | Ücretli planlarda, depo başına seçilen seviyede depo başına ağ akışı kayıtları ve bir soruşturma zaman çizelgesi. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. | | İş sürekliliği (Madde 21(2)(c)) | Şifreli yedek hedeflerine rdc repo push ve rdc repo pull, geri alma için fork'lar. | | Tedarik zinciri (Madde 21(2)(d)) | Depo verileri, barındırılan yedekler ile barındırılan komut hizmetinin ve yapay zekâ sohbetinin okudukları dışında müşterinin makinelerinde kalır. Barındırılan yedekler bir ABD şirketi olan Cloudflare'de şifreli olarak saklanır. Müşteri kendisi çalıştırmadığı sürece Rediacc'in hesap servisi bir tedarikçi olarak kalır. Rediacc AI ile Anthropic, zincirdeki bir başka tedarikçidir. | | Ağ güvenliği (Madde 21(2)(e)) | Depo başına bir Docker daemon'u ve ağ. | | Şifreleme (Madde 21(2)(h)) | Her depo kendi anahtarıyla durağan halde şifrelenir. Yapılandırma deposu istemcide şifrelenir. | | Erişim denetimi (Madde 21(2)(i)) | SSH anahtarları, IP bağlamalı kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. | | Olay bildirimi (Madde 23) | Bir olay bildirmek 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır. |",
+    "body": "Directive (EU) 2022/2555, \"temel\" ve \"önemli\" kuruluşları kapsar. | Gereksinim | Rediacc yeteneği | |-------------|--------------------| | Risk yönetimi (Madde 21) | Depo başına durağan şifreleme, depo başına yalıtım, yalnızca SSH ile makine erişimi, denetim günlüğü. | | Olay yönetimi (Madde 21(2)(b)) | Ücretli planlarda, depo başına seçilen seviyede depo başına ağ akışı kayıtları ve bir soruşturma zaman çizelgesi. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. | | İş sürekliliği (Madde 21(2)(c)) | Şifreli yedek hedeflerine rdc repo push ve rdc repo pull, geri alma için fork'lar. | | Tedarik zinciri (Madde 21(2)(d)) | Depo verileri, barındırılan yedekler ile barındırılan komut hizmetinin ve yapay zekâ sohbetinin okudukları dışında müşterinin makinelerinde kalır. Barındırılan yedekler bir ABD şirketi olan Cloudflare'de şifreli olarak saklanır. Müşteri kendisi çalıştırmadığı sürece Rediacc'in hesap servisi bir tedarikçi olarak kalır. Rediacc AI ile Anthropic, zincirdeki bir başka tedarikçidir. | | Ağ güvenliği (Madde 21(2)(e)) | Depo başına bir Docker daemon'u ve ağ. | | Şifreleme (Madde 21(2)(h)) | Her depo kendi anahtarıyla durağan halde şifrelenir. Yapılandırma deposu istemcide şifrelenir. | | Erişim denetimi (Madde 21(2)(i)) | SSH anahtarları, IP bağlamalı kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. | | Olay bildirimi (Madde 23) | Bir olay bildirmek 24 saatlik ve 72 saatlik sayaçları başlatır. Nihai rapor için bir aylık süre yetkili makama yapılan bildirimden itibaren işler. |",
     "excerpt": "Directive (EU) 2022/2555, \"temel\" ve \"önemli\" kuruluşları kapsar. | Gereksinim | Rediacc yeteneği | |-------------|--------------------| | Risk yöneti...",
     "category": "Documentation",
     "page": "/tr/docs/legal-nis2-dora",

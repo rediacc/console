@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: th
-sourceHash: "bad31ff484d9a90e"
+sourceHash: "2a70d2b640cfd757"
 ---
 
 # ความปลอดภัยของพื้นที่เก็บคอนฟิก

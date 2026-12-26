@@ -988,8 +988,8 @@
   {
     "id": "search-3077",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/lv/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-43822",
     "content": "Reaģēšana uz incidentiem: izmeklēt, pieteikt un saglabāt pierādījumus",
-    "excerpt": "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu, 72 stundu un viena mēneša termiņus, un eksportējiet to ar rdc.",
+    "excerpt": "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu un 72 stundu termiņus, un eksportējiet to ar rdc.",
     "category": "Documentation",
     "page": "/lv/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-43823",
-    "content": "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu, 72 stundu un viena mēneša termiņus, un eksportējiet to ar rdc.",
-    "excerpt": "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu, 72 stundu un viena mē...",
+    "content": "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu un 72 stundu termiņus, un eksportējiet to ar rdc.",
+    "excerpt": "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu un 72 stundu termiņus,...",
     "category": "Documentation",
     "page": "/lv/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-43924",
     "content": "Paziņošana par pārkāpumu",
-    "body": "Maksas plānos reaģēšana uz incidentiem reģistrē izvēlēto repozitoriju tīkla plūsmas datus, sniedz izmeklēšanas laika līniju un, kad tiek pasludināts incidents, iedarbina 24 stundu, 72 stundu un viena mēneša pulksteņus. Plūsmas ieraksti rāda apjomu un galamērķi, nevis saturu. Vai par pārkāpumu jāpaziņo un kas jāiesniedz, izlemj pārzinis. Skatiet Incidentu ziņojumi.",
+    "body": "Maksas plānos reaģēšana uz incidentiem reģistrē izvēlēto repozitoriju tīkla plūsmas datus, sniedz izmeklēšanas laika līniju un, kad tiek pasludināts incidents, iedarbina 24 stundu un 72 stundu pulksteņus. Galīgā ziņojuma mēnesi skaita no paziņojuma. Plūsmas ieraksti rāda apjomu un galamērķi, nevis saturu. Vai par pārkāpumu jāpaziņo un kas jāiesniedz, izlemj pārzinis. Skatiet Incidentu ziņojumi.",
     "excerpt": "Maksas plānos reaģēšana uz incidentiem reģistrē izvēlēto repozitoriju tīkla plūsmas datus, sniedz izmeklēšanas laika līniju un, kad tiek pasludināts i...",
     "category": "Documentation",
     "page": "/lv/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-43953",
     "content": "NIS2",
-    "body": "Direktīva (ES) 2022/2555 attiecas uz „būtiskām” un „svarīgām” vienībām. | Prasība | Rediacc iespēja | |-------------|--------------------| | Riska pārvaldība (21. pants) | Katra repozitorija šifrēšana glabāšanā, repozitoriju savstarpēja izolācija, piekļuve ierīcēm tikai ar SSH, audita žurnāls. | | Incidentu risināšana (21. panta 2. punkta b) apakšpunkts) | Maksas plānos katra repozitorija tīkla plūsmas ieraksti tam izvēlētajā līmenī un izmeklēšanas laika līnija. Plūsmas ieraksti rāda apjomu un galamērķi, nevis saturu. | | Darbības nepārtrauktība (21. panta 2. punkta c) apakšpunkts) | rdc repo push un rdc repo pull šifrētiem rezerves kopiju galamērķiem, kā arī atzarojumi atgriešanai iepriekšējā stāvoklī. | | Piegādes ķēde (21. panta 2. punkta d) apakšpunkts) | Repozitoriju dati paliek klienta ierīcēs, izņemot mitinātās rezerves kopijas un to, ko nolasa mitinātais komandu pakalpojums un MI tērzēšana. Mitinātās rezerves kopijas tiek glabātas šifrētas pie ASV uzņēmuma Cloudflare. Rediacc konta pakalpojums joprojām ir piegādātājs, ja vien klients to nedarbina pats. Ar Rediacc AI Anthropic ir vēl viens piegādātājs ķēdē. | | Tīkla drošība (21. panta 2. punkta e) apakšpunkts) | Katram repozitorijam savs Docker dēmons un tīkls. | | Šifrēšana (21. panta 2. punkta h) apakšpunkts) | Katrs repozitorijs glabāšanā ir šifrēts ar savu atslēgu. Konfigurāciju krātuve tiek šifrēta klienta pusē. | | Piekļuves kontrole (21. panta 2. punkta i) apakšpunkts) | SSH atslēgas, API pilnvaras ar ierobežotu tvērumu un IP piesaisti, neobligāta divu faktoru autentifikācija. | | Ziņošana par incidentiem (23. pants) | Incidenta deklarēšana palaiž 24 stundu, 72 stundu un viena mēneša termiņu atskaiti. |",
+    "body": "Direktīva (ES) 2022/2555 attiecas uz „būtiskām” un „svarīgām” vienībām. | Prasība | Rediacc iespēja | |-------------|--------------------| | Riska pārvaldība (21. pants) | Katra repozitorija šifrēšana glabāšanā, repozitoriju savstarpēja izolācija, piekļuve ierīcēm tikai ar SSH, audita žurnāls. | | Incidentu risināšana (21. panta 2. punkta b) apakšpunkts) | Maksas plānos katra repozitorija tīkla plūsmas ieraksti tam izvēlētajā līmenī un izmeklēšanas laika līnija. Plūsmas ieraksti rāda apjomu un galamērķi, nevis saturu. | | Darbības nepārtrauktība (21. panta 2. punkta c) apakšpunkts) | rdc repo push un rdc repo pull šifrētiem rezerves kopiju galamērķiem, kā arī atzarojumi atgriešanai iepriekšējā stāvoklī. | | Piegādes ķēde (21. panta 2. punkta d) apakšpunkts) | Repozitoriju dati paliek klienta ierīcēs, izņemot mitinātās rezerves kopijas un to, ko nolasa mitinātais komandu pakalpojums un MI tērzēšana. Mitinātās rezerves kopijas tiek glabātas šifrētas pie ASV uzņēmuma Cloudflare. Rediacc konta pakalpojums joprojām ir piegādātājs, ja vien klients to nedarbina pats. Ar Rediacc AI Anthropic ir vēl viens piegādātājs ķēdē. | | Tīkla drošība (21. panta 2. punkta e) apakšpunkts) | Katram repozitorijam savs Docker dēmons un tīkls. | | Šifrēšana (21. panta 2. punkta h) apakšpunkts) | Katrs repozitorijs glabāšanā ir šifrēts ar savu atslēgu. Konfigurāciju krātuve tiek šifrēta klienta pusē. | | Piekļuves kontrole (21. panta 2. punkta i) apakšpunkts) | SSH atslēgas, API pilnvaras ar ierobežotu tvērumu un IP piesaisti, neobligāta divu faktoru autentifikācija. | | Ziņošana par incidentiem (23. pants) | Incidenta deklarēšana palaiž 24 stundu un 72 stundu termiņu atskaiti. Galīgā ziņojuma mēnesi skaita no paziņojuma. |",
     "excerpt": "Direktīva (ES) 2022/2555 attiecas uz „būtiskām” un „svarīgām” vienībām. | Prasība | Rediacc iespēja | |-------------|--------------------| | Riska pār...",
     "category": "Documentation",
     "page": "/lv/docs/legal-nis2-dora",

@@ -988,8 +988,8 @@
   {
     "id": "search-255",
     "content": "When an incident happens",
-    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
-    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock...",
+    "body": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service. The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it. rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF (Incident reports). Network flow records show volume and destination, not content (Forensics).",
+    "excerpt": "NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that...",
     "category": "Blog",
     "page": "/bg/blog/nis2-effectiveness-without-theatre",
     "fragment": "when-an-incident-happens",
@@ -8232,7 +8232,7 @@
   {
     "id": "search-7833",
     "content": "Реакция при инциденти: разследване, обявяване и запазване на доказателства",
-    "excerpt": "Отворете разследване за хранилище или машина, проверете доказателствата, обявете инцидент, за да ги замразите и да стартирате сроковете от 24 часа, 72 часа и един месец, и ги експортирайте с rdc.",
+    "excerpt": "Отворете разследване за хранилище или машина, проверете доказателствата, обявете инцидент, за да ги замразите и да стартирате сроковете от 24 часа и 72 часа, и ги експортирайте с rdc.",
     "category": "Documentation",
     "page": "/bg/docs/incident-response",
     "path": "docs.incident-response.title",
@@ -8241,8 +8241,8 @@
   },
   {
     "id": "search-7834",
-    "content": "Отворете разследване за хранилище или машина, проверете доказателствата, обявете инцидент, за да ги замразите и да стартирате сроковете от 24 часа, 72 часа и един месец, и ги експортирайте с rdc.",
-    "excerpt": "Отворете разследване за хранилище или машина, проверете доказателствата, обявете инцидент, за да ги замразите и да стартирате сроковете от 24 часа, 72...",
+    "content": "Отворете разследване за хранилище или машина, проверете доказателствата, обявете инцидент, за да ги замразите и да стартирате сроковете от 24 часа и 72 часа, и ги експортирайте с rdc.",
+    "excerpt": "Отворете разследване за хранилище или машина, проверете доказателствата, обявете инцидент, за да ги замразите и да стартирате сроковете от 24 часа и 7...",
     "category": "Documentation",
     "page": "/bg/docs/incident-response",
     "path": "docs.incident-response.description",
@@ -9372,7 +9372,7 @@
   {
     "id": "search-7935",
     "content": "Уведомяване за нарушение",
-    "body": "При платените планове Incident Response записва данни за мрежовите потоци на избрани хранилища, предоставя хронология на разследването и започва отброяването на сроковете от 24 часа, 72 часа и един месец, когато бъде обявен инцидент. Записите за потоците показват обем и дестинация, не съдържание. Преценката дали едно нарушение подлежи на уведомяване и какво се подава остава на администратора. Вижте Доклади за инциденти.",
+    "body": "При платените планове Incident Response записва данни за мрежовите потоци на избрани хранилища, предоставя хронология на разследването и започва отброяването на сроковете от 24 часа и 72 часа, когато бъде обявен инцидент. Месецът за окончателния доклад тече от уведомлението. Записите за потоците показват обем и дестинация, не съдържание. Преценката дали едно нарушение подлежи на уведомяване и какво се подава остава на администратора. Вижте Доклади за инциденти.",
     "excerpt": "При платените планове Incident Response записва данни за мрежовите потоци на избрани хранилища, предоставя хронология на разследването и започва отбро...",
     "category": "Documentation",
     "page": "/bg/docs/legal-gdpr",
@@ -9695,7 +9695,7 @@
   {
     "id": "search-7964",
     "content": "NIS2",
-    "body": "Директива (ЕС) 2022/2555 обхваща „съществените“ и „важните“ субекти. | Изискване | Възможност на Rediacc | |-------------|--------------------| | Управление на риска (чл. 21) | Криптиране на данните в покой за всяко хранилище, изолация по хранилища, достъп до машините само по SSH, одитен дневник. | | Обработване на инциденти (чл. 21, пар. 2, б. „б“) | При платените планове записи на мрежовите потоци по хранилища на ниво, избрано за всяко, и хронология на разследването. Записите на потоците показват обем и получател, а не съдържание. | | Непрекъснатост на дейността (чл. 21, пар. 2, б. „в“) | rdc repo push и rdc repo pull към криптирани дестинации за копия и разклонения за връщане назад. | | Верига на доставки (чл. 21, пар. 2, б. „г“) | Данните на хранилищата остават на машините на клиента, с изключение на хостваните резервни копия и на това, което хостваната услуга за команди и AI чатът четат. Хостваните резервни копия се пазят криптирани в Cloudflare, американска компания. Услугата за акаунти на Rediacc остава доставчик, освен ако клиентът не я поддържа сам. С Rediacc AI Anthropic е още един доставчик във веригата. | | Мрежова сигурност (чл. 21, пар. 2, б. „д“) | Отделен Docker демон и мрежа за всяко хранилище. | | Криптиране (чл. 21, пар. 2, б. „з“) | Всяко хранилище е криптирано в покой със собствен ключ. Складът за конфигурации е криптиран при клиента. | | Контрол на достъпа (чл. 21, пар. 2, б. „и“) | SSH ключове, API токени с ограничен обхват и обвързване с IP адрес, незадължително двуфакторно удостоверяване. | | Докладване на инциденти (чл. 23) | Обявяването на инцидент пуска сроковете от 24 часа, 72 часа и един месец. |",
+    "body": "Директива (ЕС) 2022/2555 обхваща „съществените“ и „важните“ субекти. | Изискване | Възможност на Rediacc | |-------------|--------------------| | Управление на риска (чл. 21) | Криптиране на данните в покой за всяко хранилище, изолация по хранилища, достъп до машините само по SSH, одитен дневник. | | Обработване на инциденти (чл. 21, пар. 2, б. „б“) | При платените планове записи на мрежовите потоци по хранилища на ниво, избрано за всяко, и хронология на разследването. Записите на потоците показват обем и получател, а не съдържание. | | Непрекъснатост на дейността (чл. 21, пар. 2, б. „в“) | rdc repo push и rdc repo pull към криптирани дестинации за копия и разклонения за връщане назад. | | Верига на доставки (чл. 21, пар. 2, б. „г“) | Данните на хранилищата остават на машините на клиента, с изключение на хостваните резервни копия и на това, което хостваната услуга за команди и AI чатът четат. Хостваните резервни копия се пазят криптирани в Cloudflare, американска компания. Услугата за акаунти на Rediacc остава доставчик, освен ако клиентът не я поддържа сам. С Rediacc AI Anthropic е още един доставчик във веригата. | | Мрежова сигурност (чл. 21, пар. 2, б. „д“) | Отделен Docker демон и мрежа за всяко хранилище. | | Криптиране (чл. 21, пар. 2, б. „з“) | Всяко хранилище е криптирано в покой със собствен ключ. Складът за конфигурации е криптиран при клиента. | | Контрол на достъпа (чл. 21, пар. 2, б. „и“) | SSH ключове, API токени с ограничен обхват и обвързване с IP адрес, незадължително двуфакторно удостоверяване. | | Докладване на инциденти (чл. 23) | Обявяването на инцидент пуска сроковете от 24 часа и 72 часа. Месецът за окончателния доклад тече от уведомлението. |",
     "excerpt": "Директива (ЕС) 2022/2555 обхваща „съществените“ и „важните“ субекти. | Изискване | Възможност на Rediacc | |-------------|--------------------| | Упра...",
     "category": "Documentation",
     "page": "/bg/docs/legal-nis2-dora",
