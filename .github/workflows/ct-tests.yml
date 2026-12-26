@@ -3140,6 +3140,7 @@ jobs:
 
       # Unit tests
       - name: Run renet tests
+        id: renet-tests
         env:
           # Opts the two tests in that ask a real libvirt: this runner is thrown away after the job, no other computer sets it.
           RENET_TEST_REAL_LIBVIRT: "1"
@@ -3182,11 +3183,13 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
+      # This step and the three after it run also when the Go tests above are red, so that one
+      # red test does not hide the others. The job still ends red.
       # eBPF isolation tests. PINNED TO LEG 1 (T2.14): not a package this
       # job's own shard manifest spreads across legs, so it runs once, not
       # twice.
       - name: Test eBPF
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
         run: |
           cd private/renet
           sudo go test ./pkg/ebpf/ -v -timeout 60s
@@ -3196,7 +3199,7 @@ jobs:
       # Verified locally 2026-07-16: 5/5 pass once bpffs is mounted.
       # PINNED TO LEG 1 (T2.14), same reasoning as "Test eBPF" above.
       - name: Test eBPF socket isolation (ebpf_e2e)
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
         run: sudo env PYTHONPATH=.ci python3 -m rediacc_ci.private.renet_ebpf_e2e
 
       # Root-tagged renet repository state tests (SaveState/LoadState). They
@@ -3204,7 +3207,7 @@ jobs:
       # Verified locally 2026-07-16: 3/3 pass.
       # PINNED TO LEG 1 (T2.14), same reasoning as "Test eBPF" above.
       - name: Test renet repository (root-tagged)
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
         run: sudo env PYTHONPATH=.ci python3 -m rediacc_ci.private.renet_root_tests
 
       # CSI driver conformance (csi-sanity, spec 09 §12) on a scratch loop-BTRFS
@@ -3212,7 +3215,7 @@ jobs:
       # skipped in the script. Verified locally 2026-07-16: 48/50 pass.
       # PINNED TO LEG 1 (T2.14), same reasoning as "Test eBPF" above.
       - name: Test renet CSI driver (csi-sanity conformance)
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
         run: sudo env PYTHONPATH=.ci python3 -m rediacc_ci.private.renet_csi_sanity
 
   test-renet-integration:

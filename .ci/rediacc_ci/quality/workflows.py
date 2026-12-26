@@ -545,12 +545,13 @@ def check_env_shell_vars(errors: Errors, root: pathlib.Path, workflow_dir: str) 
         errors.count += 1
 
 
+# A `sudo` right behind a quoted assignment (`RUN="sudo -E ..."`) counts too: the variable is run later.
 # Options that may sit between `sudo` and `-E`: `-H`, `-n`, `--login`, and the ones that take a value (`-u root`, `-g grp`, ...).
 SUDO_OPT = (
     r"(?:-[A-Za-z]*[ugCDRTUrtph][ \t]+[^\s-][^\s;&|)]*|-[A-Za-z]+|--[a-z-]+(?:=[^\s;&|)]+)?)[ \t]+"
 )
 SUDO_E_RE = re.compile(
-    r"(^|[;&|(`]|\$\()[ \t]*sudo[ \t]+(?:%s)*(-[A-Za-z]*E[A-Za-z]*|--preserve-env([ \t]|$))"
+    r"(^|[;&|(`]|\$\(|=[\"'])[ \t]*sudo[ \t]+(?:%s)*(-[A-Za-z]*E[A-Za-z]*|--preserve-env([ \t]|$))"
     % SUDO_OPT
 )
 

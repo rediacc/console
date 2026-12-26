@@ -81,3 +81,26 @@ def test_sudo_options_without_e_pass(gate):
             result = workflow_rule.run_check(gate, d, ci=True)
             gate.assert_exit(0, result, "`%s` must pass" % command)
     gate.log_pass("sudo options without -E stay silent")
+
+
+def test_flags_sudo_e_kept_in_a_variable(gate):
+    gate.log_test('`RUN="sudo -E ..."` must fail: the variable is run later')
+    for command in (
+        'RUN="sudo -E env PATH=$PATH"; $RUN go test ./...',
+        "RUN='sudo -n -E'; $RUN go test ./...",
+    ):
+        with harness.temp_dir() as d:
+            _write_run(d / "bad.yml", command)
+            result = workflow_rule.run_check(gate, d, ci=True)
+            gate.assert_exit(1, result, "`%s` must fail" % command)
+    for command in (
+        'RUN="sudo --preserve-env=CI,HOME"; $RUN go test ./...',
+        'echo "the runner ignores sudo -E"',
+    ):
+        with harness.temp_dir() as d:
+            _write_run(d / "ok.yml", command)
+            result = workflow_rule.run_check(gate, d, ci=True)
+            gate.assert_exit(0, result, "`%s` must pass" % command)
+    gate.log_pass(
+        "sudo -E behind a quoted assignment is found, a list of names and a mention are not"
+    )
