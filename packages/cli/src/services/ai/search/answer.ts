@@ -1,6 +1,6 @@
 import { AI_ASK_FORM_TOOL } from '@rediacc/shared/ai/form';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
-import type { Found, SearchKind } from '@rediacc/shared/mcp/knowledge/search';
+import { docName, type Found, type SearchKind } from '@rediacc/shared/mcp/knowledge/search';
 import { permitRows } from '../../../config/command-reversibility.js';
 
 /** The most characters one search answer takes in the model's context, by kind (about four to a token). */
@@ -78,7 +78,7 @@ export function searchAnswer(found: Found, kind: SearchKind): string {
     commands: found.commands.map(commandShown),
     also: found.also.map((c) => clip(`${c.path}: ${c.purpose}`, ALSO_MAX_CHARS)),
     docs: found.docs.map((d) => ({
-      title: d.heading === d.title ? d.title : `${d.title}: ${d.heading}`,
+      title: docName(d),
       url: `${WK_SITE_ORIGIN}${d.url}`,
       text: kind === 'docs' ? d.text : clip(d.text, EXCERPT_MAX_CHARS),
     })),

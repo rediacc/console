@@ -58,10 +58,15 @@ function commandText(entry: CommandEntry): string {
   return [entry.path, entry.path, entry.purpose, ...entry.terms].join('\n');
 }
 
-/** The headings above a part are for the reader: ranked, they would lift every part below them for their words. */
+/** Without `above`: ranked, the headings above would lift every part below them for their words. */
 function docText(entry: DocEntry): string {
-  const own = entry.heading.split(' > ').at(-1) ?? entry.heading;
-  return [entry.title, own, own, entry.text].join('\n');
+  return [entry.title, entry.heading, entry.heading, entry.text].join('\n');
+}
+
+/** The name of a part of a page as a reader sees it: the page, the headings above the part, and its own. */
+export function docName({ title, heading, above }: DocEntry): string {
+  const path = [above, heading].filter(Boolean).join(' > ');
+  return path === '' || path === title ? title : `${title}: ${path}`;
 }
 
 /** Docs pages the index leaves out (build-search-index.ts `SKIPPED_DOCS`): they exist all the same. */

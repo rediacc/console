@@ -4,7 +4,7 @@
  * right of a grant. On 2026-12-25 claude.ai wrote `rdc repo create name@machine`, a line the CLI refuses.
  */
 import { WK_SITE_ORIGIN } from '../config/well-known.generated.js';
-import type { Found, KnowledgeSearch, SearchKind } from './knowledge/search.js';
+import { docName, type Found, type KnowledgeSearch, type SearchKind } from './knowledge/search.js';
 
 export const HELP_TOOL = 'help';
 
@@ -82,9 +82,9 @@ function commandText(hit: Found['commands'][number], context: HelpContext): stri
   ].join('\n');
 }
 
-function docText({ title, heading, url, text }: Found['docs'][number]): string {
-  const name = heading && heading !== title ? `${title}: ${heading}` : title;
-  return `${name}\n  ${WK_SITE_ORIGIN}${url}\n  ${clip(text, EXCERPT_MAX)}`;
+function docText(hit: Found['docs'][number]): string {
+  const { url, text } = hit;
+  return `${docName(hit)}\n  ${WK_SITE_ORIGIN}${url}\n  ${clip(text, EXCERPT_MAX)}`;
 }
 
 /** What one look-up answers. */

@@ -28,6 +28,8 @@ export const commandEntrySchema = z.strictObject({
 export const docEntrySchema = z.strictObject({
   title: z.string().min(1),
   heading: z.string(),
+  /** The headings above it on its page: shown before the heading, never ranked. */
+  above: z.string().min(1).optional(),
   url: z.string().regex(/^\/en\/docs\/[^\s#]+(#\S+)?$/),
   text: z.string().min(1),
 });

@@ -170,11 +170,11 @@ it('a docs chunk below another heading carries the headings above it, and the li
     words('Other pages.'),
   ].join('\n\n');
   const chunks = chunksOf('rules-of-rediacc-criu.md', page);
-  expect(chunks.map(({ heading, url }) => [heading, url.split('#')[1] ?? ''])).toEqual([
-    ['Live Migration Rules', ''],
-    ['In a later version > Opt in with a label', 'opt-in-with-a-label'],
-    ['In a later version > Checkpoint flows', 'checkpoint-flows'],
-    ['Related', 'related'],
+  expect(chunks.map(({ above, heading, url }) => [above, heading, url.split('#')[1]])).toEqual([
+    [undefined, 'Live Migration Rules', undefined],
+    ['In a later version', 'Opt in with a label', 'opt-in-with-a-label'],
+    ['In a later version', 'Checkpoint flows', 'checkpoint-flows'],
+    [undefined, 'Related', 'related'],
   ]);
   // A short section that is joined to the one before it says where it stands too.
   const short = chunksOf('t.md', '---\ntitle: T\n---\n\n## A\n\nOne.\n\n## B\n\n### C\n\nTwo.\n');

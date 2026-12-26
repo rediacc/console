@@ -83,6 +83,7 @@ interface IndexedCommand {
 interface IndexedDoc {
   title: string;
   heading: string;
+  above?: string;
   url: string;
   text: string;
 }
@@ -240,7 +241,7 @@ function pieces(text: string): string[] {
   return out;
 }
 
-/** Between a heading and the one above it; knowledge/search.ts ranks only what stands behind the last one. */
+/** Between the headings of a path. */
 const UNDER = ' > ';
 
 /**
@@ -252,7 +253,7 @@ export function chunksOf(file: string, source: string): IndexedDoc[] {
   const front = /^---\n([\s\S]*?)\n---\n?/.exec(source);
   const slug = file.replace(/\.mdx?$/, '');
   const title = /^title:\s*"?(.*?)"?\s*$/m.exec(front?.[1] ?? '')?.[1] ?? slug;
-  const sections: { heading: string; anchor: string; text: string }[] = [];
+  const sections: { heading: string; above: string; text: string }[] = [];
   const above: string[] = [];
   for (const part of plain(front ? source.slice(front[0].length) : source).split(/\n(?=#{1,3} )/)) {
     const first = part.split('\n')[0] ?? '';
@@ -261,23 +262,24 @@ export function chunksOf(file: string, source: string): IndexedDoc[] {
     // The heading of the page itself is the title, which every chunk has beside this.
     const level = (mark?.[1]?.length ?? 1) - 2;
     above.length = Math.max(0, Math.min(above.length, level));
-    const heading = [...above.filter(Boolean), own].join(UNDER);
+    const path = above.filter(Boolean).join(UNDER);
     if (level >= 0) above[level] = own;
     const text = part.replace(/^#{1,3} .*\n?/, '').trim();
     if (!text) continue;
     const previous = sections.at(-1);
     const joined = previous ? previous.text.length + text.length : 0;
     if (previous && previous.text.length < CHUNK_MIN_CHARS && joined <= CHUNK_MAX_CHARS) {
-      previous.text = `${previous.text}\n\n${heading}: ${text}`;
+      previous.text = `${previous.text}\n\n${path ? `${path}${UNDER}` : ''}${own}: ${text}`;
     } else {
-      sections.push({ heading, anchor: own === title ? '' : `#${anchorOf(own)}`, text });
+      sections.push({ heading: own, above: path, text });
     }
   }
-  return sections.flatMap(({ heading, anchor, text }) =>
+  return sections.flatMap(({ heading, above: path, text }) =>
     pieces(text).map((piece) => ({
       title,
       heading,
-      url: `/en/docs/${slug}${anchor}`,
+      ...(path ? { above: path } : {}),
+      url: `/en/docs/${slug}${heading === title ? '' : `#${anchorOf(heading)}`}`,
       text: piece,
     }))
   );

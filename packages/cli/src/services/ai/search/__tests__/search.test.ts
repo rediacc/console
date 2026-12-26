@@ -58,13 +58,14 @@ describe('createKnowledgeSearch', () => {
   });
 
   it('shows the headings above a part of a page, and does not rank by them', async () => {
-    const part = (heading: string, text: string) => ({
-      ...{ title: 'Rules', heading, url: '/en/docs/rules#part', text },
+    const part = (heading: string, text: string, above?: string) => ({
+      ...{ title: 'Rules', heading, above, url: '/en/docs/rules#part', text },
     });
     const search = searchOf({
       ...INDEX,
       docs: [
-        part('Restore later > Labels', 'Labels mark a container.'),
+        part('Labels', 'Labels mark a container.', 'Restore later'),
+        part('A > B', 'Two letters.'),
         part('Restore a backup', 'A backup is restored to a machine.'),
       ],
     });
@@ -72,6 +73,8 @@ describe('createKnowledgeSearch', () => {
     expect(restore.docs.map(({ heading }) => heading)).toEqual(['Restore a backup']);
     const labels = searchAnswer(await search.search('labels', 'docs'), 'docs');
     expect(labels).toContain('Rules: Restore later > Labels');
+    // A heading with the sign in it counts as a whole.
+    expect((await search.search('letter a', 'docs')).docs[0]?.heading).toBe('A > B');
   });
 
   it('shows the kind asked for, and a mix by default', async () => {
