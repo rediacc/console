@@ -35,6 +35,7 @@ READERS = {
 }
 
 REPORT = ("REPORT_ED25519_PRIVATE_KEY", "REPORT_ED25519_PUBLIC_KEY")
+FULL_PATHS = ("shared", "local", "bench")
 
 
 def test_every_declared_path_has_a_reader_and_every_reader_a_declaration() -> None:
@@ -65,7 +66,7 @@ def test_the_full_set_reads_the_shared_pushers_table(monkeypatch: pytest.MonkeyP
     assert "NEW_ACCOUNT_SECRET" not in importlib.reload(secret_set).FULL
 
 
-@pytest.mark.parametrize("path", ["shared", "local", "bench"])
+@pytest.mark.parametrize("path", FULL_PATHS)
 def test_the_production_shaped_paths_omit_nothing(path: str) -> None:
     assert secret_set.omitted(path) == ()
     assert set(REPORT) <= set(READERS[path]())
@@ -103,6 +104,14 @@ def test_control_an_undeclared_key_or_a_declared_one_pushed_fails() -> None:
     assert secret_set.problems("pr-preview", [*secret_set.declared("pr-preview"), REPORT[0]])
 
 
+def test_an_optional_setting_is_admitted_where_nothing_is_omitted_and_demanded_nowhere() -> None:
+    assert secret_set.OPTIONAL
+    for path in secret_set.PATHS:
+        assert secret_set.problems(path, secret_set.declared(path)) == []
+        found = secret_set.problems(path, [*secret_set.declared(path), *secret_set.OPTIONAL])
+        assert len(found) == (0 if path in FULL_PATHS else len(secret_set.OPTIONAL)), path
+
+
 def test_control_a_key_added_to_the_pusher_fails_every_path_until_decided(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -121,3 +130,10 @@ def test_an_unknown_path_is_refused() -> None:
 def test_the_bench_payload_meets_the_set_at_run_time(monkeypatch: pytest.MonkeyPatch) -> None:
     bench_helper._bench_env(monkeypatch)
     secret_set.check("bench", list(deploy_bench.secrets_payload()))
+
+
+def test_control_the_bench_deploy_refuses_a_key_it_lacks(monkeypatch: pytest.MonkeyPatch) -> None:
+    bench_helper._bench_env(monkeypatch)
+    monkeypatch.setattr(secret_set, "FULL", (*secret_set.FULL, "NEW_ACCOUNT_SECRET"))
+    with pytest.raises(deploy_bench.DeployError, match="NEW_ACCOUNT_SECRET"):
+        deploy_bench.secrets_payload()

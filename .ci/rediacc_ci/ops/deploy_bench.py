@@ -58,6 +58,7 @@ from rediacc_ci import log, paths
 from rediacc_ci.core import bws_env, resource_lock, wrangler
 from rediacc_ci.deploy import (
     account_api_smoke,
+    account_secret_set,
     deploy_account,
     deploy_record,
     deploy_signer,
@@ -337,6 +338,24 @@ def otlp_credentials_valid(value: str) -> bool:
     )
 
 
+def _meets_account_secret_set(
+    build: Callable[..., dict[str, str]],
+) -> Callable[..., dict[str, str]]:
+    """The account Worker's secret set has one home (`account_secret_set`): a key the shared pusher gained and the bench payload lacks refuses the deploy instead of being left off bench. A decorator, so the payload stays the one literal dict the region-consistency extractor reads."""
+
+    @functools.wraps(build)
+    def checked(*args: object, **kwargs: object) -> dict[str, str]:
+        payload = build(*args, **kwargs)
+        try:
+            account_secret_set.check("bench", list(payload))
+        except account_secret_set.SecretSetError as exc:
+            raise DeployError(str(exc)) from None
+        return payload
+
+    return checked
+
+
+@_meets_account_secret_set
 def secrets_payload(
     region: str = DEFAULT_REGION, drill_forensics_partial: bool = False
 ) -> dict[str, str]:

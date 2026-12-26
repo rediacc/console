@@ -2,7 +2,7 @@
 
 ONE HOME. `set_account_worker_secrets.KEYS` is the full set: the shared regions push it (cd-deploy-account.yml) and so does the local entry (`account_secrets_local`, which `release:local` runs per region), both through that one table. Every other path that pushes secrets to an account Worker keeps its own list, because its values come from somewhere else (bench reads its own profile, a preview mints its own keys, a company Worker gets per-company values). Before this module nothing tied those lists to the full set, so a key added to the shared pusher (the report signing pair, commit 5c8df02173) reached the paths someone remembered and silently skipped the rest.
 
-THE CONTRACT. A path pushes `FULL` minus the keys it declares omitted here, each omission with its reason, and nothing outside `FULL`. A key added to `KEYS` therefore either reaches a path or makes that path's check fail until the path pushes it or declares it omitted. `tests/test_account_secret_set.py` holds every path to it.
+THE CONTRACT. A path pushes `FULL` minus the keys it declares omitted here, each omission with its reason, and nothing outside `FULL`. A key added to `KEYS` therefore either reaches a path or makes that path's check fail until the path pushes it or declares it omitted. `tests/test_account_secret_set.py` holds every path to it, and `deploy_bench.secrets_payload` refuses a payload that breaks it at run time.
 
 A `gap` omission is a key the path SHOULD push and does not yet: declared so the check stays green while the gap is visible by name, never as a design decision. `gaps()` lists them.
 
@@ -17,6 +17,8 @@ from rediacc_ci.deploy import set_account_worker_secrets as pusher
 
 # The full set, in the shared pusher's push order.
 FULL: tuple[str, ...] = tuple(key for key, _var, _source in pusher.KEYS)
+# The settings the shared pusher sends only while they hold a value (`pusher.optional_settings`): never demanded, and admitted only on a path that omits nothing.
+OPTIONAL: tuple[str, ...] = (*pusher.SELLER_OPTIONAL_KEYS, *pusher.PARTNER_PROGRAM_KEYS)
 
 _REPORT = pusher.REPORT_KEY_NAMES
 _SELLER = tuple(k for k in FULL if k.startswith("SELLER_"))
@@ -139,14 +141,14 @@ def problems(path: str, pushed: list[str] | tuple[str, ...] | set[str]) -> list[
     """Each way `pushed` differs from the declared set, one line per key. Empty when it holds."""
     have = set(pushed)
     want = declared(path)
+    known = {*FULL, *(() if omitted(path) else OPTIONAL)}
     out = [
         "%s: does not push %s and declares no omission for it" % (path, k)
         for k in want
         if k not in have
     ]
     out += [
-        "%s: pushes %s, outside the account Worker's set" % (path, k)
-        for k in sorted(have - set(FULL))
+        "%s: pushes %s, outside the account Worker's set" % (path, k) for k in sorted(have - known)
     ]
     out += [
         "%s: pushes %s while declaring it omitted" % (path, k) for k in omitted(path) if k in have
