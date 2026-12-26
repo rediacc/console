@@ -158,7 +158,7 @@ function handOnRefusal(error: unknown, { onRefusal }: PushInfraOptions): void {
   else if (onRefusal === 'stop') {
     throw new CliExitError(
       ERROR_CODES.INFRA_FAILED,
-      t('commands.config.infra.push.dnsError', { message })
+      t('commands.config.infra.push.dnsFailed', { message })
     );
   }
 }
@@ -371,8 +371,12 @@ async function ensureMachineDns(machineName: string, onRefusal: OnRefusal): Prom
   await ensureMachineDnsRecords(machineName, infra, localConfig, { onRefusal });
 }
 
+/**
+ * A step planned by an rdc that did not know `onRefusal` warns, as that rdc did. Its ticket reads the same for a push and
+ * for a setup, so nothing tells whether a failure would be right.
+ */
 bindStepHandler('ensureMachineDns', ({ machine, params }) =>
-  ensureMachineDns(machine, params.onRefusal === 'warn' ? 'warn' : 'stop')
+  ensureMachineDns(machine, params.onRefusal === 'stop' ? 'stop' : 'warn')
 );
 
 /**
@@ -383,21 +387,37 @@ bindStepHandler('pushProvisionedInfra', async ({ machine, params }) => {
   await pushInfraConfig(machine, { debug: params.debug === true, onRefusal: 'warn' });
 });
 
-/** What `renet proxy configure` writes the Cloudflare token to, and the line that holds one, with or without quotes (a line written by hand). */
+/**
+ * What `renet proxy configure` writes the Cloudflare token to, and its lines: one that holds a token, one that leaves it
+ * empty, and any that names it outside a comment. A line written by hand may be indented or begin with `export`.
+ */
 const ROUTER_SETTINGS = `${WK_OPT_DIR}/proxy/config.env`;
-const TOKEN_LINE = `^CF_DNS_API_TOKEN=["']?[^"'[:space:]]`;
+const TOKEN_IS = '^[[:space:]]*(export[[:space:]]+)?CF_DNS_API_TOKEN[[:space:]]*[=:][[:space:]]*';
+const TOKEN_LINE = `${TOKEN_IS}["']?[^"'#[:space:]]`;
+const EMPTY_LINE = `${TOKEN_IS}(""|'')?[[:space:]]*(#.*)?$`;
+const NAMING_LINE = '^([^#]*[^#A-Za-z0-9_])?CF_DNS_API_TOKEN([^A-Za-z0-9_]|$)';
 
 /** The answers of the look at the router. sudo, the shell and SSH end with other codes when they fail. */
 const HAS_TOKEN = 10;
 const HAS_NONE = 11;
 
-/** Whether the machine's router holds a Cloudflare token, told by an exit code alone, so no value leaves the machine. */
+/**
+ * Whether the machine's router holds a Cloudflare token, told by an exit code alone, so no value leaves the machine. It
+ * has none only when every line that names one leaves it empty; a line in a form of its own is not judged.
+ */
 async function routerToken(
   machine: MachineConfig,
   sshPrivateKey: string
 ): Promise<'one' | 'none' | 'unknown'> {
   const file = shellQuote(ROUTER_SETTINGS);
-  const script = `[ -e ${file} ] || exit ${HAS_NONE}; grep -Eqs ${shellQuote(TOKEN_LINE)} ${file}; case $? in 0) exit ${HAS_TOKEN};; 1) exit ${HAS_NONE};; esac; exit 1`;
+  const script = [
+    `[ -e ${file} ] || exit ${HAS_NONE}`,
+    `grep -Eqs ${shellQuote(TOKEN_LINE)} ${file}`,
+    `case $? in 0) exit ${HAS_TOKEN};; 1) ;; *) exit 1;; esac`,
+    `grep -Es ${shellQuote(NAMING_LINE)} ${file} | grep -Evq ${shellQuote(EMPTY_LINE)}`,
+    `[ $? -eq 1 ] && exit ${HAS_NONE}`,
+    'exit 1',
+  ].join('; ');
   try {
     const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
     try {

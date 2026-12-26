@@ -1,4 +1,5 @@
 import { DEFAULTS } from '@rediacc/shared/config';
+import { closedOutputSignal } from '../services/core/closed-output.js';
 import { outputService } from '../services/core/output.js';
 import { currentOutputFormat, setCurrentOutputFormat } from '../services/core/output-format.js';
 import {
@@ -187,6 +188,8 @@ export function handleError(error: unknown): never {
   if (json) {
     const next = withFeedbackOption(cliError.next, hintContext);
     outputJsonError(next ? { ...cliError, next } : cliError);
+    // The reader of the envelope has gone, so the error is said where it can still be read.
+    if (closedOutputSignal('stdout').aborted) outputTextError(cliError);
   } else {
     outputTextError(cliError);
   }

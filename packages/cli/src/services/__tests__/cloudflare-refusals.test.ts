@@ -230,7 +230,9 @@ describe('the infra push', () => {
   it('stops at a refused token before anything reaches the machine', async () => {
     server.answer = () => REFUSED_TOKEN;
     const error = await failure(pushInfraConfig('m1'));
-    expect(error?.message).toMatch(/Cloudflare refused the API token.*code 10000/);
+    expect(error?.message).toMatch(
+      /^The Cloudflare API token cannot be used: Cloudflare refused .*code 10000/
+    );
     expect(error?.message).toContain('Nothing was changed on m1, which keeps the token it has');
     expect((error as { exitCode?: number }).exitCode).toBeGreaterThan(0);
     expect(error?.message).toContain('--cf-dns-token - (it reads the token from stdin)');
@@ -274,7 +276,7 @@ describe('the infra push', () => {
     const step = await resolveStepHandler('pushProvisionedInfra');
     await step({ machine: 'm1', params: {} } as Parameters<typeof step>[0]);
     expect(jobs).toBe(1);
-    expect(says.warn[0]).toContain('Cloudflare refused the API token');
+    expect(says.warn[0]).toContain('The Cloudflare API token cannot be used: Cloudflare refused');
     expect(says.fail).toEqual([]);
   });
 
@@ -353,7 +355,7 @@ describe('the infra push', () => {
 
     it('fails its DNS step at a refused record, with the code of the push', async () => {
       const error = await laterStep(() => pushInfraConfig('m1'));
-      expect(error?.message).toContain('code 10001');
+      expect(error?.message).toMatch(/^The DNS records were not all written: .*code 10001/);
       expect((error as { exitCode?: number }).exitCode).toBe(14);
     });
 
@@ -403,6 +405,12 @@ describe('the infra push', () => {
       ['in double quotes', `CERTBOT_EMAIL="a@example.com"\nCF_DNS_API_TOKEN="${TOKEN}"\n`],
       ['in single quotes', `CF_DNS_API_TOKEN='${TOKEN}'\n`],
       ['without quotes', `CF_DNS_API_TOKEN=${TOKEN}\n`],
+      ['after a blank', `  CF_DNS_API_TOKEN="${TOKEN}"\n`],
+      ['after a tab', `\tCF_DNS_API_TOKEN=${TOKEN}\n`],
+      ['after export', `export CF_DNS_API_TOKEN="${TOKEN}"\n`],
+      ['with blanks around the sign', `CF_DNS_API_TOKEN = ${TOKEN}\n`],
+      ['with a colon', `CF_DNS_API_TOKEN: ${TOKEN}\n`],
+      ['beside an empty one', `CF_DNS_API_TOKEN=""\nexport CF_DNS_API_TOKEN=${TOKEN}\n`],
     ])('sees a token %s and prints nothing', async (_name, text) => {
       expect(await seen(settings(text))).toBe('one');
     });
@@ -412,9 +420,26 @@ describe('the infra push', () => {
       "CF_DNS_API_TOKEN=''",
       'CF_DNS_API_TOKEN=',
       'CF_DNS_API_TOKEN= ',
+      'CF_DNS_API_TOKEN="" # none yet',
+      'CF_DNS_API_TOKEN=""\r',
+      '  export CF_DNS_API_TOKEN=""',
       '# CF_DNS_API_TOKEN="x"',
-    ])('sees none in %s', async (line) => {
+      '  # export CF_DNS_API_TOKEN="x"',
+      'MY_CF_DNS_API_TOKEN="x"',
+      'CERTBOT_EMAIL="a@example.com"',
+    ])('sees none in %j', async (line) => {
       expect(await seen(settings(`${line}\n`))).toBe('none');
+    });
+
+    it.each([
+      '"CF_DNS_API_TOKEN"="x"',
+      'CF_DNS_API_TOKEN',
+      'declare -x CF_DNS_API_TOKEN="x"',
+      'PORT=1; CF_DNS_API_TOKEN="x"',
+      'CF_DNS_API_TOKEN=" x"',
+      'CF_DNS_API_TOKEN=""\n"CF_DNS_API_TOKEN"="x"',
+    ])('does not judge %j', async (line) => {
+      expect(await seen(settings(`${line}\n`))).toBe('unknown');
     });
 
     it('sees none where the router has no settings yet', async () => {
@@ -464,7 +489,7 @@ describe('the infra push', () => {
     });
   });
 
-  it('a DNS step planned by an rdc without this parameter is taken up, and a refused record fails it', async () => {
+  it('a DNS step planned by an rdc without this parameter is taken up and only warns, as that rdc did', async () => {
     server.answer = zoneIsRead(REFUSED_RECORD);
     const step = await resolveStepHandler('ensureMachineDns');
     const planned = {
@@ -473,9 +498,8 @@ describe('the infra push', () => {
       params: { machine: 'm1' },
       state: 'succeeded' as const,
     };
-    const error = await failure(Promise.resolve(step(planned)));
-    expect(server.calls.length).toBeGreaterThan(0);
-    expect((error as { exitCode?: number }).exitCode).toBe(14);
+    await expect(Promise.resolve(step(planned))).resolves.toBeUndefined();
+    expect(says.warn).toEqual([expect.stringMatching(/^DNS warning: .*code 10001/)]);
   });
 
   it.each([

@@ -138,6 +138,23 @@ standIn('machine setup', async () => {
   process.exitCode = 7;
 });
 
+/** Changes something, and work in it that must not be cut fails after its reader has gone. */
+async function changeWithFailure(): Promise<void> {
+  const { uncut } = await import('../../services/core/closed-output.js');
+  const { CliExitError } = await import('../../utils/cli-exit-error.js');
+  await uncut(async () => {
+    await slowStep();
+    throw new CliExitError('INFRA_FAILED', 'the step has failed');
+  });
+}
+standIn('machine infra push', changeWithFailure);
+/** The same, and the command copes with it and goes on to its end. */
+standIn('machine infra set', async () => {
+  await changeWithFailure().catch(() => undefined);
+  await pause(200);
+  writeFileSync(done, 'went on');
+});
+
 /** Changes something and ends the process itself, as a success. */
 standIn('machine remove', async () => {
   for (let line = 0; line < 5; line++) {

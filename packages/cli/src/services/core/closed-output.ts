@@ -147,6 +147,10 @@ function exitCodeOf(error: unknown): number {
 /**
  * Work of a reading command has failed and nobody reads the answer: that is no success, so it is said on stderr and by the
  * exit code. The command ends here, since a caller that takes the error for bearable would go on computing for nobody.
+ *
+ * A changing command needs none of this: it goes on, so the error reaches its caller as ever, which copes with it or
+ * lets it end the command. Then `handleError` says it on stderr (in the JSON format too, once stdout has no reader) and
+ * sets the exit code. Said here too, it would stand there twice, or for a failure that was none.
  */
 function endFailed(error: unknown): void {
   failedCode ||= exitCodeOf(error);

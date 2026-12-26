@@ -208,6 +208,21 @@ describe.skipIf(process.platform !== 'linux')('a reader that goes away', () => {
     TEST_MS
   );
 
+  it.each([
+    ['says its failure once and ends with its code', 'machine infra push m1', 14, 1, 'finished'],
+    ['goes on when it copes with it', 'machine infra set m1', 0, 0, 'went on'],
+  ])(
+    'a changing command whose work fails unread %s',
+    async (_name, command, code, said, work) => {
+      const run = await bash(`rdc ${command} | head -1`);
+      expect(run).toMatchObject({ code, stdout: 'line 0\n' });
+      expect(times(run.stderr, 'the step has failed')).toBe(said);
+      expect(times(run.stderr, UNREAD)).toBe(1);
+      expect(read(done)).toBe(work);
+    },
+    TEST_MS
+  );
+
   it(
     'a failure the work around it coped with is none',
     async () => {
