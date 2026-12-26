@@ -9,6 +9,7 @@
  * 1. All languages have all keys (sync check)
  * 2. Non-English files don't have English values (untranslated placeholders)
  * 3. What a language leaves to English is one of the parts of scripts/lib/english-for-now.ts, and left out as a whole
+ * 4. No page of a customer or a partner takes a text from a file that only the operator reads
  *
  * Usage:
  *   npx tsx scripts/gates/check-translation-completeness.ts
@@ -35,7 +36,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isKnownLocale, isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
-import { halfLeftToEnglish, type LocaleSet, leftToEnglish } from '../lib/english-for-now.js';
+import {
+  halfLeftToEnglish,
+  type LocaleSet,
+  leftToEnglish,
+  operatorTextsElsewhere,
+} from '../lib/english-for-now.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { truncatedLines } from '../lib/findings-report.js';
 import { type Glossary, readGlossary, sameWordsInBoth } from '../lib/glossary.js';
@@ -1552,6 +1558,32 @@ function controlLeftToEnglish(): void {
   }
 }
 
+function controlOperatorTexts(): void {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-operator-control-'));
+  const write = (file: string, code: string) => {
+    const full = path.join(tmp, 'private/account/web/src', file);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, code);
+  };
+  write('pages/admin/Books.tsx', "const { t } = useTranslation('books'); t('admin:title');");
+  write(
+    'pages/Team.tsx',
+    "const { t } = useTranslation('team'); if (role === 'admin') t('admin');"
+  );
+  const clean = operatorTextsElsewhere(tmp);
+  write('pages/Plan.tsx', "const { t } = useTranslation(['orders', 'books']);");
+  write('pages/Activity.tsx', "t('admin:activity.title');");
+  write('lib/nav-config.ts', "item('plan', 'nav:plan');");
+  const found = operatorTextsElsewhere(tmp);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  const names = ['pages/Activity.tsx takes', 'pages/Plan.tsx takes', 'lib/nav-config.ts uses no'];
+  if (clean.length === 0 && found.length === 3 && names.every((n, k) => found[k].includes(n)))
+    return;
+  console.error('\x1b[31m\u2717\x1b[0m CONTROL FAILED: texts of the operator on other pages.');
+  for (const line of [...clean, ...found]) console.error(`    ${line}`);
+  process.exit(1);
+}
+
 /** The language of `--locale`, or null for every open one. A name that cannot be judged ends the run. */
 function askedLocale(argv: readonly string[]): string | null {
   const at = argv.indexOf('--locale');
@@ -1580,6 +1612,7 @@ function main(): void {
   controlToneAndMeasure();
   controlLanguageScope();
   controlLeftToEnglish();
+  controlOperatorTexts();
 
   const allErrors: string[] = [];
   const allWarnings: string[] = [];
@@ -1684,6 +1717,7 @@ function main(): void {
       glossary: (lang) => readGlossary(REPO_ROOT, lang),
     });
     allErrors.push(...errors);
+    if (set.name === 'account-web') allErrors.push(...operatorTextsElsewhere(submoduleRoot()));
     allWarnings.push(...warnings);
 
     if (stats) {

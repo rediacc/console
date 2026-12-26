@@ -40,8 +40,8 @@ Egy előfizetésnek legfeljebb egy aktív tanúsítványa lehet. Minden telepít
 
 Második tanúsítvány létrehozásakor egy párbeszédablak két lehetőséget kínál:
 
-- **Renew (recommended).** Meghosszabbítja a meglévő láncot. A már kiadott licencek továbbra is működnek.
-- **Revoke and Create New.** Új láncot indít. A régi tanúsítvánnyal kiadott licencek a régi tanúsítvány érvényességének lejárta után már nem ellenőrizhetők sikeresen. Csak akkor használja, ha más kulccsal rendelkező új telepítésre állt át, vagy ha a kulcs illetéktelen kézbe került.
+- **Megújítás (ajánlott).** Meghosszabbítja a meglévő láncot. A már kiadott licencek továbbra is működnek.
+- **Visszavonás és új létrehozása.** Új láncot indít. A régi tanúsítvánnyal kiadott licencek a régi tanúsítvány érvényességének lejárta után már nem ellenőrizhetők sikeresen. Csak akkor használja, ha más kulccsal rendelkező új telepítésre állt át, vagy ha a kulcs illetéktelen kézbe került.
 
 A létrehozás előfizetésenként bármely 24 órás időszakban 10 kísérletre korlátozott, a sikerteleneket is beleértve. A portál megmutatja, mikor próbálkozhat újra.
 

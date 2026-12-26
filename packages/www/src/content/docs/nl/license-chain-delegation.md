@@ -41,8 +41,8 @@ Een abonnement heeft hoogstens één actief certificaat. Elke installatie dwingt
 
 Bij het aanmaken van een tweede certificaat verschijnt een dialoogvenster met twee keuzes:
 
-- **Renew (recommended).** Verlengt de bestaande keten. Al uitgegeven licenties blijven werken.
-- **Revoke and Create New.** Start een nieuwe keten. Licenties die onder het oude certificaat zijn uitgegeven, worden niet meer geverifieerd zodra de geldigheid ervan eindigt. Gebruik dit alleen na de overstap naar een nieuwe installatie met een andere sleutel, of na een gecompromitteerde sleutel.
+- **Verlengen (aanbevolen).** Verlengt de bestaande keten. Al uitgegeven licenties blijven werken.
+- **Intrekken en nieuw aanmaken.** Start een nieuwe keten. Licenties die onder het oude certificaat zijn uitgegeven, worden niet meer geverifieerd zodra de geldigheid ervan eindigt. Gebruik dit alleen na de overstap naar een nieuwe installatie met een andere sleutel, of na een gecompromitteerde sleutel.
 
 Aanmaken is beperkt tot 10 pogingen per voortschrijdende 24 uur per abonnement, mislukte pogingen inbegrepen. Het portaal toont wanneer u het opnieuw kunt proberen.
 

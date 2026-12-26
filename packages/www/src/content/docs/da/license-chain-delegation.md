@@ -40,8 +40,8 @@ Et abonnement har højst ét aktivt certifikat. Hver installation håndhæver si
 
 Opretter du endnu et certifikat, vises en dialog med to valg:
 
-- **Renew (recommended).** Forlænger den eksisterende kæde. Allerede udstedte licenser virker fortsat.
-- **Revoke and Create New.** Starter en ny kæde. Licenser, der er udstedt under det gamle certifikat, kan ikke længere verificeres, når dets gyldighed udløber. Brug det kun efter skift til en ny installation med en anden nøgle, eller efter at en nøgle er kompromitteret.
+- **Forny (anbefales).** Forlænger den eksisterende kæde. Allerede udstedte licenser virker fortsat.
+- **Tilbagekald og opret nyt.** Starter en ny kæde. Licenser, der er udstedt under det gamle certifikat, kan ikke længere verificeres, når dets gyldighed udløber. Brug det kun efter skift til en ny installation med en anden nøgle, eller efter at en nøgle er kompromitteret.
 
 Der kan højst gøres 10 forsøg på oprettelse pr. abonnement inden for en løbende periode på 24 timer, mislykkede forsøg medregnet. Portalen viser, hvornår du kan prøve igen.
 

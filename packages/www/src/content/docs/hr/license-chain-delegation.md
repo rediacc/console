@@ -41,8 +41,8 @@ Pretplata ima najviše jedan aktivni certifikat. Svaka instalacija provodi svoje
 
 Pri stvaranju drugog certifikata prikazuje se dijalog s dvije mogućnosti:
 
-- **Renew (recommended).** Preporučeno. Produljuje postojeći lanac. Već izdane licence i dalje rade.
-- **Revoke and Create New.** Pokreće novi lanac. Licence izdane pod starim certifikatom prestaju prolaziti provjeru kada mu istekne valjanost. Odaberite to samo nakon prelaska na novu instalaciju s drugim ključem ili nakon kompromitiranog ključa.
+- **Produlji (preporučeno).** Produljuje postojeći lanac. Već izdane licence i dalje rade.
+- **Opozovi i stvori novi.** Pokreće novi lanac. Licence izdane pod starim certifikatom prestaju prolaziti provjeru kada mu istekne valjanost. Odaberite to samo nakon prelaska na novu instalaciju s drugim ključem ili nakon kompromitiranog ključa.
 
 Stvaranje je ograničeno na 10 pokušaja u svakom razdoblju od 24 sata po pretplati, uključujući neuspjele pokušaje. Portal prikazuje kada možete pokušati ponovno.
 

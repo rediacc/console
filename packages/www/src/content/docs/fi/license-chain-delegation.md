@@ -40,8 +40,8 @@ Tilauksella on enintään yksi aktiivinen varmenne. Jokainen asennus valvoo kiin
 
 Toisen varmenteen luominen näyttää ikkunan, jossa on kaksi vaihtoehtoa:
 
-- **Renew (recommended).** Jatkaa nykyistä ketjua. Jo myönnetyt lisenssit toimivat edelleen.
-- **Revoke and Create New.** Aloittaa uuden ketjun. Vanhalla varmenteella myönnettyjen lisenssien todentaminen lakkaa, kun sen voimassaolo päättyy. Käytä tätä vain, kun olet siirtynyt uuteen asennukseen, jolla on eri avain, tai kun avain on vaarantunut.
+- **Uusi (suositus).** Jatkaa nykyistä ketjua. Jo myönnetyt lisenssit toimivat edelleen.
+- **Mitätöi ja luo uusi.** Aloittaa uuden ketjun. Vanhalla varmenteella myönnettyjen lisenssien todentaminen lakkaa, kun sen voimassaolo päättyy. Käytä tätä vain, kun olet siirtynyt uuteen asennukseen, jolla on eri avain, tai kun avain on vaarantunut.
 
 Luonti on rajattu 10 yritykseen tilausta kohti liukuvan 24 tunnin aikana, epäonnistuneet yritykset mukaan lukien. Portaali näyttää, milloin voi yrittää uudelleen.
 

@@ -3,7 +3,8 @@
  * so a gap is either one of these on purpose or a finding.
  *
  * - The files of the portal that only the operator sees, while `operator` stands in `englishForNow` of the language
- *   (packages/locales/site-locales.json). i18next falls back to English for a file that is missing.
+ *   (packages/locales/site-locales.json). i18next falls back to English for a file that is missing. No page of a customer
+ *   or a partner takes a text from them (`operatorTextsElsewhere`): what they read too stands in a file of its own.
  * - A legal text whose list of languages does not name the language: the catalogs of the website
  *   (.ci/config/legal-texts.json) and the notice of withdrawal of the mails (private/account/docs/legal/legal-texts.json).
  *   The reader gets the English text, which counts, with the line that only the English version exists.
@@ -21,12 +22,64 @@ import { type LocaleList, readLocaleList } from './locale-list.ts';
 export const OPERATOR_FILES = [
   'abuse',
   'admin',
+  'adminCampaigns',
   'adminInterviews',
   'adminPartnerProgram',
   'books',
-  'campaigns',
-  'ops',
 ] as const;
+
+const PORTAL = 'private/account/web/src';
+
+/** Code beside the pages of the operator that shows these texts to the operator alone. */
+const OPERATOR_CODE = [
+  // The menu; its entries for the operator stand in `NAV.admin`.
+  'lib/nav-config.ts',
+  // The states that only a list of the operator shows.
+  'lib/status-words.ts',
+  // A part of the page of one customer (pages/admin/CustomerDetail.tsx).
+  'components/ai-credits/OrgCreditsPanel.tsx',
+];
+
+const isOperatorCode = (file: string): boolean =>
+  file.startsWith('pages/admin/') || OPERATOR_CODE.includes(file);
+
+/** The files of the operator that a piece of code names: `useTranslation('books')`, `t('books:lists.amount')`. */
+function operatorFilesIn(code: string): string[] {
+  const bound = [...code.matchAll(/useTranslation\(([^)]*)\)/g)].map((m) => m[1]).join();
+  return OPERATOR_FILES.filter(
+    (name) =>
+      new RegExp(`['"\`]${name}['"\`]`).test(bound) || new RegExp(`['"\`]${name}:[\\w$]`).test(code)
+  );
+}
+
+/** Pages of customers and partners that take a text from a file of the operator, which some languages leave to English. */
+export function operatorTextsElsewhere(root: string): string[] {
+  const dir = path.join(root, PORTAL);
+  const code = fs
+    .readdirSync(dir, { recursive: true, encoding: 'utf-8' })
+    .map((file) => file.split(path.sep).join('/'))
+    .filter((file) => /\.tsx?$/.test(file) && !/(^|\/)__tests__\/|\.test\./.test(file));
+  if (!code.some((file) => file.startsWith('pages/admin/')))
+    throw new Error(
+      `no page of the operator under ${PORTAL}/pages/admin: the check would see nothing`
+    );
+  const read = (file: string) => operatorFilesIn(fs.readFileSync(path.join(dir, file), 'utf-8'));
+  const found = code
+    .filter((file) => !isOperatorCode(file))
+    .sort()
+    .flatMap((file) =>
+      read(file).map(
+        (name) =>
+          `${PORTAL}/${file} takes texts from ${name}.json, which only the operator reads and some languages leave to ` +
+          'English. Move the texts to a file that every language has'
+      )
+    );
+  const idle = OPERATOR_CODE.filter((file) => code.includes(file) && read(file).length === 0);
+  return [
+    ...found,
+    ...idle.map((file) => `${file} uses no text of the operator: take it out of OPERATOR_CODE`),
+  ];
+}
 
 export type LocaleSet = 'www' | 'account-web' | 'account-emails';
 

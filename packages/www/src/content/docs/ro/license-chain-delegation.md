@@ -40,8 +40,8 @@ Un abonament are cel mult un certificat activ. Fiecare instalare aplică limitel
 
 Crearea unui al doilea certificat deschide o fereastră cu două opțiuni:
 
-- **Renew (recommended).** Prelungește lanțul existent. Licențele deja emise funcționează în continuare.
-- **Revoke and Create New.** Începe un lanț nou. Licențele emise cu vechiul certificat nu mai trec verificarea după ce expiră valabilitatea lui. Folosiți această opțiune numai după mutarea pe o instalare nouă cu altă cheie sau după compromiterea unei chei.
+- **Reînnoire (recomandat).** Prelungește lanțul existent. Licențele deja emise funcționează în continuare.
+- **Revocare și creare certificat nou.** Începe un lanț nou. Licențele emise cu vechiul certificat nu mai trec verificarea după ce expiră valabilitatea lui. Folosiți această opțiune numai după mutarea pe o instalare nouă cu altă cheie sau după compromiterea unei chei.
 
 Crearea este limitată la 10 încercări pentru fiecare abonament în orice interval de 24 de ore, inclusiv încercările eșuate. Portalul arată când puteți reîncerca.
 

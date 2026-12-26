@@ -40,8 +40,8 @@ Ett abonnemang har högst ett aktivt certifikat. Varje installation upprätthål
 
 När du skapar ett andra certifikat visas en dialogruta med två val:
 
-- **Renew (recommended).** Förlänger den befintliga kedjan. Redan utfärdade licenser fortsätter att fungera.
-- **Revoke and Create New.** Startar en ny kedja. Licenser som utfärdats under det gamla certifikatet går inte längre att verifiera när dess giltighetstid har gått ut. Använd det bara efter en flytt till en ny installation med en annan nyckel, eller efter att en nyckel har röjts.
+- **Förnya (rekommenderas).** Förlänger den befintliga kedjan. Redan utfärdade licenser fortsätter att fungera.
+- **Återkalla och skapa nytt.** Startar en ny kedja. Licenser som utfärdats under det gamla certifikatet går inte längre att verifiera när dess giltighetstid har gått ut. Använd det bara efter en flytt till en ny installation med en annan nyckel, eller efter att en nyckel har röjts.
 
 Du kan göra högst 10 försök att skapa ett certifikat per abonnemang under rullande 24 timmar, misslyckade försök inräknade. Portalen visar när du kan försöka igen.
 

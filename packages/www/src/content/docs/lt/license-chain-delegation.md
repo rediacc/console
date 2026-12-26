@@ -40,8 +40,8 @@ Prenumerata turi daugiausia vieną aktyvų sertifikatą. Kiekvienas diegimas kvo
 
 Kuriant antrą sertifikatą, parodomas langas su dviem pasirinkimais:
 
-- **Renew (rekomenduojama).** Pratęsia esamą grandinę. Jau išduotos licencijos veikia toliau.
-- **Revoke and Create New.** Pradeda naują grandinę. Pagal senąjį sertifikatą išduotos licencijos nustoja būti patvirtinamos, kai baigiasi jo galiojimas. Naudokite tik tada, kai pereinate į naują diegimą su kitu raktu arba kai raktas pateko į svetimas rankas.
+- **Pratęsti (rekomenduojama).** Pratęsia esamą grandinę. Jau išduotos licencijos veikia toliau.
+- **Panaikinti ir sukurti naują.** Pradeda naują grandinę. Pagal senąjį sertifikatą išduotos licencijos nustoja būti patvirtinamos, kai baigiasi jo galiojimas. Naudokite tik tada, kai pereinate į naują diegimą su kitu raktu arba kai raktas pateko į svetimas rankas.
 
 Vienai prenumeratai per slenkančias 24 valandas leidžiama ne daugiau kaip 10 kūrimo bandymų, įskaitant nepavykusius. Portale rodoma, kada galima bandyti dar kartą.
 

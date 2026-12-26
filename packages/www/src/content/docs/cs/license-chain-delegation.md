@@ -40,8 +40,8 @@ Předplatné má nejvýše jeden aktivní certifikát. Každá instalace vynucuj
 
 Při vytváření druhého certifikátu se zobrazí dialog se dvěma možnostmi:
 
-- **Renew (recommended).** Prodlouží stávající řetězec. Už vydané licence dál fungují.
-- **Revoke and Create New.** Zahájí nový řetězec. Licence vydané pod starým certifikátem přestanou procházet ověřením, jakmile skončí jeho platnost. Použijte jen po přechodu na novou instalaci s jiným klíčem nebo po kompromitaci klíče.
+- **Prodloužit (doporučeno).** Prodlouží stávající řetězec. Už vydané licence dál fungují.
+- **Odvolat a vytvořit nový.** Zahájí nový řetězec. Licence vydané pod starým certifikátem přestanou procházet ověřením, jakmile skončí jeho platnost. Použijte jen po přechodu na novou instalaci s jiným klíčem nebo po kompromitaci klíče.
 
 Vytváření je omezeno na 10 pokusů za klouzavých 24 hodin na jedno předplatné, včetně neúspěšných. Portál ukáže, kdy to můžete zkusit znovu.
 

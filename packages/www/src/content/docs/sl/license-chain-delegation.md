@@ -40,8 +40,8 @@ Naročnina ima največ eno aktivno potrdilo. Vsaka namestitev svoje kvote uvelja
 
 Če ustvarite drugo potrdilo, se odpre okno z dvema izbirama:
 
-- **Renew (recommended).** Podaljša obstoječo verigo. Že izdane licence delujejo naprej.
-- **Revoke and Create New.** Začne novo verigo. Licence, izdane po starem potrdilu, po koncu njegove veljavnosti ne prestanejo več preverjanja. To uporabite samo po prehodu na novo namestitev z drugim ključem ali če je bil ključ ogrožen.
+- **Podaljšaj (priporočeno).** Podaljša obstoječo verigo. Že izdane licence delujejo naprej.
+- **Prekliči in ustvari novo.** Začne novo verigo. Licence, izdane po starem potrdilu, po koncu njegove veljavnosti ne prestanejo več preverjanja. To uporabite samo po prehodu na novo namestitev z drugim ključem ali če je bil ključ ogrožen.
 
 Ustvarjanje je omejeno na 10 poskusov v tekočih 24 urah na naročnino, vključno z neuspelimi. Portal pokaže, kdaj lahko poskusite znova.
 

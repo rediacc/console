@@ -40,8 +40,8 @@ Subskrypcja ma najwyżej jeden aktywny certyfikat. Każda instalacja egzekwuje l
 
 Utworzenie drugiego certyfikatu otwiera okno z dwiema możliwościami:
 
-- **Renew (zalecane).** Przedłuża istniejący łańcuch. Już wydane licencje działają dalej.
-- **Revoke and Create New.** Rozpoczyna nowy łańcuch. Licencje wydane na starym certyfikacie przestają przechodzić weryfikację, gdy skończy się jego ważność. Używaj tylko po przejściu na nową instalację z innym kluczem albo po przejęciu klucza przez osobę niepowołaną.
+- **Odnów (zalecane).** Przedłuża istniejący łańcuch. Już wydane licencje działają dalej.
+- **Unieważnij i utwórz nowy.** Rozpoczyna nowy łańcuch. Licencje wydane na starym certyfikacie przestają przechodzić weryfikację, gdy skończy się jego ważność. Używaj tylko po przejściu na nową instalację z innym kluczem albo po przejęciu klucza przez osobę niepowołaną.
 
 Tworzenie jest ograniczone do 10 prób w ciągu kolejnych 24 godzin na subskrypcję, wliczając próby nieudane. Portal pokazuje, kiedy można spróbować ponownie.
 
