@@ -51,6 +51,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'omits the secret digest from the agent view of a secret read, and names the way with --current alone after a refusal',
   },
+  'config-prune-cmd.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'refuses --orphan-repos to an agent at a terminal alone; the tool of an assistant has it, since a person approves each run there',
+  },
   // `repo admin archive purge` is refused to an agent whole and is no MCP tool; `config prune` is one.
   'repo-archive-purge.ts': {
     sites: 2,

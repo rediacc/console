@@ -61,9 +61,8 @@ export interface ConfigPruneOptions {
   /** The only records that may go, by `archiveKeyOf`: those a person has seen. One that was archived since then stays. */
   mayGo?: ReadonlySet<string>;
   /**
-   * Remove repository entries that are placed on no machine. Opt-in: a repo
-   * entry carries its LUKS credential and SSH key, so dropping one is
-   * unrecoverable if the image turns out to exist somewhere after all.
+   * Move repository entries that are placed on no machine into the archive. Never dropped: an entry
+   * holds the key of its disk, which can exist somewhere after all.
    */
   orphanRepos?: boolean;
   /**
@@ -112,7 +111,7 @@ export interface ConfigPruneAnalysis {
   /** What to say about the names that stay. */
   warnings: string[];
   /**
-   * Repository entries placed on no machine. Always reported; only removed when
+   * Repository entries placed on no machine. Always reported; only archived when
    * `orphanRepos` is set.
    */
   orphanRepos: OrphanRepoEntry[];
@@ -345,11 +344,11 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
   const archive = [...(cfg.resources?.deletedRepositories ?? [])];
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
   const arch: ArchiveClasses = wantArchives
-    ? mutateAndExtractArchives(cfg, options, holdersAfter(cfg, options))
+    ? mutateAndExtractArchives(cfg, options, liveKeyHolders(cfg.resources?.repositories))
     : { expired: [], lastKeys: [], inGrace: [] };
 
   const goneMachineRepos = findGoneMachineRepos(cfg);
-  if (options.goneMachineRepos) archiveGoneMachineRepos(cfg, goneMachineRepos);
+  if (options.goneMachineRepos) archiveFamilies(cfg, goneMachineRepos);
   const goneMachineState = wantRefs || options.goneMachineRepos ? pruneGoneMachineState(cfg) : [];
 
   const staleCerts = wantCerts ? pruneCertCacheBuckets(cfg, buildConfigAnchors(cfg)) : [];
@@ -360,8 +359,8 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
 
   // Reported whichever bucket filter is active: an orphan repo entry is worth surfacing even when the operator asked for a narrower run, because it is the one leftover that silently carries secrets.
   const orphanRepos = findOrphanRepos(cfg);
-  if (options.orphanRepos) removeOrphanRepos(cfg, orphanRepos);
-  // Runs after removal so entries dropped above have their state records collected in the same pass rather than needing a second invocation.
+  if (options.orphanRepos) archiveFamilies(cfg, orphanRepos);
+  // Runs after that so entries dropped above have their state records collected in the same pass rather than needing a second invocation.
   // A name that stays in a strategy keeps its record: the network id in it can still show where the app went.
   const orphanStateRepos = pruneOrphanStateRepos(cfg, namedByStrategies(cfg));
 
@@ -449,24 +448,6 @@ export function findOrphanRepos(cfg: RdcConfig): OrphanRepoEntry[] {
 }
 
 /**
- * Remove the given repository entries from `cfg` in-place.
- *
- * Also drops the matching `state.repos.<name>` runtime record. Per-repo runtime
- * status lives there rather than on the resource entry, and nothing else prunes
- * it, leaving it behind strands that repo's `networkId` in the allocation
- * space, so a later repo create can believe an ID is taken when no repo owns it.
- */
-function removeOrphanRepos(cfg: RdcConfig, orphans: OrphanRepoEntry[]): void {
-  const repos = cfg.resources?.repositories;
-  const stateRepos = cfg.state?.repos;
-
-  for (const { name } of orphans) {
-    if (repos) delete repos[name];
-    if (stateRepos) delete stateRepos[name];
-  }
-}
-
-/**
  * Drop `state.repos` records that no repository entry owns, returning their
  * names.
  *
@@ -498,7 +479,7 @@ export function pruneOrphanStateRepos(
  * Move every tag of each listed family into `resources.deletedRepositories` (the same record
  * `repo delete --archive-config` writes), and drop the family and its `state.repos` runtime.
  */
-function archiveGoneMachineRepos(cfg: RdcConfig, gone: GoneMachineRepo[]): void {
+function archiveFamilies(cfg: RdcConfig, gone: readonly { name: string }[]): void {
   const families = cfg.resources?.repositories;
   if (!cfg.resources || !families || gone.length === 0) return;
   const flat = flattenRepositories(families, cfg.state?.repos);
@@ -506,7 +487,7 @@ function archiveGoneMachineRepos(cfg: RdcConfig, gone: GoneMachineRepo[]): void 
   for (const { name } of gone) {
     const keys = Object.keys(families[name]?.tags ?? {}).map((tag) => `${name}:${tag}`);
     archived.push(
-      ...keys.filter((key) => key in flat).map((key) => buildArchivedRecord(key, flat[key]))
+      ...keys.filter((key) => key in flat).map((key) => buildArchivedRecord(key, flat[key], false))
     );
     delete families[name];
     if (cfg.state?.repos) delete cfg.state.repos[name];
@@ -560,13 +541,6 @@ function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix:
   for (const machine of gone) delete push[machine];
   if (gone.length > 0 && Object.keys(push).length === 0) delete runtime.pushState;
   return gone.map((machine) => `${prefix}.${machine}`);
-}
-
-/** The entries that still hold a disk key at the end of this run: one that the run removes keeps none for an old record. */
-function holdersAfter(cfg: RdcConfig, options: ConfigPruneOptions): KeyHolder[] {
-  const families = { ...cfg.resources?.repositories };
-  if (options.orphanRepos) for (const { name } of findOrphanRepos(cfg)) delete families[name];
-  return liveKeyHolders(families);
 }
 
 /** Classify and remove expired archives from `cfg` in-place; return both lists. */

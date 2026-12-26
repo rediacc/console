@@ -17,6 +17,9 @@ import { archiveKeyOf } from '../services/config/config-resources-archive.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import { sayLastKeys } from '../services/repo/prune.js';
+import { ERROR_CODES } from '../types/errors.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { CliExitError } from '../utils/cli-exit-error.js';
 import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { personConfirms, personIsHere } from '../utils/person-here.js';
@@ -64,9 +67,8 @@ function renderArchives(analysis: ConfigPruneAnalysis, verb: string): void {
  * Report repository entries that name no machine.
  *
  * Without --orphan-repos this only warns, and points at `config reconcile`
- * first: an entry with no placement may simply never have been reconciled, and
- * a repo entry holds the LUKS credential and SSH key for its image, so removing
- * one that is merely unreconciled loses the only copy of those secrets.
+ * first: an entry with no placement may simply never have been reconciled. With
+ * the flag it moves into the archive, where it keeps the key of its disk.
  */
 function renderOrphanRepos(analysis: ConfigPruneAnalysis, verb: string, removing: boolean): void {
   if (analysis.orphanRepos.length === 0) return;
@@ -227,6 +229,19 @@ async function mayDropIncludes(options: PruneCommandOptions): Promise<boolean> {
   return answer === true;
 }
 
+/**
+ * An entry of an app leaves the config with a person's yes alone. An agent at a terminal is refused, whatever it passes; the tool
+ * of an assistant runs in a request, and there a person has approved this very run with a click (command-reversibility).
+ */
+function assertPersonArchives(): void {
+  if (currentRequestContext() !== undefined || !isAgentEnvironment()) return;
+  throw new CliExitError(
+    ERROR_CODES.PERMISSION_DENIED,
+    t('commands.config.prune.orphanReposAgent', { command: 'rdc config prune --orphan-repos' }),
+    { details: ['AGENT_BLOCKED'] }
+  );
+}
+
 async function handlePrune(options: PruneCommandOptions): Promise<void> {
   const onlyFlags = [options.certsOnly, options.archivesOnly, options.refsOnly].filter(Boolean);
   if (onlyFlags.length > 1) {
@@ -234,6 +249,7 @@ async function handlePrune(options: PruneCommandOptions): Promise<void> {
   }
 
   const dryRun = Boolean(options.dryRun);
+  if (options.orphanRepos && !dryRun) assertPersonArchives();
   const purges = Boolean(options.purgeArchived) && !dryRun;
   const mayGo = purges ? await recordsToPurge(options) : undefined;
   if (purges && !mayGo) return;

@@ -61,7 +61,7 @@ The run lists the GUID, size and age of each image and the configs it read. Conf
 `rdc config prune` works only on the local config file, with no SSH. It cleans three buckets:
 
 1. **Certificate cache entries** whose repository, machine or GUID is no longer in the config.
-2. **Expired archived repositories**, deleted more than 90 days ago. Younger entries are kept and reported with days remaining, because each holds the disk key that opens the backups of its repository.
+2. **Expired archived repositories**, deleted more than 90 days ago, when another entry of the config has the same disk key. An entry that holds the only copy of a disk key stays, however old it is, and the command names it. Younger entries are reported with days remaining.
 3. **Dangling references**: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists. A repository in the `--include` list of a backup strategy is taken out only when it was deleted, or after a question, because an app that was renamed would lose its backup. When its new name is certain, the list follows it. The last name of a list always stays, since an empty list means all originals.
 
 ```bash
@@ -75,7 +75,7 @@ rdc config prune --refs-only
 | Flag | Effect |
 |------|--------|
 | `--purge-archived` | Delete every archived repository with its disk key, regardless of age. Backups of these repositories can then no longer be opened. The command lists each one, marks the only copies of a key, and asks a person to type the number. Agents are refused |
-| `--orphan-repos` | Remove repository entries placed on no machine. Their disk keys are lost for good, so run `rdc config reconcile` first |
+| `--orphan-repos` | Move repository entries placed on no machine into the archive. Each keeps its disk key and its deploy secrets. An AI does this only with a person's approval. Run `rdc config reconcile` first |
 | `--gone-machine-repos` | Archive entries placed on a machine no longer in the config. Selects only this bucket |
 
 Active resources, credentials, the account block and known hosts are never touched.
@@ -83,7 +83,7 @@ Active resources, credentials, the account block and known hosts are never touch
 ## Safety
 
 - **Several configs.** Both flags read every config file on the computer, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.
-- **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>` for 90 days, as long as its backups are kept. Then both prune commands delete the entry.
+- **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>`. After 90 days both prune commands delete the entry, unless it holds the only copy of its disk key. Such an entry goes only when a person purges it with `rdc repo admin archive purge <guid>`.
 - **Grace period for images.** Both flags leave the image of an archived repository on the machine for 7 days, unless `--force` is given. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days. When the clocks of the computer and the machine differ, the earlier one counts.
 - **Whole machines and datastores.** `rdc machine deprovision` and `rdc datastore delete` are refused while an image inside is not named by the current config, or when the images cannot be listed. `--force` does not change that. A machine that is gone or no longer answers leaves the config with `rdc machine remove`, which destroys nothing.
 

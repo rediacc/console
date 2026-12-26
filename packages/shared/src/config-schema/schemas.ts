@@ -139,10 +139,8 @@ const RepoFamilySchema = z.object({
   tags: z.record(TagName, RepoRecordSchema),
 });
 
-// Archives OMIT secrets — archiveRepository scrubs them. `tag` splits out of the v2 composite `name` string (migration transform 9).
-const ArchivedRepositorySchema = RepoRecordSchema.omit({
-  secrets: true,
-}).extend({
+// A repository that was deleted is archived without its deploy secrets; one that nobody has deleted (`config prune`) keeps them, sealed like those of a live one. `tag` splits out of the v2 composite `name` string (migration transform 9).
+const ArchivedRepositorySchema = RepoRecordSchema.extend({
   name: z.string(),
   tag: z.string(),
   deletedAt: z.string(),

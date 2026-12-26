@@ -127,15 +127,19 @@ export function buildGuidMap(repos: Record<string, RepositoryConfig>): Record<st
  * Archives exist to preserve identity (`repositoryGuid` plus the LUKS
  * credential), so a backup taken before the delete stays decryptable. Deploy-time
  * `secrets` are out of scope and are scrubbed here so they cannot survive a
- * delete-then-restore cycle; `ArchivedRepositorySchema.omit({secrets})` mirrors
- * that at the schema layer. Runtime status riding along is harmless: the archive
+ * delete-then-restore cycle. An entry that nobody has deleted (`isDeleted: false`, `config prune`)
+ * keeps them, and gets them back with a restore. Runtime status riding along is harmless: the archive
  * schema strips it on reload.
  */
-export function buildArchivedRecord(repoKey: string, rec: RepositoryConfig): ArchivedRepository {
+export function buildArchivedRecord(
+  repoKey: string,
+  rec: RepositoryConfig,
+  isDeleted = true
+): ArchivedRepository {
   const colon = repoKey.indexOf(':');
   const base = colon === -1 ? repoKey : repoKey.slice(0, colon);
   const tag = rec.tag ?? (colon === -1 ? RESERVED_GRAND_TAG : repoKey.slice(colon + 1));
-  return archivedRecordOf(rec, base, tag, new Date().toISOString());
+  return archivedRecordOf(rec, base, tag, new Date().toISOString(), isDeleted);
 }
 
 /** The live record an archived one restores to: the archive-only `name` and `deletedAt` fields dropped. */

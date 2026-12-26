@@ -100,6 +100,30 @@ beforeEach(() => {
   });
 });
 
+describe('config prune --orphan-repos', () => {
+  it('an AI at a terminal is refused, and hears who can do it', async () => {
+    mocks.agent = true;
+    for (const more of [[], ['--gone-machine-repos']]) {
+      await expect(prune('--orphan-repos', ...more)).rejects.toMatchObject({
+        code: 'PERMISSION_DENIED',
+        message: expect.stringMatching(/A person runs this, or approves it with a click/),
+      });
+    }
+    expect(mocks.applied).toBe(0);
+    // Looking is free.
+    await prune('--orphan-repos', '--dry-run');
+    expect([mocks.analyzed, mocks.applied]).toEqual([1, 0]);
+  });
+
+  it('a person runs it, and so does a request that a person has approved', async () => {
+    await prune('--orphan-repos');
+    mocks.agent = true;
+    const context = { output: createOutputState(), stdout: [], stderr: [], agent: true };
+    await runInRequestContext(context, () => prune('--orphan-repos'));
+    expect(mocks.applied).toBe(2);
+  });
+});
+
 describe('config prune --purge-archived', () => {
   it('asks with the number of records and what is lost, then prunes', async () => {
     await prune('--purge-archived');

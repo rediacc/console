@@ -1188,7 +1188,7 @@
         "at": "2026-12-25",
         "sourceHash": "0d55a9eef13809915d694011da1ff99f99fcc3c1bfcc1e2453c65f0d2480ba20"
       },
-      "sourcesHash": "c20a468e2c3d278b77a5c3dfcbcbd1da2c6e6acccd5d0589ccc6f51f9200ded3"
+      "sourcesHash": "3230cc91a9dfb7087e46d51593a89c726e3ca0f899bd4fcd35140612f07e61dd"
     },
     "config reconcile": {
       "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
