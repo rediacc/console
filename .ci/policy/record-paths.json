@@ -344,6 +344,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -741,6 +745,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -1117,6 +1125,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -1483,6 +1495,10 @@
         {
           "id": "check:ci-test-scripts-reachable",
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -1916,6 +1932,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -2290,6 +2310,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-trap-registry",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:52 (cite) agent/plans"
         },
@@ -2656,6 +2680,10 @@
         {
           "id": "check:ci-test-scripts-reachable",
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
         },
         {
           "id": "check:ci-trap-registry",
@@ -3045,6 +3073,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-trap-registry",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
         },
@@ -3374,6 +3406,10 @@
         {
           "id": "check:ci-test-scripts-reachable",
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
         },
         {
           "id": "check:ci-tree-shape",
@@ -3717,6 +3753,10 @@
         {
           "id": "check:ci-test-scripts-reachable",
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
         },
         {
           "id": "check:ci-tree-shape",
@@ -4064,6 +4104,10 @@
         {
           "id": "check:ci-test-scripts-reachable",
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
         },
         {
           "id": "check:ci-tree-shape",
@@ -4453,6 +4497,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -4830,6 +4878,10 @@
         {
           "id": "check:ci-test-scripts-reachable",
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -5211,6 +5263,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -5588,6 +5644,10 @@
         {
           "id": "check:ci-test-scripts-reachable",
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
+        },
+        {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
         },
         {
           "id": "check:ci-tracked-sidecars",
@@ -6057,6 +6117,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:23369 (declared) names **"
         },
         {
+          "id": "check:ci-texts-in-code",
+          "evidence": "scripts/ci-runner/gates.lock.json:25104 (declared) names **"
+        },
+        {
           "id": "check:ci-tracked-sidecars",
           "evidence": "scripts/ci-runner/gates.lock.json:7343 (declared) names **"
         },
@@ -6169,10 +6233,6 @@
         {
           "id": "check:ci-pricing-consistency",
           "reason": "The derivation reads the word `agent` at private/account/src/db/config-schema.ts:466, a column value of the account database, as the root of this glob. The gate compares plan numbers of @rediacc/shared with the pricing pages and docs and opens no file under agent/."
-        },
-        {
-          "id": "check:ci-texts-in-code",
-          "reason": "The citation is the word `agent` in LATER_SURFACES (scripts/lib/locale-list.ts:23), the name of a surface that may lag behind in a language, not a path. The gate lists the tree without the record directories (excludeArgs and underRecordDir of scripts/lib/record-dirs.ts) and opens code files only, so no STATE.md is opened."
         },
         {
           "id": "check:ci-glossary",
