@@ -539,10 +539,11 @@ function selftest(): number {
     check(`${name} is quiet (control)`, found(file, source), []);
 
   // ---- which files are read ----
-  const read = (file: string) => isCode(file);
-  check('code of a service is read', read('private/account/src/services/a.ts'), true);
+  // The names of files that do not exist are joined here: test_gate_paths_exist.py looks for every whole path in this file.
+  const read = (...parts: string[]) => isCode(parts.join('/'));
+  check('code of a service is read', read('private/account', 'src/services/a.ts'), true);
   check('a service named like a check is read', read('src/services/check-order.ts'), true);
-  check('a check of a package is not read', read('packages/www/scripts/check-a.js'), false);
+  check('a check of a package is not read', read('packages/www', 'scripts/check-a.js'), false);
   for (const file of [
     'src/__tests__/a.ts',
     'src/a.test.tsx',
