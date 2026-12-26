@@ -4,6 +4,7 @@
     "Per document: `page` (the www slug), `catalogKey` (the key under `pages.` of en.json) and `versions`, oldest first.",
     "A version is {version, effective, material, sha256}; both dates are UTC YYYY-MM-DD and increase. A typo fix is a new version with material false; a material change is a new version effective at least 30 days later.",
     "`releaseDay` is the day of the release that publishes the version. rediacc_ci.release.legal_dates writes it, never the author of a text. A material version without it is a draft: no server mails it, and rediacc_ci.release.legal_notice refuses to publish it. The versions of 2026-11-11 were public before the field existed and carry their own day.",
+    "The first version of `refund-policy` is the text the website showed since release v1.2.7 (2026-07-21) under the date February 1, 2025. It was rendered afterwards from the tag v4.0.1. It is not material, because its archive changed nothing for anybody.",
     "Declare a version without `sha256`: `npx tsx scripts/gen/gen-legal.ts --write` archives its canonical text under packages/www/public/legal/archive/ and fills the hash. An archive is immutable, and check:ci-terms-version holds the text, this file, the archives and the generated modules in step.",
     "`consent.usOptOut` (agent/plans/PLAN-terms-region-notice.md Design 1) switches the opt-out sentence of the US web notice: false renders {{OPT_OUT_SENTENCE}} empty, true renders a sentence break plus legal.consent.usOptOutSentence, which every locale must then carry. It is read at build time, so the stored notice and its sha256 always match a generated text."
   ],
@@ -337,6 +338,25 @@
           "effective": "2027-01-28",
           "material": true,
           "sha256": "d4ff0883c68d0940fb18128e9e5d19a99490c811c987420ad429191da80f4595"
+        }
+      ]
+    },
+    "refund-policy": {
+      "page": "refund-policy",
+      "catalogKey": "refundPolicy",
+      "versions": [
+        {
+          "version": "2026-07-21",
+          "effective": "2025-02-01",
+          "material": false,
+          "releaseDay": "2026-07-21",
+          "sha256": "f1984582f999286f00ab8148a39533860cc4a95c1019d4b77c96864500e76e14"
+        },
+        {
+          "version": "2026-12-26",
+          "effective": "2027-01-28",
+          "material": true,
+          "sha256": "27646f3100116b0dd3680a18c080c0625ab30aa5c5fdcad2699090cbdc0afd0f"
         }
       ]
     }

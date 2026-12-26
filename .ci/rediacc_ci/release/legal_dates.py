@@ -4,7 +4,7 @@
 
 THE DECISION (operator, 2026-12-24). The notice of a material change starts with the release, so its dates are set when the release day is known and not when the text is written. All unpublished versions of a document become one: its version is the release day, it takes effect COMMON_DAYS later, and it is material when any of the merged ones was. The version also carries the release day itself (`releaseDay`): a server mails its accounts only about a version that has one and whose day has come, so a draft is never mailed, whatever server runs it. A customer then gets one mail per changed document and accepts the Terms once.
 
-WHAT COUNTS AS UNPUBLISHED is read from the targets and never from the tree: a version is public once any region's account server or the website serves it. An answer that cannot be read is a refusal. The readers are those of `legal_notice`, which refuses the release when these dates leave less than its thirty days.
+WHAT COUNTS AS UNPUBLISHED is read from the targets and never from the tree: a version is public once any region's account server or the website serves it. A document can get its first versions after its page: while no target serves any of them, the version whose date the website shows on that page is public, so the old text keeps its archive. An answer that cannot be read is a refusal. The readers are those of `legal_notice`, which refuses the release when these dates leave less than its thirty days.
 
 WHAT --write CHANGES: the versions in `.ci/config/legal-documents.json`, the effective date at the top of each changed document in every language, DORMANT_NOTICE_FLOOR (the dormancy clauses of the Terms and the Privacy Policy take effect with them), and what the generators make of that. The rest of the text is not touched. Without --write it only prints the plan. A release that slips is run again with the new day.
 
@@ -43,7 +43,6 @@ FLOOR_DOCUMENTS = ("terms-of-service", "privacy-policy")
 # The dated legal pages that the manifest does not name: {key under `pages.`: why it has no version}. The page of the website has the name of the text in LEGAL_TEXTS_REL.
 VERSIONLESS_PAGES = {
     "cookiePolicy": "the Privacy Policy names it for the list of cookies; nobody accepts it",
-    "refundPolicy": "it forms part of the Terms, and who accepts a version of them accepts it too",
     "telemetryPolicy": "the Terms and the Privacy Policy name it for the details; nobody accepts it alone",
 }
 DATE_KEYS = ("effectiveDate", "lastUpdated")
@@ -104,13 +103,18 @@ def merge_document(
     entry: dict[str, typing.Any],
     is_public: typing.Callable[[legal_notice.Version], bool],
     day: datetime.date,
+    shown_day: typing.Callable[[str], str | None],
 ) -> Merge | None:
     """The one version that replaces the unpublished ones, or None when there is nothing to change."""
     versions = entry["versions"]
     public = [
         is_public(legal_notice.Version(document, v["version"], v["effective"])) for v in versions
     ]
-    # A document no target serves is a new one: all its versions are unpublished.
+    if not any(public):
+        # The page can be older than its versions.
+        shown = shown_day(entry["page"])
+        public = [v["effective"] == shown for v in versions]
+    # A document no target serves and no page shows is a new one: all its versions are unpublished.
     published = len(public) - public[::-1].index(True) if any(public) else 0
     if not all(public[:published]):
         missing = versions[public.index(False)]["version"]
@@ -247,6 +251,17 @@ def site_date_line(page: str, get: legal_notice.Fetch) -> str:
     return html.unescape(line[1])
 
 
+def site_day(page: str, get: legal_notice.Fetch) -> str | None:
+    """The day of that line, YYYY-MM-DD."""
+    found = ENGLISH_DATE.search(site_date_line(page, get))
+    if not found:
+        return None
+    try:
+        return datetime.datetime.strptime(found[0], "%B %d, %Y").date().isoformat()  # noqa: DTZ007 -- a day has no zone
+    except ValueError:
+        raise legal_notice.UnreadableError("%s shows the date '%s'" % (page, found[0])) from None
+
+
 def pages_of_release(
     root: pathlib.Path,
     pages: dict[str, typing.Any],
@@ -361,7 +376,8 @@ def plan(
                 "no target serves any declared version, so what is public cannot be judged"
             )
         found = [
-            merge_document(document, entry, is_public, day) for document, entry in documents.items()
+            merge_document(document, entry, is_public, day, lambda page: site_day(page, get))
+            for document, entry in documents.items()
         ]
         unpublished = [m for m in found if m]
         merges, redone = settle_archives(root, unpublished, is_public, known)

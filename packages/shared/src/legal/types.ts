@@ -14,6 +14,7 @@ export const LEGAL_DOCUMENT_IDS = [
   'data-processing-agreement',
   'service-level-agreement',
   'enterprise-license',
+  'refund-policy',
 ] as const;
 export type LegalDocumentId = (typeof LEGAL_DOCUMENT_IDS)[number];
 

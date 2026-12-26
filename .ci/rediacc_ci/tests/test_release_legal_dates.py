@@ -46,11 +46,10 @@ HEROES = {
     "de": ("Gültig ab: %s", ["17. Januar 2027", "16. Dezember 2026", "11. November 2026"]),
     "ja": ("発効日：%s", ["2027年1月17日", "2026年12月16日", "2026年11月11日"]),
 }
-# The dated pages without a version: the first was changed for this release, the website shows the date of the others.
+# The dated pages without a version: the first was changed for this release, the website shows the date of the other.
 LONG_AGO = {"en": "February 1, 2026", "de": "1. Februar 2026", "ja": "2026年2月1日"}
 PAGES = {
     "cookiePolicy": "cookie-policy",
-    "refundPolicy": "refund-policy",
     "telemetryPolicy": "telemetry-policy",
 }
 
@@ -313,6 +312,36 @@ def test_a_document_no_target_serves_is_new_and_gets_one_version(root) -> None:
         {"version": "2027-01-05", "effective": COMMON, "material": True, "releaseDay": "2027-01-05"}
     ]
     assert _versions(manifest, "terms-of-service")[0]["version"] == PUBLIC
+
+
+def test_the_text_that_was_public_before_the_document_had_versions_keeps_its_version(root) -> None:
+    """The Refund Policy: its page is years old, and no target has ever heard of its versions."""
+
+    def get(url: str) -> tuple[int, bytes]:
+        page = _site_page(url, {"acceptable-use-policy": "November 11, 2026"})
+        return page or _without_aup(url)
+
+    planned = _plan(root, get)
+    manifest = planned.files[".ci/config/legal-documents.json"]
+    assert _versions(manifest, "acceptable-use-policy") == [
+        DOCUMENTS["acceptable-use-policy"][1][0],
+        {
+            "version": "2027-01-05",
+            "effective": COMMON,
+            "material": False,
+            "releaseDay": "2027-01-05",
+        },
+    ]
+    assert legal_dates.archive_rel("acceptable-use-policy", PUBLIC) not in planned.unused
+
+
+@pytest.mark.parametrize("answer", [(503, b""), (200, b"<html>")])
+def test_a_new_document_whose_page_cannot_be_read_refuses(root, answer) -> None:
+    def get(url: str) -> tuple[int, bytes]:
+        return answer if url.endswith("/en/acceptable-use-policy") else _without_aup(url)
+
+    with pytest.raises(legal_dates.RefusedError, match="could not be read"):
+        _plan(root, get)
 
 
 def test_text_changes_after_the_first_unpublished_one_are_merged_as_well(root) -> None:
@@ -655,8 +684,8 @@ def test_a_page_with_the_date_of_an_older_merged_version_moves_as_well(root) -> 
 def test_a_page_whose_date_is_public_stays(root) -> None:
     old = [label % LONG_AGO[language] for language, (label, _) in HEROES.items()]
     planned = _plan(root, Targets())
-    assert _dates_of(planned.files, "refundPolicy") == old
-    assert "refund-policy" not in str(legal_dates.commands(planned))
+    assert _dates_of(planned.files, "telemetryPolicy") == old
+    assert "telemetry-policy" not in str(legal_dates.commands(planned))
     # Also with the date of a merged version: a small correction can take effect on the day of a public text.
     get = Targets()
     get.dates = {"cookie-policy": "January 17, 2027"}

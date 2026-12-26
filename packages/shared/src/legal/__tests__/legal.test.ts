@@ -31,6 +31,7 @@ import {
   LEGAL_DOCUMENTS,
   LEGAL_ENTITY,
   LEGAL_URLS,
+  type LegalDocumentId,
   type LegalDocumentVersion,
   languagesOfVersion,
   noticeAppliesFrom,
@@ -415,9 +416,52 @@ describe('the classification of the declared versions', () => {
     ['privacy-policy', '2026-11-26'],
     ['service-level-agreement', '2026-11-11'],
     ['enterprise-license', '2026-11-11'],
+    ['refund-policy', '2026-07-21'],
   ] as const)('%s has a material version after the public %s', (id, published) => {
     const later = documentVersions(id).filter((x) => x.version > published);
     expect(later.some((x) => x.material)).toBe(true);
+  });
+});
+
+/**
+ * An acceptance of the Terms stores their version and the time, and an order its own time. The parts of the Terms have
+ * no field of their own: their version is the one in force at that time.
+ */
+describe('the text of each part of the Terms that applied at a time', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
+  const archiveOf = (id: LegalDocumentId, version: string) =>
+    fs.readFileSync(path.join(root, `packages/www/public/legal/archive/${id}-${version}.txt`));
+
+  it('Section 2 of the Terms names no document without versions', () => {
+    const terms = JSON.parse(
+      fs.readFileSync(path.join(root, 'packages/www/src/i18n/translations/en.json'), 'utf8')
+    ).pages.termsOfService.sections.acceptance.content as string[];
+    const parts = terms.find((p) => p.includes('form part of these Terms')) ?? '';
+    const named = [...parts.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    expect(named).toContain('refund-policy');
+    // The Telemetry Policy explains and is no part: the paragraph says so in its second sentence.
+    const [contract] = parts.split('The <a href="privacy-policy">');
+    const binding = [...contract.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    expect(binding).not.toContain('telemetry-policy');
+    expect(binding.filter((page) => !(page in LEGAL_DOCUMENTS))).toEqual([]);
+  });
+
+  it('the Refund Policy of an acceptance or an order is found by its time, and its archive holds the text', () => {
+    const versions = documentVersions('refund-policy');
+    const newest = versions[versions.length - 1];
+    const before = termsAt(new Date('2026-12-24T12:00:00Z'), versions).current;
+    expect(before.version).toBe('2026-07-21');
+    const released = versions.map((x) => ({ ...x, releaseDay: x.releaseDay ?? x.version }));
+    const from = new Date(`${newest.effective}T00:00:00Z`);
+    expect(termsAt(from, released).current.version).toBe(newest.version);
+    expect(termsAt(new Date(from.getTime() - 1), released).current.version).not.toBe(
+      newest.version
+    );
+    for (const version of versions) {
+      const text = archiveOf('refund-policy', version.version);
+      expect(createHash('sha256').update(text).digest('hex')).toBe(version.sha256);
+    }
+    expect(archiveOf('refund-policy', '2026-07-21').toString()).toContain('$49/month');
   });
 });
 

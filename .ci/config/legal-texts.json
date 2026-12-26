@@ -370,7 +370,7 @@
         "zh",
         "zh-Hant"
       ],
-      "version": "packages/www/src/i18n/translations/en.json#pages/refundPolicy/hero/effectiveDate",
+      "version": ".ci/config/legal-documents.json#documents/refund-policy/versions",
       "runtime": "digest"
     },
     {

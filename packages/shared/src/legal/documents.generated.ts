@@ -421,4 +421,25 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
       },
     ],
   },
+  'refund-policy': {
+    id: 'refund-policy',
+    page: 'refund-policy',
+    versions: [
+      {
+        version: '2026-07-21',
+        effective: '2025-02-01',
+        material: false,
+        releaseDay: '2026-07-21',
+        sha256: 'f1984582f999286f00ab8148a39533860cc4a95c1019d4b77c96864500e76e14',
+        archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/refund-policy-2026-07-21.txt`,
+      },
+      {
+        version: '2026-12-26',
+        effective: '2027-01-28',
+        material: true,
+        sha256: '27646f3100116b0dd3680a18c080c0625ab30aa5c5fdcad2699090cbdc0afd0f',
+        archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/refund-policy-2026-12-26.txt`,
+      },
+    ],
+  },
 };
