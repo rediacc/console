@@ -451,12 +451,14 @@ describe('rdc repo secret get/list', () => {
     });
 
     /** What the refusal of a change offers. */
+    let words = '';
     const offered = async (...argv: string[]): Promise<string[]> => {
       mockGetCurrent.mockResolvedValue(familyConfig('latest', grandRepo));
       const refused = await run(['repo', 'secret', ...argv]).then(
         () => undefined,
         (error: { next?: { options?: { run: string }[] } }) => error
       );
+      words = JSON.stringify(refused?.next);
       return refused?.next?.options?.map((o) => o.run) ?? [];
     };
     const SET = ['set', 'app', '--key', 'X', '--value', 'the-new-secret', '--mode', 'file'];
@@ -470,6 +472,25 @@ describe('rdc repo secret get/list', () => {
       expect(await offered('unset', 'app', '--key', 'X')).toEqual([
         'rdc repo secret unset app:latest --key X --current -',
       ]);
+    });
+
+    it('keeps the setting for forks, and says so when it goes', async () => {
+      const kept =
+        'rdc repo secret set app:latest --key X --value - --mode file --fork placeholder';
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old', fork: 'placeholder' });
+      expect((await offered(...SET))[1]).toBe(`${kept} --current ""`);
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      expect((await offered(...SET, '--fork', 'placeholder'))[1]).toBe(`${kept} --current ""`);
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old', fork: 'placeholder' });
+      expect((await offered(...SET, '--fork', 'none'))[1]).not.toContain('--fork');
+
+      // A test value is a third one for stdin. Without the setting a fork gets nothing, which is the careful way.
+      const tested = { mode: 'env', value: 'old', fork: 'test-value', testValue: 'the-test' };
+      mockReadRepositorySecret.mockReturnValue(tested);
+      const [, set] = await offered(...SET);
+      expect(set).not.toContain('--fork');
+      expect(words).toContain('freshNoTestValue');
+      expect(words).not.toContain('the-test');
     });
 
     it('and for a key that has no value yet, one command', async () => {

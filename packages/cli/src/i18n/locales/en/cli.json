@@ -4529,6 +4529,9 @@
           "fresh": {
             "description": "Then set the new value, which is read from stdin too; --current \"\" says that there is no value yet"
           },
+          "freshNoTestValue": {
+            "description": "Then set the new value, which is read from stdin too; --current \"\" says that there is no value yet. The test value for forks is gone then, and a fork gets nothing for this key; to give it one again, run the command with --fork test-value and --test-value"
+          },
           "confirm": {
             "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
             "run": "rdc repo secret get {{repository}} --key {{key}}"

@@ -179,6 +179,8 @@ interface SecretSetOptions {
   value: string;
   mode?: SecretMode;
   fork?: SecretForkPolicy;
+  /** `--fork` was typed; without a word it is `none`. */
+  isForkGiven?: boolean;
   testValue?: string;
   current?: string;
   rotateSecret?: boolean;
@@ -215,12 +217,24 @@ async function resolveSecretRepoKey(ref: string): Promise<{ name: string; repoKe
   return { name, repoKey: `${name}:${tag}` };
 }
 
+/** The rest of a refused `set`, without any value. */
+interface SetAgain {
+  args: string;
+  /** The key has a test value for forks, a third value that stdin cannot take. A fork gets nothing then, and the text says so. */
+  losesTestValue: boolean;
+}
+
+/** A refused `set` once more: what a fork gets stays as the command said it, or as the entry has it now. */
+function setAgain(mode: SecretMode, fork: SecretForkPolicy): SetAgain {
+  const forks = fork === 'placeholder' ? ' --fork placeholder' : '';
+  return { args: `--value - --mode ${mode}${forks}`, losesTestValue: fork === 'test-value' };
+}
+
 /** What a refused change was, for the commands that its refusal offers. */
 interface RefusedChange {
   repoKey: string;
   key: string;
-  /** The rest of a `set`, without any value; undefined for an `unset`. */
-  set?: string;
+  set?: SetAgain;
   /** The key has a value now. */
   exists: boolean;
 }
@@ -234,14 +248,16 @@ interface RefusedChange {
 function buildPreconditionNext({ repoKey, key, set, exists }: RefusedChange): NextAction {
   const target = `${repoKey} --key ${key}`;
   const unsetRun = `rdc repo secret unset ${target}`;
-  const setRun = `rdc repo secret set ${target} ${set}`;
+  const setRun = `rdc repo secret set ${target} ${set?.args}`;
   if (isAiAsking()) {
     const current = {
       description: t('errors.precondition.next.options.current.description'),
       run: `${unsetRun} --current -`,
     };
     const fresh = {
-      description: t('errors.precondition.next.options.fresh.description'),
+      description: set?.losesTestValue
+        ? t('errors.precondition.next.options.freshNoTestValue.description')
+        : t('errors.precondition.next.options.fresh.description'),
       run: `${setRun} --current ""`,
     };
     return {
@@ -328,7 +344,7 @@ function runMutationGate(
   options: { current?: string; rotateSecret?: boolean; key: string },
   repoKey: string,
   config: NonNullable<Awaited<ReturnType<typeof configService.getCurrent>>>,
-  set?: string
+  set?: SetAgain
 ): void {
   const knowledge: Record<string, string> = {};
   if (options.current !== undefined) {
@@ -444,7 +460,7 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
     gateOptions,
     repoKey,
     config,
-    `--value - --mode ${mode}`
+    setAgain(mode, (options.isForkGiven && options.fork) || secretForkPolicy(previousEntry ?? {}))
   );
 
   await writeRepositorySecret(await configService.getResourceState(), repoKey, options.key, entry);
@@ -582,13 +598,16 @@ export function registerRepoSecretCommands(repoCommand: Command): void {
     .option('--test-value <value>', t('commands.repo.secret.testValueOption'))
     .option('--current <value>', t('commands.repo.secret.currentOption'))
     .option('--rotate-secret', t('commands.repo.secret.rotateOption'))
-    .action(async (ref: string, options: SecretSetOptions) => {
+    .action(async (ref: string, options: SecretSetOptions, command: Command) => {
       try {
         const m = options.mode as string;
         if (m !== 'env' && m !== 'file') {
           throw new ValidationError(t('errors.repo.secret.badMode', { mode: m }));
         }
-        await handleSecretSet(ref, options);
+        await handleSecretSet(ref, {
+          ...options,
+          isForkGiven: command.getOptionValueSource('fork') === 'cli',
+        });
       } catch (error) {
         handleError(error);
       }
