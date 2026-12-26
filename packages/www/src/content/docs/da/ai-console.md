@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: da
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Webportalen har tre AI-sider: chatten med assistenten, listen over udbydere, som chatten bruger, og en side, der viser modelforbruget og saldoen for Rediacc AI-kreditter. Chatten henter sin AI-profil fra den krypterede konfiguration, så du kan ikke sende beskeder, mens konfigurationen er låst ([Konfigurationslager](/da/docs/config-storage)).
@@ -25,6 +25,17 @@ Chatten på **/account/console/ai** er en samtale med en model, der kan læse og
 AI'en kan tage fejl. Den spørger før nogle trin, og andre trin kan køre uden et spørgsmål: den læser logfiler og filer, tager backup-snapshots, laver forks og foretager ændringer i en fork, som kan fortrydes. En shell-kommando, der er tilladt i en fork, kan slette filer dér. Sørg for at have en afprøvet sikkerhedskopi, før du går i gang.
 
 En redigeret besked bevarer den tidligere version, og versionspilene skifter mellem forgreningerne. Samtaler vises efter seneste brug og kan fastgøres, genåbnes og slettes. Konfigurationen skal være låst op, før en gemt samtale kan åbnes. Tokentællere ved et svar viser input- og outputtokens, og en kreditmarkering viser saldoen, når Rediacc AI er udbyder.
+
+## Portalindstillinger i chatten
+
+Chatten kan hjælpe med selve portalen. Den svarer med knapper og kort, som siden tegner, og intet åbnes eller ændres, før der klikkes.
+
+1. **Find en indstilling.** Spørg, hvor en indstilling er, for eksempel „Hvor tilføjer jeg et medlem?“. Svaret har knappen **Vis mig**, som åbner siden og sætter en ramme om indstillingen et øjeblik. Når en rolle ikke kan åbne en side, siger chatten, hvem der kan.
+2. **Få sikkerhedsråd.** Spørg „Hvad ville gøre os mere sikre?“. Ejere og administratorer ser højst tre åbne punkter fra [sikkerhedstjeklisten](/da/docs/organization-security), hver med en knap til den tilhørende side. Det er browseren, der laver listen, og AI'en ser den ikke.
+3. **Skift en personlig indstilling.** Bed om et andet portalsprog, et mørkt eller lyst udseende, eller om at slå popup-meddelelser til eller fra. Et kort viser den gamle og den nye værdi. **Skift** indstiller den, og **Fortryd** sætter den gamle værdi tilbage.
+4. **Gør en regel strengere.** Ejere og administratorer kan kræve tofaktorgodkendelse for alle eller indstille en kortere tid for inaktivitet. Kortet fortæller først, hvem reglen rammer, og hver ændring kræver en adgangsnøgle. En regel kan kun lempes på dens egen side.
+
+Chatten ændrer ikke medlemmer, roller, planer, betalinger, adgangskoder eller boksen. Den nævner den side, hvor en person gør det. Skriv ikke adgangskoder, nøgler eller gendannelseskoder i chatten, for chatten bliver gemt.
 
 ## AI-udbydere
 

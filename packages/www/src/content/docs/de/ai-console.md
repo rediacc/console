@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "68b625fcf225de60"
-sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
+sourceHash: "59a58d822d2a2d02"
+sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
 ---
 
 Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Guthaben für Rediacc AI ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist ([Config Storage](/de/docs/config-storage)).
@@ -26,6 +26,17 @@ Der Chat unter **/account/console/ai** ist ein Gespräch mit einem Modell, das d
 Die KI kann sich irren. Vor manchen Schritten fragt sie, andere Schritte können ohne Rückfrage laufen: Sie liest Logs und Dateien, erstellt Backup-Snapshots, legt Forks an und nimmt in einem Fork Änderungen vor, die sich rückgängig machen lassen. Ein Shell-Befehl, der in einem Fork erlaubt ist, kann dort Dateien löschen. Sorgen Sie vor dem Start für ein getestetes Backup.
 
 Eine bearbeitete Nachricht behält die frühere Version, und die Versionspfeile wechseln zwischen den Zweigen. Konversationen werden nach letzter Nutzung aufgelistet und lassen sich anheften, wieder öffnen und löschen. Zum Öffnen einer gespeicherten Konversation muss die Config entsperrt sein. Token-Zähler neben einer Antwort zeigen Eingabe- und Ausgabe-Token, und ein Guthaben-Chip zeigt den Stand, wenn Rediacc AI der Anbieter ist.
+
+## Portal-Einstellungen im Chat
+
+Der Chat kann beim Portal selbst helfen. Er antwortet mit Schaltflächen und Karten, die die Seite zeichnet, und nichts wird vor einem Klick geöffnet oder geändert.
+
+1. **Eine Einstellung finden.** Fragen Sie, wo eine Einstellung ist, zum Beispiel „Wo füge ich ein Mitglied hinzu?“. Die Antwort hat die Schaltfläche **Zeig mir**, die die Seite öffnet und die Einstellung kurz einrahmt. Wenn eine Rolle eine Seite nicht öffnen kann, sagt der Chat, wer es kann.
+2. **Sicherheitstipps bekommen.** Fragen Sie „Was würde uns sicherer machen?“. Inhaber und Admins sehen höchstens drei offene Punkte der [Sicherheits-Checkliste](/de/docs/organization-security), jeden mit einer Schaltfläche zu seiner Seite. Diese Liste erstellt der Browser, und die KI sieht sie nicht.
+3. **Eine persönliche Einstellung ändern.** Bitten Sie um eine andere Sprache des Portals, ein dunkles oder helles Design oder darum, Popup-Hinweise ein- oder auszuschalten. Eine Karte zeigt den alten und den neuen Wert. **Ändern** setzt ihn, und **Rückgängig machen** stellt den alten Wert wieder her.
+4. **Eine Regel strenger machen.** Inhaber und Admins können die Zwei-Faktor-Authentifizierung für alle verlangen oder eine kürzere Inaktivitätszeit einstellen. Die Karte sagt zuerst, wen die Regel betrifft, und jede Änderung braucht einen Passkey. Lockern lässt sich eine Regel nur auf ihrer eigenen Seite.
+
+Der Chat ändert keine Mitglieder, Rollen, Tarife, Zahlungen, Passwörter und auch nicht den Tresor. Er nennt die Seite, auf der eine Person das tut. Geben Sie keine Passwörter, Schlüssel oder Wiederherstellungscodes in den Chat ein, denn der Chat wird gespeichert.
 
 ## KI-Anbieter
 

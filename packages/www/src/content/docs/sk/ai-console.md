@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sk
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Webový portál má tri stránky AI: chat s asistentom, zoznam poskytovateľov, z ktorého chat čerpá, a stránku, ktorá ukazuje využívanie modelov a zostatok kreditu Rediacc AI. Chat číta svoj profil AI zo šifrovanej konfigurácie, preto sa správy nedajú odosielať, kým je konfigurácia zamknutá ([Úložisko konfigurácií](/sk/docs/config-storage)).
@@ -25,6 +25,17 @@ Chat na adrese **/account/console/ai** je konverzácia s modelom, ktorý dokáž
 AI sa môže mýliť. Pred niektorými krokmi sa pýta a iné kroky môžu prebehnúť bez otázky: číta logy a súbory, vytvára zálohové snímky a forky a robí vo forku zmeny, ktoré možno vrátiť späť. Príkaz shellu povolený vo forku tam môže odstrániť súbory. Skôr než začnete, majte otestovanú zálohu.
 
 Pri upravenej správe zostáva zachovaná staršia verzia a šípkami verzií prechádzate medzi vetvami. Konverzácie sú zoradené podľa posledného použitia a dajú sa pripnúť, znova otvoriť a odstrániť. Na otvorenie uloženej konverzácie treba odomknutú konfiguráciu. Počítadlá tokenov pri odpovedi ukazujú vstupné a výstupné tokeny. Ak je poskytovateľom Rediacc AI, štítok s kreditom ukazuje zostatok.
+
+## Nastavenia portálu v chate
+
+Chat vie pomôcť aj so samotným portálom. Odpovedá tlačidlami a kartami, ktoré vykresľuje stránka, a pred kliknutím sa nič neotvorí ani nezmení.
+
+1. **Nájdite nastavenie.** Opýtajte sa, kde sa nastavenie nachádza, napríklad „Kde pridám člena?“. Odpoveď má tlačidlo **Ukáž mi**, ktoré otvorí stránku a na chvíľu orámuje nastavenie. Ak nejaká rola stránku otvoriť nemôže, chat povie, kto môže.
+2. **Získajte bezpečnostné tipy.** Opýtajte sa „Čo by zvýšilo našu bezpečnosť?“. Vlastníci a správcovia vidia najviac tri otvorené body [kontrolného zoznamu zabezpečenia](/sk/docs/organization-security), každý s tlačidlom na príslušnú stránku. Tento zoznam vytvára prehliadač a AI ho nevidí.
+3. **Zmeňte osobné nastavenie.** Požiadajte o iný jazyk portálu, tmavý alebo svetlý vzhľad, alebo o zapnutie či vypnutie oznámení vo vyskakovacích oknách. Karta zobrazí starú a novú hodnotu. **Zmeniť** ju nastaví a **Vrátiť späť** obnoví starú.
+4. **Sprísnite pravidlo.** Vlastníci a správcovia môžu vyžadovať dvojfaktorové overenie od všetkých alebo nastaviť kratší čas nečinnosti. Karta najprv povie, koho sa pravidlo týka, a každá zmena vyžaduje prístupový kľúč. Pravidlo sa dá zmierniť len na jeho vlastnej stránke.
+
+Chat nemení členov, roly, balíky, platby, heslá ani trezor. Uvedie stránku, kde to urobí človek. Do chatu nepíšte heslá, kľúče ani kódy na obnovenie, pretože chat sa ukladá.
 
 ## Poskytovatelia AI
 

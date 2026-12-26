@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lv
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraksts, ko tērzēšana izmanto, un lapa, kurā redzama modeļu izmantošana un Rediacc AI kredītu atlikums. Tērzēšana savu MI profilu lasa no šifrētās konfigurācijas, tāpēc, kamēr konfigurācija ir bloķēta, sūtīšana nav pieejama ([Konfigurāciju krātuve](/lv/docs/config-storage)).
@@ -25,6 +25,17 @@ Tērzēšana adresē **/account/console/ai** ir saruna ar modeli, kas var lasīt
 MI var kļūdīties. Pirms dažiem soļiem tas jautā, bet citi soļi var notikt bez jautājuma: tas lasa žurnālus un failus, veido rezerves momentuzņēmumus, veido atzarojumus un veic atzarojumā izmaiņas, kuras var atsaukt. Čaulas komanda, kas atzarojumā ir atļauta, var tur izdzēst failus. Pirms sākat, sagatavojiet pārbaudītu rezerves kopiju.
 
 Rediģētai ziņai saglabājas iepriekšējā versija, un versiju bultiņas pārslēdz zarus. Sarunas ir sakārtotas pēc nesenās izmantošanas, un tās var piespraust, atvērt atkārtoti un dzēst. Lai atvērtu saglabātu sarunu, konfigurācijai jābūt atbloķētai. Skaitītāji pie atbildes rāda ievades un izvades tekstvienības, un, ja sniedzējs ir Rediacc AI, kredītu nozīmīte rāda atlikumu.
+
+## Portāla iestatījumi tērzēšanā
+
+Tērzēšana var palīdzēt arī ar pašu portālu. Tā atbild ar pogām un kartītēm, ko zīmē lapa, un nekas neatveras un nemainās, kamēr nenoklikšķināt.
+
+1. **Atrodiet iestatījumu.** Pajautājiet, kur ir kāds iestatījums, piemēram, „Kur pievienot dalībnieku?“. Atbildē ir poga **Parādīt**, kas atver lapu un uz brīdi apvelk iestatījumu ar rāmi. Ja ar kādu lomu lapu nevar atvērt, tērzēšana pasaka, kurš to var.
+2. **Saņemiet drošības padomus.** Pajautājiet „Kas mūs padarītu drošākus?“. Īpašnieki un administratori redz ne vairāk kā trīs atvērtos [drošības kontrolsaraksta](/lv/docs/organization-security) punktus, katru ar pogu uz tā lapu. Šo sarakstu izveido pārlūks, un MI to neredz.
+3. **Mainiet personīgu iestatījumu.** Palūdziet citu portāla valodu, tumšu vai gaišu izskatu vai ieslēgt vai izslēgt uznirstošos paziņojumus. Kartīte parāda veco un jauno vērtību. **Mainīt** to iestata, bet **Atsaukt** atjauno veco vērtību.
+4. **Padariet noteikumu stingrāku.** Īpašnieki un administratori var prasīt divu faktoru autentifikāciju visiem vai iestatīt īsāku dīkstāves laiku. Kartīte vispirms pasaka, ko noteikums skar, un katrai izmaiņai vajag piekļuves atslēgu. Noteikumu mīkstināt var tikai tā lapā.
+
+Tērzēšana nemaina dalībniekus, lomas, plānus, maksājumus, paroles vai seifu. Tā nosauc lapu, kurā cilvēks to izdara. Neierakstiet tērzēšanā paroles, atslēgas vai atkopšanas kodus, jo tērzēšana tiek glabāta.
 
 ## MI sniedzēji
 

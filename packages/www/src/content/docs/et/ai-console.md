@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "68b625fcf225de60"
-sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
+sourceHash: "59a58d822d2a2d02"
+sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
 ---
 
 Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).
@@ -26,6 +26,17 @@ Vestlus aadressil **/account/console/ai** on vestlus mudeliga, mis saab organisa
 AI võib eksida. Mõne sammu eel ta küsib ja teised sammud võivad käivituda küsimata: ta loeb logisid ja faile, teeb varukoopia hetktõmmiseid, loob forke ning teeb forkis muudatusi, mida saab tagasi võtta. Forkis lubatud shelli käsk võib seal faile kustutada. Enne alustamist olgu sul olemas testitud varukoopia.
 
 Muudetud sõnum säilitab varasema versiooni ning versiooninooled liiguvad harude vahel. Vestlused on loetletud viimase kasutuse järgi ning neid saab kinnitada, uuesti avada ja kustutada. Salvestatud vestluse avamine vajab avatud konfiguratsiooni. Vastuse kõrval olevad tokeniloendurid näitavad sisend- ja väljundtokeneid ning krediidimärk näitab saldot, kui pakkuja on Rediacc AI.
+
+## Portaali seaded vestluses
+
+Vestlus saab aidata ka portaali endaga. See vastab nuppude ja kaartidega, mille joonistab leht, ning enne klõpsu ei avata ega muudeta midagi.
+
+1. **Leia seade.** Küsi, kus mõni seade asub, näiteks „Kus ma lisan liikme?“. Vastuses on nupp **Näita mulle**, mis avab lehe ja võtab seade hetkeks raami sisse. Kui mõni roll ei saa lehte avada, ütleb vestlus, kes saab.
+2. **Saa turvanõuandeid.** Küsi „Mis teeks meid turvalisemaks?“. Omanikud ja administraatorid näevad kuni kolme avatud punkti [turvakontrollnimekirjast](/et/docs/organization-security), igaühe juures nupp selle lehele. Selle loendi koostab brauser ja tehisaru seda ei näe.
+3. **Muuda isiklikku seadet.** Palu portaali teist keelt, tumedat või heledat välimust või hüpikteadete sisse- või väljalülitamist. Kaart näitab vana ja uut väärtust. **Muuda** määrab selle ja **Võta tagasi** taastab vana väärtuse.
+4. **Muuda reegel rangemaks.** Omanikud ja administraatorid saavad nõuda kõigilt kahefaktorilist autentimist või määrata lühema tegevusetuse aja. Kaart ütleb kõigepealt, keda reegel puudutab, ja iga muudatus vajab pääsuvõtit. Reeglit saab leebemaks muuta ainult selle enda lehel.
+
+Vestlus ei muuda liikmeid, rolle, pakette, makseid, paroole ega seifi. See nimetab lehe, kus inimene seda teeb. Ära kirjuta vestlusesse paroole, võtmeid ega taastekoode, sest vestlus salvestatakse.
 
 ## AI pakkujad
 

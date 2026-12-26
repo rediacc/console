@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sv
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten hämtar från och en sida som visar modellanvändningen och saldot för Rediacc AI-krediter. Chatten läser sin AI-profil från den krypterade konfigurationen, så det går inte att skicka meddelanden när konfigurationen är låst ([Konfigurationslagring](/sv/docs/config-storage)).
@@ -25,6 +25,17 @@ Chatten på **/account/console/ai** är en konversation med en modell som kan l�
 AI:n kan ha fel. Den frågar före vissa steg, och andra steg kan köras utan fråga: den läser loggar och filer, tar ögonblicksbilder för säkerhetskopior, skapar forkar och gör ändringar i en fork som kan ångras. Ett skalkommando som är tillåtet i en fork kan ta bort filer där. Ha en testad säkerhetskopia innan du börjar.
 
 Ett redigerat meddelande behåller den tidigare versionen, och versionspilarna växlar mellan grenarna. Konversationerna listas efter senaste användning och kan fästas, öppnas igen och tas bort. För att öppna en sparad konversation måste konfigurationen vara upplåst. Tokenräknare bredvid ett svar visar indatatokens och utdatatokens, och en kreditetikett visar saldot när Rediacc AI är leverantören.
+
+## Portalens inställningar i chatten
+
+Chatten kan också hjälpa till med själva portalen. Den svarar med knappar och kort som sidan ritar upp, och ingenting öppnas eller ändras förrän du klickar.
+
+1. **Hitta en inställning.** Fråga var en inställning finns, till exempel ”Var lägger jag till en medlem?”. Svaret har en knapp, **Visa mig**, som öppnar sidan och ramar in inställningen en stund. När en roll inte kan öppna en sida säger chatten vem som kan.
+2. **Få säkerhetstips.** Fråga ”Vad skulle göra oss säkrare?”. Ägare och administratörer ser högst tre öppna punkter i [säkerhetschecklistan](/sv/docs/organization-security), var och en med en knapp till sin sida. Webbläsaren gör den här listan, och AI:n ser den inte.
+3. **Ändra en personlig inställning.** Be om ett annat språk i portalen, ett mörkt eller ljust tema, eller att slå på eller av aviseringar som popupfönster. Ett kort visar det gamla och det nya värdet. **Ändra** ställer in det, och **Ångra** återställer det gamla värdet.
+4. **Gör en regel strängare.** Ägare och administratörer kan kräva tvåfaktorsautentisering av alla, eller ställa in en kortare tid för inaktivitet. Kortet säger först vilka regeln påverkar, och varje ändring kräver en passkey. En regel kan bara göras mildare på sin egen sida.
+
+Chatten ändrar inte medlemmar, roller, planer, betalningar, lösenord eller valvet. Den anger sidan där en person gör det. Skriv inte lösenord, nycklar eller återställningskoder i chatten, eftersom chatten sparas.
 
 ## AI-leverantörer
 

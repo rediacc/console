@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipakai obrolan, dan halaman yang melaporkan pemakaian model serta saldo kredit Rediacc AI. Obrolan membaca profil AI-nya dari konfigurasi terenkripsi, jadi pengiriman dinonaktifkan selama konfigurasi terkunci ([Penyimpanan Konfigurasi](/id/docs/config-storage)).
@@ -25,6 +25,17 @@ Obrolan di **/account/console/ai** adalah percakapan dengan model yang dapat mem
 AI bisa keliru. AI bertanya sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan: AI membaca log dan file, mengambil snapshot cadangan, membuat fork, dan melakukan perubahan di fork yang dapat dibatalkan. Perintah shell yang diizinkan di sebuah fork dapat menghapus file di sana. Siapkan cadangan yang sudah diuji sebelum memulai.
 
 Pesan yang diedit menyimpan versi sebelumnya, dan panah versi berpindah antarcabang. Percakapan diurutkan menurut pemakaian terakhir dan dapat disematkan, dibuka kembali, atau dihapus. Untuk membuka percakapan tersimpan, kunci konfigurasi harus terbuka. Penghitung token di samping balasan menampilkan token masukan dan keluaran, dan penanda kredit menampilkan saldo jika Rediacc AI adalah penyedianya.
+
+## Pengaturan Portal di Obrolan
+
+Obrolan dapat membantu soal portal itu sendiri. Obrolan menjawab dengan tombol dan kartu yang digambar oleh halaman, dan tidak ada yang terbuka atau berubah sebelum diklik.
+
+1. **Temukan pengaturan.** Tanyakan di mana letak suatu pengaturan, misalnya “Di mana saya menambahkan anggota?”. Jawabannya berisi tombol **Tunjukkan** yang membuka halaman dan membingkai pengaturan itu sejenak. Jika suatu peran tidak dapat membuka halaman, obrolan menyebutkan siapa yang bisa.
+2. **Dapatkan tips keamanan.** Tanyakan “Apa yang akan membuat kami lebih aman?”. Pemilik dan admin melihat paling banyak tiga poin terbuka dari [daftar periksa keamanan](/id/docs/organization-security), masing-masing dengan tombol ke halamannya. Browser yang membuat daftar ini, dan AI tidak melihatnya.
+3. **Ubah pengaturan pribadi.** Mintalah bahasa portal lain, tampilan gelap atau terang, atau agar pemberitahuan popup diaktifkan atau dinonaktifkan. Sebuah kartu menampilkan nilai lama dan nilai baru. **Ubah** menerapkannya, dan **Urungkan** mengembalikan nilai lama.
+4. **Perketat sebuah aturan.** Pemilik dan admin dapat mewajibkan autentikasi dua faktor untuk semua orang, atau menetapkan waktu tidak aktif yang lebih singkat. Kartu menyebutkan lebih dulu siapa yang terkena aturan, dan setiap perubahan memerlukan passkey. Aturan hanya dapat dilonggarkan di halamannya sendiri.
+
+Obrolan tidak mengubah anggota, peran, paket, pembayaran, kata sandi, atau brankas. Obrolan menyebutkan halaman tempat seseorang melakukannya. Jangan mengetik kata sandi, kunci, atau kode pemulihan di obrolan, karena obrolan disimpan.
 
 ## Penyedia AI
 

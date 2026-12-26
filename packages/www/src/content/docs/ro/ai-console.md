@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din care se alimentează chatul și o pagină care arată utilizarea modelelor și soldul de credite Rediacc AI. Chatul își citește profilul AI din configurația criptată, deci trimiterea mesajelor este dezactivată cât timp configurația este blocată ([Stocarea configurațiilor](/ro/docs/config-storage)).
@@ -25,6 +25,17 @@ Chatul de la **/account/console/ai** este o conversație cu un model care poate 
 AI-ul poate greși. Întreabă înaintea unor pași, iar alți pași pot rula fără întrebare: citește jurnale și fișiere, face instantanee de backup, creează forkuri și face într-un fork modificări care pot fi anulate. O comandă shell permisă într-un fork poate șterge fișiere acolo. Înainte de a începe, aveți un backup testat.
 
 Un mesaj editat își păstrează versiunea anterioară, iar săgețile de versiune trec de la o ramură la alta. Conversațiile sunt listate în ordinea ultimei folosiri și pot fi fixate, redeschise și șterse. Pentru a deschide o conversație salvată, configurația trebuie să fie deblocată. Contoarele de tokenuri de lângă un răspuns arată tokenurile de intrare și de ieșire, iar o etichetă de credite arată soldul când furnizorul este Rediacc AI.
+
+## Setările portalului în chat
+
+Chatul poate ajuta și cu portalul însuși. Răspunde cu butoane și carduri desenate de pagină și nimic nu se deschide și nu se modifică înainte de un clic.
+
+1. **Găsiți o setare.** Întrebați unde se află o setare, de exemplu „Unde adaug un membru?”. Răspunsul are un buton **Afișare** care deschide pagina și încadrează setarea pentru o clipă. Când un rol nu poate deschide o pagină, chatul spune cine poate.
+2. **Primiți sfaturi de securitate.** Întrebați „Ce ne-ar face mai în siguranță?”. Proprietarii și administratorii văd cel mult trei puncte deschise din [lista de verificare a securității](/ro/docs/organization-security), fiecare cu un buton către pagina sa. Browserul alcătuiește această listă, iar AI nu o vede.
+3. **Modificați o setare personală.** Cereți altă limbă a portalului, un aspect întunecat sau luminos ori activarea sau dezactivarea notificărilor în ferestre pop-up. Un card arată valoarea veche și pe cea nouă. **Modificare** o aplică, iar **Anulare** readuce valoarea veche.
+4. **Înăspriți o regulă.** Proprietarii și administratorii pot impune autentificarea cu doi factori pentru toți sau pot seta un timp de inactivitate mai scurt. Cardul spune mai întâi pe cine afectează regula, iar fiecare modificare necesită o cheie de acces. O regulă poate fi relaxată numai pe pagina ei.
+
+Chatul nu modifică membri, roluri, planuri, plăți, parole sau seiful. Indică pagina unde o persoană face acest lucru. Nu tastați în chat parole, chei sau coduri de recuperare, deoarece chatul este stocat.
 
 ## Furnizori AI
 

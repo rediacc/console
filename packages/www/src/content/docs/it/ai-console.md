@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "68b625fcf225de60"
-sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
+sourceHash: "59a58d822d2a2d02"
+sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
 ---
 
 Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. La chat legge il proprio profilo IA dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata ([Archivio di configurazione](/it/docs/config-storage)).
@@ -26,6 +26,17 @@ La chat su **/account/console/ai** è una conversazione con un modello che può 
 L'IA può sbagliare. Chiede prima di alcuni passaggi, e altri passaggi possono essere eseguiti senza chiedere: legge log e file, crea snapshot di backup, crea fork e apporta in un fork modifiche che si possono annullare. Un comando shell consentito in un fork può eliminare file al suo interno. Prima di iniziare, assicurati di avere un backup collaudato.
 
 Un messaggio modificato conserva la versione precedente, e le frecce di versione permettono di passare da un ramo all'altro. Le conversazioni sono elencate per uso recente e possono essere fissate, riaperte ed eliminate. Aprire una conversazione salvata richiede la configurazione sbloccata. Accanto a una risposta, i contatori di token mostrano i token in ingresso e in uscita, e un chip dei crediti mostra il saldo quando il provider è Rediacc AI.
+
+## Impostazioni del portale nella chat
+
+La chat può aiutare con il portale stesso. Risponde con pulsanti e schede disegnati dalla pagina, e nulla si apre o cambia prima di un clic.
+
+1. **Trova un'impostazione.** Chiedi dove si trova un'impostazione, per esempio «Dove aggiungo un membro?». La risposta ha un pulsante **Mostrami** che apre la pagina e incornicia per un momento l'impostazione. Quando un ruolo non può aprire una pagina, la chat dice chi può.
+2. **Ricevi consigli sulla sicurezza.** Chiedi «Cosa ci renderebbe più sicuri?». I proprietari e gli amministratori vedono al massimo tre punti aperti della [checklist di sicurezza](/it/docs/organization-security), ciascuno con un pulsante verso la sua pagina. È il browser a creare questo elenco, e l'IA non lo vede.
+3. **Modifica un'impostazione personale.** Chiedi un'altra lingua del portale, un aspetto scuro o chiaro, oppure di attivare o disattivare le notifiche popup. Una scheda mostra il valore vecchio e quello nuovo. **Modifica** lo imposta, e **Annulla** ripristina il valore precedente.
+4. **Rendi una regola più severa.** I proprietari e gli amministratori possono richiedere l'autenticazione a due fattori a tutti, o impostare un tempo di inattività più breve. La scheda dice prima chi è interessato dalla regola, e ogni modifica richiede una chiave di accesso. Una regola si può allentare solo nella sua pagina.
+
+La chat non modifica membri, ruoli, piani, pagamenti, password o la cassaforte. Indica la pagina in cui è una persona a farlo. Non digitare password, chiavi o codici di recupero nella chat, perché la chat viene salvata.
 
 ## Provider IA
 

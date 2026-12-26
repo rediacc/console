@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "68b625fcf225de60"
-sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
+sourceHash: "59a58d822d2a2d02"
+sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
 ---
 
 Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zekâ profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/tr/docs/config-storage)).
@@ -26,6 +26,17 @@ Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yar
 Yapay zekâ yanılabilir. Bazı adımlardan önce sorar, diğer adımlar ise sorulmadan çalışabilir: günlükleri ve dosyaları okur, yedek anlık görüntüleri alır, fork oluşturur ve bir fork içinde geri alınabilen değişiklikler yapar. Bir fork içinde izin verilen bir kabuk komutu, oradaki dosyaları silebilir. Başlamadan önce test edilmiş bir yedeğiniz olsun.
 
 Düzenlenen bir mesaj önceki sürümü saklar ve sürüm okları dallar arasında gezinir. Konuşmalar son kullanıma göre listelenir; sabitlenebilir, yeniden açılabilir ve silinebilir. Kayıtlı bir konuşmayı açmak için yapılandırmanın kilidinin açık olması gerekir. Yanıtın yanındaki token sayaçları girdi ve çıktı token'larını gösterir; sağlayıcı Rediacc AI olduğunda bir kredi rozeti bakiyeyi gösterir.
+
+## Sohbette Portal Ayarları
+
+Sohbet, portalın kendisiyle ilgili de yardımcı olabilir. Sayfanın çizdiği düğmeler ve kartlarla yanıt verir ve bir tıklama olmadan hiçbir şey açılmaz veya değişmez.
+
+1. **Bir ayarı bulun.** Bir ayarın nerede olduğunu sorun, örneğin "Nereden üye eklerim?". Yanıtta, sayfayı açıp ayarı bir anlığına çerçeveye alan bir **Bana göster** düğmesi bulunur. Bir rol bir sayfayı açamıyorsa sohbet kimin açabileceğini söyler.
+2. **Güvenlik ipuçları alın.** "Bizi ne daha güvenli yapar?" diye sorun. Sahipler ve yöneticiler [güvenlik kontrol listesinin](/tr/docs/organization-security) en fazla üç açık maddesini görür; her maddenin yanında kendi sayfasına giden bir düğme vardır. Bu listeyi tarayıcı oluşturur ve yapay zekâ onu görmez.
+3. **Kişisel bir ayarı değiştirin.** Portal için başka bir dil, koyu veya açık bir görünüm ya da açılır pencere bildirimlerinin açılmasını veya kapatılmasını isteyin. Bir kart eski ve yeni değeri gösterir. **Değiştir** yeni değeri uygular, **Geri al** eski değeri geri getirir.
+4. **Bir kuralı sıkılaştırın.** Sahipler ve yöneticiler herkes için iki faktörlü doğrulamayı zorunlu kılabilir veya daha kısa bir boşta kalma süresi belirleyebilir. Kart önce kuralın kimleri etkilediğini söyler ve her değişiklik için bir geçiş anahtarı gerekir. Bir kural yalnızca kendi sayfasında gevşetilir.
+
+Sohbet üyeleri, rolleri, planları, ödemeleri, şifreleri veya kasayı değiştirmez. Bunu bir kişinin yapacağı sayfayı söyler. Sohbete şifre, anahtar veya kurtarma kodu yazmayın, çünkü sohbet saklanır.
 
 ## Yapay Zekâ Sağlayıcıları
 

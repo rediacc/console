@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje se razgovor oslanja i stranicu koja prikazuje upotrebu modela i stanje Rediacc AI kredita. Razgovor čita svoj AI profil iz šifrirane konfiguracije, pa je slanje onemogućeno dok je konfiguracija zaključana ([Pohrana konfiguracija](/hr/docs/config-storage)).
@@ -25,6 +25,17 @@ Razgovor na adresi **/account/console/ai** razgovor je s modelom koji može čit
 AI može pogriješiti. Prije nekih koraka pita, a drugi se koraci mogu izvršiti bez pitanja: čita dnevnike i datoteke, uzima sigurnosne snimke stanja, izrađuje forkove i u forku radi promjene koje se mogu poništiti. Naredba ljuske koja je u forku dopuštena može ondje brisati datoteke. Prije nego što počnete, imajte provjerenu sigurnosnu kopiju.
 
 Uređena poruka zadržava prethodnu verziju, a strelicama za verzije prelazite između grana. Razgovori su poredani prema nedavnoj upotrebi i mogu se prikvačiti, ponovno otvoriti i izbrisati. Za otvaranje spremljenog razgovora konfiguracija mora biti otključana. Brojači tokena uz odgovor prikazuju ulazne i izlazne tokene, a oznaka kredita prikazuje stanje kada je pružatelj Rediacc AI.
+
+## Postavke portala u razgovoru
+
+Razgovor može pomoći i sa samim portalom. Odgovara gumbima i karticama koje iscrtava stranica, a ništa se ne otvara niti mijenja prije klika.
+
+1. **Pronađite postavku.** Pitajte gdje se neka postavka nalazi, na primjer „Gdje dodajem člana?“. Odgovor ima gumb **Pokaži mi** koji otvara stranicu i nakratko uokviri postavku. Kada neka uloga ne može otvoriti stranicu, razgovor kaže tko može.
+2. **Dobijte sigurnosne savjete.** Pitajte „Što bi nas učinilo sigurnijima?“. Vlasnici i administratori vide najviše tri otvorene točke [sigurnosnog kontrolnog popisa](/hr/docs/organization-security), svaku s gumbom do njezine stranice. Taj popis izrađuje preglednik i AI ga ne vidi.
+3. **Promijenite osobnu postavku.** Zatražite drugi jezik portala, tamni ili svijetli izgled ili uključivanje ili isključivanje skočnih obavijesti. Kartica prikazuje staru i novu vrijednost. **Promijeni** je postavlja, a **Poništi** vraća staru vrijednost.
+4. **Postrožite pravilo.** Vlasnici i administratori mogu zahtijevati dvofaktorsku autentifikaciju za sve ili postaviti kraće vrijeme neaktivnosti. Kartica najprije kaže na koga pravilo utječe, a za svaku je promjenu potreban pristupni ključ. Pravilo se može ublažiti samo na njegovoj stranici.
+
+Razgovor ne mijenja članove, uloge, pakete, plaćanja, lozinke ni trezor. Navodi stranicu na kojoj to čini osoba. Ne upisujte lozinke, ključeve ni kodove za oporavak u razgovor jer se razgovor sprema.
 
 ## AI pružatelji
 

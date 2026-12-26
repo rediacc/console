@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: pt
-sourceHash: "68b625fcf225de60"
-sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
+sourceHash: "59a58d822d2a2d02"
+sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
 ---
 
 O portal web inclui três páginas de IA: o chat do assistente, a lista de fornecedores em que o chat se baseia e uma página que mostra a utilização de modelos e o saldo de créditos da Rediacc AI. O chat lê o seu perfil de IA a partir da configuração encriptada, pelo que o envio fica desativado enquanto a configuração estiver bloqueada ([Armazenamento de Configuração](/pt/docs/config-storage)).
@@ -26,6 +26,17 @@ O chat em **/account/console/ai** é uma conversa com um modelo que pode ler e o
 A IA pode errar. Pergunta antes de alguns passos, e outros passos podem correr sem perguntar: lê registos e ficheiros, cria snapshots de cópia de segurança, cria forks e faz num fork alterações que podem ser anuladas. Um comando de shell permitido num fork pode eliminar ficheiros nesse fork. Tenha uma cópia de segurança testada antes de começar.
 
 Uma mensagem editada mantém a versão anterior, e as setas de versão alternam entre ramos. As conversas são listadas por utilização recente e podem ser fixadas, reabertas e eliminadas. Abrir uma conversa guardada exige a configuração desbloqueada. Os contadores de tokens junto de uma resposta mostram os tokens de entrada e de saída, e um selo de créditos mostra o saldo quando o fornecedor é a Rediacc AI.
+
+## Definições do portal no chat
+
+O chat também pode ajudar com o próprio portal. Responde com botões e cartões que a página desenha, e nada se abre nem se altera antes de um clique.
+
+1. **Encontrar uma definição.** Pergunte onde está uma definição, por exemplo "Onde adiciono um membro?". A resposta tem um botão **Mostrar** que abre a página e realça a definição com uma moldura por um momento. Quando uma função não pode abrir uma página, o chat indica quem pode.
+2. **Receber conselhos de segurança.** Pergunte "O que nos tornaria mais seguros?". Os proprietários e administradores veem no máximo três pontos em aberto da [lista de verificação de segurança](/pt/docs/organization-security), cada um com um botão para a respetiva página. É o navegador que cria esta lista, e a IA não a vê.
+3. **Alterar uma definição pessoal.** Peça outro idioma do portal, um tema escuro ou claro, ou que os avisos em pop-up sejam ativados ou desativados. Um cartão mostra o valor antigo e o novo. **Alterar** aplica-o e **Anular** repõe o valor antigo.
+4. **Tornar uma regra mais rigorosa.** Os proprietários e administradores podem exigir a autenticação de dois fatores a todos ou definir um tempo de inatividade mais curto. O cartão indica primeiro quem a regra afeta, e cada alteração precisa de uma chave de acesso. Uma regra só pode ser aliviada na respetiva página.
+
+O chat não altera membros, funções, planos, pagamentos, palavras-passe nem o cofre. Indica a página onde uma pessoa o faz. Não escreva palavras-passe, chaves nem códigos de recuperação no chat, porque o chat fica guardado.
 
 ## Fornecedores de IA
 

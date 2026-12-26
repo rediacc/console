@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lt
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Žiniatinklio portale yra trys DI puslapiai: asistento pokalbis, tiekėjų sąrašas, kuriuo pokalbis naudojasi, ir puslapis, rodantis modelių naudojimą bei Rediacc AI kreditų likutį. Pokalbis savo DI profilį skaito iš užšifruotos konfigūracijos, todėl, kol konfigūracija užrakinta, siųsti negalima ([Konfigūracijų duomenų saugykla](/lt/docs/config-storage)).
@@ -25,6 +25,17 @@ Puslapyje **/account/console/ai** kalbatės su modeliu, kuris gali skaityti ir v
 DI gali klysti. Prieš kai kuriuos veiksmus jis paklausia, o kiti veiksmai gali būti atliekami neklausiant: jis skaito žurnalus ir failus, daro atsargines momentines kopijas, kuria atšakas ir atšakoje atlieka pakeitimus, kuriuos galima atšaukti. Atšakoje leidžiama komandų apvalkalo komanda gali ištrinti ten esančius failus. Prieš pradėdami turėkite išbandytą atsarginę kopiją.
 
 Redaguota žinutė išlaiko ankstesnę versiją, o versijų rodyklėmis pereinama tarp šakų. Pokalbiai išvardyti pagal paskutinį naudojimą, juos galima prisegti, vėl atverti ir ištrinti. Norint atverti išsaugotą pokalbį, konfigūracija turi būti atrakinta. Žetonų skaitikliai prie atsakymo rodo įvesties ir išvesties žetonus, o kai tiekėjas yra Rediacc AI, kreditų žyma rodo likutį.
+
+## Portalo nustatymai pokalbyje
+
+Pokalbis gali padėti ir dėl paties portalo. Jis atsako mygtukais ir kortelėmis, kuriuos nupiešia puslapis, ir niekas neatsidaro ir nepasikeičia, kol nespustelite.
+
+1. **Raskite nustatymą.** Paklauskite, kur yra nustatymas, pavyzdžiui, „Kur pridėti narį?“. Atsakyme yra mygtukas **Parodykite**, kuris atveria puslapį ir trumpam apibrėžia nustatymą rėmeliu. Jei su tam tikru vaidmeniu puslapio atverti negalima, pokalbis pasako, kas gali.
+2. **Gaukite saugumo patarimų.** Paklauskite „Kas padėtų mums tapti saugesniems?“. Savininkai ir administratoriai mato ne daugiau kaip tris atvirus [saugumo kontrolinio sąrašo](/lt/docs/organization-security) punktus, prie kiekvieno yra mygtukas į jo puslapį. Šį sąrašą sudaro naršyklė, o DI jo nemato.
+3. **Pakeiskite asmeninį nustatymą.** Paprašykite kitos portalo kalbos, tamsios ar šviesios temos arba įjungti ar išjungti iššokančius pranešimus. Kortelė parodo seną ir naują reikšmę. **Keisti** ją nustato, o **Atšaukti** grąžina senąją.
+4. **Sugriežtinkite taisyklę.** Savininkai ir administratoriai gali pareikalauti dviejų veiksnių autentifikavimo iš visų arba nustatyti trumpesnį neveiklumo laiką. Kortelė pirmiausia pasako, kam taisyklė turės įtakos, ir kiekvienam pakeitimui reikia prieigos rakto. Sušvelninti taisyklę galima tik jos puslapyje.
+
+Pokalbis nekeičia narių, vaidmenų, planų, mokėjimų, slaptažodžių ar seifo. Jis nurodo puslapį, kuriame žmogus tai padaro. Nerašykite į pokalbį slaptažodžių, raktų ar atkūrimo kodų, nes pokalbis saugomas.
 
 ## DI tiekėjai
 

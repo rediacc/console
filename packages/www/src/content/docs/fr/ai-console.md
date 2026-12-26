@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 17
 language: fr
-sourceHash: "68b625fcf225de60"
-sourceCommit: "d52f64e6408198f440d11ed4e1d5c3c0eb67a570"
+sourceHash: "59a58d822d2a2d02"
+sourceCommit: "ddf9e141f4596083298804eccc2abe8bc66fec2a"
 ---
 
 Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de Rediacc AI. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée ([Stockage de configuration](/fr/docs/config-storage)).
@@ -26,6 +26,17 @@ Le chat à l'adresse **/account/console/ai** est une conversation avec un modèl
 L'IA peut se tromper. Elle demande avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question : elle lit des journaux et des fichiers, prend des instantanés de sauvegarde, crée des forks et effectue dans un fork des modifications qui peuvent être annulées. Une commande shell autorisée dans un fork peut y supprimer des fichiers. Ayez une sauvegarde testée avant de commencer.
 
 Un message modifié conserve la version précédente, et les flèches de version permettent de passer d'une branche à l'autre. Les conversations sont listées par utilisation récente et peuvent être épinglées, rouvertes et supprimées. L'ouverture d'une conversation enregistrée exige que la configuration soit déverrouillée. Des compteurs de tokens à côté d'une réponse indiquent les tokens d'entrée et de sortie, et une pastille de crédits affiche le solde lorsque Rediacc AI est le fournisseur.
+
+## Les réglages du portail dans la conversation
+
+La conversation peut aider pour le portail lui-même. Elle répond avec des boutons et des cartes que la page dessine, et rien ne s'ouvre ni ne change avant un clic.
+
+1. **Trouver un réglage.** Demandez où se trouve un réglage, par exemple « Où ajouter un membre ? ». La réponse comporte un bouton **Montrez-moi** qui ouvre la page et encadre le réglage un instant. Quand un rôle ne peut pas ouvrir une page, la conversation dit qui le peut.
+2. **Obtenir des conseils de sécurité.** Demandez « Qu'est-ce qui renforcerait notre sécurité ? ». Les propriétaires et les administrateurs voient au plus trois points ouverts de la [liste de contrôle de sécurité](/fr/docs/organization-security), chacun avec un bouton vers sa page. C'est le navigateur qui établit cette liste, et l'IA ne la voit pas.
+3. **Modifier un réglage personnel.** Demandez une autre langue du portail, une apparence sombre ou claire, ou l'activation ou la désactivation des notifications en fenêtres contextuelles. Une carte montre l'ancienne et la nouvelle valeur. **Modifier** l'applique, et **Annuler** rétablit l'ancienne valeur.
+4. **Rendre une règle plus stricte.** Les propriétaires et les administrateurs peuvent exiger l'authentification à deux facteurs pour tout le monde, ou fixer une durée d'inactivité plus courte. La carte dit d'abord qui la règle concerne, et chaque modification demande une clé d'accès. Une règle ne s'assouplit que sur sa propre page.
+
+La conversation ne modifie ni les membres, ni les rôles, ni les offres, ni les paiements, ni les mots de passe, ni le coffre. Elle indique la page où une personne le fait. Ne saisissez pas de mots de passe, de clés ou de codes de récupération dans la conversation, car celle-ci est enregistrée.
 
 ## Fournisseurs d'IA
 

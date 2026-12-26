@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: nl
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijst waaruit de chat put, en een pagina met het modelgebruik en het saldo van de Rediacc AI-credits. De chat leest zijn AI-profiel uit de versleutelde configuratie, dus verzenden is uitgeschakeld zolang de configuratie vergrendeld is ([Configuratieopslag](/nl/docs/config-storage)).
@@ -25,6 +25,17 @@ De chat op **/account/console/ai** is een gesprek met een model dat de infrastru
 De AI kan zich vergissen. Ze vraagt goedkeuring vóór sommige stappen, en andere stappen kunnen zonder vraag worden uitgevoerd: ze leest logboeken en bestanden, maakt back-upsnapshots, maakt forks en voert in een fork wijzigingen uit die ongedaan kunnen worden gemaakt. Een shellopdracht die in een fork is toegestaan, kan daar bestanden verwijderen. Zorg voor een geteste back-up voordat u begint.
 
 Bij een bewerkt bericht blijft de eerdere versie bewaard, en met de versiepijlen wisselt u tussen de versies. Gesprekken staan op volgorde van recent gebruik en kunnen worden vastgezet, heropend en verwijderd. Om een opgeslagen gesprek te openen moet de configuratie ontgrendeld zijn. De tokentellers naast een antwoord tonen de invoer- en uitvoertokens, en een creditlabel toont het saldo wanneer Rediacc AI de provider is.
+
+## Instellingen van het portaal in de chat
+
+De chat kan ook helpen met het portaal zelf. Hij antwoordt met knoppen en kaarten die de pagina tekent, en er wordt niets geopend of gewijzigd voordat u klikt.
+
+1. **Een instelling zoeken.** Vraag waar een instelling staat, bijvoorbeeld "Waar voeg ik een lid toe?". Het antwoord heeft een knop **Laat zien** die de pagina opent en de instelling even omkadert. Als een rol een pagina niet kan openen, zegt de chat wie dat wel kan.
+2. **Veiligheidstips krijgen.** Vraag "Wat zou ons veiliger maken?". Eigenaren en beheerders zien maximaal drie open punten van de [beveiligingschecklist](/nl/docs/organization-security), elk met een knop naar de bijbehorende pagina. De browser maakt deze lijst, en de AI ziet hem niet.
+3. **Een persoonlijke instelling wijzigen.** Vraag om een andere taal van het portaal, een donker of licht thema, of om meldingen als pop-up aan of uit. Een kaart toont de oude en de nieuwe waarde. **Wijzigen** stelt die in, en **Ongedaan maken** zet de oude waarde terug.
+4. **Een regel strenger maken.** Eigenaren en beheerders kunnen tweefactorauthenticatie voor iedereen verplichten, of een kortere tijd voor inactiviteit instellen. De kaart zegt eerst wie de regel raakt, en voor elke wijziging is een passkey nodig. Een regel versoepelen kan alleen op de eigen pagina.
+
+De chat wijzigt geen leden, rollen, plannen, betalingen, wachtwoorden of de kluis. Hij noemt de pagina waar een persoon dat doet. Typ geen wachtwoorden, sleutels of herstelcodes in de chat, want de chat wordt opgeslagen.
 
 ## AI-providers
 

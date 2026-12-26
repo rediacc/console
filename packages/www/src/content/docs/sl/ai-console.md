@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz katerega klepet črpa, in stran, ki poroča o porabi modelov in stanju kreditov Rediacc AI. Klepet svoj profil UI bere iz šifrirane konfiguracije, zato je pošiljanje onemogočeno, dokler je konfiguracija zaklenjena ([Shramba konfiguracij](/sl/docs/config-storage)).
@@ -25,6 +25,17 @@ Klepet na **/account/console/ai** je pogovor z modelom, ki lahko bere in upravlj
 UI se lahko zmoti. Pred nekaterimi koraki vpraša, drugi koraki pa se lahko izvedejo brez vprašanja: bere dnevnike in datoteke, ustvarja posnetke stanja za varnostne kopije, ustvarja forke in v forku dela spremembe, ki jih je mogoče razveljaviti. Ukaz lupine, ki je v forku dovoljen, lahko tam izbriše datoteke. Pred začetkom imejte preizkušeno varnostno kopijo.
 
 Urejeno sporočilo ohrani prejšnjo različico, puščice za različice pa preklapljajo med vejami. Pogovori so razvrščeni po nedavni uporabi in jih lahko pripnete, znova odprete in izbrišete. Za odprtje shranjenega pogovora mora biti konfiguracija odklenjena. Števci žetonov ob odgovoru kažejo vhodne in izhodne žetone, značka s krediti pa stanje, kadar je ponudnik Rediacc AI.
+
+## Nastavitve portala v klepetu
+
+Klepet lahko pomaga tudi pri samem portalu. Odgovarja z gumbi in karticami, ki jih izriše stran, in pred klikom se nič ne odpre in nič ne spremeni.
+
+1. **Poiščite nastavitev.** Vprašajte, kje je nastavitev, na primer »Kje dodam člana?«. V odgovoru je gumb **Pokaži mi**, ki odpre stran in nastavitev za trenutek obrobi. Kadar z določeno vlogo strani ni mogoče odpreti, klepet pove, kdo jo lahko.
+2. **Pridobite varnostne nasvete.** Vprašajte »Kaj bi povečalo našo varnost?«. Lastniki in skrbniki vidijo največ tri odprte točke [varnostnega kontrolnega seznama](/sl/docs/organization-security), vsako z gumbom do njene strani. Ta seznam sestavi brskalnik in UI ga ne vidi.
+3. **Spremenite osebno nastavitev.** Prosite za drug jezik portala, temen ali svetel videz ali za vklop oziroma izklop obvestil v pojavnih oknih. Kartica pokaže staro in novo vrednost. **Spremeni** jo nastavi, **Razveljavi** pa povrne staro.
+4. **Poostrite pravilo.** Lastniki in skrbniki lahko dvofaktorsko preverjanje zahtevajo za vse ali nastavijo krajši čas nedejavnosti. Kartica najprej pove, koga pravilo zadeva, za vsako spremembo pa je potreben ključ za dostop. Pravilo je mogoče omiliti samo na njegovi strani.
+
+Klepet ne spreminja članov, vlog, načrtov, plačil, gesel ali trezorja. Pove, na kateri strani to naredi človek. V klepet ne vpisujte gesel, ključev ali obnovitvenih kod, ker se klepet shranjuje.
 
 ## Ponudniki UI
 

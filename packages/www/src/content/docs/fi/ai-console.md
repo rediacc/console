@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käyttämä palveluntarjoajien luettelo ja sivu, joka raportoi mallien käytön ja Rediacc AI -krediittien saldon. Keskustelu lukee tekoälyprofiilinsa salatusta konfiguraatiosta, joten lähettäminen ei ole käytössä, kun konfiguraatio on lukittu ([Konfiguraatiovarasto](/fi/docs/config-storage)).
@@ -25,6 +25,17 @@ Osoitteessa **/account/console/ai** keskustelet mallin kanssa, joka voi lukea ja
 Tekoäly voi erehtyä. Se kysyy ennen joitakin vaiheita, ja muut vaiheet voidaan suorittaa kysymättä: se lukee lokeja ja tiedostoja, ottaa varmuuskopioiden tilannevedoksia, tekee haaraumia ja tekee haaraumaan muutoksia, jotka voi kumota. Haaraumassa sallittu komentotulkin komento voi poistaa siellä tiedostoja. Varmista ennen aloittamista, että sinulla on testattu varmuuskopio.
 
 Muokattu viesti säilyttää aiemman version, ja versionuolilla siirrytään haarasta toiseen. Keskustelut luetellaan viimeisimmän käytön mukaan, ja niitä voi kiinnittää, avata uudelleen ja poistaa. Tallennetun keskustelun avaaminen edellyttää, että konfiguraation lukitus on avattu. Vastauksen vieressä olevat tokenlaskurit näyttävät syöte- ja tulostetokenit, ja krediittimerkki näyttää saldon, kun palveluntarjoaja on Rediacc AI.
+
+## Portaalin asetukset keskustelussa
+
+Keskustelu voi auttaa myös itse portaalin kanssa. Se vastaa painikkeilla ja korteilla, jotka sivu piirtää, eikä mitään avata tai muuteta ennen napsautusta.
+
+1. **Etsi asetus.** Kysy, missä jokin asetus on, esimerkiksi ”Missä lisään jäsenen?”. Vastauksessa on **Näytä**-painike, joka avaa sivun ja kehystää asetuksen hetkeksi. Kun jokin rooli ei voi avata sivua, keskustelu kertoo, kuka voi.
+2. **Pyydä turvallisuusvinkkejä.** Kysy ”Mikä parantaisi turvallisuuttamme?”. Omistajat ja ylläpitäjät näkevät enintään kolme avointa kohtaa [tietoturvan tarkistuslistasta](/fi/docs/organization-security), ja jokaisen vieressä on painike sen sivulle. Listan laatii selain, eikä tekoäly näe sitä.
+3. **Muuta henkilökohtaista asetusta.** Pyydä portaalille toista kieltä, tummaa tai vaaleaa ulkoasua tai ponnahdusilmoituksia päälle tai pois. Kortti näyttää vanhan ja uuden arvon. **Muuta** asettaa sen, ja **Kumoa** palauttaa vanhan arvon.
+4. **Tiukenna sääntöä.** Omistajat ja ylläpitäjät voivat vaatia kaksivaiheisen todennuksen kaikilta tai asettaa lyhyemmän toimettomuusajan. Kortti kertoo ensin, keihin sääntö vaikuttaa, ja jokainen muutos vaatii pääsyavaimen. Sääntöä voi löysentää vain sen omalla sivulla.
+
+Keskustelu ei muuta jäseniä, rooleja, paketteja, maksuja, salasanoja eikä holvia. Se nimeää sivun, jolla ihminen tekee sen. Älä kirjoita keskusteluun salasanoja, avaimia tai palautuskoodeja, koska keskustelu tallennetaan.
 
 ## Tekoälypalveluntarjoajat
 

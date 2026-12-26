@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hu
-sourceHash: "68b625fcf225de60"
+sourceHash: "59a58d822d2a2d02"
 ---
 
 A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés által használt szolgáltatók listája, valamint egy oldal, amely a modellhasználatot és a Rediacc AI kreditegyenlegét mutatja. A csevegés a titkosított konfigurációból olvassa be az AI-profilját, ezért zárolt konfiguráció esetén a küldés le van tiltva ([Konfigurációtár](/hu/docs/config-storage)).
@@ -25,6 +25,17 @@ A **/account/console/ai** címen lévő csevegés egy olyan modellel folytatott 
 Az AI tévedhet. Egyes lépések előtt kérdez, más lépések pedig kérdés nélkül is futhatnak: naplókat és fájlokat olvas, mentési pillanatképeket készít, forkokat hoz létre, és visszavonható módosításokat végez egy forkban. A forkban engedélyezett shellparancs ott fájlokat törölhet. Indulás előtt legyen kipróbált biztonsági mentése.
 
 A szerkesztett üzenet korábbi változata megmarad, és a verziónyilakkal válthat az ágak között. A beszélgetések a legutóbbi használat szerint vannak felsorolva, és rögzíthetők, újranyithatók és törölhetők. Egy tárolt beszélgetés megnyitásához a konfigurációnak feloldva kell lennie. A válasz mellett a tokenszámlálók a bemeneti és kimeneti tokeneket mutatják, és ha a Rediacc AI a szolgáltató, egy kreditjelző mutatja az egyenleget.
+
+## Portálbeállítások a csevegésben
+
+A csevegés magában a portálban is tud segíteni. Gombokkal és kártyákkal válaszol, amelyeket az oldal rajzol ki, és kattintás előtt semmi sem nyílik meg és nem változik.
+
+1. **Keressen meg egy beállítást.** Kérdezze meg, hol van egy beállítás, például: „Hol adhatok hozzá tagot?”. A válaszban egy **Mutassa meg** gomb van, amely megnyitja az oldalt, és egy pillanatra bekeretezi a beállítást. Ha egy szerepkör nem tud megnyitni egy oldalt, a csevegés megmondja, ki tudja.
+2. **Kérjen biztonsági tippeket.** Kérdezze meg: „Mitől lennénk nagyobb biztonságban?”. A tulajdonosok és adminisztrátorok legfeljebb három nyitott pontot látnak a [biztonsági ellenőrzőlistáról](/hu/docs/organization-security), mindegyiket a saját oldalára vezető gombbal. Ezt a listát a böngésző állítja össze, az AI nem látja.
+3. **Módosítson egy személyes beállítást.** Kérjen másik portálnyelvet, sötét vagy világos megjelenést, vagy a felugró értesítések be- vagy kikapcsolását. Egy kártya mutatja a régi és az új értéket. A **Módosítás** beállítja, a **Visszavonás** pedig visszaállítja a régi értéket.
+4. **Szigorítson egy szabályt.** A tulajdonosok és adminisztrátorok mindenkinek előírhatják a kétlépcsős hitelesítést, vagy rövidebb tétlenségi időt állíthatnak be. A kártya először megmondja, kit érint a szabály, és minden módosításhoz passkey kell. Egy szabályt enyhíteni csak a saját oldalán lehet.
+
+A csevegés nem módosít tagokat, szerepköröket, csomagokat, fizetéseket, jelszavakat vagy a széfet. Megnevezi az oldalt, ahol ezt egy személy elvégezheti. Ne írjon jelszavakat, kulcsokat vagy helyreállítási kódokat a csevegésbe, mert a csevegést tároljuk.
 
 ## AI-szolgáltatók
 
