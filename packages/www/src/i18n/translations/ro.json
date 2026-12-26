@@ -815,7 +815,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Stocare de backup găzduită de Rediacc, autentificare unică (SSO) pentru companie și până la 5 licențe pentru echipe mici."
+          "description": "Stocare de backup găzduită de Rediacc și până la 5 licențe pentru echipe mici. Autentificarea cu propriul furnizor de identitate (OIDC) este planificată."
         },
         "business": {
           "name": "Business",
@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "De ce să plătesc dacă folosesc propriile servere?",
-            "answer": "Un plan plătește ceea ce Rediacc găzduiește și furnizează: portalul de cont și API, cu angajament de disponibilitate la planurile plătite; consola găzduită de Rediacc și creditele ei AI; stocarea de backup găzduită de Rediacc; licențele folosite de sistemele dumneavoastră și limitele aferente; și asistența. Ce aduceți dumneavoastră nu se măsoară și nu se taxează: serverele, stocarea de backup, cheia AI, GPU-ul și furnizorul de identitate."
+            "answer": "Un plan plătește ceea ce Rediacc găzduiește și furnizează: portalul de cont și API, cu angajament de disponibilitate la planurile plătite; consola găzduită de Rediacc și creditele ei AI; stocarea de backup găzduită de Rediacc; licențele folosite de sistemele dumneavoastră și limitele aferente; și asistența. Ce aduceți dumneavoastră nu se măsoară și nu se taxează: serverele, stocarea de backup, cheia AI și GPU-ul."
           },
           {
             "id": "enterprise",
@@ -1596,7 +1596,7 @@
           "rulesLink": "Regulile pentru Professional gratuit și programul Startup"
         },
         "hostedFootnote": "Găzduit de Rediacc = operat de Rediacc pe infrastructura noastră. Serverele dumneavoastră rulează întotdeauna pe a dumneavoastră.",
-        "byoLine": "Aduceți propriile servere, GPU, stocare de backup și cheie AI în orice plan, iar furnizorul de identitate de la Professional în sus: Rediacc nu le măsoară și nu le taxează niciodată.",
+        "byoLine": "Aduceți propriile servere, GPU, stocare de backup și cheie AI în orice plan: Rediacc nu le măsoară și nu le taxează niciodată.",
         "freeAccounts": "O organizație gratuită pentru fiecare persoană și un Professional gratuit pentru fiecare companie. Un depozit rămâne la organizația care l-a licențiat prima.",
         "caption": "Comparația planurilor Rediacc: sisteme, aplicații, cea mai mare aplicație, configurări de server, utilizatori și stocare de backup",
         "bestForLabel": "Potrivit pentru",

@@ -815,7 +815,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Rediaccin ylläpitämä varmuuskopiotila, yrityksen kertakirjautuminen ja enintään 5 lisenssiä pienille tiimeille."
+          "description": "Rediaccin ylläpitämä varmuuskopiotila ja enintään 5 lisenssiä pienille tiimeille. Kirjautuminen omalla identiteetintarjoajalla (OIDC) on suunnitteilla."
         },
         "business": {
           "name": "Business",
@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Miksi maksaa, jos tuon omat palvelimeni?",
-            "answer": "Paketilla maksat siitä, mitä Rediacc ylläpitää ja tarjoaa: tiliportaalin ja API:n, joilla on maksullisissa paketeissa käytettävyyssitoumus; Rediaccin ylläpitämän konsolin ja sen tekoälykrediitit; Rediaccin ylläpitämän varmuuskopiotilan; koneidesi käyttämät lisenssit ja niihin kuuluvat rajat; sekä tuen. Sitä, minkä tuot itse, ei koskaan mitata eikä veloiteta: palvelimesi, varmuuskopiotilasi, tekoälyavaimesi, GPU:si ja identiteetintarjoajasi."
+            "answer": "Paketilla maksat siitä, mitä Rediacc ylläpitää ja tarjoaa: tiliportaalin ja API:n, joilla on maksullisissa paketeissa käytettävyyssitoumus; Rediaccin ylläpitämän konsolin ja sen tekoälykrediitit; Rediaccin ylläpitämän varmuuskopiotilan; koneidesi käyttämät lisenssit ja niihin kuuluvat rajat; sekä tuen. Sitä, minkä tuot itse, ei koskaan mitata eikä veloiteta: palvelimesi, varmuuskopiotilasi, tekoälyavaimesi ja GPU:si."
           },
           {
             "id": "enterprise",
@@ -1596,7 +1596,7 @@
           "rulesLink": "Maksuttoman Professionalin ja Startup-ohjelman säännöt"
         },
         "hostedFootnote": "Rediaccin ylläpitämä = Rediacc ylläpitää sitä omassa infrastruktuurissaan. Sinun palvelimesi toimivat aina sinun infrastruktuurissasi.",
-        "byoLine": "Tuo omat palvelimet, GPU, varmuuskopiotila ja tekoälyavain jokaisessa paketissa sekä oma identiteetintarjoaja Professionalista alkaen: Rediacc ei koskaan mittaa eikä veloita niistä.",
+        "byoLine": "Tuo omat palvelimet, GPU, varmuuskopiotila ja tekoälyavain jokaisessa paketissa: Rediacc ei koskaan mittaa eikä veloita niistä.",
         "freeAccounts": "Yksi maksuton organisaatio henkilöä kohti ja yksi maksuton Professional yritystä kohti. Säilö pysyy organisaatiolla, joka lisensoi sen ensimmäisenä.",
         "caption": "Rediaccin pakettien vertailu: koneet, sovellukset, suurin sovellus, pystytykset, käyttäjät ja varmuuskopiotila",
         "bestForLabel": "Sopii parhaiten",

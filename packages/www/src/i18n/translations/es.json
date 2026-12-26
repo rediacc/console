@@ -3043,7 +3043,7 @@
           "rulesLink": "Normas de Professional gratis y del programa para startups"
         },
         "hostedFootnote": "Alojado por Rediacc = operado por Rediacc en nuestra infraestructura. Tus servidores siempre funcionan en la tuya.",
-        "byoLine": "Aporta tus propios servidores, GPU, almacenamiento de copias y clave de IA en cualquier plan, y tu proveedor de identidad desde Professional: Rediacc nunca los mide ni los cobra.",
+        "byoLine": "Aporta tus propios servidores, GPU, almacenamiento de copias y clave de IA en cualquier plan: Rediacc nunca los mide ni los cobra.",
         "freeAccounts": "Una organización gratuita por persona y un Professional gratuito por empresa. Un repositorio se queda en la organización que lo licenció primero.",
         "caption": "Comparativa de planes de Rediacc: máquinas, apps, app más grande, configuraciones de servidor, usuarios y almacenamiento de copias",
         "bestForLabel": "Ideal para",
@@ -3222,7 +3222,7 @@
           },
           {
             "id": "byo",
-            "answer": "Un plan paga lo que Rediacc aloja y proporciona: el portal de cuentas y la API, con compromiso de disponibilidad en los planes de pago; la consola alojada por Rediacc y sus créditos de IA; el almacenamiento de copias de seguridad alojado por Rediacc; las licencias que usan tus máquinas y los límites que las acompañan; y el soporte. Lo que aportas tú nunca se mide ni se cobra: tus servidores, tu almacenamiento de copias, tu clave de IA, tu GPU y tu proveedor de identidad.",
+            "answer": "Un plan paga lo que Rediacc aloja y proporciona: el portal de cuentas y la API, con compromiso de disponibilidad en los planes de pago; la consola alojada por Rediacc y sus créditos de IA; el almacenamiento de copias de seguridad alojado por Rediacc; las licencias que usan tus máquinas y los límites que las acompañan; y el soporte. Lo que aportas tú nunca se mide ni se cobra: tus servidores, tu almacenamiento de copias, tu clave de IA y tu GPU.",
             "question": "¿Por qué pagar si uso mis propios servidores?"
           },
           {
@@ -3287,7 +3287,7 @@
           "name": "Licencia gratuita"
         },
         "professional": {
-          "description": "Almacenamiento de copias de seguridad alojado por Rediacc, inicio de sesión único de empresa y hasta 5 licencias para equipos pequeños.",
+          "description": "Almacenamiento de copias de seguridad alojado por Rediacc y hasta 5 licencias para equipos pequeños. El inicio de sesión con tu propio proveedor de identidad (OIDC) está en proyecto.",
           "name": "Professional"
         }
       },

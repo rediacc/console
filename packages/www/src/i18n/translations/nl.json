@@ -812,7 +812,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Door Rediacc gehoste back-upopslag, single sign-on van het bedrijf en tot 5 licenties voor kleine teams."
+          "description": "Door Rediacc gehoste back-upopslag en tot 5 licenties voor kleine teams. Aanmelden met uw eigen identiteitsprovider (OIDC) is gepland."
         },
         "business": {
           "name": "Business",
@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Waarom betalen als ik mijn eigen servers meebreng?",
-            "answer": "Een abonnement betaalt voor wat Rediacc host en levert: het accountportaal en de API, met een uptimetoezegging bij betaalde abonnementen; de door Rediacc gehoste console en de AI-credits daarvan; door Rediacc gehoste back-upopslag; de licenties die uw machines gebruiken en de limieten die daarbij horen; en ondersteuning. Wat u zelf meebrengt, wordt nooit gemeten of in rekening gebracht: uw servers, uw back-upopslag, uw AI-sleutel, uw GPU en uw identiteitsprovider."
+            "answer": "Een abonnement betaalt voor wat Rediacc host en levert: het accountportaal en de API, met een uptimetoezegging bij betaalde abonnementen; de door Rediacc gehoste console en de AI-credits daarvan; door Rediacc gehoste back-upopslag; de licenties die uw machines gebruiken en de limieten die daarbij horen; en ondersteuning. Wat u zelf meebrengt, wordt nooit gemeten of in rekening gebracht: uw servers, uw back-upopslag, uw AI-sleutel en uw GPU."
           },
           {
             "id": "enterprise",
@@ -1593,7 +1593,7 @@
           "rulesLink": "Regels voor het gratis Professional-abonnement en het Startup-programma"
         },
         "hostedFootnote": "Door Rediacc gehost = door Rediacc beheerd op onze infrastructuur. Uw servers draaien altijd op de uwe.",
-        "byoLine": "Breng bij elk abonnement uw eigen servers, GPU, back-upopslag en AI-sleutel mee, en vanaf Professional uw identiteitsprovider: Rediacc meet het gebruik ervan nooit en brengt er nooit iets voor in rekening.",
+        "byoLine": "Breng bij elk abonnement uw eigen servers, GPU, back-upopslag en AI-sleutel mee: Rediacc meet het gebruik ervan nooit en brengt er nooit iets voor in rekening.",
         "freeAccounts": "Eén gratis organisatie per persoon en één gratis Professional-abonnement per bedrijf. Een repository blijft bij de organisatie die er als eerste een licentie voor kreeg.",
         "caption": "Abonnementen van Rediacc vergeleken: machines, apps, grootste app, serversetups, gebruikers en back-upopslag",
         "bestForLabel": "Ideaal voor",

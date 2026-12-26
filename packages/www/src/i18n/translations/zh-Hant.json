@@ -806,7 +806,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "由 Rediacc 代管的備份儲存空間、公司單一登入，最多 5 份授權，適合小型團隊。"
+          "description": "由 Rediacc 代管的備份儲存空間，最多 5 份授權，適合小型團隊。使用您自己的身分識別提供者（OIDC）登入的功能規劃中。"
         },
         "business": {
           "name": "Business",
@@ -931,7 +931,7 @@
           {
             "id": "byo",
             "question": "既然自備伺服器，為何還要付費？",
-            "answer": "方案費用涵蓋 Rediacc 代管和提供的項目：帳戶入口網站與 API（付費方案附正常運作時間承諾）、Rediacc 代管的主控台及其 AI 點數、Rediacc 代管的備份儲存空間、您機器使用的授權及其附帶上限，以及支援。您自備的東西絕不計量也不收費：您的伺服器、備份儲存空間、AI 金鑰、GPU 與身分識別提供者。"
+            "answer": "方案費用涵蓋 Rediacc 代管和提供的項目：帳戶入口網站與 API（付費方案附正常運作時間承諾）、Rediacc 代管的主控台及其 AI 點數、Rediacc 代管的備份儲存空間、您機器使用的授權及其附帶上限，以及支援。您自備的東西絕不計量也不收費：您的伺服器、備份儲存空間、AI 金鑰與 GPU。"
           },
           {
             "id": "enterprise",
@@ -1583,7 +1583,7 @@
           "rulesLink": "免費版 Professional 與新創方案的規則"
         },
         "hostedFootnote": "Rediacc 代管 = 由 Rediacc 在我們的基礎架構上營運。您的伺服器一律在您自己的基礎架構上執行。",
-        "byoLine": "每個方案都可自備伺服器、GPU、備份儲存空間與 AI 金鑰，Professional 起可自備身分識別提供者：Rediacc 絕不對此計量或收費。",
+        "byoLine": "每個方案都可自備伺服器、GPU、備份儲存空間與 AI 金鑰：Rediacc 絕不對此計量或收費。",
         "freeAccounts": "每人一個免費組織，每家公司一份免費版 Professional。儲存庫歸屬最先為它授權的組織。",
         "caption": "Rediacc 方案比較：機器、應用程式、最大應用程式、伺服器建置、使用者與備份儲存空間",
         "bestForLabel": "最適合",

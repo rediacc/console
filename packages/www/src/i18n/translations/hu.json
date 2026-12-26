@@ -815,7 +815,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Rediacc által üzemeltetett mentési tárhely, céges egyszeri bejelentkezés és legfeljebb 5 licenc kis csapatoknak."
+          "description": "Rediacc által üzemeltetett mentési tárhely és legfeljebb 5 licenc kis csapatoknak. A saját identitásszolgáltatóval (OIDC) történő bejelentkezés tervben van."
         },
         "business": {
           "name": "Business",
@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Miért fizessek, ha saját kiszolgálókat hozok?",
-            "answer": "A csomag díja azt fedezi, amit a Rediacc üzemeltet és nyújt: a fiókportált és az API-t, fizetős csomagoknál rendelkezésre állási vállalással; a Rediacc által üzemeltetett konzolt és annak AI-kreditjeit; a Rediacc által üzemeltetett mentési tárhelyet; a gépei által használt licenceket és a velük járó korlátokat; valamint a támogatást. Amit Ön hoz, annak a használatát soha nem mérjük és nem számlázzuk: a kiszolgálóit, a mentési tárhelyét, az AI-kulcsát, a GPU-ját és az identitásszolgáltatóját."
+            "answer": "A csomag díja azt fedezi, amit a Rediacc üzemeltet és nyújt: a fiókportált és az API-t, fizetős csomagoknál rendelkezésre állási vállalással; a Rediacc által üzemeltetett konzolt és annak AI-kreditjeit; a Rediacc által üzemeltetett mentési tárhelyet; a gépei által használt licenceket és a velük járó korlátokat; valamint a támogatást. Amit Ön hoz, annak a használatát soha nem mérjük és nem számlázzuk: a kiszolgálóit, a mentési tárhelyét, az AI-kulcsát és a GPU-ját."
           },
           {
             "id": "enterprise",
@@ -1596,7 +1596,7 @@
           "rulesLink": "Az ingyenes Professional és a Startup program szabályai"
         },
         "hostedFootnote": "A „Rediacc által üzemeltetett” azt jelenti, hogy a Rediacc a saját infrastruktúráján működteti. Az Ön kiszolgálói mindig a sajátján futnak.",
-        "byoLine": "Minden csomagban használhatja saját kiszolgálóit, GPU-ját, mentési tárhelyét és AI-kulcsát, a Professional csomagtól pedig identitásszolgáltatóját is: a Rediacc ezek használatát soha nem méri és nem számlázza.",
+        "byoLine": "Minden csomagban használhatja saját kiszolgálóit, GPU-ját, mentési tárhelyét és AI-kulcsát: a Rediacc ezek használatát soha nem méri és nem számlázza.",
         "freeAccounts": "Személyenként egy ingyenes szervezet, cégenként egy ingyenes Professional. Az adattár annál a szervezetnél marad, amely először licencelte.",
         "caption": "A Rediacc csomagjainak összehasonlítása: gépek, alkalmazások, legnagyobb alkalmazás, kiszolgáló-létrehozások, felhasználók és mentési tárhely",
         "bestForLabel": "Kinek ajánljuk",

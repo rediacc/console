@@ -815,7 +815,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Rediacc mitināta rezerves kopiju krātuve, uzņēmuma vienotā pierakstīšanās un līdz 5 licencēm mazām komandām."
+          "description": "Rediacc mitināta rezerves kopiju krātuve un līdz 5 licencēm mazām komandām. Pierakstīšanās ar savu identitātes nodrošinātāju (OIDC) ir plānota."
         },
         "business": {
           "name": "Business",
@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Kāpēc maksāt, ja serveri ir mani?",
-            "answer": "Plāns sedz to, ko Rediacc mitina un nodrošina: konta portālu un API ar pieejamības saistībām maksas plānos; Rediacc mitinātu konsoli un tās MI kredītus; Rediacc mitinātu rezerves kopiju krātuvi; licences, ko izmanto jūsu ierīces, un ar tām noteiktos ierobežojumus; un atbalstu. To, ko nodrošināt paši, nekad neuzskaita un par to neprasa maksu: jūsu serverus, rezerves kopiju krātuvi, MI atslēgu, GPU un identitātes nodrošinātāju."
+            "answer": "Plāns sedz to, ko Rediacc mitina un nodrošina: konta portālu un API ar pieejamības saistībām maksas plānos; Rediacc mitinātu konsoli un tās MI kredītus; Rediacc mitinātu rezerves kopiju krātuvi; licences, ko izmanto jūsu ierīces, un ar tām noteiktos ierobežojumus; un atbalstu. To, ko nodrošināt paši, nekad neuzskaita un par to neprasa maksu: jūsu serverus, rezerves kopiju krātuvi, MI atslēgu un GPU."
           },
           {
             "id": "enterprise",
@@ -1596,7 +1596,7 @@
           "rulesLink": "Bezmaksas Professional un jaunuzņēmumu programmas noteikumi"
         },
         "hostedFootnote": "Rediacc mitināts = Rediacc uzturēts mūsu infrastruktūrā. Jūsu serveri vienmēr darbojas jūsu infrastruktūrā.",
-        "byoLine": "Visos plānos izmantojiet savus serverus, GPU, rezerves kopiju krātuvi un MI atslēgu, bet no Professional arī savu identitātes nodrošinātāju: Rediacc tos neuzskaita un par tiem neprasa maksu.",
+        "byoLine": "Visos plānos izmantojiet savus serverus, GPU, rezerves kopiju krātuvi un MI atslēgu: Rediacc tos nekad neuzskaita un par tiem neprasa maksu.",
         "freeAccounts": "Viena bezmaksas organizācija katrai personai un viens bezmaksas Professional katram uzņēmumam. Repozitorijs paliek organizācijai, kas to licencēja pirmā.",
         "caption": "Rediacc plānu salīdzinājums: ierīces, lietotnes, lielākā lietotne, serveru uzstādīšanas, lietotāji un rezerves kopiju krātuve",
         "bestForLabel": "Kam piemērots",

@@ -812,7 +812,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Pohrana sigurnosnih kopija koju hostira Rediacc, jedinstvena prijava (SSO) za tvrtku i do 5 licenci za male timove."
+          "description": "Pohrana sigurnosnih kopija koju hostira Rediacc i do 5 licenci za male timove. Prijava s vlastitim pružateljem identiteta (OIDC) je planirana."
         },
         "business": {
           "name": "Business",
@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Zašto plaćati ako donosim vlastite poslužitelje?",
-            "answer": "Paketom plaćate ono što Rediacc hostira i pruža: portal korisničkog računa i API, uz obvezu dostupnosti na plaćenim paketima; konzolu koju hostira Rediacc i njezine AI kredite; pohranu sigurnosnih kopija koju hostira Rediacc; licence koje koriste vaši strojevi i ograničenja koja idu uz njih; i podršku. Ono što donosite nikad se ne mjeri i ne naplaćuje: vaši poslužitelji, vaša pohrana za kopije, vaš AI ključ, vaš GPU i vaš pružatelj identiteta."
+            "answer": "Paketom plaćate ono što Rediacc hostira i pruža: portal korisničkog računa i API, uz obvezu dostupnosti na plaćenim paketima; konzolu koju hostira Rediacc i njezine AI kredite; pohranu sigurnosnih kopija koju hostira Rediacc; licence koje koriste vaši strojevi i ograničenja koja idu uz njih; i podršku. Ono što donosite nikad se ne mjeri i ne naplaćuje: vaši poslužitelji, vaša pohrana za kopije, vaš AI ključ i vaš GPU."
           },
           {
             "id": "enterprise",
@@ -1593,7 +1593,7 @@
           "rulesLink": "Pravila za besplatni Professional i program za startupe"
         },
         "hostedFootnote": "„Hostira Rediacc” znači da time upravlja Rediacc na svojoj infrastrukturi. Vaši poslužitelji uvijek rade na vašoj.",
-        "byoLine": "Donesite vlastite poslužitelje, GPU, pohranu za kopije i AI ključ na svakom paketu, a pružatelja identiteta od paketa Professional: Rediacc ih nikad ne mjeri i ne naplaćuje.",
+        "byoLine": "Donesite vlastite poslužitelje, GPU, pohranu za kopije i AI ključ na svakom paketu: Rediacc ih nikad ne mjeri i ne naplaćuje.",
         "freeAccounts": "Jedna besplatna organizacija po osobi i jedan besplatni Professional po tvrtki. Repozitorij ostaje organizaciji koja ga je prva licencirala.",
         "caption": "Usporedba Rediacc paketa: strojevi, aplikacije, najveća aplikacija, postavljanja poslužitelja, korisnici i pohrana kopija",
         "bestForLabel": "Najbolje za",

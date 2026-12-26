@@ -812,7 +812,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Úložiště záloh hostované u Rediacc, firemní jednotné přihlášení a až 5 licencí pro malé týmy."
+          "description": "Úložiště záloh hostované u Rediacc a až 5 licencí pro malé týmy. Přihlašování přes vlastního poskytovatele identit (OIDC) je plánované."
         },
         "business": {
           "name": "Business",
@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Proč platit, když mám vlastní servery?",
-            "answer": "Tarifem platíte za to, co Rediacc hostuje a poskytuje: portál účtu a API, u placených tarifů se závazkem dostupnosti; konzoli hostovanou u Rediacc a její AI kredity; úložiště záloh hostované u Rediacc; licence, které vaše stroje používají, a s nimi spojené limity; a podporu. To, co si přinesete sami, se nikdy neměří ani neúčtuje: vaše servery, úložiště záloh, AI klíč, GPU a poskytovatel identit."
+            "answer": "Tarifem platíte za to, co Rediacc hostuje a poskytuje: portál účtu a API, u placených tarifů se závazkem dostupnosti; konzoli hostovanou u Rediacc a její AI kredity; úložiště záloh hostované u Rediacc; licence, které vaše stroje používají, a s nimi spojené limity; a podporu. To, co si přinesete sami, se nikdy neměří ani neúčtuje: vaše servery, úložiště záloh, AI klíč a GPU."
           },
           {
             "id": "enterprise",
@@ -1593,7 +1593,7 @@
           "rulesLink": "Pravidla pro Professional zdarma a program pro startupy"
         },
         "hostedFootnote": "Hostované u Rediacc = provozuje Rediacc na naší infrastruktuře. Vaše servery vždy běží na té vaší.",
-        "byoLine": "V každém tarifu můžete použít vlastní servery, GPU, úložiště záloh a AI klíč, od tarifu Professional i vlastního poskytovatele identit: Rediacc je nikdy neměří ani neúčtuje.",
+        "byoLine": "V každém tarifu můžete použít vlastní servery, GPU, úložiště záloh a AI klíč: Rediacc je nikdy neměří ani neúčtuje.",
         "freeAccounts": "Jedna bezplatná organizace na osobu a jeden Professional zdarma na firmu. Repozitář zůstává organizaci, která pro něj získala licenci jako první.",
         "caption": "Porovnání tarifů Rediacc: stroje, aplikace, největší aplikace, zřízení serverů, uživatelé a úložiště záloh",
         "bestForLabel": "Vhodné pro",

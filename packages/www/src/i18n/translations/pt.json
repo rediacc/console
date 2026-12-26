@@ -3028,7 +3028,7 @@
           "rulesLink": "Regras do Professional gratuito e do programa para startups"
         },
         "hostedFootnote": "Alojado pela Rediacc = operado pela Rediacc na nossa infraestrutura. Os seus servidores correm sempre na sua.",
-        "byoLine": "Use os seus próprios servidores, GPU, armazenamento de backups e chave de IA em todos os planos, e o seu fornecedor de identidade a partir do Professional: a Rediacc nunca os contabiliza nem cobra por eles.",
+        "byoLine": "Use os seus próprios servidores, GPU, armazenamento de backups e chave de IA em todos os planos: a Rediacc nunca os contabiliza nem cobra por eles.",
         "freeAccounts": "Uma organização gratuita por pessoa e um Professional gratuito por empresa. Um repositório fica com a organização que o licenciou primeiro.",
         "caption": "Comparação dos planos Rediacc: máquinas, apps, maior app, configurações de servidor, utilizadores e armazenamento de backups",
         "bestForLabel": "Ideal para",
@@ -3207,7 +3207,7 @@
           },
           {
             "id": "byo",
-            "answer": "Um plano paga o que a Rediacc aloja e fornece: o portal da conta e a API, com um compromisso de disponibilidade nos planos pagos; a consola alojada pela Rediacc e os seus créditos de IA; o armazenamento de backups alojado pela Rediacc; as licenças que as suas máquinas usam e os limites que as acompanham; e o suporte. O que traz consigo nunca é medido nem cobrado: os seus servidores, o seu armazenamento de backups, a sua chave de IA, a sua GPU e o seu fornecedor de identidade.",
+            "answer": "Um plano paga o que a Rediacc aloja e fornece: o portal da conta e a API, com um compromisso de disponibilidade nos planos pagos; a consola alojada pela Rediacc e os seus créditos de IA; o armazenamento de backups alojado pela Rediacc; as licenças que as suas máquinas usam e os limites que as acompanham; e o suporte. O que traz consigo nunca é medido nem cobrado: os seus servidores, o seu armazenamento de backups, a sua chave de IA e a sua GPU.",
             "question": "Porquê pagar se uso os meus próprios servidores?"
           },
           {
@@ -3272,7 +3272,7 @@
           "name": "Licença gratuita"
         },
         "professional": {
-          "description": "Armazenamento de backups alojado pela Rediacc, início de sessão único da empresa e até 5 licenças para equipas pequenas.",
+          "description": "Armazenamento de backups alojado pela Rediacc e até 5 licenças para equipas pequenas. O início de sessão com o seu próprio fornecedor de identidade (OIDC) está planeado.",
           "name": "Professional"
         }
       },

@@ -812,7 +812,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Rediacc-hosted backup storage, company single sign-on and up to 5 licenses for small teams."
+          "description": "Rediacc-hosted backup storage and up to 5 licenses for small teams. Sign-in with your own identity provider (OIDC) is planned."
         },
         "business": {
           "name": "Business",
@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Why pay if I bring my own servers?",
-            "answer": "A plan pays for what Rediacc hosts and provides: the account portal and API, with an uptime commitment on paid plans; the Rediacc-hosted console and its AI credits; Rediacc-hosted backup storage; the licenses your machines use and the limits that come with them; and support. What you bring is never metered or charged: your servers, your backup storage, your AI key, your GPU and your identity provider."
+            "answer": "A plan pays for what Rediacc hosts and provides: the account portal and API, with an uptime commitment on paid plans; the Rediacc-hosted console and its AI credits; Rediacc-hosted backup storage; the licenses your machines use and the limits that come with them; and support. What you bring is never metered or charged: your servers, your backup storage, your AI key and your GPU."
           },
           {
             "id": "enterprise",
@@ -1593,7 +1593,7 @@
           "rulesLink": "Rules for free Professional and the Startup programme"
         },
         "hostedFootnote": "Rediacc-hosted = operated by Rediacc on our infrastructure. Your servers always run on yours.",
-        "byoLine": "Bring your own servers, GPU, backup storage and AI key on every plan, and your identity provider from Professional: Rediacc never meters or charges for them.",
+        "byoLine": "Bring your own servers, GPU, backup storage and AI key on every plan: Rediacc never meters or charges for them.",
         "freeAccounts": "One free organization per person and one free Professional per company. A repository stays with the organization that first licensed it.",
         "caption": "Rediacc plans compared: machines, apps, largest app, server setups, users and backup storage",
         "bestForLabel": "Best for",

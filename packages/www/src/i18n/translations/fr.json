@@ -3043,7 +3043,7 @@
           "rulesLink": "Règles de Professional gratuit et du programme Start-up"
         },
         "hostedFootnote": "Hébergé par Rediacc = exploité par Rediacc sur notre infrastructure. Vos serveurs tournent toujours sur la vôtre.",
-        "byoLine": "Apportez vos propres serveurs, GPU, stockage de sauvegarde et clé d'IA sur tous les forfaits, et votre fournisseur d'identité dès Professional : Rediacc ne les décompte ni ne les facture jamais.",
+        "byoLine": "Apportez vos propres serveurs, GPU, stockage de sauvegarde et clé d'IA sur tous les forfaits : Rediacc ne les décompte ni ne les facture jamais.",
         "freeAccounts": "Une organisation gratuite par personne et un Professional gratuit par entreprise. Un dépôt reste rattaché à l'organisation qui l'a placé sous licence en premier.",
         "caption": "Comparatif des forfaits Rediacc : machines, applications, plus grosse application, mises en place de serveurs, utilisateurs et stockage des sauvegardes",
         "bestForLabel": "Idéal pour",
@@ -3222,7 +3222,7 @@
           },
           {
             "id": "byo",
-            "answer": "Un forfait paie ce que Rediacc héberge et fournit : le portail de compte et l'API, avec un engagement de disponibilité sur les forfaits payants ; la console hébergée par Rediacc et ses crédits IA ; le stockage de sauvegarde hébergé par Rediacc ; les licences qu'utilisent vos machines et les limites qui les accompagnent ; et le support. Ce que vous apportez n'est jamais mesuré ni facturé : vos serveurs, votre stockage de sauvegarde, votre clé IA, votre GPU et votre fournisseur d'identité.",
+            "answer": "Un forfait paie ce que Rediacc héberge et fournit : le portail de compte et l'API, avec un engagement de disponibilité sur les forfaits payants ; la console hébergée par Rediacc et ses crédits IA ; le stockage de sauvegarde hébergé par Rediacc ; les licences qu'utilisent vos machines et les limites qui les accompagnent ; et le support. Ce que vous apportez n'est jamais mesuré ni facturé : vos serveurs, votre stockage de sauvegarde, votre clé IA et votre GPU.",
             "question": "Pourquoi payer si j'apporte mes propres serveurs ?"
           },
           {
@@ -3287,7 +3287,7 @@
           "name": "Licence gratuite"
         },
         "professional": {
-          "description": "Stockage de sauvegarde hébergé par Rediacc, authentification unique d'entreprise et jusqu'à 5 licences pour les petites équipes.",
+          "description": "Stockage de sauvegarde hébergé par Rediacc et jusqu'à 5 licences pour les petites équipes. La connexion avec votre propre fournisseur d'identité (OIDC) est en projet.",
           "name": "Professional"
         }
       },

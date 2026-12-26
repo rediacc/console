@@ -815,7 +815,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Penyimpanan cadangan yang di-hosting Rediacc, single sign-on perusahaan, dan hingga 5 lisensi untuk tim kecil."
+          "description": "Penyimpanan cadangan yang di-hosting Rediacc dan hingga 5 lisensi untuk tim kecil. Masuk dengan penyedia identitas Anda sendiri (OIDC) direncanakan."
         },
         "business": {
           "name": "Business",
@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Mengapa membayar jika saya membawa server sendiri?",
-            "answer": "Sebuah paket mencakup biaya untuk apa yang di-hosting dan disediakan Rediacc: portal akun dan API, dengan komitmen uptime pada paket berbayar; konsol yang di-hosting Rediacc beserta kredit AI-nya; penyimpanan cadangan yang di-hosting Rediacc; lisensi yang dipakai mesin Anda beserta batas yang menyertainya; dan dukungan. Apa yang Anda bawa sendiri tidak pernah diukur atau ditagih: server Anda, penyimpanan cadangan Anda, kunci AI Anda, GPU Anda, dan penyedia identitas Anda."
+            "answer": "Sebuah paket mencakup biaya untuk apa yang di-hosting dan disediakan Rediacc: portal akun dan API, dengan komitmen uptime pada paket berbayar; konsol yang di-hosting Rediacc beserta kredit AI-nya; penyimpanan cadangan yang di-hosting Rediacc; lisensi yang dipakai mesin Anda beserta batas yang menyertainya; dan dukungan. Apa yang Anda bawa sendiri tidak pernah diukur atau ditagih: server Anda, penyimpanan cadangan Anda, kunci AI Anda, dan GPU Anda."
           },
           {
             "id": "enterprise",
@@ -1596,7 +1596,7 @@
           "rulesLink": "Aturan untuk Professional gratis dan program Startup"
         },
         "hostedFootnote": "Di-hosting Rediacc = dioperasikan Rediacc pada infrastruktur kami. Server Anda selalu berjalan di infrastruktur Anda.",
-        "byoLine": "Bawa server, GPU, penyimpanan cadangan, dan kunci AI Anda sendiri pada setiap paket, serta penyedia identitas Anda mulai dari Professional: Rediacc tidak pernah mengukur atau menagihnya.",
+        "byoLine": "Bawa server, GPU, penyimpanan cadangan, dan kunci AI Anda sendiri pada setiap paket: Rediacc tidak pernah mengukur atau menagihnya.",
         "freeAccounts": "Satu organisasi gratis per orang dan satu Professional gratis per perusahaan. Repositori tetap pada organisasi yang pertama kali melisensikannya.",
         "caption": "Perbandingan paket Rediacc: mesin, aplikasi, aplikasi terbesar, penyiapan server, pengguna, dan penyimpanan cadangan",
         "bestForLabel": "Cocok untuk",

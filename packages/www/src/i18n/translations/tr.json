@@ -3022,7 +3022,7 @@
           "rulesLink": "Ücretsiz Professional ve Startup programı kuralları"
         },
         "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
-        "byoLine": "Her planda kendi sunucularınızı, GPU'nuzu, yedekleme depolamanızı ve yapay zekâ anahtarınızı, Professional'dan itibaren de kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",
+        "byoLine": "Her planda kendi sunucularınızı, GPU'nuzu, yedekleme depolamanızı ve yapay zekâ anahtarınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",
         "freeAccounts": "Kişi başına bir ücretsiz kuruluş ve şirket başına bir ücretsiz Professional. Bir depo, onu ilk lisanslayan kuruluşta kalır.",
         "caption": "Rediacc planlarının karşılaştırması: makineler, uygulamalar, en büyük uygulama, sunucu kurulumları, kullanıcılar ve yedekleme depolaması",
         "bestForLabel": "Kimler için",
@@ -3201,7 +3201,7 @@
           },
           {
             "id": "byo",
-            "answer": "Bir plan, Rediacc'ın barındırdığı ve sağladığı şeylerin karşılığıdır: ücretli planlarda erişilebilirlik taahhüdüyle birlikte hesap portalı ve API; Rediacc tarafından barındırılan konsol ve onun yapay zekâ kredileri; Rediacc tarafından barındırılan yedekleme depolaması; makinelerinizin kullandığı lisanslar ve bunlarla gelen limitler; ve destek. Kendi getirdikleriniz hiçbir zaman ölçülmez ve ücretlendirilmez: sunucularınız, yedekleme depolamanız, yapay zekâ anahtarınız, GPU'nuz ve kimlik sağlayıcınız.",
+            "answer": "Bir plan, Rediacc'ın barındırdığı ve sağladığı şeylerin karşılığıdır: ücretli planlarda erişilebilirlik taahhüdüyle birlikte hesap portalı ve API; Rediacc tarafından barındırılan konsol ve onun yapay zekâ kredileri; Rediacc tarafından barındırılan yedekleme depolaması; makinelerinizin kullandığı lisanslar ve bunlarla gelen limitler; ve destek. Kendi getirdikleriniz hiçbir zaman ölçülmez ve ücretlendirilmez: sunucularınız, yedekleme depolamanız, yapay zekâ anahtarınız ve GPU'nuz.",
             "question": "Kendi sunucularımı kullanıyorsam neden ödeyeyim?"
           },
           {
@@ -3266,7 +3266,7 @@
           "name": "Ücretsiz Lisans"
         },
         "professional": {
-          "description": "Küçük ekipler için Rediacc tarafından barındırılan yedekleme depolaması, şirket genelinde tek oturum açma ve en fazla 5 lisans.",
+          "description": "Küçük ekipler için Rediacc tarafından barındırılan yedekleme depolaması ve en fazla 5 lisans. Kendi kimlik sağlayıcınızla (OIDC) oturum açma planlanıyor.",
           "name": "Professional"
         }
       },

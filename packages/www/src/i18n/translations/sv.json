@@ -812,7 +812,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Lagring för säkerhetskopior hos Rediacc, enkel inloggning för företaget och upp till 5 licenser för små team."
+          "description": "Lagring för säkerhetskopior hos Rediacc och upp till 5 licenser för små team. Inloggning med din egen identitetsleverantör (OIDC) är planerad."
         },
         "business": {
           "name": "Business",
@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Varför betala om jag har egna servrar?",
-            "answer": "Med en plan betalar du för det som Rediacc driver och tillhandahåller: kontoportalen och API:et, med ett åtagande om drifttid för betalda planer, konsolen hos Rediacc och dess AI-krediter, lagring för säkerhetskopior hos Rediacc, de licenser dina maskiner använder och gränserna som följer med dem, samt support. Det du själv står för mäts eller debiteras aldrig: dina servrar, din lagring för säkerhetskopior, din AI-nyckel, din GPU och din identitetsleverantör."
+            "answer": "Med en plan betalar du för det som Rediacc driver och tillhandahåller: kontoportalen och API:et, med ett åtagande om drifttid för betalda planer, konsolen hos Rediacc och dess AI-krediter, lagring för säkerhetskopior hos Rediacc, de licenser dina maskiner använder och gränserna som följer med dem, samt support. Det du själv står för mäts eller debiteras aldrig: dina servrar, din lagring för säkerhetskopior, din AI-nyckel och din GPU."
           },
           {
             "id": "enterprise",
@@ -1593,7 +1593,7 @@
           "rulesLink": "Regler för gratis Professional och Startup-programmet"
         },
         "hostedFootnote": "Hos Rediacc = drivs av Rediacc på vår infrastruktur. Dina servrar körs alltid på din egen.",
-        "byoLine": "Ta med egna servrar, egen GPU, egen lagring för säkerhetskopior och egen AI-nyckel i alla planer, och din identitetsleverantör från Professional: Rediacc varken mäter eller debiterar dem.",
+        "byoLine": "Ta med egna servrar, egen GPU, egen lagring för säkerhetskopior och egen AI-nyckel i alla planer: Rediacc varken mäter eller debiterar dem.",
         "freeAccounts": "En gratis organisation per person och en gratis Professional per företag. Ett repository stannar hos den organisation som först licensierade det.",
         "caption": "Jämförelse av Rediaccs planer: maskiner, appar, största app, serveruppsättningar, användare och lagring för säkerhetskopior",
         "bestForLabel": "Passar bäst för",

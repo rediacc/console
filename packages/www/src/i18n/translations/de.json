@@ -3047,7 +3047,7 @@
           "rulesLink": "Regeln für das kostenlose Professional und das Startup-Programm"
         },
         "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
-        "byoLine": "Eigene Server, GPU, eigenen Backup-Speicher und KI-Schlüssel bringen Sie in jedem Tarif mit, Ihren Identitätsanbieter ab Professional: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
+        "byoLine": "Eigene Server, GPU, eigenen Backup-Speicher und KI-Schlüssel bringen Sie in jedem Tarif mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
         "freeAccounts": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Ein Repository bleibt bei der Organisation, die es zuerst lizenziert hat.",
         "caption": "Rediacc-Tarife im Vergleich: Maschinen, Apps, größte App, Server-Setups, Benutzer und Backup-Speicher",
         "bestForLabel": "Ideal für",
@@ -3226,7 +3226,7 @@
           },
           {
             "id": "byo",
-            "answer": "Ein Tarif bezahlt das, was Rediacc hostet und bereitstellt: das Kontoportal und die API, in kostenpflichtigen Tarifen mit Verfügbarkeitszusage; die von Rediacc gehostete Konsole und ihr KI-Guthaben; von Rediacc gehosteten Backup-Speicher; die Lizenzen, die Ihre Maschinen nutzen, und die dazugehörigen Limits; und Support. Was Sie selbst mitbringen, wird nie gemessen oder berechnet: Ihre Server, Ihr Backup-Speicher, Ihr KI-Schlüssel, Ihre GPU und Ihr Identitätsanbieter.",
+            "answer": "Ein Tarif bezahlt das, was Rediacc hostet und bereitstellt: das Kontoportal und die API, in kostenpflichtigen Tarifen mit Verfügbarkeitszusage; die von Rediacc gehostete Konsole und ihr KI-Guthaben; von Rediacc gehosteten Backup-Speicher; die Lizenzen, die Ihre Maschinen nutzen, und die dazugehörigen Limits; und Support. Was Sie selbst mitbringen, wird nie gemessen oder berechnet: Ihre Server, Ihr Backup-Speicher, Ihr KI-Schlüssel und Ihre GPU.",
             "question": "Warum zahlen, wenn ich eigene Server mitbringe?"
           },
           {
@@ -3291,7 +3291,7 @@
           "name": "Kostenlose Lizenz"
         },
         "professional": {
-          "description": "Von Rediacc gehosteter Backup-Speicher, Single Sign-on für Ihr Unternehmen und bis zu 5 Lizenzen für kleine Teams.",
+          "description": "Von Rediacc gehosteter Backup-Speicher und bis zu 5 Lizenzen für kleine Teams. Die Anmeldung mit Ihrem eigenen Identitätsanbieter (OIDC) ist geplant.",
           "name": "Professional"
         }
       },

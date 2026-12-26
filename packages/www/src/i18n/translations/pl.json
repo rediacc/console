@@ -815,7 +815,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Magazyn kopii hostowany przez Rediacc, firmowe logowanie jednokrotne i do 5 licencji dla małych zespołów."
+          "description": "Magazyn kopii hostowany przez Rediacc i do 5 licencji dla małych zespołów. Planujemy logowanie przez własnego dostawcę tożsamości (OIDC)."
         },
         "business": {
           "name": "Business",
@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Po co płacić, skoro mam własne serwery?",
-            "answer": "Płacisz za to, co Rediacc hostuje i dostarcza: portal konta i API, ze zobowiązaniem do dostępności w planach płatnych; konsolę hostowaną przez Rediacc i jej kredyty AI; magazyn kopii hostowany przez Rediacc; licencje używane przez twoje maszyny i związane z nimi limity; oraz pomoc techniczną. Twoich własnych zasobów nigdy nie mierzymy i nie pobieramy za nie opłat: serwerów, magazynu kopii, klucza AI, GPU i dostawcy tożsamości."
+            "answer": "Płacisz za to, co Rediacc hostuje i dostarcza: portal konta i API, ze zobowiązaniem do dostępności w planach płatnych; konsolę hostowaną przez Rediacc i jej kredyty AI; magazyn kopii hostowany przez Rediacc; licencje używane przez twoje maszyny i związane z nimi limity; oraz pomoc techniczną. Twoich własnych zasobów nigdy nie mierzymy i nie pobieramy za nie opłat: serwerów, magazynu kopii, klucza AI i GPU."
           },
           {
             "id": "enterprise",
@@ -1596,7 +1596,7 @@
           "rulesLink": "Zasady bezpłatnego Professional i programu Startup"
         },
         "hostedFootnote": "Hostowane przez Rediacc = prowadzone przez Rediacc w naszej infrastrukturze. Twoje serwery zawsze działają w twojej.",
-        "byoLine": "Własne serwery, GPU, magazyn kopii i klucz AI w każdym planie, a własny dostawca tożsamości od planu Professional: Rediacc nigdy ich nie mierzy ani nie pobiera za nie opłat.",
+        "byoLine": "Własne serwery, GPU, magazyn kopii i klucz AI w każdym planie: Rediacc nigdy ich nie mierzy ani nie pobiera za nie opłat.",
         "freeAccounts": "Jedna bezpłatna organizacja na osobę i jeden bezpłatny Professional na firmę. Repozytorium zostaje przy organizacji, która pierwsza uzyskała dla niego licencję.",
         "caption": "Porównanie planów Rediacc: maszyny, aplikacje, największa aplikacja, konfiguracje serwerów, użytkownicy i magazyn kopii",
         "bestForLabel": "Dla kogo",

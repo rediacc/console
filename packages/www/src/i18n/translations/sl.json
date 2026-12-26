@@ -812,7 +812,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Shramba varnostnih kopij, ki jo gosti Rediacc, enotna prijava za podjetje in do 5 licenc za majhne ekipe."
+          "description": "Shramba varnostnih kopij, ki jo gosti Rediacc, in do 5 licenc za majhne ekipe. Prijava z vašim lastnim ponudnikom identitete (OIDC) je načrtovana."
         },
         "business": {
           "name": "Business",
@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Zakaj plačati, če uporabljam svoje strežnike?",
-            "answer": "S paketom plačate, kar Rediacc gosti in zagotavlja: portal uporabniškega računa in API z zavezo o razpoložljivosti pri plačljivih paketih; konzolo, ki jo gosti Rediacc, in njene kredite za UI; shrambo varnostnih kopij, ki jo gosti Rediacc; licence, ki jih uporabljajo vaši stroji, in z njimi povezane omejitve; ter podporo. Tistega, kar prinesete sami, nikoli ne merimo in ne zaračunamo: vaših strežnikov, vaše shrambe varnostnih kopij, vašega ključa za UI, vaše grafične kartice in vašega ponudnika identitete."
+            "answer": "S paketom plačate, kar Rediacc gosti in zagotavlja: portal uporabniškega računa in API z zavezo o razpoložljivosti pri plačljivih paketih; konzolo, ki jo gosti Rediacc, in njene kredite za UI; shrambo varnostnih kopij, ki jo gosti Rediacc; licence, ki jih uporabljajo vaši stroji, in z njimi povezane omejitve; ter podporo. Tistega, kar prinesete sami, nikoli ne merimo in ne zaračunamo: vaših strežnikov, vaše shrambe varnostnih kopij, vašega ključa za UI in vaše grafične kartice."
           },
           {
             "id": "enterprise",
@@ -1593,7 +1593,7 @@
           "rulesLink": "Pravila za brezplačni Professional in program Startup"
         },
         "hostedFootnote": "Gosti Rediacc = upravlja Rediacc na naši infrastrukturi. Vaši strežniki vedno tečejo na vaši.",
-        "byoLine": "Prinesite svoje strežnike, grafično kartico, shrambo varnostnih kopij in ključ za UI v vsakem paketu, svojega ponudnika identitete pa od paketa Professional: Rediacc jih nikoli ne meri in ne zaračuna.",
+        "byoLine": "Prinesite svoje strežnike, grafično kartico, shrambo varnostnih kopij in ključ za UI v vsakem paketu: Rediacc jih nikoli ne meri in ne zaračuna.",
         "freeAccounts": "Ena brezplačna organizacija na osebo in en brezplačni Professional na podjetje. Repozitorij ostane pri organizaciji, ki ga je prva licencirala.",
         "caption": "Primerjava paketov Rediacc: stroji, aplikacije, največja aplikacija, postavitve strežnikov, uporabniki in shramba varnostnih kopij",
         "bestForLabel": "Primeren za",

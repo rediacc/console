@@ -3047,7 +3047,7 @@
           "rulesLink": "Regole per Professional gratuito e il programma Startup"
         },
         "hostedFootnote": "Ospitato da Rediacc = eseguito da Rediacc sulla nostra infrastruttura. I tuoi server girano sempre sulla tua.",
-        "byoLine": "Usa i tuoi server, la tua GPU, il tuo storage di backup e la tua chiave IA su ogni piano, e il tuo identity provider da Professional in su: Rediacc non li conteggia né li fa mai pagare.",
+        "byoLine": "Usa i tuoi server, la tua GPU, il tuo storage di backup e la tua chiave IA su ogni piano: Rediacc non li conteggia né li fa mai pagare.",
         "freeAccounts": "Un'organizzazione gratuita per persona e un Professional gratuito per azienda. Un repository resta all'organizzazione che per prima ne ha ottenuto la licenza.",
         "caption": "Piani Rediacc a confronto: macchine, app, app più grande, setup di server, utenti e storage di backup",
         "bestForLabel": "Ideale per",
@@ -3226,7 +3226,7 @@
           },
           {
             "id": "byo",
-            "answer": "Un piano paga ciò che Rediacc ospita e fornisce: il portale account e l'API, con un impegno di disponibilità sui piani a pagamento; la console ospitata da Rediacc e i suoi crediti IA; lo storage di backup ospitato da Rediacc; le licenze usate dalle tue macchine e i limiti che le accompagnano; e il supporto. Ciò che porti tu non viene mai misurato né addebitato: i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo provider di identità.",
+            "answer": "Un piano paga ciò che Rediacc ospita e fornisce: il portale account e l'API, con un impegno di disponibilità sui piani a pagamento; la console ospitata da Rediacc e i suoi crediti IA; lo storage di backup ospitato da Rediacc; le licenze usate dalle tue macchine e i limiti che le accompagnano; e il supporto. Ciò che porti tu non viene mai misurato né addebitato: i tuoi server, il tuo storage di backup, la tua chiave IA e la tua GPU.",
             "question": "Perché pagare se uso i miei server?"
           },
           {
@@ -3291,7 +3291,7 @@
           "name": "Licenza gratuita"
         },
         "professional": {
-          "description": "Storage di backup ospitato da Rediacc, single sign-on aziendale e fino a 5 licenze per piccoli team.",
+          "description": "Storage di backup ospitato da Rediacc e fino a 5 licenze per piccoli team. L'accesso con il tuo identity provider (OIDC) è in progetto.",
           "name": "Professional"
         }
       },

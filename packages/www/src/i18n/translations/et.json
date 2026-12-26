@@ -3022,7 +3022,7 @@
           "rulesLink": "Tasuta Professional paketi ja idufirmade programmi reeglid"
         },
         "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
-        "byoLine": "Kasuta igas paketis oma servereid, GPU-d, varunduse salvestusruumi ja AI-võtit ning alates Professional paketist ka oma identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
+        "byoLine": "Kasuta igas paketis oma servereid, GPU-d, varunduse salvestusruumi ja AI-võtit: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
         "freeAccounts": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Hoidla jääb organisatsioonile, mis selle esimesena litsentsis.",
         "caption": "Rediacci pakettide võrdlus: masinad, rakendused, suurim rakendus, serverite seadistused, kasutajad ja varunduse salvestusruum",
         "bestForLabel": "Sobib kõige paremini",
@@ -3201,7 +3201,7 @@
           },
           {
             "id": "byo",
-            "answer": "Pakett maksab selle eest, mida Rediacc majutab ja pakub: kontoportaal ja API, tasulistes pakettides koos käideldavuse lubadusega; Rediacci majutatud konsool ja selle AI-krediit; Rediacci majutatud varunduse salvestusruum; litsentsid, mida sinu masinad kasutavad, koos nendega kaasnevate piirangutega; ning tugi. Seda, mille tood ise, ei mõõdeta ega arveldata kunagi: sinu serverid, sinu varunduse salvestusruum, sinu AI-võti, sinu GPU ja sinu identiteedipakkuja.",
+            "answer": "Pakett maksab selle eest, mida Rediacc majutab ja pakub: kontoportaal ja API, tasulistes pakettides koos käideldavuse lubadusega; Rediacci majutatud konsool ja selle AI-krediit; Rediacci majutatud varunduse salvestusruum; litsentsid, mida sinu masinad kasutavad, koos nendega kaasnevate piirangutega; ning tugi. Seda, mille tood ise, ei mõõdeta ega arveldata kunagi: sinu serverid, sinu varunduse salvestusruum, sinu AI-võti ja sinu GPU.",
             "question": "Miks maksta, kui mul on oma serverid?"
           },
           {
@@ -3266,7 +3266,7 @@
           "name": "Tasuta litsents"
         },
         "professional": {
-          "description": "Rediacci majutatud varunduse salvestusruum, ettevõtte ühekordne sisselogimine ja kuni 5 litsentsi väikestele meeskondadele.",
+          "description": "Rediacci majutatud varunduse salvestusruum ja kuni 5 litsentsi väikestele meeskondadele. Sisselogimine sinu oma identiteedipakkujaga (OIDC) on kavas.",
           "name": "Professional"
         }
       },

@@ -815,7 +815,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Atsarginių kopijų duomenų saugykla Rediacc debesijoje, bendrasis įmonės prisijungimas (SSO) ir iki 5 licencijų mažoms komandoms."
+          "description": "Atsarginių kopijų duomenų saugykla Rediacc debesijoje ir iki 5 licencijų mažoms komandoms. Prisijungimas su savo tapatybės teikėju (OIDC) planuojamas."
         },
         "business": {
           "name": "Business",
@@ -944,7 +944,7 @@
           {
             "id": "byo",
             "question": "Kodėl mokėti, jei naudoju savo serverius?",
-            "answer": "Planu mokate už tai, ką Rediacc prižiūri savo debesijoje ir teikia: paskyros portalą ir API, mokamuose planuose su pasiekiamumo įsipareigojimu; Rediacc debesijos konsolę ir jos DI kreditus; atsarginių kopijų duomenų saugyklą Rediacc debesijoje; licencijas, kurias naudoja jūsų įrenginiai, ir su jomis susijusias ribas; ir pagalbą. Tai, ką atsinešate patys, niekada nematuojama ir neapmokestinama: jūsų serveriai, atsarginių kopijų duomenų saugykla, DI raktas, GPU ir tapatybės teikėjas."
+            "answer": "Planu mokate už tai, ką Rediacc prižiūri savo debesijoje ir teikia: paskyros portalą ir API, mokamuose planuose su pasiekiamumo įsipareigojimu; Rediacc debesijos konsolę ir jos DI kreditus; atsarginių kopijų duomenų saugyklą Rediacc debesijoje; licencijas, kurias naudoja jūsų įrenginiai, ir su jomis susijusias ribas; ir pagalbą. Tai, ką atsinešate patys, niekada nematuojama ir neapmokestinama: jūsų serveriai, atsarginių kopijų duomenų saugykla, DI raktas ir GPU."
           },
           {
             "id": "enterprise",
@@ -1596,7 +1596,7 @@
           "rulesLink": "Nemokamo Professional ir startuolių programos taisyklės"
         },
         "hostedFootnote": "Rediacc debesijoje = valdoma Rediacc mūsų infrastruktūroje. Jūsų serveriai visada veikia jūsų infrastruktūroje.",
-        "byoLine": "Kiekviename plane naudokite savo serverius, GPU, atsarginių kopijų duomenų saugyklą ir DI raktą, o nuo Professional ir savo tapatybės teikėją: Rediacc jų niekada nematuoja ir neapmokestina.",
+        "byoLine": "Kiekviename plane naudokite savo serverius, GPU, atsarginių kopijų duomenų saugyklą ir DI raktą: Rediacc jų niekada nematuoja ir neapmokestina.",
         "freeAccounts": "Po vieną nemokamą organizaciją žmogui ir po vieną nemokamą Professional įmonei. Saugykla lieka organizacijai, kuri ją pirmoji licencijavo.",
         "caption": "Rediacc planų palyginimas: įrenginiai, programos, didžiausia programa, serverių diegimai, naudotojai ir atsarginių kopijų saugojimas",
         "bestForLabel": "Kam tinka",

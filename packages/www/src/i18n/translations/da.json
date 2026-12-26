@@ -812,7 +812,7 @@
         },
         "professional": {
           "name": "Professional",
-          "description": "Backuplager hostet af Rediacc, single sign-on for virksomheden og op til 5 licenser til små teams."
+          "description": "Backuplager hostet af Rediacc og op til 5 licenser til små teams. Login med din egen identitetsudbyder (OIDC) er planlagt."
         },
         "business": {
           "name": "Business",
@@ -941,7 +941,7 @@
           {
             "id": "byo",
             "question": "Hvorfor betale, når jeg har mine egne servere?",
-            "answer": "Med en plan betaler du for det, Rediacc hoster og leverer: kontoportalen og API'et, med en oppetidsforpligtelse på betalte planer; konsollen hostet af Rediacc og dens AI-kreditter; backuplager hostet af Rediacc; de licenser, dine maskiner bruger, og de grænser, der følger med dem; og support. Det, du selv har med, bliver aldrig målt eller opkrævet: dine servere, dit backuplager, din AI-nøgle, din GPU og din identitetsudbyder."
+            "answer": "Med en plan betaler du for det, Rediacc hoster og leverer: kontoportalen og API'et, med en oppetidsforpligtelse på betalte planer; konsollen hostet af Rediacc og dens AI-kreditter; backuplager hostet af Rediacc; de licenser, dine maskiner bruger, og de grænser, der følger med dem; og support. Det, du selv har med, bliver aldrig målt eller opkrævet: dine servere, dit backuplager, din AI-nøgle og din GPU."
           },
           {
             "id": "enterprise",
@@ -1593,7 +1593,7 @@
           "rulesLink": "Regler for gratis Professional og Startup-programmet"
         },
         "hostedFootnote": "Hostet af Rediacc = drevet af Rediacc på vores infrastruktur. Dine servere kører altid på din.",
-        "byoLine": "Medbring dine egne servere, GPU, backuplager og AI-nøgle på alle planer, og din identitetsudbyder fra Professional: Rediacc måler dem aldrig og tager aldrig betaling for dem.",
+        "byoLine": "Medbring dine egne servere, GPU, backuplager og AI-nøgle på alle planer: Rediacc måler dem aldrig og tager aldrig betaling for dem.",
         "freeAccounts": "Én gratis organisation pr. person og én gratis Professional pr. virksomhed. Et repository bliver hos den organisation, der først licenserede det.",
         "caption": "Sammenligning af Rediaccs planer: maskiner, apps, største app, serversetups, brugere og backuplager",
         "bestForLabel": "Bedst til",
