@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ Wer das wöchentlich durchführt, hat am Ende des Jahres 52 datierte Übungsaufz
 
 ### Wenn ein Vorfall eintritt
 
-NIS2 Artikel 23 setzt drei Fristen: eine Frühwarnung innerhalb von 24 Stunden, eine Meldung innerhalb von 72 Stunden und einen Abschlussbericht innerhalb eines Monats. Die Uhr läuft, während das Team noch den Dienst wiederherstellt.
+NIS2 Artikel 23 setzt drei Fristen: eine Frühwarnung innerhalb von 24 Stunden, eine Meldung innerhalb von 72 Stunden und einen Abschlussbericht innerhalb eines Monats nach dieser Meldung. Die Uhr läuft, während das Team noch den Dienst wiederherstellt.
 
 Der übliche Zielkonflikt: wiederherstellen, um Kunden zu bedienen, oder einfrieren, um Beweise zu sichern. Eine Kopie löst diesen Konflikt auf. Forken Sie das kompromittierte Repository, um seinen Zustand für die Analyse festzuhalten, und fahren Sie den Dienst daneben aus dem letzten sauberen Backup hoch.
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-In den kostenpflichtigen Tarifen startet ein gemeldeter Vorfall die Fristen von 24 Stunden, 72 Stunden und einem Monat, und Rediacc erzeugt aus den aufgezeichneten Nachweisen die drei gestuften Berichte als signiertes JSON, STIX 2.1 oder PDF ([Vorfallsberichte](/de/docs/incident-reports)). Netzwerk-Flow-Aufzeichnungen zeigen Volumen und Ziel, nicht den Inhalt ([Forensik](/de/docs/forensics)).
+In den kostenpflichtigen Tarifen startet ein gemeldeter Vorfall die Fristen von 24 Stunden und 72 Stunden, und der Monat für den Abschlussbericht zählt ab der Meldung an die zuständige Behörde. Rediacc erzeugt aus den aufgezeichneten Nachweisen die drei gestuften Berichte als signiertes JSON, STIX 2.1 oder PDF ([Vorfallsberichte](/de/docs/incident-reports)). Netzwerk-Flow-Aufzeichnungen zeigen Volumen und Ziel, nicht den Inhalt ([Forensik](/de/docs/forensics)).
 
 ## Belege
 

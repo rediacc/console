@@ -1,6 +1,6 @@
 ---
 title: "Reagavimas į incidentus: tyrimas, paskelbimas ir įrodymų išsaugojimas"
-description: "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų, 72 valandų ir vieno mėnesio terminai, ir eksportuokite su rdc."
+description: "Pradėkite saugyklos ar įrenginio tyrimą, patikrinkite įrodymus, paskelbkite incidentą, kad jie būtų užfiksuoti ir prasidėtų 24 valandų ir 72 valandų terminai, ir eksportuokite su rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: lt
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Reagavimas į incidentus

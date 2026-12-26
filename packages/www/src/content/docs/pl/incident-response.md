@@ -1,6 +1,6 @@
 ---
 title: "Reagowanie na incydenty: zbadaj, ogłoś i zabezpiecz dowody"
-description: "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin, 72 godzin i jednego miesiąca, i wyeksportuj je za pomocą rdc."
+description: "Otwórz dochodzenie dotyczące repozytorium lub maszyny, zweryfikuj dowody, ogłoś incydent, aby je zamrozić i uruchomić terminy 24 godzin i 72 godzin, i wyeksportuj je za pomocą rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: pl
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Reagowanie na incydenty

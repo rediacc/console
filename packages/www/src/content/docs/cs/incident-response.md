@@ -1,6 +1,6 @@
 ---
 title: "Reakce na incident: vyšetření, vyhlášení a zajištění důkazů"
-description: "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin, 72 hodin a jeden měsíc, a exportujte ho pomocí rdc."
+description: "Otevřete vyšetřování repozitáře nebo stroje, ověřte důkazy, vyhlaste incident, čímž důkazy zmrazíte a spustíte lhůty 24 hodin a 72 hodin, a exportujte ho pomocí rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: cs
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Reakce na incident

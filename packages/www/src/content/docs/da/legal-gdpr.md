@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: da
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 ---
 
 Databeskyttelsesforordningen (GDPR) regulerer, hvordan personoplysninger om personer i EU indsamles, behandles og opbevares. Fuld tekst: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopier på andre maskiner, sikkerhedskopier på andre destinationer og eksporter
 
 ## Anmeldelse af brud
 
-På betalte planer registrerer Hændelseshåndtering data om netværksflows for valgte repositories, leverer en tidslinje til undersøgelsen og starter urene på 24 timer, 72 timer og en måned, når en hændelse erklæres. Flowdata viser mængde og destination, ikke indhold. Om et brud skal anmeldes, og hvad der indberettes, afgør den dataansvarlige. Se [Hændelsesrapporter](/da/docs/incident-reports).
+På betalte planer registrerer Hændelseshåndtering data om netværksflows for valgte repositories, leverer en tidslinje til undersøgelsen og starter urene på 24 timer og 72 timer, når en hændelse erklæres. Måneden for den endelige rapport regnes fra underretningen. Flowdata viser mængde og destination, ikke indhold. Om et brud skal anmeldes, og hvad der indberettes, afgør den dataansvarlige. Se [Hændelsesrapporter](/da/docs/incident-reports).
 
 ## Kopier uden for produktion
 

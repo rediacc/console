@@ -1,6 +1,6 @@
 ---
 title: "Réponse aux incidents : enquêter, déclarer et préserver les preuves"
-description: "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures, 72 heures et un mois, et exportez-le avec rdc."
+description: "Ouvrez une investigation sur un dépôt ou une machine, vérifiez les preuves, déclarez un incident pour les figer et lancer les horloges de 24 heures et 72 heures, et exportez-le avec rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: fr
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

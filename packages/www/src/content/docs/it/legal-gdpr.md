@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: it
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -38,7 +38,7 @@ Le copie su altre macchine, i backup su altre destinazioni e le esportazioni res
 
 ## Notifica di violazione
 
-Nei piani a pagamento, la risposta agli incidenti registra i dati dei flussi di rete per i repository scelti, fornisce una timeline dell'indagine e avvia i timer di 24 ore, 72 ore e un mese quando viene dichiarato un incidente. Un record di flusso mostra volume e destinazione, non il contenuto. Stabilire se una violazione sia notificabile, e cosa venga presentato, resta una valutazione del titolare del trattamento. Vedi [Report di incidente](/it/docs/incident-reports).
+Nei piani a pagamento, la risposta agli incidenti registra i dati dei flussi di rete per i repository scelti, fornisce una timeline dell'indagine e avvia i timer di 24 ore e 72 ore quando viene dichiarato un incidente. Il mese per il report finale decorre dalla notifica. Un record di flusso mostra volume e destinazione, non il contenuto. Stabilire se una violazione sia notificabile, e cosa venga presentato, resta una valutazione del titolare del trattamento. Vedi [Report di incidente](/it/docs/incident-reports).
 
 ## Copie non di produzione
 

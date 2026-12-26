@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: et
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
@@ -26,7 +26,7 @@ NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriit
 | Võrguturvalisus (art. 21(2)(e)) | Üks Dockeri deemon ja võrk hoidla kohta. |
 | Krüptimine (art. 21(2)(h)) | Iga hoidla on puhkeolekus krüptitud oma võtmega. Konfiguratsioonisalv on kliendis krüptitud. |
 | Ligipääsukontroll (art. 21(2)(i)) | SSH-võtmed, IP-ga seotud ulatatud API tokenid, valikuline kaheastmeline autentimine. |
-| Intsidendist teatamine (art. 23) | Intsidendi deklareerimine käivitab 24-tunni, 72-tunni ja ühe kuu kellad. |
+| Intsidendist teatamine (art. 23) | Intsidendi deklareerimine käivitab 24-tunni ja 72-tunni kellad. Lõpparuande kuud arvestatakse teavitusest. |
 
 ### Intsidendist teatamine
 

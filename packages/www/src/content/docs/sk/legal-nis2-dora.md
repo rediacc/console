@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: sk
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 a DORA stanovujú požiadavky na kybernetickú bezpečnosť a prevádzkovú odolnosť pre kritické odvetvia a finančný sektor EÚ. Rediacc dodáva technické opatrenia a dôkazy o incidentoch. Zaradenie medzi kľúčové subjekty, posúdenia rizík a podania zostávajú na organizácii.
@@ -25,7 +25,7 @@ NIS2 a DORA stanovujú požiadavky na kybernetickú bezpečnosť a prevádzkovú
 | Bezpečnosť siete (čl. 21 ods. 2 písm. e)) | Jeden démon Docker a jedna sieť na repozitár. |
 | Šifrovanie (čl. 21 ods. 2 písm. h)) | Uložené údaje každého repozitára sú zašifrované jeho vlastným kľúčom. Úložisko konfigurácií sa šifruje na strane klienta. |
 | Riadenie prístupu (čl. 21 ods. 2 písm. i)) | Kľúče SSH, tokeny API s rozsahom a viazaním na IP, voliteľné dvojfaktorové overenie. |
-| Hlásenie incidentov (čl. 23) | Vyhlásenie incidentu spustí lehoty 24 hodín, 72 hodín a jeden mesiac. |
+| Hlásenie incidentov (čl. 23) | Vyhlásenie incidentu spustí lehoty 24 hodín a 72 hodín. Mesiac na záverečnú správu plynie od oznámenia. |
 
 ### Hlásenie incidentov
 

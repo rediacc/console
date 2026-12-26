@@ -1,6 +1,6 @@
 ---
 title: "Reaktion auf Vorfälle: untersuchen, erklären und Beweise sichern"
-description: "Eine Untersuchung zu einem Repository oder einer Maschine öffnen, die Beweise verifizieren, einen Vorfall erklären, um sie einzufrieren und die Uhren für 24 Stunden, 72 Stunden und einen Monat zu starten, und ihn mit rdc exportieren."
+description: "Eine Untersuchung zu einem Repository oder einer Maschine öffnen, die Beweise verifizieren, einen Vorfall erklären, um sie einzufrieren und die Uhren für 24 Stunden und 72 Stunden zu starten, und ihn mit rdc exportieren."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: de
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

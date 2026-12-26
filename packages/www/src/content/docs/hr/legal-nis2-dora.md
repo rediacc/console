@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: hr
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 i DORA postavljaju zahtjeve kibernetičke sigurnosti i operativne otpornosti za kritične sektore i financijski sektor EU-a. Rediacc pruža tehničke kontrole i dokaze o incidentima. Razvrstavanje u ključne subjekte, procjene rizika i prijave ostaju na organizaciji.
@@ -25,7 +25,7 @@ NIS2 i DORA postavljaju zahtjeve kibernetičke sigurnosti i operativne otpornost
 | Sigurnost mreže (čl. 21. st. 2. točka (e)) | Jedan Docker daemon i mreža po repozitoriju. |
 | Šifriranje (čl. 21. st. 2. točka (h)) | Svaki repozitorij šifriran je u mirovanju vlastitim ključem. Spremište konfiguracija šifrira se na klijentu. |
 | Kontrola pristupa (čl. 21. st. 2. točka (i)) | SSH ključevi, API tokeni s opsezima i vezanjem na IP, neobavezna dvofaktorska prijava. |
-| Izvješćivanje o incidentima (čl. 23.) | Prijava incidenta pokreće rokove od 24 sata, 72 sata i jednog mjeseca. |
+| Izvješćivanje o incidentima (čl. 23.) | Prijava incidenta pokreće rokove od 24 sata i 72 sata. Mjesec dana za završno izvješće računa se od obavijesti. |
 
 ### Izvješćivanje o incidentima
 

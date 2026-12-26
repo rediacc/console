@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: fr
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
@@ -26,7 +26,7 @@ La [Directive (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) co
 | Sécurité réseau (art. 21(2)(e)) | Un daemon Docker et un réseau par dépôt. |
 | Chiffrement (art. 21(2)(h)) | Chaque dépôt chiffré au repos avec sa propre clé. Stockage de configuration chiffré côté client. |
 | Contrôle d'accès (art. 21(2)(i)) | Clés SSH, tokens d'API limités avec liaison à l'IP, authentification à deux facteurs facultative. |
-| Notification des incidents (art. 23) | Déclarer un incident lance les horloges de 24 heures, 72 heures et un mois. |
+| Notification des incidents (art. 23) | Déclarer un incident lance les horloges de 24 heures et 72 heures. Le mois pour le rapport final court à partir de la notification. |
 
 ### Notification des incidents
 

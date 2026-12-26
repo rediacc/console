@@ -1,6 +1,6 @@
 ---
 title: "インシデント対応：調査、宣言、証拠の保全"
-description: "リポジトリまたはマシンで調査を開き、証拠を検証し、インシデントを宣言して凍結し、24時間、72時間、1か月のクロックを開始して、rdcでエクスポートします。"
+description: "リポジトリまたはマシンで調査を開き、証拠を検証し、インシデントを宣言して凍結し、24時間と72時間のクロックを開始して、rdcでエクスポートします。"
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: ja
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

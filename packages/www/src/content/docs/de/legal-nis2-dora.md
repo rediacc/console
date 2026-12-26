@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: de
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
@@ -26,7 +26,7 @@ Die [Richtlinie (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) 
 | Netzwerksicherheit (Art. 21 Abs. 2 Buchst. e) | Ein Docker-Daemon und ein Netzwerk pro Repository. |
 | Verschlüsselung (Art. 21 Abs. 2 Buchst. h) | Jedes Repository im Ruhezustand mit eigenem Schlüssel verschlüsselt. Config-Store auf dem Client verschlüsselt. |
 | Zugriffskontrolle (Art. 21 Abs. 2 Buchst. i) | SSH-Schlüssel, API-Token mit Scope und IP-Bindung, optionale Zwei-Faktor-Authentifizierung. |
-| Meldung von Vorfällen (Art. 23) | Das Erklären eines Vorfalls startet die Uhren für 24 Stunden, 72 Stunden und einen Monat. |
+| Meldung von Vorfällen (Art. 23) | Das Erklären eines Vorfalls startet die Uhren für 24 Stunden und 72 Stunden. Der Monat für den Abschlussbericht zählt ab der Meldung. |
 
 ### Meldung von Vorfällen
 

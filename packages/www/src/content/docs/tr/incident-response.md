@@ -1,6 +1,6 @@
 ---
 title: "Olay Müdahalesi: Soruşturma, Bildirim ve Kanıtı Koruma"
-description: "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saat, 72 saat ve bir aylık sayaçları başlatın ve rdc ile dışa aktarın."
+description: "Bir depoda veya makinede soruşturma açın, kanıtı doğrulayın, dondurmak için bir olay bildirin, 24 saatlik ve 72 saatlik sayaçları başlatın ve rdc ile dışa aktarın."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: tr
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

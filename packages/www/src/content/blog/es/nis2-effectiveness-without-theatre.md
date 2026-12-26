@@ -28,7 +28,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -116,7 +116,7 @@ Un ingeniero que hace esto cada semana termina el año con 52 registros de simul
 
 ### Cuando ocurre un incidente
 
-El artículo 23 de NIS2 fija tres plazos: una alerta temprana en 24 horas, una notificación en 72 horas y un informe final en un mes. El reloj corre mientras el equipo todavía está restaurando el servicio.
+El artículo 23 de NIS2 fija tres plazos: una alerta temprana en 24 horas, una notificación en 72 horas y un informe final en el plazo de un mes desde esa notificación. El reloj corre mientras el equipo todavía está restaurando el servicio.
 
 El dilema habitual es restaurar para atender a los clientes o congelar para conservar las pruebas. Una copia elimina el dilema: haz un fork del repositorio comprometido para conservar su estado para el análisis, y levanta el servicio desde la última copia de seguridad limpia a su lado.
 
@@ -126,7 +126,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-En los planes de pago, un incidente declarado pone en marcha los relojes de 24 horas, 72 horas y un mes, y Rediacc genera los tres informes por etapas a partir de las pruebas registradas, como JSON firmado, STIX 2.1 o PDF ([Informes de incidentes](/es/docs/incident-reports)). Los registros de flujo de red muestran volumen y destino, no contenido ([Análisis forense](/es/docs/forensics)).
+En los planes de pago, un incidente declarado pone en marcha los relojes de 24 horas y 72 horas, y el mes para el informe final cuenta desde la notificación. Rediacc genera los tres informes por etapas a partir de las pruebas registradas, como JSON firmado, STIX 2.1 o PDF ([Informes de incidentes](/es/docs/incident-reports)). Los registros de flujo de red muestran volumen y destino, no contenido ([Análisis forense](/es/docs/forensics)).
 
 ## Pruebas
 

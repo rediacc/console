@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: sv
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 och DORA ställer krav på cybersäkerhet och operativ motståndskraft för kritiska sektorer och EU:s finanssektor. Rediacc ger tekniska kontroller och bevis vid incidenter. Klassificeringen som väsentlig entitet, riskbedömningarna och anmälningarna ligger kvar hos organisationen.
@@ -25,7 +25,7 @@ NIS2 och DORA ställer krav på cybersäkerhet och operativ motståndskraft för
 | Nätverkssäkerhet (art. 21.2 e) | En Docker-daemon och ett nätverk per repository. |
 | Kryptering (art. 21.2 h) | Varje repository är krypterat i vila med en egen nyckel. Konfigurationslagret krypteras hos klienten. |
 | Åtkomstkontroll (art. 21.2 i) | SSH-nycklar, API-tokens med avgränsade behörigheter och IP-bindning, valfri tvåfaktorsautentisering. |
-| Incidentrapportering (art. 23) | När en incident deklareras startar klockorna för 24 timmar, 72 timmar och en månad. |
+| Incidentrapportering (art. 23) | När en incident deklareras startar klockorna för 24 timmar och 72 timmar. Månaden för slutrapporten räknas från anmälan. |
 
 ### Incidentrapportering
 

@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ Un ingegnere che esegue questa routine ogni settimana chiude l'anno con 52 regis
 
 ### Quando si verifica un incidente
 
-L'articolo 23 di NIS2 fissa tre scadenze: un preallarme entro 24 ore, una notifica entro 72 ore e una relazione finale entro un mese. L'orologio corre mentre il team sta ancora ripristinando il servizio.
+L'articolo 23 di NIS2 fissa tre scadenze: un preallarme entro 24 ore, una notifica entro 72 ore e una relazione finale entro un mese da tale notifica. L'orologio corre mentre il team sta ancora ripristinando il servizio.
 
 Il compromesso abituale è ripristinare per servire i clienti, oppure congelare tutto per conservare le prove. Una copia elimina il compromesso: fai il fork del repository compromesso per conservarne lo stato per l'analisi, e rimetti in piedi il servizio dall'ultimo backup pulito accanto a esso.
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore, delle 72 ore e di un mese, e Rediacc genera le tre relazioni previste a partire dalle prove registrate, come JSON firmato, STIX 2.1 o PDF ([Report sugli incidenti](/it/docs/incident-reports)). I record dei flussi di rete mostrano volume e destinazione, non il contenuto ([Analisi forense](/it/docs/forensics)).
+Nei piani a pagamento, un incidente dichiarato fa partire gli orologi delle 24 ore e delle 72 ore, e il mese per la relazione finale decorre dalla notifica. Rediacc genera le tre relazioni previste a partire dalle prove registrate, come JSON firmato, STIX 2.1 o PDF ([Report sugli incidenti](/it/docs/incident-reports)). I record dei flussi di rete mostrano volume e destinazione, non il contenuto ([Analisi forense](/it/docs/forensics)).
 
 ## Prove
 

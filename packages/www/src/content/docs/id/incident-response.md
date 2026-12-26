@@ -1,6 +1,6 @@
 ---
 title: "Respons Insiden: Selidiki, Nyatakan, dan Amankan Bukti"
-description: "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam, 72 jam, dan satu bulan, lalu ekspor dengan rdc."
+description: "Buka investigasi pada repositori atau mesin, verifikasi bukti, nyatakan insiden untuk membekukannya dan memulai tenggat 24 jam dan 72 jam, lalu ekspor dengan rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: id
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Respons insiden

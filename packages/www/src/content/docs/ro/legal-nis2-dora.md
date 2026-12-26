@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: ro
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 și DORA stabilesc cerințe de securitate cibernetică și de reziliență operațională pentru sectoarele critice și pentru sectorul financiar din UE. Rediacc oferă controale tehnice și dovezi pentru incidente. Încadrarea ca entitate esențială, evaluările de risc și raportările rămân în sarcina organizației.
@@ -25,7 +25,7 @@ NIS2 și DORA stabilesc cerințe de securitate cibernetică și de reziliență 
 | Securitatea rețelei (art. 21 alin. (2) lit. (e)) | Un daemon Docker și o rețea pentru fiecare depozit. |
 | Criptare (art. 21 alin. (2) lit. (h)) | Fiecare depozit este criptat în repaus cu propria cheie. Spațiul de configurații este criptat pe partea de client. |
 | Controlul accesului (art. 21 alin. (2) lit. (i)) | Chei SSH, tokenuri API cu permisiuni limitate și legate de IP, autentificare cu doi factori opțională. |
-| Raportarea incidentelor (art. 23) | Declararea unui incident pornește termenele de 24 de ore, de 72 de ore și de o lună. |
+| Raportarea incidentelor (art. 23) | Declararea unui incident pornește termenele de 24 de ore și de 72 de ore. Luna pentru raportul final se calculează de la notificare. |
 
 ### Raportarea incidentelor
 

@@ -1,6 +1,6 @@
 ---
 title: "Intsidentidele reageerimine: uurimine, deklareerimine ja tõendite säilitamine"
-description: "Ava uurimine hoidlal või masinal, kontrolli tõendeid, deklareeri intsident selle külmutamiseks ning 24-tunni, 72-tunni ja ühe kuu kellade käivitamiseks ning ekspordi see käsuga rdc."
+description: "Ava uurimine hoidlal või masinal, kontrolli tõendeid, deklareeri intsident selle külmutamiseks ning 24-tunni ja 72-tunni kellade käivitamiseks ning ekspordi see käsuga rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: et
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

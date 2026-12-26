@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ Bunu her hafta yürüten tek bir mühendis, yılı bir yerine 52 tarihli tatbika
 
 ### Bir olay yaşandığında
 
-NIS2 Madde 23 üç süre belirler: 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor. Saat, ekip hizmeti hâlâ geri getirmeye çalışırken işler.
+NIS2 Madde 23 üç süre belirler: 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bu bildirimden sonraki bir ay içinde nihai rapor. Saat, ekip hizmeti hâlâ geri getirmeye çalışırken işler.
 
 Olağan ikilem şudur: müşterilere hizmet vermek için geri yükle ya da kanıtı korumak için dondur. Bir kopya bu ikilemi ortadan kaldırır: ele geçirilmiş depoyu durumunu analiz için korumak üzere fork'layın ve hizmeti onun yanında son temiz yedekten ayağa kaldırın.
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Ücretli planlarda, ilan edilen bir olay 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır ve Rediacc kaydedilen kanıtlardan üç aşamalı raporu imzalı JSON, STIX 2.1 ya da PDF olarak üretir ([Olay raporları](/tr/docs/incident-reports)). Ağ akış kayıtları içeriği değil, hacmi ve hedefi gösterir ([Adli inceleme](/tr/docs/forensics)).
+Ücretli planlarda, ilan edilen bir olay 24 saatlik ve 72 saatlik sayaçları başlatır; nihai rapor için bir aylık süre ise bildirimden itibaren işler. Rediacc kaydedilen kanıtlardan üç aşamalı raporu imzalı JSON, STIX 2.1 ya da PDF olarak üretir ([Olay raporları](/tr/docs/incident-reports)). Ağ akış kayıtları içeriği değil, hacmi ve hedefi gösterir ([Adli inceleme](/tr/docs/forensics)).
 
 ## Kanıt
 

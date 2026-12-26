@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -38,7 +38,7 @@ Koopiad teistes masinates, varukoopiad teistes sihtkohtades ja eksportid jääva
 
 ## Rikkumisest teatamine
 
-Tasulistel pakettidel salvestab intsidentidele reageerimine valitud hoidlate võrguvoo andmeid, annab uurimise ajajoone ning käivitab 24-tunni, 72-tunni ja ühe kuu kellad, kui intsident deklareeritakse. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. See, kas rikkumine kuulub teatamisele ja mida esitatakse, jääb vastutava töötleja hinnangule. Vaata [Intsidendiaruanded](/et/docs/incident-reports).
+Tasulistel pakettidel salvestab intsidentidele reageerimine valitud hoidlate võrguvoo andmeid, annab uurimise ajajoone ning käivitab 24-tunni ja 72-tunni kellad, kui intsident deklareeritakse. Lõpparuande kuud arvestatakse teavitusest. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. See, kas rikkumine kuulub teatamisele ja mida esitatakse, jääb vastutava töötleja hinnangule. Vaata [Intsidendiaruanded](/et/docs/incident-reports).
 
 ## Mitte-tootmiskoopiad
 

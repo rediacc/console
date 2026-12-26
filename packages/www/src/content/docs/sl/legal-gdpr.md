@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: sl
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 ---
 
 Splošna uredba o varstvu podatkov (GDPR) ureja, kako se zbirajo, obdelujejo in hranijo osebni podatki posameznikov v EU. Celotno besedilo: [Uredba (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopije na drugih strojih, varnostne kopije na drugih ciljih in izvoze mora odstr
 
 ## Obveščanje o kršitvah
 
-Pri plačljivih paketih Odziv na incidente za izbrane repozitorije beleži podatke o omrežnih tokovih, pripravi časovnico preiskave in ob razglasitvi incidenta zažene 24-urno, 72-urno in enomesečno uro. Zapisi o tokovih pokažejo količino in cilj, ne vsebine. Ali je o kršitvi treba uradno obvestiti in kaj se vloži, še vedno presodi upravljavec. Glejte [Poročila o incidentih](/sl/docs/incident-reports).
+Pri plačljivih paketih Odziv na incidente za izbrane repozitorije beleži podatke o omrežnih tokovih, pripravi časovnico preiskave in ob razglasitvi incidenta zažene 24-urno in 72-urno uro. Mesec za končno poročilo teče od priglasitve. Zapisi o tokovih pokažejo količino in cilj, ne vsebine. Ali je o kršitvi treba uradno obvestiti in kaj se vloži, še vedno presodi upravljavec. Glejte [Poročila o incidentih](/sl/docs/incident-reports).
 
 ## Neprodukcijske kopije
 

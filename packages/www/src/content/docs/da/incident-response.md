@@ -1,6 +1,6 @@
 ---
 title: "Hændelseshåndtering: undersøg, erklær og bevar beviser"
-description: "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer, 72 timer og en måned, og eksportér det hele med rdc."
+description: "Åbn en undersøgelse af et repository eller en maskine, verificer beviserne, erklær en hændelse for at fryse dem og starte fristerne på 24 timer og 72 timer, og eksportér det hele med rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: da
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Hændelseshåndtering

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: lv
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 un DORA nosaka kiberdrošības un darbības noturības prasības kritiskajām nozarēm un ES finanšu sektoram. Rediacc nodrošina tehniskos kontroles pasākumus un pierādījumus par incidentiem. Atzīšana par būtisku vienību, riska novērtējumi un iesniegumi iestādēm paliek organizācijas ziņā.
@@ -25,7 +25,7 @@ NIS2 un DORA nosaka kiberdrošības un darbības noturības prasības kritiskaj�
 | Tīkla drošība (21. panta 2. punkta e) apakšpunkts) | Katram repozitorijam savs Docker dēmons un tīkls. |
 | Šifrēšana (21. panta 2. punkta h) apakšpunkts) | Katrs repozitorijs glabāšanā ir šifrēts ar savu atslēgu. Konfigurāciju krātuve tiek šifrēta klienta pusē. |
 | Piekļuves kontrole (21. panta 2. punkta i) apakšpunkts) | SSH atslēgas, API pilnvaras ar ierobežotu tvērumu un IP piesaisti, neobligāta divu faktoru autentifikācija. |
-| Ziņošana par incidentiem (23. pants) | Incidenta deklarēšana palaiž 24 stundu, 72 stundu un viena mēneša termiņu atskaiti. |
+| Ziņošana par incidentiem (23. pants) | Incidenta deklarēšana palaiž 24 stundu un 72 stundu termiņu atskaiti. Galīgā ziņojuma mēnesi skaita no paziņojuma. |
 
 ### Ziņošana par incidentiem
 

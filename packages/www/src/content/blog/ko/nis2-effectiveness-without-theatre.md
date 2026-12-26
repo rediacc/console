@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ rdc repo delete shop:drill-2026w19 -y
 
 ### 인시던트가 발생했을 때
 
-NIS2 Article 23은 세 가지 기한을 정합니다. 24시간 이내 조기 경보, 72시간 이내 통지, 1개월 이내 최종 보고입니다. 팀이 아직 서비스를 복구하는 동안에도 시계는 돌아갑니다.
+NIS2 Article 23은 세 가지 기한을 정합니다. 24시간 이내 조기 경보, 72시간 이내 통지, 해당 통지 후 1개월 이내 최종 보고입니다. 팀이 아직 서비스를 복구하는 동안에도 시계는 돌아갑니다.
 
 흔한 딜레마는 고객 서비스를 위해 복원할지, 증거 보존을 위해 동결할지입니다. 복사본이 있으면 이 딜레마가 사라집니다. 침해된 리포지터리를 포크해 분석용으로 상태를 보존하고, 그 옆에서 마지막 깨끗한 백업으로 서비스를 올리면 됩니다.
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-유료 플랜에서는 인시던트를 선언하면 24시간, 72시간, 1개월 시계가 시작되고, Rediacc가 기록된 증거로 세 단계 보고서를 서명된 JSON, STIX 2.1 또는 PDF로 생성합니다([인시던트 보고서](/ko/docs/incident-reports)). 네트워크 플로 기록은 내용이 아니라 양과 목적지를 보여 줍니다([포렌식](/ko/docs/forensics)).
+유료 플랜에서는 인시던트를 선언하면 24시간과 72시간 시계가 시작되며, 최종 보고서의 1개월은 통지 시점부터 계산합니다. Rediacc가 기록된 증거로 세 단계 보고서를 서명된 JSON, STIX 2.1 또는 PDF로 생성합니다([인시던트 보고서](/ko/docs/incident-reports)). 네트워크 플로 기록은 내용이 아니라 양과 목적지를 보여 줍니다([포렌식](/ko/docs/forensics)).
 
 ## 증거
 

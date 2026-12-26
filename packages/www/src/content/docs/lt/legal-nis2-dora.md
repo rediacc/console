@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: lt
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 ir DORA nustato kibernetinio saugumo ir veiklos atsparumo reikalavimus ypatingos svarbos sektoriams ir ES finansų sektoriui. Rediacc teikia technines kontrolės priemones ir incidentų įrodymus. Priskyrimas esminiams subjektams, rizikos vertinimai ir pranešimų teikimas lieka organizacijos atsakomybe.
@@ -25,7 +25,7 @@ NIS2 ir DORA nustato kibernetinio saugumo ir veiklos atsparumo reikalavimus ypat
 | Tinklo saugumas (21 str. 2 d. e p.) | Po vieną Docker demoną ir tinklą kiekvienai saugyklai. |
 | Šifravimas (21 str. 2 d. h p.) | Kiekviena saugykla saugant šifruojama savo raktu. Konfigūracijų duomenų saugykla šifruojama kliento pusėje. |
 | Prieigos kontrolė (21 str. 2 d. i p.) | SSH raktai, apibrėžtos srities API žetonai su IP susiejimu, pasirenkamas dviejų veiksnių autentifikavimas. |
-| Pranešimas apie incidentus (23 str.) | Paskelbus incidentą, pradedami skaičiuoti 24 valandų, 72 valandų ir vieno mėnesio terminai. |
+| Pranešimas apie incidentus (23 str.) | Paskelbus incidentą, pradedami skaičiuoti 24 valandų ir 72 valandų terminai. Galutinės ataskaitos mėnuo skaičiuojamas nuo pranešimo. |
 
 ### Pranešimas apie incidentus
 

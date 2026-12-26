@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: pt
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -38,7 +38,7 @@ As cópias noutras máquinas, os backups noutros destinos e as exportações con
 
 ## Notificação de violações
 
-Nos planos pagos, a Resposta a Incidentes regista dados de fluxos de rede dos repositórios escolhidos, fornece uma linha cronológica de investigação e inicia os relógios de 24 horas, 72 horas e um mês quando um incidente é declarado. Os registos de fluxo mostram o volume e o destino, não o conteúdo. Saber se uma violação é notificável, e o que se apresenta, continua a ser uma avaliação do responsável pelo tratamento. Consulte [Relatórios de Incidentes](/pt/docs/incident-reports).
+Nos planos pagos, a Resposta a Incidentes regista dados de fluxos de rede dos repositórios escolhidos, fornece uma linha cronológica de investigação e inicia os relógios de 24 horas e 72 horas quando um incidente é declarado. O mês para o relatório final conta a partir da notificação. Os registos de fluxo mostram o volume e o destino, não o conteúdo. Saber se uma violação é notificável, e o que se apresenta, continua a ser uma avaliação do responsável pelo tratamento. Consulte [Relatórios de Incidentes](/pt/docs/incident-reports).
 
 ## Cópias fora de produção
 

@@ -1,6 +1,6 @@
 ---
 title: "Poikkeamiin reagointi: tutki, ilmoita ja säilytä näyttö"
-description: "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin, 72 tunnin ja yhden kuukauden määräajat alkavat, ja vie se rdc:llä."
+description: "Avaa säilöä tai konetta koskeva tutkinta, todenna näyttö, ilmoita poikkeama, jolloin näyttö jäädytetään ja 24 tunnin ja 72 tunnin määräajat alkavat, ja vie se rdc:llä."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: fi
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Poikkeamiin reagointi

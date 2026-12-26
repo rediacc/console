@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: cs
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 ---
 
 Obecné nařízení o ochraně osobních údajů (GDPR) upravuje, jak se shromažďují, zpracovávají a uchovávají osobní údaje fyzických osob v EU. Úplné znění: [Nařízení (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Kopie na jiných strojích, zálohy v jiných cílech a exporty musí zákazník
 
 ## Ohlášení porušení
 
-V placených tarifech zaznamenává Reakce na incident u vybraných repozitářů údaje o síťových tocích, poskytuje časovou osu vyšetřování a při vyhlášení incidentu spouští lhůty 24 hodin, 72 hodin a jeden měsíc. Záznamy toků ukazují objem a cíl, ne obsah. Zda se porušení ohlašuje a co se podává, rozhoduje správce. Viz [Zprávy o incidentu](/cs/docs/incident-reports).
+V placených tarifech zaznamenává Reakce na incident u vybraných repozitářů údaje o síťových tocích, poskytuje časovou osu vyšetřování a při vyhlášení incidentu spouští lhůty 24 hodin a 72 hodin. Měsíc na závěrečnou zprávu běží od oznámení incidentu. Záznamy toků ukazují objem a cíl, ne obsah. Zda se porušení ohlašuje a co se podává, rozhoduje správce. Viz [Zprávy o incidentu](/cs/docs/incident-reports).
 
 ## Neprodukční kopie
 

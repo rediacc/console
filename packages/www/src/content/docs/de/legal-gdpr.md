@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: de
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -38,7 +38,7 @@ Kopien auf anderen Maschinen, Backups an anderen Zielen und Exporte muss weiterh
 
 ## Meldung von Verletzungen
 
-Bei kostenpflichtigen Tarifen zeichnet die Reaktion auf Vorfälle Netzwerk-Flow-Daten für gewählte Repositories auf, liefert eine Untersuchungs-Zeitleiste und startet die Uhren für 24 Stunden, 72 Stunden und einen Monat, wenn ein Vorfall erklärt wird. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. Ob eine Verletzung meldepflichtig ist und was eingereicht wird, bleibt die Einschätzung des Verantwortlichen. Siehe [Vorfallberichte](/de/docs/incident-reports).
+Bei kostenpflichtigen Tarifen zeichnet die Reaktion auf Vorfälle Netzwerk-Flow-Daten für gewählte Repositories auf, liefert eine Untersuchungs-Zeitleiste und startet die Uhren für 24 Stunden und 72 Stunden, wenn ein Vorfall erklärt wird. Der Monat für den Abschlussbericht zählt ab der Meldung. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. Ob eine Verletzung meldepflichtig ist und was eingereicht wird, bleibt die Einschätzung des Verantwortlichen. Siehe [Vorfallberichte](/de/docs/incident-reports).
 
 ## Kopien außerhalb der Produktion
 

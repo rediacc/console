@@ -1,6 +1,6 @@
 ---
 title: "Incidenthantering: utred, deklarera och säkra bevis"
-description: "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar, 72 timmar och en månad, och exportera med rdc."
+description: "Öppna en utredning om ett repository eller en maskin, verifiera bevisen, deklarera en incident för att frysa dem och starta fristerna på 24 timmar och 72 timmar, och exportera med rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: sv
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Incidenthantering

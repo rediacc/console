@@ -1,6 +1,6 @@
 ---
 title: "Incidentrespons: onderzoeken, melden en bewijs bewaren"
-description: "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur, 72 uur en één maand te starten, en exporteer het met rdc."
+description: "Open een onderzoek naar een repository of machine, verifieer het bewijs, meld een incident om het bewijs te bevriezen en de klokken van 24 uur en 72 uur te starten, en exporteer het met rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: nl
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Incidentrespons

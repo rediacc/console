@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ Um engenheiro que faça isto todas as semanas termina o ano com 52 registos de e
 
 ### Quando acontece um incidente
 
-O Artigo 23 da NIS2 define três prazos: um alerta precoce em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês. O relógio corre enquanto a equipa ainda está a restabelecer o serviço.
+O Artigo 23 da NIS2 define três prazos: um alerta precoce em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês após essa notificação. O relógio corre enquanto a equipa ainda está a restabelecer o serviço.
 
 O dilema habitual é restaurar para servir os clientes ou congelar para preservar provas. Uma cópia elimina o dilema: faça o fork do repositório comprometido para guardar o seu estado para análise, e reponha o serviço a partir da última cópia de segurança limpa ao lado dele.
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Nos planos pagos, um incidente declarado inicia os relógios de 24 horas, 72 horas e um mês, e o Rediacc gera os três relatórios faseados a partir das provas registadas, em JSON assinado, STIX 2.1 ou PDF ([Relatórios de incidentes](/pt/docs/incident-reports)). Os registos de fluxos de rede mostram volume e destino, não conteúdo ([Análise forense](/pt/docs/forensics)).
+Nos planos pagos, um incidente declarado inicia os relógios de 24 horas e 72 horas, e o mês para o relatório final conta a partir da notificação. O Rediacc gera os três relatórios faseados a partir das provas registadas, em JSON assinado, STIX 2.1 ou PDF ([Relatórios de incidentes](/pt/docs/incident-reports)). Os registos de fluxos de rede mostram volume e destino, não conteúdo ([Análise forense](/pt/docs/forensics)).
 
 ## Provas
 

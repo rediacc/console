@@ -1,6 +1,6 @@
 ---
 title: "Incident Response: Investigate, Declare and Preserve Evidence"
-description: "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour, 72 hour and one month clocks, and export it with rdc."
+description: "Open an investigation on a repository or machine, verify the evidence, declare an incident to freeze it and start the 24 hour and 72 hour clocks, and export it with rdc."
 category: "Guides"
 tags:
   - security

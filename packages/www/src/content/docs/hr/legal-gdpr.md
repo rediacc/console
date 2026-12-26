@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: hr
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 ---
 
 Opća uredba o zaštiti podataka (GDPR) uređuje kako se prikupljaju, obrađuju i pohranjuju osobni podaci pojedinaca u EU-u. Cijeli tekst: [Uredba (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Uklanjanje kopija na drugim strojevima, sigurnosnih kopija na drugim odredištim
 
 ## Obavijest o povredi
 
-U plaćenim paketima Incident Response bilježi podatke o mrežnim tokovima za odabrane repozitorije, daje vremensku crtu istrage i pri proglašenju incidenta pokreće odbrojavanje rokova od 24 sata, 72 sata i jednog mjeseca. Zapisi o tokovima pokazuju količinu i odredište, a ne sadržaj. Voditelj obrade i dalje procjenjuje treba li povredu prijaviti i što se predaje. Pogledajte [Izvješća o incidentima](/hr/docs/incident-reports).
+U plaćenim paketima Incident Response bilježi podatke o mrežnim tokovima za odabrane repozitorije, daje vremensku crtu istrage i pri proglašenju incidenta pokreće odbrojavanje rokova od 24 sata i 72 sata. Mjesec dana za završno izvješće računa se od obavijesti. Zapisi o tokovima pokazuju količinu i odredište, a ne sadržaj. Voditelj obrade i dalje procjenjuje treba li povredu prijaviti i što se predaje. Pogledajte [Izvješća o incidentima](/hr/docs/incident-reports).
 
 ## Neprodukcijske kopije
 

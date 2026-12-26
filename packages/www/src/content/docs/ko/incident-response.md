@@ -1,6 +1,6 @@
 ---
 title: "인시던트 대응: 조사, 선언, 증거 보존"
-description: "리포지터리나 머신에 대한 조사를 열고, 증거를 검증하고, 인시던트를 선언해 증거를 동결하고 24시간, 72시간, 1개월 시계를 시작하고, rdc로 내보냅니다."
+description: "리포지터리나 머신에 대한 조사를 열고, 증거를 검증하고, 인시던트를 선언해 증거를 동결하고 24시간과 72시간 시계를 시작하고, rdc로 내보냅니다."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: ko
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

@@ -108,7 +108,7 @@ One engineer running this weekly ends the year with 52 dated drill records inste
 
 ### When an incident happens
 
-NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month. The clock runs while the team is still restoring service.
+NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notification within 72 hours, and a final report within one month after that notification. The clock runs while the team is still restoring service.
 
 The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it.
 
@@ -118,7 +118,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-On paid plans, a declared incident starts the 24 hour, 72 hour and one month clocks, and Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF ([Incident reports](/en/docs/incident-reports)). Network flow records show volume and destination, not content ([Forensics](/en/docs/forensics)).
+On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. Rediacc generates the three staged reports from the recorded evidence as signed JSON, STIX 2.1 or PDF ([Incident reports](/en/docs/incident-reports)). Network flow records show volume and destination, not content ([Forensics](/en/docs/forensics)).
 
 ## Proof
 

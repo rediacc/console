@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: tr
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
@@ -26,7 +26,7 @@ NIS2 ve DORA, kritik sektörler ve AB finans sektörü için siber güvenlik ve 
 | Ağ güvenliği (Madde 21(2)(e)) | Depo başına bir Docker daemon'u ve ağ. |
 | Şifreleme (Madde 21(2)(h)) | Her depo kendi anahtarıyla durağan halde şifrelenir. Yapılandırma deposu istemcide şifrelenir. |
 | Erişim denetimi (Madde 21(2)(i)) | SSH anahtarları, IP bağlamalı kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. |
-| Olay bildirimi (Madde 23) | Bir olay bildirmek 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır. |
+| Olay bildirimi (Madde 23) | Bir olay bildirmek 24 saatlik ve 72 saatlik sayaçları başlatır. Nihai rapor için bir aylık süre yetkili makama yapılan bildirimden itibaren işler. |
 
 ### Olay bildirimi
 

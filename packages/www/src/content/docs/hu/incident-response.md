@@ -1,6 +1,6 @@
 ---
 title: "Incidenskezelés: kivizsgálás, rögzítés és bizonyítékok megőrzése"
-description: "Indítson vizsgálatot egy adattáron vagy gépen, ellenőrizze a bizonyítékokat, rögzítse az incidenst, hogy a bizonyítékok befagyjanak, és elinduljon a 24 órás, a 72 órás és az egyhónapos határidő, majd exportálja rdc-vel."
+description: "Indítson vizsgálatot egy adattáron vagy gépen, ellenőrizze a bizonyítékokat, rögzítse az incidenst, hogy a bizonyítékok befagyjanak, és elinduljon a 24 órás és a 72 órás határidő, majd exportálja rdc-vel."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: hu
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Incidenskezelés

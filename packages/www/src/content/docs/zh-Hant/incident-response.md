@@ -1,6 +1,6 @@
 ---
 title: "事件應變：調查、宣告與保全證據"
-description: "對儲存庫或機器開啟調查、驗證證據、宣告事件以凍結證據並啟動 24 小時、72 小時與一個月的時限，再用 rdc 匯出。"
+description: "對儲存庫或機器開啟調查、驗證證據、宣告事件以凍結證據並啟動 24 小時與 72 小時的時限，再用 rdc 匯出。"
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: zh-Hant
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # 事件應變

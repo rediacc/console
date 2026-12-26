@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: it
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
@@ -26,7 +26,7 @@ La [Direttiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) ri
 | Sicurezza di rete (art. 21(2)(e)) | Un daemon Docker e una rete per repository. |
 | Cifratura (art. 21(2)(h)) | Ogni repository cifrato a riposo con una propria chiave. Archivio di configurazione cifrato sul client. |
 | Controllo degli accessi (art. 21(2)(i)) | Chiavi SSH, token API con ambito e vincolo all'IP, autenticazione a due fattori facoltativa. |
-| Notifica degli incidenti (art. 23) | Dichiarare un incidente avvia i timer di 24 ore, 72 ore e un mese. |
+| Notifica degli incidenti (art. 23) | Dichiarare un incidente avvia i timer di 24 ore e 72 ore. Il mese per il report finale decorre dalla notifica. |
 
 ### Notifica degli incidenti
 

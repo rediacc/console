@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ Kui harjutus käib veebikonsooli kaudu või käsuga `rdc --proxy`, ilmub iga sam
 
 ### Kui juhtub intsident
 
-NIS2 artikkel 23 seab kolm tähtaega: varajane hoiatus 24 tunni jooksul, teavitus 72 tunni jooksul ja lõpparuanne ühe kuu jooksul. Kell tiksub ajal, mil meeskond alles teenust taastab.
+NIS2 artikkel 23 seab kolm tähtaega: varajane hoiatus 24 tunni jooksul, teavitus 72 tunni jooksul ja lõpparuanne ühe kuu jooksul pärast seda teavitust. Kell tiksub ajal, mil meeskond alles teenust taastab.
 
 Tavaline valik on kas taastada, et kliente teenindada, või külmutada, et tõendeid säilitada. Koopia kaotab selle valiku: forkige kompromiteeritud hoidla, et selle olek analüüsiks alles hoida, ja tooge teenus selle kõrvale üles viimasest puhtast varukoopiast.
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni, 72 tunni ja ühe kuu kellad ning Rediacc koostab salvestatud tõenditest kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
+Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kellad ning lõpparuande kuud arvestatakse teavitusest. Rediacc koostab salvestatud tõenditest kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
 
 ## Tõendid
 

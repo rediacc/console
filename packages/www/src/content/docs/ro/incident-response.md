@@ -1,6 +1,6 @@
 ---
 title: "Răspunsul la incidente: investigare, declarare și păstrarea dovezilor"
-description: "Deschideți o investigație pentru un depozit sau un sistem, verificați dovezile, declarați un incident pentru a le îngheța și a porni termenele de 24 de ore, 72 de ore și o lună și exportați totul cu rdc."
+description: "Deschideți o investigație pentru un depozit sau un sistem, verificați dovezile, declarați un incident pentru a le îngheța și a porni termenele de 24 de ore și 72 de ore și exportați totul cu rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: ro
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Răspunsul la incidente

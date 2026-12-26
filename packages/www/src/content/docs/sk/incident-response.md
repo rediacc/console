@@ -1,6 +1,6 @@
 ---
 title: "Reakcia na incidenty: vyšetrenie, vyhlásenie a uchovanie dôkazov"
-description: "Otvorte vyšetrovanie repozitára alebo stroja, overte dôkazy, vyhláste incident, čím ich zmrazíte a spustíte lehoty 24 hodín, 72 hodín a jeden mesiac, a exportujte ho pomocou rdc."
+description: "Otvorte vyšetrovanie repozitára alebo stroja, overte dôkazy, vyhláste incident, čím ich zmrazíte a spustíte lehoty 24 hodín a 72 hodín, a exportujte ho pomocou rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: sk
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Reakcia na incidenty

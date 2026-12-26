@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ rdc repo delete shop:drill-2026w19 -y
 
 ### インシデントが起きたとき
 
-NIS2 Article 23は3つの期限を定めています。24時間以内の早期警告、72時間以内の通知、1か月以内の最終報告です。チームがまだサービスを復旧している間も、時計は進みます。
+NIS2 Article 23は3つの期限を定めています。24時間以内の早期警告、72時間以内の通知、その通知から1か月以内の最終報告です。チームがまだサービスを復旧している間も、時計は進みます。
 
 よくあるトレードオフは、顧客にサービスを提供するために復旧するか、証拠を残すために凍結するかです。コピーがあれば、このトレードオフはなくなります。侵害されたリポジトリをフォークして分析用にその状態を残し、その隣で、最後のクリーンなバックアップからサービスを立ち上げます。
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-有料プランでは、インシデントを宣言すると24時間、72時間、1か月の時計が動き出し、Rediaccは記録された証拠から3段階の報告書を、署名付きJSON、STIX 2.1、PDFとして生成します([インシデント報告](/ja/docs/incident-reports))。ネットワークのフロー記録が示すのは量と宛先であり、内容ではありません([フォレンジック](/ja/docs/forensics))。
+有料プランでは、インシデントを宣言すると24時間と72時間の時計が動き出し、最終報告の1か月は通知から数えます。Rediaccは記録された証拠から3段階の報告書を、署名付きJSON、STIX 2.1、PDFとして生成します([インシデント報告](/ja/docs/incident-reports))。ネットワークのフロー記録が示すのは量と宛先であり、内容ではありません([フォレンジック](/ja/docs/forensics))。
 
 ## 証拠
 

@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ Un ingénieur qui mène cette routine chaque semaine termine l'année avec 52 en
 
 ### Quand un incident survient
 
-L'Article 23 de NIS2 fixe trois échéances : une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final sous un mois. Le compte à rebours tourne pendant que l'équipe est encore en train de rétablir le service.
+L'Article 23 de NIS2 fixe trois échéances : une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final sous un mois à compter de cette notification. Le compte à rebours tourne pendant que l'équipe est encore en train de rétablir le service.
 
 L'arbitrage habituel consiste à choisir entre restaurer pour servir les clients et figer pour conserver les preuves. Une copie supprime cet arbitrage : forkez le dépôt compromis pour conserver son état à des fins d'analyse, et remettez le service en route à côté à partir de la dernière sauvegarde saine.
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures, 72 heures et un mois, et Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
+Sur les forfaits payants, un incident déclaré lance les comptes à rebours de 24 heures et 72 heures, et le mois pour le rapport final court à partir de la notification. Rediacc génère les trois rapports successifs à partir des preuves enregistrées, en JSON signé, STIX 2.1 ou PDF ([Rapports d'incident](/fr/docs/incident-reports)). Les enregistrements de flux réseau montrent le volume et la destination, pas le contenu ([Forensique](/fr/docs/forensics)).
 
 ## Preuves
 

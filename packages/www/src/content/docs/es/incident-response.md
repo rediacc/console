@@ -1,6 +1,6 @@
 ---
 title: "Respuesta a incidentes: investigar, declarar y preservar las pruebas"
-description: "Abre una investigación sobre un repositorio o una máquina, verifica las pruebas, declara un incidente para congelarlas e iniciar los relojes de 24 horas, 72 horas y un mes, y expórtalo con rdc."
+description: "Abre una investigación sobre un repositorio o una máquina, verifica las pruebas, declara un incidente para congelarlas e iniciar los relojes de 24 horas y 72 horas, y expórtalo con rdc."
 category: Guides
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: es
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

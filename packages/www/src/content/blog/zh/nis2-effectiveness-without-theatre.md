@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "3441782d64d257e8"
+sourceHash: "1219fcbaa29cbe22"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -111,7 +111,7 @@ rdc repo delete shop:drill-2026w19 -y
 
 ### 当事件发生时
 
-NIS2 Article 23 规定了三个期限：24 小时内发出早期预警，72 小时内提交事件通报，一个月内提交最终报告。团队还在恢复服务的时候，时钟就已经在走了。
+NIS2 Article 23 规定了三个期限：24 小时内发出早期预警，72 小时内提交事件通报，在该通报后一个月内提交最终报告。团队还在恢复服务的时候，时钟就已经在走了。
 
 通常的取舍是：要么恢复服务照顾客户，要么冻结现场保留证据。有了副本，就不必二选一：fork 被攻陷的仓库，保留其状态用于分析，同时在旁边用最后一份干净的备份恢复服务。
 
@@ -121,7 +121,7 @@ rdc repo pull shop:serving-2026-05-09 --from offsite
 rdc repo up shop:serving-2026-05-09
 ```
 
-在付费方案中，宣布一起事件后会启动 24 小时、72 小时和一个月三个计时器，Rediacc 会根据记录下来的证据，生成三份分阶段报告，格式可以是已签名的 JSON、STIX 2.1 或 PDF（[事件报告](/zh/docs/incident-reports)）。网络流量记录显示的是流量大小和目的地，而不是内容（[取证](/zh/docs/forensics)）。
+在付费方案中，宣布一起事件后会启动 24 小时和 72 小时两个计时器，最终报告的一个月期限则从事件通报起算。Rediacc 会根据记录下来的证据，生成三份分阶段报告，格式可以是已签名的 JSON、STIX 2.1 或 PDF（[事件报告](/zh/docs/incident-reports)）。网络流量记录显示的是流量大小和目的地，而不是内容（[取证](/zh/docs/forensics)）。
 
 ## 实测证据
 

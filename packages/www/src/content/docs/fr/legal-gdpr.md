@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: fr
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -38,7 +38,7 @@ Les copies sur d'autres machines, les sauvegardes vers d'autres destinations et 
 
 ## Notification de violation
 
-Sur les forfaits payants, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation et lance les horloges de 24 heures, 72 heures et un mois lorsqu'un incident est déclaré. Les enregistrements de flux montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir [Rapports d'incident](/fr/docs/incident-reports).
+Sur les forfaits payants, la réponse aux incidents enregistre les données de flux réseau des dépôts choisis, fournit une chronologie d'investigation et lance les horloges de 24 heures et 72 heures lorsqu'un incident est déclaré. Le mois pour le rapport final court à partir de la notification. Les enregistrements de flux montrent le volume et la destination, pas le contenu. Le caractère notifiable d'une violation, et ce qui est déposé, restent l'appréciation du responsable du traitement. Voir [Rapports d'incident](/fr/docs/incident-reports).
 
 ## Copies hors production
 

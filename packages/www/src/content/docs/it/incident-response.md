@@ -1,6 +1,6 @@
 ---
 title: "Risposta agli incidenti: indagare, dichiarare e preservare le prove"
-description: "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore, 72 ore e un mese, ed esportalo con rdc."
+description: "Apri un'indagine su un repository o una macchina, verifica le prove, dichiara un incidente per congelarle e avviare i timer di 24 ore e 72 ore, ed esportalo con rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: it
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

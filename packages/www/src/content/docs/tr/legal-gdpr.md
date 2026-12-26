@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -38,7 +38,7 @@ Diğer makinelerdeki kopyalar, diğer hedeflerdeki yedekler ve dışa aktarımla
 
 ## İhlal Bildirimi
 
-Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. [Olay Raporları](/tr/docs/incident-reports).
+Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde 24 saatlik ve 72 saatlik sayaçları başlatır. Nihai rapor için bir aylık süre yetkili makama yapılan bildirimden itibaren işler. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. [Olay Raporları](/tr/docs/incident-reports).
 
 ## Üretim Dışı Kopyalar
 

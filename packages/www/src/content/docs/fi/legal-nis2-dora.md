@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: fi
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 ja DORA asettavat kyberturvallisuutta ja toiminnan häiriönsietokykyä koskevia vaatimuksia kriittisille toimialoille ja EU:n finanssialalle. Rediacc tarjoaa teknisiä hallintakeinoja ja näyttöä poikkeamista. Keskeiseksi toimijaksi luokittelu, riskinarvioinnit ja viranomaisilmoitukset jäävät organisaatiolle.
@@ -25,7 +25,7 @@ NIS2 ja DORA asettavat kyberturvallisuutta ja toiminnan häiriönsietokykyä kos
 | Verkon turvallisuus (21 artiklan 2 kohdan e alakohta) | Yksi Docker-daemon ja verkko säilöä kohti. |
 | Salaus (21 artiklan 2 kohdan h alakohta) | Jokainen säilö salataan levossa omalla avaimellaan. Konfiguraatiovarasto salataan asiakaspäässä. |
 | Pääsynhallinta (21 artiklan 2 kohdan i alakohta) | SSH-avaimet, käyttöalueilla rajatut ja IP-osoitteeseen sidotut API-tunnukset, valinnainen kaksivaiheinen todennus. |
-| Poikkeamien raportointi (23 artikla) | Poikkeaman ilmoittaminen käynnistää 24 tunnin, 72 tunnin ja yhden kuukauden määräajat. |
+| Poikkeamien raportointi (23 artikla) | Poikkeaman ilmoittaminen käynnistää 24 tunnin ja 72 tunnin määräajat. Loppuraportin kuukauden määräaika lasketaan viranomaiselle tehdystä poikkeamailmoituksesta. |
 
 ### Poikkeamien raportointi
 

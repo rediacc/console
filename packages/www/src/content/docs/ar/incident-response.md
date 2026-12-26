@@ -1,6 +1,6 @@
 ---
 title: "الاستجابة للحوادث: التحقيق والإعلان وحفظ الأدلة"
-description: افتح تحقيقاً على مستودع أو جهاز، وتحقق من الأدلة، وأعلن حادثة لتجميدها وبدء مؤقتات 24 ساعة و72 ساعة وشهر، وصدّرها بـ rdc.
+description: افتح تحقيقاً على مستودع أو جهاز، وتحقق من الأدلة، وأعلن حادثة لتجميدها وبدء مؤقتَي 24 ساعة و72 ساعة، وصدّرها بـ rdc.
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: ar
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

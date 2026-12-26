@@ -1,6 +1,6 @@
 ---
 title: "事件响应：调查、宣布并保全证据"
-description: "对仓库或机器开启调查，验证证据，宣布事件以冻结证据并启动 24 小时、72 小时和一个月的计时，再用 rdc 导出。"
+description: "对仓库或机器开启调查，验证证据，宣布事件以冻结证据并启动 24 小时和 72 小时的计时，再用 rdc 导出。"
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: zh
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 

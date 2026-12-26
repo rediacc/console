@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: pl
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 i DORA ustanawiają wymagania dotyczące cyberbezpieczeństwa i odporności operacyjnej dla sektorów krytycznych i unijnego sektora finansowego. Rediacc dostarcza środki techniczne i dowody z incydentów. Kwalifikacja jako podmiot kluczowy, ocena ryzyka i zgłoszenia pozostają po stronie organizacji.
@@ -25,7 +25,7 @@ NIS2 i DORA ustanawiają wymagania dotyczące cyberbezpieczeństwa i odporności
 | Bezpieczeństwo sieci (art. 21 ust. 2 lit. e) | Osobny demon Docker i osobna sieć dla każdego repozytorium. |
 | Szyfrowanie (art. 21 ust. 2 lit. h) | Każde repozytorium szyfrowane w spoczynku własnym kluczem. Magazyn konfiguracji szyfrowany po stronie klienta. |
 | Kontrola dostępu (art. 21 ust. 2 lit. i) | Klucze SSH, tokeny API z ograniczonym zakresem i powiązaniem z adresem IP, opcjonalne uwierzytelnianie dwuskładnikowe. |
-| Zgłaszanie incydentów (art. 23) | Ogłoszenie incydentu uruchamia liczenie terminów: 24 godziny, 72 godziny i jeden miesiąc. |
+| Zgłaszanie incydentów (art. 23) | Ogłoszenie incydentu uruchamia liczenie terminów: 24 godziny i 72 godziny. Miesiąc na sprawozdanie końcowe liczy się od zgłoszenia incydentu. |
 
 ### Zgłaszanie incydentów
 

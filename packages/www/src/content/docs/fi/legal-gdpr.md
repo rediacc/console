@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: fi
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 ---
 
 Yleinen tietosuoja-asetus (GDPR) säätelee, miten EU:ssa olevien henkilöiden henkilötietoja kerätään, käsitellään ja säilytetään. Koko teksti: [Asetus (EU) 2016/679](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ Muiden koneiden kopiot, muissa kohteissa olevat varmuuskopiot ja viennit jääv�
 
 ## Loukkauksesta ilmoittaminen
 
-Maksullisissa paketeissa Poikkeamiin reagointi tallentaa verkkoliikenteen tiedot valituista säilöistä, tuottaa tutkinnan aikajanan ja käynnistää 24 tunnin, 72 tunnin ja yhden kuukauden määräaikalaskurit, kun poikkeama ilmoitetaan järjestelmään. Liikennetietueet näyttävät liikenteen määrän ja kohteen, eivät sisältöä. Rekisterinpitäjä arvioi itse, onko loukkauksesta ilmoitettava ja mitä ilmoitetaan. Katso [Poikkeamaraportit](/fi/docs/incident-reports).
+Maksullisissa paketeissa Poikkeamiin reagointi tallentaa verkkoliikenteen tiedot valituista säilöistä, tuottaa tutkinnan aikajanan ja käynnistää 24 tunnin ja 72 tunnin määräaikalaskurit, kun poikkeama ilmoitetaan järjestelmään. Loppuraportin kuukauden määräaika lasketaan viranomaiselle tehdystä poikkeamailmoituksesta. Liikennetietueet näyttävät liikenteen määrän ja kohteen, eivät sisältöä. Rekisterinpitäjä arvioi itse, onko loukkauksesta ilmoitettava ja mitä ilmoitetaan. Katso [Poikkeamaraportit](/fi/docs/incident-reports).
 
 ## Kopiot tuotannon ulkopuolella
 

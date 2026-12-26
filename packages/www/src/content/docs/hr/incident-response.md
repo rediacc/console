@@ -1,6 +1,6 @@
 ---
 title: "Odgovor na incident: istražite, prijavite i sačuvajte dokaze"
-description: "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata, 72 sata i mjesec dana te ih izvezite naredbom rdc."
+description: "Otvorite istragu o repozitoriju ili stroju, provjerite dokaze, prijavite incident kako biste ih zamrznuli i pokrenuli rokove od 24 sata i 72 sata te ih izvezite naredbom rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: hr
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Odgovor na incident

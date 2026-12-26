@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: hu
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 A NIS2 és a DORA kiberbiztonsági és működési rezilienciára vonatkozó követelményeket ír elő a kritikus ágazatok és az EU pénzügyi szektora számára. A Rediacc műszaki kontrollokat és incidensbizonyítékokat biztosít. Az alapvető szervezetté minősítés, a kockázatértékelés és a bejelentések a szervezet feladatai maradnak.
@@ -25,7 +25,7 @@ Az [(EU) 2022/2555 irányelv](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) az
 | Hálózatbiztonság (21. cikk (2) bekezdés e) pont) | Adattáranként egy Docker-démon és hálózat. |
 | Titkosítás (21. cikk (2) bekezdés h) pont) | Minden adattár nyugalmi állapotban titkosított, saját kulccsal. A konfigurációtár titkosítása a kliensoldalon történik. |
 | Hozzáférés-szabályozás (21. cikk (2) bekezdés i) pont) | SSH-kulcsok, hatókörrel és IP-kötéssel ellátott API-tokenek, választható kétlépcsős hitelesítés. |
-| Incidensbejelentés (23. cikk) | Az incidens rögzítése elindítja a 24 órás, 72 órás és egy hónapos határidőt. |
+| Incidensbejelentés (23. cikk) | Az incidens rögzítése elindítja a 24 órás és a 72 órás határidőt. A zárójelentés egy hónapos határideje a bejelentéstől számít. |
 
 ### Incidensbejelentés
 

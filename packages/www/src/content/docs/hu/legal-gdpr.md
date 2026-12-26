@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: hu
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 ---
 
 Az általános adatvédelmi rendelet (GDPR) szabályozza, hogyan gyűjtik, kezelik és tárolják az EU-ban tartózkodó természetes személyek személyes adatait. A teljes szöveg: [(EU) 2016/679 rendelet](https://gdpr-info.eu/).
@@ -37,7 +37,7 @@ A más gépeken lévő másolatok, az egyéb célhelyeken lévő biztonsági men
 
 ## Adatvédelmi incidens bejelentése
 
-Fizetős csomagokban az incidenskezelés rögzíti a kiválasztott adattárak hálózati forgalmi adatait, kivizsgálási idővonalat ad, és incidens bejelentésekor elindítja a 24 órás, a 72 órás és az egy hónapos órát. A forgalmi rekordok a mennyiséget és a célt mutatják, a tartalmat nem. Az adatkezelő dönti el, hogy egy incidenst be kell-e jelenteni, és mit nyújt be. Lásd [Incidensjelentések](/hu/docs/incident-reports).
+Fizetős csomagokban az incidenskezelés rögzíti a kiválasztott adattárak hálózati forgalmi adatait, kivizsgálási idővonalat ad, és incidens bejelentésekor elindítja a 24 órás és a 72 órás órát. A zárójelentés egy hónapos határideje az illetékes hatóságnak tett bejelentéstől számít. A forgalmi rekordok a mennyiséget és a célt mutatják, a tartalmat nem. Az adatkezelő dönti el, hogy egy incidenst be kell-e jelenteni, és mit nyújt be. Lásd [Incidensjelentések](/hu/docs/incident-reports).
 
 ## Nem éles másolatok
 

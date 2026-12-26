@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: es
-sourceHash: "a3a5a5b88f3b079d"
+sourceHash: "b9ae2b397b837c6b"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -38,7 +38,7 @@ Las copias en otras máquinas, las copias de seguridad en otros destinos y las e
 
 ## Notificación de brechas
 
-En los planes de pago, la respuesta a incidentes registra los datos de flujos de red de los repositorios elegidos, ofrece una línea de tiempo de investigación e inicia los relojes de 24 horas, 72 horas y un mes cuando se declara un incidente. Los registros de flujos muestran volumen y destino, no contenido. Decidir si una brecha es notificable y qué se presenta sigue siendo criterio del responsable del tratamiento. Consulta [Informes de incidentes](/es/docs/incident-reports).
+En los planes de pago, la respuesta a incidentes registra los datos de flujos de red de los repositorios elegidos, ofrece una línea de tiempo de investigación e inicia los relojes de 24 horas y 72 horas cuando se declara un incidente. El mes para el informe final cuenta desde la notificación. Los registros de flujos muestran volumen y destino, no contenido. Decidir si una brecha es notificable y qué se presenta sigue siendo criterio del responsable del tratamiento. Consulta [Informes de incidentes](/es/docs/incident-reports).
 
 ## Copias que no son de producción
 

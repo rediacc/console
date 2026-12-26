@@ -1,6 +1,6 @@
 ---
 title: "Reaģēšana uz incidentiem: izmeklēt, pieteikt un saglabāt pierādījumus"
-description: "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu, 72 stundu un viena mēneša termiņus, un eksportējiet to ar rdc."
+description: "Sāciet repozitorija vai ierīces izmeklēšanu, pārbaudiet pierādījumus, piesakiet incidentu, lai tos iesaldētu un sāktu 24 stundu un 72 stundu termiņus, un eksportējiet to ar rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: lv
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Reaģēšana uz incidentiem

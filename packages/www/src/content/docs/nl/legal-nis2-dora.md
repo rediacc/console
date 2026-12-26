@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: nl
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 en DORA stellen eisen aan cyberbeveiliging en operationele weerbaarheid voor kritieke sectoren en de financiële sector van de EU. Rediacc levert technische maatregelen en bewijs bij incidenten. De indeling als essentiële entiteit, risicobeoordelingen en meldingen blijven bij de organisatie.
@@ -25,7 +25,7 @@ NIS2 en DORA stellen eisen aan cyberbeveiliging en operationele weerbaarheid voo
 | Netwerkbeveiliging (art. 21(2)(e)) | Eén Docker-daemon en netwerk per repository. |
 | Versleuteling (art. 21(2)(h)) | Elke repository is in rust versleuteld met een eigen sleutel. De configuratieopslag wordt op de client versleuteld. |
 | Toegangscontrole (art. 21(2)(i)) | SSH-sleutels, API-tokens met beperkte rechten en IP-binding, optionele tweefactorauthenticatie. |
-| Incidentmelding (art. 23) | Het melden van een incident start de klokken van 24 uur, 72 uur en één maand. |
+| Incidentmelding (art. 23) | Het melden van een incident start de klokken van 24 uur en 72 uur. De maand voor het eindverslag telt vanaf de melding aan de bevoegde instantie. |
 
 ### Incidenten melden
 

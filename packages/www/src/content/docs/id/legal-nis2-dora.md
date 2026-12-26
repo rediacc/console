@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 8
 language: id
-sourceHash: "fbe464b8e6b4c99c"
+sourceHash: "a0e6498565264559"
 ---
 
 NIS2 dan DORA menetapkan persyaratan keamanan siber dan ketahanan operasional untuk sektor kritis dan sektor keuangan Uni Eropa. Rediacc menyediakan kontrol teknis dan bukti insiden. Klasifikasi sebagai entitas esensial, penilaian risiko, dan pelaporan tetap menjadi urusan organisasi.
@@ -25,7 +25,7 @@ NIS2 dan DORA menetapkan persyaratan keamanan siber dan ketahanan operasional un
 | Keamanan jaringan (Art. 21(2)(e)) | Satu daemon Docker dan satu jaringan per repositori. |
 | Enkripsi (Art. 21(2)(h)) | Setiap repositori dienkripsi saat disimpan dengan kuncinya sendiri. Penyimpanan konfigurasi dienkripsi di klien. |
 | Kontrol akses (Art. 21(2)(i)) | Kunci SSH, token API bercakupan terbatas dengan pengikatan IP, autentikasi dua faktor opsional. |
-| Pelaporan insiden (Art. 23) | Pernyataan insiden memulai penghitung waktu 24 jam, 72 jam, dan satu bulan. |
+| Pelaporan insiden (Art. 23) | Pernyataan insiden memulai penghitung waktu 24 jam dan 72 jam. Jangka satu bulan untuk laporan akhir dihitung sejak pemberitahuan. |
 
 ### Pelaporan insiden
 

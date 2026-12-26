@@ -1,6 +1,6 @@
 ---
 title: "Odziv na incidente: preiščite, razglasite in ohranite dokaze"
-description: "Odprite preiskavo repozitorija ali stroja, preverite dokaze, razglasite incident, da jih zamrznete in zaženete roke 24 ur, 72 ur in en mesec, ter jih izvozite z rdc."
+description: "Odprite preiskavo repozitorija ali stroja, preverite dokaze, razglasite incident, da jih zamrznete in zaženete roka 24 ur in 72 ur, ter jih izvozite z rdc."
 category: "Guides"
 tags:
   - security
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: sl
-sourceHash: "1d6e5439ce2fb3f9"
+sourceHash: "72dffd2c44125713"
 ---
 
 # Odziv na incidente

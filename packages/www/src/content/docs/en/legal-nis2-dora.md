@@ -24,7 +24,7 @@ NIS2 and DORA set cybersecurity and operational resilience requirements for crit
 | Network security (Art. 21(2)(e)) | One Docker daemon and network per repository. |
 | Encryption (Art. 21(2)(h)) | Every repository encrypted at rest with its own key. Config store encrypted on the client. |
 | Access control (Art. 21(2)(i)) | SSH keys, scoped API tokens with IP binding, optional two-factor authentication. |
-| Incident reporting (Art. 23) | Declaring an incident starts the 24-hour, 72-hour and one-month clocks. |
+| Incident reporting (Art. 23) | Declaring an incident starts the 24-hour and 72-hour clocks. The month for the final report counts from the notification. |
 
 ### Incident reporting
 
