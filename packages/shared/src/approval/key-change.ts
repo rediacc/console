@@ -38,7 +38,8 @@ export const KEY_CHANGE_TARGETS = {
   'vault setup': ['orgId'],
   'vault store delete': ['storeId'],
   'vault rotate-key begin': ['storeId'],
-  'vault rotate-key complete': ['storeId', 'rotationId'],
+  // `parts`: how many versions went up before, and one digest over them (config-crypto/key-change-parts.ts).
+  'vault rotate-key complete': ['storeId', 'rotationId', 'parts'],
   'vault slot add': ['storeId', 'method'],
   'vault slot remove': ['storeId', 'method'],
   'vault machine-secret add': ['storeId', 'label', 'teamId', 'configId'],

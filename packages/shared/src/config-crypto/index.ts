@@ -266,6 +266,12 @@ export {
 export { hkdfDeriveKey, hkdfDeriveRaw, hkdfDeriveRawFromKey } from './hkdf.js';
 // HMAC tamper detection
 export { hmacCompute, hmacVerify } from './hmac.js';
+export {
+  type KeyChangePart,
+  type KeyChangePartRef,
+  keyChangePartDigest,
+  keyChangePartsTarget,
+} from './key-change-parts.js';
 // Triple-layer encryption
 export { configDecrypt, configEncrypt, orgDecrypt, orgEncrypt } from './layers.js';
 // Per-leaf keys and slices (envelope v5, Design E4-E5)
