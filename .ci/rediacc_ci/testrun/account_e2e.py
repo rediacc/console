@@ -452,6 +452,11 @@ class Run:
             "SELLER_ADDRESS_LINE1": "Example 1",
             "SELLER_CITY": "Tallinn",
             "SELLER_POSTAL_CODE": "10111",
+            # The partner chat counts as set up only with all four, and its page asks at once whether it is. The address is a name that never exists (RFC 2606), so a question sent by mistake reaches nobody; an answer of a model is the business of the unit tests.
+            "PARTNER_CHAT_URL": "https://partner-chat.invalid",
+            "PARTNER_CHAT_KEY": "e2e-no-key",
+            "PARTNER_CHAT_MODEL": "claude-sonnet-5-6",
+            "PARTNER_CHAT_REGION": "eu",
         }
         self.backend = subprocess.Popen(
             ["npx", "--no-install", "tsx", "src/entry/node.ts"],

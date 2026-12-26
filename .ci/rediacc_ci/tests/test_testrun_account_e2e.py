@@ -716,6 +716,8 @@ def test_backend_env_opens_test_mode_and_closes_the_terms_gate(monkeypatch) -> N
     monkeypatch.setenv("REPORT_ED25519_PUBLIC_KEY", caller_pub)
     monkeypatch.setenv("TERMS_GATE", "true")
     monkeypatch.setenv("ADVISORY_TICK_MS", "3600000")
+    monkeypatch.setenv("PARTNER_CHAT_URL", "https://chat.example")
+    monkeypatch.setenv("PARTNER_CHAT_KEY", "from-the-shell")
     run = account_e2e.Run.__new__(account_e2e.Run)
     run.api_port = "3001"
     run.e2e_port = "5173"
@@ -726,6 +728,10 @@ def test_backend_env_opens_test_mode_and_closes_the_terms_gate(monkeypatch) -> N
     assert seen["TERMS_GATE"] == "false"
     # The advisory tick pulls the feed of the hosted production server at start, and its failure stands on the admin page the crawl reads.
     assert seen["ADVISORY_TICK_MS"] == "0"
+    # A page of the partner program that the crawl visits; whatever the caller's shell holds, no question leaves the machine.
+    assert seen["PARTNER_CHAT_URL"] == "https://partner-chat.invalid"
+    assert seen["PARTNER_CHAT_KEY"] == "e2e-no-key"
+    assert all(seen[f"PARTNER_CHAT_{name}"] for name in ("MODEL", "REGION"))
     assert (seen["REPORT_ED25519_PRIVATE_KEY"], seen["REPORT_ED25519_PUBLIC_KEY"]) == (
         caller_priv,
         caller_pub,
