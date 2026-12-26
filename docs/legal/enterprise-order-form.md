@@ -63,7 +63,7 @@ Payment terms: invoices are payable within 30 days of the invoice date unless st
 
 Credits for Rediacc AI: unused credits that the Customer paid for are refunded only in the cases of Section 7.1 of the Terms of Service, namely if Rediacc stops Rediacc AI, if Rediacc ends the Subscription and the Customer is not at fault, if the Customer ends it for a serious reason that Rediacc caused, if it ends because the Customer does not agree to a change by Rediacc for which the Terms of Service or the Data Processing Agreement let it end the Subscription, or if the law requires it. In all other cases there is no refund, for example if the Customer does not renew, closes its Account or withdraws its acceptance of the text on Rediacc AI. Credits given without payment are never refunded.
 
-Only if the Customer orders credits for Rediacc AI: The customer accepts the text on Rediacc AI, version 4. The text is attached.
+Only if the Customer orders credits for Rediacc AI: The customer accepts the text on Rediacc AI, version 5. The text is attached.
 
 ## 5. Liability cap
 

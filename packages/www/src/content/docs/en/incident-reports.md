@@ -28,6 +28,8 @@ The final report follows a notification, so generate the notification first. Eve
 
 ## Generate a report
 
+Where the reports are available, they are made like this:
+
 1. Open the incident page and fill in the customer inputs for the stage.
 2. Download the stage in the format needed, or run:
 

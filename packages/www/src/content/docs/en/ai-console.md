@@ -48,7 +48,7 @@ Providers are scoped to a config. Organization providers apply to every team wit
 
 Rediacc AI is planned for the Enterprise plan and not available yet. With it, an organization needs no provider key of its own. Rediacc chooses the model, and the calls are paid with credits. It will be offered with the Enterprise plan, in the countries that the provider of the model allows.
 
-1. An owner or administrator opens **/account/ai-credits** and accepts the text on Rediacc AI for the organization. Members can read the text.
+1. When it is available, an owner or administrator opens **/account/ai-credits** and accepts the text on Rediacc AI for the organization. Members can read the text.
 2. The consent can be withdrawn on the same page or by email to [contact@rediacc.com](mailto:contact@rediacc.com). Rediacc AI then stops for the organization.
 
 Anthropic Ireland, Limited answers the chat, and Cloudflare, Inc. passes it on. They are subprocessors of Rediacc, and the [Data Processing Agreement](/en/data-processing-agreement) names them. Known secrets are masked first; unknown secrets and personal data are not. Secrets with fewer than six characters are not always masked. Do not use Rediacc AI with special categories of personal data (for example health data) or information under professional secrecy. The [Privacy Policy](/en/privacy-policy) says how long text and records are kept.
