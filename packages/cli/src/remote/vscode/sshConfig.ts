@@ -80,7 +80,8 @@ function formatConfigEntry(entry: SSHConfigEntry): string {
 }
 
 /**
- * Parses SSH config file into host blocks
+ * Parses SSH config file into host blocks, each without the blank lines behind it: the writer puts one between two
+ * blocks, and a block that kept its own would grow with every write.
  */
 function parseSSHConfig(content: string): Map<string, string> {
   const hosts = new Map<string, string>();
@@ -96,7 +97,7 @@ function parseSSHConfig(content: string): Map<string, string> {
     ) {
       // Save previous block
       if (currentHost) {
-        hosts.set(currentHost, currentBlock.join('\n'));
+        hosts.set(currentHost, currentBlock.join('\n').trimEnd());
       }
       // Start new block
       currentHost = trimmed.substring(5).trim().split(/\s+/)[0];
@@ -108,11 +109,15 @@ function parseSSHConfig(content: string): Map<string, string> {
 
   // Save last block
   if (currentHost) {
-    hosts.set(currentHost, currentBlock.join('\n'));
+    hosts.set(currentHost, currentBlock.join('\n').trimEnd());
   }
 
   return hosts;
 }
+
+/** The whole file: the blocks with one blank line between them, and nothing for no block. */
+const fileOf = (hosts: Map<string, string>): string =>
+  hosts.size === 0 ? '' : `${[...hosts.values()].join('\n\n')}\n`;
 
 /**
  * Adds or updates an SSH config entry
@@ -140,7 +145,7 @@ export function addSSHConfigEntry(entry: SSHConfigEntry): void {
   hosts.set(entry.host, formatConfigEntry(entry));
 
   // Write back
-  const newContent = `${Array.from(hosts.values()).join('\n\n')}\n`;
+  const newContent = fileOf(hosts);
   writeFileSync(configPath, newContent, { mode: 0o600 });
 }
 
@@ -162,7 +167,7 @@ export function removeSSHConfigEntry(host: string): void {
   const removed = hosts.get(host);
   if (removed !== undefined) {
     hosts.delete(host);
-    const newContent = `${Array.from(hosts.values()).join('\n\n')}\n`;
+    const newContent = fileOf(hosts);
     writeFileSync(configPath, newContent, { mode: 0o600 });
     removeOrphanedIdentityKey(removed, Array.from(hosts.values()));
   }

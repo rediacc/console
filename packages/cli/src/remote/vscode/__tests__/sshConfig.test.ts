@@ -240,3 +240,31 @@ describe('removeSSHConfigEntry key cleanup', () => {
     expect(existsSync(key)).toBe(true);
   });
 });
+
+describe('the blank lines of the file', () => {
+  const machine = (machineName: string) =>
+    addMachineSSHConfigEntry({ machineName, host: '10.0.0.9', port: 22, sshUser: 'u' });
+
+  it('stay the same however often an alias is written', () => {
+    machine('a');
+    machine('b');
+    const once = readConfigFile();
+    expect(once.match(/^Host /gm)).toHaveLength(2);
+    for (let i = 0; i < 3; i++) machine('a');
+    expect(readConfigFile()).toBe(once);
+  });
+
+  it('go back to one between two blocks in a file that has grown', () => {
+    machine('a');
+    machine('b');
+    machine('c');
+    const clean = readConfigFile();
+    const grown = clean.replaceAll('\n\n', '\n'.repeat(1400)) + '\n'.repeat(900);
+    writeFileSync(join(tmpHome, '.ssh', 'config_rediacc'), grown);
+    machine('b');
+    expect(readConfigFile()).toBe(clean);
+    writeFileSync(join(tmpHome, '.ssh', 'config_rediacc'), grown);
+    removeMachineSSHConfigEntry('c');
+    expect(readConfigFile()).toBe(`${clean.slice(0, clean.indexOf('\n\nHost rediacc--c'))}\n`);
+  });
+});
