@@ -962,11 +962,14 @@ def test_diagnostics_are_prefixed_with_the_module_name() -> None:
 # --- a preview answers /api/enterprise-lookup (found in the 2026-11-16 live run: 503 unavailable) ---
 
 
-def test_a_preview_binds_the_lookup_namespace_and_the_account_worker() -> None:
+def test_a_preview_binds_the_lookup_namespace_and_no_account_worker() -> None:
     """The route answers 503 `unavailable` without the ENTERPRISE_LOOKUP namespace; the preview binds its own (no id, so wrangler provisions one) and never the production namespace id."""
     body = port.preview_toml("pr-1", "db", "u")
     assert '[[kv_namespaces]]\nbinding = "ENTERPRISE_LOOKUP"\n' in body
-    assert '[[services]]\nbinding = "ACCOUNT"\nservice = "account-bench"\n' in body
+    # A preview deploys into the preview Cloudflare account, where no account Worker exists; its own DB serves the account API.
+    assert 'binding = "ACCOUNT"' not in body
+    assert "account-bench" not in body
+    assert "[[services]]" not in body
     assert "7bbf3025c29349f5b4f833c1d47d8eb5" not in body
 
 

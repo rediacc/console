@@ -251,10 +251,7 @@ database_name = "%s"
 database_id = "%s"
 migrations_dir = "../../private/account/drizzle"
 
-# The www Worker's contact and newsletter routes post through this binding, and the preview binds the bench account Worker so a preview form never reaches production data.
-[[services]]
-binding = "ACCOUNT"
-service = "account-bench"
+# No ACCOUNT service binding: a preview deploys into the separate preview Cloudflare account, where no account Worker exists, and its own DB serves the account API (contact and newsletter included) before workers/www/src/index.ts would consult ACCOUNT.
 
 # The enterprise company lookup. No id: wrangler provisions an empty namespace for this preview on
 # deploy, so a preview never reads or writes the production lookup records. Without the binding,
