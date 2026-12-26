@@ -19,7 +19,7 @@
       "markerIndex": 0,
       "at": 2.403264,
       "text": "Meet pulse. It keeps a counter in process memory and prints a beat every five seconds. The counter is at six and climbing, and it lives in RAM only. Restart the process and it starts over at one.",
-      "afterText": "A live counter, beating in memory.",
+      "afterText": "A live counter, beating in memory. That's our evidence.",
       "cardLabel": "Live Counter",
       "prose": "The app keeps an in-memory counter and logs a beat every five seconds. The counter lives in RAM only: a process restart would reset it to one."
     },
@@ -28,9 +28,9 @@
       "markerIndex": 1,
       "at": 8.337429,
       "text": "One command moves it, live. Phase one transfers the bulk, two gigabytes in about half a minute, while the source keeps running. Then the cutover: it checkpoints the running processes, carries the last few megabytes across, and prints the downtime right there. About twenty seconds, for a two gigabyte move.",
-      "afterText": "Two gigabytes were copied while the app ran. The stop is only for the changes since then.",
+      "afterText": "Two gigabytes moved while the app kept running. The downtime line shows what the move actually cost.",
       "cardLabel": "Migrate",
-      "prose": "The first copy of 2 GB is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The output prints each phase and how long the stop was."
+      "prose": "The first copy of 2 GB is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The output prints each phase, and the time from the stop of the app until the last data is across."
     },
     {
       "id": "tutorial-live-migration-03",
@@ -55,7 +55,7 @@
       "markerIndex": 4,
       "at": 111.315305,
       "text": "Now the punchline. The counter reads seventeen, eighteen, nineteen, still climbing. It picked up exactly where the checkpoint froze it instead of starting over at one. The process never noticed it changed machines.",
-      "afterText": "The app runs on the new machine, with its database.",
+      "afterText": "The counter kept counting. Process memory made the trip.",
       "cardLabel": "New Machine",
       "prose": "In the recording the counter goes on, because that version moved the memory as well. Now the app starts from its disk: the counter begins at one again, and the database has every beat from before the move."
     }

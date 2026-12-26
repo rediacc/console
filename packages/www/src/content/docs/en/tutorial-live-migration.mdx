@@ -24,19 +24,19 @@ Servers get replaced: hardware ages, providers change, regions move. `rdc repo m
 
 ![Two phases, minimal downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is as long as that last copy and the start of the app, not as long as the first copy.
+The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes. The first copy is not part of it.
 
 ## Step 1: A counter in RAM
 
 <TutorialStep number={1} />
 
-In the recording the counter stands at 6 and climbs, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one.
+In the recording the counter climbs to 5, one beat every five seconds. It lives in process memory only: when the process restarts, it begins at one.
 
 ## Step 2: Migrate it
 
 <TutorialStep number={2} />
 
-The output shows both phases: the first copy of 2 GB while the source stays online, then the stop for the changes since then. The summary at the end shows how long the stop was. The start of the app on the new machine comes on top.
+The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.
 
 ## Step 3: Verify the new home
 

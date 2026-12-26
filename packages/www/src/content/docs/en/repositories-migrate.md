@@ -12,7 +12,7 @@ language: en
 
 # Migrate a repository
 
-`rdc repo migrate` moves a repository from one machine to another. The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is that last copy plus the start of the app, usually seconds to a few minutes, depending on how fast data is being written.
+`rdc repo migrate` moves a repository from one machine to another. The first copy is made while the app runs. Then the app stops, the changes since then follow, and it starts on the new machine. The stop is the shutdown of the app, that last copy, and the start on the new machine, usually seconds to a few minutes.
 
 ```bash
 rdc repo migrate my-app@server-1 --to server-2
