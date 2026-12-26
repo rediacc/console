@@ -444,7 +444,13 @@ class JobRun {
       ...(status.finished_at ? { finishedAt: status.finished_at } : {}),
     });
     this.ticket.append('acknowledged');
-    return { ...result, ...this.base(), state: status.state, attached: true };
+    return {
+      ...result,
+      ...this.base(),
+      state: status.state,
+      ...(status.finished_at ? { finishedAt: status.finished_at } : {}),
+      attached: true,
+    };
   }
 
   /** The ticket, for a job still running when the call returns (`-b`, or past the window). */

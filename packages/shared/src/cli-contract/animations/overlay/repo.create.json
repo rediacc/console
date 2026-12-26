@@ -97,7 +97,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
       "packages/cli/src/services/serve/request-timing.ts:74",
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",
@@ -110,9 +110,9 @@
       "private/renet/pkg/orchestration/workflows.go:606",
       "private/renet/pkg/orchestration/workflows.go:628",
       "private/renet/pkg/orchestration/workflows.go:660",
-      "packages/cli/src/services/jobs/run-job.ts:196",
-      "packages/cli/src/services/jobs/run-job.ts:207",
-      "packages/cli/src/commands/repo-create-delete.ts:70",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "packages/cli/src/commands/repo-create-delete.ts:73",
       "packages/cli/src/services/renet/renet-license-contract.ts:138"
     ]
   }

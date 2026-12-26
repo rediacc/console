@@ -106,6 +106,33 @@ export async function probeRepoPresent(
   return (await probeRepoNetwork(repoGuid, machineName, options))?.present;
 }
 
+/**
+ * A repository's row in `repository_list`: null when the machine does not have its image, undefined when the machine does
+ * not say. For callers that must tell the two apart.
+ */
+export async function probeRepoRow(
+  repoGuid: string,
+  machineName: string,
+  options: ProbeOptions = {}
+): Promise<Record<string, unknown> | null | undefined> {
+  const result = await getExecutor().execute({
+    functionName: 'repository_list',
+    machineName,
+    datastore: options.datastore,
+    params: {},
+    captureOutput: true,
+    quietSpinners: true,
+    probe: true,
+    debug: options.debug,
+  });
+  if (!result.success || !result.stdout) return undefined;
+  try {
+    return parseRepositoryListOutput(result.stdout).find((r) => r.name === repoGuid) ?? null;
+  } catch {
+    return undefined;
+  }
+}
+
 /** What one `repository_list` call says about a repo and its datastore's network IDs. */
 export interface RepoNetworkProbe {
   /** The repo's image is on the machine (mounted or not). */

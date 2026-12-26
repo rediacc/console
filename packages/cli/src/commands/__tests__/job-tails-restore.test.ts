@@ -214,7 +214,7 @@ const RESTORE_STEPS = [
   'recordBackupRunFailed',
   'reportRestoreStats',
   'reportRestoreDamage',
-  'rollbackRestoreRegistration',
+  'rollbackRestoreRegistration-guarded',
   'ownRestoredLicence',
   'reconcileBackupSchedules',
   'sayRulesLeftBehind',
@@ -226,14 +226,14 @@ describe('backup restore --at (a successor and finalizers on the backup_restore 
     await run([...SNAPSHOT_RESTORE, '--up']);
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_restore']);
-    expect(stepNames(jobCalls[0])).toEqual([...RESTORE_STEPS, 'restoreDeploy']);
+    expect(stepNames(jobCalls[0])).toEqual([...RESTORE_STEPS, 'restoreDeploy-guarded']);
     expect(deployCalls()).toEqual([]);
     expect(mockRecordBackupRun).not.toHaveBeenCalled();
     expect(mockReconcile).not.toHaveBeenCalled();
     expect(mockRemoveRepository).not.toHaveBeenCalled();
     expect(mockSuccess).not.toHaveBeenCalled();
     const ticket = onlyTicket();
-    expect(ticket.steps.map((s) => s.name)).toEqual([...RESTORE_STEPS, 'restoreDeploy']);
+    expect(ticket.steps.map((s) => s.name)).toEqual([...RESTORE_STEPS, 'restoreDeploy-guarded']);
     expect(ticket.stepsDone).toEqual([]);
   });
 
@@ -243,7 +243,8 @@ describe('backup restore --at (a successor and finalizers on the backup_restore 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_restore']);
     expect(mockRecordBackupRun).toHaveBeenCalledExactlyOnceWith(
       'copy',
-      expect.objectContaining({ kind: 'restore', status: 'ok', snapshotId: SNAPSHOT })
+      expect.objectContaining({ kind: 'restore', status: 'ok', snapshotId: SNAPSHOT }),
+      false
     );
     expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
     expect(deployCalls().map((c) => c.functionName)).toEqual(['repository_up']);
@@ -264,12 +265,15 @@ describe('backup restore --at (a successor and finalizers on the backup_restore 
 
     // The plan says which entry it is, since the name can be another app's when the step runs.
     const { repositoryGuid } = mockAddRepository.mock.calls[0][1] as { repositoryGuid: string };
-    const plan = (jobCalls[0].jobSteps ?? []).find((s) => s.name === 'rollbackRestoreRegistration');
-    expect(plan?.params).toEqual({ repo: 'copy', guid: repositoryGuid });
+    const plan = (jobCalls[0].jobSteps ?? []).find((s) =>
+      s.name.startsWith('rollbackRestoreRegistration')
+    );
+    expect(plan?.params).toMatchObject({ repo: 'copy', guid: repositoryGuid });
     expect(mockRemoveRepository).toHaveBeenCalledExactlyOnceWith('copy:latest');
     expect(mockRecordBackupRun).toHaveBeenCalledExactlyOnceWith(
       'copy',
-      expect.objectContaining({ kind: 'restore', status: 'failed' })
+      expect.objectContaining({ kind: 'restore', status: 'failed' }),
+      false
     );
     expect(deployCalls()).toEqual([]);
     expect(mockReconcile).not.toHaveBeenCalled();
@@ -284,7 +288,7 @@ describe('backup restore without --at (the pull route, the same plan on backup_p
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
     // A pull reads no store, so its licence never named another lineage.
     const steps = RESTORE_STEPS.filter((name) => name !== 'ownRestoredLicence');
-    expect(stepNames(jobCalls[0])).toEqual([...steps, 'restoreDeploy']);
+    expect(stepNames(jobCalls[0])).toEqual([...steps, 'restoreDeploy-guarded']);
     expect(deployCalls()).toEqual([]);
     expect(mockRecordBackupRun).not.toHaveBeenCalled();
     expect(onlyTicket().stepsDone).toEqual([]);

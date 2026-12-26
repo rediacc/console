@@ -133,6 +133,7 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
             finishedAt: polled.status.finishedAt,
             function: polled.status.function,
             repoGuid: polled.repoGuid,
+            caller: principal.tokenId,
           });
           return polled;
         });

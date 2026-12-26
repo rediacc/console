@@ -12,6 +12,7 @@
 import { repoNamesByGuid } from '@rediacc/shared/config-schema';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import {
+  continuesServedPlan,
   outstandingSteps,
   runTicketSteps,
   type StepRunnerDeps,
@@ -19,7 +20,12 @@ import {
 } from './run-job.js';
 import { liveStepRunnerDeps } from './run-job-live.js';
 import { dueSteps, resolveStepHandler, type StepHandler } from './steps.js';
-import { isTerminalTicketState, type TicketState, TicketStore } from './ticket-store.js';
+import {
+  isTerminalTicketState,
+  mayRetrySteps,
+  type TicketState,
+  TicketStore,
+} from './ticket-store.js';
 
 export interface ObservedTerminal {
   state: TicketState;
@@ -28,6 +34,8 @@ export interface ObservedTerminal {
   /** The machine's own record of the job (renet's status file): what a lost ticket is rebuilt from. */
   function?: string;
   repoGuid?: string;
+  /** Who polls (CommandRequestContext.caller). */
+  caller?: string;
 }
 
 export interface ExecutorObservationDeps {
@@ -105,7 +113,9 @@ export async function observeTerminalPoll(
       store.append('acknowledged', ticket.requestId);
       return undefined;
     }
-    const report = await runTicketSteps(store, owed, observed, await deps.stepDeps(store));
+    const own = continuesServedPlan(ticket.requestId, observed.finishedAt, observed.caller);
+    if (!own && !mayRetrySteps(owed, Date.now(), false)) return undefined;
+    const report = await runTicketSteps(store, owed, observed, await deps.stepDeps(store), { own });
     if (outstandingSteps(report).length === 0) store.append('acknowledged', ticket.requestId);
     return report;
   } catch {

@@ -19,6 +19,7 @@ import { askConfirm } from '../utils/prompt.js';
 import { resolveRepoTarget } from '../utils/repo-target.js';
 import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
+import { reportUpAll } from './repo-up-all-result.js';
 
 /**
  * Ensure DNS records exist for a repo's auto-route domain. Pure HTTP, needs
@@ -303,7 +304,8 @@ export async function handleUpAll(options: {
 
   if (settleHandedBack(result)) return;
   if (result.success) {
-    outputService.success(t('commands.repo.upAll.completed'));
+    if (await reportUpAll(result.stdout)) return;
+    outputService.warn(t('commands.repo.upAll.completed'));
   } else {
     renderLocalExecutionFailure(result, t('commands.repo.upAll.failed'));
   }

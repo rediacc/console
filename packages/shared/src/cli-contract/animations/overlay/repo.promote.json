@@ -75,7 +75,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
       "packages/cli/src/services/serve/request-timing.ts:74",
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",
@@ -87,7 +87,7 @@
       "private/renet/pkg/orchestration/sessions.go:44",
       "private/renet/pkg/orchestration/workflows.go:540",
       "private/renet/pkg/orchestration/workflows.go:519",
-      "packages/cli/src/services/jobs/run-job.ts:207",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
       "private/renet/cmd/renet/repository_takeover.go:67",
       "private/renet/cmd/renet/repository_takeover.go:172",
       "private/renet/cmd/renet/repository_takeover.go:250",

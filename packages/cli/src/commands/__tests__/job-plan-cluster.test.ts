@@ -162,6 +162,8 @@ let dir: string;
 let store: InstanceType<typeof TicketStore>;
 let executed: Executed[];
 let direct: Executed[];
+/** What `datastore_list` answers. */
+let listed: unknown[] = [];
 let answer: Record<string, unknown>;
 let respond: ((options: Executed) => Record<string, unknown> | undefined) | undefined;
 
@@ -182,7 +184,8 @@ beforeEach(() => {
   m.listDatastoreState.mockResolvedValue({});
   m.direct.mockImplementation((options: unknown) => {
     direct.push(options as Executed);
-    return Promise.resolve(FINISHED);
+    const list = (options as Executed).functionName === 'datastore_list';
+    return Promise.resolve(list ? { ...FINISHED, stdout: JSON.stringify(listed) } : FINISHED);
   });
   direct = [];
   dir = mkdtempSync(join(tmpdir(), 'job-plan-cluster-'));
@@ -226,12 +229,12 @@ describe('datastore resize (one job; the record as a success step)', () => {
       params: { name: 'tier1', size: '2G' },
     });
     expect(executed[0].jobSteps?.map((s) => [s.name, s.on])).toEqual([
-      ['setDatastoreSize', 'success'],
+      ['setDatastoreSize-guarded', 'success'],
     ]);
     // A job still running owes the record to its ticket; nothing is written and no success is claimed.
     expect(m.recordDatastore).not.toHaveBeenCalled();
     expect(m.success).not.toHaveBeenCalled();
-    expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['setDatastoreSize']);
+    expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['setDatastoreSize-guarded']);
   });
 
   it('control: followed, the record is written once with the new size', async () => {
@@ -268,7 +271,7 @@ describe('datastore create (one job; the record as a success step)', () => {
 
     expect(executed.map((o) => o.functionName)).toEqual(['datastore_create']);
     const ticket = store.tickets()[0];
-    expect(ticket.steps.map((s) => s.name)).toEqual(['recordDatastore']);
+    expect(ticket.steps.map((s) => s.name)).toEqual(['recordDatastore-guarded']);
     expect(m.recordDatastore).not.toHaveBeenCalled();
 
     // The observer that sees the job finish runs the step from the ticket's recorded params.
@@ -409,8 +412,8 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
     answer = BACKGROUND;
     await run('detach', 'tier1', '--discard', '-y');
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'setDatastoreState',
-      'forgetDatastore',
+      'setDatastoreState-guarded',
+      'forgetDatastore-guarded',
     ]);
     expect(m.setDatastoreState).not.toHaveBeenCalled();
     expect(m.forgetDatastore).not.toHaveBeenCalled();
@@ -435,7 +438,7 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
     expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_attach', 'm2'],
     ]);
-    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['setDatastoreState']);
+    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['setDatastoreState-guarded']);
     expect(m.setDatastoreState).not.toHaveBeenCalled();
   });
 
@@ -456,7 +459,7 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
     expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_list', 'm1'],
     ]);
-    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['relocateDatastore']);
+    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['relocateDatastore-guarded']);
     expect(direct.map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_adopt', 'm2'],
       ['datastore_detach', 'm1'],
@@ -483,7 +486,10 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
 describe('datastore fork and delete (a second phase as a step)', () => {
   beforeEach(() => {
     m.getDatastore.mockResolvedValue(record);
+    listed = [{ name: 'tier1', datastoreId: 'd1', state: 'detached' }];
   });
+  /** The machine calls besides the look at which datastore it is. */
+  const acted = () => direct.filter((o) => o.functionName !== 'datastore_list');
 
   it('fork is one job on the holder, the record is its step, and --attach-to adds the attach step', async () => {
     answer = BACKGROUND;
@@ -492,8 +498,8 @@ describe('datastore fork and delete (a second phase as a step)', () => {
       ['datastore_fork', 'm1'],
     ]);
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'recordDatastore',
-      'attachForkedDatastore',
+      'recordDatastore-guarded',
+      'attachForkedDatastore-guarded',
     ]);
     expect(m.recordDatastore).not.toHaveBeenCalled();
     expect(direct).toHaveLength(0);
@@ -514,11 +520,11 @@ describe('datastore fork and delete (a second phase as a step)', () => {
     await run('delete', 'tier1', '-y');
     expect(executed.map((o) => o.functionName)).toEqual(['datastore_detach']);
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'setDatastoreState',
-      'deleteDatastoreTail',
+      'setDatastoreState-guarded',
+      'deleteDatastoreTail-guarded',
     ]);
     // Nothing is unlinked while the detach has not finished.
-    expect(direct).toHaveLength(0);
+    expect(acted()).toHaveLength(0);
     expect(m.forgetDatastore).not.toHaveBeenCalled();
   });
 
@@ -526,7 +532,7 @@ describe('datastore fork and delete (a second phase as a step)', () => {
     m.listDatastoreState.mockResolvedValue({ tier1: { attachedTo: 'm1' } });
     await run('delete', 'tier1', '-y');
     expect(m.setDatastoreState).toHaveBeenCalledWith('tier1', undefined);
-    expect(direct.map((o) => [o.functionName, o.machineName])).toEqual([
+    expect(acted().map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_delete', 'm1'],
     ]);
     expect(m.forgetDatastore).toHaveBeenCalledExactlyOnceWith('tier1');
@@ -542,7 +548,7 @@ describe('datastore fork and delete (a second phase as a step)', () => {
     m.listDatastoreState.mockResolvedValue({ tier1: { attachedTo: 'm1' } });
     answer = FAILED;
     await expect(run('delete', 'tier1', '-y')).rejects.toThrow(/datastore_detach/);
-    expect(direct).toHaveLength(0);
+    expect(acted()).toHaveLength(0);
     expect(m.forgetDatastore).not.toHaveBeenCalled();
   });
 });
@@ -569,7 +575,7 @@ describe('cluster verbs (one job per phase, one ticket per phase)', () => {
     expect(executed[0].params).toMatchObject({ to: 'c1-cp-1', role: 'agent', bind_ip: '10.0.0.2' });
     expect(JSON.stringify(executed[0])).not.toContain('K10');
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'updateMachineCluster',
+      'updateMachineCluster-guarded',
       'recordClusterAudit',
     ]);
     expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', {
@@ -603,7 +609,7 @@ describe('cluster verbs (one job per phase, one ticket per phase)', () => {
       ['kube_uninstall', 'c1-ag-1'],
     ]);
     expect(executed[1].jobSteps?.map((x) => x.name)).toEqual([
-      'updateMachineCluster',
+      'updateMachineCluster-guarded',
       'recordClusterAudit',
     ]);
     expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', { cluster: undefined });

@@ -1238,8 +1238,17 @@
         "parallelOption": "Start repositories concurrently",
         "concurrencyOption": "Max concurrent repositories (default: 3)",
         "starting": "Starting all repositories on \"{{machine}}\"...",
-        "completed": "All repositories started",
-        "failed": "Up-all operation failed"
+        "completed": "The machine finished the batch, and did not say what became of each repository. See: rdc repo list",
+        "failed": "Up-all operation failed",
+        "leftAlone": {
+          "alreadyMounted": "it is mounted already",
+          "busy": "another operation on it is in progress"
+        },
+        "wouldStart": "Would start \"{{name}}\"",
+        "skipped": "Skipped \"{{name}}\": {{reason}}",
+        "notStarted": "\"{{name}}\" did not start: {{reason}}",
+        "total": "{{started}} started, {{skipped}} skipped, {{failed}} failed",
+        "dryRunTotal": "Dry run: {{planned}} would start, {{skipped}} skipped, {{failed}} failed"
       },
       "down": {
         "description": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",

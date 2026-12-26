@@ -113,6 +113,8 @@ export interface CommandRequestContext {
    * request, never from the process global, which concurrent requests share.
    */
   background?: boolean;
+  /** The id of the token of whoever asked (command-dispatch.ts): who polls with it goes on waiting for this very command. */
+  caller?: string;
   /**
    * The caller confirmed the command (`--yes`). Set by the root hook of this
    * request alone, never through the environment, which every request of the

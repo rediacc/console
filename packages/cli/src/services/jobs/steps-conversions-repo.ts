@@ -1,5 +1,6 @@
 /** Client-side steps of the conversion boxes J16 and J17: repo and backup verbs (see steps.ts). */
 
+import { guidOf } from './step-guard-kit.js';
 import {
   type ConfigServiceType,
   jsonParam,
@@ -55,6 +56,8 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
           // The commit object is a family of its own, on the datastore of the fork it froze: without a placement `repo checkout` refuses it until a reconcile.
           ...(cfg.placement ? { placement: cfg.placement } : {}),
         });
+        // The commit is recorded in any case. The fork's tip moves only from the commit's own parent: another commit, merge or checkout since is the newer one.
+        if ((cfg.headCommit ?? '') !== (optStr(ctx.params, 'parent') ?? '')) return;
         const key = (await configService.getRepositoryKey(repo)) ?? repo;
         await configService.addRepository(key, { ...cfg, headCommit: commit });
       };
@@ -74,6 +77,11 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
         const repo = str(ctx.params, 'repo');
         const cfg = await configService.getRepository(repo);
         if (!cfg) throw new Error(`Repository "${repo}" is not in the config`);
+        // The one the guard has checked, not whoever has the name by now.
+        const meant = optStr(ctx.params, 'meant');
+        if (meant !== undefined && guidOf(meant) !== cfg.repositoryGuid) {
+          throw new Error(`"${repo}" in the config is another repository now`);
+        }
         await handleDeleteSuccess(
           repo,
           optStr(ctx.params, 'machine') ?? ctx.machine,

@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import type { JobWaitDeps } from '../../services/jobs/job-wait.js';
+import type { StepRunnerDeps } from '../../services/jobs/run-job.js';
+import { planStep, toTicketSteps } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 import { EXIT_CODES } from '../../types/index.js';
 
@@ -226,4 +228,28 @@ describe('rdc job wait', () => {
     expect(followProxy).toHaveBeenCalledTimes(1);
     expect(follow).not.toHaveBeenCalled();
   });
+});
+
+it.each([
+  ['done', {}, 0],
+  ['left open, since nobody could be asked', { refusal: 'why', open: 'nobody' as const }, 1],
+])('a step that is %s: the exit code says so', async (_name, verdict, code) => {
+  const steps: StepRunnerDeps = {
+    claim: ({ steps: names }) =>
+      Promise.resolve(names.map((name) => ({ name, result: 'claimed' as const }))),
+    observer: { configName: 'rediacc' },
+    warn: vi.fn(),
+    judge: () => Promise.resolve(verdict),
+    resolve: () => Promise.resolve(() => Promise.resolve()),
+  };
+  holder.deps = { ...(holder.deps as JobWaitDeps), steps };
+  store.append('starting', 'req-2', {
+    machine: 'm1',
+    steps: toTicketSteps([planStep('settleRepoDelete', { repo: 'shop' })]),
+  });
+  store.append('started', 'req-2', { jobId: 'j2-0123abcd' });
+  store.append('finished', 'req-2', { state: 'succeeded', exitCode: 0 });
+  await run('wait', 'j2-0123abcd');
+  expect(process.exitCode ?? 0).toBe(code);
+  expect(store.find('req-2')?.acknowledged ?? true).toBe(code === 0);
 });

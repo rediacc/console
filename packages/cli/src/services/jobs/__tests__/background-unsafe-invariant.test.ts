@@ -154,6 +154,8 @@ describe('under --background every converted verb records its steps in the spool
       const planned = [...(JOB_PLANS[verb].steps ?? [])];
       const starts: ExecuteOptions[] = [];
       setCommandJobDeps({
+        // The steps carry no params here, so there is nothing they could be meant for.
+        identities: (steps) => Promise.resolve(steps),
         executor: () => ({
           execute(options) {
             starts.push(options);

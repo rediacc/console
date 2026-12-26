@@ -16,6 +16,7 @@ vi.mock('../../i18n/index.js', () => ({
 }));
 
 const mockAddRepository = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mockArchiveRepository = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockRemoveRepository = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockListRepositories = vi.hoisted(() => vi.fn().mockResolvedValue([]));
 vi.mock('../../services/config/config-resources.js', () => ({
@@ -30,6 +31,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     allocateNetworkId: vi.fn(),
     addRepository: mockAddRepository,
     removeRepository: mockRemoveRepository,
+    archiveRepository: mockArchiveRepository,
     listRepositories: mockListRepositories,
     applyDefaults: () => Promise.resolve({ team: 't' }),
     resolveDestructiveTarget: (key: string) =>
@@ -237,7 +239,7 @@ describe('repo create (one job; rollback, identity refresh and schedules as step
       size: '5G',
     });
     expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
-    expect(mockRemoveRepository).not.toHaveBeenCalled();
+    expect(mockArchiveRepository).not.toHaveBeenCalled();
     expect(store.tickets()[0].acknowledged).toBe(true);
   });
 
@@ -252,7 +254,7 @@ describe('repo create (one job; rollback, identity refresh and schedules as step
     });
     await handleRepoCreate('shop', { machine: 'm1', size: '5G' });
 
-    expect(mockRemoveRepository).toHaveBeenCalledExactlyOnceWith('shop');
+    expect(mockArchiveRepository).toHaveBeenCalledExactlyOnceWith('shop:latest');
     expect(mockRefreshIdentity).not.toHaveBeenCalled();
     expect(mockReconcile).not.toHaveBeenCalled();
   });
@@ -332,7 +334,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
       expect(executed.map((o) => o.functionName)).toEqual(['repository_delete']);
       expect(executed[0].machineName).toBe('m1');
-      expect(stepNames(executed[0])).toEqual(['settleRepoDelete']);
+      expect(stepNames(executed[0])).toEqual(['settleRepoDelete-guarded']);
       expect(settle.entry).toHaveBeenCalledTimes(1);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
     });
@@ -343,7 +345,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
       expect(settle.entry).not.toHaveBeenCalled();
       expect(mockReconcile).not.toHaveBeenCalled();
-      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settleRepoDelete']);
+      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settleRepoDelete-guarded']);
     });
 
     it('control: a failed job settles nothing', async () => {
@@ -366,7 +368,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(promote, 'promote', 'shop:latest', '-y');
 
       expect(executed.map((o) => o.functionName)).toEqual(['repository_promote']);
-      expect(stepNames(executed[0])).toEqual(['settlePromote']);
+      expect(stepNames(executed[0])).toEqual(['settlePromote-guarded']);
       const planned = 'shop:pre-promote-20261225';
       expect(mockKeepReplaced).toHaveBeenCalledExactlyOnceWith('shop:latest', 'g-shop', planned);
       expect(mockReconcile).toHaveBeenCalledExactlyOnceWith('m1');
@@ -376,7 +378,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       answer = BACKGROUND;
       await runVerb(promote, 'promote', 'shop:latest', '-y');
       expect(mockKeepReplaced).not.toHaveBeenCalled();
-      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settlePromote']);
+      expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['settlePromote-guarded']);
 
       answer = FAILED;
       await runVerb(promote, 'promote', 'shop:latest', '-y');
@@ -414,7 +416,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(stepNames(executed[0])).toEqual([
         'rollbackFork',
         'identityRefresh',
-        'advanceHeadCommit',
+        'advanceHeadCommit-guarded',
       ]);
       expect(store.tickets().map((ticket) => ticket.verb)).toEqual(['repo checkout']);
       expect(mockReconcile).not.toHaveBeenCalled();
@@ -425,7 +427,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(checkout, 'checkout', 'main', '--from', 'shop', '--tag', 'w');
       expect(mockRefreshIdentity).not.toHaveBeenCalled();
       expect(mockReconcile).not.toHaveBeenCalled();
-      expect(store.tickets()[0].steps.map((s) => s.name)).toContain('advanceHeadCommit');
+      expect(store.tickets()[0].steps.map((s) => s.name)).toContain('advanceHeadCommit-guarded');
       // Only the new fork's registration was written, and it carries no tip.
       expect(mockAddRepository).toHaveBeenCalledTimes(1);
       expect(mockAddRepository.mock.calls[0][1]).not.toHaveProperty('headCommit');

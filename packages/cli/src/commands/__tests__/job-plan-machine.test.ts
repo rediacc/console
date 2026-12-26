@@ -383,7 +383,7 @@ describe('machine provision', () => {
     await provision('--base-domain', 'example.com');
 
     expect(executed).toHaveLength(1);
-    expect(stepNames(executed[0])).toEqual(['setMachineInfra', 'pushProvisionedInfra']);
+    expect(stepNames(executed[0])).toEqual(['setMachineInfra-guarded', 'pushProvisionedInfra']);
     const infra = JSON.parse(String(executed[0].jobSteps?.[0].params.infra));
     expect(infra).toMatchObject({ baseDomain: 'example.com', publicIPv4: '203.0.113.7' });
   });

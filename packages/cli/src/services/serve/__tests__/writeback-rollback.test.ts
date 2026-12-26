@@ -65,7 +65,7 @@ describe('rollback only on a definitive failure', () => {
         repositoryGuid: 'g-1',
       } as never);
       const remove = vi
-        .spyOn(configService, 'removeRepository')
+        .spyOn(configService, 'archiveRepository')
         .mockResolvedValue(undefined as never);
       vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
 

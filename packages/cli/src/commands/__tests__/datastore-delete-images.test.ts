@@ -45,12 +45,18 @@ vi.mock('../../services/config/config-resources.js', () => ({
       Promise.resolve([{ name: 'app:latest', config: { repositoryGuid: OWN } }]),
   },
 }));
+/** The datastore in the machine's registry, which keeps it after the detach. */
+function registryRow() {
+  const state = jobs.includes('datastore_detach') ? 'detached' : 'attached';
+  const at = { mountPath: '/mnt/rediacc-ds/pg-t1', mounted: m.mounted };
+  return { name: 'pg:t1', datastoreId: 'd1', state, ...at };
+}
+
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (call: { functionName: string; commandKind?: { args: { datastore: string } } }) => {
       if (call.functionName === 'datastore_list') {
-        const record = { name: 'pg:t1', mountPath: '/mnt/rediacc-ds/pg-t1', mounted: m.mounted };
-        return Promise.resolve({ success: true, stdout: JSON.stringify([record]) });
+        return Promise.resolve({ success: true, stdout: JSON.stringify([registryRow()]) });
       }
       if (call.functionName !== 'list-all') {
         m.direct.push(call.functionName);

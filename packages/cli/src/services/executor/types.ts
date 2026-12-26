@@ -289,6 +289,8 @@ export interface ExecuteResult {
    * goes on, and `rdc job wait <id>` follows it.
    */
   state?: JobState;
+  /** When the job ended, by the machine's own clock. */
+  finishedAt?: string;
   /** True when the job finished inside the attach window. */
   attached?: boolean;
   /** The network ID `job start` allocated for a `network_id: "auto"` vault (section 14). */

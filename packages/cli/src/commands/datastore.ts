@@ -278,7 +278,16 @@ bindStepHandler('attachForkedDatastore', async ({ params, finishedAt }) => {
 /** The tail of `datastore delete` on an attached datastore: the detach was the job, the unlink and the record follow it. */
 bindStepHandler('deleteDatastoreTail', async ({ params, machine }) => {
   const ref = String(params.datastore);
-  await dispatch('datastore_delete', machine, { name: ref }, { debug: boolParam(params.debug) });
+  // The id that the guard has compared, for an engine that compares it itself right before it deletes.
+  const { datastoreId } = JSON.parse(typeof params.meant === 'string' ? params.meant : '{}') as {
+    datastoreId?: string;
+  };
+  await dispatch(
+    'datastore_delete',
+    machine,
+    { name: ref, ...(datastoreId ? { datastore_id: datastoreId } : {}) },
+    { debug: boolParam(params.debug) }
+  );
   await forgetDatastore(ref);
   outputService.success(t('commands.datastore.delete.deleted', { ref }));
 });

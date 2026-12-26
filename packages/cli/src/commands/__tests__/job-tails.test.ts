@@ -175,12 +175,12 @@ describe('repo up (a success step: postRepoUpTasks)', () => {
     await runRepo(['up', 'app']);
 
     expect(executed.map((o) => o.functionName)).toEqual(['repository_up']);
-    expect(executed[0].jobSteps?.map((s) => s.name)).toEqual(['postRepoUpTasks']);
+    expect(executed[0].jobSteps?.map((s) => s.name)).toEqual(['postRepoUpTasks-guarded']);
     expect(mockPostRepoUpTasks).not.toHaveBeenCalled();
     const ticket = onlyTicket();
     expect(ticket.jobId).toBe('job-1');
     expect(ticket.state).not.toBe('succeeded');
-    expect(ticket.steps.map((s) => s.name)).toEqual(['postRepoUpTasks']);
+    expect(ticket.steps.map((s) => s.name)).toEqual(['postRepoUpTasks-guarded']);
     expect(ticket.stepsDone).toEqual([]);
   });
 
@@ -188,9 +188,9 @@ describe('repo up (a success step: postRepoUpTasks)', () => {
     await runRepo(['up', 'app']);
 
     expect(mockPostRepoUpTasks).toHaveBeenCalledExactlyOnceWith('app', 'm1');
-    expect(claims).toEqual([['postRepoUpTasks']]);
+    expect(claims).toEqual([['postRepoUpTasks-guarded']]);
     const ticket = onlyTicket();
-    expect(ticket.stepsDone).toEqual(['postRepoUpTasks']);
+    expect(ticket.stepsDone).toEqual(['postRepoUpTasks-guarded']);
     expect(ticket.acknowledged).toBe(true);
   });
 
@@ -241,7 +241,7 @@ describe('repo commit (a finalizer: recordRepoCommit)', () => {
 
     expect(executed.map((o) => o.functionName)).toEqual(['repository_commit']);
     expect(mockAddRepository).not.toHaveBeenCalled();
-    expect(onlyTicket().steps.map((s) => s.name)).toEqual(['recordRepoCommit']);
+    expect(onlyTicket().steps.map((s) => s.name)).toEqual(['recordRepoCommit-guarded']);
   });
 
   it('control: followed, the commit object and the working tip are recorded once', async () => {
@@ -305,7 +305,7 @@ describe('runCommandJob (a successor step and the refusal path)', () => {
 
     expect(step).toHaveBeenCalledTimes(1);
     expect(claims).toEqual([]);
-    expect(onlyTicket().stepsDone).toEqual(['pullDeploy']);
+    expect(onlyTicket().stepsDone).toEqual(['pullDeploy-guarded']);
   });
 
   it('a refused start leaves an acknowledged ticket and rethrows', async () => {

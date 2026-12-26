@@ -1296,7 +1296,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "9df1759ac1a29c4b40c975be4189d5fcb5814f77e3d1873286e4890166e3043a"
+      "sourcesHash": "7332a5f049c10a5535f3610cba60f06cb11856aac836f8ae5ee1c26e934e865c"
     },
     "datastore create": {
       "purpose": "Creates a named datastore on a machine.",
@@ -1323,7 +1323,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "e00572977266a06da7cf17a8e55df46eb92807363377080ca5d5fe040d69f908"
+      "sourcesHash": "231d2e1a9fe1d7f1474095fe49fb9d1ced3bbc8b5ad248cbbef84cd4d0a30664"
     },
     "datastore delete": {
       "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
@@ -1350,7 +1350,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "3d1a59dde7c7f67df07dcf1ff384081365cb19bdb2217bb479cac49f67e6c17e"
+      "sourcesHash": "3fbc0d69b5761542a6d645397c41f46ccaf893bd0aa3aa8c494b080698a8d385"
     },
     "datastore detach": {
       "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
@@ -1377,7 +1377,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "ccd4d73955525f117383e9bae4b91fe0f977b90a54657372d2f0922834513721"
+      "sourcesHash": "134914ef3e1c4e42633cbaa34a0ff041c59875fcf270bd8ada3d3844c24cf630"
     },
     "datastore fork": {
       "purpose": "Forks a datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
@@ -1404,7 +1404,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "964cb8abd133f8b3a5ee8197262ce76be0834e08eb00a029ffdc2078f8fbe8b5"
+      "sourcesHash": "7ea7903a790446f53f3f2b81312202575e182b6c8530060b88a43d2a1e89f3a8"
     },
     "datastore list": {
       "purpose": "Lists the named datastores.",
@@ -1431,7 +1431,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "c8fa442f9135c588d2ed0542c6eca80ef2207b21a3c947a6378cb9187a1d602c"
+      "sourcesHash": "ba64dab679c4ba50e36624177344a39435228c2d004ebbc4177c77a68d98301d"
     },
     "datastore resize": {
       "purpose": "Grows or shrinks a datastore offline: the repositories inside it must be stopped.",
@@ -1458,7 +1458,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "50881d7e3531f46ee2f0778d6138596d75a02dfa431ba6c4e4e9f5ae7e99a553"
+      "sourcesHash": "ad95a44648132c5e3c9301b3f9e04fc52ffa04a0b5b03ca7fdad15ee3ba75d61"
     },
     "datastore snapshot create": {
       "purpose": "Takes a snapshot of a datastore.",
@@ -1485,7 +1485,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "47aaf18937253e80367f5d837eb17320d051b27645f50ff588226dea1dc22f5d"
+      "sourcesHash": "2b6e7e7e3a11908aa402d902542b87532837134e70e17cedd80c6339c021e755"
     },
     "datastore snapshot list": {
       "purpose": "Lists the snapshots of a datastore.",
@@ -1512,7 +1512,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "ad062e97c5f2799994cf2103f06bef9c6b214cb6a863a353ce9dea257899a8e3"
+      "sourcesHash": "6d1ce12f4f9584c58e055624c3f1c6525a592cc1b9805f604c877396322ca0f4"
     },
     "datastore status": {
       "purpose": "Shows the state of one datastore.",
@@ -1539,7 +1539,7 @@
         "at": "2026-12-25",
         "sourceHash": "cdf038067ab50ec5bf80ff2363183da7cab54653fac81355d9ef983b46e9b5b0"
       },
-      "sourcesHash": "abed7b5aac16ae6373da4905d8112a2c16606b905050149b7f8732d085c86c0d"
+      "sourcesHash": "01e70e660211be8b6f8fbebe7a2c6c46734efa008aff371f0599f2ebac3d851e"
     },
     "feedback list": {
       "purpose": "Lists feedback reports and their status.",
@@ -1701,7 +1701,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "5597670dd6f8973156d73425734bd650c96b842ac8255cdf25a40589e058c011"
+      "sourcesHash": "e8d2e35f1e4239cf88baea80c3591cecf881828c9c3d3f29e54f1ff3ff612e12"
     },
     "job dismiss": {
       "purpose": "Gives up on job tickets locally without calling the machine.",
@@ -1728,7 +1728,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "71932f0e731b18169718c6a130dca2b4781389431268fe56f65d8c2191463414"
+      "sourcesHash": "5dd52f5e218ae61b372a591530e0102b21582fa5f6d56b7e2a0f6693227fc50d"
     },
     "job gc": {
       "purpose": "Removes finished jobs and their logs.",
@@ -1755,7 +1755,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "6406ec384b8614352a7df0f8b5e249cc4de1d9e50a8f5d9db5f6d77b3def9c26"
+      "sourcesHash": "228033fa2765e25630c61392091cd4e86e68a31d415fda95c4c312bdb07f3fe6"
     },
     "job list": {
       "purpose": "Lists the detached jobs on a machine, newest first.",
@@ -1782,7 +1782,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "56216f5543404fb0d8e806d070c0ea1aa1e1b1b4262b695ac93293e5d1aaadd0"
+      "sourcesHash": "754fc7c198c33588cb00c9a8bb7ba3dcf5d57503f8471c68dcecc518ff09e258"
     },
     "job logs": {
       "purpose": "Replays or follows the event log of a detached job.",
@@ -1809,7 +1809,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "f4f5bbddbe2ace9a1eeccc8eb688f093a5027621dde3a656a98cab7b2a24c95d"
+      "sourcesHash": "85c6231719f8c3d0617a23d1a4c659333be393edb234b6f800aab9efefb72029"
     },
     "job status": {
       "purpose": "Shows the status of a detached job.",
@@ -1836,7 +1836,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "521389f7fa53a4f99f45f5f65ed719cf0bc66b79baa28d290c44d0ff0600fb2e"
+      "sourcesHash": "4a35142db1e79cd7e089f2ef2c4ad16ebc911c679ddd1bfa17eb5078ab41d610"
     },
     "job wait": {
       "purpose": "Resumes following a job from its ticket, then acknowledges it and exits with the job's exit code.",
@@ -1863,7 +1863,7 @@
         "at": "2026-12-07",
         "sourceHash": "8f2bd6d64495742fd34d717f3ab32ac8ca31e4f4a5929e18bd0fed3298955559"
       },
-      "sourcesHash": "48abe2fe1aef6e06937fb79382a9c2f34ba73003b8320f280b31c5fed2bf0a87"
+      "sourcesHash": "affe27c03e14fd147e6c34c9fb7241cf6eb082f4f7a0a65440b6f5f269a09c37"
     },
     "legal credits": {
       "purpose": "Shows the third party attributions and license compliance information.",
@@ -3118,7 +3118,7 @@
         "at": "2026-12-25",
         "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
       },
-      "sourcesHash": "8c3f06fa7a5b9d9143eb59b8e743e507d3cc713f5c08ad60800ce5ba2f6fc35a"
+      "sourcesHash": "366310d82b2512552c1ca6baaa45f7851783e2008f51fb85c37c15675c6a0373"
     },
     "repo delete": {
       "purpose": "Deletes a repository and its data. purge_backups also deletes its cloud backups, with any others stored among them; refused for a fork. Name a fork as name:tag.",
@@ -3145,7 +3145,7 @@
         "at": "2026-12-25",
         "sourceHash": "7e21e265bf6f80a53d4a1f2974f1402d42dc13a27011d454331942ffda7033fb"
       },
-      "sourcesHash": "4917269410548b568ef368acdb82f547a1f6a403e7a8104fa8ea7ed17a28b988"
+      "sourcesHash": "94404ade53687b1bbd4feb5a671a4e11fe52e02cc357824adf077689848ff190"
     },
     "repo diff": {
       "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",

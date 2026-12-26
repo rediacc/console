@@ -67,8 +67,8 @@
       "packages/cli/src/commands/repo-branching.ts:203",
       "packages/cli/src/commands/repo-branching.ts:233",
       "packages/cli/src/services/jobs/plans-repo.ts:352",
-      "packages/cli/src/services/jobs/run-job.ts:275",
-      "packages/cli/src/services/jobs/run-job.ts:196"
+      "packages/cli/src/services/jobs/run-job.ts:293",
+      "packages/cli/src/services/jobs/step-timing.ts:33"
     ]
   }
 }

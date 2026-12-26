@@ -75,7 +75,10 @@ async function runDelete(...extra: string[]): Promise<void> {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.getDatastore.mockResolvedValue({ backend: { kind: 'rbd', pool: 'p', image: 'i' } });
+  m.getDatastore.mockResolvedValue({
+    name: 'tier1',
+    backend: { kind: 'rbd', pool: 'p', image: 'i' },
+  });
   m.listDatastoreState.mockResolvedValue({});
   m.reposInDatastore.mockResolvedValue([]);
   m.childDatastores.mockResolvedValue([]);

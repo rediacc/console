@@ -171,7 +171,8 @@ describe('backup snapshot (a finalizer pair: recordBackupRun, recordBackupRunFai
     expect(mockRecordBackupRun).toHaveBeenCalledTimes(1);
     expect(mockRecordBackupRun).toHaveBeenCalledWith(
       'shop',
-      expect.objectContaining({ kind: 'snapshot', status: 'stored' })
+      expect.objectContaining({ kind: 'snapshot', status: 'stored' }),
+      false
     );
     expect(onlyTicket().stepsDone).toEqual(['recordBackupRun']);
   });
@@ -181,14 +182,16 @@ describe('backup snapshot (a finalizer pair: recordBackupRun, recordBackupRunFai
     await runBackup(['snapshot', 'shop']);
     expect(mockRecordBackupRun).toHaveBeenLastCalledWith(
       'shop',
-      expect.objectContaining({ kind: 'snapshot', status: 'failed' })
+      expect.objectContaining({ kind: 'snapshot', status: 'failed' }),
+      false
     );
 
     answer = { ...FAILED, exitCode: 16 };
     await runBackup(['snapshot', 'shop']);
     expect(mockRecordBackupRun).toHaveBeenLastCalledWith(
       'shop',
-      expect.objectContaining({ kind: 'snapshot', status: 'quota-refused' })
+      expect.objectContaining({ kind: 'snapshot', status: 'quota-refused' }),
+      false
     );
     expect(mockRecordBackupRun).toHaveBeenCalledTimes(2);
   });
@@ -221,7 +224,8 @@ describe('backup verify (a success step that prints, and a record that reads the
     expect(mockPrint).toHaveBeenCalledExactlyOnceWith(VERDICT, 'json');
     expect(mockRecordBackupRun).toHaveBeenCalledExactlyOnceWith(
       'shop',
-      expect.objectContaining({ kind: 'verify', status: 'verified' })
+      expect.objectContaining({ kind: 'verify', status: 'verified' }),
+      false
     );
   });
 
@@ -234,7 +238,8 @@ describe('backup verify (a success step that prints, and a record that reads the
 
     expect(mockRecordBackupRun).toHaveBeenCalledExactlyOnceWith(
       'shop',
-      expect.objectContaining({ kind: 'verify', status: 'mismatch' })
+      expect.objectContaining({ kind: 'verify', status: 'mismatch' }),
+      false
     );
     expect(mockPrint).not.toHaveBeenCalled();
   });

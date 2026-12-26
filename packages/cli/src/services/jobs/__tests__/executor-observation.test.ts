@@ -33,6 +33,7 @@ describe('observeTerminalPoll', () => {
       observer: { configName: 'cfg' },
       warn: () => undefined,
       resolve: () => Promise.resolve(handler),
+      judge: () => Promise.resolve({}),
     };
     return {
       store,

@@ -20,15 +20,22 @@
  */
 
 import { t } from '../../i18n/index.js';
+import { personIsHere } from '../../utils/person-here.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { writeStderr } from '../core/request-context.js';
 import { formatAge } from './duration.js';
-import { abandonedLine, runTicketSteps, type StepRunnerDeps } from './run-job.js';
+import {
+  abandonedLine,
+  runTicketSteps,
+  type StepRunnerDeps,
+  type StepRunReport,
+} from './run-job.js';
 import { liveStepRunnerDeps } from './run-job-live.js';
 import { pendingStepNames } from './steps.js';
 import {
   type ExpiredReason,
   isTerminalTicketState,
+  mayRetrySteps,
   type Ticket,
   TicketStore,
 } from './ticket-store.js';
@@ -308,6 +315,22 @@ function printPendingSteps(deps: Pick<NoticeDeps, 'store' | 'write'>): void {
   }
 }
 
+function sayWhatIsLeft(
+  deps: Pick<NoticeDeps, 'write'>,
+  ticket: Ticket,
+  report: StepRunReport
+): void {
+  if (ticket.open && report.open.length > 0) deps.write(pendingLine(ticket));
+  if (report.gated.length > 0) {
+    deps.write(
+      t('commands.job.steps.pendingForConfig', {
+        count: report.gated.length,
+        config: ticket.config ?? '-',
+      })
+    );
+  }
+}
+
 /**
  * Run the steps finished tickets owe, starting none after the budget. A step
  * already started runs to its end. Never rejects.
@@ -318,7 +341,9 @@ export async function runNoticeSteps(
 ): Promise<void> {
   try {
     const now = deps.now ?? Date.now;
-    const owing = finishedTickets(deps.store).filter((tk) => pendingStepNames(tk).length > 0);
+    const owing = finishedTickets(deps.store).filter(
+      (tk) => pendingStepNames(tk).length > 0 && mayRetrySteps(tk, now(), personIsHere())
+    );
     if (owing.length === 0) return;
     const deadline = now() + budgetMs;
     const stepDeps = deps.steps ?? (await liveStepRunnerDeps(deps.store));
@@ -328,16 +353,10 @@ export async function runNoticeSteps(
         ticket,
         { state: ticket.state, exitCode: ticket.exitCode, finishedAt: ticket.finishedAt },
         { ...stepDeps, now },
-        { deadline }
+        // Why a step stays open has been said in full once.
+        { deadline, brief: ticket.open !== undefined }
       );
-      if (report.gated.length > 0) {
-        deps.write(
-          t('commands.job.steps.pendingForConfig', {
-            count: report.gated.length,
-            config: ticket.config ?? '-',
-          })
-        );
-      }
+      sayWhatIsLeft(deps, ticket, report);
     }
   } catch {
     // swallowed on purpose

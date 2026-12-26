@@ -57,6 +57,7 @@ function spyRunner(): { deps: StepRunnerDeps; claim: ReturnType<typeof vi.fn>; r
       claim,
       observer: { configName: 'rediacc' },
       warn: vi.fn(),
+      judge: () => Promise.resolve({}),
       resolve: (name) =>
         Promise.resolve(() => {
           ran.push(name);
@@ -353,5 +354,54 @@ describe('a claim that fails', () => {
     await runWith(new Error('ssh dropped'));
     expect(store.find(JOB_ID)?.expiredReason).toBeUndefined();
     expect(store.pending()).toHaveLength(1);
+  });
+});
+
+describe('a step that is not decided', () => {
+  /** An interactive command, `minutes` after the first one. */
+  async function command(
+    open: 'nobody' | 'silent' | undefined,
+    minutes: number
+  ): Promise<string[]> {
+    const said: string[] = [];
+    const { deps } = spyRunner();
+    const verdict = open ? { refusal: `why: ${open}`, open } : {};
+    vi.useFakeTimers({ now: START + minutes * 60_000, toFake: ['Date'] });
+    try {
+      startNoticeCheck({
+        store,
+        observe: () => Promise.resolve(undefined),
+        write: (line) => void said.push(line),
+        interactive: true,
+        steps: {
+          ...deps,
+          warn: (line) => void said.push(line),
+          judge: () => Promise.resolve(verdict),
+        },
+      });
+      await finishNotice();
+    } finally {
+      vi.useRealTimers();
+    }
+    return said;
+  }
+  const START = Date.now();
+  const owed = () => store.tickets()[0].steps.length - store.tickets()[0].stepsDone.length;
+
+  it('a silent machine is tried again after an hour, and the reason is said in full once', async () => {
+    addFinished();
+    expect(await command('silent', 0)).toEqual(['why: silent', expect.any(String), PENDING]);
+    expect(await command('silent', 15)).toEqual([]);
+    expect(await command('silent', 61)).toEqual([PENDING]);
+    expect(owed()).toBe(1);
+    await command(undefined, 130);
+    expect(owed()).toBe(0);
+  });
+
+  it('where nobody could be asked, later commands without a person leave it alone', async () => {
+    addFinished();
+    await command('nobody', 0);
+    expect(await command('nobody', 600)).toEqual([]);
+    expect(owed()).toBe(1);
   });
 });

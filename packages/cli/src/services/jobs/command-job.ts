@@ -28,6 +28,7 @@ import {
   type StepRunReport,
 } from './run-job.js';
 import { liveStepRunnerDeps } from './run-job-live.js';
+import { withIdentities } from './step-guards.js';
 import type { PlannedStep } from './steps.js';
 import { type Ticket, TicketStore } from './ticket-store.js';
 
@@ -35,12 +36,15 @@ export interface CommandJobDeps {
   executor(): Executor;
   store(): TicketStore;
   stepDeps(store: TicketStore): Promise<StepRunnerDeps>;
+  /** Writes down what each step is meant for (step-guards.ts). */
+  identities: typeof withIdentities;
 }
 
 const liveDeps: CommandJobDeps = {
   executor: getExecutor,
   store: () => new TicketStore(getEffectiveConfigName()),
   stepDeps: liveStepRunnerDeps,
+  identities: withIdentities,
 };
 
 let deps: CommandJobDeps = liveDeps;
@@ -91,6 +95,7 @@ export async function runCommandJob(
   options: ExecuteOptions,
   steps: PlannedStep[]
 ): Promise<CommandJobOutcome> {
+  const planned = await deps.identities(steps, options.machineName);
   const store = deps.store();
   const stepDeps = await deps.stepDeps(store);
   const inner = deps.executor();
@@ -105,7 +110,7 @@ export async function runCommandJob(
   });
 
   try {
-    const outcome = await runJob(call, steps, {
+    const outcome = await runJob(call, planned, {
       store,
       steps: stepDeps,
       mintRequestId: mint,

@@ -81,7 +81,7 @@
   "source": {
     "files": [
       "private/renet/pkg/orchestration/up_down_workflows.go:257",
-      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
       "packages/cli/src/services/serve/request-timing.ts:74",
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",
@@ -94,8 +94,8 @@
       "private/renet/pkg/orchestration/workflows.go:176",
       "private/renet/pkg/orchestration/up_down_workflows.go:245",
       "private/renet/pkg/orchestration/up_down_workflows.go:257",
-      "packages/cli/src/services/jobs/run-job.ts:196",
-      "packages/cli/src/services/jobs/run-job.ts:207",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
       "packages/cli/src/commands/repo.ts:127",
       "private/renet/pkg/orchestration/up_down_workflows.go:135"
     ]

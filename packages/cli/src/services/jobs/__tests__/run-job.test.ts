@@ -72,7 +72,7 @@ function stepDeps(
   resolve: (name: string) => Promise<StepHandler>,
   observer: ConfigIdentity = { configName: 'rediacc' }
 ): StepRunnerDeps {
-  return { claim, resolve, observer, warn: vi.fn() };
+  return { claim, resolve, observer, warn: vi.fn(), judge: () => Promise.resolve({}) };
 }
 
 function addTicket(steps: PlannedStep[], state?: TicketState): Ticket {

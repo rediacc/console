@@ -637,6 +637,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     onEvent,
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
+    ...(args.principalTokenId ? { caller: args.principalTokenId } : {}),
     ...(args.agent ? { agent: true } : {}),
     ...(args.prepared.proof ? { proof: args.prepared.proof } : {}),
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).

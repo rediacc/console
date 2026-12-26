@@ -70,6 +70,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getRepository: () => Promise.resolve({ repositoryGuid: 'g-copy' }),
     removeRepository: mocks.removeRepository,
+    getRepositoryKey: (ref: string) => Promise.resolve(ref),
   },
 }));
 
@@ -304,8 +305,9 @@ describe('a salvage that placed a damaged image', () => {
       output: JSON.stringify({ cellsTotal: 1, chunksFetched: 0, status: 'failed' }),
     });
     expect(mocks.removeRepository).toHaveBeenCalledTimes(1);
+    // Without its log nobody knows whether a damaged copy was placed.
     await rollback({ ...base, output: undefined });
-    expect(mocks.removeRepository).toHaveBeenCalledTimes(2);
+    expect(mocks.removeRepository).toHaveBeenCalledTimes(1);
   });
 
   it('reports every hole by byte range and the LUKS header warning', async () => {

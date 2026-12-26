@@ -53,7 +53,14 @@ export type TicketKind =
   | 'announced'
   | 'then-started'
   | 'step-done'
+  | 'step-open'
   | 'expired';
+
+/** Why a step stays on its ticket undecided (step-guards.ts): `nobody` could be asked, or something was `silent`. */
+export type OpenReason = 'nobody' | 'silent';
+
+/** How long a silent machine or config is left alone before a later command tries the step again. */
+const SILENT_RETRY_MS = 60 * 60_000;
 
 /** Why a ticket was given up on: its job is gone, never started, too old, or dismissed by the operator. */
 export type ExpiredReason = 'gone' | 'never-started' | 'age' | 'dismissed';
@@ -115,6 +122,8 @@ export interface TicketEvent {
   step?: string;
   /** Why an `expired` event gave the ticket up. */
   reason?: ExpiredReason;
+  /** Why a `step-open` event left its step undecided. */
+  open?: OpenReason;
 }
 
 /** The folded view of one request id. */
@@ -141,6 +150,8 @@ export interface Ticket {
   expiredReason?: ExpiredReason;
   /** The finished notice was printed once; a ticket still owing a step gets only the pending line afterwards. */
   announced: boolean;
+  /** The last step that was left undecided, until it is done. */
+  open?: { step: string; reason: OpenReason; at: string };
   /** Timestamp of the last event that observed the job (seen or finished). */
   lastCheckedAt?: string;
 }
@@ -152,6 +163,16 @@ export interface Ticket {
  */
 export function followedByProxy(ticket: Pick<Ticket, 'via'>): boolean {
   return ticket.via?.kind === 'proxy' && Boolean(ticket.via.url);
+}
+
+/** Whether a passer-by tries the open steps of a ticket again. `rdc job wait` always does. */
+export function mayRetrySteps(
+  { open }: Pick<Ticket, 'open'>,
+  now: number,
+  personHere: boolean
+): boolean {
+  if (!open) return true;
+  return open.reason === 'nobody' ? personHere : now - Date.parse(open.at) >= SILENT_RETRY_MS;
 }
 
 export interface TicketInput extends Partial<Omit<TicketEvent, 'v' | 'ts' | 'kind' | 'requestId'>> {
@@ -229,6 +250,7 @@ export function sanitizeEvent(
   if (EXPIRED_REASONS.includes(input.reason as ExpiredReason)) {
     event.reason = input.reason as ExpiredReason;
   }
+  if (input.open === 'nobody' || input.open === 'silent') event.open = input.open;
   event.via = cleanVia(input.via);
   event.then = cleanThen(input.then);
   event.steps = cleanSteps(input.steps);
@@ -320,6 +342,10 @@ const KIND_EFFECTS: Partial<Record<TicketKind, (t: Ticket, e: TicketEvent) => vo
   },
   'step-done': (t, e) => {
     if (e.step && !t.stepsDone.includes(e.step)) t.stepsDone.push(e.step);
+    if (t.open?.step === e.step) t.open = undefined;
+  },
+  'step-open': (t, e) => {
+    if (e.step && e.open) t.open = { step: e.step, reason: e.open, at: e.ts };
   },
 };
 

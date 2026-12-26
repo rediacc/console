@@ -10,7 +10,8 @@ import { writeProgress } from '../services/core/progress-output.js';
 import { writeStderr } from '../services/core/request-context.js';
 import { type ExecuteResult, type RenetEvent } from '../services/executor/executor-factory.js';
 import { localExecutorService } from '../services/executor/local-executor.js';
-import { CLAIM_TIMING, type StepRunReport } from '../services/jobs/run-job.js';
+import type { StepRunReport } from '../services/jobs/run-job.js';
+import { CLAIM_TIMING } from '../services/jobs/step-timing.js';
 import { debugEnabled } from '../utils/debug.js';
 import { getOutputFormat } from '../utils/errors.js';
 import {

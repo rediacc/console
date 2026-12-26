@@ -125,22 +125,22 @@
       "packages/cli/src/commands/repo-fork-registration.ts:108",
       "packages/cli/src/commands/repo-fork.ts:354",
       "packages/cli/src/commands/repo-fork.ts:485",
-      "packages/cli/src/commands/repo-fork-timeline.ts:73",
-      "packages/cli/src/commands/repo-fork-timeline.ts:149",
-      "packages/cli/src/commands/repo-fork-timeline.ts:166",
+      "packages/cli/src/commands/repo-fork-timeline.ts:74",
+      "packages/cli/src/commands/repo-fork-timeline.ts:150",
+      "packages/cli/src/commands/repo-fork-timeline.ts:167",
       "packages/cli/src/services/executor/local-executor.ts:352",
       "packages/cli/src/services/executor/local-executor.ts:478",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/local-executor-provision.ts:100",
       "packages/cli/src/services/executor/command-kind-session.ts:60",
-      "packages/cli/src/services/jobs/run-job.ts:275",
+      "packages/cli/src/services/jobs/run-job.ts:293",
       "packages/cli/src/services/jobs/plans-repo.ts:23",
       "private/renet/cmd/renet/repository_fork.go:453",
       "private/renet/cmd/renet/repository_fork.go:463",
       "packages/cli/src/commands/repo-fork.ts:355",
       "packages/cli/src/commands/repo-fork.ts:486",
-      "packages/cli/src/commands/repo-fork-timeline.ts:165",
-      "packages/cli/src/services/jobs/run-job.ts:196"
+      "packages/cli/src/commands/repo-fork-timeline.ts:166",
+      "packages/cli/src/services/jobs/step-timing.ts:33"
     ]
   }
 }

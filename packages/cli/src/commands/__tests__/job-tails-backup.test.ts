@@ -164,10 +164,10 @@ describe('repo pull --up (a successor step: pullDeploy)', () => {
     await runPull(['--up']);
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
-    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['pullDeploy']);
+    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['pullDeploy-guarded']);
     expect(upCalls).toEqual([]);
     const [ticket] = store.tickets();
-    expect(ticket.steps.map((s) => s.name)).toEqual(['pullDeploy']);
+    expect(ticket.steps.map((s) => s.name)).toEqual(['pullDeploy-guarded']);
     expect(ticket.stepsDone).toEqual([]);
   });
 
@@ -177,7 +177,7 @@ describe('repo pull --up (a successor step: pullDeploy)', () => {
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
     expect(upCalls.map((o) => o.functionName)).toEqual(['repository_up']);
     expect(upCalls[0].params).toMatchObject({ repository: 'app', mount: true });
-    expect(store.tickets()[0].stepsDone).toEqual(['pullDeploy']);
+    expect(store.tickets()[0].stepsDone).toEqual(['pullDeploy-guarded']);
   });
 
   it('a failed pull starts no deploy', async () => {
@@ -186,7 +186,7 @@ describe('repo pull --up (a successor step: pullDeploy)', () => {
 
     // The pull was dispatched with the deploy planned, so the empty upCalls is the failure's doing and not an early exit.
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
-    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['pullDeploy']);
+    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['pullDeploy-guarded']);
     expect(upCalls).toEqual([]);
   });
 
@@ -217,11 +217,14 @@ describe('repo push (finalizer recordPushBase, successor syncCommitMeta)', () =>
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_push']);
     expect(jobCalls[0].machineName).toBe('m1');
     expect(jobCalls[0].params).toMatchObject({ to: 'm2', dest: 'g-app' });
-    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['reportPushStats', 'recordPushBase']);
+    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
+      'reportPushStats',
+      'recordPushBase-guarded',
+    ]);
     expect(upCalls).toEqual([]);
     expect(mockAddRepository).not.toHaveBeenCalled();
     const [ticket] = store.tickets();
-    expect(ticket.steps.map((s) => s.name)).toEqual(['reportPushStats', 'recordPushBase']);
+    expect(ticket.steps.map((s) => s.name)).toEqual(['reportPushStats', 'recordPushBase-guarded']);
     expect(ticket.stepsDone).toEqual([]);
   });
 
@@ -233,14 +236,17 @@ describe('repo push (finalizer recordPushBase, successor syncCommitMeta)', () =>
     expect(mockAddRepository.mock.calls[0][1]).toMatchObject({
       pushState: { m2: { verifiedBase: retained } },
     });
-    expect(store.tickets()[0].stepsDone).toEqual(['reportPushStats', 'recordPushBase']);
+    expect(store.tickets()[0].stepsDone).toEqual(['reportPushStats', 'recordPushBase-guarded']);
   });
 
   it('a failed push records no base and plans the same steps', async () => {
     answer = FAILED;
     await runPush();
 
-    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['reportPushStats', 'recordPushBase']);
+    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
+      'reportPushStats',
+      'recordPushBase-guarded',
+    ]);
     expect(mockAddRepository).not.toHaveBeenCalled();
     expect(store.tickets()[0].stepsDone).toEqual([]);
   });
@@ -253,7 +259,7 @@ describe('repo push (finalizer recordPushBase, successor syncCommitMeta)', () =>
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_push']);
     expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
       'reportPushStats',
-      'recordPushBase',
+      'recordPushBase-guarded',
       'syncCommitMeta',
     ]);
     const [ticket] = store.tickets();

@@ -11,6 +11,7 @@ import {
   type ClaimExec,
   type ClaimResultKind,
   type ConfigIdentity,
+  createStepObservationCollector,
   JOB_NOT_FOUND_EXIT,
   JobGoneError,
   type StepRunnerDeps,
@@ -130,6 +131,25 @@ export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunner
     claim: liveClaimExec(observer),
     observer,
     warn: (line) => writeStderr(`${line}\n`),
+    readLog: async (machine, jobId) => {
+      const [{ JobLogCursor }, { connectForJobs, replayJobLogs }] = await Promise.all([
+        import('../executor/job-client.js'),
+        import('../executor/job-remote.js'),
+      ]);
+      const seen = createStepObservationCollector();
+      const conn = await connectForJobs(machine, 'read-only');
+      try {
+        await replayJobLogs(
+          conn,
+          jobId,
+          { onEvent: (event) => seen.consume(event) },
+          new JobLogCursor(0)
+        );
+      } finally {
+        conn.lease.release();
+      }
+      return { markers: seen.markers, output: seen.output };
+    },
     hold: async (machine) => {
       const { machineConnections } = await import('../machine/machine-connection.js');
       const lease = await machineConnections.acquire(machine);

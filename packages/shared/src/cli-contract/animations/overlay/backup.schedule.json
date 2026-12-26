@@ -84,7 +84,7 @@
       "packages/cli/src/services/executor/local-executor.ts:478",
       "packages/cli/src/services/executor/command-kind-session.ts:88",
       "packages/cli/src/services/executor/command-kind-session.ts:46",
-      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
       "packages/cli/src/services/backup/backup-schedule.ts:517",
       "packages/cli/src/services/backup/backup-schedule.ts:552",
       "packages/cli/src/services/jobs/plans-machine.ts:39",

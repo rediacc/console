@@ -127,7 +127,7 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/local-executor-provision.ts:100",
       "packages/cli/src/services/executor/command-kind-session.ts:46",
-      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
       "private/renet/cmd/renet/backup_pull.go:281",
       "private/renet/cmd/renet/backup_pull.go:300",
       "private/renet/cmd/renet/backup_pull.go:312",

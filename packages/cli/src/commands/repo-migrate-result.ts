@@ -111,7 +111,7 @@ bindStepHandler('reportMigrateResult', ({ output }) => {
   return Promise.resolve();
 });
 
-bindStepHandler('migrateComplete', async ({ params }) => {
+bindStepHandler('migrateComplete', async ({ params, own }) => {
   const text = (key: string) =>
     typeof params[key] === 'string' && params[key] !== '' ? String(params[key]) : undefined;
   const [name, repoKey, from, to] = ['repo', 'ref', 'source', 'target'].map(text);
@@ -124,7 +124,8 @@ bindStepHandler('migrateComplete', async ({ params }) => {
     from,
     to,
     skipDns: params.skipDns === true,
-    keepSource: params.keepSource === true,
+    // Whoever finds this step later does not know what has happened to the source since, so it stays.
+    keepSource: params.keepSource === true || own !== true,
     sourceDatastore: text('datastore'),
     debug: params.debug === true,
   });

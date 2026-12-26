@@ -224,7 +224,11 @@ describe('repo fork --up (the compound class: one repository_fork job carries th
     expect(jobCalls.map((o) => o.functionName)).toEqual(['repository_fork']);
     expect(jobCalls[0].params).toMatchObject({ up: true, grand: 'g-app', repo_name: 'app:w' });
     expect(upCalls).toEqual([]);
-    expect(stepNames(jobCalls[0])).toEqual(['rollbackFork', 'identityRefresh', 'postRepoUpTasks']);
+    expect(stepNames(jobCalls[0])).toEqual([
+      'rollbackFork',
+      'identityRefresh',
+      'postRepoUpTasks-guarded',
+    ]);
     expect(onlyTicket().steps.map((s) => s.name)).toEqual(stepNames(jobCalls[0]));
     expect(onlyTicket().stepsDone).toEqual([]);
     expect(mockRefreshIdentityFor).not.toHaveBeenCalled();
@@ -241,7 +245,7 @@ describe('repo fork --up (the compound class: one repository_fork job carries th
     expect(mockRefreshIdentityFor).toHaveBeenCalledTimes(1);
     expect(mockPostRepoUpTasks).toHaveBeenCalledTimes(1);
     expect(mockReconcile).not.toHaveBeenCalled();
-    expect(onlyTicket().stepsDone).toEqual(['identityRefresh', 'postRepoUpTasks']);
+    expect(onlyTicket().stepsDone).toEqual(['identityRefresh', 'postRepoUpTasks-guarded']);
   });
 
   it('a failed fork runs no success tail', async () => {
@@ -266,8 +270,8 @@ describe('repo fork --checkpoint --up (the successor class: forkUp is a step, no
     expect(stepNames(jobCalls[0])).toEqual([
       'rollbackFork',
       'identityRefresh',
-      'forkUp',
-      'postRepoUpTasks',
+      'forkUp-guarded',
+      'postRepoUpTasks-guarded',
     ]);
     expect(upCalls).toEqual([]);
     expect(onlyTicket().stepsDone).toEqual([]);
@@ -278,7 +282,7 @@ describe('repo fork --checkpoint --up (the successor class: forkUp is a step, no
 
     expect(upCalls.map((o) => o.functionName)).toEqual(['repository_up']);
     expect(upCalls[0].params).toMatchObject({ repository: 'app:w', mount: true, grand: 'g-app' });
-    expect(onlyTicket().stepsDone).toContain('forkUp');
+    expect(onlyTicket().stepsDone).toContain('forkUp-guarded');
   });
 });
 
@@ -320,10 +324,10 @@ describe('repo checkout (one repository_fork job, with advanceHeadCommit as a st
     expect(stepNames(jobCalls[0])).toEqual([
       'rollbackFork',
       'identityRefresh',
-      'advanceHeadCommit',
+      'advanceHeadCommit-guarded',
     ]);
     const ticket = onlyTicket();
-    expect(ticket.steps.map((s) => s.name)).toContain('advanceHeadCommit');
+    expect(ticket.steps.map((s) => s.name)).toContain('advanceHeadCommit-guarded');
     expect(ticket.stepsDone).toEqual([]);
     // Only the registration of the new fork was written; the tip is not.
     expect(mockAddRepository).toHaveBeenCalledTimes(1);
@@ -338,7 +342,7 @@ describe('repo checkout (one repository_fork job, with advanceHeadCommit as a st
     );
     expect(tips).toHaveLength(1);
     expect(tips[0][0]).toBe('app:w');
-    expect(onlyTicket().stepsDone).toContain('advanceHeadCommit');
+    expect(onlyTicket().stepsDone).toContain('advanceHeadCommit-guarded');
   });
 });
 

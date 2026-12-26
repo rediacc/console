@@ -44,10 +44,13 @@ function generateCredential(): string {
  * Rollback the registration this create made. The GUID is the identity: a same-named repo registered since the failure
  * (the step can run after a later command, from the finished notice) carries another GUID and is left alone.
  */
-async function rollbackCreateRepo(name: string, guid: string): Promise<void> {
+async function rollbackCreateRepo(name: string, guid: string, jobRan = false): Promise<void> {
   const exists = await configService.getRepository(name);
   if (exists?.repositoryGuid === guid) {
-    await configService.removeRepository(name);
+    // A job may have made the image before it failed, and this entry has the only key of it, so it goes to the archive.
+    if (jobRan) {
+      await configService.archiveRepository((await configService.getRepositoryKey(name)) ?? name);
+    } else await configService.removeRepository(name);
     outputService.warn(t('commands.repo.create.rollback', { repository: name }));
   }
 }
@@ -58,7 +61,7 @@ bindStepHandler('rollbackCreate', async ({ params }) => {
       throw new Error(`step param "${key}" is missing`);
     }
   }
-  await rollbackCreateRepo(String(params.repo), String(params.guid));
+  await rollbackCreateRepo(String(params.repo), String(params.guid), true);
 });
 
 /**

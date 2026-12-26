@@ -91,7 +91,7 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/command-kind-session.ts:46",
-      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
       "packages/cli/src/commands/backup-storage-snapshot.ts:239",
       "packages/cli/src/services/jobs/plans-repo.ts:64",
       "private/renet/cmd/renet/backup_snapshot_cold.go:259",

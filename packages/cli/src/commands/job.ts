@@ -442,7 +442,12 @@ function reportWaitOutcome(outcome: WaitOutcome, jobId: string, machine: string)
           })
         );
       }
-      setExitCode(outcome.exitCode);
+      // A step that nobody could decide is still owed, and a script has to see that.
+      setExitCode(
+        outcome.exitCode === 0 && outcome.steps.open.length > 0
+          ? EXIT_CODES.GENERAL_ERROR
+          : outcome.exitCode
+      );
       return;
     case 'timeout':
       outputService.warn(t('commands.job.wait.timedOut', { jobId, machine }));

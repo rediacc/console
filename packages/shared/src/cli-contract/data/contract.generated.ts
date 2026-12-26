@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '4bf41f6296aab998';
+export const CLI_CONTRACT_VERSION = 'b078997119cb8617';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "4bf41f6296aab998",
+  "version": "b078997119cb8617",
   "languages": [
     "en"
   ],
@@ -2006,8 +2006,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Removes the policy entirely; the blast radius of getting it wrong is the operator keeping or losing every snapshot of a repository.",
@@ -2193,8 +2193,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Declares what the server deletes, and replaces every knob rather than merging, so a partial call silently discards retained snapshots.",
@@ -2881,8 +2881,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
@@ -3211,7 +3211,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "retention"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
       },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
@@ -3398,8 +3411,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "timeout": "write",
@@ -3774,7 +3787,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "none",
           "fork": "none"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "restore-test"
+            ],
+            "class": "R",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
       },
       "timeout": "read",
       "timeoutMs": 120000,
@@ -5059,8 +5085,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Declares an SSH access key and its source ranges, which decides who may log in once bound and pushed. Access changes are an operator decision.",
@@ -5243,8 +5269,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Removes an SSH access key from the config, which changes who may log in once pushed. Access changes are an operator decision.",
@@ -5839,8 +5865,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": true,
@@ -5974,8 +6000,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -6301,8 +6327,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -6360,8 +6386,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -6420,8 +6446,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -6552,13 +6578,27 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click",
+          "grand": "tap",
+          "fork": "tap",
           "when": {
             "condition": "preview",
             "tier": "none"
           }
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "purge-archived",
+              "orphan-repos"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,
@@ -6705,8 +6745,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Rewrites a damaged config from backup; the operator must see what changed.",
@@ -6991,8 +7031,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -7042,8 +7082,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -9587,8 +9627,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Rewrites the machine's authorized_keys from the config's access bindings. Who can log in is an operator decision.",
@@ -12033,7 +12073,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "none",
           "fork": "none"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "sync-certs"
+            ],
+            "class": "R",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
       },
       "timeout": "read",
       "timeoutMs": 120000,
@@ -12634,7 +12687,21 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "discard-snapshots",
+              "discard-disks"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "interactive": false,
       "proxyCapable": false,
@@ -13043,8 +13110,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -13640,8 +13707,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "timeout": "write",
@@ -15743,7 +15810,7 @@ export const CLI_CONTRACT: CliContract = {
         "aiAccess": "tool",
         "permitKind": {
           "grand": "tap",
-          "fork": "click"
+          "fork": "tap"
         }
       },
       "timeout": "write",
@@ -17051,8 +17118,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "timeout": "write",
@@ -18000,7 +18067,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "none"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "provision"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,
@@ -18447,8 +18527,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -18527,8 +18607,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -18769,7 +18849,7 @@ export const CLI_CONTRACT: CliContract = {
         "aiAccess": "handoff",
         "permitKind": {
           "grand": "tap",
-          "fork": "click"
+          "fork": "tap"
         }
       },
       "grandGuard": true,
@@ -18925,7 +19005,7 @@ export const CLI_CONTRACT: CliContract = {
         "aiAccess": "handoff",
         "permitKind": {
           "grand": "tap",
-          "fork": "click"
+          "fork": "tap"
         }
       },
       "grandGuard": true,
@@ -19330,7 +19410,20 @@ export const CLI_CONTRACT: CliContract = {
             "condition": "overwrites-grand",
             "tier": "tap"
           }
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "provision"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,
@@ -20418,8 +20511,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -20673,7 +20766,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "mirror"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "click"
+            }
+          }
+        ]
       },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
@@ -20930,7 +21036,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "mirror"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "click"
+            }
+          }
+        ]
       },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
@@ -21113,7 +21232,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "docker-volumes"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "click"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,
@@ -22704,8 +22836,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Forks, replaces the image and restarts the account server; use the CLI.",
@@ -23235,8 +23367,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -23342,7 +23474,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "force"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
       },
       "interactive": true,
       "proxyCapable": false,
@@ -23436,8 +23581,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "interactive": false,
@@ -23486,8 +23631,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Rotates the org config-encryption key; destructive and human-driven (portal wizard).",

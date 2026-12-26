@@ -186,6 +186,9 @@ describe('migrateJobSteps plan (review bde64817.1)', () => {
     to: 'm2',
     options: { to: 'm2' },
     sourceDatastore: undefined,
+    before: { mounted: true, containers: ['web-1'] },
+    run: 'r1',
+    home: undefined,
   };
 
   async function plan(member: { finalMember: boolean } | undefined) {
@@ -206,7 +209,7 @@ describe('migrateJobSteps plan (review bde64817.1)', () => {
     expect(steps[0]?.params).toMatchObject({ finalMember: true });
   });
 
-  it('plans a lone repo with no finalMember flag and the complete step last', async () => {
+  it('plans a lone repo with no finalMember flag and the complete step after the report', async () => {
     const steps = await plan(undefined);
     expect(steps.map((s) => s.name)).toEqual([
       'migratePlacement',
@@ -215,4 +218,13 @@ describe('migrateJobSteps plan (review bde64817.1)', () => {
     ]);
     expect(steps[0]?.params).not.toHaveProperty('finalMember');
   });
+});
+
+it('the target of a move is started when the job is over, not when its marker is seen', () => {
+  const names = ['migratePlacement-guarded', 'migrateComplete-guarded'];
+  const steps = names.map((name) => ({ name, on: 'success' as const, params: {} }));
+  const due = (state: 'running' | 'succeeded', markers: string[]) =>
+    dueSteps({ steps, stepsDone: [] }, state, markers).map((step) => step.name);
+  expect(due('running', ['cutover_complete'])).toEqual([names[0]]);
+  expect(due('succeeded', ['cutover_complete'])).toEqual(names);
 });

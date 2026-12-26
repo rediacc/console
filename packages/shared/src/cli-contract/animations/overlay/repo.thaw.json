@@ -74,7 +74,7 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/services/jobs/run-job.ts:196",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
       "packages/cli/src/services/executor/command-kind-session.ts:46",
       "packages/cli/src/services/serve/request-timing.ts:74",
       "packages/cli/src/services/serve/request-timing.ts:77",
@@ -86,7 +86,7 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/local-executor.ts:409",
       "packages/cli/src/services/executor/command-kind-session.ts:60",
-      "packages/cli/src/services/jobs/run-job.ts:207",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
       "private/renet/pkg/repository/freeze.go:325",
       "private/renet/cmd/renet/repository_freeze.go:221",
       "packages/cli/src/commands/repo-freeze.ts:113"
