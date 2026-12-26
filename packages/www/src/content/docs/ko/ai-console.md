@@ -9,7 +9,7 @@ subcategory: account
 order: 17
 language: ko
 sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
+sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
 ---
 
 웹 포털에는 세 개의 AI 페이지가 있습니다. 어시스턴트 채팅, 채팅이 사용하는 공급자 목록, 모델 사용량과 Rediacc AI 크레딧 잔액을 보여 주는 페이지입니다. 채팅은 암호화된 구성에서 AI 프로필을 읽으므로, 구성이 잠겨 있는 동안에는 전송이 비활성화됩니다([구성 스토리지](/ko/docs/config-storage)).

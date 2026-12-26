@@ -9,7 +9,7 @@ subcategory: account
 order: 17
 language: et
 sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
+sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
 ---
 
 Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).

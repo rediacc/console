@@ -9,7 +9,7 @@ subcategory: account
 order: 17
 language: fr
 sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
+sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
 ---
 
 Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des fournisseurs dans laquelle puise le chat, et une page qui indique l'utilisation des modèles et le solde de crédits de Rediacc AI. Le chat lit son profil d'IA dans la configuration chiffrée, de sorte que l'envoi est désactivé tant que la configuration est verrouillée ([Stockage de configuration](/fr/docs/config-storage)).

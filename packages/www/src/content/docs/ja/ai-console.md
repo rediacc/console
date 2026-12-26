@@ -9,7 +9,7 @@ subcategory: account
 order: 17
 language: ja
 sourceHash: "b72547ffa87bf6d7"
-sourceCommit: "2a275eace94e29b2f871548e16be4afff5b1e569"
+sourceCommit: "7a2d0475208c7c1982b2d11de127d221b739c95e"
 ---
 
 ウェブポータルには、AI関連の3つのページがあります。アシスタントチャット、チャットが利用するプロバイダーの一覧、そしてモデルの使用量とRediacc AIのクレジット残高を示すページです。チャットは暗号化されたconfigからAIプロファイルを読み取るため、configがロックされている間は送信できません（[Config Storage](/ja/docs/config-storage)）。
