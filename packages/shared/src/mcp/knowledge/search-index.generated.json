@@ -8325,7 +8325,13 @@
       "title": "Organization Security",
       "heading": "Backup codes",
       "url": "/en/docs/organization-security#backup-codes",
-      "text": "After two-factor setup shows the backup codes, the `I've saved my codes` button records that the member stored them. The confirmation is cleared when the codes are regenerated. The security checklist has a Backup codes are saved row that follows the confirmation. See [Account Security & API](/en/docs/account-security).\n\nRequire two-factor: An owner or admin turns on Require two-factor authentication on the Org security page. The change needs three things:\n\n- The actor has two-factor enabled. Without it, the request is refused.\n- An elevated session.\n- A grace period of 1 to 30 days, 14 by default. Changing the grace later does not move a running deadline.\n\nEnabling sets the deadline to the moment of enabling plus the grace period, and the page shows that date before the change is confirmed. An organization that never changed the setting has the requirement off.\n\nEach change writes an `org.security.setting_changed` event with the old and the new value. Turning the requirement on, or shortening the grace, applies at once; turning it off or lengthening the grace loosens the organization, so the change is held for approval (see [Held changes](#held-changes))."
+      "text": "After two-factor setup shows the backup codes, the `I've saved my codes` button records that the member stored them. The confirmation is cleared when the codes are regenerated. The security checklist has a Backup codes are saved row that follows the confirmation. See [Account Security & API](/en/docs/account-security)."
+    },
+    {
+      "title": "Organization Security",
+      "heading": "Require two-factor",
+      "url": "/en/docs/organization-security#require-two-factor",
+      "text": "An owner or admin turns on Require two-factor authentication on the Org security page, or confirms it with a passkey on a card in the [assistant chat](/en/docs/ai-console#portal-settings-in-the-chat). The change needs three things:\n\n- The actor has two-factor enabled. Without it, the request is refused.\n- An elevated session.\n- A grace period of 1 to 30 days, 14 by default. Changing the grace later does not move a running deadline.\n\nEnabling sets the deadline to the moment of enabling plus the grace period, and the page shows that date before the change is confirmed. An organization that never changed the setting has the requirement off.\n\nEach change writes an `org.security.setting_changed` event with the old and the new value. Turning the requirement on, or shortening the grace, applies at once; turning it off or lengthening the grace loosens the organization, so the change is held for approval (see [Held changes](#held-changes))."
     },
     {
       "title": "Organization Security",
@@ -9560,6 +9566,30 @@
       "heading": "Approvals",
       "url": "/en/docs/security-model-approvals#approvals",
       "text": "- **Safe mode (default).** One tap per dangerous command. Each approval signs exactly that command and is valid once.\n- **Dangerously allow.** The organization enables it (off by default). A member turns it on for 15 minutes to 8 hours, a banner shows while it is on, and it ends when the config locks.\n- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question.\n- **Scheduled routines.** Security checks, backups and health checks apply only the fix types an admin pre-approved, on the approved machines and repositories. Anything else waits for a person."
+    },
+    {
+      "title": "Security Model: Approvals, Key Change and Recovery",
+      "heading": "Which commands ask for a passkey",
+      "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
+      "text": "In the web console, these commands ask for a passkey. Every other command runs without one. A preview (`--dry-run`, or a command that previews until `--apply` is given) changes nothing and needs no passkey."
+    },
+    {
+      "title": "Security Model: Approvals, Key Change and Recovery",
+      "heading": "Which commands ask for a passkey",
+      "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
+      "text": "| Area | Commands |\n|---|---|\n| Repositories | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |\n| Backups | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |\n| Machines | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |\n| Clusters and datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |\n| Config and vault | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recove"
+    },
+    {
+      "title": "Security Model: Approvals, Key Change and Recovery",
+      "heading": "Which commands ask for a passkey",
+      "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
+      "text": "r`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |\n| Other | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |"
+    },
+    {
+      "title": "Security Model: Approvals, Key Change and Recovery",
+      "heading": "Which commands ask for a passkey",
+      "url": "/en/docs/security-model-approvals#which-commands-ask-for-a-passkey",
+      "text": "Some commands ask in certain cases only:\n\n- **On an original repository, not on a copy:** `repo merge` and `repo pull`.\n- **With an option that buys a machine:** `repo push --provision` and `repo migrate --provision`.\n- **With an option that discards data:** `ops up --discard-snapshots` and `ops up --discard-disks`.\n- **With a password for the first sign-in to a machine:** `machine add --password`.\n\nThe list says how a command is confirmed, and not that every command can run in the web console."
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",

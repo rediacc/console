@@ -7,7 +7,7 @@ order: 2
 language: zh
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "642fe8f3cb619d19"
+sourceHash: "03cead2bdb4995a7"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -2208,6 +2208,7 @@ rdc repo up [ref] [options]
 - bring a repo up
 - update and restart the repo
 - run the application
+- mount a repository without starting it
 
 **{{t:cliReference.cardLabels.for}}**
 
@@ -2246,6 +2247,7 @@ rdc repo down [ref] [options]
 - shut down the app
 - stop the containers
 - turn the repo off
+- unmount and lock a repository
 
 **{{t:cliReference.cardLabels.for}}**
 
@@ -3199,6 +3201,11 @@ rdc repo push <ref> [options]
 - push a repo
 - send a repository to another machine
 
+**{{t:cliReference.cardLabels.notFor}}**
+
+- the repository should move to the other machine {{t:cliReference.cardLabels.useInstead}}: [`rdc repo migrate`](#cli-local-repo-migrate)
+- an independent copy with a new identity is needed {{t:cliReference.cardLabels.useInstead}}: [`rdc repo fork`](#cli-local-repo-fork)
+
 
 <a id="cli-local-repo-pull"></a>
 ### 6.26 pull
@@ -3235,6 +3242,10 @@ rdc repo pull <ref> [options]
 
 - pull a repo
 - fetch a repository from another machine
+
+**{{t:cliReference.cardLabels.notFor}}**
+
+- a point in time should be restored from a backup {{t:cliReference.cardLabels.useInstead}}: [`rdc backup restore`](#cli-local-backup-restore)
 
 
 <a id="cli-local-repo-migrate"></a>
@@ -4788,6 +4799,10 @@ rdc backup list [artifact-ref] [options]
 - what backups exist
 - list backups on a machine
 
+**{{t:cliReference.cardLabels.notFor}}**
+
+- the snapshots in the cloud backup store are wanted, not the files that lie on one machine {{t:cliReference.cardLabels.useInstead}}: [`rdc backup manifests`](#cli-local-backup-manifests)
+
 
 <a id="cli-local-backup-manifests"></a>
 ### 10.4 manifests
@@ -4857,11 +4872,13 @@ rdc backup restore <artifact-ref> [options]
 - recover a repo from a snapshot
 - restore a backup onto another machine
 - rebuild a repo from its backup
+- get one deleted file back from a backup
 
 **{{t:cliReference.cardLabels.for}}**
 
 - restore the backup
 - bring a backup back as a repository
+- restore a single file from a backup
 
 
 <a id="cli-local-backup-retention"></a>

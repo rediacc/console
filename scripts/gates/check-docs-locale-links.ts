@@ -586,19 +586,12 @@ export function controls(): ControlCase[] {
 }
 
 function main(argv: string[]): void {
-  if (
-    controlsThenFolded(
-      'docs locale links controls',
-      controls,
-      () => import('./__tests__/check-docs-locale-links.test.ts')
-    )
-  ) {
-    return;
+  const load = () => import('./__tests__/check-docs-locale-links.test.ts');
+  const selftest = controlsThenFolded('docs locale links controls', controls, load);
+  if (!selftest) {
+    const root = flagValue(argv, '--root') ?? REPO_ROOT;
+    process.exitCode = runGate({ root, all: argv.includes('--all') });
   }
-  process.exitCode = runGate({
-    root: flagValue(argv, '--root') ?? REPO_ROOT,
-    all: argv.includes('--all'),
-  });
 }
 
 if (isEntryPoint(import.meta.filename)) main(process.argv.slice(2));
