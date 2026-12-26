@@ -60,20 +60,49 @@ export const avoidedBy = (term: Term): string[] => (term.avoid ?? []).map(plain)
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PATTERNS = new Map<string, RegExp>();
 
+const unspaced = (word: string) => /[\p{Script=Thai}\p{Script=Han}]/u.test(word);
+/** An abbreviation is written in capitals: the Hungarian "mi" is no "MI". */
+const flagsOf = (word: string) =>
+  word.length > 1 && word === word.toLocaleUpperCase('en') ? 'u' : 'iu';
+/** Any of the words, as a word of its own. */
+const anyOf = (words: readonly string[], flags: string) =>
+  new RegExp(
+    `(?<![\\p{L}\\p{M}\\p{N}])(?:${words.map(escaped).join('|')})(?![\\p{L}\\p{M}\\p{N}])`,
+    flags
+  );
+
 /** Whether `word` stands in `text` as a word of its own; in a script without spaces, whether it stands there at all. */
 export function standsIn(text: string, word: string): boolean {
-  if (/[\p{Script=Thai}\p{Script=Han}]/u.test(word)) return text.includes(word);
+  if (unspaced(word)) return text.includes(word);
   let pattern = PATTERNS.get(word);
   if (!pattern) {
-    // An abbreviation is written in capitals: the Hungarian "mi" is no "MI".
-    const flags = word.length > 1 && word === word.toLocaleUpperCase('en') ? 'u' : 'iu';
-    pattern = new RegExp(
-      `(?<![\\p{L}\\p{M}\\p{N}])${escaped(word)}(?![\\p{L}\\p{M}\\p{N}])`,
-      flags
-    );
+    pattern = anyOf([word], flagsOf(word));
     PATTERNS.set(word, pattern);
   }
   return pattern.test(text);
+}
+
+const AVOIDED = new WeakMap<Glossary, { inside: string[]; patterns: RegExp[] }>();
+
+/** Whether `standsIn` finds any avoided word of the list in `text`, with one search for all of them: a list has hundreds of words, and a language thousands of texts. */
+export function holdsAvoided(glossary: Glossary, text: string): boolean {
+  let avoided = AVOIDED.get(glossary);
+  if (!avoided) {
+    const words = [...new Set(termsOf(glossary).flatMap(avoidedBy))];
+    const groups = ['u', 'iu'].map((flags) => ({
+      flags,
+      group: words.filter((word) => !unspaced(word) && flagsOf(word) === flags),
+    }));
+    avoided = {
+      inside: words.filter(unspaced),
+      patterns: groups.filter((g) => g.group.length > 0).map((g) => anyOf(g.group, g.flags)),
+    };
+    AVOIDED.set(glossary, avoided);
+  }
+  return (
+    avoided.patterns.some((pattern) => pattern.test(text)) ||
+    avoided.inside.some((word) => text.includes(word))
+  );
 }
 
 /** Whether an English text speaks of the term: the word, its plural or its short form, in the sense of the entry. */

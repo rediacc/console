@@ -33,6 +33,7 @@ import {
   avoidedBy,
   GLOSSARY_DIR,
   type Glossary,
+  holdsAvoided,
   namesConcept,
   ORDER_BUTTON,
   readGlossary,
@@ -101,25 +102,30 @@ export function listProblems(name: string, glossary: Glossary): string[] {
 /** The forbidden words of one translation. */
 export function forbiddenIn(glossary: Glossary, english: string, translation: string): string[] {
   const text = withoutNames(translation);
-  const terms = termsOf(glossary);
   // Almost no translation holds a forbidden word, and the search for the English words is the slow half.
-  if (!terms.some((term) => avoidedBy(term).some((word) => standsIn(text, word)))) return [];
+  if (!holdsAvoided(glossary, text)) return [];
+  const terms = termsOf(glossary);
+  const suspects = terms.filter(
+    (term) =>
+      term.en !== ORDER_BUTTON &&
+      avoidedBy(term).some((word) => standsIn(withoutRight(text, term), word)) &&
+      namesConcept(english, term)
+  );
+  if (suspects.length === 0) return [];
   const present = terms.filter((term) => namesConcept(english, term));
-  return present
-    .filter((term) => term.en !== ORDER_BUTTON)
-    .flatMap((term) =>
-      avoidedBy(term)
-        .filter((word) => standsIn(withoutRight(text, term), word) && !standsIn(term.term, word))
-        // "pristupni ključ (passkey)" explains the word of the list by the other one.
-        .filter((word) => !text.includes(`(${word}`))
-        // The word belongs to another entry: one that the English names, or a longer word around it.
-        .filter((word) => !present.some((other) => other !== term && standsIn(other.term, word)))
-        .filter(
-          (word) =>
-            !terms.some((o) => o.term !== word && o.term.includes(word) && text.includes(o.term))
-        )
-        .map((word) => `"${word}" for "${term.en}", the list says "${term.term}"`)
-    );
+  return suspects.flatMap((term) =>
+    avoidedBy(term)
+      .filter((word) => standsIn(withoutRight(text, term), word) && !standsIn(term.term, word))
+      // "pristupni ključ (passkey)" explains the word of the list by the other one.
+      .filter((word) => !text.includes(`(${word}`))
+      // The word belongs to another entry: one that the English names, or a longer word around it.
+      .filter((word) => !present.some((other) => other !== term && standsIn(other.term, word)))
+      .filter(
+        (word) =>
+          !terms.some((o) => o.term !== word && o.term.includes(word) && text.includes(o.term))
+      )
+      .map((word) => `"${word}" for "${term.en}", the list says "${term.term}"`)
+  );
 }
 
 export function judge(root: string, lang: string, glossary: Glossary): string[] {
@@ -236,6 +242,32 @@ function selftest(): number {
     terms: { a: [{ en: 'admin', term: 'ผู้ดูแลระบบ', avoid: ['แอดมิน'] }] },
   };
   check('a script without spaces', forbiddenIn(thai, 'Ask an admin', 'ถามแอดมินก่อน').length, 1);
+
+  // The one search for all avoided words answers as the search for each of them does.
+  const mixed: Glossary = {
+    ...list,
+    terms: { a: [{ en: 'x', term: 'y', avoid: ['Kupić', 'MI', 'a.b', 'แอดมิน', 'dwa słowa'] }] },
+  };
+  const each = (text: string) => avoidedBy(mixed.terms.a[0]).some((word) => standsIn(text, word));
+  for (const [text, held] of [
+    ['chcę kupić', true],
+    ['kupiće', false],
+    ['mi', false],
+    ['to MI', true],
+    ['a.b', true],
+    ['axb', false],
+    ['ถามแอดมินก่อน', true],
+    ['to dwa słowa', true],
+    ['dwa inne', false],
+  ] as const) {
+    check(`one search for all words: "${text}"`, holdsAvoided(mixed, text), held);
+    check(`and word by word: "${text}"`, each(text), held);
+  }
+  check(
+    'a list without avoided words finds none',
+    holdsAvoided({ ...list, terms: {} }, 'x'),
+    false
+  );
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'glossary-'));
   const write = (file: string, body: object) => {

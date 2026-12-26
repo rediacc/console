@@ -367,6 +367,10 @@
       "reason": "measured 2026-11-19: 20.1 s in a serial run of this file under load average 25 (11.1 s in the ci:quick run); the case runs the real generator (npm plus tsx start-up) and then the hook, which checks out the commit's whole tree into a scratch dir and runs the tsx checker there; drop the entry once the test runs under 10 s"
     },
     {
+      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_refused-mcp-registry]",
+      "reason": "measured 2026-12-26: 11.9 s of CPU (9.3 s wall) in the fastest re-time on a quiet GitHub runner, run 52009317304; the hook checks out the commit's whole tree into a scratch dir and builds the registry there from the CLI's sources, as in the listed allowed case, and that refusal is what the case proves; drop the entry once the test runs under 10 s"
+    },
+    {
       "test": ".claude.rediacc_hooks.tests.test_guards_differential::test_every_guard_discriminates[block_backup_unverified_push]",
       "reason": "baseline 2026-11-17: 46.7 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
