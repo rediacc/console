@@ -30,6 +30,7 @@ import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import type { RepoHealthLevel } from '../repo-health.js';
 import {
   applyCertificates,
+  applyOutdatedSchedule,
   applyRepoHealth,
   applyTransfers,
   certificatesOf,
@@ -38,6 +39,7 @@ import {
   type RepoHealthFold,
   repoLabel,
   repoNamerOf,
+  type ScheduleComparison,
   transfersOf,
 } from './health-folds.js';
 import { applyInterrupted } from './health-interrupted.js';
@@ -332,6 +334,18 @@ function listedRepositories(
   return Array.isArray(repos) ? (repos as { name?: string; repo_name?: string }[]) : [];
 }
 
+/** The outdated backup units, or why they could not be compared. */
+const outdatedOn = async (name: string): Promise<ScheduleComparison> => {
+  try {
+    const { outdatedScheduleUnits } = await import(
+      '../../services/backup/backup-schedule-drift.js'
+    );
+    return { units: await outdatedScheduleUnits(name) };
+  } catch (error) {
+    return { failed: error instanceof Error ? error.message : String(error) };
+  }
+};
+
 /** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
@@ -364,9 +378,10 @@ export async function composeMachineHealth(name: string, listing: unknown) {
     certificatesOf(listResult)
   );
   // Without a listing the verdict says so already.
-  const judged = listResult
+  const transferred = listResult
     ? applyInterrupted(applyTransfers(verdict, transfersOf(listResult), name), listResult)
     : verdict;
+  const judged = applyOutdatedSchedule(transferred, await outdatedOn(name), name);
   const health = nameRepoGuids(judged, repoNamerOf(guidMap, listedRepositories(listResult)));
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }

@@ -26,6 +26,11 @@ vi.mock('../status.js', () => ({
 }));
 vi.mock('../../../i18n/index.js', () => ({ t: (k: string) => k }));
 
+const outdated = vi.hoisted(() => vi.fn((): Promise<string[]> => Promise.resolve([])));
+vi.mock('../../../services/backup/backup-schedule-drift.js', () => ({
+  outdatedScheduleUnits: outdated,
+}));
+
 const { composeMachineHealth } = await import('../health.js');
 
 const missing = (repositoryGuid: string) => ({
@@ -58,5 +63,30 @@ describe('composeMachineHealth passes the tracked repo set to the licence verdic
     const { health } = await composeMachineHealth('m1', listing([UNTRACKED]));
     expect(health.issues.join(' ')).not.toContain('not tracked');
     expect(health.details.licenses.total).toBe(1);
+  });
+});
+
+describe('composeMachineHealth and the backup units on the machine', () => {
+  const codes = async () =>
+    (await composeMachineHealth('m1', listing([]))).health.findings.map(({ code }) => code);
+
+  it('names units that this config would write differently', async () => {
+    outdated.mockResolvedValueOnce(['nightly']);
+    expect(await codes()).toContain('backup.schedule.outdated');
+    expect(outdated).toHaveBeenCalledWith('m1');
+  });
+
+  it('says that they could not be compared, and stays healthy', async () => {
+    const before = (await composeMachineHealth('m1', listing([]))).health.exitCode;
+    outdated.mockRejectedValueOnce(new Error('unreachable'));
+    const { health } = await composeMachineHealth('m1', listing([]));
+    expect(health.findings).toContainEqual(
+      expect.objectContaining({
+        code: 'backup.schedule.not-compared',
+        severity: 'info',
+        detail: expect.stringContaining('unreachable'),
+      })
+    );
+    expect(health.exitCode).toBe(before);
   });
 });

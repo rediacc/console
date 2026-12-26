@@ -281,7 +281,10 @@ export function applyTransfers(
   state: TransferState | undefined,
   machineName: string
 ): MachineHealthResult {
-  const added = transferFindings(state, machineName);
+  return withFindings(health, transferFindings(state, machineName));
+}
+
+function withFindings(health: MachineHealthResult, added: HealthFinding[]): MachineHealthResult {
   const exitCode = Math.max(health.exitCode, ...added.map((f) => severityExitCode(f.severity)));
   return {
     ...health,
@@ -291,6 +294,39 @@ export function applyTransfers(
     healthy: exitCode === 0 && health.healthy,
     message: exitCode === health.exitCode ? health.message : 'System has warnings',
   };
+}
+
+/** The names of the units that differ, or the reason why nobody could compare them. */
+export type ScheduleComparison = { units: readonly string[] } | { failed: string };
+
+/**
+ * Backup units that `rdc backup schedule` would change: one warning that names them, exit code at least 1. A comparison that
+ * could not be made is said without raising the code: a check that never works must not look like a machine that is fine.
+ */
+export function applyOutdatedSchedule(
+  health: MachineHealthResult,
+  compared: ScheduleComparison,
+  machineName: string
+): MachineHealthResult {
+  if ('failed' in compared) {
+    return withFindings(health, [
+      withFix({
+        code: 'backup.schedule.not-compared',
+        severity: 'info',
+        subject: machineName,
+        detail: `Whether the backup units on ${machineName} are up to date could not be checked: ${compared.failed}`,
+      }),
+    ]);
+  }
+  if (compared.units.length === 0) return health;
+  return withFindings(health, [
+    withFix({
+      code: 'backup.schedule.outdated',
+      severity: 'warning',
+      subject: machineName,
+      detail: `The backup units on ${machineName} differ from what this config would write now: ${compared.units.join(', ')}. Write them again with: rdc backup schedule -m ${machineName}`,
+    }),
+  ]);
 }
 
 /** A repository GUID anywhere in a finding or issue text. */

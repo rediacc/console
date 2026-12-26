@@ -8,6 +8,9 @@ const MAIL = '11111111-1111-4111-8111-111111111111';
 const TRIAL = '22222222-2222-4222-8222-222222222222';
 const strategy = vi.hoisted(() => ({ more: {} as Record<string, unknown> }));
 
+vi.mock('../../../services/backup/backup-schedule-drift.js', () => ({
+  outdatedScheduleUnits: () => Promise.resolve([]),
+}));
 vi.mock('../../../utils/guid-resolver.js', () => ({ loadGuidMap: () => Promise.resolve({}) }));
 vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
 vi.mock('../../../services/config/config-resources.js', () => ({

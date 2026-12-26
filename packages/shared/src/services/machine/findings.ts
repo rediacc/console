@@ -33,7 +33,8 @@ export type FixAction =
   | 'machine-setup'
   | 'redeploy-ops-health'
   | 'decide-put-aside'
-  | 'finish-interrupted';
+  | 'finish-interrupted'
+  | 'deploy-backup-schedule';
 
 export interface FindingFix {
   action: FixAction;
@@ -141,6 +142,13 @@ export const FINDING_TABLE = {
   },
   'backup.run.refused': {
     description: 'the last run of a backup schedule backed up nothing at all',
+  },
+  'backup.schedule.outdated': {
+    description: 'a backup unit on the machine differs from what this config would write now',
+    fix: fix('deploy-backup-schedule', 'operator-only'),
+  },
+  'backup.schedule.not-compared': {
+    description: 'the backup units on the machine could not be compared with this config',
   },
   'repo.interrupted': {
     description: 'a merge, a promote or a push that was cut off left a repository without its name',
@@ -325,6 +333,7 @@ const OPERATOR_COMMANDS: Readonly<
     const where = f.target?.datastore ? ` --datastore ${f.target.datastore}` : '';
     return `rdc term connect ${m} -c 'sudo renet repository put-aside --list${where}'`;
   },
+  'deploy-backup-schedule': (_f, m) => `rdc backup schedule -m ${m}`,
   'finish-interrupted': (f, m) =>
     f.target?.command
       ? `rdc term connect ${m} -c '${f.target.command}'`

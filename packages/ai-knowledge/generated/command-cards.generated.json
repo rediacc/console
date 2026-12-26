@@ -2173,7 +2173,7 @@
         "at": "2026-12-26",
         "sourceHash": "3e9aa8cd03ae4fcd553c3380b07d76f901c0a6eb3fe2c47058ee7ee3677e0660"
       },
-      "sourcesHash": "89656ff6d865bf4124e66f3635073a22a1571a3052378a51f9f98152ea5bd905"
+      "sourcesHash": "d2b02df08e7edbab9cae83f3eb4a96506be48c78df972da776f50f5a2c223f99"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
