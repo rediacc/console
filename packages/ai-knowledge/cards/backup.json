@@ -229,7 +229,7 @@
       "get one deleted file back from a backup"
     ],
     "heldOut": [4],
-    "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at), lineage fork a copy that sends no mail. A bare name is the app; a fork is name:tag.",
+    "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at), lineage fork holds its mailers and workers back. A bare name is the app; a fork is name:tag.",
     "cliOnly": null,
     "sources": [
       {
