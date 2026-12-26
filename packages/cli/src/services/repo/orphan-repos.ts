@@ -199,7 +199,21 @@ async function listImages(
   mount: string,
   debug: boolean | undefined
 ): Promise<RepositoryInfo[]> {
-  const job = await machineStatusJob(machineName, { sections: ['repositories', 'system'], debug });
+  const status = await readListing(machineName, mount, ['repositories', 'system'], debug);
+  if (!Array.isArray(status.repositories)) {
+    throw new Error(t('services.destroyGuard.notMounted', { path: mount }));
+  }
+  return status.repositories;
+}
+
+/** Some sections of renet's listing of the datastore at `mount`. */
+async function readListing(
+  machineName: string,
+  mount: string,
+  sections: string[],
+  debug: boolean | undefined
+): Promise<ReturnType<typeof parseMachineStatus>> {
+  const job = await machineStatusJob(machineName, { sections, debug });
   const args = { ...job.commandKind?.args, datastore: mount };
   const result = await getExecutor().execute({
     ...job,
@@ -209,11 +223,7 @@ async function listImages(
   if (!result.success) {
     throw new Error(result.error ?? result.stderr ?? `exit ${result.exitCode}`);
   }
-  const status = parseMachineStatus(result.stdout);
-  if (!Array.isArray(status.repositories)) {
-    throw new Error(t('services.destroyGuard.notMounted', { path: mount }));
-  }
-  return status.repositories;
+  return parseMachineStatus(result.stdout);
 }
 
 /** The Ceph datastores a machine's registry holds. Their bytes are on the Ceph cluster, which a caller may destroy too. */
@@ -353,10 +363,50 @@ async function listAside(
   );
 }
 
+/** A repository on a datastore, from the `all-repositories` section of renet's listing. */
+interface LyingRepository {
+  guid: string;
+  repo_name?: string;
+  kubernetes: boolean;
+  cluster?: string;
+}
+
+/**
+ * Every repository in the datastore at `mount`. The image listing has no Kubernetes one, since those are folders beside the
+ * images. Asked after `listAside`, which has brought the renet that knows this section; an answer without it is an error.
+ */
+async function listEverything(
+  machineName: string,
+  mount: string,
+  debug: boolean | undefined
+): Promise<LyingRepository[]> {
+  const status = await readListing(machineName, mount, ['all-repositories'], debug);
+  const { all_repositories: all } = status as {
+    all_repositories?: { repositories?: unknown; error?: string };
+  };
+  if (all?.error) {
+    throw new Error(t('services.destroyGuard.unreadable', { path: mount, error: all.error }));
+  }
+  if (!Array.isArray(all?.repositories)) {
+    throw new Error(t('services.destroyGuard.kubeUnlisted', { path: mount, machine: machineName }));
+  }
+  return all.repositories as LyingRepository[];
+}
+
+/** `<guid> (shop, cluster c1)`, with what is known of it. */
+function describeLying({ guid, repo_name, cluster }: LyingRepository): string {
+  const known = [repo_name, cluster && t('services.destroyGuard.onCluster', { cluster })].filter(
+    Boolean
+  );
+  return known.length > 0 ? `${guid} (${known.join(', ')})` : guid;
+}
+
 /** What a command that destroys images says when it refuses. */
 export interface DestroyRefusal {
   /** Images the current config does not name. */
   unnamed: (count: number, images: string) => string;
+  /** Kubernetes repositories the current config does not name. */
+  unnamedKube: (count: number, apps: string) => string;
   /** Copies that a transfer put aside, and the command that shows them. */
   putAside: (count: number, copies: string, command: string) => string;
   /** The images, or the copies aside, could not be listed. */
@@ -364,8 +414,8 @@ export interface DestroyRefusal {
 }
 
 /**
- * Refuse the destruction of a machine, or of the datastore at `mount`, unless every repository image in it was listed
- * and the current config names each one, and no copy is put aside there. No flag overrides it: an image of another
+ * Refuse the destruction of a machine, or of the datastore at `mount`, unless every repository in it, Kubernetes ones
+ * included, was listed and the current config names each one, and no copy is put aside there. No flag overrides it: an image of another
  * config or team would be lost, or the only copy of what was written on a machine before a transfer replaced it.
  *
  * @returns the Ceph datastores of the machine; the images of a detached one were not listed.
@@ -389,18 +439,34 @@ export async function assertImagesNamed(
       r.name,
     ])
   );
-  const unnamed = found.images.filter((image) => !names.has(image.name.toLowerCase()));
-  if (unnamed.length > 0) {
-    const lines = unnamed.map((image) =>
-      image.repo_name ? `${image.name} (${image.repo_name})` : image.name
-    );
-    throw stateMismatch(refusal.unnamed(unnamed.length, lines.join(', ')), { details: lines });
-  }
+  const refuseUnnamed = (all: LyingRepository[], refuse: DestroyRefusal['unnamed']): void => {
+    const unnamed = all.filter(({ guid }) => !names.has(guid.toLowerCase()));
+    if (unnamed.length === 0) return;
+    const lines = unnamed.map(describeLying);
+    throw stateMismatch(refuse(unnamed.length, lines.join(', ')), { details: lines });
+  };
+  refuseUnnamed(
+    found.images.map(({ name, repo_name }) => ({ guid: name, repo_name, kubernetes: false })),
+    refusal.unnamed
+  );
   // Last, so that a machine which is refused anyway keeps the renet it has.
   const aside: AsideCopy[] = [];
   for (const mount of found.mounts) {
     aside.push(...(await listed(listAside(machineName, mount, options.debug))));
   }
+  const everything: LyingRepository[] = [];
+  for (const mount of found.mounts) {
+    everything.push(...(await listed(listEverything(machineName, mount, options.debug))));
+  }
+  // An image can be here and not in the first list: one that a killed operation has left under another name.
+  refuseUnnamed(
+    everything.filter((one) => !one.kubernetes),
+    refusal.unnamed
+  );
+  refuseUnnamed(
+    everything.filter((one) => one.kubernetes),
+    refusal.unnamedKube
+  );
   if (aside.length === 0) return found.ceph;
   const lines = aside.map((copy) => {
     const name = names.get(copy.name.toLowerCase());

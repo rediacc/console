@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
   datastores: {} as Record<string, unknown[]>,
   /** Machine -> the copies put aside there. */
   aside: {} as Record<string, unknown[]>,
+  /** Machine -> what renet says of everything that lies there. */
+  all: {} as Record<string, unknown>,
   outputs: () => Promise.resolve({} as Record<string, { value: unknown }>),
   /** The resources of the OpenTofu state, or undefined without one. */
   state: [] as string[] | undefined,
@@ -38,6 +40,23 @@ const h = vi.hoisted(() => ({
 const asideOn = vi.hoisted(() => (machine: string) => {
   const answer = { put_aside: h.aside[machine] ?? [], push_refused: [] };
   return Promise.resolve({ success: true, stdout: JSON.stringify(answer) });
+});
+
+/** The `all-repositories` section. */
+const everythingOn = vi.hoisted(() => (machine: string) => {
+  const all = h.all[machine] ?? { repositories: [] };
+  const stdout = JSON.stringify({ repositories: null, all_repositories: all });
+  return Promise.resolve({ success: true, stdout });
+});
+
+/** The images on a machine, or one that does not answer. */
+const imagesOn = vi.hoisted(() => (machine: string) => {
+  h.listed.push(machine);
+  if (!(machine in h.images)) {
+    return Promise.resolve({ success: false, exitCode: 255, error: 'no route to host' });
+  }
+  const repositories = h.images[machine].map((name) => ({ name }));
+  return Promise.resolve({ success: true, stdout: JSON.stringify({ repositories }) });
 });
 
 const touch = vi.hoisted(() => (what: string) => (name?: unknown): Promise<void> => {
@@ -125,7 +144,15 @@ vi.mock('../../tofu/executor.js', () => ({
 }));
 vi.mock('../../executor/executor-factory.js', () => ({
   getExecutor: () => ({
-    execute: ({ functionName, machineName }: { functionName: string; machineName: string }) => {
+    execute: ({
+      functionName,
+      machineName,
+      commandKind,
+    }: {
+      functionName: string;
+      machineName: string;
+      commandKind?: { args: { sections: string } };
+    }) => {
       if (functionName === 'datastore_list') {
         return Promise.resolve({
           success: true,
@@ -138,16 +165,9 @@ vi.mock('../../executor/executor-factory.js', () => ({
       if (functionName === 'repository_put_aside_list') {
         return asideOn(machineName);
       }
-      h.listed.push(machineName);
-      if (!(machineName in h.images)) {
-        return Promise.resolve({ success: false, exitCode: 255, error: 'no route to host' });
-      }
-      return Promise.resolve({
-        success: true,
-        stdout: JSON.stringify({
-          repositories: h.images[machineName].map((name) => ({ name })),
-        }),
-      });
+      return commandKind?.args.sections === 'all-repositories'
+        ? everythingOn(machineName)
+        : imagesOn(machineName);
     },
   }),
 }));
@@ -177,6 +197,7 @@ beforeEach(() => {
     images: { 'prod-w-1': [OWN], 'prod-w-2': [], joined: [] },
     datastores: {},
     aside: {},
+    all: {},
     outputs: () =>
       Promise.resolve({
         ipv4_w_1: { value: '10.0.0.11' },
@@ -229,6 +250,18 @@ describe.each(['kvm', 'cloud'])('cluster destroy on %s is refused', (provider) =
     const copy = { name: OWN, written: '2026-12-24T22:10:00Z', allocated: 2048 };
     h.aside['prod-w-2'] = [copy];
     await refused(/"prod-w-2".*1 copy\/copies.*app:latest.*2\.0 KB.*Nothing was destroyed/);
+  });
+
+  it('for a Kubernetes repository on one of its machines that this config does not name', async () => {
+    const app = { guid: FOREIGN, repo_name: 'shop', kubernetes: true, cluster: 'prod' };
+    h.all['prod-w-2'] = { repositories: [{ guid: OWN, kubernetes: true }, app] };
+    await refused(
+      new RegExp(
+        `"prod-w-2".*1 Kubernetes.*: ${FOREIGN} \\(shop, cluster prod\\).*Nothing was destroyed`
+      )
+    );
+    h.all['prod-w-2'] = { repositories: [], error: 'repos: EACCES' };
+    await refused(/"prod-w-2".*repos: EACCES/);
   });
 
   it('when a machine cannot be listed', async () => {

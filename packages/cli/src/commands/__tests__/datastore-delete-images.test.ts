@@ -9,6 +9,7 @@ import { installJobDeps } from './job-deps.js';
 
 const OWN = '11111111-1111-4111-8111-111111111111';
 const FOREIGN = '33333333-3333-4333-8333-333333333333';
+const APP = '44444444-4444-4444-8444-444444444444';
 
 const m = vi.hoisted(() => ({
   listing: undefined as unknown,
@@ -24,9 +25,22 @@ const m = vi.hoisted(() => ({
   asked: [] as string[],
   said: [] as string[],
   aside: [] as unknown[],
+  /** What renet says of everything that lies in the datastore. */
+  all: undefined as unknown,
   /** The mounts that were asked for copies put aside. */
   lookedAside: [] as unknown[],
 }));
+
+/** What `list-all` answers for these sections. */
+const listed = vi.hoisted(() => (sections: string) => {
+  const everything = { repositories: null, all_repositories: m.all };
+  const answer = sections === 'all-repositories' ? everything : m.listing;
+  return Promise.resolve(
+    answer === undefined
+      ? { success: false, exitCode: 255, error: 'ssh: no route to host' }
+      : { success: true, exitCode: 0, stdout: JSON.stringify(answer) }
+  );
+});
 
 /** A renet function that is no listing of images. */
 const called = vi.hoisted(() => (name: string, mount: string | undefined) => {
@@ -71,18 +85,14 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
     execute: (call: {
       functionName: string;
       datastore?: string;
-      commandKind?: { args: { datastore: string } };
+      commandKind?: { args: { datastore: string; sections: string } };
     }) => {
       if (call.functionName === 'datastore_list') {
         return Promise.resolve({ success: true, stdout: JSON.stringify([registryRow()]) });
       }
       if (!call.commandKind) return called(call.functionName, call.datastore);
       m.mounts.push(call.commandKind.args.datastore);
-      return Promise.resolve(
-        m.listing === undefined
-          ? { success: false, exitCode: 255, error: 'ssh: no route to host' }
-          : { success: true, exitCode: 0, stdout: JSON.stringify(m.listing) }
-      );
+      return listed(call.commandKind.args.sections);
     },
   }),
 }));
@@ -132,6 +142,7 @@ beforeEach(() => {
   m.asked = [];
   m.said = [];
   m.aside = [];
+  m.all = { repositories: [] };
   m.lookedAside = [];
   restore = installJobDeps((options) => {
     jobs.push(options.functionName);
@@ -176,6 +187,25 @@ describe('datastore delete is refused', () => {
     ];
     await refused(/pg:t1" on m1 holds 1 copy.*app:latest.*Nothing was deleted.*pg-t1'/);
     expect(new Set(m.lookedAside)).toEqual(new Set(['/mnt/rediacc-ds/pg-t1']));
+  });
+
+  it('for a Kubernetes repository this config does not name, or when nobody can tell', async () => {
+    m.all = {
+      repositories: [
+        { guid: OWN, kubernetes: true },
+        { guid: APP, repo_name: 'shop', kubernetes: true, cluster: 'c1' },
+      ],
+    };
+    await refused(
+      new RegExp(
+        `pg:t1" on m1 holds 1 Kubernetes.*: ${APP} \\(shop, cluster c1\\).*Nothing was deleted; --force`
+      )
+    );
+    expect(new Set(m.mounts)).toEqual(new Set(['/mnt/rediacc-ds/pg-t1']));
+    m.all = { repositories: [], error: 'repos: EIO' };
+    await refused(/repos: EIO/);
+    m.all = undefined;
+    await refused(/cannot be said.*rdc machine setup m1/);
   });
 
   it('when the listing fails, or read a path nothing is mounted on', async () => {

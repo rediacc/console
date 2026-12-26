@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const OWN = '11111111-1111-4111-8111-111111111111';
 const FOREIGN = '33333333-3333-4333-8333-333333333333';
+const APP = '44444444-4444-4444-8444-444444444444';
 const DISK = { total: '100G', available: '80G' };
 
 const h = vi.hoisted(() => ({
@@ -22,6 +23,8 @@ const h = vi.hoisted(() => ({
   /** Mount -> what renet says is aside there; or how the question fails. */
   aside: {} as Record<string, unknown> | string | Error,
   asked: [] as string[],
+  /** Mount -> what renet says of everything that lies there; a mount without an entry holds what its listing has. */
+  all: {} as Record<string, unknown>,
   destroyed: 0,
   removed: [] as string[],
   cleaned: 0,
@@ -40,12 +43,26 @@ const listed = () => {
   return Promise.resolve({ success: true, stdout });
 };
 
+/** The `all-repositories` section, for which the machine needs the renet that the question for copies aside has brought. */
+const everythingAt = (mount: string) => {
+  const { repositories = [] } = h.listings[mount] as { repositories?: { name: string }[] };
+  const images = repositories.map(({ name }) => ({ guid: name, kubernetes: false }));
+  const said = mount in h.all ? h.all[mount] : { repositories: images };
+  return { repositories: null, all_repositories: h.asked.includes(mount) ? said : undefined };
+};
+
 /** The images in the datastore at `mount`, or a machine that does not answer. */
-const imagesAt = (mount: string) =>
+const imagesAt = (mount: string, sections: string) =>
   Promise.resolve(
     h.listings[mount] === undefined
       ? { success: false, exitCode: 255, error: 'ssh: no route to host' }
-      : { success: true, exitCode: 0, stdout: JSON.stringify(h.listings[mount]) }
+      : {
+          success: true,
+          exitCode: 0,
+          stdout: JSON.stringify(
+            sections === 'all-repositories' ? everythingAt(mount) : h.listings[mount]
+          ),
+        }
   );
 
 const askedAside = vi.hoisted(() => (mount: string) => {
@@ -87,7 +104,7 @@ vi.mock('../../executor/executor-factory.js', () => ({
     execute: (call: {
       functionName: string;
       datastore?: string;
-      commandKind?: { args: { datastore: string } };
+      commandKind?: { args: { datastore: string; sections: string } };
     }) => {
       if (call.functionName === 'datastore_list') return listed();
       if (call.functionName === 'datastore_status') {
@@ -98,7 +115,7 @@ vi.mock('../../executor/executor-factory.js', () => ({
         });
       }
       return call.commandKind
-        ? imagesAt(call.commandKind.args.datastore)
+        ? imagesAt(call.commandKind.args.datastore, call.commandKind.args.sections)
         : askedAside(call.datastore ?? '');
     },
   }),
@@ -138,6 +155,7 @@ beforeEach(() => {
   h.status = undefined;
   h.aside = {};
   h.asked = [];
+  h.all = {};
   h.destroyed = 0;
   h.removed = [];
   h.cleaned = 0;
@@ -287,6 +305,46 @@ describe('machine deprovision is refused', () => {
     });
   });
 
+  describe('for a Kubernetes repository, which the listing of images does not have', () => {
+    const app = { guid: APP, repo_name: 'shop', kubernetes: true, cluster: 'c1' };
+
+    it('that this config does not name, with its name, its cluster and what to do', async () => {
+      h.all = { [WK_DATASTORE_PATH]: { repositories: [app] } };
+      await refused(
+        new RegExp(
+          `1 Kubernetes repository.*${APP} \\(shop, cluster c1\\).*--force does not cover this.*with the config that names them`
+        )
+      );
+    });
+
+    it('in a named datastore that has no image', async () => {
+      h.datastores = [pool('attached')];
+      h.listings['/mnt/rediacc-ds/pg'] = listing([]);
+      h.all = {
+        ['/mnt/rediacc-ds/pg']: { repositories: [{ guid: APP, kubernetes: true }] },
+      };
+      await refused(new RegExp(`Kubernetes.*: ${APP}\\. `));
+    });
+
+    it.each([
+      [
+        'their folder cannot be read',
+        { repositories: [], error: 'repos: EACCES' },
+        /repos: EACCES/,
+      ],
+      ['renet is too old to say', undefined, /cannot be said.*rdc machine setup box/],
+      ['the answer has no list', { repositories: null }, /cannot be said/],
+    ])('or when %s, which is not the same as none', async (_what, said, why) => {
+      h.all = { [WK_DATASTORE_PATH]: said };
+      await refused(why);
+    });
+
+    it('and for an image that a killed operation has left under another name', async () => {
+      h.all = { [WK_DATASTORE_PATH]: { repositories: [{ guid: FOREIGN, kubernetes: false }] } };
+      await refused(new RegExp(`1 repository image.*${FOREIGN}`));
+    });
+  });
+
   it('when the listing carries no repositories section', async () => {
     h.listings = { [WK_DATASTORE_PATH]: { system: listing([]).system } };
     await refused(/could not be listed/);
@@ -325,6 +383,14 @@ describe('control: machine deprovision goes through', () => {
       () => {
         h.datastores = [pool('attached')];
         h.listings['/mnt/rediacc-ds/pg'] = listing([OWN]);
+      },
+    ],
+    [
+      'a Kubernetes repository of this config',
+      () => {
+        const own = { guid: OWN, kubernetes: true, cluster: 'c1' };
+        h.listings = { [WK_DATASTORE_PATH]: listing([]) };
+        h.all = { [WK_DATASTORE_PATH]: { repositories: [own] } };
       },
     ],
     // Its bytes are on the Ceph cluster, not on this machine.
