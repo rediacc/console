@@ -334,6 +334,24 @@ describe('backup run --repo on a fork the schedule leaves out', () => {
     expect(await stage(TRIAL)).toBe('rediacc-backup-s-adhoc');
   });
 
+  it('gives a cold run the unit of a cold backup', async () => {
+    const written: string[] = [];
+    const machine = {
+      execStreaming: (
+        command: string,
+        io: { stdin?: string; onStdout: (data: Buffer) => void }
+      ) => {
+        if (command.includes('nproc')) io.onStdout(Buffer.from('1\n'));
+        if (io.stdin) written.push(io.stdin);
+        return Promise.resolve(0);
+      },
+    } as never;
+    mockBuildCommands.mockResolvedValue(['/r/renet backup snapshot --cold']);
+    await stageAdhocUnit(machine, 'm1', 's', { ...strategy, mode: 'cold' }, '/r/renet', false);
+    expect(written).toHaveLength(1);
+    expect(written[0]).toContain('\nKillMode=mixed\nTimeoutStopSec=1860\n');
+  });
+
   it('a run without --repo never widens to the forks', async () => {
     expect(await stage()).toBeUndefined();
     expect(mockBuildCommands).toHaveBeenCalledOnce();

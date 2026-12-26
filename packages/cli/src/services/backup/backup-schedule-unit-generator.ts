@@ -329,13 +329,24 @@ export function buildBackupCommands(
  * systemd stops a oneshot at its first failing ExecStart=, which would skip every later destination, and `ExecStart=-`
  * would run them all but report success. With more than one command they run in ONE `sh -c`: each is followed by
  * `|| rc=1`, so the next still runs, and the shell exits non-zero when any failed, which is what OnFailure= and the
- * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. A single command stays bare.
+ * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. A single command stays bare. `handOn` is for a
+ * cold unit, whose stop signal reaches the shell alone (stopDirectives).
  */
-export function isolateCommands(commands: string[]): string[] {
+export function isolateCommands(commands: string[], handOn = false): string[] {
   if (commands.length <= 1) return commands;
-  const script = `rc=0; ${commands.map((c) => `${c} || rc=1;`).join(' ')} exit $$rc`;
+  const [before, run] = handOn ? [`${HAND_ON_THE_TERM} `, 'run '] : ['', ''];
+  const script = `${before}rc=0; ${commands.map((c) => `${run}${c} || rc=1;`).join(' ')} exit $$rc`;
   return [`/bin/sh -c ${shellQuote(script)}`];
 }
+
+/**
+ * For the shell of a cold unit: it hands a SIGTERM on to the command that runs, waits until that has ended, and begins no
+ * other one. `wait` returns early when the signal comes, so it is asked again for as long as the command is there.
+ */
+export const HAND_ON_THE_TERM =
+  't=; p=; hand_on() { t=1; [ -z "$$p" ] || kill $$p; }; trap hand_on TERM; ' +
+  'run() { [ -z "$$t" ] || return 1; "$$@" & p=$$!; [ -z "$$t" ] || kill $$p; wait $$p; r=$$?; ' +
+  'while kill -0 $$p 2>/dev/null; do wait $$p; r=$$?; done; p=; return $$r; };';
 
 /**
  * Jitter for the pre-backup renewal. A fleet of machines whose timers all fire
@@ -392,6 +403,22 @@ function cpuQuotaDirective(strategy: BackupStrategyConfig, cpuCount: number | un
 }
 
 /**
+ * How long a unit has to end after a SIGTERM, and who gets that signal.
+ *
+ * hot (90s): renet aborts the transfer. The snapshot that it may leave behind is removed by the next prune.
+ *
+ * cold (1860s): renet lets the stops under way finish (at most 15 minutes) and only then starts every stopped app again (at most 15 minutes more, both coldRestartTimeout). The window is the sum of the two and a minute of slack: one that ends earlier would SIGKILL renet in the middle of the start and leave the apps down.
+ *
+ * A cold unit gets KillMode=mixed as well: the signal goes to renet alone, and not to the docker client with which it is just stopping or starting an app. With several commands it goes to their shell, which hands it on ({@link HAND_ON_THE_TERM}): a shell that ends at the signal would make systemd SIGKILL renet at once.
+ */
+function stopDirectives(mode: BackupStrategyConfig['mode']): string {
+  return isCold(mode) ? 'KillMode=mixed\nTimeoutStopSec=1860' : 'TimeoutStopSec=90';
+}
+
+const isCold = (mode: BackupStrategyConfig['mode']): boolean =>
+  (mode ?? BACKUP_DEFAULTS.MODE) === 'cold';
+
+/**
  * The transient service `backup run` starts for a strategy with no deployed unit (PLAN-detached-jobs section 21): the
  * strategy's commands (which carry its cap and parallelism) as sequential `ExecStart=` lines of a oneshot unit at the
  * same low priority a scheduled unit gets. It is written to the machine first so the backup-unit job can start it by
@@ -402,7 +429,8 @@ export function generateAdhocServiceUnit(
   strategyName: string,
   commands: string[],
   cpuCount: number,
-  cpuLimit: number = DEFAULT_CPU_LIMIT_PERCENT
+  cpuLimit: number = DEFAULT_CPU_LIMIT_PERCENT,
+  mode?: BackupStrategyConfig['mode']
 ): string {
   const quota = cpuQuotaValue(parseCpuLimitPercent(cpuLimit), cpuCount);
   const quotaLine = quota === undefined ? '' : `CPUQuota=${quota}\n`;
@@ -414,8 +442,8 @@ After=network-online.target
 Type=oneshot
 ${LOW_PRIORITY_DIRECTIVES}
 ${quotaLine}TimeoutStartSec=infinity
-TimeoutStopSec=90
-${isolateCommands(commands)
+${stopDirectives(mode)}
+${isolateCommands(commands, isCold(mode))
   .map((cmd) => `ExecStart=${cmd}`)
   .join('\n')}
 `;
@@ -465,7 +493,7 @@ export function generateServiceUnit(
     verifyLines.push(spotVerifyCommand(remoteRenetPath, datastore, scope ?? { exclude: [] }));
   }
   const execLines = [
-    ...isolateCommands(commands).map((cmd) => `ExecStart=${cmd}`),
+    ...isolateCommands(commands, isCold(strategy.mode)).map((cmd) => `ExecStart=${cmd}`),
     ...verifyLines.map((cmd) => `ExecStart=${cmd}`),
   ];
   const envFileLine =
@@ -476,17 +504,8 @@ export function generateServiceUnit(
   // first full seed of a large repo. Any finite cap eventually bites.
   //
   // A unit with a declared target is the exception: renet ends the run at its deadline and hands a first seed to a detached unit, so the run is bounded, and a finite backstop (2 x deadline + 10 minutes) is what lets a hung run release its slot for the next tick. RuntimeMaxSec= is NOT used: systemd documents it as having no effect on Type=oneshot.
-  //
-  // TimeoutStopSec is what systemd allows renet AFTER a SIGTERM before it SIGKILLs, and the two modes need very different budgets:
-  //
-  // hot (90s): renet aborts the transfer and deletes its datastore snapshot, bounded at 60s renet-side. Without a window systemd would SIGKILL mid-cleanup and orphan the snapshot.
-  //
-  // cold (1860s): renet lets the stops under way finish (at most 15 minutes) and only then starts every stopped app again (at most 15 minutes more, both coldRestartTimeout). The window is the sum of the two and a minute of slack: one that ends earlier would SIGKILL renet in the middle of the start and leave the apps down.
-  //
-  // Reconcile repairs a machine left in that state within a tick, but a backstop measured in minutes is not a reason to hand systemd a knife.
   const startTimeout =
     run?.rpoSeconds === undefined ? 'infinity' : String(startTimeoutSeconds(run.rpoSeconds));
-  const stopTimeout = (strategy.mode ?? BACKUP_DEFAULTS.MODE) === 'cold' ? 1860 : 90;
   const serviceContent = `[Unit]
 Description=Rediacc Scheduled Backup (${strategyName})
 After=network-online.target
@@ -496,7 +515,7 @@ OnFailure=${alertUnitFileName(strategyName)}
 Type=oneshot
 ${LOW_PRIORITY_DIRECTIVES}
 ${cpuQuotaDirective(strategy, cpuCount)}TimeoutStartSec=${startTimeout}
-TimeoutStopSec=${stopTimeout}
+${stopDirectives(strategy.mode)}
 ${envFileLine}${renewLine}${execLines.join('\n')}
 
 [Install]

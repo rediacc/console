@@ -138,7 +138,7 @@ describe('nothing to say', () => {
   it('for a comment, an empty line, a description or another order', async () => {
     change('[Service]\n', '\n# by hand\n[Service]\n; note\n');
     change(/Description=.*/, 'Description=my backups');
-    change(/(TimeoutStartSec=.*)\n(TimeoutStopSec=.*)/, '$2\n$1');
+    change(/(TimeoutStartSec=.*)\n(KillMode=.*)/, '$2\n$1');
     expect(await outdatedScheduleUnits('m1')).toEqual([]);
   });
 

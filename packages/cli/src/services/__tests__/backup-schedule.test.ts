@@ -379,6 +379,39 @@ describe('generateServiceUnit', () => {
     expect(stopSec('hot')).toBe(90);
   });
 
+  it('ends a cold unit through renet alone, and a hot one as a whole', async () => {
+    const generator = await import('../backup/backup-schedule-unit-generator.js');
+    const scheduled = (mode: 'hot' | 'cold', destinations: (typeof HOSTED_DEST)[]) =>
+      generator.generateServiceUnit(
+        'nightly',
+        { schedule: '0 3 * * *', mode, destinations: [] },
+        destinations,
+        WK_DATASTORE_PATH,
+        '/usr/bin/renet',
+        ...[undefined, undefined, undefined, undefined, undefined],
+        // Two stores need a renet that knows them.
+        true
+      ).serviceContent;
+    const once = (mode: 'hot' | 'cold', commands: string[]) =>
+      generator.generateAdhocServiceUnit('nightly', commands, 8, 50, mode);
+
+    const two = [HOSTED_DEST, { ...HOSTED_DEST, name: 'second', target: 'second' }];
+    for (const unit of [scheduled('cold', [HOSTED_DEST]), once('cold', ['renet a'])]) {
+      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1860\n');
+      expect(unit).not.toContain('/bin/sh');
+    }
+    // The shell that runs several commands has to hand the signal on: `mixed` kills renet as soon as the shell has ended.
+    for (const unit of [scheduled('cold', two), once('cold', ['renet a', 'renet b'])]) {
+      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1860\n');
+      expect(unit).toContain('trap hand_on TERM');
+    }
+    expect(scheduled('hot', two)).not.toContain('trap');
+    for (const unit of [scheduled('hot', [HOSTED_DEST]), once('hot', ['renet a'])]) {
+      expect(unit).not.toContain('KillMode');
+      expect(unit).toContain('\nTimeoutStopSec=90\n');
+    }
+  });
+
   it('defaults an unset mode to hot rather than to an outage', async () => {
     // A strategy with no `mode` is the common case. Reading undefined as cold would stop every container on the machine nightly, so the default is pinned here rather than left to whichever branch happens to run.
     const { _testing } = await import('../backup/backup-schedule.js');

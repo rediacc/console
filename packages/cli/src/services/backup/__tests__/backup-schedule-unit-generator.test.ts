@@ -3,7 +3,10 @@
  * sees it. The account-server origin therefore travels in the unit text as `--expect-account-server`, on the snapshot
  * command and on the failure report, both of which mint a session from the repository licence.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { WK_BENCH_ORIGIN, WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../../../types/index.js';
@@ -247,6 +250,36 @@ describe('one snapshot command per enabled destination', () => {
     expect(failed.stdout).toContain('second-ran');
     expect(failed.status).not.toBe(0);
     expect(run(['true', 'echo b']).status).toBe(0);
+  });
+
+  it('hands a stop on to the cold command that runs, waits for it and begins no other one', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cold-unit-'));
+    const command = join(dir, 'one.sh');
+    // It takes its time to end, as renet does while it starts the apps again.
+    writeFileSync(
+      command,
+      `trap 'sleep 0.3; echo "$1 brought back"; exit 1' TERM\necho "$1 began"\ni=0\nwhile [ $i -lt $2 ]; do sleep 0.1; i=$((i+1)); done\necho "$1 done"\n`
+    );
+    const line = (tenths: number) =>
+      isolateCommands([`sh ${command} A ${tenths}`, `sh ${command} B 1`], true)[0]
+        .replace(/^\/bin\/sh -c '(.*)'$/, '$1')
+        .replaceAll('$$', '$');
+    const run = (tenths: number, stop: boolean): Promise<{ out: string; code: number | null }> =>
+      new Promise((resolve) => {
+        const shell = spawn('/bin/sh', ['-c', line(tenths)]);
+        let out = '';
+        shell.stdout.on('data', (data) => {
+          out += data;
+          if (stop && out === 'A began\n') shell.kill('SIGTERM');
+        });
+        shell.on('close', (code) => resolve({ out, code }));
+      });
+    try {
+      expect(await run(1, false)).toEqual({ out: 'A began\nA done\nB began\nB done\n', code: 0 });
+      expect(await run(300, true)).toEqual({ out: 'A began\nA brought back\n', code: 1 });
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 
   it('keeps a single command bare', () => {

@@ -164,7 +164,8 @@ export async function stageAdhocUnit(
     name,
     commands,
     await resolveMachineCpuCount(sftp),
-    config.cpuLimit
+    config.cpuLimit,
+    config.mode
   );
 
   if (debug) {
