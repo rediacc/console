@@ -144,15 +144,13 @@ function Write-InstallConfig {
     }
 }
 
-# HTTP 451 means that the law closes the country the request comes from: say so, not "failed".
+# Only HTTP 451 means that the law closes the country the request comes from: say so, not "failed". A 403 has many reasons
+# (a proxy, a mirror, a missing file), so it is a failed download like any other.
 function Assert-NotClosedPlace {
     param($ErrorRecord)
     $Response = $ErrorRecord.Exception.Response
     if ($Response -and [int]$Response.StatusCode -eq 451) {
         throw "We cannot offer downloads in your country. European Union law (Regulations 833/2014, 765/2006, 2017/1509) forbids it. This is not about you or your nationality. If you are not in Russia, Belarus or North Korea, write to contact@rediacc.com."
-    }
-    if ($Response -and [int]$Response.StatusCode -eq 403) {
-        throw "The download server refused the request (HTTP 403). It refuses requests from Russia, Belarus and North Korea, because European Union law forbids downloads there. If you are somewhere else, write to contact@rediacc.com."
     }
 }
 

@@ -65,11 +65,9 @@ class DownloadRefusedError extends Error {
   }
 }
 
-/** The error of a download that was not answered with 200. */
+/** The error of a download that was not answered with 200. Only 451 is the refusal of a country; a 403 has many reasons. */
 function httpError(status: number | undefined): Error {
   if (status === 451) return new DownloadRefusedError('cliUpdateClosedPlace');
-  // A plain 403 is the block of the Cloudflare plan that allows no words of our own.
-  if (status === 403) return new DownloadRefusedError('cliDownloadRefused');
   return new Error(`HTTP ${status}`);
 }
 

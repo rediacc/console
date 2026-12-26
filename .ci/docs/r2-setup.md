@@ -97,7 +97,7 @@ Downloads of the software are refused in Russia, Belarus and North Korea with HT
 | `variant` | Plan | Uses | What a client gets |
 |---|---|---|---|
 | `redirect` (set) | any | 1 of 10 redirect rules | 302 to `/closed-country` of the website, which answers 451 with the text |
-| `block` | any | 1 of 5 custom rules | Cloudflare's own page with 403; `rdc` and the install scripts explain it |
+| `block` | any | 1 of 5 custom rules | Cloudflare's own page with 403. Nothing tells it from another 403, so `rdc` and the install scripts report a failed download without the reason |
 | `block-451` | Pro or higher | 1 of 20 custom rules | 451 with the text, without a second request |
 
 The rate limit for free licenses in the same file uses the one rate rule of a free zone: 20 requests in 10 seconds, blocked for 10 seconds. Its full numbers (10 minutes, 1 hour) need a Business plan; Pro counts for 1 minute at most. The counter in the database is the real bound on every plan.

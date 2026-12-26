@@ -373,30 +373,25 @@ describe('services/updater', () => {
       expect(result.updateAvailable).toBe(false);
     });
 
-    it.each([
-      [451, 'cliUpdateClosedPlace'],
-      [403, 'cliDownloadRefused'],
-    ] as const)(
-      'says why in the consent language when the release host answers %i, and never throws',
-      async (status, name) => {
-        setConsentLanguage('de');
-        onTestFinished(resetConsentLanguageForTests);
-        mockHttpsGet.mockImplementation(
-          (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
-            callback(createMockResponse(status, ''));
-            return createMockRequest();
-          }
-        );
-        const result = await checkForUpdate();
-        expect(result.updateAvailable).toBe(false);
-        expect(result.refusal).toBe(CLI_CONSENT_TEXTS.de[name]);
-      }
-    );
-
-    it('keeps every other failed check silent', async () => {
+    it('says why in the consent language when the release host answers 451, and never throws', async () => {
+      setConsentLanguage('de');
+      onTestFinished(resetConsentLanguageForTests);
       mockHttpsGet.mockImplementation(
         (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
-          callback(createMockResponse(503, ''));
+          callback(createMockResponse(451, ''));
+          return createMockRequest();
+        }
+      );
+      const result = await checkForUpdate();
+      expect(result.updateAvailable).toBe(false);
+      expect(result.refusal).toBe(CLI_CONSENT_TEXTS.de.cliUpdateClosedPlace);
+    });
+
+    // A 403 comes from a proxy, a mirror or a missing file as well, so it never names a country.
+    it.each([403, 503])('keeps a check that failed with %i silent', async (status) => {
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(status, ''));
           return createMockRequest();
         }
       );
@@ -436,6 +431,18 @@ describe('services/updater', () => {
       const result = await performUpdate({ force: true });
       expect(result.success).toBe(false);
       expect(result.refusal).toBe(CLI_CONSENT_TEXTS.en.cliUpdateClosedPlace);
+    });
+
+    it('a forced update that gets a 403 ends as a failed download with its status, not as a refusal', async () => {
+      mockHttpsGet.mockImplementation(
+        (_url: string, _opts: unknown, callback: (res: unknown) => void) => {
+          callback(createMockResponse(403, ''));
+          return createMockRequest();
+        }
+      );
+      const result = await performUpdate({ force: true });
+      expect(result).toMatchObject({ success: false, error: 'HTTP 403' });
+      expect(result.refusal).toBeUndefined();
     });
 
     it('returns error when not SEA binary', async () => {

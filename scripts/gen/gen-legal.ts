@@ -135,7 +135,6 @@ export const CLI_CONSENT_TEXT_NAMES = [
   'cliPlaceStatement',
   'cliClosedPlace',
   'cliUpdateClosedPlace',
-  'cliDownloadRefused',
   'cliUsageQuestion',
   'cliUsagePrompt',
   'cliUsageSavedOn',
