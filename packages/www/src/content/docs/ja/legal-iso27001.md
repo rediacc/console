@@ -80,6 +80,7 @@ Rediaccは、ISMSにおける技術的な管理策の1つの構成要素です�
 | SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | ロック解除にパスキーを必須にする | `config.requirePasskey` | A.8.5 |
 | 別の承認キー | `config.requireSeparateApprovalKey` | A.8.2 |
+| チームの分離 | `config.teamIsolation` | A.5.15 |
 | セキュリティ連絡先 | `notice.securityContact` | A.5.24 |
 
 ## 関連ページ

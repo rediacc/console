@@ -768,7 +768,7 @@ def main(argv: list[str]) -> int:
             return refresh(target, args.repo, root, dry_run=args.dry_run)
         return check(target, args.repo, root)
     except ghx.GhError as exc:
-        print("gate_costs: %s" % exc, file=sys.stderr)
+        budget_report.report_gh_failure(exc, "gate_costs", "a drifted gate cost")
         return 1
 
 

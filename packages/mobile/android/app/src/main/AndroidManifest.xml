@@ -22,6 +22,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- rediacc://open?url=<portal page>: the approve page's link into the app (src/shell.ts linkedPage). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rediacc" android:host="open" />
+            </intent-filter>
+
         </activity>
 
         <provider

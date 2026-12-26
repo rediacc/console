@@ -80,6 +80,7 @@ Rediacc 是 ISMS 技术控制措施中的一个组成部分。它并不涵盖所
 | SSH 通行证期限（天） | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | 解锁需要通行密钥 | `config.requirePasskey` | A.8.5 |
 | 独立审批密钥 | `config.requireSeparateApprovalKey` | A.8.2 |
+| 团队隔离 | `config.teamIsolation` | A.5.15 |
 | 安全联系人 | `notice.securityContact` | A.5.24 |
 
 ## 相关内容

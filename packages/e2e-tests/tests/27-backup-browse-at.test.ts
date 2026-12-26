@@ -25,6 +25,7 @@ import {
   unmountRepo,
   workers,
 } from '../src/utils/backup/chunkCliHarness';
+import { registerExactBrowseTests } from '../src/utils/backup/exactBrowseSuite';
 import {
   type BackupManifest,
   type BackupUsage,
@@ -911,5 +912,8 @@ test.describe
           }
         }
       });
+
+      // Last on purpose: a serial suite stops at its first failure, and nothing above depends on these tests.
+      registerExactBrowseTests({ cli: () => cli, worker: () => w1 });
     }
   });

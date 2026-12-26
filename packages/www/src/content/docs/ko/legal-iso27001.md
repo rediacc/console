@@ -80,6 +80,7 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 | SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | 잠금 해제에 패스키 필수 | `config.requirePasskey` | A.8.5 |
 | 별도 승인 키 | `config.requireSeparateApprovalKey` | A.8.2 |
+| 팀 격리 | `config.teamIsolation` | A.5.15 |
 | 보안 담당자 | `notice.securityContact` | A.5.24 |
 
 ## 관련 문서

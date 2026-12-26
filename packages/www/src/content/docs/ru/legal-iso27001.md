@@ -80,6 +80,7 @@ Rediacc это один из компонентов технических ср�
 | Срок действия SSH-пропуска (дни) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Требовать ключ доступа для разблокировки | `config.requirePasskey` | A.8.5 |
 | Отдельный ключ подтверждения | `config.requireSeparateApprovalKey` | A.8.2 |
+| Изоляция команд | `config.teamIsolation` | A.5.15 |
 | Контакт по безопасности | `notice.securityContact` | A.5.24 |
 
 ## Связанные материалы

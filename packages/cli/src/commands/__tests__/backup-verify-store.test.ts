@@ -59,15 +59,16 @@ import { registerBackupStorageCommands } from '../backup-storage.js';
 
 const H = (c: string) => c.repeat(64);
 
-function page(
-  checked: number,
-  nextAfter: string | null,
-  missing: string[] = [],
-  corrupt: string[] = []
-) {
+interface Page {
+  step: number;
+  missing: string[];
+  corrupt: string[];
+}
+
+/** The account's answer about the verify job: how far it is, and the pages with findings. */
+function job(status: string, checked: number, findings: Page[] = [], moreFindings = false) {
   return {
-    subscriptionId: 'sub-1',
-    chunks: { lineageGuid: 'lineage-1', checked, missing, corrupt, nextAfter },
+    job: { id: 'job-1', status, error: null, verify: { checked }, findings, moreFindings },
   };
 }
 
@@ -86,17 +87,17 @@ describe('backup verify --store', () => {
     mockExecute.mockReset();
   });
 
-  it('walks the cursor to the end and merges every page; a clean store exits 0', async () => {
-    mockFetch.mockResolvedValueOnce(page(200, H('a'))).mockResolvedValueOnce(page(5, null));
+  it('starts the job and polls it to the end; a clean store exits 0', async () => {
+    mockFetch.mockResolvedValueOnce(job('queued', 0)).mockResolvedValueOnce(job('done', 205));
     await run(['shop', '--store']);
 
-    expect(mockFetch).toHaveBeenCalledTimes(2);
-    const [path, first] = mockFetch.mock.calls[0] as [string, { method: string; body: unknown }];
-    expect(path).toBe('/account/api/v1/backups/verify');
-    expect(first.method).toBe('POST');
-    expect(first.body).toEqual({ lineageGuid: 'lineage-1', level: 'chunks', after: undefined });
-    const second = mockFetch.mock.calls[1][1] as { body: unknown };
-    expect(second.body).toEqual({ lineageGuid: 'lineage-1', level: 'chunks', after: H('a') });
+    expect(mockFetch.mock.calls).toEqual([
+      [
+        '/account/api/v1/backups/verify',
+        { method: 'POST', body: { lineageGuid: 'lineage-1', level: 'chunks' } },
+      ],
+      ['/account/api/v1/backups/jobs/job-1'],
+    ]);
 
     expect(mockPrint).toHaveBeenCalledWith(
       { lineageGuid: 'lineage-1', checked: 205, missing: [], corrupt: [] },
@@ -110,9 +111,12 @@ describe('backup verify --store', () => {
 
   it('names corrupt and missing hashes and exits 1', async () => {
     mockFetch
-      .mockResolvedValueOnce(page(200, H('a'), [], [H('b')]))
-      .mockResolvedValueOnce(page(3, null, [H('c')], []));
+      .mockResolvedValueOnce(job('running', 200, [{ step: 0, missing: [], corrupt: [H('b')] }]))
+      .mockResolvedValueOnce(job('done', 203, [{ step: 4, missing: [H('c')], corrupt: [] }]));
     await run(['shop', '--store']);
+
+    // The second poll asks only for what the first one did not hand over.
+    expect(mockFetch.mock.calls[1]).toEqual(['/account/api/v1/backups/jobs/job-1?after=0']);
 
     expect(mockPrint).toHaveBeenCalledWith(
       { lineageGuid: 'lineage-1', checked: 203, missing: [H('c')], corrupt: [H('b')] },
@@ -122,23 +126,34 @@ describe('backup verify --store', () => {
     expect(mockRecord).toHaveBeenCalledWith('shop', { kind: 'verify', status: 'mismatch' });
   });
 
-  it('refuses a cursor that does not advance instead of looping', async () => {
-    mockFetch.mockResolvedValue(page(1, H('a')));
-    await expect(run(['shop', '--store'])).rejects.toThrow(/repeated cursor/);
+  it('fetches the findings a finished job has not handed over yet', async () => {
+    mockFetch
+      .mockResolvedValueOnce(job('done', 9, [{ step: 0, missing: [H('a')], corrupt: [] }], true))
+      .mockResolvedValueOnce(job('done', 9, [{ step: 1, missing: [H('b')], corrupt: [] }]));
+    await run(['shop', '--store']);
+
+    expect(mockPrint).toHaveBeenCalledWith(
+      { lineageGuid: 'lineage-1', checked: 9, missing: [H('a'), H('b')], corrupt: [] },
+      'json'
+    );
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
-  it('refuses a server that cycles through cursors (A, B, A) instead of looping', async () => {
-    mockFetch
-      .mockResolvedValueOnce(page(1, H('a')))
-      .mockResolvedValueOnce(page(1, H('b')))
-      .mockResolvedValue(page(1, H('a')));
-    await expect(run(['shop', '--store'])).rejects.toThrow(/repeated cursor a{64}/);
-    expect(mockFetch).toHaveBeenCalledTimes(3);
+  it("prints a failed job's own error and records no verdict", async () => {
+    const failed = job('failed', 0);
+    mockFetch.mockResolvedValueOnce(job('queued', 0)).mockResolvedValueOnce({
+      job: {
+        ...failed.job,
+        error: { message: 'A manifest cannot be read', code: null, status: 409 },
+      },
+    });
+    await expect(run(['shop', '--store'])).rejects.toThrow('A manifest cannot be read');
+    expect(mockPrint).not.toHaveBeenCalled();
+    expect(mockRecord).not.toHaveBeenCalled();
   });
 
   it('a lineage with no stored chunks is neither verified nor exit 0', async () => {
-    mockFetch.mockResolvedValueOnce(page(0, null));
+    mockFetch.mockResolvedValueOnce(job('done', 0));
     await run(['shop', '--store']);
 
     expect(mockSetExitCode).toHaveBeenCalledWith(1);

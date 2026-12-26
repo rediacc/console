@@ -158,6 +158,8 @@ _BUILD_ONLY = frozenset(
         "armed-action-due",
         # A commit landed on the live branch names a still-open box with no investigation row (wl_boxaudit): the tick duty of the plan the branch builds. Kept by the development tree, which builds the plans and commits each verified unit with its box ticked; parked in the landing tree on purpose, whose role is to babysit the PR to green and merge it ("finish, don't start"), so a tick owed there is carried by the development tree's next commit rather than started from the landing tree (e8e49cc0.2).
         "plan-box-owed",
+        # A `Trigger:` box whose deciding boxes are ticked and whose trigger nothing recorded (PLAN-box-lease-binding.md D6): the tick duty of the plan the branch builds, beside plan-box-owed.
+        "contingency-verdict-due",
         # Box ticks finished writers reported, their commits landed (wl_planbox's pending-tick queue): the same tick duty as plan-box-owed, applied with `worklist.py --apply-ticks`.
         "ready-ticks",
         # Box ticks a landing kept in that queue, refused by `--apply-ticks` (an investigation owed, a plan or commit not found; worklist #a43284ad): the same tick duty, settled by re-investigating the box or ticking it by hand.

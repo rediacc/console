@@ -1,6 +1,6 @@
 ---
 title: Single Sign-On and Linked Accounts
-description: Sign in with Google, GitHub, Microsoft or GitLab, link those accounts to one Rediacc account, and how sessions stay bound to one organization.
+description: Sign in with Google, GitHub, Microsoft or GitLab, or through SAML or LDAP on a self-hosted server, link accounts, and how sessions stay bound to one organization.
 category: Guides
 tags:
   - account
@@ -24,6 +24,21 @@ proofs:
   - id: org-gate
     ref: private/account/src/middleware/org-gate.ts#orgGate
     hash: 6e952bccac54
+  - id: saml-service
+    ref: private/account/src/services/identity/saml.service.ts#SamlService
+    hash: 047bd93fe178
+  - id: ldap-service
+    ref: private/account/src/services/identity/ldap.service.ts#LdapService
+    hash: 1509a7c23bc4
+  - id: ldap-route
+    ref: private/account/src/routes/ldap.ts#ldapRoute
+    hash: 84bc600dac02
+  - id: deployment-scope
+    ref: private/account/src/services/identity/deployment-scope.ts#ofThisDeployment
+    hash: e9c4fa2c686b
+  - id: org-connection
+    ref: private/account/src/routes/org-identity.ts#orgIdentityRoute
+    hash: 'd92e2eb2b7bd'
 ---
 
 # Single Sign-On and Linked Accounts
@@ -75,3 +90,44 @@ Every session belongs to one organization, chosen at sign-in. With several organ
 - A session the server revoked answers 401 `SESSION_REBIND`. Sessions created before this binding existed sign in once more.
 
 The CLI turns these answers into plain messages. After one, `rdc auth login` signs in again, or the login URL in the message is used, and the command is repeated.
+
+## Single sign-on of an organization
+<!-- proof: org-connection -->
+
+On the Rediacc cloud, an organization can sign its people in through its own OpenID Connect provider. Single sign-on is part of the plans from Professional up.
+
+1. An owner or admin opens **Single sign-on** in the portal and enters the issuer, the client ID and the client secret of the provider.
+2. The login URL name on the same page sets the address where people sign in, `/account/login/<name>`.
+
+The page also verifies the domains of the organization through a TXT record. SCIM, on the plans from Business up, lets the identity provider add and remove members. Its tokens are made through the API, since the portal has no page for them yet.
+
+## SAML and LDAP on a self-hosted server
+<!-- proof: saml-service, ldap-service, ldap-route -->
+
+A [self-hosted server](/en/docs/on-premise) can sign people in through the company's own SAML provider or LDAP directory. The Rediacc cloud offers neither, and a self-hosted server offers no social sign-in. Single sign-on is part of the plans from Professional up.
+
+The server reads the settings for both from its environment variables. If only some of the required variables are set, the server does not start, and the log names what is missing. The compose file from `rdc server install` does not pass these variables on, so each one in use is added to the `environment` list of its `web` service.
+
+**SAML** needs `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` and `PUBLIC_SITE_URL`. The login page then shows a button that leads to the provider. The provider is set up with these values:
+
+| Setting at the provider | Value |
+|---|---|
+| Entity ID (audience) | `https://<server>/account/api/v1/auth/saml` |
+| Address for the answer (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |
+| Signature | The assertion is signed, not only the response |
+| Name ID | Persistent. An email address or a transient ID is refused. |
+| Attribute | The email address, as `email` or `mail` |
+
+**LDAP** needs `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` and `LDAP_BASE_DN`. The connection is always encrypted: `ldaps://`, or `ldap://` with `LDAP_START_TLS=true`. `LDAP_CA_CERT` names a private certificate authority, and `LDAP_USER_FILTER` replaces the search filter. It must contain `{username}`, or the server does not start. The sign-in is a request, `POST /account/api/v1/auth/ldap/login` with `username` and `password`. The login page has no form for it.
+
+The rules are the same for both:
+
+- Only members of the server's organization sign in, so a new person is invited first.
+- The first sign-in matches the email address from the provider or directory to a member. People must not be able to change that address there themselves.
+- Later sign-ins go by the permanent ID, so a new name or email address changes nothing.
+- The session ends 12 hours after sign-in, and [the credential lock](/en/docs/single-sign-on#the-credential-lock) applies.
+
+## Identities belong to one server
+<!-- proof: deployment-scope -->
+
+A self-hosted server gives itself an id at its first SAML or LDAP sign-in, and every identity linked there carries it. An identity from the Rediacc cloud never signs anybody in on a self-hosted server, and the other way round, even where both use the same identity provider. A person who uses both has two separate accounts.

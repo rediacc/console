@@ -39,6 +39,8 @@ describe('registry entries of the existing knobs (R2)', () => {
         'config.requirePasskey',
         'config.requireSeparateApprovalKey',
         'notice.securityContact',
+        // C4: team isolation of PLAN-config-modes D7, on config_org_settings
+        'config.teamIsolation',
         // T1: the org-wide 2FA requirement of D4 and its grace, on org_security_settings
         'identity.twoFactorRequired',
         'identity.twoFactorGraceDays',
@@ -92,11 +94,27 @@ describe('registry entries of the existing knobs (R2)', () => {
     expect(ceremonies.map((s) => s.key).sort(byText)).toEqual([
       'config.requirePasskey',
       'config.requireSeparateApprovalKey',
+      'config.teamIsolation',
       'notice.securityContact',
     ]);
     for (const s of ceremonies) {
       expect(s.levels, s.key).toBeUndefined();
       expect(s.apply.mode === 'ceremony' && s.apply.fixLink, s.key).toMatch(/^\/account\/\S+$/);
+    }
+  });
+
+  it('team isolation (C4) is a ceremony on the org settings row, and only `on` is as strict as `on`', () => {
+    const s = getSecuritySetting('config.teamIsolation');
+    if (!s) throw new Error('config.teamIsolation is not registered');
+    expect(s.storage).toEqual({ table: 'config_org_settings', columns: ['team_isolation'] });
+    expect(s.apply).toEqual({
+      mode: 'ceremony',
+      fixLink: '/account/config-storage/isolation',
+    });
+    expect(stricterOrEqual(s.direction, 'on', 'off')).toBe(true);
+    // The states of a ceremony under way are not isolation yet.
+    for (const state of ['off', 'migrating', 'reverting']) {
+      expect(stricterOrEqual(s.direction, state, 'on'), state).toBe(false);
     }
   });
 

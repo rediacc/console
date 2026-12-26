@@ -35,7 +35,17 @@ export const DORA_THRESHOLD_KEYS = [
 ] as const;
 export type DoraThresholdKey = (typeof DORA_THRESHOLD_KEYS)[number];
 
-export const doraAssessmentInputs = z.object({
+/** The choices of Annex I field 4.1, the high-level classification of root causes. */
+export const DORA_ROOT_CAUSES = [
+  'malicious actions',
+  'process failure',
+  'system failure / malfunction',
+  'human error',
+  'external event',
+] as const;
+
+/** Strict: a misspelt criterion is refused, never dropped as if it had not been answered. */
+export const doraAssessmentInputs = z.strictObject({
   /** Art. 6: the incident affected critical services (6(c): successful, malicious, unauthorised access). */
   art6_critical_services: doraFact.optional(),
   /** Art. 9(1): clients, financial counterparts and transactions affected (Art. 1). */
@@ -52,6 +62,8 @@ export const doraAssessmentInputs = z.object({
   art9_5b_malicious_access: doraFact.optional(),
   /** Art. 9(6): economic impact (Art. 7). */
   art9_6_economic: doraFact.optional(),
+  /** Field 4.1, by which Art. 8(2) groups recurring incidents. It meets no threshold. */
+  root_causes: z.array(z.enum(DORA_ROOT_CAUSES)).max(DORA_ROOT_CAUSES.length).optional(),
 });
 export interface DoraAssessmentInputs {
   art6_critical_services?: DoraFact | undefined;
@@ -62,6 +74,7 @@ export interface DoraAssessmentInputs {
   art9_5a_data_losses?: DoraFact | undefined;
   art9_5b_malicious_access?: DoraFact | undefined;
   art9_6_economic?: DoraFact | undefined;
+  root_causes?: (typeof DORA_ROOT_CAUSES)[number][] | undefined;
 }
 
 export type Art81Reason = 'malicious_access' | 'two_thresholds';
@@ -124,6 +137,8 @@ export function recurringNonMajor(
   const end = new Date(now);
   const start = new Date(end);
   start.setUTCMonth(start.getUTCMonth() - WINDOW_MONTHS);
+  // A day the earlier month does not have counts from that month's last day.
+  if (start.getUTCDate() !== end.getUTCDate()) start.setUTCDate(0);
   const byCause = new Map<string, string[]>();
   for (const r of rows) {
     if (r.major || !r.rootCause) continue;

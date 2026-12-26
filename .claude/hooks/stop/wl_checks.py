@@ -7678,6 +7678,30 @@ def _stop_landed_work(ns):
             % (type(exc).__name__, str(exc)[:120]),
         )
 
+    # A CONTINGENCY VERDICT IS OWED (PLAN-box-lease-binding.md D6): the deciding boxes of a `Trigger:` box are ticked and no `trigger` row says whether it fired, so the box stays held with nobody asked.
+    try:
+        import wl_boxready
+
+        _cv = wl_boxready.verdicts_due(root, me8)
+        if _cv:
+            vadd(
+                "contingency-verdict-due",
+                False,
+                M.V_CONTINGENCY_VERDICT_DUE
+                % {
+                    "n": len(_cv),
+                    "rows": "\n".join("  %s\n    %s" % (line, cmd) for _k, line, cmd in _cv[:8]),
+                },
+                subject=sorted(k for k, _l, _c in _cv),
+            )
+    except Exception as exc:
+        vadd(
+            "contingency-verdict-due",
+            False,
+            "THIS IS A HOOK BUG: the contingency-verdict-due check failed: %s: %s"
+            % (type(exc).__name__, str(exc)[:120]),
+        )
+
     pstate, pahead, pref = wl_ci.publish_divergence(root)
     if pstate == "stale-local":
         vadd("stale-local", False, M.V_STALE_LOCAL % (pref, pahead))

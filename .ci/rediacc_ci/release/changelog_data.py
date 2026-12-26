@@ -2,7 +2,7 @@
 
 Runs before `astro build` (chained in the www `build` script, since `ignore-scripts=true` also skips npm pre-scripts) and writes `packages/www/.astro/changelog.generated.json`, a gitignored file the page imports. The file lists every version with a GitHub Release, newest first, plus `APP_VERSION` on top when it is a real version not yet published. Each entry carries its groups from `cli/v<V>/release-notes.json` on the releases origin (`null` when the version has no notes file, which the page renders as "No customer notes recorded for this version") and its stable marker from `cli/stable/history.json` (D9): the oldest promoted version at or above it.
 
-A failed fetch fails the build, the rule `downloads.astro` follows: an absent object (HTTP 404) is a state, any other failure is an error. With no `APP_VERSION` (the CI www build) only the published versions are listed.
+A failed fetch fails the build, the rule `downloads.astro` follows: an absent object (HTTP 404) is a state, any other failure is an error. A failure that can clear in seconds (no connection, a timeout, 408, 429 or 5xx) is asked again within the budget of `rediacc_ci.core.upstream` first. With no `APP_VERSION` (the CI www build) only the published versions are listed.
 """
 
 from __future__ import annotations
@@ -14,7 +14,9 @@ import re
 import subprocess
 import sys
 import typing
+import urllib.parse
 
+from rediacc_ci.core import upstream
 from rediacc_ci.well_known import GH_API_BASE, GH_ORIGIN, GH_REPO, RELEASES_ORIGIN
 
 SELF = "rediacc_ci.release.changelog_data"
@@ -57,6 +59,35 @@ def http_fetch(token: str | None = None) -> Fetch:
         return int(code), body
 
     return fetch
+
+
+def retrying(fetch: Fetch) -> Fetch:
+    """`fetch` with the shared retry budget. The last failure is reported as the bare `fetch` reports it: an HTTP status is returned, a transport failure raises."""
+
+    def again(url: str) -> tuple[int, str]:
+        parts = urllib.parse.urlsplit(url)
+        last: tuple[int, str] | ChangelogError = ChangelogError(url)
+
+        def once() -> upstream.Answer[tuple[int, str]] | upstream.Failure:
+            nonlocal last
+            try:
+                last = fetch(url)
+            except ChangelogError as exc:
+                last = exc
+                return upstream.Failure("no connection", retry=True)
+            status = last[0]
+            if status in (408, 429) or status >= 500:
+                return upstream.Failure("HTTP %d" % status, retry=True, status=status)
+            return upstream.Answer(last)
+
+        try:
+            return upstream.retry("GET %s%s" % (parts.netloc, parts.path), parts.netloc, SELF, once)
+        except upstream.NotComparedError:
+            if isinstance(last, ChangelogError):
+                raise last from None
+            return last
+
+    return again
 
 
 def _json(url: str, status: int, text: str) -> typing.Any:
@@ -178,7 +209,7 @@ def main(argv: list[str]) -> int:
     origin = (os.environ.get("RELEASES_ORIGIN") or RELEASES_ORIGIN).rstrip("/")
     repo = os.environ.get("GITHUB_REPOSITORY") or GH_REPO
     try:
-        doc = build(os.environ.get("APP_VERSION"), http_fetch(token), repo, origin)
+        doc = build(os.environ.get("APP_VERSION"), retrying(http_fetch(token)), repo, origin)
     except ChangelogError as exc:
         print("%s: %s" % (SELF, exc), file=sys.stderr)
         return 1

@@ -12,11 +12,12 @@ import {
 } from '../services/forensics/declare.js';
 import {
   assertSameIncident,
+  changedIncidentView,
   type ExportResult,
   exportIncident,
   incidentDetailLines,
   incidentListLines,
-  withClocks,
+  incidentView,
 } from '../services/forensics/incident.js';
 import { childMachineSteps } from '../services/forensics/machine-steps.js';
 import { type ExportedReport, exportReport } from '../services/forensics/report.js';
@@ -44,7 +45,8 @@ export async function runIncidentStatus(
     else outputService.print(incidentListLines(incidents));
     return;
   }
-  const view = withClocks(await deps.client.findIncident(id), deps.now());
+  const incident = await deps.client.findIncident(id);
+  const view = await incidentView(deps.client, incident, deps.now());
   if (json) outputService.print(view, 'json');
   else outputService.print(incidentDetailLines(view));
 }
@@ -177,7 +179,8 @@ export async function runIncidentDeclare(
   const result = await declareIncident(ref, options, deps);
   if (result.retry !== null) setExitCode(1);
   if (getOutputFormat() === 'json') {
-    outputService.print({ ...result, incident: withClocks(result.incident, deps.now()) }, 'json');
+    const view = await changedIncidentView(deps.client, result.incident, deps.now());
+    outputService.print({ ...result, incident: view }, 'json');
   } else {
     printDeclare(result);
   }
@@ -207,9 +210,9 @@ export async function runIncidentClose(
   deps: IncidentDeps = defaultDeps()
 ): Promise<void> {
   const incident = await deps.client.findIncident(id);
-  const closed = withClocks(await deps.client.closeIncident(incident.id), deps.now());
+  const closed = await deps.client.closeIncident(incident.id);
   if (getOutputFormat() === 'json') {
-    outputService.print(closed, 'json');
+    outputService.print(await changedIncidentView(deps.client, closed, deps.now()), 'json');
     return;
   }
   outputService.success(t('incident.closed', { id: closed.id, at: closed.releaseAt ?? '' }));

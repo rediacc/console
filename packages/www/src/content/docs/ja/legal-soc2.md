@@ -79,6 +79,7 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 | SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | ロック解除にパスキーを必須にする | `config.requirePasskey` | CC6.1 |
 | 別の承認キー | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| チームの分離 | `config.teamIsolation` | CC6.1, CC6.3 |
 | セキュリティ連絡先 | `notice.securityContact` | CC7.3 |
 
 ## 関連ページ

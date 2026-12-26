@@ -748,8 +748,95 @@ def tracking_items(items, live_agents) -> list:
 LAND_WORKER_PREFIX = "land:"
 
 
+# ---- contingency boxes (PLAN-box-lease-binding.md D6) ----------------------------------
+
+# The `Skip.state` of each hold a `Trigger:` box can carry: no row yet, a measured trigger that did not fire (the lead ticks it with no commit), a fired one whose text names a ruling.
+CONTINGENT = "CONTINGENT"
+NOT_FIRED = "NOT-FIRED"
+OPERATOR = "OPERATOR"
+_RULING_RE = re.compile(r"\brulings?\b", re.IGNORECASE)
+
+
+def trigger_rows(root) -> dict:
+    """{(plan basename, sig): the newest `trigger` row} of the box progress ledger."""
+    import wl_planbox as PB
+
+    return PB.newest_triggers(PB.read_progress(root))
+
+
+def trigger_hold(block: str, base: str, sig: str, rows) -> tuple[str, str]:
+    """(state, why) of the hold a box's `Trigger:` sub-line puts on it, ("", "") when it states none or its trigger is recorded as fired and names no ruling. `base` is the plan's file name, `rows` `trigger_rows`."""
+    import wl_plandeps as D
+
+    condition = D.box_trigger(block)
+    if not condition:
+        return "", ""
+    row = (rows or {}).get((base, sig))
+    if row is None:
+        return CONTINGENT, "contingency: trigger not recorded (%s)" % condition
+    if row.get("state") != "fired":
+        return NOT_FIRED, "contingency did not fire (%s): the lead ticks it with no commit" % (
+            row.get("ref") or "?"
+        )
+    if _RULING_RE.search(condition) or _RULING_RE.search((block or "").split("\n", 1)[0]):
+        return OPERATOR, "contingency fired (%s): waits on an operator ruling" % (
+            row.get("ref") or "?"
+        )
+    return "", ""
+
+
+def _ref_ticked(root, plan_text: str, ref: str) -> bool | None:
+    """Whether the deciding box `ref` names is ticked: a same-plan id, `PLAN-y.md#T3`, or `PLAN-y.md` for all of it. None when the ref names no box (a measurement name such as M1)."""
+    import wl_planbox as PB
+    import wl_plandeps as D
+
+    name, _, task = ref.partition("#")
+    if name.startswith("PLAN-"):
+        resolved = PB.resolve_plan(root, name)
+        if resolved is None:
+            return None
+        boxes = D.plan_boxes(resolved[1])
+        if not task:
+            return bool(boxes) and all(b.done for b in boxes)
+    else:
+        boxes, task = D.plan_boxes(plan_text), name
+    found = next((b for b in boxes if task in (b.id, b.sig)), None)
+    return None if found is None else found.done
+
+
+def verdicts_due(root, me="") -> list[tuple[str, str, str]]:
+    """[(key, line, command)] of every open `Trigger:` box of the Promoted plans whose deciding boxes (the box refs its condition names) are all ticked while no `trigger` row records whether it fired."""
+    import wl_plandeps as D
+
+    rows = trigger_rows(root)
+    out = []
+    for rel in _promoted(root):
+        text = _read(root, rel)
+        if text is None or "Trigger:" not in text:
+            continue
+        base = pathlib.Path(rel).name
+        for box in _open_boxes(rel, text):
+            condition = D.box_trigger(box.block)
+            if not condition or (base, box.sig) in rows:
+                continue
+            states = [_ref_ticked(root, text, r) for r in D.clause_refs(condition) if r != box.id]
+            known = [s for s in states if s is not None]
+            if not known or not all(known):
+                continue
+            out.append(
+                (
+                    "%s#%s" % (base, box.sig),
+                    "%s#%s %s: %s" % (rel, box.sig, box.id, condition),
+                    "worklist.py --box-trigger %s %s %s <fired|not-fired> <kind>:<token> -- '<note>' --write"
+                    % (str(me or "")[:8] or "<me>", rel, box.sig),
+                )
+            )
+    return out
+
+
 def ready_key(root, items=(), live_agents=(), bindings=None, me="") -> str | None:
-    """The sha256 the ready verdict of the Promoted queue is kept under (READY_VERDICT_FILE), or None when git does not read HEAD (nothing is kept then). It signs everything `ready_boxes` reads with its default plans, graph and probe: every entry of the plan folders (QUEUE.md included) and agent/INDEX.md and the investigation ledger by name, size and mtime; the `tracking_items` (id and text); the binding rows; `me`, which the skip lines carry; and for the three `Needs:` probes HEAD, its tree, the upstream's sha, the bench deploy records, the vm:check receipt folder and the proof map; and `code_stamp`. Commits, trees and ancestry under a sha never change, so these cover the probes' git reads."""
+    """The sha256 the ready verdict of the Promoted queue is kept under (READY_VERDICT_FILE), or None when git does not read HEAD (nothing is kept then). It signs everything `ready_boxes` reads with its default plans, graph and probe: every entry of the plan folders (QUEUE.md included) and agent/INDEX.md, the investigation ledger and the box progress ledger by name, size and mtime; the `tracking_items` (id and text); the binding rows; `me`, which the skip lines carry; and for the three `Needs:` probes HEAD, its tree, the upstream's sha, the bench deploy records, the vm:check receipt folder and the proof map; and `code_stamp`. Commits, trees and ancestry under a sha never change, so these cover the probes' git reads."""
+    import wl_planbox as PB
     import wl_plandeps as D
     import wl_planrec as R
 
@@ -774,6 +861,7 @@ def ready_key(root, items=(), live_agents=(), bindings=None, me="") -> str | Non
             [[folder, stat_rows(where / folder)] for folder in D.PLAN_DIRS],
             file_row(where / D.INDEX_REL),
             file_row(R.investigation_path(where)),
+            file_row(PB.progress_path(where)),
             tracked,
             bound,
             str(me or ""),
@@ -930,6 +1018,7 @@ def ready_boxes(
             busy.append(("%s (a live writer's plan)" % base, tuple(owns.globs)))
     leases = lease_files(root)
     clear = writer_clear(root)
+    triggers = trigger_rows(root)
     if probe is None:
         probe = default_probe(root)
     ready: list[ReadyBox] = []
@@ -951,6 +1040,10 @@ def ready_boxes(
                 skipped.append(
                     Skip(rel, box.sig, box.id, why_bound, str((brow or {}).get("state") or ""))
                 )
+                continue
+            state, why = trigger_hold(box.block, base, box.sig, triggers)
+            if why:
+                skipped.append(Skip(rel, box.sig, box.id, why, state))
                 continue
             if post_merge(box.block):
                 skip("post-merge")

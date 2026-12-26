@@ -54,6 +54,8 @@ export interface RegimeClockInput {
   now: Date;
   /** Regime-specific settings, already validated by `incidentSettings` or `orgSettings`. */
   settings?: Record<string, unknown>;
+  /** The org's settings as they stand now; they can only make a deadline stricter. */
+  orgSettings?: Record<string, unknown>;
 }
 
 export interface RegimeClock {

@@ -48,6 +48,7 @@ import {
   ForensicsClient,
   type ForensicsFetch,
   type IncidentRecord,
+  type IncidentRegime,
 } from '../../services/forensics/client.js';
 import { runForensicsVerify } from '../forensics.js';
 import { runIncidentExport, runIncidentStatus } from '../incident.js';
@@ -76,10 +77,13 @@ const record = (over: Partial<IncidentRecord> = {}): IncidentRecord => ({
 
 const INCIDENTS = [record(), record({ id: 'inc-bbbb2222', status: 'closed' })];
 
+const NIS2: IncidentRegime = { id: 'nis2', name: 'NIS2', clocks: [], submissions: [] };
+
 interface Served {
   files: Record<string, Buffer>;
   keys: { machineId: string; subscriptionId: string; publicKey: string }[];
   incidents?: IncidentRecord[];
+  regimes?: IncidentRegime[];
 }
 
 const DEFAULT_SERVED: Served = {
@@ -110,7 +114,10 @@ function rawAnswer(served: Served, path: string): unknown {
 function client(served: Served = DEFAULT_SERVED) {
   const calls: string[] = [];
   const incidents = served.incidents ?? INCIDENTS;
-  const answer = (path: string): unknown => {
+  const regimes = served.regimes ?? [NIS2];
+  const answer = (path: string): unknown =>
+    path.endsWith('/regimes') ? { regimes } : evidence(path);
+  const evidence = (path: string): unknown => {
     if (path.endsWith('/incidents')) return { incidents };
     if (path.endsWith('/investigations')) return { id: 'inv-1' };
     if (path.includes('/timeline'))
@@ -193,6 +200,35 @@ describe('incident status', () => {
     const late = { client: client().deps.client, now: () => new Date('2026-11-26T00:00:00.000Z') };
     await runIncidentStatus('inc-aaaa1111', late);
     expect(String(m.print.mock.calls[0]?.[0])).toContain('"state":"overdue"');
+  });
+
+  it('prints the clocks of every regime, and no NIS2 clock once the incident left NIS2', async () => {
+    const dora: IncidentRegime = {
+      id: 'dora',
+      name: 'DORA',
+      clocks: [
+        {
+          stage: 'initial',
+          label: 'Initial notification',
+          strictDue: '2026-11-25T09:00:00.000Z',
+          anchor: 'awareness',
+          state: 'due_soon',
+        },
+      ],
+      submissions: [],
+    };
+    const text = async (regimes: IncidentRegime[]) => {
+      m.print.mockClear();
+      await runIncidentStatus('inc-aaaa', client({ ...DEFAULT_SERVED, regimes }).deps);
+      return String(m.print.mock.calls[0]?.[0]);
+    };
+    const both = await text([NIS2, dora]);
+    expect(both).toContain('incident.clockEarlyWarning');
+    expect(both).toContain('incident.clockRegime {"regime":"DORA","label":"Initial notification"');
+    const only = await text([dora]);
+    expect(only).not.toContain('incident.clockEarlyWarning');
+    expect(only).toContain('incident.clockRegime');
+    expect(await text([NIS2])).not.toContain('incident.clockRegime');
   });
 
   it('refuses an unknown id and an ambiguous prefix', async () => {

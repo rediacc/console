@@ -1,0 +1,71 @@
+{
+  "command": "repo exact-browse disable",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-exact-browse-disable.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-exact-browse-disable.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "remove-choice",
+      "titleKey": "console.animations.cmd.repo-exact-browse-disable.steps.remove-choice.title",
+      "detailKey": "console.animations.cmd.repo-exact-browse-disable.steps.remove-choice.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "remove-key",
+      "titleKey": "console.animations.cmd.repo-exact-browse-disable.steps.remove-key.title",
+      "detailKey": "console.animations.cmd.repo-exact-browse-disable.steps.remove-key.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-exact-browse-disable.badge.disabled",
+      "summaryKey": "console.animations.cmd.repo-exact-browse-disable.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-exact-browse-disable.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet prints one JSON answer and no step events for this verb (private/renet/cmd/renet/repository_toc_keyring.go), so the machine leg has only the executor renet_run timing",
+    "no error_code on a failed step, so the failure frame cannot name a cause",
+    "without a ref the verb runs repository_exact_browse_disable_all, which reports every repository only at the end"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-exact-browse.ts:75",
+      "packages/cli/src/commands/repo-exact-browse.ts:104",
+      "private/renet/cmd/renet/repository_toc_keyring.go:201",
+      "private/renet/cmd/renet/repository_toc_keyring.go:219",
+      "private/renet/pkg/functions/commands/repository.go:1408",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:471",
+      "packages/cli/src/services/executor/local-executor-provision.ts:64",
+      "packages/cli/src/services/executor/local-executor-provision.ts:84",
+      "packages/cli/src/services/executor/command-kind-session.ts:45"
+    ]
+  }
+}

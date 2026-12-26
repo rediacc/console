@@ -7,7 +7,7 @@ order: 2
 language: en
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "b645219f5d5a4d15"
+sourceHash: "c4042d2e764baf8d"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -4239,6 +4239,108 @@ rdc repo import-check [options]
 | `-m, --machine <name>` | {{t:cli.commands.repo.importCheck.optionMachine}} | {{t:cliReference.optionLabels.no}} | - |
 | `--path <dir>` | {{t:cli.commands.repo.importCheck.optionPath}} | {{t:cliReference.optionLabels.no}} | - |
 | `--to <machine>` | {{t:cli.commands.repo.importCheck.optionTo}} | {{t:cliReference.optionLabels.no}} | - |
+
+
+<a id="cli-local-repo-exact-browse"></a>
+### 6.43 exact-browse
+
+{{t:cli.commands.repo.exactBrowse.description}}
+
+<a id="cli-local-repo-exact-browse-enable"></a>
+#### enable
+
+{{t:cli.commands.repo.exactBrowse.enable.description}}
+
+```bash
+rdc repo exact-browse enable <ref> [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+| `--skip-router-restart` | {{t:cli.options.skipRouterRestart}} | {{t:cliReference.optionLabels.no}} | - |
+
+<a id="cli-local-repo-exact-browse-enable-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- turn exact browse on
+- make the backup file list exact
+- the backup listing does not match the restored files
+- list exactly what a backup contains
+- exact file list for snapshots
+
+**{{t:cliReference.cardLabels.for}}**
+
+- turn exact browse on
+- make the backup file list exact
+
+**{{t:cliReference.cardLabels.notFor}}**
+
+- the files of a backup should be listed now {{t:cliReference.cardLabels.useInstead}}: [`rdc backup browse`](#cli-local-backup-browse)
+
+
+<a id="cli-local-repo-exact-browse-disable"></a>
+#### disable
+
+{{t:cli.commands.repo.exactBrowse.disable.description}}
+
+```bash
+rdc repo exact-browse disable [ref] [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-m, --machine <name>` | {{t:cli.commands.repo.machineOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+| `--skip-router-restart` | {{t:cli.options.skipRouterRestart}} | {{t:cliReference.optionLabels.no}} | - |
+
+<a id="cli-local-repo-exact-browse-disable-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- turn exact browse off
+- remove the disk key from kernel memory
+- stop exact backup file lists
+- turn exact browse off on the whole machine
+- go back to the normal backup file list
+
+**{{t:cliReference.cardLabels.for}}**
+
+- turn exact browse off
+- remove the disk key from kernel memory
+
+
+<a id="cli-local-repo-exact-browse-status"></a>
+#### status
+
+{{t:cli.commands.repo.exactBrowse.status.description}}
+
+```bash
+rdc repo exact-browse status [ref] [options]
+```
+
+| {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-m, --machine <name>` | {{t:cli.commands.repo.machineOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+| `--skip-router-restart` | {{t:cli.options.skipRouterRestart}} | {{t:cliReference.optionLabels.no}} | - |
+
+<a id="cli-local-repo-exact-browse-status-card"></a>
+
+**{{t:cliReference.cardLabels.questions}}**
+
+- is exact browse on
+- is the disk key still in memory
+- which repositories have exact browse on
+- where does the backup file list come from
+- exact browse status
+
+**{{t:cliReference.cardLabels.for}}**
+
+- is exact browse on
+- is the disk key still in memory
 
 
 ---

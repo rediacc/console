@@ -18,7 +18,7 @@ Config storage is built so that a compromise of the server's stored data does no
 
 Stored configs stay confidential against a compromise of the server: it holds no organization key, no unlock secret and no private key. Every config is bound to its store, team and version, so the server cannot swap or alter one undetected.
 
-By default, teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read. [Team isolation](/en/docs/config-storage#team-isolation) gives each team its own key.
+By default, teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read. With [team isolation](/en/docs/config-storage#team-isolation), each team has its own key; moving an organization to it is not available in this version.
 
 ## What no design can stop
 

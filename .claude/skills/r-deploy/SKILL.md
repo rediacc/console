@@ -139,6 +139,8 @@ The repo's model is fix-forward (run `release:local` again, or merge the correct
 
 A D1 migration is not undone by a Worker rollback. Migrations here only add; a destructive one needs an operator decision before it ships, and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.backup_d1` exports the database first.
 
+**Before any restore of an account database** (a time-travel bookmark, `d1_recover apply`, an import), `CONFIG_OBJECT_SWEEP` of that region is taken out of its wrangler file and the Worker is deployed once. The restore brings rows back and no stored contents, so a sweep that runs afterwards could delete contents that the restored rows still need. It is switched on again only after the configs of that region have been opened once.
+
 ## 7. Report
 
 State, per region: Worker name, the `Current Version ID`, whether migrations applied (and which), and the verification result. Name anything that was skipped.

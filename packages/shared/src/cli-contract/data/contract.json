@@ -1,5 +1,5 @@
 {
-  "version": "711c2c557c3bc085",
+  "version": "92d09342a50b1d04",
   "languages": [
     "en"
   ],
@@ -16084,6 +16084,285 @@
       "timeoutMs": 300000,
       "repoArg": "ref",
       "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "exact-browse",
+        "disable"
+      ],
+      "pathKey": "repo exact-browse disable",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.exactBrowse.disable.description",
+      "label": "Turn exact browse off for a repository and remove its encryption key from kernel memory at once. With -m and no repository, this happens for every repository on the machine. The command fails if a key is still there afterwards.",
+      "summaryKey": "commands.repo.exactBrowse.disable.descriptionShort",
+      "summary": "Turn exact browse off for a repository, or for all with -m",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.machineOption",
+          "label": "Target machine name"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "ref",
+            "machine"
+          ],
+          "required": true
+        }
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "exact-browse",
+        "enable"
+      ],
+      "pathKey": "repo exact-browse enable",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.exactBrowse.enable.description",
+      "label": "Turn exact browse on for a repository. The command first shows what this means for the encryption key and asks to confirm; use --yes in scripts. It takes effect at the next mount.",
+      "summaryKey": "commands.repo.exactBrowse.enable.descriptionShort",
+      "summary": "Turn exact browse on for a repository",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "exact-browse",
+        "status"
+      ],
+      "pathKey": "repo exact-browse status",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.exactBrowse.status.description",
+      "label": "Show whether exact browse is on, whether the key is in kernel memory, whether the machine's cryptsetup is new enough, and where the file list of the next backup will come from. With -m and no repository, lists every repository on the machine that has it on.",
+      "summaryKey": "commands.repo.exactBrowse.status.descriptionShort",
+      "summary": "Show whether exact browse is on",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.machineOption",
+          "label": "Target machine name"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "ref",
+            "machine"
+          ],
+          "required": true
+        }
+      ],
+      "output": {
+        "primaryKey": "repository",
+        "columns": [
+          "repository",
+          "guid",
+          "enabled",
+          "keyActive",
+          "cryptsetupOk",
+          "listingSource"
+        ]
+      },
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,

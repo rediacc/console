@@ -46,6 +46,21 @@ class OriginsTest {
         assertNull(Origins.deepLink("https://rediacc.example.com:8443/account/%2E%2E/other", origin))
         assertNull(Origins.deepLink("http://rediacc.example.com:8443/account/", origin))
     }
+
+    @Test
+    fun appLinkNamesAnHttpsPortalPageOfAnyServer() {
+        val page = "https://rediacc.example.com:8443/account/approve/r1"
+        val server = "rediacc://open?url=https%3A%2F%2Frediacc.example.com"
+        assertEquals(page, Origins.appLink("$server%3A8443%2Faccount%2Fapprove%2Fr1"))
+        assertNull(Origins.appLink(null))
+        assertNull(Origins.appLink(page))
+        assertNull(Origins.appLink("rediacc://auth-callback?code=1"))
+        assertNull(Origins.appLink("rediacc://open"))
+        assertNull(Origins.appLink("rediacc://open?url=http%3A%2F%2Frediacc.example.com%2Faccount%2Fapprove%2Fr1"))
+        assertNull(Origins.appLink("$server%2Fother"))
+        assertNull(Origins.appLink("$server%2Faccount%2F..%2Fother"))
+        assertNull(Origins.appLink("rediacc://open?url=%zz"))
+    }
 }
 
 class RpIdsTest {

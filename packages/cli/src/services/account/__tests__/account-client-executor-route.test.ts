@@ -87,6 +87,7 @@ import { withExecutorPrincipal } from '../executor-principal.js';
 import { recordTrustedIdentity } from '../machine-identity.js';
 
 const fetchMock = vi.fn();
+const JOB_ID = '3f0c1f5e-8a3f-4b0e-9d37-0d6f7c2b1a90';
 let answers: Response[] = [];
 
 function json(body: unknown, status = 200): Response {
@@ -254,14 +255,23 @@ describe('inside a container dispatch: each served backup caller', () => {
   });
 
   it('backup verify --store (runStoreVerify)', async () => {
-    answers.push(json({ chunks: { checked: 1, missing: [], corrupt: [], nextAfter: null } }));
+    const job = { id: JOB_ID, error: null, verify: { checked: 1 }, moreFindings: false };
+    const findings = [{ step: 0, missing: ['h1'], corrupt: [] }];
+    answers.push(json({ job: { ...job, status: 'running', findings } }, 202));
+    answers.push(json({ job: { ...job, status: 'done', findings: [] } }));
     await inDispatch(() => runStoreVerify(LINEAGE));
-    expectExecutorRequest(sent(), 'POST', 'backups/verify');
-    expect(sent().body).toEqual({ lineageGuid: LINEAGE, level: 'chunks' });
+    expectExecutorRequest(sent(0), 'POST', 'backups/verify');
+    expect(sent(0).body).toEqual({ lineageGuid: LINEAGE, level: 'chunks' });
+    expectExecutorRequest(sent(1), 'GET', `backups/jobs/${JOB_ID}`, { after: '0' });
   });
 
   it('backup repair --dry-run asks the server after the verify', async () => {
-    answers.push(json({ chunks: { checked: 1, missing: ['h1'], corrupt: [], nextAfter: null } }));
+    const findings = [{ step: 0, missing: ['h1'], corrupt: [] }];
+    answers.push(
+      json({
+        job: { id: JOB_ID, status: 'done', error: null, verify: { checked: 1 }, findings },
+      })
+    );
     answers.push(json({ deleted: [], stillGood: ['h1'], absent: [], affectedSnapshots: [] }));
     await runBackup('repair', 'repo', '--dry-run');
     expectExecutorRequest(sent(0), 'POST', 'backups/verify');
@@ -313,14 +323,21 @@ describe('inside a container dispatch: each served backup caller', () => {
   });
 
   it('backup retention <repo> reads the policy and the effective preview', async () => {
+    answers.push(json({ policies: [] }));
+    answers.push(json({ job: { id: JOB_ID, status: 'done', error: null, preview: {} } }, 202));
     await runBackup('retention', 'repo');
     expectExecutorRequest(sent(0), 'GET', 'backups/retention', { lineage: LINEAGE });
-    expectExecutorRequest(sent(1), 'GET', 'backups/retention/preview', { lineage: LINEAGE });
+    expectExecutorRequest(sent(1), 'POST', 'backups/retention/preview');
+    expect(sent(1).body).toEqual({ lineageGuid: LINEAGE });
   });
 
-  it('backup retention preview <repo>', async () => {
+  it('backup retention preview <repo> starts the job and polls it', async () => {
+    const preview = { streams: [], deleted: [], keptSnapshots: 0, freedBytes: 0, freedChunks: 0 };
+    answers.push(json({ job: { id: JOB_ID, status: 'queued', error: null, preview: null } }, 202));
+    answers.push(json({ job: { id: JOB_ID, status: 'done', error: null, preview } }));
     await runBackup('retention', 'preview', 'repo');
-    expectExecutorRequest(sent(), 'GET', 'backups/retention/preview', { lineage: LINEAGE });
+    expectExecutorRequest(sent(0), 'POST', 'backups/retention/preview');
+    expectExecutorRequest(sent(1), 'GET', `backups/jobs/${JOB_ID}`);
   });
 
   it('backup immutability show', async () => {

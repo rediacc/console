@@ -132,9 +132,39 @@ The ledger has two row kinds, both appended under a TMPDIR flock by `.claude/hoo
 - `define` `{plan, sig, clauses: [{id, half: code|live|operator, text}]}`, written by `worklist.py --box-clauses <me> <plan> <sig> "C1 [code] <text>" "C2 [live] <text>" --write` for an open box only. The latest `define` row is the box's clause map; a `Plan-Box:` trailer may name only its clause ids, and a box with no map takes `clauses=all`.
 - `progress` `{plan, sig, clause, state: landed|proved|live-owed, ref}`, written by `./run.sh worktree land <id> --ticks --run` (landed), by `worklist.py --box-progress <me> ... --write`, and by `worklist.py --lease <me> <id> release` when the released item names a box whose code landed and whose live half is unproved (live-owed).
 
-`worklist.py --box-audit <me> [plan] [--sha <list>] [--live-owed] [--mixed-unsplit]` (`.claude/hooks/stop/wl_boxaudit.py`) gives each open box one verdict from five sources: landed `Plan-Box:` trailers since the merge-base, captured reports' TICK lines (lease shas mapped by the `-x` line), VERIFIED live-proof rows taken on the landed code, the latest investigation row, and this ledger. The verdicts, first match wins: `tickable-now` (with the ready `--plan-tick` line), `stale-investigation`, `live-owed`, `linked`, `untouched`. `--mixed-unsplit` exits 1 while a box has landed work and no clause map. The Stop hook's `plan-box-owed` check blocks when landed work on an open box has had no investigation row for 3 stops, and a STATE.md write must carry an `## Owed ticks` section while a plan the session owns has a tickable-now or live-owed box.
+`worklist.py --box-audit <me> [plan] [--sha <list>] [--live-owed] [--mixed-unsplit]` (`.claude/hooks/stop/wl_boxaudit.py`) gives each open box one verdict from five sources: landed `Plan-Box:` trailers since the merge-base, captured reports' TICK lines (lease shas mapped by the `-x` line), VERIFIED live-proof rows taken on the landed code, the latest investigation row, and this ledger. The verdicts, first match wins: `tickable-now` (with the ready `--plan-tick` line), `stale-investigation`, `live-owed`, `linked`, `untouched`. `--mixed-unsplit` exits 1 while a box has landed work and no clause map. The Stop hook's `plan-box-owed` check blocks when a box has stood `LANDED-AWAITING-TICK` for 2 stops, and a STATE.md write must carry an `## Owed ticks` section while a plan the session owns has a tickable-now or live-owed box.
 
 A writer's TICK lines reach the plan through a queue rather than by hand. The SubagentStop hook (`.claude/hooks/stop/wl_report.py --subagent-stop`) appends each `present` or `done` TICK row with nothing owed to the gitignored `.claude/hooks/context/state/<me8>-pending-ticks.jsonl`, append-only with an `applied` event per retired row. `worklist.py --apply-ticks <me> [--write]` takes each row whose lease commits are reachable from HEAD (ancestry or the `-x` line, console or submodule), or that named none. For each it runs `--plan-investigate ... present` when the box has no investigation row, then `--plan-tick`, each as its own process so its refusal and exit code stand. A refused row is kept and the verb exits 1. The same hook logs every invocation to `<me8>-subagent-stop.jsonl` and returns `decision: block` (at most twice per agent) when an agent stops on an API error with `stop_hook_active` false. Because the event was measured NOT to fire for one API-error death (2026-11-19, no index row for that agent while its siblings had `src: hook` rows), the Stop hook's `resume-dead-agent` check (`.claude/hooks/stop/wl_roster_resume.py`) is the load-bearing half: it names each lead agent whose transcript ends in an API error, or whose task-notification failed on one, with its `RESUME: SendMessage to=<agent id>` line until that SendMessage appears.
+
+## Lease bindings and the box judge
+
+`wl_boxaudit.bindings` (agent/plans/PLAN-box-lease-binding.md D1) reads, per open box, the lease records and the `Plan-Box:` trailers. The first state that matches wins:
+
+| State | What it means | What happens to the box |
+|---|---|---|
+| `IN-FLIGHT` | an unlanded lease commit names it, or a live, dirty or held lease declares it | not ready: land the lease |
+| `LANDED-AWAITING-TICK` | a landed commit names it and no investigation row was taken at or after it | not ready: judge it |
+| `JUDGED-PARTIAL` | the newest row is `partial` and was taken after the landed commits | ready again for a code remainder, held for any other owed kind |
+
+A lease records its boxes at the cut (`./run.sh worktree lease --box <PLAN-file>.md#<sig8>`), through `./run.sh worktree bind <id> --box ...`, and from each commit's trailer. A writer spawn whose brief names an `IN-FLIGHT` or `LANDED-AWAITING-TICK` box is refused by `block_plan_concurrency`.
+
+`worklist.py --box-judge <me> [<plan> <sig> | --landed | --lease <id>] [--write]` reads a landed box against its diff and its Accept results and writes the verdict through the existing verbs: `tick` is one `--plan-tick ... --investigate present`, `partial` is progress rows and a `partial` row, `not-done` is an `absent` row and one worklist item. An unjudged box stays as it is. `land --all` and `land --batch` run it as their `judge` step, and that step is the only one that ticks.
+
+## Contingency boxes: `Trigger:`
+
+A box that is done only if a condition holds carries the condition on an indented sub-line, never on the box line, so its signature does not change:
+
+    Trigger: N1's loopback bound exceeds 2.5% after N2
+
+`worklist.py --box-trigger <me> <plan> <sig> <fired|not-fired> <kind>:<token>... -- <note> --write` appends a `trigger` row to `agent/ledgers/plan-box-progress.jsonl`; the pointer (the deciding box's tick or a file line) must resolve, and the newest row wins.
+
+| Recorded | Ready file and survey |
+|---|---|
+| nothing | held, `CONTINGENT` |
+| `fired` | ready; `OPERATOR` when the box line or the condition names a ruling |
+| `not-fired` | `PRESENT`: the lead ticks it with the measurement and no commit |
+
+The Stop hook's `contingency-verdict-due` check asks for the verdict once every box the condition names is ticked and no row exists. `check:ci-plan-live-proof` prints an advisory for an open box that reads as conditional and has no `Trigger:` sub-line.
 
 ## Ticking everything proven at once
 

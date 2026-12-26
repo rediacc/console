@@ -79,6 +79,7 @@ SOC 2 это рамка аттестации от AICPA. Аудитор пров
 | Срок действия SSH-пропуска (дни) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Требовать ключ доступа для разблокировки | `config.requirePasskey` | CC6.1 |
 | Отдельный ключ подтверждения | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Изоляция команд | `config.teamIsolation` | CC6.1, CC6.3 |
 | Контакт по безопасности | `notice.securityContact` | CC7.3 |
 
 ## Связанные материалы

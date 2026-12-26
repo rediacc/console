@@ -112,6 +112,8 @@ HYGIENE_KEYS = frozenset(
         "loop-died",
         # Landed work on an open plan box with no investigation row (wl_boxaudit, PLAN-tick-tracking T10): it blocks only after OWED_STOPS consecutive stops (pinned by test_wl_boxaudit.py test_stopcheck_quiet_for_two_stops_blocks_on_the_third_and_the_row_silences_it), and the box's own worklist item is a mission check at T_MISSION (wl_checks.py, the T_MISSION comment: the worklist's `- [ ]` items), so this nag stays out of the always tier on purpose.
         "plan-box-owed",
+        # The verdict on a `Trigger:` box whose deciding boxes are ticked (PLAN-box-lease-binding.md D6): record-keeping like plan-box-owed beside it, so asked-for work outranks it.
+        "contingency-verdict-due",
         # The weekly lessons cadence (PLAN-weekly-lessons.md D4): a calendar duty, one claim holder, parked in the landing tree. Housekeeping on purpose, so asked-for work outranks it.
         "lessons-weekly",
         # The hourly /r-writers cadence (PLAN-writers-now-cadence.md WN2): a clock duty like lessons-weekly, parked in the landing tree and the merge phase. Hygiene on purpose, so a red CI, a dead writer or an unread report is answered before the next round starts.

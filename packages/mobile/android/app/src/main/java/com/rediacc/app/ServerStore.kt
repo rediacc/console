@@ -25,6 +25,12 @@ class ServerStore(context: Context) {
         }
 
     companion object {
+        /**
+         * The app link whose page is still to be loaded. While its server is not the selected one the shell shows the
+         * picker with that server filled in; selecting a server settles it. Kept with the process only.
+         */
+        var link: String? = null
+
         private const val PREFS = "rediacc_servers"
         private const val KEY_SELECTED = "selected"
         private const val KEY_SAVED = "saved"

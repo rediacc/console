@@ -10,7 +10,7 @@ language: en
 proofs:
   - id: settings-controls
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: 8e0d37bb18a0
+    hash: ab6463fb653e
 ---
 
 SOC 2 is an attestation framework from the AICPA. An auditor tests whether an organization's controls work against five Trust Services Criteria: security, availability, processing integrity, confidentiality and privacy. Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -82,6 +82,7 @@ Owners and admins set these controls for the whole organization on the Org secur
 | SSH pass horizon (days) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Require passkey to unlock | `config.requirePasskey` | CC6.1 |
 | Separate approval key | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Team isolation | `config.teamIsolation` | CC6.1, CC6.3 |
 | Security contact | `notice.securityContact` | CC7.3 |
 
 ## Related

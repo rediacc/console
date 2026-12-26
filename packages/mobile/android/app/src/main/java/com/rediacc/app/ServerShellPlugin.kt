@@ -19,6 +19,7 @@ class ServerShellPlugin : Plugin() {
         val out = JSObject()
         out.put("selected", store.selected)
         out.put("saved", store.savedJson)
+        out.put("link", ServerStore.link)
         call.resolve(out)
     }
 
@@ -36,6 +37,8 @@ class ServerShellPlugin : Plugin() {
             return
         }
         store.selected = origin
+        // A link to a page of another server is dropped with the choice of this one.
+        if (!Origins.sameOrigin(Origins.appLink(ServerStore.link), origin)) ServerStore.link = null
         call.resolve()
         activity.runOnUiThread { activity.recreate() }
     }

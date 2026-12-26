@@ -1,3 +1,4 @@
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_BENCH_ORIGIN,
@@ -18,6 +19,7 @@ import {
 const BENCH_HOST = new URL(WK_BENCH_ORIGIN).host;
 const EU_HOST = new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host;
 const SITE_HOST = new URL(WK_SITE_ORIGIN).host;
+const PREVIEW_HOST = `pv-amber-river-stone.${PREVIEW_WORKERS_HOST}`;
 const SANDBOX_HOST = new URL(WK_SANDBOX_ORIGIN).host;
 const CONSOLE_HOST = new URL(WK_CONSOLE_ORIGIN).host;
 
@@ -26,6 +28,10 @@ describe('getHostKind', () => {
     [SITE_HOST, 'marketing'],
     ['pr-477.rediacc.workers.dev', 'preview'],
     ['anything.rediacc.workers.dev', 'preview'],
+    // A pull-request preview, in its own account.
+    [PREVIEW_HOST, 'preview'],
+    // Control: another account's workers.dev host is no preview.
+    ['pv-amber-river-stone.someone-else.workers.dev', 'portal'],
     ['localhost', 'localhost'],
     [EU_HOST, 'portal'],
     ...BAKED_IN_REGIONS.map((r) => [r.domain, 'portal'] as const),
@@ -44,6 +50,7 @@ describe('isMarketingHost', () => {
 
   it('PR previews serve their own portal and must NOT open the picker', () => {
     expect(isMarketingHost('pr-477.rediacc.workers.dev')).toBe(false);
+    expect(isMarketingHost(PREVIEW_HOST)).toBe(false);
   });
 
   it('portal and on-prem hosts navigate directly', () => {

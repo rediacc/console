@@ -7,6 +7,7 @@ import typing
 
 import pytest
 
+from rediacc_ci.core import upstream
 from rediacc_ci.release import changelog_data as cd
 from rediacc_ci.well_known import GH_REPO
 
@@ -82,7 +83,51 @@ def test_absent_history_is_empty_not_an_error():
     assert all(e["stable_since"] is None for e in doc["versions"])
 
 
-def test_main_exits_non_zero_on_a_failed_fetch(tmp_path, monkeypatch, capsys):
+@pytest.fixture
+def naps(monkeypatch) -> list[float]:
+    """The waits between two attempts, noted instead of slept."""
+    waited: list[float] = []
+    monkeypatch.setitem(upstream.SLEEP_SEAM, "sleep", waited.append)
+    return waited
+
+
+def _in_turn(*answers: tuple[int, str] | cd.ChangelogError) -> tuple[cd.Fetch, list[str]]:
+    """A fetch that gives `answers` one after the other, the last one for ever, and the urls it was asked."""
+    asked: list[str] = []
+
+    def fetch(url: str) -> tuple[int, str]:
+        asked.append(url)
+        answer = answers[min(len(asked), len(answers)) - 1]
+        if isinstance(answer, cd.ChangelogError):
+            raise answer
+        return answer
+
+    return fetch, asked
+
+
+def test_a_short_outage_is_asked_again(naps):
+    fetch, asked = _in_turn(cd.ChangelogError("curl rc=6"), (502, ""), (200, "[]"))
+    assert cd.retrying(fetch)(API) == (200, "[]")
+    assert (len(asked), naps) == (3, [2, 4])
+
+
+@pytest.mark.parametrize("status", [404, 403])
+def test_an_answer_that_will_not_change_is_not_asked_again(naps, status):
+    fetch, asked = _in_turn((status, ""))
+    assert cd.retrying(fetch)(API) == (status, "")
+    assert (len(asked), naps) == (1, [])
+
+
+def test_a_lasting_outage_still_fails_the_way_it_did(naps):
+    down, asked = _in_turn(cd.ChangelogError("curl rc=6"))
+    with pytest.raises(cd.ChangelogError, match="curl rc=6"):
+        cd.retrying(down)(API)
+    assert (len(asked), len(naps)) == (3, 2)
+    broken, _ = _in_turn((503, ""))
+    assert cd.retrying(broken)(API) == (503, "")
+
+
+def test_main_exits_non_zero_on_a_failed_fetch(tmp_path, monkeypatch, capsys, naps):
     def boom(_token: str | None) -> cd.Fetch:
         def fetch(_url: str) -> tuple[int, str]:
             raise cd.ChangelogError("network down")
@@ -94,6 +139,7 @@ def test_main_exits_non_zero_on_a_failed_fetch(tmp_path, monkeypatch, capsys):
     assert cd.main([str(out)]) == 1
     assert not out.exists()
     assert "network down" in capsys.readouterr().err
+    assert len(naps) == 2
 
 
 def test_main_writes_the_document(tmp_path, monkeypatch):

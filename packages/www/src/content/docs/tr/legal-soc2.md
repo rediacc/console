@@ -79,6 +79,7 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Kilidi açmak için passkey iste | `config.requirePasskey` | CC6.1 |
 | Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Ekip yalıtımı | `config.teamIsolation` | CC6.1, CC6.3 |
 | Güvenlik iletişim kişisi | `notice.securityContact` | CC7.3 |
 
 ## İlgili sayfalar

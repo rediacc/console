@@ -8,6 +8,7 @@ import { formatDuration, parseDurationSeconds } from '@rediacc/shared/backup/dur
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { runAccountBackupJob } from '../services/backup/account-backup-job.js';
 import { ownerOfSnapshot } from '../services/backup/backup-lines.js';
 import { sayForksShare } from '../services/backup/backup-retention.js';
 import { configService } from '../services/config/config-resources.js';
@@ -51,7 +52,7 @@ type RetentionKnobs = Omit<
   'lineageGuid' | 'streamId' | 'updatedAt' | 'pendingPolicy' | 'effectiveAt' | 'keepWithinSeconds'
 > & { keepWithinSeconds?: number | null };
 
-/** GET /backups/retention/preview, the dry run of the next sweep. */
+/** The result of the `retention-preview` job, the dry run of the next sweep. */
 interface BackupRetentionPreview {
   lineageGuid: string;
   policySource: RetentionPolicySource;
@@ -102,12 +103,14 @@ const KNOB_COLUMNS = [
 
 /**
  * The policy a repository is actually held to, with where it came from, read from the server's own
- * dry run so the answer is the one the sweep uses.
+ * dry run so the answer is the one the sweep uses. The server works it out as a background job.
  */
-function effectivePolicy(lineage: string): Promise<BackupRetentionPreview> {
-  return accountServerFetch<BackupRetentionPreview>(
-    `/account/api/v1/backups/retention/preview?lineage=${encodeURIComponent(lineage)}`
+async function effectivePolicy(lineage: string): Promise<BackupRetentionPreview> {
+  const job = await runAccountBackupJob<{ preview: BackupRetentionPreview }>(
+    '/account/api/v1/backups/retention/preview',
+    { lineageGuid: lineage }
   );
+  return job.preview;
 }
 
 /** The GFS knobs, in the order an operator thinks about them. */

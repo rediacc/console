@@ -9,6 +9,7 @@ import {
   DORA_REPORT_STAGES,
   type DoraFact,
   type DoraFields,
+  requiredDoraFields,
   validateDoraReport,
   validateDoraThreatNotice,
 } from '../regimes/dora/report.js';
@@ -266,5 +267,31 @@ describe('validateDoraThreatNotice (Annex III)', () => {
     expect(
       r.problems.map((p) => `${p.field}:${p.code}`).sort((a, b) => a.localeCompare(b))
     ).toEqual(['13:not_yet_known_refused', '16:bad_choice']);
+  });
+});
+
+describe('requiredDoraFields', () => {
+  it('names the fields a stage asks for, following the answers already given', () => {
+    const initial = requiredDoraFields({ stage: 'initial', fields: {} });
+    expect(initial).toContain('2.4');
+    expect(initial).not.toContain('2.6');
+    expect(initial).not.toContain('3.2');
+    const spread = { '2.5': customer(['geographical spread']) };
+    expect(requiredDoraFields({ stage: 'initial', fields: spread })).toContain('2.6');
+    expect(requiredDoraFields({ stage: 'reclassification', fields: {} })).toContain('2.10');
+    const cyber = { '3.23': customer(['Cybersecurity-related']) };
+    const intermediate = { stage: 'intermediate', fields: cyber } as const;
+    expect(requiredDoraFields(intermediate)).toContain('3.25');
+    expect(requiredDoraFields(intermediate)).not.toContain('3.35');
+    expect(requiredDoraFields(intermediate, { nis2Scope: true })).toContain('3.35');
+  });
+
+  it('agrees with the validation of an empty report', () => {
+    for (const stage of DORA_REPORT_STAGES) {
+      const missing = validateDoraReport({ stage, fields: {} }).problems.filter(
+        (p) => p.code === 'missing_required'
+      );
+      expect(missing.map((p) => p.field)).toEqual(requiredDoraFields({ stage, fields: {} }));
+    }
   });
 });

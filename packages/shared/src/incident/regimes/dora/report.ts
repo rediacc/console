@@ -299,6 +299,13 @@ function checkFact(
   }
 }
 
+/** The Annex I fields the report's stage asks for, given what its other fields say, in template order. */
+export function requiredDoraFields(report: DoraReport, ctx: DoraContext = {}): string[] {
+  return ANNEX_I_FIELDS.filter((f) => required(f, report.stage, report.fields, ctx)).map(
+    (f) => f.number
+  );
+}
+
 /** Validate a DORA Annex I report for a stage; the problems name field numbers. */
 export function validateDoraReport(report: DoraReport, ctx: DoraContext = {}): DoraValidation {
   const problems: DoraProblem[] = [];
@@ -317,15 +324,12 @@ export function validateDoraReport(report: DoraReport, ctx: DoraContext = {}): D
     }
     checkFact(number, field, raw, allowNotYetKnown, problems);
   }
-  for (const field of ANNEX_I_FIELDS) {
-    if (
-      report.fields[field.number] === undefined &&
-      required(field, report.stage, report.fields, ctx)
-    ) {
+  for (const number of requiredDoraFields(report, ctx)) {
+    if (report.fields[number] === undefined) {
       problems.push({
-        field: field.number,
+        field: number,
         code: 'missing_required',
-        message: `${field.label} is required in the ${report.stage} report`,
+        message: `${known.get(number)?.label} is required in the ${report.stage} report`,
       });
     }
   }

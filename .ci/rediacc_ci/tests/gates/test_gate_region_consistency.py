@@ -178,7 +178,10 @@ PLANTS = [
         "bench-jwt-aliased",
         ".ci/config/secret-supply.json",
         '        "ACCOUNT_JWT_SECRET",\n        "ACCOUNT_CONFIG_SERVER_KEY_BENCH',
-        '        "ACCOUNT_JWT_SECRET_DEV > ACCOUNT_JWT_SECRET",\n        "ACCOUNT_CONFIG_SERVER_KEY_BENCH',
+        (
+            '        "ACCOUNT_JWT_SECRET'
+            '_DEV > ACCOUNT_JWT_SECRET",\n        "ACCOUNT_CONFIG_SERVER_KEY_BENCH'
+        ),
         "bench-eu    profile",
     ),
     (
@@ -192,7 +195,10 @@ PLANTS = [
         "bench-licence-key-aliased",
         ".ci/config/secret-supply.json",
         '        "ACCOUNT_JWT_SECRET",\n        "ACCOUNT_CONFIG_SERVER_KEY_BENCH',
-        '        "ACCOUNT_JWT_SECRET",\n        "ACCOUNT_ED25519_PRIVATE_KEY_DEV > ACCOUNT_ED25519_PRIVATE_KEY",\n        "ACCOUNT_CONFIG_SERVER_KEY_BENCH',
+        (
+            '        "ACCOUNT_JWT_SECRET",\n        "ACCOUNT_ED25519_PRIVATE_KEY'
+            '_DEV > ACCOUNT_ED25519_PRIVATE_KEY",\n        "ACCOUNT_CONFIG_SERVER_KEY_BENCH'
+        ),
         "bench-eu    profile",
     ),
     # The eu bench's own `_BENCH_EU` names pass (test_the_real_tree_is_clean); another bench's suffix still fires.

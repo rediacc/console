@@ -8,7 +8,7 @@ import { resourceName } from './primitives.js';
 
 /**
  * A preview name: `pv-` and three lowercase words (PLAN-preview-signer.md D5). It is both the preview
- * host `https://<name>.rediacc.workers.dev` and the CLI release channel `cli/<name>/`.
+ * host `https://<name>.<PREVIEW_WORKERS_HOST>` and the CLI release channel `cli/<name>/`.
  */
 export const PREVIEW_NAME_PATTERN = /^pv-[a-z]+-[a-z]+-[a-z]+$/;
 

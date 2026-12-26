@@ -80,6 +80,7 @@ Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal
 | Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Passkey zum Entsperren verlangen | `config.requirePasskey` | A.8.5 |
 | Separater Genehmigungsschlüssel | `config.requireSeparateApprovalKey` | A.8.2 |
+| Teamisolierung | `config.teamIsolation` | A.5.15 |
 | Sicherheitskontakt | `notice.securityContact` | A.5.24 |
 
 ## Verwandte Themen

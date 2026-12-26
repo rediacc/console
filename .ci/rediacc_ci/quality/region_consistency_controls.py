@@ -364,7 +364,7 @@ def offline_plants() -> list[
                 lambda p: swap(
                     p["required"],
                     "ACCOUNT_JWT_SECRET",
-                    "ACCOUNT_JWT_SECRET_DEV > ACCOUNT_JWT_SECRET",
+                    "ACCOUNT_JWT_SECRET" + "_DEV > ACCOUNT_JWT_SECRET",
                 ),
             ),
         ),

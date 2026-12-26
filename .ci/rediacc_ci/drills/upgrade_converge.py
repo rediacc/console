@@ -890,7 +890,7 @@ DEFAULT_CLI_CONFIG = "rediacc"
 def run_config_name(environ: Mapping[str, str], dev_config: bool) -> str:
     """The config every `./rdc.sh` call of the run reads, picked the way rdc.sh's `selected_config_name` picks it: `dev` once P4 minted on the dev gateway (RDC_DEV=1 selects it), else REDIACC_CONFIG, else `rediacc`.
 
-    P4 keeps the default config when that config's stored token is valid, so a throwaway config seeded from `dev` alone holds neither the run's repositories nor its credential: run vmc-11230811-bb4659 (2026-11-23) ran on a default config logged in to a production account server, and U1 and U2 met the Free License terms refusal while K1.6 read "is not in this config"."""
+    P4 keeps the default config when that config's stored token is valid on the dev gateway, so a throwaway config seeded from `dev` alone holds neither the run's repositories nor its credential: run vmc-11230811-bb4659 (2026-11-23) ran on a default config logged in to a production account server, and U1 and U2 met the Free License terms refusal while K1.6 read "is not in this config"."""
     return "dev" if dev_config else (environ.get("REDIACC_CONFIG") or DEFAULT_CLI_CONFIG)
 
 

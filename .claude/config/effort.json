@@ -96,6 +96,9 @@
     "plan-unimplemented": {
       "block": "advise"
     },
+    "contingency-verdict-due": {
+      "block": "on"
+    },
     "plan-box-owed": {
       "block": "on"
     },

@@ -79,6 +79,7 @@ Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile p
 | SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Nõua avamiseks pääsuvõtit | `config.requirePasskey` | CC6.1 |
 | Eraldi kinnitusvõti | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Meeskondade eraldamine | `config.teamIsolation` | CC6.1, CC6.3 |
 | Turvakontakt | `notice.securityContact` | CC7.3 |
 
 ## Seotud

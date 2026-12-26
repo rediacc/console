@@ -251,6 +251,18 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
     message: 'Pass at most one of --name-only, --stat, --content.',
   },
   {
+    path: 'repo exact-browse disable',
+    rule: 0,
+    argv: ['shop', '-m', 'a'],
+    message: 'Pass exactly one of <ref>, --machine.',
+  },
+  {
+    path: 'repo exact-browse status',
+    rule: 0,
+    argv: ['shop', '-m', 'a'],
+    message: 'Pass exactly one of <ref>, --machine.',
+  },
+  {
     path: 'repo list',
     rule: 0,
     argv: ['-m', 'a', '--datastore', 'b'],

@@ -179,7 +179,8 @@ describe('CLI contract', () => {
     // 159 -> 160: `stack propose` (PLAN-ai-security-fixes-mobile SL2) reads the repository's containers on its machine, non-interactive, so proxy-capable.
     // 160 -> 161: `repo canary status` (PLAN-canary-on-clusters C7) joins EXECUTOR_SERVED, read-only against the session config.
     // 161 -> 162: `machine fingerprint` joins EXECUTOR_SERVED, a read of one address.
-    expect(proxyCapableCommands().length).toBe(162);
+    // 162 -> 165: `repo exact-browse enable`, `disable` and `status` (PLAN-backup-toc-exact-opt-in X2) run the repository_exact_browse_* renet functions on the repository's machine, non-interactive once --yes answers, so proxy-capable.
+    expect(proxyCapableCommands().length).toBe(165);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -405,7 +406,8 @@ describe('CLI contract', () => {
     // 83 -> 86: LM10 (D57) made seven machine-plane commands of the surface table proxy-capable; `machine prune`, `machine converge` and `config reconcile` run as machine jobs, and the other four are section 24 exceptions above. 86 -> 87: `forensics level` (FI8), a CONVERTED single-call job of plans-repo.ts.
     // 87 -> 89: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3), CONVERTED single-call jobs of plans-repo.ts. 89 -> 90: `advisory check` (CL1), a detachable machine-plane probe.
     // 90 -> 93: `repo freeze`, `repo thaw`, `repo route switch` and `repo route reset`, repo-exclusive single-call machine jobs of plans-repo.ts. `advisory check` is not detachable: its DETACH_EXCLUSIONS row (several renet calls across repositories) is listed above, so the earlier 89 -> 90 note for it was wrong.
-    expect(detachable).toHaveLength(93);
+    // 93 -> 96: `repo exact-browse enable`, `disable` and `status` (X2), single-call machine jobs of plans-repo.ts.
+    expect(detachable).toHaveLength(96);
     expect(getCommand('machine prune')?.proxyCapable).toBe(true);
     expect(getCommand('machine prune')?.detachable).toBe(true);
     // The J0 covered verbs and the J0b converted rows a conversion box owns are all jobs; spot the four forms (single call, precondition fold, command-kind, multi-call).

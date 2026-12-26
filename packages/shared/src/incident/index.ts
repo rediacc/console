@@ -27,6 +27,15 @@ export {
   releaseAt,
 } from './incident.js';
 export {
+  DORA_ROOT_CAUSES,
+  type DoraAssessmentInputs,
+  type DoraAssessmentResult,
+  type DoraThresholdKey,
+  type RecurringCandidate,
+  type RecurringGroup,
+  recurringNonMajor,
+} from './regimes/dora/assessment.js';
+export {
   ANNEX_I_FIELDS,
   ANNEX_III_FIELDS,
   DORA_MANUAL_CONDITION_FIELDS,
@@ -39,9 +48,24 @@ export {
   type DoraReport,
   type DoraReportStage,
   type DoraValidation,
+  requiredDoraFields,
   validateDoraReport,
   validateDoraThreatNotice,
 } from './regimes/dora/report.js';
+export {
+  type Nis2IncidentInstants,
+  nis2IncidentClocks,
+  nis2Submissions,
+} from './regimes/nis2/regime.js';
+export { DEFAULT_REGIME, getRegime, REGIMES } from './regimes/registry.js';
+export {
+  CLOCK_STATES,
+  type RegimeAccess,
+  type RegimeClock,
+  type RegimeClockState,
+  type RegimeDefinition,
+  type RegimeSubmission,
+} from './regimes/types.js';
 export {
   fact,
   type IncidentReport,

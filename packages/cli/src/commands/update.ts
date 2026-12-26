@@ -64,6 +64,18 @@ function reportRefusal(result: { refusal?: string }): boolean {
 }
 
 /**
+ * The update check, ending the command with an error when the release manifest's signature is refused.
+ */
+async function checkOrRefuse(): ReturnType<typeof checkForUpdate> {
+  const result = await checkForUpdate();
+  if (result.refused) {
+    outputService.error(t('commands.update.failed', { error: t(result.refused) }));
+    process.exit(1);
+  }
+  return result;
+}
+
+/**
  * Handle the --check-only flow.
  */
 async function handleCheckOnly(): Promise<void> {
@@ -73,7 +85,7 @@ async function handleCheckOnly(): Promise<void> {
     outputService.info(t('commands.update.staged', { version: state.pendingUpdate.version }));
   }
 
-  const result = await checkForUpdate();
+  const result = await checkOrRefuse();
   if (reportRefusal(result)) return;
   if (result.updateAvailable) {
     outputService.info(
@@ -149,7 +161,7 @@ async function handleUpdate(force: boolean): Promise<void> {
   if (!force && !appliedAtStartup && (await tryApplyPending())) return;
 
   outputService.info(t('commands.update.checking'));
-  const checkResult = await checkForUpdate();
+  const checkResult = await checkOrRefuse();
   if (reportRefusal(checkResult)) return;
 
   // Effective current = post-apply version if applyPendingUpdate ran this
@@ -259,7 +271,7 @@ function showNpmUpdateHint(): void {
  */
 async function handleNpmUpdate(): Promise<void> {
   outputService.info(t('commands.update.checking'));
-  const result = await checkForUpdate();
+  const result = await checkOrRefuse();
   if (reportRefusal(result)) return;
 
   if (result.updateAvailable) {
@@ -319,7 +331,7 @@ async function handleStatus(): Promise<void> {
 }
 
 async function showNpmHintIfUpdateAvailable(): Promise<void> {
-  const result = await checkForUpdate();
+  const result = await checkOrRefuse();
   if (result.updateAvailable) showNpmUpdateHint();
 }
 

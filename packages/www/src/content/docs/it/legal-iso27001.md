@@ -80,6 +80,7 @@ Proprietari e amministratori impostano questi controlli per l'intera organizzazi
 | Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Richiedi la passkey per sbloccare | `config.requirePasskey` | A.8.5 |
 | Chiave di approvazione separata | `config.requireSeparateApprovalKey` | A.8.2 |
+| Isolamento dei team | `config.teamIsolation` | A.5.15 |
 | Contatto per la sicurezza | `notice.securityContact` | A.5.24 |
 
 ## Correlati

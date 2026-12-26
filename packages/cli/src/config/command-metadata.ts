@@ -989,6 +989,12 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   'repo admin autostart enable': { grandGuard: true, forkBlocked: true },
   'repo admin autostart disable': { grandGuard: true, forkBlocked: true },
+  'repo exact-browse': {
+    mcpExcludeReason:
+      'Keeps a disk key usable by root while the repository is mounted; human decision.',
+  },
+  'repo exact-browse enable': { grandGuard: true },
+  'repo exact-browse disable': { grandGuard: true },
   // Promote swaps a validated fork into production under the parent's name. Spec §5.4 [P0-DECIDED] makes it an MCP exclusion: it is exactly the verb an agent should hand back to the operator.
   'repo promote': {
     grandGuard: true,

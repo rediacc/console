@@ -23,6 +23,7 @@ import { registerRepoCatCommand } from './repo-cat.js';
 import { registerRepoContainerCommands } from './repo-container.js';
 import { registerRepoCreateDeleteCommands } from './repo-create-delete.js';
 import { registerRepoDiffCommand } from './repo-diff.js';
+import { registerRepoExactBrowseCommand } from './repo-exact-browse.js';
 import { registerExtendedRepoCommands } from './repo-extended.js';
 import { registerRepoFlowsCommands } from './repo-flows.js';
 import { registerRepoForkCommand } from './repo-fork.js';
@@ -443,6 +444,7 @@ export function registerRepoCommands(program: Command): void {
   rulesOn(repo, 'list', [oneOf(['machine', 'datastore'])]);
   registerRepoHealthCommand(repo);
   registerRepoRepairCommand(repo);
+  registerRepoExactBrowseCommand(repo);
   registerRepoCatCommand(repo);
   registerRepoForkCommand(repo);
   registerRepoDiffCommand(repo);

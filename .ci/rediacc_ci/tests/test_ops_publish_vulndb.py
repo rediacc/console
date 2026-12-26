@@ -120,6 +120,58 @@ def osv_input() -> dict[str, list[dict]]:
                 upstream=["CVE-2024-0001"],
             ),
         ],
+        "AlmaLinux": [
+            record(
+                "ALSA-2024:0001",
+                affected(
+                    "AlmaLinux:9", "openssl-libs", {"introduced": "0"}, {"fixed": "1:3.0.7-27.el9"}
+                ),
+                upstream=["CVE-2024-0001"],
+            ),
+            record(
+                "ALBA-2024:0002",
+                affected("AlmaLinux:9", "tzdata", {"introduced": "0"}, {"fixed": "2024a-1.el9"}),
+            ),
+            record(
+                "ALBA-2024:0003",
+                affected("AlmaLinux:9", "glibc", {"introduced": "0"}, {"fixed": "2.34-100.el9"}),
+                related=["CVE-2024-0003"],
+            ),
+        ],
+        "Rocky Linux": [
+            record(
+                "RLSA-2024:0001",
+                affected(
+                    "Rocky Linux:9",
+                    "openssl-libs",
+                    {"introduced": "0"},
+                    {"fixed": "1:3.0.7-27.el9"},
+                ),
+                upstream=["CVE-2024-0001"],
+            ),
+        ],
+        "Red Hat": [
+            record(
+                "RHSA-2024:0001",
+                *[
+                    affected(eco, "openssl-libs", {"introduced": "0"}, {"fixed": "1:3.0.7-27.el9"})
+                    for eco in (
+                        "Red Hat:enterprise_linux:9::baseos",
+                        "Red Hat:enterprise_linux:9::appstream",
+                        "Red Hat:rhel_eus:9.2::baseos",
+                        "Red Hat:enterprise_linux_ai:1.5::el9",
+                        "Red Hat:openshift:4.15::el9",
+                    )
+                ],
+                affected(
+                    "Red Hat:enterprise_linux:10.1",
+                    "openssl-libs",
+                    {"introduced": "0"},
+                    {"fixed": "1:3.2.2-16.el10"},
+                ),
+                upstream=["CVE-2024-0001"],
+            ),
+        ],
     }
 
 
@@ -236,14 +288,31 @@ def test_a_failing_zstd_refuses_instead_of_storing_an_empty_shard(
 def test_one_shard_per_os_release_and_the_two_catalogues() -> None:
     names = sorted(s.name for s in feed().shards)
     assert names == [
+        "almalinux-9",
         "alpine-3.19",
         "debian-11",
         "debian-12",
         "eol",
         "kev",
+        "rhel-10",
+        "rhel-9",
+        "rocky-9",
         "ubuntu-22.04",
         "ubuntu-24.04",
     ]
+
+
+def test_red_hat_repositories_and_minor_releases_fold_into_one_major_release() -> None:
+    built = feed()
+    row = ["openssl-libs", "RHSA-2024:0001", "0", "1:3.0.7-27.el9", ["CVE-2024-0001"]]
+    nine = shard(built, "rhel-9")
+    assert (nine["distro"], nine["release"], nine["rows"]) == ("rhel", "9", [row])
+    assert [r[3] for r in shard(built, "rhel-10")["rows"]] == ["1:3.2.2-16.el10"]
+
+
+def test_a_bug_fix_advisory_counts_only_when_it_names_a_cve() -> None:
+    ids = [row[1] for row in shard(feed(), "almalinux-9")["rows"]]
+    assert sorted(ids) == ["ALBA-2024:0003", "ALSA-2024:0001"]
 
 
 def test_pro_and_edge_ecosystems_and_package_less_entries_stay_out() -> None:
@@ -293,11 +362,21 @@ def test_an_event_the_rows_cannot_hold_refuses_the_publish() -> None:
         feed(osv)
 
 
-@pytest.mark.parametrize("missing", ["Debian", "Ubuntu", "Alpine"])
-def test_a_distro_with_no_rows_refuses_the_publish(missing: str) -> None:
+@pytest.mark.parametrize(
+    ("missing", "named"),
+    [
+        ("Debian", "debian"),
+        ("Ubuntu", "ubuntu"),
+        ("Alpine", "alpine"),
+        ("AlmaLinux", "almalinux"),
+        ("Rocky Linux", "rocky"),
+        ("Red Hat", "rhel"),
+    ],
+)
+def test_a_distro_with_no_rows_refuses_the_publish(missing: str, named: str) -> None:
     osv = osv_input()
     osv[missing] = []
-    with pytest.raises(pv.PublishError, match=missing.lower()):
+    with pytest.raises(pv.PublishError, match="no %s rows" % named):
         feed(osv)
 
 
@@ -656,7 +735,7 @@ def test_the_bucket_credentials_reach_the_children_under_the_names_aws_reads(
     assert all(env["VULNDB_MLDSA65_PRIVATE_KEY"] == "seed" for env in runner.envs)
 
 
-def test_without_an_input_directory_the_five_sources_are_downloaded() -> None:
+def test_without_an_input_directory_every_source_is_downloaded() -> None:
     BUCKET.clear()
     runner = FakeRunner()
     download = FakeDownload()
@@ -665,6 +744,9 @@ def test_without_an_input_directory_the_five_sources_are_downloaded() -> None:
         "https://osv-vulnerabilities.storage.googleapis.com/Debian/all.zip",
         "https://osv-vulnerabilities.storage.googleapis.com/Ubuntu/all.zip",
         "https://osv-vulnerabilities.storage.googleapis.com/Alpine/all.zip",
+        "https://osv-vulnerabilities.storage.googleapis.com/AlmaLinux/all.zip",
+        "https://osv-vulnerabilities.storage.googleapis.com/Rocky%20Linux/all.zip",
+        "https://osv-vulnerabilities.storage.googleapis.com/Red%20Hat/all.zip",
         "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
         "https://endoflife.date/api/v1/products/full",
     ]
@@ -696,7 +778,7 @@ def test_a_dry_run_over_an_input_directory_reports_each_shard(
     )
     assert runner.calls == []
     err = capsys.readouterr().err
-    for name in ("debian-12", "ubuntu-22.04", "alpine-3.19", "kev", "eol"):
+    for name in ("debian-12", "ubuntu-22.04", "alpine-3.19", "rocky-9", "rhel-9", "kev", "eol"):
         assert "shard %s " % name in err
 
 

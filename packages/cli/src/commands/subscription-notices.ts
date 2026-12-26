@@ -148,6 +148,21 @@ const SECURITY_INCIDENT_STAGE_KEYS = {
   final: 'commands.subscription.notices.summary.securityIncident.final',
 } as const;
 
+const SERVICE_INCIDENT_STAGE_KEYS = {
+  early_warning: 'commands.subscription.notices.summary.serviceIncident.earlyWarning',
+  notification: 'commands.subscription.notices.summary.serviceIncident.notification',
+  final: 'commands.subscription.notices.summary.serviceIncident.final',
+} as const;
+
+const PROVIDER_NOTICE_KEYS = new Map([
+  [
+    'material_development',
+    'commands.subscription.notices.summary.providerNotice.materialDevelopment',
+  ],
+  ['location_change', 'commands.subscription.notices.summary.providerNotice.locationChange'],
+  ['maintenance', 'commands.subscription.notices.summary.providerNotice.maintenance'],
+]);
+
 /**
  * One anomaly finding: the detector, the short repository GUID, the detection date and the
  * timeline path. A finding imported late says so, since its date is the original detection time.
@@ -185,13 +200,20 @@ function forensicsQuotaSummary(p: Record<string, unknown>): string {
   });
 }
 
-/** The stage is the server's three-way enum; a stage this CLI does not know prints as the bare kind. */
+/**
+ * The stage is the server's three-way enum; a stage this CLI does not know prints as the bare kind.
+ * The same notice kind carries an outage and the mandatory notices, which are no security incident.
+ */
 function securityIncidentSummary(p: Record<string, unknown>): string {
+  const providerNotice = PROVIDER_NOTICE_KEYS.get(text(p.incidentKind));
+  if (providerNotice) return t(providerNotice, { date: day(p.publishedAt) });
   const stage = p.stage;
   if (stage !== 'early_warning' && stage !== 'notification' && stage !== 'final') {
     return 'security_incident';
   }
-  return t(SECURITY_INCIDENT_STAGE_KEYS[stage], { date: day(p.publishedAt) });
+  const keys =
+    p.incidentKind === 'service' ? SERVICE_INCIDENT_STAGE_KEYS : SECURITY_INCIDENT_STAGE_KEYS;
+  return t(keys[stage], { date: day(p.publishedAt) });
 }
 
 /**

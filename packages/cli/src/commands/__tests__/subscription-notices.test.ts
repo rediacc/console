@@ -280,6 +280,31 @@ describe('notices', () => {
   });
 
   it.each([
+    ['service', 'serviceIncident.notification'],
+    ['maintenance', 'providerNotice.maintenance'],
+    ['location_change', 'providerNotice.locationChange'],
+    ['material_development', 'providerNotice.materialDevelopment'],
+    ['security', 'securityIncident.notification'],
+  ])('names a %s message of the provider as what it is', async (incidentKind, key) => {
+    const payload = {
+      incidentId: 'inc-1',
+      incidentKind,
+      stage: 'notification',
+      publishedAt: '2026-11-25T10:00:00.000Z',
+    };
+    respondWith([
+      {
+        notices: [notice('s1', 1, { kind: 'security_incident', severity: 'info', payload })],
+        nextCursor: null,
+      },
+    ]);
+    await executeSubscriptionNotices();
+    expect(printedRows()[0].summary).toBe(
+      `commands.subscription.notices.summary.${key}:{"date":"2026-11-25"}`
+    );
+  });
+
+  it.each([
     ['early_warning', 'earlyWarning'],
     ['notification', 'notification'],
     ['final', 'final'],

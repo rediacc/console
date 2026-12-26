@@ -46,7 +46,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "One GET to /backups/retention/preview; a dry run on the server, no step events and no machine leg.",
+    "One POST to /backups/retention/preview starts a background job on the server and GET /backups/jobs/:id polls it; a dry run, no step events and no machine leg.",
     "freedBytes can be null when the server cannot size the sweep."
   ],
   "source": {

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_ACCOUNT_DEV_PORT,
@@ -187,14 +188,14 @@ describe('subscription-auth', () => {
           version: 1,
           encryption: { mode: 'plaintext' },
           account: { accountServer: WK_ACCOUNT_DEFAULT_ORIGIN },
-          preview: { name, host: `https://${name}.rediacc.workers.dev`, channel: name },
+          preview: { name, host: `https://${name}.${PREVIEW_WORKERS_HOST}`, channel: name },
         })
       );
       process.env.REDIACC_CONFIG = 'customer';
       expect(getSubscriptionTokenFile()).toBe(
         join(configDir, `api-token-customer.preview-${name}.json`)
       );
-      expect(getSubscriptionServerUrl()).toBe(`https://${name}.rediacc.workers.dev`);
+      expect(getSubscriptionServerUrl()).toBe(`https://${name}.${PREVIEW_WORKERS_HOST}`);
 
       saveStoredSubscriptionToken({ token: 'rdt_preview', serverUrl: 'https://x.example.com' });
       const state = getSubscriptionTokenState();

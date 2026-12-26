@@ -1,3 +1,4 @@
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 
 /**
@@ -9,9 +10,10 @@ import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
  *   Host                          Kind        /account/* CTA behavior
  *   ---------------------------   ---------   -------------------------------------
  *   www.rediacc.com               marketing   region picker -> <region>.rediacc.cloud
- *   *.rediacc.workers.dev         preview     direct navigation: PR previews serve a
+ *   *.<PREVIEW_WORKERS_HOST>      preview     direct navigation: PR previews serve a
  *                                             fully functional portal at /account/
  *                                             backed by a per-PR D1
+ *   *.rediacc.workers.dev         preview     release previews, in the main account
  *   localhost                     localhost   region picker (astro dev serves no portal)
  *   everything else               portal      direct navigation (regional cloud, bench,
  *                                             on-prem), open-ended so customer
@@ -32,6 +34,7 @@ const SITE_HOST = new URL(WK_SITE_ORIGIN).hostname;
 
 export function getHostKind(hostname: string): HostKind {
   if (hostname === SITE_HOST) return 'marketing';
+  if (hostname.endsWith(`.${PREVIEW_WORKERS_HOST}`)) return 'preview';
   if (hostname.endsWith('.rediacc.workers.dev')) return 'preview';
   if (hostname === 'localhost') return 'localhost';
   return 'portal';

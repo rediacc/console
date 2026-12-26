@@ -27,6 +27,7 @@ Config storage syncs CLI configs (SSH keys, machine addresses, credentials) betw
 | Command traffic | Relay sealed command requests, output, slices and write intents | Open them: they are sealed end to end between the browser and the command service ([Sealed channel](#sealed-channel)) |
 | Substitution | Refuse, delay or drop any request | Serve one config's blob as another config's, another team's or another version's, or next to edited commitments: the GCM tag fails |
 | Key distribution | Relay sealed keys | Substitute a member's public key unnoticed by an admin who compares verification codes; substitute a command service key (pinned in the clients) |
+| Team boundary | With [team isolation](#team-isolation) off, decide alone who reads which team's configs, since every member holds the one CEK. With it on, refuse a member their own team's store | With team isolation on, open a team's config for someone outside the team: it holds only ciphertext and seals made to the team's members, the owner and the admins |
 | Rollback | Serve an old version to a device that never saw a newer one | Serve the CLI a version older than its high-water mark |
 | Availability | Delete blobs, rows and history | - |
 | Web app | Serve modified JavaScript to a person who then unlocks in it | - |
@@ -245,7 +246,7 @@ People and the command service reach machines with machine passes: OpenSSH user 
 
 ## Team scoping
 
-Team scoping is server-side access control, not cryptographic isolation. One CEK encrypts every team's configs and every member holds it, so the server refuses a member access to another team's configs on every request; the key does not.
+By default, team scoping is server-side access control, not cryptographic isolation. One CEK encrypts every team's configs and every member holds it, so the server refuses a member access to another team's configs on every request; the key does not. An owner can turn on [team isolation](#team-isolation), which gives each team a store and a CEK of its own; the rules below then still apply on every request, on top of the keys.
 
 | Caller | Org-level config (`teamId` null) | Config of team T in the store's org | T archived | T in another org, or no such team |
 |---|---|---|---|---|
@@ -261,7 +262,47 @@ Team scoping is server-side access control, not cryptographic isolation. One CEK
 - **Store-wide by design.** Key changes, member management and slots are owner and admin operations over the whole store.
 - **Configs per team.** An org setting (`config_org_settings.configs_per_team`, `one` by default, `multiple`) decides how many configs a team, or the org level, may hold. An owner or admin changes it through `PATCH /configs/org-settings` after two-factor and elevation, and each change is audited as `config.settings.changed`. Under `one`, the first push of a second config for a team is one conditional insert that answers 409 `config_exists_for_team` with the existing `configId` and `lastModified`, so two concurrent first pushes cannot both land; updates of an existing config are never refused. Changing `multiple` to `one` answers 409 `configs_per_team_conflict` listing each team with more than one config. Orgs that already held several configs for one team start on `multiple`. The team's first config is its default; deleting the default promotes the oldest remaining one.
 
-**What this does not stop.** A member of team X holds the key that opens team Y's ciphertext, and decrypts it if it arrives another way (a storage dump, a leaked backup, an authorization bug). Isolation between teams takes one config store per team, each with its own CEK and members.
+**What this does not stop.** With team isolation off, a member of team X holds the key that opens team Y's ciphertext, and decrypts it if it arrives another way (a storage dump, a leaked backup, an authorization bug).
+
+### Team isolation
+
+Team isolation (`config_org_settings.team_isolation`, `off` by default) gives each team its own config store: its own CEK, key slots, member keys, recovery slot and machine secrets. The org store keeps the org-level config and the machine authority. Only an owner turns it on or off, through a ceremony that runs in the owner's browser.
+
+Which key opens what, by caller:
+
+| Caller | Key of the org store | Key of team T's store, isolation off | Key of team T's store, isolation on |
+|---|---|---|---|
+| Org owner or admin | yes | the org key | yes, every team store |
+| Member of T | yes, if enrolled in it | the org key | yes |
+| Org member outside T | yes, if enrolled in it | the org key, stopped only by the access check | no |
+| Account server | no | no | no |
+
+The server resolves a team's config to that team's store; a team that has none resolves no store rather than the org store. A caller outside the team is refused with 403 `team_forbidden` before any store is looked up.
+
+**Turning it on.** The state moves `off` → `migrating` → `on`.
+
+1. **Begin.** The owner proves two-factor, holds an elevated session and signs a `team-isolation` passkey assertion bound to the org and the target state. Agent grants, unattended slices, executor sessions and machine secrets that reach a team config are revoked, one event each, and listed on the page to be issued again.
+2. **Move, one team at a time.** The browser makes the team store with a fresh CEK, re-encrypts every retained version of the team's configs under it with a fresh content key, re-seals labels and policy records, and seals the CEK to the member key of each team member, owner and admin. Config ids and version numbers stay the same.
+3. **Commit.** The server marks a team as moved only after every version reads back from the team store. A reload resumes at the first team not yet committed.
+4. **Finish.** A second passkey assertion. The server reads every version back once more, deletes the org store's copies and their history, and sets `on`. One recovery kit is shown, whose code opens every new store.
+
+While it runs, reads are served from the org store and a write to a team config is refused with 423 `isolation_migrating`. An abort deletes the team stores made so far and returns to `off`.
+
+**Members.** A member's next unlock finds the seal, opens the team CEK with their member key, writes their own slot in the team store and holds the key from then on. A CLI that still points at the org store gets 409 `config_moved` with the new store: it re-points itself when the device holds a slot there, and otherwise prints the `rdc vault enable` line.
+
+**The org store afterwards.** It takes no team config, not even one it never held: a push of one answers the same 409 `config_moved`, or 403 `team_store_missing` for a team without a store. A key change there covers the configs it still holds, and is refused with 409 while either ceremony runs.
+
+**Turning it off.** The state moves `on` → `reverting` → `off`, with the same two assertions. Every retained version of each team is re-encrypted under the org CEK into the org store, the org CEK is sealed to team members who held no slot there, and the team store is deleted once every version reads back. An abort is possible until the first team is committed.
+
+**Unlock all.** The PRF salt is one constant, so one passkey tap yields one slot secret for every store. The wrapping key still differs per store, because each store has its own `server_secret`. One unlock therefore opens every store the person belongs to, each in its own custodian scope, and the server names only the stores of teams the person is in.
+
+**What isolation does not protect.**
+
+- **Old keys.** Whoever held the org CEK before the ceremony keeps it. It still opens every copy of a team config made before the purge: an offline CLI cache, a storage dump, a bucket backup or a database bookmark, for as long as that copy is kept. Isolation protects what is written after the ceremony.
+- **The org-level config.** It stays in the org store under the org CEK, and the access check still admits any org member. A secret one team must not see does not belong in it. A key change of the org store moves this config off the key that former members held.
+- **Owners and admins.** They hold the key of every team store.
+- **The portal code.** A hostile account server that serves modified JavaScript reads whatever the browser decrypts, with one store or with many.
+- **New teams.** Team stores are made by the ceremony alone, and only for teams that hold a config at that time. A team without one gets a store only after isolation is turned off, the team has a config, and isolation is turned on again.
 
 
 ## Config names
@@ -487,6 +528,7 @@ The browser holds the CEK in one SharedWorker custodian per origin (`web/src/lib
 - **One unlock for every tab.** A tab that opens or reloads joins its scope and is ready with no prompt. A lock in any tab locks every tab.
 - **Idle lock.** One idle timer per scope; activity in any tab resets it. A member chooses 5 minutes to 4 hours (default 30), and an owner or admin sets the organization maximum (`config_stores.max_idle_lock_minutes`, default 240). `GET /configs/session-policy` reports the values.
 - **What a lock ends.** The key, every command service session of the scope, and Dangerously allow.
+- **One unlock for every store.** Under [team isolation](#team-isolation) one unlock opens every store the person belongs to, each in a scope of its own.
 - **Last tab.** When no tab is left, the key is kept for a 10 second grace, then dropped.
 - **Nothing persists.** No storage API holds the CEK or a key that unwraps it.
 - **Fallback.** Where SharedWorker does not exist (Safari on iOS), the custodian runs inside each tab, and each tab unlocks on its own.
@@ -553,6 +595,20 @@ MEMBER KEYS AND KEY CHANGE
   POST   /configs/key-change/begin        Snapshot for a key change (owner, admin, elevated, 2FA)
   POST   /configs/key-change/complete     Commit the key change (owner, admin, elevated, 2FA)
   GET    /configs/key-change/status       Members still catching up (owner, admin)
+
+TEAM ISOLATION (owner, elevated, 2FA, unless noted)
+  POST   /configs/isolation/options       A passkey challenge bound to the org and the target state
+  POST   /configs/isolation/begin         Start turning isolation on or off (passkey assertion)
+  GET    /configs/isolation/plan          What each remaining team holds
+  POST   /configs/isolation/team/:teamId/store          Make the team store
+  POST   /configs/isolation/team/:teamId/import         Write the re-encrypted versions
+  POST   /configs/isolation/team/:teamId/commit         Read back and record the team as moved
+  GET    /configs/isolation/team/:teamId/slots          The owner's slot in a committed store
+  PUT    /configs/isolation/team/:teamId/recovery-slot  Replace the owner's recovery slot there
+  POST   /configs/isolation/finish        Purge the old copies and set the state (passkey assertion)
+  POST   /configs/isolation/abort         Go back to the state before begin
+  GET    /configs/isolation/status        The state and the teams left (owner, admin)
+  GET    /configs/isolation/stores        The caller's own team stores (any member)
 
 AGENT GRANTS AND UNATTENDED SLICES
   POST   /agent-grants                    Record a grant's slice wrap and tag hash (elevated, 2FA)

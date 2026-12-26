@@ -1948,6 +1948,57 @@
       "sensitive": []
     },
     {
+      "command": "repo exact-browse disable",
+      "path": [
+        "repo",
+        "exact-browse",
+        "disable"
+      ],
+      "severity": "caution",
+      "destructive": false,
+      "bindings": {
+        "machineOption": "machine",
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": "ref"
+      },
+      "sensitive": []
+    },
+    {
+      "command": "repo exact-browse enable",
+      "path": [
+        "repo",
+        "exact-browse",
+        "enable"
+      ],
+      "severity": "caution",
+      "destructive": false,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": "ref"
+      },
+      "sensitive": []
+    },
+    {
+      "command": "repo exact-browse status",
+      "path": [
+        "repo",
+        "exact-browse",
+        "status"
+      ],
+      "severity": "none",
+      "destructive": false,
+      "bindings": {
+        "machineOption": "machine",
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": "ref"
+      },
+      "sensitive": []
+    },
+    {
       "command": "repo exec",
       "path": [
         "repo",

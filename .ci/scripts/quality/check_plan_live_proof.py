@@ -1713,6 +1713,12 @@ def evaluate(
     lp8_found, lp8_notes, lp8_count = github_wait_judged(live, view, enforce_lp8)
     findings.extend(lp8_found)
     notes.extend(lp8_notes)
+    # A conditional box with no `Trigger:` sub-line (PLAN-box-lease-binding.md D6), advisory: the grammar is `wl_plandeps.contingency_findings`.
+    notes.extend(
+        "ADVISORY %s %s: %s" % (code, plan.rel, msg)
+        for plan in live
+        for code, msg in D.contingency_findings(plan.text)
+    )
     moved, line = transitions(ctx, base_override, handover)
     findings.extend(moved)
     notes.extend(ctx.advisories)

@@ -351,7 +351,7 @@
         "at": "2026-12-25",
         "sourceHash": "88b3caed4e891060cbae8b3f94254196d24a5f9c05347ecde37357946b3c84c7"
       },
-      "sourcesHash": "e129392ee902e068047443564ef74ef1294b2f566ffd08da06bb92e9cc586472"
+      "sourcesHash": "eea79aaa04f3e4a83846c923affb21d8ee124feca26923903aeafb1a5cbe18be"
     },
     "backup run": {
       "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
@@ -1674,7 +1674,7 @@
         "at": "2026-12-07",
         "sourceHash": "fc1eea33ac24a43c55cc407bc985ada6f10701a4df2ed192eccb4da3926bb34d"
       },
-      "sourcesHash": "dfa74f8e6bd07291e99c3a86cb88df0b3da7592fc97f45f934732f0c097a730c"
+      "sourcesHash": "09483d0a2496e6e8e9bc7141725c75c06bd8639a9411763fc74e12dd9a4b4030"
     },
     "job cancel": {
       "purpose": "Cancels a running detached job.",
@@ -3197,9 +3197,95 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
+        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "cd93624768a80e57b49670de5e56877e9880efcb3cce1900de85d258a597a79d"
+      "sourcesHash": "1d3e47f65173a69cdd93c2f5aad850dd475898980cd9a9bc7b9bcd584e9a6382"
+    },
+    "repo exact-browse disable": {
+      "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
+      "for": ["turn exact browse off", "remove the disk key from kernel memory"],
+      "notFor": [],
+      "questions": [
+        "turn exact browse off",
+        "remove the disk key from kernel memory",
+        "stop exact backup file lists",
+        "turn exact browse off on the whole machine",
+        "go back to the normal backup file list"
+      ],
+      "heldOut": [4],
+      "aiDescription": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
+      "cliOnly": null,
+      "sources": [
+        {
+          "file": "packages/cli/src/commands/repo-exact-browse.ts",
+          "symbol": "commands.repo.exactBrowse.disable.description"
+        }
+      ],
+      "review": {
+        "by": "ck6-draft",
+        "at": "2026-12-24",
+        "sourceHash": "eb099bc2c8ff66a2442d7b9adcf13b0ef71fa72473ada16a13ca8b41e3bf8c76"
+      },
+      "sourcesHash": "c4289d7030c4c5809598fa1a9ca380000204de2db6963f56342d90b03570b25f"
+    },
+    "repo exact-browse enable": {
+      "purpose": "Makes the file list of a repository's backups exact from the next mount on; keeps an extra disk key in kernel memory.",
+      "for": ["turn exact browse on", "make the backup file list exact"],
+      "notFor": [
+        {
+          "use": "backup browse",
+          "when": "the files of a backup should be listed now"
+        }
+      ],
+      "questions": [
+        "turn exact browse on",
+        "make the backup file list exact",
+        "the backup listing does not match the restored files",
+        "list exactly what a backup contains",
+        "exact file list for snapshots"
+      ],
+      "heldOut": [4],
+      "aiDescription": "Makes the file list of a repository's backups exact from the next mount on; keeps an extra disk key in kernel memory.",
+      "cliOnly": null,
+      "sources": [
+        {
+          "file": "packages/cli/src/commands/repo-exact-browse.ts",
+          "symbol": "commands.repo.exactBrowse.enable.description"
+        }
+      ],
+      "review": {
+        "by": "ck6-draft",
+        "at": "2026-12-24",
+        "sourceHash": "eb099bc2c8ff66a2442d7b9adcf13b0ef71fa72473ada16a13ca8b41e3bf8c76"
+      },
+      "sourcesHash": "f563cb5dcd0eae52cf990e7bc9398aaac781cad1e7358004fa7e0617dbaadbc1"
+    },
+    "repo exact-browse status": {
+      "purpose": "Shows whether exact browse is on, whether its key is in kernel memory and where the next backup's file list comes from.",
+      "for": ["is exact browse on", "is the disk key still in memory"],
+      "notFor": [],
+      "questions": [
+        "is exact browse on",
+        "is the disk key still in memory",
+        "which repositories have exact browse on",
+        "where does the backup file list come from",
+        "exact browse status"
+      ],
+      "heldOut": [4],
+      "aiDescription": "Shows whether exact browse is on, whether its key is in kernel memory and where the next backup's file list comes from.",
+      "cliOnly": null,
+      "sources": [
+        {
+          "file": "packages/cli/src/commands/repo-exact-browse.ts",
+          "symbol": "commands.repo.exactBrowse.status.description"
+        }
+      ],
+      "review": {
+        "by": "ck6-draft",
+        "at": "2026-12-24",
+        "sourceHash": "eb099bc2c8ff66a2442d7b9adcf13b0ef71fa72473ada16a13ca8b41e3bf8c76"
+      },
+      "sourcesHash": "7ff74ad2007abe556ad682ae076a4a62b252df18a30c3a66052c55778c7fa74e"
     },
     "repo exec": {
       "purpose": "Runs a command inside a container of a repository.",
@@ -3467,9 +3553,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
+        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "89cf884328731f88b1a6fec060eb1dfafc5d774023b9eeb03f028ec6d850f939"
+      "sourcesHash": "578b5a8a07d957d7e1e24a8463b7f5c0c6759175e1f49e41bf52b79063fbf3a4"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -4115,9 +4201,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
+        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "12c13ef046d83fa3b60a1b21fdc2ea5fa9511be191ef84cd4acb4068a8507e3a"
+      "sourcesHash": "b14c39af6fc230cb36f761f9d71211c9e6898d001bf547ce6461af1e1021d179"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4196,9 +4282,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-22",
-        "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
+        "sourceHash": "9898c2ffa5ee9b1717c08379c32167c27a62aff4dc8790905db28946c03683e3"
       },
-      "sourcesHash": "04e9a3e71751067cbc384efe996a86c111c41724b582f4517eb3e9f12f08fe61"
+      "sourcesHash": "8b8e1533ff960a5556b1c9c8032d3492cf0bfdc589371bb1af23702f1f946a24"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",

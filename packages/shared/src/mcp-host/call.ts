@@ -3,7 +3,7 @@
  *
  * A call is checked against the grant's scope and its one config (D55), takes a slot of the grant's rate limiter, and is forwarded over the `EXECUTOR` binding to the grant's org executor with `{grantId, secret, tool, args, requestId, attachMs}` as the RPC body: the agent secret never reaches a URL. The container's grant session runs decide() and the command and answers either a tool result, already paged the way the local stdio server pages (D18), or the handle of a job that outlived the window.
  *
- * Limits and confirmation: a call over the grant's budget is refused with `REDIACC_RATE_LIMITED` before anything is forwarded (Design 8). When the executor answers `NEEDS_CONFIRMATION`, a client that declared elicitation gets an `input_required` result whose `requestState` is sealed to the grant, user, tool and arguments (src/confirm.ts), and the retry is forwarded with `confirm` added once the state opens; any other client gets the refusal naming the `confirm` argument (Design 6). The executor of this build asks for no confirmation: it refuses with the person's line (services/serve/mcp-refusal.ts), so this path serves an executor of an earlier build. When the executor answers `EXECUTOR_RELOCATED`, the org's placement moved: the grant is resolved again past the cache (within the same window; a lookup that outlasts it leaves the relocation answer standing) and the call is forwarded once more, to the new placement.
+ * Limits and confirmation: a call over the grant's budget is refused with `REDIACC_RATE_LIMITED` before anything is forwarded (Design 8). When the executor answers `NEEDS_CONFIRMATION`, a client that declared elicitation gets an `input_required` result whose `requestState` is sealed to the grant, user, tool and arguments (src/confirm.ts), and the retry is forwarded with `confirm` added once the state opens; any other client gets the refusal naming the `confirm` argument (Design 6). A `PENDING_APPROVAL` answer never takes either path: it goes to the client as the executor wrote it, and only the passkey of the grant's owner settles it (PLAN-machine-access-approvals MA9). The executor of this build asks for no confirmation: it refuses with the person's line (services/serve/mcp-refusal.ts), so this path serves an executor of an earlier build. When the executor answers `EXECUTOR_RELOCATED`, the org's placement moved: the grant is resolved again past the cache (within the same window; a lookup that outlasts it leaves the relocation answer standing) and the call is forwarded once more, to the new placement.
  *
  * Time (D15): the Worker waits at most ATTACH_WINDOW_MS in all, the first forward, the grant lookup after a relocation and the retry included, well inside the 60 s budget of the strictest clients, and asks the container to answer by EXECUTOR_ATTACH_MS so a job handle or a `job_wait` status lands inside that window. Paging: `args.page` reaches the container unchanged and the result, its cursor included, comes back unchanged; a tool whose schema takes `page` carries `_meta["anthropic/maxResultSizeChars"]` so a client that caps results lower accepts a whole page.
  */
@@ -224,8 +224,11 @@ function confirmValueOf(result: CallToolResult): string | undefined {
   return typeof next.confirm.value === 'string' ? next.confirm.value : undefined;
 }
 
+/** Whether a yes from the client can settle the refusal. A command outside the grant's standing allowance (`ALLOWANCE_*`) would meet the same refusal again, so it is answered as it came. */
 function needsConfirmation(result: CallToolResult): boolean {
-  return result.isError === true && structured(result).code === 'NEEDS_CONFIRMATION';
+  const { code, decisionCode } = structured(result);
+  if (result.isError !== true || code !== 'NEEDS_CONFIRMATION') return false;
+  return !(typeof decisionCode === 'string' && decisionCode.startsWith('ALLOWANCE_'));
 }
 
 /** Whether the retry of a confirmation carries the user's yes. */

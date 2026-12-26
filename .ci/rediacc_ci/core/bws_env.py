@@ -237,7 +237,7 @@ ARCHIVE_PATTERN = r"__ROTATED_\d{8}T\d{6}Z$"
 
 # The STORE name each cacheable LOCAL name is read from: itself, and only itself. Hardcoded for the same reason as CACHEABLE: the allowlist is on the LOCAL name, and without a fixed pair table an alias would turn `cache-to` into `ANY_SECRET > ACCOUNT_ED25519_PUBLIC_KEY`.
 #
-# ONE KEYPAIR, SO NO ALIAS. The `_DEV` spellings that used to sit beside the first two were retired by agent/plans/PLAN-production-key-only.md (operator 2026-10-29): every renet build, the dev gateway, the backup plane and bench use the unsuffixed production entries, and a renet that baked a second key could not find a licence the production signer issued. A pair table that still admitted `ACCOUNT_ED25519_PUBLIC_KEY_DEV` would let the cache bake that second key again.
+# ONE KEYPAIR, SO NO ALIAS. The DEV spellings that used to sit beside the first two were retired by agent/plans/PLAN-production-key-only.md (operator 2026-10-29): every renet build, the dev gateway, the backup plane and bench use the unsuffixed production entries, and a renet that baked a second key could not find a licence the production signer issued. A pair table that still admitted the DEV spelling of the public key would let the cache bake that second key again.
 CACHE_STORE_NAMES = {
     "ACCOUNT_ED25519_PUBLIC_KEY": ("ACCOUNT_ED25519_PUBLIC_KEY",),
     "ACCOUNT_X25519_PUBLIC_KEY": ("ACCOUNT_X25519_PUBLIC_KEY",),

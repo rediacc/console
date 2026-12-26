@@ -71,7 +71,7 @@
   },
   "backendGaps": [
     "renet backup_verify emits no step_start events and no per-cell progress, so the anchor check (spot or full re-hash) has no step key and the --deep read shows no progress.",
-    "Modeled on the default anchor path. --store runs paged POSTs to /backups/verify (no machine, no job steps) and --restore-test is its own flow; each needs its own spec.",
+    "Modeled on the default anchor path. --store starts a background job on the server with one POST to /backups/verify and polls GET /backups/jobs/:id (no machine, no job steps) and --restore-test is its own flow; each needs its own spec.",
     "The verdict (verified, mismatch, no-backup, failed) rides the output tail as JSON; no error_code."
   ],
   "source": {

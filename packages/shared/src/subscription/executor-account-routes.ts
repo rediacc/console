@@ -46,9 +46,9 @@ export const EXECUTOR_ACCOUNT_PREFIX = `${ACCOUNT_API_PREFIX}/proxy/account`;
  * what the CLI sends to the machine routes: `renet machine-id`'s 64 hex
  * characters (packages/cli/src/services/account/license-machine.ts), narrower
  * than the route's own 1-200 characters, so an id of another shape is refused
- * rather than forwarded. The repository GUID of the licence retire and the
- * action request id of the approval poll are lower-case UUIDs (the account
- * server mints both with `crypto.randomUUID()`).
+ * rather than forwarded. The repository GUID of the licence retire, the
+ * action request id of the approval poll and the id of a background backup job
+ * are lower-case UUIDs (the account server mints them with `crypto.randomUUID()`).
  */
 export const EXECUTOR_SEGMENT_PATTERNS = {
   lineage: /^[A-Za-z0-9-]{1,64}$/,
@@ -97,7 +97,8 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
     scope: 'backup:read',
   },
   { method: 'GET', inner: 'backups/retention', query: ['lineage'], scope: 'backup:read' },
-  { method: 'GET', inner: 'backups/retention/preview', query: ['lineage'], scope: 'backup:read' },
+  { method: 'POST', inner: 'backups/retention/preview', query: NONE, scope: 'backup:read' },
+  { method: 'GET', inner: 'backups/jobs/:uuid', query: ['after'], scope: 'backup:read' },
   { method: 'GET', inner: 'backups/immutability', query: NONE, scope: 'backup:read' },
   {
     method: 'GET',

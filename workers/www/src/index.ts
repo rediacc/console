@@ -1,4 +1,5 @@
 import { drizzle } from 'drizzle-orm/d1';
+import { previewWorkerLabel } from '../../../packages/shared/src/config/preview-host.js';
 import { createApp } from '../../../private/account/src/app.js';
 import type { Database } from '../../../private/account/src/db/index.js';
 import * as schema from '../../../private/account/src/db/schema.js';
@@ -20,7 +21,7 @@ interface Env extends LookupEnv {
   [key: string]: unknown;
 }
 
-// --------------------------------------------------------------------------- Preview origin rewriting --------------------------------------------------------------------------- On non-stable hostnames (a PR preview such as pv-able-baker-charlie.rediacc.workers.dev), rewrite https://www.rediacc.com → the current origin in all text responses so that install commands, canonical URLs, sitemaps, etc.
+// --------------------------------------------------------------------------- Preview origin rewriting --------------------------------------------------------------------------- On non-stable hostnames (a PR preview such as pv-able-baker-charlie on the preview account's workers.dev host), rewrite https://www.rediacc.com → the current origin in all text responses so that install commands, canonical URLs, sitemaps, etc.
 // reflect the preview domain. Stable (www.rediacc.com) traffic is unaffected — on that hostname isPreview is false and rewriteOrigin() is skipped. ---------------------------------------------------------------------------
 
 const WWW_ORIGIN = WK_SITE_ORIGIN;
@@ -52,6 +53,8 @@ export function shouldRewrite(contentType: string | null, pathname: string): boo
 
 /** Extract release channel from hostname (pv-able-baker-charlie | pr-420 | edge | stable). */
 export function getChannel(hostname: string): string {
+  const preview = previewWorkerLabel(hostname);
+  if (preview) return preview;
   const match = /^([^.]+)\.rediacc\./.exec(hostname);
   return match ? match[1] : 'stable';
 }

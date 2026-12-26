@@ -79,6 +79,7 @@ Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal
 | Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Passkey zum Entsperren verlangen | `config.requirePasskey` | CC6.1 |
 | Separater Genehmigungsschlüssel | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Teamisolierung | `config.teamIsolation` | CC6.1, CC6.3 |
 | Sicherheitskontakt | `notice.securityContact` | CC7.3 |
 
 ## Verwandte Themen

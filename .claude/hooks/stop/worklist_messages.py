@@ -1243,6 +1243,13 @@ V_PLAN_BOX_OWED = (
     "  all at once: worklist.py --box-judge %(me)s --landed --write"
 )
 
+V_CONTINGENCY_VERDICT_DUE = (
+    "A CONTINGENCY VERDICT IS DUE: %(n)d open plan box(es) carry a `Trigger:` line whose deciding "
+    "boxes are all ticked, and no row records whether the trigger fired. Read the measurement and "
+    "record it; a box whose trigger did not fire is then ticked with that measurement and no "
+    "commit:\n%(rows)s"
+)
+
 V_PLAN_UNIMPLEMENTED = (
     "A LIVE PLAN IS NOT FINISHED. Every Promoted plan and the PR's own plans are worked at once: "
     "their open boxes are the work this branch exists for, so the turn is held while one is open "
@@ -2622,6 +2629,8 @@ Box progress (agent/plans/PLAN-tick-tracking.md):
                                 ready row runs --plan-tick, with --investigate
                                 present when the box has no row; refused rows
                                 are kept
+  --box-trigger <me> <plan> <sig> <fired|not-fired> <kind>:<token>... -- <note> [--write]
+                                record whether a contingency box's Trigger: fired
   --box-judge <me> [<plan> <sig> | --landed | --lease <id>] [--accepts <file>] [--write]
                                 judge a landed box against its diff and its
                                 Accept results (Sonnet) and write the verdict:
@@ -3214,6 +3223,26 @@ CLI_BOXJUDGE_USAGE = (
     "  ledgers the run moved, as --tick-proven --write does. Exits 1 when a write was\n"
     "  refused or the commit failed.\n"
 )
+CLI_BOXTRIGGER_USAGE = (
+    "usage: worklist.py --box-trigger <me> <agent/plans/PLAN-x.md> <sig> <fired|not-fired>\n"
+    "                                 <kind>:<token>... -- <note...> [--write]\n"
+    "  Record whether a contingency box's `Trigger:` condition fired\n"
+    "  (agent/plans/PLAN-box-lease-binding.md D6). The pointer names the deciding box's\n"
+    "  tick or a file line and must resolve. fired: the box is ready for a writer, or\n"
+    "  waits on the operator when it names a ruling. not-fired: the lead ticks it with\n"
+    "  no commit, the measurement as evidence. The newest row wins.\n"
+)
+CLI_BOXTRIGGER_DRY = (
+    "box-trigger: %(plan)s#%(sig)s %(state)s (%(ref)s); dry run, add --write to record it"
+)
+CLI_BOXTRIGGER_OK = (
+    "box-trigger: %(plan)s#%(sig)s recorded %(state)s (%(ref)s) in "
+    "agent/ledgers/plan-box-progress.jsonl; the row rides the next commit"
+)
+CLI_BOXTRIGGER_SAME = (
+    "box-trigger: %(plan)s#%(sig)s already reads %(state)s (%(ref)s); nothing written"
+)
+
 CLI_BOXJUDGE_LIST = "box-judge: %(n)d box(es) landed and awaiting a tick"
 CLI_BOXJUDGE_NEXT = "  judge them: worklist.py --box-judge %(me)s --landed --write"
 CLI_BOXJUDGE_RETRY = (

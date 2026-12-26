@@ -78,11 +78,17 @@ import { registerBackupRepair } from '../backup-repair.js';
 const H = (c: string) => c.repeat(64);
 const byText = (a: string, b: string) => a.localeCompare(b);
 
-/** The server's chunk-verify pages: one page carrying `missing` and `corrupt`. */
+/** The server's finished chunk-verify job, its one page carrying `missing` and `corrupt`. */
 function verifyPage(missing: string[], corrupt: string[]) {
   return {
-    subscriptionId: 's1',
-    chunks: { lineageGuid: 'lineage-1', checked: 10, missing, corrupt, nextAfter: null },
+    job: {
+      id: 'job-1',
+      status: 'done',
+      error: null,
+      verify: { checked: 10 },
+      findings: [{ step: 0, missing, corrupt }],
+      moreFindings: false,
+    },
   };
 }
 

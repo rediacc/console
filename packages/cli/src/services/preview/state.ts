@@ -9,6 +9,7 @@
 
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_RELEASES_ORIGIN,
@@ -30,9 +31,9 @@ import { updateConfigAtPointer } from '../config/synced-write.js';
 export type { PreviewOverlay };
 export type PreviewTouchedServer = NonNullable<PreviewOverlay['touched']>[string];
 
-/** The preview's public host: the name is the Worker name on the shared workers.dev certificate (D5). */
+/** The preview's public host: the name is the Worker name on the preview account's shared workers.dev certificate (D5). */
 export function previewHostFor(name: string): string {
-  return `https://${name}.rediacc.workers.dev`;
+  return `https://${name}.${PREVIEW_WORKERS_HOST}`;
 }
 
 function assertPreviewName(name: string): void {

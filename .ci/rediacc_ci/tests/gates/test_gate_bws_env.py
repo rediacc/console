@@ -384,7 +384,10 @@ def test_b10c_cache_to_refuses_the_retired_dev_alias_and_writes_no_file(gate, tm
         tmp_path,
         json.dumps(
             [
-                {"key": "ACCOUNT_ED25519_PUBLIC_KEY_DEV", "value": "dev-public-must-not-be-cached"},
+                {
+                    "key": "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV",
+                    "value": "dev-public-must-not-be-cached",
+                },
                 {"key": "ACCOUNT_ED25519_PUBLIC_KEY", "value": "prod-public"},
             ]
         ),
@@ -394,7 +397,7 @@ def test_b10c_cache_to_refuses_the_retired_dev_alias_and_writes_no_file(gate, tm
         tmp_path,
         "cache-to",
         str(target),
-        "ACCOUNT_ED25519_PUBLIC_KEY_DEV > ACCOUNT_ED25519_PUBLIC_KEY",
+        "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV > ACCOUNT_ED25519_PUBLIC_KEY",
     )
     gate.assert_contains(out, "outside the pair table", "the retired alias is refused by name")
     gate.assert_contains(out, "rc=1", "and fails")

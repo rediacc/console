@@ -79,6 +79,7 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 | SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | 잠금 해제에 패스키 필수 | `config.requirePasskey` | CC6.1 |
 | 별도 승인 키 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| 팀 격리 | `config.teamIsolation` | CC6.1, CC6.3 |
 | 보안 담당자 | `notice.securityContact` | CC7.3 |
 
 ## 관련 문서

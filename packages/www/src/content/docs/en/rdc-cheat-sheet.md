@@ -8,6 +8,10 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: en
+proofs:
+  - id: exact-browse-commands
+    ref: packages/cli/src/commands/repo-exact-browse.ts#registerRepoExactBrowseCommand
+    hash: 9e085b947f66
 ---
 
 # RDC CLI Cheat Sheet
@@ -26,6 +30,21 @@ The commands that come up on every deployment, grouped by task. A repository is 
 | `rdc repo promote <repo>:<tag>` | Promote a validated fork to production |
 | `rdc repo resize <repo> --size <size>` | Resize a stopped repository; `repo expand` grows a running one |
 | `rdc repo delete <repo>` | Delete a repository |
+
+## Exact file lists for backups
+<!-- proof: exact-browse-commands -->
+
+`rdc backup browse --at` shows the files in a stored snapshot. For a repository that does not start by itself at boot, that list is read from the live files and can differ a little from the snapshot. Restored files are right either way. Exact browse makes the list exact. It is off by default and needs cryptsetup 2.7 or newer on the machine.
+
+| Command | Description |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | Turn it on; starts at the next mount. `--yes` skips the question |
+| `rdc repo exact-browse disable <repo>` | Turn it off and remove the key at once; `-m <machine>` instead of a repository covers the whole machine |
+| `rdc repo exact-browse status <repo>` | Show the setting; `keyActive` says whether the key is in memory |
+
+While the repository is mounted, a second copy of its encryption key stays in kernel memory. Programs cannot read it, and it is never written to disk. Root on the machine can use it to open other copies of the repository. Leave it off on a machine whose kernel runs with `lockdown=confidentiality`: there, it gives root a power that root does not have otherwise.
+
+After `disable`, `status` must show `keyActive` as `no`. On the machine, `sudo keyctl search @u logon rediacc:vk:<guid>` then finds no key.
 
 ## Per-repo secrets
 

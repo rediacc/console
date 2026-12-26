@@ -1301,6 +1301,40 @@ Run the repository's Rediaccfile repair() functions that their declared class al
 
 > MCP excluded: Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply
 
+### rdc repo exact-browse enable <ref>
+
+Turn exact browse on for a repository. The command first shows what this means for the encryption key and asks to confirm; use --yes in scripts. It takes effect at the next mount.
+
+**Options:**
+
+- `-y, --yes`: Skip confirmation prompt
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc repo exact-browse disable [ref]
+
+Turn exact browse off for a repository and remove its encryption key from kernel memory at once. With -m and no repository, this happens for every repository on the machine. The command fails if a key is still there afterwards.
+
+**Options:**
+
+- `-m, --machine <name>`: Target machine name
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc repo exact-browse status [ref]
+
+Show whether exact browse is on, whether the key is in kernel memory, whether the machine's cryptsetup is new enough, and where the file list of the next backup will come from. With -m and no repository, lists every repository on the machine that has it on.
+
+**Options:**
+
+- `-m, --machine <name>`: Target machine name
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
 ### rdc repo cat <ref>
 
 Read a bounded window of a file in a repository to stdout (diagnostics go to stderr).

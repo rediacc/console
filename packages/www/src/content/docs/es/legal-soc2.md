@@ -79,6 +79,7 @@ Los propietarios y administradores fijan estos controles para toda la organizaci
 | Vigencia del pase SSH (días) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Exigir passkey para desbloquear | `config.requirePasskey` | CC6.1 |
 | Clave de aprobación independiente | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Aislamiento por equipo | `config.teamIsolation` | CC6.1, CC6.3 |
 | Contacto de seguridad | `notice.securityContact` | CC7.3 |
 
 ## Relacionado

@@ -99,6 +99,7 @@ export const WATCHED_TABLES: readonly WatchedTable[] = [
   { table: 'config_policies' },
   { table: 'organizations' },
   { table: 'org_security_settings' },
+  { table: 'config_org_settings' },
 ];
 
 /** Columns of watched tables that are not security settings, keyed `table.column`, each with its reason. */
@@ -106,7 +107,7 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'config_stores.id': 'row identity',
   'config_stores.org_id': 'row identity: the owning org',
   'config_stores.team_id':
-    'row scope: the team a store belongs to; team isolation is a ceremony deferred to PLAN-config-modes I5 (PLAN-org-security-levels line 157), not an org-set knob',
+    'row scope: the team a store belongs to; the setting itself is config_org_settings.team_isolation, registered as config.teamIsolation',
   'config_stores.sdk_master': 'key material, never an org-set value',
   'config_stores.server_secret': 'key material, never an org-set value',
   'config_stores.sdk_window_seconds':
@@ -174,6 +175,8 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.free_limits_suspended_by': 'a root (operator) switch, not an org-set value',
   'organizations.abuse_pool_id':
     'abuse linkage bookkeeping set by root when it pools orgs; not an org-set value',
+  'organizations.dora_addendum_signed_at':
+    'a contract fact root records when the org signs the DORA addendum; it moves a notice deadline and is not an org-set value',
   'organizations.created_at': 'row bookkeeping',
   'organizations.updated_at': 'row bookkeeping',
   'org_security_settings.org_id': 'row identity: the owning org',
@@ -181,6 +184,11 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
     'derived: the enabling instant plus identity.twoFactorGraceDays; DERIVED_COLUMN_WRITERS pins its one writer',
   'org_security_settings.updated_by_user_id': 'row bookkeeping',
   'org_security_settings.updated_at': 'row bookkeeping',
+  'config_org_settings.org_id': 'row identity: the owning org',
+  'config_org_settings.configs_per_team':
+    'a product setting (how many configs one team may hold); neither value protects more than the other',
+  'config_org_settings.updated_by_user_id': 'row bookkeeping',
+  'config_org_settings.updated_at': 'row bookkeeping',
 };
 
 /** POLICY_RULE_KEYS that no level can name a value for, each with its reason. */
@@ -198,12 +206,13 @@ export const POLICY_KEYS_OUTSIDE_LEVELS: Readonly<Record<string, string>> = {
 
 /**
  * The ceremonies of D1 that the registry holds today, as an independent witness: a preset must never
- * write them, so a flip of their `apply.mode` is a finding. Team isolation, renet enforcement, owner
+ * write them, so a flip of their `apply.mode` is a finding. Renet enforcement, owner
  * recovery and backup codes confirmed join this list in the box that registers them.
  */
 export const CEREMONY_KEYS: readonly string[] = [
   'config.requirePasskey',
   'config.requireSeparateApprovalKey',
+  'config.teamIsolation',
   'notice.securityContact',
 ];
 
@@ -269,6 +278,13 @@ export const DERIVED_COLUMN_WRITERS: Readonly<
       'src/services/abuse/abuse-admin.service.ts',
       'src/routes/root-abuse.ts',
       'src/services/stops/org-stop.service.ts',
+    ],
+  },
+  'organizations.dora_addendum_signed_at': {
+    keys: ['doraAddendumSignedAt'],
+    writers: [
+      'src/services/subscription-addon.service.ts',
+      'src/routes/root-subscription-addons.ts',
     ],
   },
   'org_security_settings.two_factor_deadline': {

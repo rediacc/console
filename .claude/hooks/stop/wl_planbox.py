@@ -735,6 +735,57 @@ def progress_row(root, plan, selector, clause, state, ref, me):
     }
 
 
+# ---- the trigger verb (PLAN-box-lease-binding.md D6): `--box-trigger` -------------------
+
+TRIGGER_STATES = ("fired", "not-fired")
+
+
+def trigger_row(root, plan, selector, state, pointers, note, me):
+    """The `trigger` row `--box-trigger` would append for one OPEN box that carries a `Trigger:` sub-line. `pointers` are `<kind>:<token>` strings (the deciding box's tick, a file line), each resolved. Writes nothing; raises PlanBoxError."""
+    import wl_plandeps as D
+    import wl_planrec as R
+
+    rel, sig, _body = open_box(root, plan, selector)
+    if state not in TRIGGER_STATES:
+        raise PlanBoxError("state %r is not one of %s" % (state, ", ".join(TRIGGER_STATES)))
+    folder, _, base = rel.rpartition("/")
+    text = resolve_plan(root, base, folder)
+    line = next((i for i, _l, _b, s in R.open_boxes(text[1]) if s == sig), None) if text else None
+    if line is None or not D.box_trigger(D.box_block(text[1], line)):
+        raise PlanBoxError(
+            "%s#%s has no `Trigger:` sub-line, so there is no condition to record" % (rel, sig)
+        )
+    if not _one(note):
+        raise PlanBoxError("a trigger row needs a note: what was read to decide it")
+    try:
+        parsed = R.parse_pointers(pointers)
+        resolved = R.resolve_pointers(root, parsed)
+    except R.RecordError as exc:
+        raise PlanBoxError(str(exc)) from exc
+    if not parsed:
+        raise PlanBoxError("name a pointer: the deciding box's tick or a file line")
+    if not all(ok for _k, ok, _d in resolved):
+        raise PlanBoxError("a pointer does not resolve:\n%s" % R.render_resolution(resolved))
+    return {
+        "kind": "trigger",
+        "by": me,
+        "plan": rel,
+        "sig": sig,
+        "state": state,
+        "ref": " ".join("%s:%s" % (k, t) for k, t in parsed),
+        "note": _one(note, NOTE_TEXT_MAX),
+    }
+
+
+def newest_triggers(rows):
+    """{(plan basename, sig): the newest `trigger` row of that box} (the ledger is append-only, so the last row wins)."""
+    out = {}
+    for r in rows or ():
+        if r.get("kind") == "trigger" and r.get("sig"):
+            out[(str(r.get("plan") or "").rsplit("/", 1)[-1], r.get("sig"))] = r
+    return out
+
+
 def box_state(root, plan, sig, rows=None):
     """{clause: (state, ref)} of the latest progress row per clause of one box."""
     rows = read_progress(root) if rows is None else rows

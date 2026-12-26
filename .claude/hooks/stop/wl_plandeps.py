@@ -1005,19 +1005,72 @@ def box_depends(block: str) -> tuple[str, ...] | None:
     for clause in clauses:
         if clause.strip().lower().startswith(OWNS_NONE):
             continue
-        for m in _BOX_REF_RE.finditer(clause):
-            if m.group(1):
-                refs = [m.group(1)]
-            else:
-                tok = m.group(2).rstrip(".-")
-                rng = _BOX_RANGE_RE.match(tok)
-                lo, hi = (int(rng.group(2)), int(rng.group(3))) if rng else (0, -1)
-                if rng and lo <= hi and hi - lo < _BOX_RANGE_MAX:
-                    refs = ["%s%d" % (rng.group(1), n) for n in range(lo, hi + 1)]
-                else:
-                    refs = [tok]
-            out.extend(r for r in refs if r not in out)
+        out.extend(r for r in clause_refs(clause) if r not in out)
     return tuple(out)
+
+
+def clause_refs(clause: str) -> list[str]:
+    """The box refs of one clause of prose, in order and once each: same-plan ids bare (a range `SC5-SC8` expanded), other plans as their token."""
+    out: list[str] = []
+    for m in _BOX_REF_RE.finditer(clause):
+        if m.group(1):
+            refs = [m.group(1)]
+        else:
+            tok = m.group(2).rstrip(".-")
+            rng = _BOX_RANGE_RE.match(tok)
+            lo, hi = (int(rng.group(2)), int(rng.group(3))) if rng else (0, -1)
+            if rng and lo <= hi and hi - lo < _BOX_RANGE_MAX:
+                refs = ["%s%d" % (rng.group(1), n) for n in range(lo, hi + 1)]
+            else:
+                refs = [tok]
+        out.extend(r for r in refs if r not in out)
+    return out
+
+
+# The `Trigger:` sub-line of a contingency box (agent/plans/PLAN-box-lease-binding.md D6): an indented line under the box, never on the box line, so the box's signature does not change.
+_TRIGGER_SUBLINE_RE = re.compile(r"^\s+(?:[-*+]\s+)?Trigger:[ \t]*(\S[^\n]*)$", re.MULTILINE)
+# The words that make the WHOLE box conditional, judged on the head of its line only: a condition deeper in the text is one branch of the step, which the box does either way. "Only if" counts only as the head's opening words or after "opened", and `contingency` in capitals or as the opening word with punctuation after it, so a box ABOUT contingency boxes is none.
+_CONTINGENT_RE = re.compile(
+    r"\bCONTINGENCY\b|\A(?i:contingency[ \t]*[,:;(])|(?i:\bconditional:|\(optional\b)"
+    r"|(?i:\bopened[ \t]+only[ \t]+(?:if|when)\b)|\A(?i:(?:if and )?only[ \t]+(?:if|when)\b)"
+)
+CONTINGENT_HEAD_MAX = 80
+CONTINGENCY_FINDING = "D6"
+
+
+def box_trigger(block: str) -> str:
+    """The condition of the box's last `Trigger:` sub-line, "" when the box states none."""
+    found = _TRIGGER_SUBLINE_RE.findall(block or "")
+    return found[-1].strip() if found else ""
+
+
+def _box_head(body: str) -> str:
+    """The first CONTINGENT_HEAD_MAX characters of a box's text after its id and tag."""
+    rest = re.sub(r"[*`]+", "", body or "").strip()
+    ident = box_id(rest)
+    if ident:
+        rest = rest[len(ident) :].lstrip(" .:-")
+    return re.sub(r"^\[[^\]\n]{1,60}\]\s*", "", rest)[:CONTINGENT_HEAD_MAX]
+
+
+def contingency_findings(text: str) -> list[tuple[str, str]]:
+    """[(CONTINGENCY_FINDING, message)] for every OPEN box whose head reads as conditional and that has no `Trigger:` sub-line, so nothing holds it while its trigger is unfired."""
+    out = []
+    for box in plan_boxes(text):
+        if box.done:
+            continue
+        m = _CONTINGENT_RE.search(_box_head(box.body))
+        if m is None or box_trigger(box_block(text, box.line)):
+            continue
+        out.append(
+            (
+                CONTINGENCY_FINDING,
+                "box %s reads as conditional (%r) and has no `Trigger: <condition>` sub-line, so it "
+                "is listed ready while its trigger is unfired"
+                % (box.id or box.sig[:8], m.group(0)),
+            )
+        )
+    return out
 
 
 # A box that waits on sibling boxes without a `Depends on:` clause: "after WL3 and WL9", "waits on OP1", "waits for OP1, OP2", "once OP1". Only a run of box ids counts, so prose after the word ("after the merge") names no ref.

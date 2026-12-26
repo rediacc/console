@@ -307,6 +307,7 @@ describe('the registry entries', () => {
     for (const key of [
       'config.requirePasskey',
       'config.requireSeparateApprovalKey',
+      'config.teamIsolation',
       'notice.securityContact',
     ] as const) {
       expect(getSecuritySetting(key)?.apply.mode, key).toBe('ceremony');

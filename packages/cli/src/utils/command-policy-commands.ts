@@ -41,6 +41,8 @@ export const CMD = {
   REPO_ADMIN_TEMPLATE: 'repo admin template apply',
   REPO_ADMIN_AUTOSTART_ENABLE: 'repo admin autostart enable',
   REPO_ADMIN_AUTOSTART_DISABLE: 'repo admin autostart disable',
+  REPO_EXACT_BROWSE_ENABLE: 'repo exact-browse enable',
+  REPO_EXACT_BROWSE_DISABLE: 'repo exact-browse disable',
   REPO_RESIZE: 'repo resize',
   REPO_EXPAND: 'repo expand',
   // Carries REPO_DOWN's guards: `--offline` stops the repository's Docker daemon, so it is as disruptive as `repo down`.

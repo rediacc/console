@@ -14,7 +14,7 @@ proofs:
     hash: bb3d55b0d2db
   - id: config-isolation
     ref: private/account/src/services/config-isolation.service.ts#ConfigIsolationService
-    hash: 760bf0e4471f
+    hash: 03002348a70c
 ---
 
 # Config Storage
@@ -23,7 +23,7 @@ Config storage keeps an organization's CLI configs in sync across devices and te
 
 ## How it works
 
-- **Organization key.** By default, one key encrypts every team's configs. Each member holds a sealed copy.
+- **Organization key.** One key encrypts every team's configs, unless [team isolation](#team-isolation) is on. Each member holds a sealed copy.
 - **Ways to unlock.** An unlock key, which is a passkey that opens the vault, or the recovery code. Either one opens the config.
 - **Approval keys.** Any passkey. It signs dangerous commands and never opens the config.
 
@@ -98,13 +98,34 @@ When another member pushes, the portal learns of the new version within five min
 ## Team isolation
 <!-- proof: config-isolation -->
 
-Moving to one vault per team is not available in this version.
+By default every team's configs share one organization key, and the server decides who reads which team. With team isolation on, each team has its own config store and its own key, so a member of one team holds no key to another team's configs.
 
-An organization owner can give each team its own config store and key. The owner confirms with a passkey, then keeps the page open while the browser moves every saved version of each team's configs under that team's new key. A recovery kit is shown once at the end and opens every new store. Anyone who held the organization key before the change keeps it, so what they already captured stays readable; isolation protects what is written afterwards.
+Moving an organization to one store per team is not available in this version. An organization that moved before keeps its team stores and can go back.
+
+### What members see
+
+- **Portal.** The next unlock opens the stores of the member's teams. When the member opens a store for the first time, the portal asks for its vault code, which an owner or admin reads out over a call or in person.
+- **CLI.** The first command after the change reports that the config moved. If the device already has access to the team's store, running the command again is enough. Otherwise the message shows the `rdc vault enable` command to run.
+
+### Turn it off
+
+Only an owner can do this, at `/account/config-storage/isolation` in the portal with **Turn off team isolation**. The browser moves every saved version back into the organization's store and deletes the team stores. The owner first types the code of each member who only had a team store. The page then shows the link with which those members open the organization's store.
+
+Team configs are read-only until the move finishes. If the tab closes, open the page again: it continues with the teams that are left.
+
+### What it does not protect
+
+- **Earlier copies.** Whoever held the organization key before the change can still open copies made before it, such as an offline cache or a backup. Isolation protects what is written afterwards.
+- **The organization-level config.** It is not isolated, so a secret that one team must not see does not belong in it.
+- **Owners and admins.** They can open every team's store.
+- **A hostile server.** It serves the portal's code, so it could read what the browser decrypts.
+
+After the change, [change the organization key](/en/docs/config-storage-keys#change-the-organization-key), so former members' old key no longer opens the organization-level config.
 
 ## Not yet available
 
-Choosing a different default config from the portal is not available yet. Until team isolation is turned on, configs of all teams share one organization key, and team scoping is server-side access control rather than cryptographic isolation.
+- Choosing a different default config from the portal.
+- Moving an organization to one config store per team.
 
 ## Related
 

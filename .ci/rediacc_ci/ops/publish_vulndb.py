@@ -4,9 +4,9 @@
         env PYTHONPATH=.ci python3 -m rediacc_ci.ops.publish_vulndb --channel edge [--version N] [--seq N] [--input-dir DIR]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.publish_vulndb --dry-run --channel edge [--input-dir DIR]
 
-INPUTS. OSV `all.zip` for Debian, Ubuntu and Alpine from the OSV bucket, the CISA Known Exploited Vulnerabilities catalogue, and the endoflife.date full dump (MIT). Without `--input-dir` the five sources are downloaded into the run's scratch directory. With it, the directory holds `Debian.zip`, `Ubuntu.zip`, `Alpine.zip`, `kev.json` and `eol.json`, which is how a run is repeated over one input and how a dry run reports the shards without a download.
+INPUTS. OSV `all.zip` for Debian, Ubuntu, Alpine, AlmaLinux, Rocky Linux and Red Hat from the OSV bucket, the CISA Known Exploited Vulnerabilities catalogue, and the endoflife.date full dump (MIT). Without `--input-dir` the sources are downloaded into the run's scratch directory. With it, the directory holds the zip of each distro under its OSV name (`Debian.zip`, `Red Hat.zip`), `kev.json` and `eol.json`, which is how a run is repeated over one input and how a dry run reports the shards without a download.
 
-SHARDS. One shard per OS release (`debian-12`, `ubuntu-22.04`, `alpine-3.19`), plus `kev` and `eol`. An OS shard is the canonical JSON `{schema, kind, distro, release, columns, rows}` compressed with zstd, its rows `[package, id, introduced, fixed, cve]` sorted, with `fixed` null for a vulnerability without a fix and `cve` the CVE ids of the record. Only ECOSYSTEM ranges of Debian numeric releases, Ubuntu releases (the Pro and FIPS ecosystems stay out) and Alpine `vX.Y` releases count, and a withdrawn record flags nothing. A range event other than `introduced` and `fixed` refuses the publish rather than dropping a row. A shard holds no clock reading and no input order (the rows and the end-of-life releases are sorted), so one input gives one set of shard hashes on every run.
+SHARDS. One shard per OS release (`debian-12`, `ubuntu-22.04`, `alpine-3.19`, `almalinux-9`, `rocky-9`, `rhel-9`), plus `kev` and `eol`. An OS shard is the canonical JSON `{schema, kind, distro, release, columns, rows}` compressed with zstd, its rows `[package, id, introduced, fixed, cve]` sorted, with `fixed` null for a vulnerability without a fix and `cve` the CVE ids of the record. Only ECOSYSTEM ranges of Debian numeric releases, Ubuntu releases (the Pro and FIPS ecosystems stay out), Alpine `vX.Y` releases and the major releases of the RHEL family count, and a withdrawn record flags nothing. The RHEL family names binary packages where the others name source packages. Its data also holds plain bug-fix and enhancement advisories, which count only when they name a CVE. Every repository and minor release of Red Hat Enterprise Linux folds into its major release, and the products beside it (EUS, OpenShift) stay out. A range event other than `introduced` and `fixed` refuses the publish rather than dropping a row. A shard holds no clock reading and no input order (the rows and the end-of-life releases are sorted), so one input gives one set of shard hashes on every run.
 
 LAYOUT. The pkg/models layout under `vulndb/`: `objects/<sha256>` for each shard as stored, `manifests/<version>.json` and `channels/<channel>.json`, each manifest and pointer with a detached `.sig`. The manifest lists the shards (name, kind, sha256, size, rows) and the source dates, and names the signing key. The pointer has the fields of the models pointer (channel, seq, version, manifest_sha256, rollout_percent, rollback, published_at, key_id), `published_at` being the signed date a reader holds against its staleness limit.
 
@@ -65,8 +65,15 @@ CHUNK = 1 << 20
 OSV_BASE = "https://osv-vulnerabilities.storage.googleapis.com"
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 EOL_URL = "https://endoflife.date/api/v1/products/full"
-# The OSV bucket directory of each distro, in the order the shards are built and the downloads run.
-OSV_DISTROS = ("Debian", "Ubuntu", "Alpine")
+# The OSV bucket directory of each distro and the distro's name in the feed, which is the ID of its os-release, in the order the shards are built and the downloads run.
+OSV_DISTROS = {
+    "Debian": "debian",
+    "Ubuntu": "ubuntu",
+    "Alpine": "alpine",
+    "AlmaLinux": "almalinux",
+    "Rocky Linux": "rocky",
+    "Red Hat": "rhel",
+}
 KEV_FILE = "kev.json"
 EOL_FILE = "eol.json"
 
@@ -75,7 +82,12 @@ ECOSYSTEM = {
     "debian": re.compile(r"^Debian:(\d+(?:\.\d+)?)$"),
     "ubuntu": re.compile(r"^Ubuntu:(\d+\.\d+)(?::LTS)?$"),
     "alpine": re.compile(r"^Alpine:v(\d+\.\d+)$"),
+    "almalinux": re.compile(r"^AlmaLinux:(\d+)$"),
+    "rocky": re.compile(r"^Rocky Linux:(\d+)$"),
+    "rhel": re.compile(r"^Red Hat:enterprise_linux:(\d+)(?:\.\d+)?(?:::\w+)?$"),
 }
+# A bug-fix or enhancement advisory of the RHEL family (`ALBA-2022:2005`, `RHEA-...`).
+NOT_SECURITY = re.compile(r"^(?:AL|RL|RH)[BE]A-")
 CVE_ID = re.compile(r"^CVE-\d{4}-\d{4,}$")
 OS_COLUMNS = ["package", "id", "introduced", "fixed", "cve"]
 KEV_COLUMNS = ["cve", "vendor", "product", "date_added", "due_date", "ransomware"]
@@ -167,6 +179,8 @@ def reduce_osv(distro: str, records: Iterable[Mapping[str, Any]]) -> OsvRows:
         if rec.get("withdrawn"):
             continue
         cves = cve_ids(rec)
+        if not cves and NOT_SECURITY.match(str(rec["id"])):
+            continue
         for entry in rec.get("affected") or []:
             package = entry.get("package") or {}
             release = os_release(distro, str(package.get("ecosystem") or ""))
@@ -291,8 +305,7 @@ def build_feed(
     """Every shard of the feed from the OSV records of each distro (by `OSV_DISTROS` name), the KEV catalogue and the end-of-life dump."""
     shards: list[Shard] = []
     sources: dict[str, Any] = {"osv": {}}
-    for directory in OSV_DISTROS:
-        distro = directory.lower()
+    for directory, distro in OSV_DISTROS.items():
         reduced = reduce_osv(distro, osv.get(directory, []))
         if not reduced.releases:
             raise PublishError("no %s rows in the OSV input" % distro)
@@ -363,7 +376,9 @@ def load_feed(directory: Path) -> Feed:
 
 def source_urls() -> list[tuple[str, str]]:
     """Each source's URL and its file name in an input directory, in download order."""
-    return [("%s/%s/all.zip" % (OSV_BASE, d), "%s.zip" % d) for d in OSV_DISTROS] + [
+    return [
+        ("%s/%s/all.zip" % (OSV_BASE, urllib.parse.quote(d)), "%s.zip" % d) for d in OSV_DISTROS
+    ] + [
         (KEV_URL, KEV_FILE),
         (EOL_URL, EOL_FILE),
     ]
@@ -589,7 +604,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument(
         "--input-dir",
         default="",
-        help="directory holding Debian.zip, Ubuntu.zip, Alpine.zip, kev.json and eol.json (default: download them)",
+        help="directory holding the zip of each distro (Debian.zip, Red Hat.zip, ...), kev.json and eol.json (default: download them)",
     )
     parser.add_argument(
         "--expect-key-id",

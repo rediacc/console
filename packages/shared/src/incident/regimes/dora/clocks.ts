@@ -7,9 +7,10 @@
  *    delay once regular activities are recovered (5(1)(b));
  *  - final: one calendar month after the latest intermediate report (5(1)(c));
  *  - a due instant on a weekend day or public holiday of the entity's Member State moves to
- *    12:00 local on the next working day (5(4)), except initial and intermediate for entities
- *    the relief does not reach (5(5), 5(6)), which the org marks `strictDeadlines`; the final
- *    report always has it.
+ *    12:00 local on the next working day (5(4)). The final report always has this relief. The
+ *    initial and intermediate ones have it only when the org has said that it may use it
+ *    (`weekendRelief`), never for the kinds of entity in 5(5), and not after an authority has
+ *    taken it away (5(6), `strictDeadlines`).
  * The strict instant always comes first on a clock, the relaxed one beside it with its rule.
  * Pure: every instant is derived from the input. `now` only decides the state.
  */
@@ -60,6 +61,14 @@ const ZONES: Readonly<Record<string, string>> = {
   SK: 'Europe/Bratislava',
 };
 
+/** Art. 5(5): the kinds of entity with no relief for the initial and the intermediate report. */
+const NO_RELIEF_ENTITIES: ReadonlySet<string | undefined> = new Set([
+  'credit_institution',
+  'central_counterparty',
+  'trading_venue',
+  'nis2_entity',
+]);
+
 const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /** Org and incident settings of the DORA regime. */
@@ -78,8 +87,16 @@ export const DoraSettingsSchema = z.strictObject({
       'nis2_entity',
     ])
     .optional(),
-  /** True when Art. 5(5) or 5(6) removes the relief for the initial and intermediate reports. */
-  strictDeadlines: z.boolean().default(false),
+  /**
+   * True once the org has said that it may use the relief of Art. 5(4) for the initial and the
+   * intermediate report. Left out, the strict instants count.
+   */
+  weekendRelief: z.boolean().optional(),
+  /**
+   * True when an authority has taken the relief away (Art. 5(6)); it wins over `weekendRelief`.
+   * A stored `false` was a default nobody chose, so it allows nothing.
+   */
+  strictDeadlines: z.boolean().optional(),
   contactAddress: z.string().email().optional(),
   holidayOverride: z
     .strictObject({ add: z.array(IsoDate).optional(), remove: z.array(IsoDate).optional() })
@@ -152,7 +169,7 @@ function relief(strictMs: number, s: DoraSettings, final: boolean): Relief | und
   const where = cc ? `${cc} (${zone}), calendar retrieved ${loadCalendar(cc).retrievedAt}` : 'UTC';
   const years = [...noYearData].sort(compareCodeUnits);
   const note = years.length > 0 ? `; no holiday data for ${years.join(', ')}, weekends only` : '';
-  const who = final ? 'final report' : 'not strict';
+  const who = final ? 'final report' : 'relief allowed';
   return {
     relaxedDue: new Date(noonLocal(date, zone)).toISOString(),
     relaxedRule: `Art. 5(4) 2025/301 (${who}): 12:00 on the next working day, ${where}${note}`,
@@ -204,9 +221,16 @@ interface Built {
   noRelief?: boolean;
 }
 
+/** Whether the settings rule the relief out: the org says no, an authority did, or Art. 5(5) does. */
+function reliefBarred(s: DoraSettings): boolean {
+  return (
+    s.weekendRelief === false || s.strictDeadlines === true || NO_RELIEF_ENTITIES.has(s.entityType)
+  );
+}
+
 function finish(b: Built, s: DoraSettings, now: Date): RegimeClock {
   const strictDue = new Date(b.strictMs).toISOString();
-  const reliefApplies = !b.noRelief && (b.final || !s.strictDeadlines);
+  const reliefApplies = !b.noRelief && (b.final || (s.weekendRelief === true && !reliefBarred(s)));
   const r = reliefApplies ? relief(b.strictMs, s, b.final) : undefined;
   const effective = r ? Date.parse(r.relaxedDue) : b.strictMs;
   let state = b.fixed ?? timeState(effective, now, b.soonHours);
@@ -274,7 +298,10 @@ function intermediateClock(
 }
 
 export function doraClocks(input: RegimeClockInput): RegimeClock[] {
-  const s = DoraSettingsSchema.parse(input.settings ?? {});
+  const own = DoraSettingsSchema.parse(input.settings ?? {});
+  // An open incident keeps the settings it was opened with, but a bar the org sets later counts at once.
+  const barred = reliefBarred(DoraSettingsSchema.parse(input.orgSettings ?? {}));
+  const s = barred ? { ...own, weekendRelief: false } : own;
   const subs = input.submissions ?? [];
   const awareMs = instant(input.awareAt);
 

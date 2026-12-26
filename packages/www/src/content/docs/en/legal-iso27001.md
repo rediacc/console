@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: settings-controls
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: 8e0d37bb18a0
+    hash: ab6463fb653e
 ---
 
 ISO/IEC 27001:2022 is the international standard for information security management systems (ISMS). Reference: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -83,6 +83,7 @@ Owners and admins set these controls for the whole organization on the Org secur
 | SSH pass horizon (days) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Require passkey to unlock | `config.requirePasskey` | A.8.5 |
 | Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |
+| Team isolation | `config.teamIsolation` | A.5.15 |
 | Security contact | `notice.securityContact` | A.5.24 |
 
 ## Related

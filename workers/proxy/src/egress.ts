@@ -65,7 +65,7 @@ interface ExecutorAccountPair {
 const NO_QUERY: readonly string[] = [];
 
 /**
- * The executor account routes, classed `bearer`: a literal copy of `EXECUTOR_ACCOUNT_ROUTES` (packages/shared/src/subscription/executor-account-routes.ts), entry for entry and in its order. Typed segments: a lineage or snapshot id is the account `identifierSchema` `[A-Za-z0-9-]{1,64}`; a machine id is the 64 hex characters of `renet machine-id`, the only shape the CLI sends (the account route itself takes 1-200 characters, so another shape is refused here rather than forwarded); a repository GUID and an action request id are lower-case UUIDs.
+ * The executor account routes, classed `bearer`: a literal copy of `EXECUTOR_ACCOUNT_ROUTES` (packages/shared/src/subscription/executor-account-routes.ts), entry for entry and in its order. Typed segments: a lineage or snapshot id is the account `identifierSchema` `[A-Za-z0-9-]{1,64}`; a machine id is the 64 hex characters of `renet machine-id`, the only shape the CLI sends (the account route itself takes 1-200 characters, so another shape is refused here rather than forwarded); a repository GUID, an action request id and a backup job id are lower-case UUIDs.
  */
 export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
   {
@@ -102,9 +102,15 @@ export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
     query: ['lineage'],
   },
   {
-    method: 'GET',
+    method: 'POST',
     pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/retention\/preview$/,
-    query: ['lineage'],
+    query: NO_QUERY,
+  },
+  {
+    method: 'GET',
+    pattern:
+      /^\/account\/api\/v1\/proxy\/account\/backups\/jobs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    query: ['after'],
   },
   {
     method: 'GET',

@@ -884,6 +884,7 @@ SURVEY_GROUPS = (
     "GITHUB",
     "TIME",
     "OPERATOR",
+    "CONTINGENT",
 )
 # A section 1 row: `| sig8 | box | group | needs | evidence |`; the group and needs cells are read by their first token.
 ROW_RE = re.compile(r"^\|\s*([0-9a-f]{8})\s*\|[^|]*\|([^|]*)\|([^|]*)\|", re.MULTILINE)
@@ -1519,7 +1520,7 @@ def unblocked(held, done, open_sigs, named) -> list[dict]:
 # WHY (operator order 2026-12-02: fix the writers-now analyzer and find why it missed the rest of the ready work). Six rounds that day (surveys 1148Z to 1414Z) never staffed the code boxes of PLAN-pricing-free-professional (FP1-FP3), PLAN-pricing-billing-upgrade (BU1-BU6) and PLAN-pricing-public-calculator (PC3, PC5), although `wl_boxready.ready_boxes` named all eleven ready. The survey agent held them by its own reading (a plan edge whose prerequisite had only `[live]` and `[lead]` boxes left, a `[lead]` box, a shared schema.ts or migration number, a tick still owed), the 1414Z survey dropped the clusters altogether, and `capacity` read only the clusters the survey called startable. The IDLE CAPACITY block, which does run `ready_boxes`, reads only the open PR's plan set, so no check compared the survey's verdict with the machine's. So the verdict is mechanical twice: `start_round` writes it beside the survey for the survey agent (`<survey stem>-ready.md`), and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one cluster per plan (`missed_ready`).
 
 READY_CLUSTER_PREFIX = "READY-"
-# The survey groups that leave a machine-ready box with someone other than a writer: the lead's tick batch, a runner, the vm:check receipt, the lead's hand drill, the PR, the operator.
+# The survey groups that leave a machine-ready box with someone other than a writer: the lead's tick batch, a runner, the vm:check receipt, the lead's hand drill, the PR, the operator, an unrecorded contingency trigger.
 NOT_WRITER_GROUPS = frozenset(
     {
         "PRESENT",
@@ -1531,6 +1532,7 @@ NOT_WRITER_GROUPS = frozenset(
         "GITHUB",
         "TIME",
         "OPERATOR",
+        "CONTINGENT",
     }
 )
 

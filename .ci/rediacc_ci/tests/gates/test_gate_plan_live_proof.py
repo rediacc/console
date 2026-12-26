@@ -182,6 +182,22 @@ def test_the_clean_tree_is_green(gate, tmp_path):
     gate.log_pass("the clean fixture is green")
 
 
+def test_a_conditional_box_with_no_trigger_line_is_printed_as_an_advisory(gate, tmp_path):
+    root = _seed(tmp_path)
+    box = "- [ ] N6 [writer] CONTINGENCY, opened only if the bound is high: move it\n"
+    note = "ADVISORY D6 agent/plans/PLAN-docs.md: box N6"
+    plan = "agent/plans/PLAN-docs.md"
+    _write(root, plan, _plan("docs", owns="docs/fixture/**", line=None, box=box))
+    result = _gate(root, _map(tmp_path))
+    gate.assert_exit(0, result, "the note is advisory")
+    gate.assert_contains(result.out, note, "the note names the plan and the box")
+    held = box + "  Trigger: the bound exceeds 2.5%\n"
+    _write(root, plan, _plan("docs", owns="docs/fixture/**", line=None, box=held))
+    result = _gate(root, _map(tmp_path))
+    gate.assert_eq(note in result.out, False, "the sub-line answers the note")
+    gate.log_pass("a conditional box with no Trigger: sub-line is named")
+
+
 def test_a_plan_committed_after_the_baseline_without_the_line_is_lp1(gate, tmp_path):
     root = _seed(tmp_path)
     _write(root, "agent/plans/PLAN-late.md", _plan("late", line=None, box=""))

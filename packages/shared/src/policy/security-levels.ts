@@ -11,8 +11,8 @@
  * applied level's floor reads `custom` (Open ruling 6).
  *
  * Entries land with their storage: a box that adds a security column registers it in the same
- * commit (the org_security_settings knobs of D4-D7, the approval window of R4, team isolation and
- * renet enforcement once their plans land).
+ * commit (the org_security_settings knobs of D4-D7, the approval window of R4, team isolation, and
+ * renet enforcement once its plan stores an org value).
  */
 
 import { STEP_UP_METHODS } from '../auth/step-up.js';
@@ -377,6 +377,17 @@ export const SECURITY_SETTINGS = [
     direction: 'true-stricter',
     weight: 10,
     controls: { soc2: ['CC6.1', 'CC6.3'], iso27001: ['A.8.2'] },
+  },
+  {
+    // PLAN-config-modes D7: one config store per team, reached only through the owner's ceremony, so no preset writes it. Only `on` is isolation.
+    key: 'config.teamIsolation',
+    class: 'config',
+    scope: 'org',
+    storage: { table: 'config_org_settings', columns: ['team_isolation'] },
+    apply: { mode: 'ceremony', fixLink: '/account/config-storage/isolation' },
+    direction: { order: ['on', 'reverting', 'migrating', 'off'] },
+    weight: 10,
+    controls: { soc2: ['CC6.1', 'CC6.3'], iso27001: ['A.5.15'] },
   },
   {
     key: 'notice.securityContact',

@@ -1465,6 +1465,49 @@ def _read_accepts(path):
     return out
 
 
+def _boxtrigger_cli(argv):
+    """--box-trigger <me> <plan> <sig> <fired|not-fired> <kind>:<token>... -- <note...> [--write] (agent/plans/PLAN-box-lease-binding.md D6): record whether a contingency box's trigger fired. The row is built by `wl_planbox.trigger_row`, so a box with no `Trigger:` sub-line, an unknown state, a pointer that does not resolve or an empty note exits 2 and writes nothing. A dry run prints the row. NEVER COMMITS."""
+    import wl_planbox as PB
+
+    def die(msg):
+        print(msg, file=sys.stderr)
+        sys.exit(2)
+
+    if len(argv) < 2:
+        die(M.CLI_BOXTRIGGER_USAGE)
+    me = argv[1]
+    if not C.PREFIX_RE.match(me):
+        die("bad prefix %r: pass YOUR session-id prefix first" % me)
+    _identity_or_die(me, die)
+    rest = list(argv[2:])
+    cut = rest.index("--") if "--" in rest else len(rest)
+    head, note = rest[:cut], rest[cut + 1 :]
+    # `--write` counts before the bare `--` or as the note's last word.
+    write = "--write" in head or note[-1:] == ["--write"]
+    head = [a for a in head if a != "--write"]
+    if note[-1:] == ["--write"]:
+        note = note[:-1]
+    for f in head:
+        if f.startswith("--"):
+            die(_unknown_flag(f, M.CLI_BOXTRIGGER_USAGE))
+    if len(head) < 4:
+        die(M.CLI_BOXTRIGGER_USAGE)
+    root = C.project_root(C.project_start())
+    plan, selector, state = head[0], head[1], head[2]
+    try:
+        row = PB.trigger_row(
+            root, _plan_rel(root, plan), selector, state, head[3:], " ".join(note), me
+        )
+    except PB.PlanBoxError as exc:
+        die("box-trigger refused: %s\n\n%s" % (exc, M.CLI_BOXTRIGGER_USAGE))
+        return
+    if not write:
+        print(M.CLI_BOXTRIGGER_DRY % row)
+        return
+    _row, written = PB.append_progress(root, row)
+    print((M.CLI_BOXTRIGGER_OK if written else M.CLI_BOXTRIGGER_SAME) % row)
+
+
 def _boxjudge_cli(argv):
     """--box-judge <me> [<plan> <sig> | --landed | --lease <id>] [--accepts <file>] [--write] (agent/plans/PLAN-box-lease-binding.md D4).
 
@@ -5870,6 +5913,9 @@ def main():
         return True
     if sys.argv[1:2] == ["--apply-ticks"]:
         _applyticks_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--box-trigger"]:
+        _boxtrigger_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] == ["--box-judge"]:
         _boxjudge_cli(sys.argv[1:])

@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-25T18:28:38.739Z",
+  "generatedAt": "2026-12-26T05:52:19.872Z",
   "legs": [
     {
       "index": 1,
@@ -22,6 +22,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_gate_argv_calls.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_go_deps_probe_failure.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_installmethods_linuxpkg_idiom.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_no_dev_keys.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_org_gate_sites.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_pin_remedies.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_player_css_scope.py",
@@ -169,6 +170,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_seeds.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_stop.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_background_waits.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_box_trigger.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cap_wait.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_context_marker.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_first_touch.py",

@@ -127,6 +127,10 @@ export const COMMAND_OUTPUT_HINTS: Record<string, CommandOutputHintDef> = {
     primaryKey: 'repository',
     columns: ['repository', 'guid', 'enabled', 'onDisk'],
   },
+  'repo exact-browse status': {
+    primaryKey: 'repository',
+    columns: ['repository', 'guid', 'enabled', 'keyActive', 'cryptsetupOk', 'listingSource'],
+  },
   'backup list': {
     primaryKey: 'name',
     columns: ['mode', 'name', 'guid', 'size', 'modified'],

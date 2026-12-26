@@ -79,6 +79,7 @@ SOC 2 إطار توثيق من AICPA. يختبر المدقق ما إذا كان
 | مدة صلاحية تصريح SSH (أيام) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | اشتراط مفتاح المرور للفتح | `config.requirePasskey` | CC6.1 |
 | مفتاح موافقة منفصل | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| عزل الفرق | `config.teamIsolation` | CC6.1, CC6.3 |
 | جهة الاتصال الأمنية | `notice.securityContact` | CC7.3 |
 
 ## ذات صلة

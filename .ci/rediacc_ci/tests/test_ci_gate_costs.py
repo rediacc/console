@@ -956,3 +956,55 @@ def test_collect_captures_still_raises_when_every_workflow_name_is_404():
             list_artifacts=lambda *_a: [],
             download=lambda *_a: b"",
         )
+
+
+# --------------------------------------------------------------------------- LG10: an upstream outage of the captures read is named as one, a real failure is not ---------------------------------------------------------------------------
+
+_COSTS_ENTRY = fr.Entry(
+    artifact=".ci/config/gate-costs.json",
+    producers=(),
+    check=("x",),
+    network=True,
+    cadence=("pr",),
+)
+
+
+def _check_output(monkeypatch, capsys, stderr: str, failure: str) -> str:
+    """What `gate_costs --check` prints when its GitHub read raises, keyed the way `freshness --check` keys it."""
+
+    def _boom(*_a: Any, **_k: Any) -> int:
+        raise gc.ghx.GhError(["gh", "api"], 1, stderr, failure)
+
+    monkeypatch.setattr(gc, "check", _boom)
+    assert gc.main(["--check"]) == 1
+    return fr._keyed_output(_COSTS_ENTRY, 1, capsys.readouterr().err)
+
+
+@pytest.mark.parametrize(
+    ("stderr", "failure"),
+    [
+        ("gh: Server Error (HTTP 502)", gc.ghx.FAILURE_FAILED),
+        ("timed out after 60s", gc.ghx.FAILURE_TIMED_OUT),
+        ("API rate limit exceeded", gc.ghx.FAILURE_RATE_LIMITED),
+    ],
+)
+def test_a_github_outage_of_the_captures_read_is_keyed_as_an_outage(
+    monkeypatch, capsys, stderr, failure
+):
+    out = _check_output(monkeypatch, capsys, stderr, failure)
+    assert "gate_costs: " in out
+    assert "UPSTREAM REACHABILITY FAILURE" in out
+    assert "::finding::freshness:outage:gate-costs" in out
+    assert "unkeyed-failure" not in out
+
+
+def test_a_definite_gh_answer_on_the_captures_read_is_not_an_outage(monkeypatch, capsys):
+    """Control: a 401 is GitHub answering, so it keeps the key of a failure nothing explains."""
+    out = _check_output(
+        monkeypatch,
+        capsys,
+        "gh: Bad credentials (HTTP 401)",
+        gc.ghx.FAILURE_UNAUTHENTICATED,
+    )
+    assert "UPSTREAM REACHABILITY FAILURE" not in out
+    assert "::finding::freshness:unkeyed-failure:gate-costs" in out

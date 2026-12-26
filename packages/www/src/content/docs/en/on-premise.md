@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: onprem-mcp-mount
     ref: private/account/src/routes/on-premise-index.ts#createOnPremiseRoutes
-    hash: 5c799bdc9789
+    hash: 88d81d2681f9
   - id: onprem-webauthn
     ref: private/account/src/entry/on-premise-env.ts#resolveOnPremiseWebauthn
     hash: '4ed0cd199a6f'

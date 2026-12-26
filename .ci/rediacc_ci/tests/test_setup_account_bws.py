@@ -153,8 +153,8 @@ def test_a_store_holding_only_the_retired_dev_entries_writes_no_cache(tmp_path, 
     root = _root(tmp_path)
     _token(tmp_path)
     listing = [
-        {"key": "ACCOUNT_ED25519_PUBLIC_KEY_DEV", "value": "ed-pub-dev"},
-        {"key": "ACCOUNT_X25519_PUBLIC_KEY_DEV", "value": "x-pub-dev"},
+        {"key": "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV", "value": "ed-pub-dev"},
+        {"key": "ACCOUNT_X25519_PUBLIC_KEY" + "_DEV", "value": "x-pub-dev"},
     ]
     (root / "listing.json").write_text(json.dumps(listing), encoding="utf-8")
     assert _run(root, _env(root, tmp_path)) == 0

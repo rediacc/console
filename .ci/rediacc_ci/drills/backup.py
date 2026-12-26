@@ -117,8 +117,12 @@ CELLS_ROOT_VECTORS = (
     "cells_root_vectors.json",
 )
 # Pages one store pass may take before the drill calls it stuck (the first page of a large lineage can be a building page).
-VERIFY_MAX_PAGES = 10
+VERIFY_MAX_POLLS = 10
 HTTP_OK = "200"
+HTTP_ACCEPTED = "202"
+# How long a drill waits for one background backup job, and the pause between two polls of it.
+JOB_WAIT_SECONDS = 300
+JOB_POLL_SECONDS = 0.5
 USAGE = (
     "Usage: ./run.sh drill backup [--legs a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y] [--selftest] [--renet] "
     "[--no-restart] [--keep-work] [--vm <ip>] [--ssh-user <u>] [--ssh-key <p>]"
@@ -1865,6 +1869,40 @@ class Backup:
         self.d.assert_equal("200", self.status, "the dry run at now + %d days answers" % days_ahead)
         return self.named_doomed()
 
+    def backup_job(self, path: str, body: dict, what: str) -> dict:
+        """One background backup job, the way `rdc` runs it: start it, poll GET /backups/jobs/:id until it ends. Returns the finished job; a failed or endless one stops the leg by name."""
+        text = self.api("POST", self.backup_api() + path, body, self.bearer())
+        self.capture("POST /backups%s" % path, text)
+        self.require_status(HTTP_ACCEPTED, what)
+        deadline = time.monotonic() + JOB_WAIT_SECONDS
+        while True:
+            job = self.field("job", text)
+            if not isinstance(job, dict):
+                raise LegStoppedError("%s: the answer names no job" % what)
+            state = wire.jstr(job.get("status"))
+            if state == "done":
+                return job
+            if state not in ("queued", "running"):
+                raise LegStoppedError(
+                    "%s: the job is %s: %s" % (what, state, wire.compact(job.get("error")))
+                )
+            if time.monotonic() >= deadline:
+                raise LegStoppedError("%s: the job did not end in %d s" % (what, JOB_WAIT_SECONDS))
+            time.sleep(JOB_POLL_SECONDS)
+            text = self.api(
+                "GET",
+                "%s/jobs/%s" % (self.backup_api(), wire.jstr(job.get("id"))),
+                None,
+                self.bearer(),
+            )
+            self.capture("GET /backups/jobs/:id (%s)" % what, text)
+            self.require_status(HTTP_OK, what)
+
+    def retention_preview_now(self, lineage: str, label: str) -> None:
+        """Today's retention dry run, through its job; the preview is left as the captured reply."""
+        job = self.backup_job("/retention/preview", {"lineageGuid": lineage}, "the dry run")
+        self.capture(label, wire.compact(job.get("preview")))
+
     def named_doomed(self) -> list[str]:
         """The snapshots the captured dry run names, sorted."""
         return sorted(
@@ -1980,13 +2018,7 @@ class Backup:
         self.av(answer.get("keepLast"), DEFAULT_KEEP_LAST, "and the knobs in force have not moved")
 
         # Today's dry run answers the policy in force, and the wait is the reason nothing is named.
-        preview = self.api(
-            "GET",
-            "%s/retention/preview?lineage=%s" % (self.backup_api(), lineage),
-            None,
-            self.bearer(),
-        )
-        self.capture("GET /backups/retention/preview", preview)
+        self.retention_preview_now(lineage, "the retention preview job")
         d.assert_equal("200", self.status, "the dry run answers")
         self.av(self.named_doomed(), [], "CONTROL: inside the wait the dry run names nothing")
         self.aj("keptSnapshots", L_SNAPSHOTS, "and keeps all five")
@@ -2689,39 +2721,39 @@ class Backup:
         )
 
     def store_pass(self, lineage: str) -> dict:
-        """One whole in-order store pass (`rdc backup verify --store`'s wire): pages until the cursor ends. Returns the findings together with the last page's `roots`."""
+        """One whole in-order store pass (`rdc backup verify --store`'s wire): a background job, then the findings it hands over a poll at a time. Returns the findings together with the walk's `roots`."""
+        what = "the store pass on %s" % lineage
+        job = self.backup_job("/verify", {"level": "chunks", "lineageGuid": lineage}, what)
         missing: list[str] = []
         corrupt: list[str] = []
-        checked = 0
-        roots: object = {}
-        after = ""
-        for _ in range(VERIFY_MAX_PAGES):
-            body = {
-                "level": "chunks",
-                "lineageGuid": lineage,
-                **({"after": after} if after else {}),
-            }
-            text = self.api("POST", "%s/verify" % self.backup_api(), body, self.bearer())
-            self.capture("POST /backups/verify (level chunks)", text)
-            self.require_status(HTTP_OK, "the store pass on %s" % lineage)
-            page = self.field("chunks", text)
-            if not isinstance(page, dict):
-                raise LegStoppedError("the store pass answered no chunks object")
-            missing += _as_list(page.get("missing"))
-            corrupt += _as_list(page.get("corrupt"))
-            checked += _as_number(wire.jstr(page.get("checked")))
-            roots = page.get("roots") or roots
-            after = wire.jstr(page.get("nextAfter"))
-            if not after:
+        for _ in range(VERIFY_MAX_POLLS):
+            pages = [page for page in _as_list(job.get("findings")) if isinstance(page, dict)]
+            for page in pages:
+                missing += _as_list(page.get("missing"))
+                corrupt += _as_list(page.get("corrupt"))
+            if not (pages and job.get("moreFindings")):
+                verdict = job.get("verify")
+                if not isinstance(verdict, dict):
+                    raise LegStoppedError("%s answered no verdict" % what)
+                roots = verdict.get("roots")
                 return {
-                    "checked": checked,
+                    "checked": _as_number(wire.jstr(verdict.get("checked"))),
                     "missing": missing,
                     "corrupt": corrupt,
                     "roots": roots if isinstance(roots, dict) else {},
                 }
-        raise LegStoppedError(
-            "the store pass on %s took over %d pages" % (lineage, VERIFY_MAX_PAGES)
-        )
+            text = self.api(
+                "GET",
+                "%s/jobs/%s?after=%s"
+                % (self.backup_api(), wire.jstr(job.get("id")), wire.jstr(pages[-1].get("step"))),
+                None,
+                self.bearer(),
+            )
+            self.capture("GET /backups/jobs/:id (more findings)", text)
+            self.require_status(HTTP_OK, what)
+            answer = self.field("job", text)
+            job = answer if isinstance(answer, dict) else {}
+        raise LegStoppedError("%s took over %d polls" % (what, VERIFY_MAX_POLLS))
 
     def verification_state(self, lineage: str, snapshot: str) -> str:
         listed = self.api(
@@ -2953,13 +2985,7 @@ class Backup:
 
         # Inside the wait the knobs in force keep every one of them, so today's dry run names nothing, on either lineage.
         for target in (lineage, twin):
-            preview = self.api(
-                "GET",
-                "%s/retention/preview?lineage=%s" % (self.backup_api(), target),
-                None,
-                self.bearer(),
-            )
-            self.capture("GET /backups/retention/preview (inside the wait)", preview)
+            self.retention_preview_now(target, "the retention preview job (inside the wait)")
             d.assert_equal("200", self.status, "the dry run answers")
             self.av(self.named_doomed(), [], "CONTROL: inside the wait it names nothing")
 

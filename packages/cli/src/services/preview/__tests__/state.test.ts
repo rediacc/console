@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -118,7 +119,7 @@ describe('preview overlay state', () => {
     await enterPreview(overlay(), CONFIG);
     const pointer = readAccountPointer(CONFIG);
     expect(pointer).toEqual({
-      accountServer: `https://${NAME}.rediacc.workers.dev`,
+      accountServer: `https://${NAME}.${PREVIEW_WORKERS_HOST}`,
       updateChannel: NAME,
       preview: NAME,
       tokenFile: join(configDir, `api-token-${CONFIG}.preview-${NAME}.json`),

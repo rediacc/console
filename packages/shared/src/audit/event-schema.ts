@@ -53,6 +53,11 @@ const repoEventTypes = [
   'cli.repo.docker_prune',
   'cli.repo.down',
   'cli.repo.down_all',
+  // `repo exact-browse enable|disable|status` (repo-exact-browse.ts).
+  'cli.repo.exact_browse_disable',
+  'cli.repo.exact_browse_disable_all',
+  'cli.repo.exact_browse_enable',
+  'cli.repo.exact_browse_status',
   'cli.repo.expand',
   'cli.repo.fork',
   'cli.repo.fsck',

@@ -1,6 +1,7 @@
 package com.rediacc.app
 
 import java.net.URI
+import java.net.URLDecoder
 
 /**
  * Origin rules shared by the shell and the passkey plugin, kept free of Android types so the JVM unit tests run them.
@@ -43,6 +44,27 @@ object Origins {
         if (!path.startsWith("/account/") || !decoded.startsWith("/account/")) return null
         if ((path.split('/') + decoded.split('/')).any { it == ".." }) return null
         return url.trim()
+    }
+
+    /**
+     * The portal page of an app link `rediacc://open?url=<https page>`, else null. The page is judged as [deepLink]
+     * judges one, against its own server; the JavaScript twin is src/shell.ts linkedPage.
+     */
+    fun appLink(link: String?): String? {
+        if (link == null) return null
+        val uri = try {
+            URI(link.trim())
+        } catch (_: Exception) {
+            return null
+        }
+        if (!"rediacc".equals(uri.scheme, ignoreCase = true) || uri.host != "open") return null
+        val raw = uri.rawQuery?.split('&')?.firstOrNull { it.startsWith("url=") } ?: return null
+        val page = try {
+            URLDecoder.decode(raw.removePrefix("url="), "UTF-8")
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        return deepLink(page, normalize(page))
     }
 
     /** True when [url] is on [origin] exactly (scheme, host and port). */

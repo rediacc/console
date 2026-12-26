@@ -79,6 +79,7 @@ Proprietari e amministratori impostano questi controlli per l'intera organizzazi
 | Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | Richiedi la passkey per sbloccare | `config.requirePasskey` | CC6.1 |
 | Chiave di approvazione separata | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Isolamento dei team | `config.teamIsolation` | CC6.1, CC6.3 |
 | Contatto per la sicurezza | `notice.securityContact` | CC7.3 |
 
 ## Correlati

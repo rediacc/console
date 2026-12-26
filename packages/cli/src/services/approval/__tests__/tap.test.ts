@@ -120,6 +120,7 @@ describe('requestTap', () => {
       async (r) => ({ status: 'consumed', receipt: await receiptFor(r.stepDigest, 'req-1') }),
     ]);
     const { d, lines, slept } = deps(server);
+    d.qr = (url) => [`QR of ${url}`];
     const tap = await requestTap({ entry: DELETE, run: RUN, requester: REQUESTER }, d);
 
     expect(server.raise).toHaveBeenCalledTimes(1);
@@ -137,6 +138,7 @@ describe('requestTap', () => {
     });
     expect(body?.pollVerifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(lines.join('\n')).toContain('https://portal.example/account/approve/req-1');
+    expect(lines).toContain('QR of https://portal.example/account/approve/req-1');
     const code = await actionMatchCode(body?.stepDigest ?? '', 'req-1');
     expect(lines).toContain(`Match code: ${code}`);
     // It waited: three polls, each after a growing pause of at least the server's one second.

@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UpdateManifest } from '../../../types/index.js';
@@ -369,7 +370,7 @@ describe('rdc preview leave', () => {
 describe('the preview banner and status', () => {
   const overlay = {
     name: NAME,
-    host: `https://${NAME}.rediacc.workers.dev`,
+    host: `https://${NAME}.${PREVIEW_WORKERS_HOST}`,
     enteredAt: '2026-11-23T10:00:00.000Z',
     channel: NAME,
     licenceEndsAt: '2026-11-30T10:00:00.000Z',

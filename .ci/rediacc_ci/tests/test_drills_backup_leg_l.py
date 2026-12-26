@@ -125,7 +125,10 @@ class Plane:
             days = round((now - datetime.datetime.now(datetime.UTC)).total_seconds() / 86400)
             return 200, self.preview(days)
         if path.endswith("/retention/preview"):
-            return 200, self.preview(0)
+            assert (method, data["lineageGuid"]) == ("POST", self.lineage)
+            return 202, {"job": {"id": "job-1", "status": "queued", "error": None}}
+        if path.endswith("/jobs/job-1"):
+            return 200, {"job": {"id": "job-1", "status": "done", "preview": self.preview(0)}}
         if path.endswith("/retention") and method == "PUT":
             asked = int(data["keepLast"])
             if self.bug == "no-wait":

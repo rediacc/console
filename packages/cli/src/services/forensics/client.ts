@@ -11,6 +11,7 @@
  * investigation id. A served dispatch without a ticket refuses before any call.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
+import type { RegimeClock, RegimeSubmission } from '@rediacc/shared/incident';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -70,6 +71,14 @@ export interface IncidentRecord {
   forkRef: string | null;
   steps: IncidentStep[];
   releaseAt: string | null;
+}
+
+/** One reporting regime of an incident with its deadline clocks, as GET /console/incidents/:id/regimes answers it. */
+export interface IncidentRegime {
+  id: string;
+  name: string;
+  clocks: (RegimeClock & { label: string })[];
+  submissions: RegimeSubmission[];
 }
 
 /** POST /console/incidents: the scope, the window and an optional earlier awareness instant. */
@@ -307,6 +316,18 @@ export class ForensicsClient {
       throw new CliExitError(ERROR_CODES.AMBIGUOUS, t('forensics.ambiguousIncident', { id }));
     }
     throw new CliExitError(ERROR_CODES.NOT_FOUND, t('forensics.noSuchIncident', { id }));
+  }
+
+  /**
+   * The regimes an incident reports under, each with its clocks. Null in a served dispatch: its
+   * read ticket covers the investigation of one scope, not the incident routes.
+   */
+  async incidentRegimes(id: string): Promise<IncidentRegime[] | null> {
+    if (ticketStore.getStore() !== undefined) return null;
+    const read = await this.call<{ regimes: IncidentRegime[] }>(
+      `/incidents/${encodeURIComponent(id)}/regimes`
+    );
+    return read.regimes;
   }
 
   /**

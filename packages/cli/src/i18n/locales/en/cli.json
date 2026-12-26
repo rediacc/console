@@ -2278,6 +2278,37 @@
           "paths": "Look for drive letters, backslashes in paths, and file names that differ only by case. They break on Linux.",
           "next": "When the app runs from a compose file on a Linux machine, check it again with -m."
         }
+      },
+      "exactBrowse": {
+        "descriptionShort": "Make the file list of a repository's backups exact (off by default)",
+        "description": "Make the file list of a repository's backups exact. Without it, a repository that does not start by itself at boot gets a list read from its live files, which can differ a little from the backup. Restored files are right either way. Off by default, set per repository, and not copied to other machines. The machine needs cryptsetup 2.7 or newer.\n\nWhat turning it on means: while the repository is mounted, a second copy of its encryption key stays in the machine's kernel memory. Programs cannot read it and it is never written to disk, but root on the machine can use it to open other copies of the repository. Leave it off on a machine whose kernel runs with lockdown=confidentiality.\n\nTo turn it off, use disable, then check with status that keyActive is no.",
+        "empty": "No repository on \"{{machine}}\" has exact browse on",
+        "enable": {
+          "descriptionShort": "Turn exact browse on for a repository",
+          "description": "Turn exact browse on for a repository. The command first shows what this means for the encryption key and asks to confirm; use --yes in scripts. It takes effect at the next mount.",
+          "tradeOff": "While the repository is mounted, a second copy of its encryption key stays in the machine's kernel memory. Programs cannot read this copy and it is never written to disk, but root on the machine can use it to open other copies of this repository, such as older snapshots.",
+          "lockdown": "Leave exact browse off if the machine's kernel runs with lockdown=confidentiality. There, it gives root a power that root does not have otherwise.",
+          "confirm": "Keep a second copy of the encryption key of \"{{repository}}\" in kernel memory while it is mounted?",
+          "starting": "Turning exact browse on for \"{{target}}\"...",
+          "completed": "Exact browse is on",
+          "failed": "Could not turn exact browse on",
+          "nextMount": "Exact browse starts at the next mount. To mount again now: rdc repo down {{repository}} --unmount, then rdc repo up {{repository}}"
+        },
+        "disable": {
+          "descriptionShort": "Turn exact browse off for a repository, or for all with -m",
+          "description": "Turn exact browse off for a repository and remove its encryption key from kernel memory at once. With -m and no repository, this happens for every repository on the machine. The command fails if a key is still there afterwards.",
+          "starting": "Turning exact browse off for \"{{target}}\"...",
+          "completed": "Exact browse is off",
+          "failed": "Could not turn exact browse off",
+          "keyGone": "The extra copy of the encryption key is gone from kernel memory."
+        },
+        "status": {
+          "descriptionShort": "Show whether exact browse is on",
+          "description": "Show whether exact browse is on, whether the key is in kernel memory, whether the machine's cryptsetup is new enough, and where the file list of the next backup will come from. With -m and no repository, lists every repository on the machine that has it on.",
+          "starting": "Reading the exact browse setting of \"{{target}}\"...",
+          "completed": "Exact browse setting read",
+          "failed": "Could not read the exact browse setting"
+        }
       }
     },
     "backup": {
@@ -2867,6 +2898,10 @@
         "description": "Cancel a delayed snapshot delete before it takes effect",
         "success": "Snapshot {{snapshot}} is kept: its delete was cancelled.",
         "notWaiting": "Snapshot {{snapshot}} was not waiting for deletion."
+      },
+      "job": {
+        "failedNoReason": "The server could not finish this and gave no reason.",
+        "working": "The server is still working on it ({{seconds}} s so far)."
       }
     },
     "sync": {
@@ -2961,6 +2996,16 @@
             "notification": "Rediacc published a security incident notification on {{date}}.",
             "final": "Rediacc published the final security incident report on {{date}}."
           },
+          "serviceIncident": {
+            "earlyWarning": "Rediacc published an early warning about a service incident on {{date}}.",
+            "notification": "Rediacc published a service incident notification on {{date}}.",
+            "final": "Rediacc published the final service incident report on {{date}}."
+          },
+          "providerNotice": {
+            "materialDevelopment": "Rediacc announced an important change on {{date}}.",
+            "locationChange": "Rediacc announced a change of service location on {{date}}.",
+            "maintenance": "Rediacc announced planned maintenance on {{date}}."
+          },
           "forensicsAnomaly": {
             "live": "{{detector}} detected an anomaly on {{repo}} on {{date}}. Timeline: {{path}}",
             "delayed": "{{detector}} detected an anomaly on {{repo}} on {{date}} and was delivered late. Timeline: {{path}}"
@@ -3052,6 +3097,7 @@
         "noBinary": "No binary available for this platform in the latest release.",
         "noChecksum": "Release manifest is missing the SHA256 checksum.",
         "checksumMismatch": "Downloaded binary failed checksum verification.",
+        "badSignature": "The update was refused because its signature is not valid. Nothing was installed.",
         "binaryBusy": "Current binary is in use; the update has been staged for the next launch.",
         "unknown": "Unknown error during update."
       },
@@ -4950,6 +4996,9 @@
     "clockEarlyWarning": "Early warning due {{at}} ({{state}})",
     "clockNotification": "Notification due {{at}} ({{state}})",
     "clockFinalReport": "Final report due {{at}} ({{state}})",
+    "clockRegime": "{{regime}}: {{label}} due {{at}} ({{state}})",
+    "clockRelaxed": "  Relaxed deadline {{at}}: {{rule}}",
+    "regimesNotRead": "Only the NIS2 deadlines are shown; the incident may have deadlines under other regimes too.",
     "exported": "Incident {{id}} exported to {{dir}} ({{rows}} timeline rows).",
     "rawTooLarge": "The raw chain material is over the manifest limit and is not listed.",
     "rawListed": "{{count}} raw file(s) downloaded; none is an audit day file or a forensics headers file for rdc forensics verify.",

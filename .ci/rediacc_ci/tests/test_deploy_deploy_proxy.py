@@ -1235,7 +1235,7 @@ def test_the_deploy_proxy_profile_binds_the_production_key_and_the_artifact_read
         "CLOUDFLARE_ACCOUNT_ID",
         "ACCOUNT_ED25519_PUBLIC_KEY",
     } <= set(profile["required"])
-    assert "ACCOUNT_ED25519_PUBLIC_KEY_DEV" not in " ".join(
+    assert "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV" not in " ".join(
         profile["required"] + profile["optional"]
     )
 

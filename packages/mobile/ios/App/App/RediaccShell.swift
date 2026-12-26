@@ -21,6 +21,19 @@ enum Origins {
 
     static func portalURL(_ origin: String) -> String { "\(origin)/account/" }
 
+    /// The portal page of an app link `rediacc://open?url=<https page>`, else nil: an https page under `/account/` with
+    /// no dot segment and no credentials, the same as Origins.kt appLink and src/shell.ts linkedPage.
+    static func appLink(_ link: String?) -> String? {
+        guard let link, let comps = URLComponents(string: link), comps.scheme?.lowercased() == "rediacc",
+              comps.host == "open", let page = comps.queryItems?.first(where: { $0.name == "url" })?.value,
+              normalize(page) != nil, let target = URLComponents(string: page),
+              target.percentEncodedPath.hasPrefix("/account/"), target.path.hasPrefix("/account/"),
+              !target.percentEncodedPath.components(separatedBy: "/").contains(".."),
+              !target.path.components(separatedBy: "/").contains("..")
+        else { return nil }
+        return page
+    }
+
     /// The hosts the app's Associated Domains name (App.entitlements): native passkeys work there, and every other
     /// server signs in through the server-page callback.
     static let associatedHosts: Set<String> = ["eu.rediacc.cloud", "us.rediacc.cloud", "asia.rediacc.cloud"]
@@ -37,6 +50,10 @@ enum ServerStore {
         }
     }
 
+    /// The app link whose page is still to be loaded. While its server is not the selected one the shell shows the
+    /// picker with that server filled in; selecting a server settles it. Kept with the process only.
+    static var link: String?
+
     static var savedJson: String? {
         get { UserDefaults.standard.string(forKey: savedKey) }
         set { UserDefaults.standard.set(newValue, forKey: savedKey) }
@@ -48,15 +65,39 @@ class ShellViewController: CAPBridgeViewController {
         let descriptor = super.instanceDescriptor()
         descriptor.allowedNavigationHostnames = []
         descriptor.errorPath = "offline.html"
-        if let origin = ServerStore.selected {
+        // A page of another server opens the picker, never that server by itself.
+        let linked = Origins.normalize(Origins.appLink(ServerStore.link))
+        if let origin = ServerStore.selected, linked == nil || linked == origin {
             descriptor.serverURL = Origins.portalURL(origin)
         }
         return descriptor
     }
 
+    /// Load the page an app link named, once its server is the selected one.
+    func openLinkedPage() {
+        guard let page = Origins.appLink(ServerStore.link), Origins.normalize(page) == ServerStore.selected,
+              let url = URL(string: page)
+        else { return }
+        ServerStore.link = nil
+        bridge?.webView?.load(URLRequest(url: url))
+    }
+
+    /// Take an app link in: a page of the selected server loads, any other goes through the picker.
+    static func open(link: String, in window: UIWindow?) {
+        guard let page = Origins.appLink(link) else { return }
+        ServerStore.link = link
+        if Origins.normalize(page) == ServerStore.selected, let shell = window?.rootViewController as? ShellViewController {
+            shell.openLinkedPage()
+        } else {
+            window?.rootViewController = ShellViewController()
+        }
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(ServerShellPlugin())
         bridge?.registerPluginInstance(PasskeyPlugin())
+        // After the shell's own first load, which would replace the linked page.
+        DispatchQueue.main.async { self.openLinkedPage() }
     }
 
     /// Rebuilds the shell around the current selection (the bridge's origin is fixed at load).
@@ -81,7 +122,10 @@ public class ServerShellPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     @objc func getState(_ call: CAPPluginCall) {
-        call.resolve(["selected": ServerStore.selected ?? NSNull(), "saved": ServerStore.savedJson ?? NSNull()])
+        call.resolve([
+            "selected": ServerStore.selected ?? NSNull(), "saved": ServerStore.savedJson ?? NSNull(),
+            "link": ServerStore.link ?? NSNull(),
+        ])
     }
 
     @objc func saveList(_ call: CAPPluginCall) {
@@ -95,6 +139,8 @@ public class ServerShellPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         ServerStore.selected = origin
+        // A link to a page of another server is dropped with the choice of this one.
+        if Origins.normalize(Origins.appLink(ServerStore.link)) != origin { ServerStore.link = nil }
         call.resolve()
         ShellViewController.reload(from: bridge?.viewController)
     }

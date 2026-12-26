@@ -417,11 +417,19 @@ describe('backup manifests', () => {
  * `retentionPolicySweep` deletes, the operator typed a correct command, and the
  * snapshots they asked to keep are gone.
  */
+/** The account's answer once the job behind a request is done. */
+function doneJob(result: Record<string, unknown>) {
+  return { job: { id: 'job-1', status: 'done', error: null, ...result } };
+}
+
 describe('backup retention', () => {
   it('shows the policy the SERVER is enforcing, scoped to the lineage', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockResolvedValue({ policies: [], streams: [] });
+    mockAccountServerFetch.mockResolvedValue({
+      policies: [],
+      ...doneJob({ preview: { policySource: 'default', streams: [] } }),
+    });
 
     await run(['retention', 'shop']);
 
@@ -445,15 +453,17 @@ describe('backup retention', () => {
     mockAccountServerFetch.mockImplementation((url: string) =>
       Promise.resolve(
         url.includes('/retention/preview')
-          ? {
-              lineageGuid: 'lin-1',
-              policySource: 'plan',
-              streams: [{ streamId: 's-1', policySource: 'plan', policy: knobs }],
-              deleted: [],
-              keptSnapshots: 4,
-              freedBytes: 0,
-              freedChunks: 0,
-            }
+          ? doneJob({
+              preview: {
+                lineageGuid: 'lin-1',
+                policySource: 'plan',
+                streams: [{ streamId: 's-1', policySource: 'plan', policy: knobs }],
+                deleted: [],
+                keptSnapshots: 4,
+                freedBytes: 0,
+                freedChunks: 0,
+              },
+            })
           : { policies: [] }
       )
     );
@@ -461,7 +471,8 @@ describe('backup retention', () => {
     await run(['retention', 'shop']);
 
     expect(mockAccountServerFetch).toHaveBeenCalledWith(
-      '/account/api/v1/backups/retention/preview?lineage=lin-1'
+      '/account/api/v1/backups/retention/preview',
+      { method: 'POST', body: { lineageGuid: 'lin-1' } }
     );
     const infos = vi.mocked(outputService.info).mock.calls.map((c) => String(c[0]));
     expect(infos.join('\n')).toContain('commands.backup.retention.effective');
@@ -475,20 +486,27 @@ describe('backup retention', () => {
   it('retention preview lists the snapshots the next sweep deletes and the bytes freed (F6)', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockResolvedValue({
-      lineageGuid: 'lin-1',
-      policySource: 'default',
-      streams: [],
-      deleted: [{ snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' }],
-      keptSnapshots: 7,
-      freedBytes: 4096,
-      freedChunks: 1,
-    });
+    mockAccountServerFetch.mockResolvedValue(
+      doneJob({
+        preview: {
+          lineageGuid: 'lin-1',
+          policySource: 'default',
+          streams: [],
+          deleted: [
+            { snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' },
+          ],
+          keptSnapshots: 7,
+          freedBytes: 4096,
+          freedChunks: 1,
+        },
+      })
+    );
 
     await run(['retention', 'preview', 'shop']);
 
     expect(mockAccountServerFetch).toHaveBeenCalledWith(
-      '/account/api/v1/backups/retention/preview?lineage=lin-1'
+      '/account/api/v1/backups/retention/preview',
+      { method: 'POST', body: { lineageGuid: 'lin-1' } }
     );
     expect(mockPrint.mock.calls.map((c) => String(c[0])).join('\n')).toContain('snap-old');
     const infos = vi.mocked(outputService.info).mock.calls.map((c) => String(c[0]));
@@ -644,15 +662,17 @@ describe('backup retention', () => {
     mockAccountServerFetch.mockImplementation((url: string) =>
       Promise.resolve(
         url.includes('/retention/preview')
-          ? {
-              lineageGuid: 'lin-1',
-              policySource: 'declared',
-              streams: [],
-              deleted: [],
-              keptSnapshots: 0,
-              freedBytes: 0,
-              freedChunks: 0,
-            }
+          ? doneJob({
+              preview: {
+                lineageGuid: 'lin-1',
+                policySource: 'declared',
+                streams: [],
+                deleted: [],
+                keptSnapshots: 0,
+                freedBytes: 0,
+                freedChunks: 0,
+              },
+            })
           : {
               policies: [
                 policyRow({
@@ -676,20 +696,26 @@ describe('backup retention', () => {
   it('preview names why each kept snapshot stays', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockResolvedValue({
-      lineageGuid: 'lin-1',
-      policySource: 'declared',
-      streams: [],
-      deleted: [{ snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' }],
-      kept: [
-        { snapshotId: 'a', streamId: 's-1', createdAt: 'x', reasons: ['within'] },
-        { snapshotId: 'b', streamId: 's-1', createdAt: 'x', reasons: ['within', 'hourly'] },
-        { snapshotId: 'c', streamId: 's-1', createdAt: 'x', reasons: ['floor'] },
-      ],
-      keptSnapshots: 3,
-      freedBytes: 4096,
-      freedChunks: 1,
-    });
+    mockAccountServerFetch.mockResolvedValue(
+      doneJob({
+        preview: {
+          lineageGuid: 'lin-1',
+          policySource: 'declared',
+          streams: [],
+          deleted: [
+            { snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' },
+          ],
+          kept: [
+            { snapshotId: 'a', streamId: 's-1', createdAt: 'x', reasons: ['within'] },
+            { snapshotId: 'b', streamId: 's-1', createdAt: 'x', reasons: ['within', 'hourly'] },
+            { snapshotId: 'c', streamId: 's-1', createdAt: 'x', reasons: ['floor'] },
+          ],
+          keptSnapshots: 3,
+          freedBytes: 4096,
+          freedChunks: 1,
+        },
+      })
+    );
 
     await run(['retention', 'preview', 'shop']);
 

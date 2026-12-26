@@ -80,6 +80,7 @@ Rediacc مكوّن واحد من الضوابط التقنية في نظام إ�
 | مدة صلاحية تصريح SSH (أيام) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | اشتراط مفتاح المرور للفتح | `config.requirePasskey` | A.8.5 |
 | مفتاح موافقة منفصل | `config.requireSeparateApprovalKey` | A.8.2 |
+| عزل الفرق | `config.teamIsolation` | A.5.15 |
 | جهة الاتصال الأمنية | `notice.securityContact` | A.5.24 |
 
 ## ذات صلة

@@ -1,6 +1,6 @@
 /**
  * The CLI's half of an approval tap (PLAN-cli-approval-tap D4, box AP4): a gated command raises an action request,
- * prints the approve URL and the match code, polls with backoff until the approver decides on a second device,
+ * prints the approve URL, its QR code for a phone and the match code, polls with backoff until the approver decides on a second device,
  * and checks the receipt it redeems against the digest of the command in hand before anything is dispatched.
  *
  * A command the gate does not name raises nothing. A decline, an expiry or a receipt that does not admit this
@@ -41,6 +41,7 @@ import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import type { ActionRequestPoll, ActionRequestServer } from './action-request-client.js';
 import { PRF_HOLD_MAX_MS } from './device-half-store.js';
+import { qrLinesFor } from './qr.js';
 
 /** The first wait between two polls; the server admits one poll a second. */
 export const TAP_POLL_FIRST_MS = 1_500;
@@ -92,6 +93,8 @@ export interface TapDeps {
   server: ActionRequestServer;
   /** Where the URL and the match code are printed (stderr in the CLI). */
   write: (line: string) => void;
+  /** The QR code of the approve URL as lines for `write`; by default drawn when stderr is a terminal. */
+  qr?: (url: string) => string[];
   sleep: (ms: number) => Promise<void>;
   now: () => number;
   /** The config's step key (`deriveStepKey` of its content key): every value is hashed under it before it leaves. */
@@ -163,6 +166,8 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
   });
   deps.write(t('errors.approval.needsTap', { reasons: reasons.join(', ') }));
   deps.write(t('errors.approval.approveAt', { url: raised.approveUrl }));
+  const qr = deps.qr ?? ((url: string) => qrLinesFor(url, process.stderr));
+  for (const line of qr(raised.approveUrl)) deps.write(line);
   deps.write(t('errors.approval.matchCode', { code: raised.request.matchCode }));
   return { request: raised.request, digest, pollSecret };
 }

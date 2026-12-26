@@ -16,7 +16,7 @@ This page states what config storage protects, which key opens what, how dangero
 
 ## The rule
 
-One organization key encrypts every team's configs. The server stores only ciphertext. It never holds the organization key, a member's unlock secret or a member's private key, so it cannot decrypt a config. The hosted command service opens parts of a config in its working memory while it works. For the AI chat that is the whole config, but of the keys of AI providers only the one in use. [What it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+One organization key encrypts every team's configs, or one key per team when [team isolation](/en/docs/config-storage#team-isolation) is on. The server stores only ciphertext. It never holds any of these keys, a member's unlock secret or a member's private key, so it cannot decrypt a config. The hosted command service opens parts of a config in its working memory while it works. For the AI chat that is the whole config, but of the keys of AI providers only the one in use. [What it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
 ## Who can see what
 

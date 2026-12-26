@@ -137,6 +137,13 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     true
   ),
   privateStep(
+    'renderExactBrowse',
+    'success',
+    ['action', 'target'],
+    () => import('../../commands/repo-exact-browse.js'),
+    true
+  ),
+  privateStep(
     'reportRepoFsck',
     'success',
     ['machine', 'datastores'],

@@ -11,6 +11,7 @@ export const MCP_LAYER_ERROR_CODES = [
   'REDIACC_KEY_ROTATED',
   'POLICY_DENIED',
   'NEEDS_CONFIRMATION',
+  'PENDING_APPROVAL',
 ] as const;
 
 export type McpLayerErrorCode = (typeof MCP_LAYER_ERROR_CODES)[number];

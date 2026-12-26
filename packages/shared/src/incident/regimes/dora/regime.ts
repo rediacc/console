@@ -5,6 +5,7 @@
  */
 
 import type { RegimeDefinition, RegimeStage } from '../types.js';
+import { assess, type DoraAssessmentInputs, doraAssessmentInputs } from './assessment.js';
 import { DoraSettingsSchema, doraClocks } from './clocks.js';
 import { ANNEX_I_FIELDS } from './report.js';
 
@@ -75,6 +76,10 @@ export const DORA_REGIME: RegimeDefinition = {
   fieldMap: {},
   orgSettings: DoraSettingsSchema,
   incidentSettings: DoraSettingsSchema,
+  assessment: {
+    inputs: doraAssessmentInputs,
+    assess: (inputs) => assess(inputs as DoraAssessmentInputs),
+  },
   access: { addOn: 'regime-dora' },
   exports: ['json', 'pdf', 'csv', 'stix'],
 };

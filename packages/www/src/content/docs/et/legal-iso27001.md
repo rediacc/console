@@ -80,6 +80,7 @@ Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile p
 | SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Nõua avamiseks pääsuvõtit | `config.requirePasskey` | A.8.5 |
 | Eraldi kinnitusvõti | `config.requireSeparateApprovalKey` | A.8.2 |
+| Meeskondade eraldamine | `config.teamIsolation` | A.5.15 |
 | Turvakontakt | `notice.securityContact` | A.5.24 |
 
 ## Seotud

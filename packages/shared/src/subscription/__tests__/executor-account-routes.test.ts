@@ -187,9 +187,15 @@ const SERVED: [string, string, string, string][] = [
   ],
   [
     'backup retention preview',
-    'GET',
-    `/account/api/v1/backups/retention/preview?lineage=${LINEAGE}`,
+    'POST',
+    '/account/api/v1/backups/retention/preview',
     'backups/retention/preview',
+  ],
+  [
+    'backup retention preview (the job poll)',
+    'GET',
+    '/account/api/v1/backups/jobs/3f0c1f5e-8a3f-4b0e-9d37-0d6f7c2b1a90',
+    'backups/jobs/:uuid',
   ],
   [
     'backup undelete',
@@ -305,7 +311,7 @@ describe('matchExecutorRoute: admitted query sets', () => {
       (route) => [route.method, route.inner, route.query] as const
     )
   )('%s %s admits exactly its own names', (method, inner, names) => {
-    const path = inner.replace(':machine', MACHINE);
+    const path = inner.replace(':machine', MACHINE).replace(':uuid', UUID);
     const all = new URLSearchParams(names.map((name) => [name, '1']));
     expect(matchExecutorRoute(method, path, all)?.inner).toBe(inner);
     all.append('teamId', 'x');

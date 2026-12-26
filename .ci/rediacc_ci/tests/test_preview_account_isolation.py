@@ -270,3 +270,12 @@ def test_no_workflow_echoes_a_jq_substitution() -> None:
                 bad.append("%s:%d" % (path.name, lineno))
     assert jq_lines, "no jq call found: this test cannot fail"
     assert not bad, "jq exit code swallowed by echo: %s" % ", ".join(bad)
+
+
+def test_the_typescript_preview_subdomain_is_the_configured_one() -> None:
+    """The CLI, the website and both Workers read PREVIEW_WORKERS_SUBDOMAIN; the CI steps read the config file."""
+    text = (REPO / "packages" / "shared" / "src" / "config" / "preview-host.ts").read_text()
+    match = re.search(r"^export const PREVIEW_WORKERS_SUBDOMAIN = '([^']+)';$", text, re.MULTILINE)
+    assert match, "PREVIEW_WORKERS_SUBDOMAIN not found in preview-host.ts"
+    config = json.loads((REPO / ".ci" / "config" / "preview-account.json").read_text())
+    assert match.group(1) == config["workers_subdomain"]

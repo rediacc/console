@@ -518,14 +518,16 @@ def is_outage(exc: ghx.GhError) -> bool:
     )
 
 
-def report_gh_failure(exc: ghx.GhError) -> None:
-    """Print one failed `gh` read: the outage verdict for an outage, the plain `budget_report: <error>` line for anything else."""
-    print("budget_report: %s" % exc, file=sys.stderr)
+def report_gh_failure(
+    exc: ghx.GhError, who: str = "budget_report", not_a: str = "a drifted budget"
+) -> None:
+    """Print one failed `gh` read of the check `who`: the plain `<who>: <error>` line, followed by the outage verdict when the failure is an outage. `gate_costs` reads the same API for the other artifact of `check:ci-budget-freshness` and reports through here too."""
+    print("%s: %s" % (who, exc), file=sys.stderr)
     if is_outage(exc):
         upstream.report_unreachable(
             "GitHub Actions read(s)",
-            [("budget_report", "api.github.com", str(exc))],
-            "a drifted budget",
+            [(who, "api.github.com", str(exc))],
+            not_a,
             ("  and re-run the check once GitHub answers.",),
         )
 

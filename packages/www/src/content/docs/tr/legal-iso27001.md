@@ -80,6 +80,7 @@ Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfası
 | SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
 | Kilidi açmak için passkey iste | `config.requirePasskey` | A.8.5 |
 | Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | A.8.2 |
+| Ekip yalıtımı | `config.teamIsolation` | A.5.15 |
 | Güvenlik iletişim kişisi | `notice.securityContact` | A.5.24 |
 
 ## İlgili sayfalar

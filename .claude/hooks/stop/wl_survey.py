@@ -6,7 +6,7 @@ THE COMPILER. `compile_survey` is a function from repo state to a `Model`: one `
 
 THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 
-1. `1-correction-retires`: a `(corrected ...)` line under the box opens with Superseded, Retired, Withdrawn or Closed by (or says so of the box's own id) -> CLOSED-BY-RULING.
+1. `1-correction-retires`: a `(corrected ...)` line under the box opens with Superseded, Retired, Withdrawn or Closed by (or says so of the box's own id) -> CLOSED-BY-RULING. Then `2-trigger`: a box with a `Trigger:` sub-line (`wl_boxready.trigger_hold`) is CONTINGENT while no `trigger` row records it, PRESENT when it did not fire, OPERATOR when it fired and names a ruling.
 2. `2-github-only`: a valid `GitHub-only:` tag (`wl_plandeps.box_github_wait`) -> GITHUB, or TIME for `soak`.
 3. `3-operator`: an `[operator]` tag word -> OPERATOR.
 4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A live box naming none or several, an `LP-<name>` naming no target and a `Local-route:` naming several runner targets take THE ACCEPT ROUTE before any guess (`4-accept-route`): a live-proof accept -> that target, an enterprise bench proof -> bench, a vm:check accept -> VMCHECK-SUITE, anything else -> HAND-DRILL on the one target the text names or on none (judge of 2026-12-21). A binding only annotates "code landed" or "code in lease"; it never changes the group. THE ACCEPT ROUTE below then reads the box's Accept lines.
@@ -22,7 +22,7 @@ Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig 
 
 THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and for a recorder target (bench, hostinger) only when `wl_boxready.cycle_accept`, the rule `collect_boxes` itself calls, takes the box (the sub-line form, the target in the plan's `Live-Proof:`, the plan's Owns reaching the check's surfaces); otherwise the row is a HAND-DRILL whose evidence names the refusal. An `enterprise proof ... --bench` accept is a HAND-DRILL on bench: no live-proof check records it (worklist #4a985ab0, where the survey counted 10 startable bench boxes and the cycle collected 3). A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue; a free VMCHECK-SUITE box still adds to the `vm` startable count (operator ruling ASKED:2026-12-17T05:50Z), since the vm lane's run writes the receipt that settles it, and a free HAND-DRILL box adds to the startable count of the target it names (operator order ASKED:2026-12-17T13:26Z), shown as `<n> run by hand` in its `## Staffing` cell, since a per-target runner works the `### HAND-DRILL` list. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
 
-THE ELEVEN-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the eleven survey groups (`wl_writersnow.SURVEY_GROUPS`, the eleven groups of /r-writers, VMCHECK-SUITE and HAND-DRILL among them) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
+THE SURVEY GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the survey groups (`wl_writersnow.SURVEY_GROUPS`, the groups of /r-writers, VMCHECK-SUITE, HAND-DRILL and CONTINGENT among them) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
 
 THE JUDGMENT LEDGER. `agent/ledgers/survey-judgments.jsonl`, one JSON row per answer: `plan` (basename), `sig`, `block` (sha256 of the box block, 16 hex), `binding` (the binding state, "" for none), `class`, `evidence`, `by`, `at`. The key is the first four; the last row of a key wins; a row whose class is not a judged class is ignored. A box whose block or binding state moved has a new key, so it is UNSURE again. A seed's key is (`seed`, seed id, text hash, "").
 
@@ -56,6 +56,8 @@ PRESENT = "PRESENT"
 GITHUB = "GITHUB"
 TIME = "TIME"
 OPERATOR = "OPERATOR"
+# A box whose `Trigger:` sub-line has no recorded verdict (PLAN-box-lease-binding.md D6).
+CONTINGENT = "CONTINGENT"
 UNSURE = "UNSURE"
 LIVE_PREFIX = "LIVE-"
 # The live targets in the order `wl_writersnow.LIVE_TARGETS` lists them, restated so the module's constants need no import; `test_wl_survey` holds RUNNER_TARGET equal to the runner ids.
@@ -91,11 +93,12 @@ CLASSES = (
     GITHUB,
     TIME,
     OPERATOR,
+    CONTINGENT,
     UNSURE,
 )
 # What a judge may answer: every class but UNSURE.
 JUDGED_CLASSES = tuple(c for c in CLASSES if c != UNSURE)
-# The survey group `wl_writersnow.survey_rows` reads for each class (module docstring, THE ELEVEN-GROUP CELL).
+# The survey group `wl_writersnow.survey_rows` reads for each class (module docstring, THE SURVEY GROUP CELL).
 GROUP_OF = {
     CODE_START: "CODE",
     CODE_LEAD: "CODE",
@@ -107,6 +110,7 @@ GROUP_OF = {
     GITHUB: GITHUB,
     TIME: TIME,
     OPERATOR: OPERATOR,
+    CONTINGENT: CONTINGENT,
     UNSURE: "",
     **{c: c for c in LIVE_CLASSES},
     **{c: c for c in OFF_RUNNER_CLASSES},
@@ -628,6 +632,7 @@ class _Compiler:
         self.pending: dict[tuple[str, str], _Box] = {}
         self.busy: set[tuple[str, str]] = set()
         self._vm: list[bool] = []
+        self.triggers = B.trigger_rows(root)
         self._trailers: dict | None = None
         self._tracked: dict[str, list[str]] | None = None
         self._heads: dict[str, str] = {}
@@ -830,6 +835,16 @@ class _Compiler:
         retired = retiring_line(box.block, box.id)
         if retired:
             return self.make(box, CLOSED_BY_RULING, "1-correction-retires", retired)
+        state, why = self.B.trigger_hold(
+            box.block, os.path.basename(box.rel), box.sig, self.triggers
+        )
+        if why:
+            cls = {
+                self.B.CONTINGENT: CONTINGENT,
+                self.B.NOT_FIRED: PRESENT,
+                self.B.OPERATOR: OPERATOR,
+            }[state]
+            return self.make(box, cls, "2-trigger", why)
         wait = deps.box_github_wait(box.block, (), tuple(RUNNER_TARGET))
         if wait.kind:
             cls = TIME if wait.kind == "soak" else GITHUB
@@ -1043,7 +1058,8 @@ class _Compiler:
     def second_pass(self, box) -> Row:
         key = (box.rel, box.sig)
         plain = _plain(box.block)
-        cond = CONDITIONAL_RE.search(plain)
+        # A box with a `Trigger:` line reaches here only once its trigger is recorded as fired.
+        cond = None if self.D.box_trigger(box.block) else CONDITIONAL_RE.search(plain)
         if cond:
             return self.unsure(
                 box,
@@ -1985,7 +2001,7 @@ def render(model: Model, armed_dir: str | None = None) -> str:
     add("")
     add(
         "Compiled by `.claude/hooks/stop/wl_survey.py`: every row carries the rule that classed it. "
-        "A class outside the eleven groups is written behind its group, so the hook's readers see every box."
+        "A class outside the survey groups is written behind its group, so the hook's readers see every box."
     )
     add("")
     add("## Staffing")
@@ -2352,6 +2368,7 @@ WAIT_OF = {
     GITHUB: "github",
     TIME: "time",
     OPERATOR: "operator",
+    CONTINGENT: "code",
     UNSURE: "unsure",
     **dict.fromkeys(LIVE_CLASSES, "live"),
     **dict.fromkeys(OFF_RUNNER_CLASSES, "live"),
@@ -2475,6 +2492,7 @@ def _class_digest(path, rel) -> bytes | None:
 
 def _class_key(root, rels) -> str:
     import wl_core
+    import wl_planbox as PB
 
     h = hashlib.sha256()
     h.update(json.dumps(list(rels)).encode("utf-8"))
@@ -2484,7 +2502,8 @@ def _class_key(root, rels) -> str:
         digest = wl_core.file_memo("class-key", path, functools.partial(_class_digest, path, rel))
         if digest is not None:
             h.update(b"\0p\0" + rel.encode("utf-8") + b"\0" + digest)
-    for path in [base / LEDGER_REL] + [pathlib.Path(__file__).with_name(n) for n in _CLASS_SOURCES]:
+    ledgers = [base / LEDGER_REL, PB.progress_path(base)]
+    for path in ledgers + [pathlib.Path(__file__).with_name(n) for n in _CLASS_SOURCES]:
         try:
             h.update(b"\0s\0" + path.read_bytes())
         except OSError:

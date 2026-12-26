@@ -79,6 +79,7 @@ Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它�
 | SSH 通行证期限（天） | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
 | 解锁需要通行密钥 | `config.requirePasskey` | CC6.1 |
 | 独立审批密钥 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| 团队隔离 | `config.teamIsolation` | CC6.1, CC6.3 |
 | 安全联系人 | `notice.securityContact` | CC7.3 |
 
 ## 相关内容

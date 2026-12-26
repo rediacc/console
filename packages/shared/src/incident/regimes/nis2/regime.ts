@@ -4,7 +4,13 @@
  */
 import { z } from 'zod';
 import { type ClockState, clockState, incidentClocks } from '../../clocks.js';
-import type { RegimeClock, RegimeClockInput, RegimeDefinition, RegimeStage } from '../types.js';
+import type {
+  RegimeClock,
+  RegimeClockInput,
+  RegimeDefinition,
+  RegimeStage,
+  RegimeSubmission,
+} from '../types.js';
 
 const STAGES: readonly RegimeStage[] = [
   {
@@ -51,6 +57,44 @@ function nis2Clocks(input: RegimeClockInput): RegimeClock[] {
       clocks.finalReportFrom === 'notified_at' ? 'notification' : 'notification_due'
     ),
   ];
+}
+
+/** The instants of an incident record that stand for NIS2 filings. */
+export interface Nis2IncidentInstants {
+  notifiedAt: string | null;
+  closedAt: string | null;
+}
+
+/**
+ * The recorded NIS2 filings plus those the incident record itself stands for: its notification
+ * instant covers the early warning and the notification, and closing it ends the final report.
+ */
+export function nis2Submissions(
+  incident: Nis2IncidentInstants,
+  recorded: readonly RegimeSubmission[] = []
+): RegimeSubmission[] {
+  const { notifiedAt, closedAt } = incident;
+  const implied: RegimeSubmission[] = [];
+  if (notifiedAt !== null) {
+    implied.push({ stage: 'early-warning', submittedAt: notifiedAt });
+    implied.push({ stage: 'notification', submittedAt: notifiedAt });
+  }
+  if (closedAt !== null) implied.push({ stage: 'final', submittedAt: closedAt });
+  const filed = new Set(recorded.map((s) => s.stage));
+  return [...recorded, ...implied.filter((s) => !filed.has(s.stage))];
+}
+
+/** The NIS2 clocks of one incident record at `now`, in stage order. */
+export function nis2IncidentClocks(
+  incident: Nis2IncidentInstants & { awareAt: string },
+  now: Date,
+  recorded: readonly RegimeSubmission[] = []
+): RegimeClock[] {
+  return nis2Clocks({
+    awareAt: incident.awareAt,
+    submissions: nis2Submissions(incident, recorded),
+    now,
+  });
 }
 
 export const NIS2_REGIME: RegimeDefinition = {

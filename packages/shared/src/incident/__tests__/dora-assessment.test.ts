@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   assess,
+  DORA_ROOT_CAUSES,
   type DoraAssessmentInputs,
   doraAssessmentInputs,
   type RecurringCandidate,
   recurringNonMajor,
 } from '../regimes/dora/assessment.js';
+import { DORA_REGIME } from '../regimes/dora/regime.js';
+import { ANNEX_I_FIELDS } from '../regimes/dora/report.js';
 
 const fact = (met: boolean, source: 'customer' | 'inferred' = 'customer') => ({ met, source });
 
@@ -19,6 +22,23 @@ describe('doraAssessmentInputs', () => {
     expect(
       doraAssessmentInputs.safeParse({ art9_1_clients: { met: true, source: 'guess' } }).success
     ).toBe(false);
+  });
+
+  it('refuses a misspelt criterion instead of dropping it', () => {
+    expect(doraAssessmentInputs.safeParse({ art9_1_client: fact(true) }).success).toBe(false);
+  });
+
+  it('takes the root causes of field 4.1, which meet no threshold', () => {
+    expect(ANNEX_I_FIELDS.find((f) => f.number === '4.1')?.choices).toEqual([...DORA_ROOT_CAUSES]);
+    const result = assess(inputs({ root_causes: ['human error'] }));
+    expect(result.thresholdsMet).toEqual([]);
+    expect(result.missing).toHaveLength(8);
+  });
+
+  it('is the assessment the DORA regime registers', () => {
+    const answers = { art6_critical_services: fact(true), art9_5b_malicious_access: fact(true) };
+    expect(DORA_REGIME.assessment?.inputs.safeParse(answers).success).toBe(true);
+    expect(DORA_REGIME.assessment?.assess(answers)).toMatchObject({ art8_1: { meets: true } });
   });
 
   it('keeps an evidence link on a fact', () => {
@@ -108,6 +128,17 @@ describe('recurringNonMajor Art. 8(2)', () => {
       now
     );
     expect(groups).toEqual([{ rootCause: 'misconfiguration', incidentIds: ['a', 'b', 'c'] }]);
+  });
+
+  it('counts six whole months back from the last day of a longer month', () => {
+    const at = (until: string, first: string) =>
+      recurringNonMajor(
+        [row('a', 'x', first), row('b', 'x', '2026-08-01T00:00:00Z'), row('c', 'x', until)],
+        until
+      ).length;
+    expect(at('2026-08-31T23:59:59.999Z', '2026-03-01T00:00:00Z')).toBe(1);
+    expect(at('2026-12-31T23:59:59.999Z', '2026-06-30T23:59:59.999Z')).toBe(1);
+    expect(at('2026-12-31T23:59:59.999Z', '2026-06-30T12:00:00Z')).toBe(0);
   });
 
   it('ignores two, major, no-cause and out-of-window incidents', () => {

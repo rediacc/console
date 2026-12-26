@@ -69,6 +69,26 @@ describe('server picker', () => {
     expect(shell.select).toHaveBeenCalledWith({ origin: 'https://rediacc.example.com' });
   });
 
+  it('fills in the server of an app link and connects to it only when a person says so', async () => {
+    const page = 'https://rediacc.example.com:8443/account/approve/r1';
+    const shell = fakeShell({
+      selected: null,
+      saved: null,
+      link: `rediacc://open?url=${encodeURIComponent(page)}`,
+    });
+    const get = vi.fn(okGet);
+    await mountPicker(root, { shell, get, strings: s });
+    await flush();
+    expect(root.querySelector<HTMLInputElement>('#server-url')!.value).toBe(
+      'https://rediacc.example.com:8443'
+    );
+    expect(get).not.toHaveBeenCalled();
+    expect(shell.select).not.toHaveBeenCalled();
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    expect(shell.select).toHaveBeenCalledWith({ origin: 'https://rediacc.example.com:8443' });
+  });
+
   it('refuses an http address without probing it', async () => {
     const shell = fakeShell({ selected: null, saved: null });
     const get = vi.fn(okGet);

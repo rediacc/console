@@ -3592,6 +3592,74 @@
       ]
     },
     {
+      "path": "repo exact-browse disable",
+      "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
+      "notFor": [],
+      "signature": "[ref] [--machine <name>]",
+      "example": "rdc repo exact-browse disable [ref] [--machine <name>]",
+      "run": {
+        "kind": "handoff",
+        "line": "rdc repo exact-browse disable [ref] [--machine <name>]",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+      },
+      "terms": [
+        "Turn exact browse off for a repository and remove its encryption key from kernel memory at once. With -m and no repository, this happens for every repository on the machine. The command fails if a key is still there afterwards.",
+        "turn exact browse off",
+        "remove the disk key from kernel memory",
+        "turn exact browse off",
+        "remove the disk key from kernel memory",
+        "stop exact backup file lists",
+        "turn exact browse off on the whole machine"
+      ]
+    },
+    {
+      "path": "repo exact-browse enable",
+      "purpose": "Makes the file list of a repository's backups exact from the next mount on; keeps an extra disk key in kernel memory.",
+      "notFor": [
+        {
+          "use": "backup browse",
+          "when": "the files of a backup should be listed now"
+        }
+      ],
+      "signature": "<ref>",
+      "example": "rdc repo exact-browse enable <ref>",
+      "run": {
+        "kind": "handoff",
+        "line": "rdc repo exact-browse enable <ref>",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+      },
+      "terms": [
+        "Turn exact browse on for a repository. The command first shows what this means for the encryption key and asks to confirm; use --yes in scripts. It takes effect at the next mount.",
+        "turn exact browse on",
+        "make the backup file list exact",
+        "turn exact browse on",
+        "make the backup file list exact",
+        "the backup listing does not match the restored files",
+        "list exactly what a backup contains"
+      ]
+    },
+    {
+      "path": "repo exact-browse status",
+      "purpose": "Shows whether exact browse is on, whether its key is in kernel memory and where the next backup's file list comes from.",
+      "notFor": [],
+      "signature": "[ref] [--machine <name>]",
+      "example": "rdc repo exact-browse status [ref] [--machine <name>]",
+      "run": {
+        "kind": "handoff",
+        "line": "rdc repo exact-browse status [ref] [--machine <name>]",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+      },
+      "terms": [
+        "Show whether exact browse is on, whether the key is in kernel memory, whether the machine's cryptsetup is new enough, and where the file list of the next backup will come from. With -m and no repository, lists every repository on the machine that has it on.",
+        "is exact browse on",
+        "is the disk key still in memory",
+        "is exact browse on",
+        "is the disk key still in memory",
+        "which repositories have exact browse on",
+        "where does the backup file list come from"
+      ]
+    },
+    {
       "path": "repo exec",
       "purpose": "Runs a command inside a container of a repository.",
       "notFor": [],
@@ -6452,7 +6520,7 @@
       "title": "Config Storage Security",
       "heading": "Config storage security",
       "url": "/en/docs/config-storage-security#config-storage-security",
-      "text": "Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors.\n\nWhat is protected: Stored configs stay confidential against a compromise of the server: it holds no organization key, no unlock secret and no private key. Every config is bound to its store, team and version, so the server cannot swap or alter one undetected.\n\nBy default, teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read. [Team isolation](/en/docs/config-storage#team-isolation) gives each team its own key."
+      "text": "Config storage is built so that a compromise of the server's stored data does not expose a config. A server that serves a changed web app is a different case. This page states what is protected, what no design can stop and how to resolve common errors.\n\nWhat is protected: Stored configs stay confidential against a compromise of the server: it holds no organization key, no unlock secret and no private key. Every config is bound to its store, team and version, so the server cannot swap or alter one undetected.\n\nBy default, teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read. With [team isolation](/en/docs/config-storage#team-isolation), each team has its own key; moving an organization to it is not available in this version."
     },
     {
       "title": "Config Storage Security",
@@ -6536,7 +6604,7 @@
       "title": "Config Storage",
       "heading": "Config Storage",
       "url": "/en/docs/config-storage",
-      "text": "Config storage keeps an organization's CLI configs in sync across devices and team members. Configs are encrypted on the device before upload, so the server stores only ciphertext and never holds a key that opens one. The [Security](/en/docs/config-storage-security) page states what that protects against and what it does not.\n\nHow it works: - **Organization key.** By default, one key encrypts every team's configs. Each member holds a sealed copy.\n- **Ways to unlock.** An unlock key, which is a passkey that opens the vault, or the recovery code. Either one opens the config.\n- **Approval keys.** Any passkey. It signs dangerous commands and never opens the config.\n\nUnlocking is per device. After one unlock, daily CLI work needs no passkey tap."
+      "text": "Config storage keeps an organization's CLI configs in sync across devices and team members. Configs are encrypted on the device before upload, so the server stores only ciphertext and never holds a key that opens one. The [Security](/en/docs/config-storage-security) page states what that protects against and what it does not.\n\nHow it works: - **Organization key.** One key encrypts every team's configs, unless [team isolation](#team-isolation) is on. Each member holds a sealed copy.\n- **Ways to unlock.** An unlock key, which is a passkey that opens the vault, or the recovery code. Either one opens the config.\n- **Approval keys.** Any passkey. It signs dangerous commands and never opens the config.\n\nUnlocking is per device. After one unlock, daily CLI work needs no passkey tap."
     },
     {
       "title": "Config Storage",
@@ -6572,13 +6640,27 @@
       "title": "Config Storage",
       "heading": "Team isolation",
       "url": "/en/docs/config-storage#team-isolation",
-      "text": "Moving to one vault per team is not available in this version.\n\nAn organization owner can give each team its own config store and key. The owner confirms with a passkey, then keeps the page open while the browser moves every saved version of each team's configs under that team's new key. A recovery kit is shown once at the end and opens every new store. Anyone who held the organization key before the change keeps it, so what they already captured stays readable; isolation protects what is written afterwards."
+      "text": "By default every team's configs share one organization key, and the server decides who reads which team. With team isolation on, each team has its own config store and its own key, so a member of one team holds no key to another team's configs.\n\nMoving an organization to one store per team is not available in this version. An organization that moved before keeps its team stores and can go back.\n\nTeam isolation > What members see: - **Portal.** The next unlock opens the stores of the member's teams. When the member opens a store for the first time, the portal asks for its vault code, which an owner or admin reads out over a call or in person.\n- **CLI.** The first command after the change reports that the config moved. If the device already has access to the team's store, running the command again is enough. Otherwise the message shows the `rdc vault enable` command to run."
+    },
+    {
+      "title": "Config Storage",
+      "heading": "Turn it off",
+      "above": "Team isolation",
+      "url": "/en/docs/config-storage#turn-it-off",
+      "text": "Only an owner can do this, at `/account/config-storage/isolation` in the portal with **Turn off team isolation**. The browser moves every saved version back into the organization's store and deletes the team stores. The owner first types the code of each member who only had a team store. The page then shows the link with which those members open the organization's store.\n\nTeam configs are read-only until the move finishes. If the tab closes, open the page again: it continues with the teams that are left."
+    },
+    {
+      "title": "Config Storage",
+      "heading": "What it does not protect",
+      "above": "Team isolation",
+      "url": "/en/docs/config-storage#what-it-does-not-protect",
+      "text": "- **Earlier copies.** Whoever held the organization key before the change can still open copies made before it, such as an offline cache or a backup. Isolation protects what is written afterwards.\n- **The organization-level config.** It is not isolated, so a secret that one team must not see does not belong in it.\n- **Owners and admins.** They can open every team's store.\n- **A hostile server.** It serves the portal's code, so it could read what the browser decrypts.\n\nAfter the change, [change the organization key](/en/docs/config-storage-keys#change-the-organization-key), so former members' old key no longer opens the organization-level config."
     },
     {
       "title": "Config Storage",
       "heading": "Not yet available",
       "url": "/en/docs/config-storage#not-yet-available",
-      "text": "Choosing a different default config from the portal is not available yet. Until team isolation is turned on, configs of all teams share one organization key, and team scoping is server-side access control rather than cryptographic isolation.\n\nRelated: - [Keys and recovery](/en/docs/config-storage-keys), passkeys, recovery kit, members and key change\n- [Enrollment and sync](/en/docs/config-storage-sync), headless enrollment, offline reads, versions\n- [Security](/en/docs/config-storage-security), protection, limits and troubleshooting\n- [Security Model](/en/docs/security-model), who can see what\n- [Web Console](/en/docs/web-console), unlocking in the browser"
+      "text": "- Choosing a different default config from the portal.\n- Moving an organization to one config store per team.\n\nRelated: - [Keys and recovery](/en/docs/config-storage-keys), passkeys, recovery kit, members and key change\n- [Enrollment and sync](/en/docs/config-storage-sync), headless enrollment, offline reads, versions\n- [Security](/en/docs/config-storage-security), protection, limits and troubleshooting\n- [Security Model](/en/docs/security-model), who can see what\n- [Web Console](/en/docs/web-console), unlocking in the browser"
     },
     {
       "title": "Cross Backup Strategy",
@@ -6730,27 +6812,27 @@
       "heading": "Notice periods",
       "above": "Subcontractors and notice periods",
       "url": "/en/docs/dora-provider-sheet#notice-periods",
-      "text": "| Event | Period |\n|---|---|\n| Adding or replacing a subcontractor | At least 30 days before the change, by updating the Data Processing Agreement and notifying the account email. A reasonable objection within that period can lead to termination of the affected services with a refund of prepaid fees. For Rediacc AI, an owner or administrator authorizes the two companies named in its text by accepting it, and they can work from that moment. |\n| Material change to the Terms of Service | At least 30 days before it takes effect |\n| Price change | At least 30 days (monthly) or 60 days (annual) before the billing period in which it applies |\n| Cure of a material breach before termination | 30 days after a notice in text form |\n| Account data export after termination | Within 30 days, then deletion from active systems |\n| Security incident at Rediacc | Early warning within 24 hours and notification within 72 hours, both counted from Rediacc's awareness, and a final report within one month of the notification. See [Security Incident Response](/en/docs/security-incident-response). |"
+      "text": "| Event | Period |\n|---|---|\n| Adding or replacing a subcontractor | At least 30 days before the change, by updating the Data Processing Agreement and notifying the account email. A reasonable objection within that period can lead to termination of the affected services with a refund of prepaid fees. For Rediacc AI, an owner or administrator authorizes the two companies named in its text by accepting it, and they can work from that moment. |\n| Material change to the Terms of Service | At least 30 days before it takes effect |\n| Price change | At least 30 days (monthly) or 60 days (annual) before the billing period in which it applies |\n| Cure of a material breach before termination | 30 days after a notice in text form |\n| Account data export after termination | Within 30 days, then deletion from active systems |\n| Security incident at Rediacc | Early warning within 24 hours and notification within 72 hours of Rediacc's awareness. Final report within one month of the notification, or within 14 days after a corrective or mitigating measure is available for an actively exploited vulnerability. See [Security Incident Response](/en/docs/security-incident-response). |"
     },
     {
       "title": "DORA Provider Information Sheet",
       "heading": "Notice periods",
       "above": "Subcontractors and notice periods",
       "url": "/en/docs/dora-provider-sheet#notice-periods",
-      "text": "A best-effort first notice within 4 hours of Rediacc's awareness for organizations on a DORA profile is planned and not shipped. It stays a best effort, not a guarantee, until a named backup and a second page route exist. Until it ships, the 24-hour early warning applies to every organization."
+      "text": "Rediacc makes a best effort to send a first notice within 4 hours of its awareness to organizations with a signed DORA addendum. It stays a best effort, not a guarantee, until a named backup and a second page route exist. The 24-hour early warning applies to every organization."
     },
     {
       "title": "DORA Provider Information Sheet",
       "heading": "Governing law",
       "url": "/en/docs/dora-provider-sheet#governing-law",
-      "text": "The Terms of Service are governed by the laws of the Republic of Estonia. Subject to the dispute provisions of the Terms, the Harju County Court (Harju Maakohus) in Tallinn has exclusive jurisdiction. The arbitration section applies only to customers whose principal place of business is in the United States.\n\nIncident notices and contact > Incident contact: | Purpose | Contact |\n|---|---|\n| Security incidents and vulnerability reports | [security@rediacc.com](mailto:security@rediacc.com) |\n| Contract, data protection and subcontractor questions | [contact@rediacc.com](mailto:contact@rediacc.com) |\n\nIncident notices from Rediacc reach the owners, admins and the security contact of an affected organization in the portal and by email. A separate DORA contact address per organization is planned and not shipped."
+      "text": "The Terms of Service are governed by the laws of the Republic of Estonia. Subject to the dispute provisions of the Terms, the Harju County Court (Harju Maakohus) in Tallinn has exclusive jurisdiction. The arbitration section applies only to customers whose principal place of business is in the United States.\n\nIncident notices and contact > Incident contact: | Purpose | Contact |\n|---|---|\n| Security incidents and vulnerability reports | [security@rediacc.com](mailto:security@rediacc.com) |\n| Contract, data protection and subcontractor questions | [contact@rediacc.com](mailto:contact@rediacc.com) |\n\nIncident notices from Rediacc reach the owners and admins of an affected organization in the portal and by email, and its security contact by email. With a signed DORA addendum, the DORA contact address of the organization, if one is set, gets the email too. Each notice names Rediacc with its legal name and registry code, for the financial entity's own report."
     },
     {
       "title": "DORA Provider Information Sheet",
-      "heading": "Planned and not shipped",
+      "heading": "What stays with the financial entity",
       "above": "Incident notices and contact",
-      "url": "/en/docs/dora-provider-sheet#planned-and-not-shipped",
-      "text": "- A best-effort first notice within 4 hours of awareness for organizations on a DORA profile.\n- A DORA contact address per organization as an incident notice recipient.\n- DORA incident report drafts in the Commission templates, for the financial entity's own reporting.\n- Rediacc's identification block (legal name, registry code, EUID, LEI when held) printed on each incident notice.\n\nIncident notices and contact > What stays with the financial entity: - The register of information and its criticality assessment.\n- Classification of incidents and the choice of what to file with the competent authority.\n- Contract terms beyond this sheet, the testing program and management body information."
+      "url": "/en/docs/dora-provider-sheet#what-stays-with-the-financial-entity",
+      "text": "- The register of information and its criticality assessment.\n- Classification of incidents and the choice of what to file with the competent authority.\n- Contract terms beyond this sheet, the testing program and management body information."
     },
     {
       "title": "Dynamic Resource Scaling",
@@ -7478,7 +7560,7 @@
       "title": "ISO 27001 Compliance",
       "heading": "Organization Security Settings",
       "url": "/en/docs/legal-iso27001#organization-security-settings",
-      "text": "Days` | A.5.18, A.8.5 |\n| Require passkey to unlock | `config.requirePasskey` | A.8.5 |\n| Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |\n| Security contact | `notice.securityContact` | A.5.24 |"
+      "text": "Days` | A.5.18, A.8.5 |\n| Require passkey to unlock | `config.requirePasskey` | A.8.5 |\n| Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |\n| Team isolation | `config.teamIsolation` | A.5.15 |\n| Security contact | `notice.securityContact` | A.5.24 |"
     },
     {
       "title": "ISO 27001 Compliance",
@@ -7636,7 +7718,7 @@
       "title": "SOC 2 Compliance",
       "heading": "Organization Security Settings",
       "url": "/en/docs/legal-soc2#organization-security-settings",
-      "text": "fig.sshPassHorizonDays` | CC6.1, CC6.2 |\n| Require passkey to unlock | `config.requirePasskey` | CC6.1 |\n| Separate approval key | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |\n| Security contact | `notice.securityContact` | CC7.3 |"
+      "text": "fig.sshPassHorizonDays` | CC6.1, CC6.2 |\n| Require passkey to unlock | `config.requirePasskey` | CC6.1 |\n| Separate approval key | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |\n| Team isolation | `config.teamIsolation` | CC6.1, CC6.3 |\n| Security contact | `notice.securityContact` | CC7.3 |"
     },
     {
       "title": "SOC 2 Compliance",
@@ -8340,7 +8422,7 @@
       "title": "Organization Security",
       "heading": "Security checklist",
       "url": "/en/docs/organization-security#security-checklist",
-      "text": "The Security checklist card lists the protections a preset never sets, each with a state and, while it is open, a fix link:\n\n- a passkey required to unlock the config store;\n- a separate approval key;\n- team isolation and its enforcement on the machine;\n- a security contact;\n- owner recovery: a second owner or admin, or a recovery kit slot held by the owner;\n- backup codes saved by the owner and every admin who uses an authenticator app;\n- two-factor for every owner and admin;\n- invite domains set.\n\nA row is done, to do, not available yet (a protection that Rediacc does not offer so far, such as single sign-on, SCIM, verified domains, an IP allowlist or an audit export) or not applicable (a config store row in an organization with no config store). The score is the met weight over the applicable weight, out of 100, across the rows and every level setting; a level setting counts as met at Hardened's floor or stricter."
+      "text": "The Security checklist card lists the protections a preset never sets, each with a state and, while it is open, a fix link:\n\n- a passkey required to unlock the config store;\n- a separate approval key;\n- team isolation and its enforcement on the machine;\n- a security contact;\n- owner recovery: a second owner or admin, or a recovery kit slot held by the owner;\n- backup codes saved by the owner and every admin who uses an authenticator app;\n- two-factor for every owner and admin;\n- invite domains set.\n\nA row is done, to do, not available yet (a protection that Rediacc does not offer so far, such as an IP allowlist or an audit export) or not applicable (a config store row in an organization with no config store, or team isolation in an organization that never moved to it, since the move is not available in this version). [Single sign-on](/en/docs/single-sign-on), SCIM and verified domains are optional: each is done once in use, not applicable before, and does not change the score. The score is the met weight over the applicable weight, out of 100, across the rows and every level setting; a level setting counts as met at Hardened's floor or stricter."
     },
     {
       "title": "Organization Security",
@@ -8832,6 +8914,18 @@
       "heading": "RDC CLI Cheat Sheet",
       "url": "/en/docs/rdc-cheat-sheet",
       "text": "The commands that come up on every deployment, grouped by task. A repository is named by a ref: `name`, `name:tag` for a fork, optionally `name@machine`. Backup and migration commands are on [Backup Cheat Sheet](/en/docs/rdc-cheat-sheet-backup). Run any command with `--help` for every option.\n\nRepository lifecycle: | Command | Description |\n|---------|-------------|\n| `rdc repo create <repo> -m <machine> --size <size>` | Create a repository |\n| `rdc repo up <repo>` | Mount and deploy a repository |\n| `rdc repo down <repo>` | Stop a repository; `--unmount` also locks it |\n| `rdc repo list [-m <machine>]` | List repositories |\n| `rdc repo fork <repo> --tag <tag>` | Near-instant fork that shares unchanged data; `--up` starts it |\n| `rdc repo promote <repo>:<tag>` | Promote a validated fork to production |\n| `rdc repo resize <repo> --size <size>` | Resize a stopped repository; `repo expand` grows a running one |\n| `rdc repo delete <repo>` | Delete a repository |"
+    },
+    {
+      "title": "RDC CLI Cheat Sheet",
+      "heading": "Exact file lists for backups",
+      "url": "/en/docs/rdc-cheat-sheet#exact-file-lists-for-backups",
+      "text": "`rdc backup browse --at` shows the files in a stored snapshot. For a repository that does not start by itself at boot, that list is read from the live files and can differ a little from the snapshot. Restored files are right either way. Exact browse makes the list exact. It is off by default and needs cryptsetup 2.7 or newer on the machine.\n\n| Command | Description |\n|---------|-------------|\n| `rdc repo exact-browse enable <repo>` | Turn it on; starts at the next mount. `--yes` skips the question |\n| `rdc repo exact-browse disable <repo>` | Turn it off and remove the key at once; `-m <machine>` instead of a repository covers the whole machine |\n| `rdc repo exact-browse status <repo>` | Show the setting; `keyActive` says whether the key is in memory |\n\nWhile the repository is mounted, a second copy of its encryption key stays in kernel memory. Programs cannot read it, and it is never written to disk. Root on the machine can use it to open other copies of the repository. Leave it off on a machine whose kernel runs with `lockdown=confidentiality`: there, it gives root a power that root does not have otherwise."
+    },
+    {
+      "title": "RDC CLI Cheat Sheet",
+      "heading": "Exact file lists for backups",
+      "url": "/en/docs/rdc-cheat-sheet#exact-file-lists-for-backups",
+      "text": "After `disable`, `status` must show `keyActive` as `no`. On the machine, `sudo keyctl search @u logon rediacc:vk:<guid>` then finds no key."
     },
     {
       "title": "RDC CLI Cheat Sheet",
@@ -9547,7 +9641,7 @@
       "title": "Security Model",
       "heading": "Security model",
       "url": "/en/docs/security-model#security-model",
-      "text": "This page states what config storage protects, which key opens what, how dangerous commands are approved, and what is recoverable. For setup see [Config Storage](/en/docs/config-storage); for sessions and tokens see [Account Security & API](/en/docs/account-security).\n\nThe rule: One organization key encrypts every team's configs. The server stores only ciphertext. It never holds the organization key, a member's unlock secret or a member's private key, so it cannot decrypt a config. The hosted command service opens parts of a config in its working memory while it works. For the AI chat that is the whole config, but of the keys of AI providers only the one in use. [What it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)."
+      "text": "This page states what config storage protects, which key opens what, how dangerous commands are approved, and what is recoverable. For setup see [Config Storage](/en/docs/config-storage); for sessions and tokens see [Account Security & API](/en/docs/account-security).\n\nThe rule: One organization key encrypts every team's configs, or one key per team when [team isolation](/en/docs/config-storage#team-isolation) is on. The server stores only ciphertext. It never holds any of these keys, a member's unlock secret or a member's private key, so it cannot decrypt a config. The hosted command service opens parts of a config in its working memory while it works. For the AI chat that is the whole config, but of the keys of AI providers only the one in use. [What it opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)."
     },
     {
       "title": "Security Model",
@@ -9989,6 +10083,30 @@
       "heading": "Organization-bound sessions",
       "url": "/en/docs/single-sign-on#organization-bound-sessions",
       "text": "Every session belongs to one organization, chosen at sign-in. With several organizations and none named, the session binds to the one used last.\n\n- A request naming another organization answers 403 `ORG_SESSION_MISMATCH`, and the portal locks any unlocked config store.\n- Choosing another organization in the workspace menu of the portal opens a new session bound to the target and ends the old one. A social session cannot switch, and an organization that requires its own sign-in answers 403 `SSO_REQUIRED` with its login URL.\n- A session the server revoked answers 401 `SESSION_REBIND`. Sessions created before this binding existed sign in once more.\n\nThe CLI turns these answers into plain messages. After one, `rdc auth login` signs in again, or the login URL in the message is used, and the command is repeated."
+    },
+    {
+      "title": "Single Sign-On and Linked Accounts",
+      "heading": "Single sign-on of an organization",
+      "url": "/en/docs/single-sign-on#single-sign-on-of-an-organization",
+      "text": "On the Rediacc cloud, an organization can sign its people in through its own OpenID Connect provider. Single sign-on is part of the plans from Professional up.\n\n1. An owner or admin opens **Single sign-on** in the portal and enters the issuer, the client ID and the client secret of the provider.\n2. The login URL name on the same page sets the address where people sign in, `/account/login/<name>`.\n\nThe page also verifies the domains of the organization through a TXT record. SCIM, on the plans from Business up, lets the identity provider add and remove members. Its tokens are made through the API, since the portal has no page for them yet."
+    },
+    {
+      "title": "Single Sign-On and Linked Accounts",
+      "heading": "SAML and LDAP on a self-hosted server",
+      "url": "/en/docs/single-sign-on#saml-and-ldap-on-a-self-hosted-server",
+      "text": "A [self-hosted server](/en/docs/on-premise) can sign people in through the company's own SAML provider or LDAP directory. The Rediacc cloud offers neither, and a self-hosted server offers no social sign-in. Single sign-on is part of the plans from Professional up.\n\nThe server reads the settings for both from its environment variables. If only some of the required variables are set, the server does not start, and the log names what is missing. The compose file from `rdc server install` does not pass these variables on, so each one in use is added to the `environment` list of its `web` service.\n\n**SAML** needs `SAML_IDP_ENTITY_ID`, `SAML_IDP_SSO_URL`, `SAML_IDP_CERT` and `PUBLIC_SITE_URL`. The login page then shows a button that leads to the provider. The provider is set up with these values:\n\n| Setting at the provider | Value |\n|---|---|\n| Entity ID (audience) | `https://<server>/account/api/v1/auth/saml` |\n| Address for the answer (ACS URL) | `https://<server>/account/api/v1/auth/saml/acs` |\n| Signature | The assertion is signed, not only the response |\n| Name ID | Persistent. An email address or a transient ID is refused. |\n| Attribute | The email address, as `email` or `mail` |"
+    },
+    {
+      "title": "Single Sign-On and Linked Accounts",
+      "heading": "SAML and LDAP on a self-hosted server",
+      "url": "/en/docs/single-sign-on#saml-and-ldap-on-a-self-hosted-server",
+      "text": "**LDAP** needs `LDAP_URL`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD` and `LDAP_BASE_DN`. The connection is always encrypted: `ldaps://`, or `ldap://` with `LDAP_START_TLS=true`. `LDAP_CA_CERT` names a private certificate authority, and `LDAP_USER_FILTER` replaces the search filter. It must contain `{username}`, or the server does not start. The sign-in is a request, `POST /account/api/v1/auth/ldap/login` with `username` and `password`. The login page has no form for it.\n\nThe rules are the same for both:\n\n- Only members of the server's organization sign in, so a new person is invited first.\n- The first sign-in matches the email address from the provider or directory to a member. People must not be able to change that address there themselves.\n- Later sign-ins go by the permanent ID, so a new name or email address changes nothing.\n- The session ends 12 hours after sign-in, and [the credential lock](/en/docs/single-sign-on#the-credential-lock) applies."
+    },
+    {
+      "title": "Single Sign-On and Linked Accounts",
+      "heading": "Identities belong to one server",
+      "url": "/en/docs/single-sign-on#identities-belong-to-one-server",
+      "text": "A self-hosted server gives itself an id at its first SAML or LDAP sign-in, and every identity linked there carries it. An identity from the Rediacc cloud never signs anybody in on a self-hosted server, and the other way round, even where both use the same identity provider. A person who uses both has two separate accounts."
     },
     {
       "title": "What Each Operation Needs",

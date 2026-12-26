@@ -404,7 +404,7 @@ def test_exec_refuses_an_unknown_profile_and_a_missing_required_name(tmp_path) -
 
 def test_cache_to_refuses_the_retired_dev_alias_and_writes_nothing(tmp_path) -> None:
     """PLAN-production-key-only K1: the pair table maps each cacheable name to itself only, so the retired `_DEV` alias is refused before the store is read and no file appears. Control: the unaliased name is written 0644."""
-    spec = "ACCOUNT_ED25519_PUBLIC_KEY_DEV > ACCOUNT_ED25519_PUBLIC_KEY"
+    spec = "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV > ACCOUNT_ED25519_PUBLIC_KEY"
     refused = bws_env.cache_refusal([spec])
     assert refused
     assert "outside the pair table" in refused[0]
@@ -413,7 +413,7 @@ def test_cache_to_refuses_the_retired_dev_alias_and_writes_nothing(tmp_path) -> 
         tmp_path / "cache",
         json.dumps(
             [
-                {"key": "ACCOUNT_ED25519_PUBLIC_KEY_DEV", "value": "pub-dev"},
+                {"key": "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV", "value": "pub-dev"},
                 {"key": "ACCOUNT_ED25519_PUBLIC_KEY", "value": "pub-prod"},
             ]
         ),

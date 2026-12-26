@@ -14,7 +14,7 @@ import {
   rememberServer,
   type ServerEntry,
 } from './servers.js';
-import type { ServerShellPlugin } from './shell.js';
+import { linkedPage, type ServerShellPlugin } from './shell.js';
 import type { Strings } from './strings.js';
 
 export interface PickerDeps {
@@ -140,6 +140,8 @@ export async function mountPicker(root: HTMLElement, deps: PickerDeps): Promise<
     placeholder: 'https://rediacc.example.com',
   });
   const submit = el(doc, 'button', { type: 'submit' }, s.connect);
+  // A link to a page on another server fills in its address; connecting to it stays a person's choice.
+  input.value = linkedPage(state.link)?.origin ?? '';
   form.append(el(doc, 'h2', {}, s.customHeading), label, input, submit);
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();

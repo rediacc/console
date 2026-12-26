@@ -1,6 +1,6 @@
 /**
  * `rdc incident status|export` over the account read API (PLAN-forensics-investigation D4, D7):
- * the incident record with its three deadline clocks, and a directory export of the incident's
+ * the incident record with the deadline clocks of each regime it reports under, and a directory export of the incident's
  * window (record, timeline, aggregates, the raw chain manifest, the raw files under their
  * manifest keys and the verification of both chains over them). The export directory is an
  * evidence directory: `rdc forensics verify --dir <it>` repeats the check, reading the machine
@@ -9,12 +9,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { VerificationReport } from '@rediacc/shared/forensics';
-import { clockState, incidentClocks } from '@rediacc/shared/incident';
+import { DEFAULT_REGIME, nis2IncidentClocks } from '@rediacc/shared/incident';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { VERSION } from '../../version.js';
-import type { ForensicsClient, IncidentRecord, RawManifest } from './client.js';
+import type { ForensicsClient, IncidentRecord, IncidentRegime, RawManifest } from './client.js';
 import {
   isChainKey,
   isSafeEvidenceKey,
@@ -31,33 +31,52 @@ interface ClockRow {
 }
 
 export interface IncidentView extends IncidentRecord {
+  /** The NIS2 clocks; empty when the incident does not report under NIS2. */
   clocks: ClockRow[];
+  /** Every regime of the incident with its clocks; null when they were not read. */
+  regimes: IncidentRegime[] | null;
 }
 
-/** The incident with its early-warning, notification and final-report clocks as of `now`. */
-export function withClocks(incident: IncidentRecord, now: Date = new Date()): IncidentView {
-  const due = incidentClocks({ awareAt: incident.awareAt, notifiedAt: incident.notifiedAt });
-  const notified = incident.notifiedAt !== null;
-  return {
-    ...incident,
-    clocks: [
-      {
-        name: 'earlyWarning',
-        dueAt: due.earlyWarningDue,
-        state: clockState(due.earlyWarningDue, now, notified),
-      },
-      {
-        name: 'notification',
-        dueAt: due.notificationDue,
-        state: clockState(due.notificationDue, now, notified),
-      },
-      {
-        name: 'finalReport',
-        dueAt: due.finalReportDue,
-        state: clockState(due.finalReportDue, now, incident.closedAt !== null),
-      },
-    ],
-  };
+const CLOCK_NAMES: Readonly<Record<string, ClockRow['name']>> = {
+  'early-warning': 'earlyWarning',
+  notification: 'notification',
+  final: 'finalReport',
+};
+
+/** The incident with the clocks of `regimes` as of `now`; without them it shows the NIS2 clocks its own record gives. */
+export function withClocks(
+  incident: IncidentRecord,
+  now: Date = new Date(),
+  regimes: IncidentRegime[] | null = null
+): IncidentView {
+  const nis2 = regimes?.find((r) => r.id === DEFAULT_REGIME);
+  const clocks =
+    regimes !== null && nis2 === undefined
+      ? []
+      : nis2IncidentClocks(incident, now, nis2?.submissions).map((clock) => ({
+          name: CLOCK_NAMES[clock.stage],
+          dueAt: clock.strictDue,
+          state: clock.state === 'met' ? 'done' : clock.state,
+        }));
+  return { ...incident, clocks, regimes };
+}
+
+/** `withClocks` over the regimes the server holds for the incident. */
+export async function incidentView(
+  client: ForensicsClient,
+  incident: IncidentRecord,
+  now: Date
+): Promise<IncidentView> {
+  return withClocks(incident, now, await client.incidentRegimes(incident.id));
+}
+
+/** `incidentView` after a change that already happened: a failed read of the regimes never hides it. */
+export async function changedIncidentView(
+  client: ForensicsClient,
+  incident: IncidentRecord,
+  now: Date
+): Promise<IncidentView> {
+  return withClocks(incident, now, await client.incidentRegimes(incident.id).catch(() => null));
 }
 
 export function incidentListLines(incidents: readonly IncidentRecord[]): string {
@@ -93,7 +112,21 @@ export function incidentDetailLines(view: IncidentView): string {
   for (const clock of view.clocks) {
     lines.push(clockLine(clock));
   }
+  if (view.regimes === null) lines.push(t('incident.regimesNotRead'));
+  for (const regime of view.regimes ?? []) {
+    if (regime.id !== DEFAULT_REGIME) lines.push(...regimeLines(regime));
+  }
   return lines.join('\n');
+}
+
+/** One line per clock, the strict deadline first and the relaxed one with its rule below it. */
+function regimeLines(regime: IncidentRegime): string[] {
+  return regime.clocks.flatMap((clock) => {
+    const { label, strictDue, relaxedDue, relaxedRule, state } = clock;
+    const strict = t('incident.clockRegime', { regime: regime.name, label, at: strictDue, state });
+    if (relaxedDue === undefined) return [strict];
+    return [strict, t('incident.clockRelaxed', { at: relaxedDue, rule: relaxedRule ?? '' })];
+  });
 }
 
 function clockLine(clock: ClockRow): string {
@@ -230,7 +263,7 @@ export async function exportIncident(
   const target = resolve(directory);
   mkdirSync(target, { recursive: true });
   const files = [
-    writeJson(target, 'incident.json', withClocks(incident, now)),
+    writeJson(target, 'incident.json', await incidentView(client, incident, now)),
     writeJson(target, 'timeline.json', { window, ...timeline }),
     writeJson(target, 'aggregates.json', aggregates),
     writeJson(target, RAW_MANIFEST_FILE, manifest),

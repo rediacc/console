@@ -77,7 +77,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "No step events: the scan is paged POSTs to /backups/verify, the clear is POSTs to /backups/chunks/repair (200 hashes per call) and the re-upload is renet backup_repair, which emits no step_start.",
+    "No step events: the scan is a background job started by one POST to /backups/verify and polled at GET /backups/jobs/:id, the clear is POSTs to /backups/chunks/repair (200 hashes per call) and the re-upload is renet backup_repair, which emits no step_start.",
     "No per-hash progress from the machine leg; only the final record (uploaded, alreadyPresent, unrepairable).",
     "A partial repair is a status field in the JSON result and a warning line; no error_code."
   ],

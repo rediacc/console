@@ -28,6 +28,8 @@ function git(args, cwd) {
     encoding: 'utf-8',
     maxBuffer: MAX_OUTPUT_BYTES,
     stdio: ['ignore', 'pipe', 'ignore'],
+    // Node stops at 1 MiB by default. A branch with a longer file list then failed here, and `detectChangedFiles` fell back to the last commit alone and passed.
+    maxBuffer: 256 * 1024 * 1024,
   })
     .split(/\r?\n/)
     .map((x) => x.trim())

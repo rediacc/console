@@ -29,7 +29,7 @@ When the class is uncertain between `none` and one of the other two, the stricte
 
 ## 3. Stage deadlines
 
-Three stages exist: `early_warning`, `notification` and `final`. The admin page shows the three clocks counted from `awareAt`: 24 hours, 72 hours and one month. The CRA and GDPR texts below set the legal deadlines. The one-month clock on the page counts from `awareAt`, which is never later than the CRA deadline for a severe incident (one month after the incident notification is submitted), so it is a safe bound. For an actively exploited vulnerability the final report is due 14 days after a corrective or mitigating measure is available, so its date is set by hand when the fix ships.
+Three stages exist: `early_warning`, `notification` and `final`. The admin page counts the early warning (24 hours) and the notification (72 hours) from `awareAt`. The final report of a severe incident is due one month after the incident notification is submitted (Art. 14(4)(c)); the page counts it from the earlier of the filing and the publication of the notification. The final report of an actively exploited vulnerability is due 14 days after a corrective or mitigating measure is available (Art. 14(2)(c)); root enters that date on the incident page. Before the event that starts it, a final report has no deadline. The CRA and GDPR texts below set the legal deadlines.
 
 | Stage | Actively exploited vulnerability (Art. 14(2)) | Severe incident (Art. 14(4)) | GDPR Art. 33 |
 |---|---|---|---|
@@ -110,7 +110,7 @@ For context, Art. 33(1) sets the 72-hour limit: "the controller shall without un
 3. Publish the stage. The notice and mail go to owners, admins and the org security contact of each affected organization, ignoring email preferences.
 4. Export the stage for ENISA: `GET /admin/security-incidents/:id/cra-export?stage=<stage>` emits the stage fields mapped to the Art. 14 report contents.
 5. File the export manually on the single reporting platform (Art. 16), through the end-point named in Art. 14(7). Record the filing time and the platform's reference on the stage (`enisaFiledAt` and the reference field). A stage without both is not closed.
-6. Repeat for `notification` and `final`. For an actively exploited vulnerability the `final` date is set when the corrective measure ships (14 days). For a severe incident it is one month after the `notification` was submitted. A CSIRT's request for an intermediate report (Art. 14(6)) is answered as an extra stage entry.
+6. Repeat for `notification` and `final`. For an actively exploited vulnerability root enters on the incident page the date on which the corrective or mitigating measure became available, and `final` is due 14 days later. For a severe incident it is one month after the `notification` was submitted. A CSIRT's request for an intermediate report (Art. 14(6)) is answered as an extra stage entry.
 7. Close the incident only when every stage is published, filed and referenced, and the root cause is recorded.
 
 ## 6. Records

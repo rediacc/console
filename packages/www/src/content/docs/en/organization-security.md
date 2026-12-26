@@ -50,7 +50,7 @@ proofs:
     hash: 2bcd90dba23e
   - id: levels-registry
     ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
-    hash: 8e0d37bb18a0
+    hash: ab6463fb653e
   - id: posture
     ref: packages/shared/src/policy/security-levels.ts#computePosture
     hash: 0e144ed8bdb7
@@ -62,7 +62,7 @@ proofs:
     hash: 8c36d3ad940a
   - id: checklist
     ref: private/account/src/services/org-security/checklist.service.ts#OrgSecurityChecklistService
-    hash: 204b1e2756dd
+    hash: 1e07ea725b74
   - id: governance
     ref: private/account/src/services/org-security/governance.service.ts#OrgSecurityGovernanceService.proposeMany
     hash: b6a8f45a6b24
@@ -238,7 +238,7 @@ The Security checklist card lists the protections a preset never sets, each with
 - two-factor for every owner and admin;
 - invite domains set.
 
-A row is done, to do, not available yet (a protection that Rediacc does not offer so far, such as single sign-on, SCIM, verified domains, an IP allowlist or an audit export) or not applicable (a config store row in an organization with no config store). The score is the met weight over the applicable weight, out of 100, across the rows and every level setting; a level setting counts as met at Hardened's floor or stricter.
+A row is done, to do, not available yet (a protection that Rediacc does not offer so far, such as an IP allowlist or an audit export) or not applicable (a config store row in an organization with no config store, or team isolation in an organization that never moved to it, since the move is not available in this version). [Single sign-on](/en/docs/single-sign-on), SCIM and verified domains are optional: each is done once in use, not applicable before, and does not change the score. The score is the met weight over the applicable weight, out of 100, across the rows and every level setting; a level setting counts as met at Hardened's floor or stricter.
 
 ## Held changes
 <!-- proof: governance -->
