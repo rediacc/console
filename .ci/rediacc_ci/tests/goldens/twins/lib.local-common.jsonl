@@ -1,4 +1,4 @@
-{"_header": {"bash_version": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)", "case_count": 135, "source": "mixed", "twin": ".ci/lib/local-common.sh", "twin_blob": "a320924ad0b27bcc5b7ef15acedf6730b0231807"}}
+{"_header": {"bash_version": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)", "case_count": 131, "source": "mixed", "twin": ".ci/lib/local-common.sh", "twin_blob": "a320924ad0b27bcc5b7ef15acedf6730b0231807"}}
 {"_silent": []}
 {"_key": "delta-c2#495a0a4031d9106b", "err": "", "out": "", "rc": "1"}
 {"_key": "no-sha256#bb1caec7c4b1ce06", "err": "", "out": "sha=1\nwalk=125 out=[]\n", "rc": "0"}
