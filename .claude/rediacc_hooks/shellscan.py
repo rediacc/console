@@ -7440,7 +7440,7 @@ V_UNRUN_MORE = "Other file writes in this command that did not run either: %s.\n
 
 
 def unrun_write_labels(records):
-    """One label per clause of `records` (`write_records`) that writes a file (`UNRUN_HOWS`), in execution order: `<cmd> > <target>` (or `>>`) for a redirect, the run's own words for anything else, cut at `_UNRUN_LABEL_MAX` characters."""
+    """One label per clause of `records` (`write_records`) that writes a file (`UNRUN_HOWS`), in execution order: `<cmd> > <target>` (or `>>`) for a redirect, the run's own words for anything else, `xargs <cmd> <- <feed>` for a run xargs feeds (the fed words are no word of the run), cut at `_UNRUN_LABEL_MAX` characters."""
     labels: list[str] = []
     for w in records:
         if w.how not in UNRUN_HOWS or not w.path:
@@ -7476,11 +7476,18 @@ def unrun_writes_preamble(cmd, records, err):
 
     `cmd` is the event's command, `records` its `write_records`, `err` the refusal as the guard wrote it. A refusal that already opens with "nothing in this command ran" (`V_SPLIT`) keeps its opening, and only the clauses it does not name are listed after it; a clause named in backticks anywhere in `err` is not named twice.
     """
-    # A command of one clause has nothing else that skipped it: the refused clause IS the write (`sudo cp renet /usr/local/bin/renet`), and the guard's own refusal names it.
+    spans = re.findall(r"`([^`\n]+)`", err)
+    # A command of one clause has nothing else that skipped it: the refused clause IS the write (`sudo cp renet /usr/local/bin/renet`, `echo x > <round log>`). The one exception is a redirect on a run the refusal names in backticks as what it judged (`vitest run > log.txt` refused as "`vitest run` is a heavy run", review 4fc68529.1): the guard refused the run, and the write riding on it is news.
     if len({id(w.run) for w in records} | {id(r) for r in _every_run(_analyse(cmd))}) < 2:
-        return ""
-    # A write whose target the refusal already names is the thing it refused, or one it reports itself (`V_SPLIT`, block_roundlog_truncate naming the log): only the others are news.
-    named = [w for w in records if not _names_word(err, w.word)]
+        judged = {_base(span.split()[0]) for span in spans if span.split()}
+        records = [
+            w
+            for w in records
+            if w.how in ("redirect", "append")
+            and judged & {_base(w.run.name), *(_base(r.name) for r in w.run.launched)}
+        ]
+    # A write whose target a backticked span of the refusal names is the thing it refused, or one it reports itself (`V_SPLIT`): only the others are news. Prose that merely mentions the path names no clause (review 4fc68529.3).
+    named = [w for w in records if not any(_names_word(span, w.word) for span in spans)]
     labels = [label for label in unrun_write_labels(named) if "`%s`" % label not in err]
     if not labels:
         return ""

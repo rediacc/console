@@ -4,6 +4,9 @@ The amend guard reads its verb through the shell walk and never asks `shellscan.
 """
 
 import json
+import pathlib
+
+import pytest
 
 from rediacc_hooks import dispatch, shellscan
 
@@ -78,3 +81,33 @@ def test_raising_unread_check_fails_safe(monkeypatch, capsys):
     assert "RuntimeError: broken scan" in capsys.readouterr().err
     rc, _out, _err = dispatch.run_chain("pre-bash", payload(_sh_c(3, AMEND)))
     assert rc == 2
+
+
+REPO = pathlib.Path(__file__).resolve().parents[3]
+# The verb block_worktree_add refuses and the lock a guard protects, joined from parts so this text never holds either.
+WORKTREE_ADD = " ".join(("git", "work" + "tree", "add", "/tmp/nest-probe"))
+LOCK_WRITE = "cp /tmp/nest-probe scripts/ci-runner/" + "gates.lock.json"
+# Each `eval` costs the walk two levels, so eleven are read to the end and twelve are cut.
+AT_CAP = 11
+
+
+def _chain_in_repo(command):
+    return dispatch.run_chain("pre-bash", payload(command), cwd=str(REPO))
+
+
+def test_the_cap_falls_between_the_two_depths():
+    assert not shellscan.not_fully_read("eval " * AT_CAP + "ls")
+    assert shellscan.not_fully_read("eval " * (AT_CAP + 1) + "ls")
+
+
+@pytest.mark.parametrize("inner", [WORKTREE_ADD, LOCK_WRITE], ids=["worktree-add", "lock-write"])
+def test_a_hidden_verb_or_write_past_the_cap_is_refused_by_the_chain(inner):
+    rc, _out, err = _chain_in_repo("eval " * (AT_CAP + 1) + inner)
+    assert rc == 2, err
+    assert err == dispatch.UNREAD % shellscan._MAX_DEPTH
+
+
+def test_control_a_harmful_command_at_the_cap_is_judged_by_its_guard():
+    rc, _out, err = _chain_in_repo("eval " * AT_CAP + WORKTREE_ADD)
+    assert rc == 2, err
+    assert "nesting limit" not in err, err

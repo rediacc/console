@@ -245,3 +245,29 @@ def test_control_run_chain_carries_the_preamble_when_it_builds(tmp_path, monkeyp
     assert rc == hookio.DENY, err
     assert err.startswith("BLOCKED: %s, including `printf > m.txt`." % NEEDLE), err
     assert err.endswith(_Refuser.REFUSAL), err
+
+
+# REVIEW 4fc68529.1: a one-clause command's redirect is no part of the refused clause. `npx vitest run > log.txt` refused over the heavy run left the log write unnamed, so the writer was never told `log.txt` was not written.
+@pytest.mark.parametrize(
+    ("command", "label"),
+    [("npx vitest run > log.txt", "npx > log.txt"), ("vitest run > log.txt", "vitest > log.txt")],
+)
+def test_a_one_clause_redirect_the_refusal_does_not_name_is_named(world, command, label):
+    rc, _out, err = heavy(world, command)
+    assert rc == hookio.DENY, err
+    assert err.startswith("BLOCKED: %s, including `%s`." % (NEEDLE, label)), err
+
+
+# REVIEW 4fc68529.3: only a backticked span of the refusal names a clause; a target the prose merely mentions is still listed.
+def test_a_target_named_only_in_prose_is_still_listed(tmp_path):
+    ev = _event("printf x > notes.md; git push --force", tmp_path)
+    ev.warn("BLOCKED: force pushes rewrite history; see notes.md for the policy.")
+    err = ev.result(hookio.DENY)[2]
+    assert err.startswith("BLOCKED: %s, including `printf > notes.md`." % NEEDLE), err
+
+
+def test_control_a_target_named_in_backticks_is_not_listed_twice(tmp_path):
+    ev = _event("printf x > notes.md; git push --force", tmp_path)
+    ev.warn("BLOCKED: `notes.md` is a protected file.")
+    err = ev.result(hookio.DENY)[2]
+    assert NEEDLE not in err, err
