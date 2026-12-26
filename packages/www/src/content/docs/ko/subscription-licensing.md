@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ko
-sourceHash: "427b0923f12d11e6"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "8bfb061220aa0996"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # 구독 및 라이선스
@@ -26,9 +26,9 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 |---|---|---|---|---|---|---|---|
 | 무료 라이선스 | 1 | 개수 제한 없음 | 3 | 0 | 1 | 1 | 16 |
 | 무료 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 라이선스당 5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1~{{limit:BUSINESS.floatingMax}} | 라이선스당 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 라이선스당 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 |
+| Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 라이선스당 5 | {{limit:PROFESSIONAL.repoSizeGb}} | 라이선스당 {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1~{{limit:BUSINESS.floatingMax}} | 라이선스당 5 | {{limit:BUSINESS.repoSizeGb}} | 라이선스당 {{limit:BUSINESS.issuancesPerMonth}} | 제한 없음 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 라이선스당 5 | {{limit:ENTERPRISE.repoSizeGb}} | 라이선스당 {{limit:ENTERPRISE.issuancesPerMonth}} | 제한 없음 | 제한 없음 | 제한 없음 |
 
 Enterprise의 리포지터리 크기와 월별 설정 횟수는 기본값이며, Enterprise 견적에서 늘릴 수 있습니다. 가격은 [요금 페이지](/ko/pricing)에 있습니다.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: sl
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Upravljanje uporabniškega računa
@@ -28,9 +28,9 @@ Vsak paket določa število licenc, ki jih vsebuje naročnina, in omejitve, ki i
 |---|---|---|---|---|---|---|---|
 | Brezplačna licenca | 1 | Poljubno število | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 na licenco | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 do {{limit:BUSINESS.floatingMax}} | 5 na licenco | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Brez omejitve | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | Od {{limit:ENTERPRISE.floatingMin}} naprej | 5 na licenco | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Brez omejitve | Brez omejitve | Brez omejitve |
+| Professional | 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 na licenco | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} na licenco | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 do {{limit:BUSINESS.floatingMax}} | 5 na licenco | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} na licenco | Brez omejitve | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | Od {{limit:ENTERPRISE.floatingMin}} naprej | 5 na licenco | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} na licenco | Brez omejitve | Brez omejitve | Brez omejitve |
 
 Velikost repozitorija in število postavitev na mesec sta pri paketu Enterprise privzeti vrednosti, ki ju ponudba Enterprise lahko zviša. Cene so na [strani s cenami](/sl/pricing).
 

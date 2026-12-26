@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: nl
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Accountbeheer
@@ -28,9 +28,9 @@ Elk abonnement bepaalt het aantal licenties dat het bevat en de limieten die daa
 |---|---|---|---|---|---|---|---|
 | Gratis licentie | 1 | Elk aantal | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 tot {{limit:PROFESSIONAL.floatingMax}} | 5 per licentie | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 tot {{limit:BUSINESS.floatingMax}} | 5 per licentie | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Geen limiet | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | vanaf {{limit:ENTERPRISE.floatingMin}} | 5 per licentie | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Geen limiet | Geen limiet | Geen limiet |
+| Professional | 1 tot {{limit:PROFESSIONAL.floatingMax}} | 5 per licentie | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} per licentie | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 tot {{limit:BUSINESS.floatingMax}} | 5 per licentie | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} per licentie | Geen limiet | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | vanaf {{limit:ENTERPRISE.floatingMin}} | 5 per licentie | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} per licentie | Geen limiet | Geen limiet | Geen limiet |
 
 De repositorygrootte en het aantal serversetups per maand van Enterprise zijn standaardwaarden die een Enterprise-offerte kan verhogen. De prijzen staan op de [prijzenpagina](/nl/pricing).
 

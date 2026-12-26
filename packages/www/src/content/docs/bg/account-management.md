@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: bg
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Управление на акаунта
@@ -28,9 +28,9 @@ sourceHash: "71b352929b51e284"
 |---|---|---|---|---|---|---|---|
 | Безплатен лиценз | 1 | Произволен брой | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | от 1 до {{limit:PROFESSIONAL.floatingMax}} | 5 на лиценз | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | от 1 до {{limit:BUSINESS.floatingMax}} | 5 на лиценз | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничение | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} и повече | 5 на лиценз | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничение | Без ограничение | Без ограничение |
+| Professional | от 1 до {{limit:PROFESSIONAL.floatingMax}} | 5 на лиценз | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} на лиценз | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | от 1 до {{limit:BUSINESS.floatingMax}} | 5 на лиценз | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} на лиценз | Без ограничение | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} и повече | 5 на лиценз | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} на лиценз | Без ограничение | Без ограничение | Без ограничение |
 
 Размерът на хранилище и инсталациите на месец при Enterprise са стойности по подразбиране, които една оферта за Enterprise може да увеличи. Цените са на [страницата с цените](/bg/pricing).
 

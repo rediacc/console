@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: el
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Συνδρομή και άδειες χρήσης
@@ -25,9 +25,9 @@ sourceHash: "427b0923f12d11e6"
 |---|---|---|---|---|---|---|---|
 | Δωρεάν άδεια χρήσης | 1 | Όσα θέλετε | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 έως {{limit:PROFESSIONAL.floatingMax}} | 5 ανά άδεια | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 έως {{limit:BUSINESS.floatingMax}} | 5 ανά άδεια | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Χωρίς όριο | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | από {{limit:ENTERPRISE.floatingMin}} | 5 ανά άδεια | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Χωρίς όριο | Χωρίς όριο | Χωρίς όριο |
+| Professional | 1 έως {{limit:PROFESSIONAL.floatingMax}} | 5 ανά άδεια | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} ανά άδεια | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 έως {{limit:BUSINESS.floatingMax}} | 5 ανά άδεια | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} ανά άδεια | Χωρίς όριο | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | από {{limit:ENTERPRISE.floatingMin}} | 5 ανά άδεια | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} ανά άδεια | Χωρίς όριο | Χωρίς όριο | Χωρίς όριο |
 
 Το μέγεθος αποθετηρίου και οι δημιουργίες διακομιστών ανά μήνα στο Enterprise είναι προεπιλεγμένες τιμές, που μια προσφορά Enterprise μπορεί να αυξήσει. Οι τιμές βρίσκονται στη [σελίδα τιμών](/el/pricing).
 

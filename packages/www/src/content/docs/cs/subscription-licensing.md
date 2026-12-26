@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: cs
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Předplatné a licencování
@@ -25,9 +25,9 @@ Limity tarifů pocházejí z jediné tabulky ve sdíleném balíčku a test zaji
 |---|---|---|---|---|---|---|---|
 | Licence Free | 1 | Libovolný počet | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 až {{limit:PROFESSIONAL.floatingMax}} | 5 na licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 až {{limit:BUSINESS.floatingMax}} | 5 na licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Bez limitu | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} a více | 5 na licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Bez limitu | Bez limitu | Bez limitu |
+| Professional | 1 až {{limit:PROFESSIONAL.floatingMax}} | 5 na licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} na licenci | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 až {{limit:BUSINESS.floatingMax}} | 5 na licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} na licenci | Bez limitu | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} a více | 5 na licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} na licenci | Bez limitu | Bez limitu | Bez limitu |
 
 Velikost repozitáře a počet zřízení serverů za měsíc jsou u Enterprise výchozí hodnoty, které může cenová nabídka Enterprise zvýšit. Ceny najdete na [stránce s ceníkem](/cs/pricing).
 

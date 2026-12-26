@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: sv
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Abonnemang och licensiering
@@ -25,9 +25,9 @@ Planernas gränser kommer från en enda tabell i det delade paketet, och ett tes
 |---|---|---|---|---|---|---|---|
 | Gratislicens | 1 | Valfritt antal | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 till {{limit:PROFESSIONAL.floatingMax}} | 5 per licens | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 till {{limit:BUSINESS.floatingMax}} | 5 per licens | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ingen gräns | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} och fler | 5 per licens | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ingen gräns | Ingen gräns | Ingen gräns |
+| Professional | 1 till {{limit:PROFESSIONAL.floatingMax}} | 5 per licens | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} per licens | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 till {{limit:BUSINESS.floatingMax}} | 5 per licens | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} per licens | Ingen gräns | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} och fler | 5 per licens | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} per licens | Ingen gräns | Ingen gräns | Ingen gräns |
 
 Repositorystorleken och serveruppsättningarna per månad för Enterprise är standardvärden som en Enterprise-offert kan höja. Priserna finns på [prissidan](/sv/pricing).
 

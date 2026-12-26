@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: it
-sourceHash: "71b352929b51e284"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "150de50f3b9d6cab"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # Gestione dell'account
@@ -29,9 +29,9 @@ Ogni piano stabilisce il numero di licenze incluse in un abbonamento e i limiti 
 |---|---|---|---|---|---|---|---|
 | Licenza gratuita | 1 | Qualsiasi numero | 3 | 0 | 1 | 1 | 16 |
 | Gratuito | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | Da 1 a {{limit:PROFESSIONAL.floatingMax}} | 5 per licenza | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | Da 1 a {{limit:BUSINESS.floatingMax}} | 5 per licenza | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Nessun limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} o più | 5 per licenza | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Nessun limite | Nessun limite | Nessun limite |
+| Professional | Da 1 a {{limit:PROFESSIONAL.floatingMax}} | 5 per licenza | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} per licenza | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | Da 1 a {{limit:BUSINESS.floatingMax}} | 5 per licenza | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} per licenza | Nessun limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} o più | 5 per licenza | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} per licenza | Nessun limite | Nessun limite | Nessun limite |
 
 La dimensione del repository e le configurazioni al mese di Enterprise sono valori predefiniti che un preventivo Enterprise può aumentare.
 

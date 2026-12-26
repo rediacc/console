@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: pt
-sourceHash: "71b352929b51e284"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "150de50f3b9d6cab"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # Gestão de Conta
@@ -29,9 +29,9 @@ Cada plano define o número de licenças que uma subscrição inclui e os limite
 |---|---|---|---|---|---|---|---|
 | Licença gratuita | 1 | Qualquer número | 3 | 0 | 1 | 1 | 16 |
 | Gratuito | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 5 por licença | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 a {{limit:BUSINESS.floatingMax}} | 5 por licença | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sem limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 5 por licença | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sem limite | Sem limite | Sem limite |
+| Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 5 por licença | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} por licença | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 a {{limit:BUSINESS.floatingMax}} | 5 por licença | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} por licença | Sem limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 5 por licença | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} por licença | Sem limite | Sem limite | Sem limite |
 
 O tamanho do repositório e as configurações por mês do Enterprise são valores predefinidos que um orçamento Enterprise pode aumentar.
 

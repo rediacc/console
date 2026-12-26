@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: hr
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Upravljanje korisničkim računom
@@ -28,9 +28,9 @@ Svaki paket određuje broj licenci koje pretplata sadrži i ograničenja koja iz
 |---|---|---|---|---|---|---|---|
 | Besplatna licenca | 1 | Bilo koji broj | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 po licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 do {{limit:BUSINESS.floatingMax}} | 5 po licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Bez ograničenja | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | od {{limit:ENTERPRISE.floatingMin}} naviše | 5 po licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Bez ograničenja | Bez ograničenja | Bez ograničenja |
+| Professional | 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 po licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} po licenci | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 do {{limit:BUSINESS.floatingMax}} | 5 po licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} po licenci | Bez ograničenja | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | od {{limit:ENTERPRISE.floatingMin}} naviše | 5 po licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} po licenci | Bez ograničenja | Bez ograničenja | Bez ograničenja |
 
 Veličina repozitorija i broj postavljanja mjesečno za Enterprise zadane su vrijednosti koje Enterprise ponuda može povećati. Cijene su na [stranici s cijenama](/hr/pricing).
 

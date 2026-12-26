@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: id
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Pengelolaan Akun
@@ -28,9 +28,9 @@ Setiap paket menentukan jumlah lisensi dalam sebuah langganan dan batas-batas ya
 |---|---|---|---|---|---|---|---|
 | Lisensi gratis | 1 | Berapa pun | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 hingga {{limit:PROFESSIONAL.floatingMax}} | 5 per lisensi | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 hingga {{limit:BUSINESS.floatingMax}} | 5 per lisensi | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Tanpa batas | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ke atas | 5 per lisensi | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Tanpa batas | Tanpa batas | Tanpa batas |
+| Professional | 1 hingga {{limit:PROFESSIONAL.floatingMax}} | 5 per lisensi | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} per lisensi | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 hingga {{limit:BUSINESS.floatingMax}} | 5 per lisensi | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} per lisensi | Tanpa batas | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ke atas | 5 per lisensi | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} per lisensi | Tanpa batas | Tanpa batas | Tanpa batas |
 
 Ukuran repositori dan setup per bulan pada Enterprise adalah nilai default yang dapat dinaikkan lewat penawaran harga Enterprise. Harga tercantum di [halaman harga](/id/pricing).
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: lt
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Paskyros tvarkymas
@@ -28,9 +28,9 @@ Kiekvienas planas nustato, kiek licencijų turi prenumerata ir kokios ribos iš 
 |---|---|---|---|---|---|---|---|
 | Nemokama licencija | 1 | Bet koks skaičius | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | nuo 1 iki {{limit:PROFESSIONAL.floatingMax}} | 5 vienai licencijai | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | nuo 1 iki {{limit:BUSINESS.floatingMax}} | 5 vienai licencijai | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Be ribos | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | nuo {{limit:ENTERPRISE.floatingMin}} | 5 vienai licencijai | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Be ribos | Be ribos | Be ribos |
+| Professional | nuo 1 iki {{limit:PROFESSIONAL.floatingMax}} | 5 vienai licencijai | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} vienai licencijai | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | nuo 1 iki {{limit:BUSINESS.floatingMax}} | 5 vienai licencijai | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} vienai licencijai | Be ribos | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | nuo {{limit:ENTERPRISE.floatingMin}} | 5 vienai licencijai | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} vienai licencijai | Be ribos | Be ribos | Be ribos |
 
 Enterprise saugyklos dydis ir sąrankų skaičius per mėnesį yra numatytosios reikšmės, kurias Enterprise komercinis pasiūlymas gali padidinti. Kainos pateiktos [kainų puslapyje](/lt/pricing).
 

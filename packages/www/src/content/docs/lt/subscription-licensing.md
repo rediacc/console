@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: lt
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Prenumerata ir licencijavimas
@@ -25,9 +25,9 @@ Plano ribos imamos iš vienos bendro paketo lentelės, o testas užtikrina, kad 
 |---|---|---|---|---|---|---|---|
 | Nemokama licencija | 1 | Bet kiek | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1–{{limit:PROFESSIONAL.floatingMax}} | 5 vienai licencijai | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1–{{limit:BUSINESS.floatingMax}} | 5 vienai licencijai | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Neribojama | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | nuo {{limit:ENTERPRISE.floatingMin}} | 5 vienai licencijai | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Neribojama | Neribojama | Neribojama |
+| Professional | 1–{{limit:PROFESSIONAL.floatingMax}} | 5 vienai licencijai | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} vienai licencijai | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1–{{limit:BUSINESS.floatingMax}} | 5 vienai licencijai | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} vienai licencijai | Neribojama | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | nuo {{limit:ENTERPRISE.floatingMin}} | 5 vienai licencijai | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} vienai licencijai | Neribojama | Neribojama | Neribojama |
 
 Enterprise saugyklos dydis ir diegimų per mėnesį skaičius yra numatytosios reikšmės, kurias Enterprise komercinis pasiūlymas gali padidinti.
 

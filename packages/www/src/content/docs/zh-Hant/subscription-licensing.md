@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: zh-Hant
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # 訂閱與授權
@@ -25,9 +25,9 @@ sourceHash: "427b0923f12d11e6"
 |---|---|---|---|---|---|---|---|
 | 免費授權 | 1 | 不限數量 | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 到 {{limit:PROFESSIONAL.floatingMax}} | 每份授權 5 台 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 到 {{limit:BUSINESS.floatingMax}} | 每份授權 5 台 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 以上 | 每份授權 5 台 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
+| Professional | 1 到 {{limit:PROFESSIONAL.floatingMax}} | 每份授權 5 台 | {{limit:PROFESSIONAL.repoSizeGb}} | 每份授權 {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 到 {{limit:BUSINESS.floatingMax}} | 每份授權 5 台 | {{limit:BUSINESS.repoSizeGb}} | 每份授權 {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 以上 | 每份授權 5 台 | {{limit:ENTERPRISE.repoSizeGb}} | 每份授權 {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
 
 Enterprise 的儲存庫大小和每月建置次數是預設值，可透過 Enterprise 報價單提高。價格請見[定價頁面](/zh-Hant/pricing)。
 

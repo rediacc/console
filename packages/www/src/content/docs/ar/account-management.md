@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: ar
-sourceHash: "71b352929b51e284"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "150de50f3b9d6cab"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # إدارة الحساب
@@ -29,9 +29,9 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 |---|---|---|---|---|---|---|---|
 | ترخيص مجاني | 1 | أي عدد | 3 | 0 | 1 | 1 | 16 |
 | مجاني | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 5 لكل ترخيص | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 5 لكل ترخيص | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 5 لكل ترخيص | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
+| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 5 لكل ترخيص | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} لكل ترخيص | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 5 لكل ترخيص | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} لكل ترخيص | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 5 لكل ترخيص | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} لكل ترخيص | بلا حدود | بلا حدود | بلا حدود |
 
 حجم المستودع وعمليات الإعداد شهريًا في Enterprise قيم افتراضية يمكن أن يرفعها عرض سعر Enterprise. الأسعار في [صفحة الأسعار](/ar/pricing).
 

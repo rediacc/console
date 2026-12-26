@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: hu
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Előfizetés és licencelés
@@ -25,9 +25,9 @@ A csomagkorlátok a közös kódkönyvtár egyetlen táblázatából származnak
 |---|---|---|---|---|---|---|---|
 | Free licenc | 1 | Bármennyi | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1–{{limit:PROFESSIONAL.floatingMax}} | licencenként 5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1–{{limit:BUSINESS.floatingMax}} | licencenként 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Nincs korlát | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} vagy több | licencenként 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Nincs korlát | Nincs korlát | Nincs korlát |
+| Professional | 1–{{limit:PROFESSIONAL.floatingMax}} | licencenként 5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} licencenként | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1–{{limit:BUSINESS.floatingMax}} | licencenként 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} licencenként | Nincs korlát | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} vagy több | licencenként 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} licencenként | Nincs korlát | Nincs korlát | Nincs korlát |
 
 Az Enterprise csomagnál az adattár mérete és a havi létrehozások száma alapérték, amelyet egy Enterprise-árajánlat megemelhet.
 

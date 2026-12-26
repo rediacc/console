@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ro
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Gestionarea contului
@@ -28,9 +28,9 @@ Fiecare plan stabilește numărul de licențe pe care îl are un abonament și l
 |---|---|---|---|---|---|---|---|
 | Licență Free | 1 | Oricâte | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 până la {{limit:PROFESSIONAL.floatingMax}} | 5 pe licență | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 până la {{limit:BUSINESS.floatingMax}} | 5 pe licență | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Fără limită | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | de la {{limit:ENTERPRISE.floatingMin}} în sus | 5 pe licență | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Fără limită | Fără limită | Fără limită |
+| Professional | 1 până la {{limit:PROFESSIONAL.floatingMax}} | 5 pe licență | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} pe licență | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 până la {{limit:BUSINESS.floatingMax}} | 5 pe licență | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} pe licență | Fără limită | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | de la {{limit:ENTERPRISE.floatingMin}} în sus | 5 pe licență | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} pe licență | Fără limită | Fără limită | Fără limită |
 
 La Enterprise, dimensiunea depozitului și numărul de configurări pe lună sunt valori implicite, pe care o ofertă de preț Enterprise le poate mări. Prețurile sunt pe [pagina de prețuri](/ro/pricing).
 

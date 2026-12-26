@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: th
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # การสมัครสมาชิกและใบอนุญาตใช้งาน
@@ -25,9 +25,9 @@ sourceHash: "427b0923f12d11e6"
 |---|---|---|---|---|---|---|---|
 | ใบอนุญาตใช้งานฟรี | 1 | ไม่จำกัดจำนวน | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 ถึง {{limit:PROFESSIONAL.floatingMax}} | 5 ต่อใบอนุญาตใช้งาน | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 ถึง {{limit:BUSINESS.floatingMax}} | 5 ต่อใบอนุญาตใช้งาน | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | ไม่จำกัด | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ขึ้นไป | 5 ต่อใบอนุญาตใช้งาน | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | ไม่จำกัด | ไม่จำกัด | ไม่จำกัด |
+| Professional | 1 ถึง {{limit:PROFESSIONAL.floatingMax}} | 5 ต่อใบอนุญาตใช้งาน | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} ต่อใบอนุญาตใช้งาน | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 ถึง {{limit:BUSINESS.floatingMax}} | 5 ต่อใบอนุญาตใช้งาน | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} ต่อใบอนุญาตใช้งาน | ไม่จำกัด | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ขึ้นไป | 5 ต่อใบอนุญาตใช้งาน | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} ต่อใบอนุญาตใช้งาน | ไม่จำกัด | ไม่จำกัด | ไม่จำกัด |
 
 ขนาดรีโพซิทอรีและจำนวนการติดตั้งเซิร์ฟเวอร์ต่อเดือนของ Enterprise เป็นค่าเริ่มต้นที่ใบเสนอราคา Enterprise เพิ่มได้ ราคาอยู่ใน [หน้าราคา](/th/pricing)
 

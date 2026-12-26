@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: lv
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Abonements un licencēšana
@@ -25,9 +25,9 @@ Plānu ierobežojumi nāk no vienas tabulas koplietotajā pakotnē, un tests nod
 |---|---|---|---|---|---|---|---|
 | Bezmaksas licence | 1 | Neierobežots skaits | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | no 1 līdz {{limit:PROFESSIONAL.floatingMax}} | 5 uz licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | no 1 līdz {{limit:BUSINESS.floatingMax}} | 5 uz licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Bez ierobežojuma | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | no {{limit:ENTERPRISE.floatingMin}} | 5 uz licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Bez ierobežojuma | Bez ierobežojuma | Bez ierobežojuma |
+| Professional | no 1 līdz {{limit:PROFESSIONAL.floatingMax}} | 5 uz licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} par licenci | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | no 1 līdz {{limit:BUSINESS.floatingMax}} | 5 uz licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} par licenci | Bez ierobežojuma | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | no {{limit:ENTERPRISE.floatingMin}} | 5 uz licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} par licenci | Bez ierobežojuma | Bez ierobežojuma | Bez ierobežojuma |
 
 Enterprise repozitorija izmērs un serveru uzstādīšanas reižu skaits mēnesī ir noklusējuma vērtības, ko Enterprise cenu piedāvājums var palielināt. Cenas ir [cenu lapā](/lv/pricing).
 

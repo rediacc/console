@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: pl
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Subskrypcja i licencjonowanie
@@ -25,9 +25,9 @@ Limity planów pochodzą z jednej tabeli we wspólnym pakiecie, a test pilnuje, 
 |---|---|---|---|---|---|---|---|
 | Licencja Free | 1 | Dowolna liczba | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | od 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 na licencję | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | od 1 do {{limit:BUSINESS.floatingMax}} | 5 na licencję | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Bez limitu | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | od {{limit:ENTERPRISE.floatingMin}} | 5 na licencję | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Bez limitu | Bez limitu | Bez limitu |
+| Professional | od 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 na licencję | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} na licencję | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | od 1 do {{limit:BUSINESS.floatingMax}} | 5 na licencję | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} na licencję | Bez limitu | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | od {{limit:ENTERPRISE.floatingMin}} | 5 na licencję | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} na licencję | Bez limitu | Bez limitu | Bez limitu |
 
 Rozmiar repozytorium i liczba konfiguracji miesięcznie w planie Enterprise to wartości domyślne, które wycena Enterprise może podwyższyć. Ceny są na [stronie cennika](/pl/pricing).
 

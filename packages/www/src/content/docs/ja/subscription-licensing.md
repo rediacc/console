@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ja
-sourceHash: "427b0923f12d11e6"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "8bfb061220aa0996"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # サブスクリプションとライセンス
@@ -26,9 +26,9 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 |---|---|---|---|---|---|---|---|
 | 無料ライセンス | 1 | 台数の制限なし | 3 | 0 | 1 | 1 | 16 |
 | 無料 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | ライセンスあたり5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1～{{limit:BUSINESS.floatingMax}} | ライセンスあたり5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | ライセンスあたり5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 |
+| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | ライセンスあたり5 | {{limit:PROFESSIONAL.repoSizeGb}} | ライセンスあたり{{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1～{{limit:BUSINESS.floatingMax}} | ライセンスあたり5 | {{limit:BUSINESS.repoSizeGb}} | ライセンスあたり{{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | ライセンスあたり5 | {{limit:ENTERPRISE.repoSizeGb}} | ライセンスあたり{{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 |
 
 Enterpriseのリポジトリサイズと月あたりのセットアップ数はデフォルト値で、Enterpriseのお見積もりで引き上げることができます。価格は[料金ページ](/ja/pricing)にあります。
 

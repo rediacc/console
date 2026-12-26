@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: tr
-sourceHash: "71b352929b51e284"
-sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
+sourceHash: "150de50f3b9d6cab"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # Hesap Yönetimi
@@ -29,9 +29,9 @@ Her plan, bir aboneliğin taşıdığı lisans sayısını ve bunlardan doğan l
 |---|---|---|---|---|---|---|---|
 | Ücretsiz lisans | 1 | Sınırsız sayıda | 3 | 0 | 1 | 1 | 16 |
 | Ücretsiz | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | Lisans başına 5 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | Lisans başına 5 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sınır yok | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | Lisans başına 5 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sınır yok | Sınır yok | Sınır yok |
+| Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | Lisans başına 5 | {{limit:PROFESSIONAL.repoSizeGb}} | Lisans başına {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | Lisans başına 5 | {{limit:BUSINESS.repoSizeGb}} | Lisans başına {{limit:BUSINESS.issuancesPerMonth}} | Sınır yok | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | Lisans başına 5 | {{limit:ENTERPRISE.repoSizeGb}} | Lisans başına {{limit:ENTERPRISE.issuancesPerMonth}} | Sınır yok | Sınır yok | Sınır yok |
 
 Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükseltebileceği varsayılan değerlerdir. Fiyatlar [fiyatlandırma sayfasındadır](/tr/pricing).
 

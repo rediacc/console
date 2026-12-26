@@ -242,8 +242,8 @@ function isNoLimitText(raw: string): boolean {
 }
 
 /**
- * The value of an Enterprise default a quote may raise, as the pricing page writes it: `"Set in your quote (default 5,000 per
- * license)"` is 5000, `"Set in your quote (default 1 TB)"` is 1024 (GB). Null when the cell is not in that form.
+ * The value of an Enterprise default a quote may raise, as the pricing page writes it: the number in the brackets, which is
+ * for each license where the words say so, and a size in GB (1 TB is 1024). Null when the cell is not in that form.
  */
 function quoteDefaultValue(raw: string): number | null {
   const m =

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: hr
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Pretplata i licenciranje
@@ -25,9 +25,9 @@ Ograničenja paketa dolaze iz jedne tablice u zajedničkom kodu, a test osigurav
 |---|---|---|---|---|---|---|---|
 | Besplatna licenca | 1 | Bilo koji broj | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 po licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 do {{limit:BUSINESS.floatingMax}} | 5 po licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Bez ograničenja | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | od {{limit:ENTERPRISE.floatingMin}} | 5 po licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Bez ograničenja | Bez ograničenja | Bez ograničenja |
+| Professional | 1 do {{limit:PROFESSIONAL.floatingMax}} | 5 po licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} po licenci | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 do {{limit:BUSINESS.floatingMax}} | 5 po licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} po licenci | Bez ograničenja | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | od {{limit:ENTERPRISE.floatingMin}} | 5 po licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} po licenci | Bez ograničenja | Bez ograničenja | Bez ograničenja |
 
 Veličina repozitorija i broj postavljanja mjesečno za Enterprise zadane su vrijednosti koje Enterprise ponuda može povećati. Cijene su na [stranici s cijenama](/hr/pricing).
 

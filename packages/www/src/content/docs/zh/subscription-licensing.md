@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "427b0923f12d11e6"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "8bfb061220aa0996"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # 订阅与许可
@@ -26,9 +26,9 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 |---|---|---|---|---|---|---|---|
 | 免费许可证 | 1 | 不限数量 | 3 | 0 | 1 | 1 | 16 |
 | 免费 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 每个许可证 5 台 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 每个许可证 5 台 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 每个许可证 5 台 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
+| Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 每个许可证 5 台 | {{limit:PROFESSIONAL.repoSizeGb}} | 每个许可证 {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 每个许可证 5 台 | {{limit:BUSINESS.repoSizeGb}} | 每个许可证 {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 每个许可证 5 台 | {{limit:ENTERPRISE.repoSizeGb}} | 每个许可证 {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
 
 Enterprise 的仓库大小和每月设置次数是默认值，Enterprise 报价可以提高这些值。价格见[定价页面](/zh/pricing)。
 

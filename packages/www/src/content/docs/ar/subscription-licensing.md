@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ar
-sourceHash: "427b0923f12d11e6"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "8bfb061220aa0996"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # الاشتراك والترخيص
@@ -26,9 +26,9 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 |---|---|---|---|---|---|---|---|
 | ترخيص مجاني | 1 | أي عدد | 3 | 0 | 1 | 1 | 16 |
 | مجاني | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 5 لكل ترخيص | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 5 لكل ترخيص | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 5 لكل ترخيص | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
+| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 5 لكل ترخيص | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} لكل ترخيص | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 5 لكل ترخيص | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} لكل ترخيص | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 5 لكل ترخيص | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} لكل ترخيص | بلا حدود | بلا حدود | بلا حدود |
 
 حجم المستودع وعمليات الإعداد شهريًا في Enterprise قيم افتراضية يمكن أن يرفعها عرض سعر Enterprise. الأسعار في [صفحة الأسعار](/ar/pricing).
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ru
-sourceHash: "427b0923f12d11e6"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "8bfb061220aa0996"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # Подписка и лицензирование
@@ -26,9 +26,9 @@ sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 |---|---|---|---|---|---|---|---|
 | Бесплатная лицензия | 1 | Любое число | 3 | 0 | 1 | 1 | 16 |
 | Бесплатный | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 5 на лицензию | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | От 1 до {{limit:BUSINESS.floatingMax}} | 5 на лицензию | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 5 на лицензию | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничений | Без ограничений | Без ограничений |
+| Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 5 на лицензию | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} за лицензию | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | От 1 до {{limit:BUSINESS.floatingMax}} | 5 на лицензию | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} за лицензию | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 5 на лицензию | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} за лицензию | Без ограничений | Без ограничений | Без ограничений |
 
 Размер репозитория и число настроек в месяц для Enterprise заданы по умолчанию, и предложение Enterprise может их увеличить. Цены указаны на [странице цен](/ru/pricing).
 

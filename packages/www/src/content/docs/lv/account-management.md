@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: lv
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Konta pārvaldība
@@ -28,9 +28,9 @@ Katrs plāns nosaka, cik licenču ir abonementā un kādi ierobežojumi no tā i
 |---|---|---|---|---|---|---|---|
 | Bezmaksas licence | 1 | Neierobežots skaits | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | no 1 līdz {{limit:PROFESSIONAL.floatingMax}} | 5 uz licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | no 1 līdz {{limit:BUSINESS.floatingMax}} | 5 uz licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Bez ierobežojuma | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | no {{limit:ENTERPRISE.floatingMin}} | 5 uz licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Bez ierobežojuma | Bez ierobežojuma | Bez ierobežojuma |
+| Professional | no 1 līdz {{limit:PROFESSIONAL.floatingMax}} | 5 uz licenci | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} par licenci | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | no 1 līdz {{limit:BUSINESS.floatingMax}} | 5 uz licenci | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} par licenci | Bez ierobežojuma | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | no {{limit:ENTERPRISE.floatingMin}} | 5 uz licenci | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} par licenci | Bez ierobežojuma | Bez ierobežojuma | Bez ierobežojuma |
 
 Enterprise repozitorija izmērs un uzstādīšanu skaits mēnesī ir noklusējuma vērtības, ko var palielināt Enterprise cenu piedāvājumā. Cenas ir [cenu lapā](/lv/pricing).
 

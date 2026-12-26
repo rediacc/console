@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: fi
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Tilin hallinta
@@ -28,9 +28,9 @@ Jokainen paketti määrää, montako lisenssiä tilaukseen kuuluu ja mitkä raja
 |---|---|---|---|---|---|---|---|
 | Maksuton lisenssi | 1 | Rajaton määrä | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1–{{limit:PROFESSIONAL.floatingMax}} | 5 lisenssiä kohden | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1–{{limit:BUSINESS.floatingMax}} | 5 lisenssiä kohden | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ei rajaa | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | vähintään {{limit:ENTERPRISE.floatingMin}} | 5 lisenssiä kohden | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ei rajaa | Ei rajaa | Ei rajaa |
+| Professional | 1–{{limit:PROFESSIONAL.floatingMax}} | 5 lisenssiä kohden | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} lisenssiä kohti | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1–{{limit:BUSINESS.floatingMax}} | 5 lisenssiä kohden | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} lisenssiä kohti | Ei rajaa | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | vähintään {{limit:ENTERPRISE.floatingMin}} | 5 lisenssiä kohden | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} lisenssiä kohti | Ei rajaa | Ei rajaa | Ei rajaa |
 
 Enterprise-paketin säilön koko ja kuukausittaiset pystytykset ovat oletusarvoja, joita Enterprise-tarjouksessa voidaan nostaa. Hinnat ovat [hinnastosivulla](/fi/pricing).
 

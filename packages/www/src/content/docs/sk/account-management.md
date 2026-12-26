@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: sk
-sourceHash: "71b352929b51e284"
+sourceHash: "150de50f3b9d6cab"
 ---
 
 # Správa účtu
@@ -28,9 +28,9 @@ Každý balík určuje počet licencií v predplatnom a limity, ktoré z toho vy
 |---|---|---|---|---|---|---|---|
 | Licencia Free | 1 | Ľubovoľný počet | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 až {{limit:PROFESSIONAL.floatingMax}} | 5 na licenciu | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 až {{limit:BUSINESS.floatingMax}} | 5 na licenciu | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Bez limitu | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | od {{limit:ENTERPRISE.floatingMin}} | 5 na licenciu | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Bez limitu | Bez limitu | Bez limitu |
+| Professional | 1 až {{limit:PROFESSIONAL.floatingMax}} | 5 na licenciu | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} na licenciu | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 až {{limit:BUSINESS.floatingMax}} | 5 na licenciu | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} na licenciu | Bez limitu | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | od {{limit:ENTERPRISE.floatingMin}} | 5 na licenciu | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} na licenciu | Bez limitu | Bez limitu | Bez limitu |
 
 Veľkosť repozitára a počet nových serverov za mesiac sú pri Enterprise predvolené hodnoty, ktoré cenová ponuka Enterprise môže zvýšiť. Ceny nájdete v [cenníku](/sk/pricing).
 

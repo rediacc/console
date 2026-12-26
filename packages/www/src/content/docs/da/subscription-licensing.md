@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: da
-sourceHash: "427b0923f12d11e6"
+sourceHash: "8bfb061220aa0996"
 ---
 
 # Abonnement og licenser
@@ -25,9 +25,9 @@ Planernes grænser kommer fra én tabel i den fælles pakke, og en test sikrer, 
 |---|---|---|---|---|---|---|---|
 | Gratis licens | 1 | Et vilkårligt antal | 3 | 0 | 1 | 1 | 16 |
 | Free | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
-| Professional | 1 til {{limit:PROFESSIONAL.floatingMax}} | 5 pr. licens | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
-| Business | 1 til {{limit:BUSINESS.floatingMax}} | 5 pr. licens | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ingen grænse | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} og opefter | 5 pr. licens | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ingen grænse | Ingen grænse | Ingen grænse |
+| Professional | 1 til {{limit:PROFESSIONAL.floatingMax}} | 5 pr. licens | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} pr. licens | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 til {{limit:BUSINESS.floatingMax}} | 5 pr. licens | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} pr. licens | Ingen grænse | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} og opefter | 5 pr. licens | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} pr. licens | Ingen grænse | Ingen grænse | Ingen grænse |
 
 Repository-størrelsen og antallet af setups pr. måned for Enterprise er standardværdier, som et Enterprise-tilbud kan hæve. Priserne står på [prissiden](/da/pricing).
 
