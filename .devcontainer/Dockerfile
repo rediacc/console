@@ -651,10 +651,10 @@ RUN ARCH=$(dpkg --print-architecture) \
     && bws --version
 
 # bottom (btm) — system monitor (https://github.com/ClementTsang/bottom)
-ARG BTM_VERSION=0.15.0
+ARG BTM_VERSION=0.16.0
 # Digests from the release API's `digest` field, same source as the bw pins above.
-ARG BTM_SHA256_AMD64=02aabca9cd9dd41d3fbf3642e96b5a7b266027fd0ba9eb78a96e4c5eeabcd8c8
-ARG BTM_SHA256_ARM64=1b70cef7d66fedc6df227f85d34a4238d99f3e3800cfb3fd14bafb072b6dece9
+ARG BTM_SHA256_AMD64=e0842c9da3e0182d42f187d9d22a5ee4aac89580df507e905cc309d37630eaa2
+ARG BTM_SHA256_ARM64=864ce5a4a61d59e0c61b0c5da241d8c568672c3a33236241f5ba8a58f952ae8c
 RUN ARCH=$(dpkg --print-architecture) \
     && case "$ARCH" in \
     amd64) BTM_SHA="$BTM_SHA256_AMD64" ;; \
