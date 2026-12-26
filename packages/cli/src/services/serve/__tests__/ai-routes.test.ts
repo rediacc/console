@@ -675,6 +675,76 @@ describe('POST /v1/ai/chat', () => {
     expect(/Today is \w+ \d{4}-\d{2}-\d{2}, (UTC[^ "\\]*)/.exec(asked)?.[1]).toBe(said);
   });
 
+  describe('who writes, in the whole request a provider gets', () => {
+    const caller = { role: 'admin', leadsTeam: false, rediaccAi: false };
+    const names = {
+      person: 'Grace Hopper',
+      teams: ['Night Shift'],
+      organization: 'Acme Industries',
+    };
+    const questions = [
+      {
+        header: 'Target',
+        question: 'Which one?',
+        options: [{ label: 'mail:old' }, { label: 'mail:new' }],
+      },
+    ];
+
+    const author = { userId: OWNER.createdByUserId, name: 'Grace Hopper' };
+
+    /** What the provider was sent for a message, or for the answer to a card it asked the turn before. */
+    async function sent(extra: Record<string, unknown>, answersCard = false): Promise<string> {
+      const steps = [textStep('Hello.')];
+      if (answersCard) steps.unshift(toolCallStep('ask_user', { questions }, 'q1'));
+      const mock = new MockLanguageModelV4({ doStream: steps });
+      const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+      const turn = async (body: Record<string, unknown>) => {
+        const response = await legChat(hono, { ...CHAT, author, ...extra, ...body });
+        expect(response.status).toBe(200);
+        await lines(response);
+      };
+      if (answersCard) {
+        await turn({});
+        const answers = [{ selected: ['mail:old'] }];
+        const questionAnswer = { toolCallId: 'q1', questions, answers };
+        await turn({ messages: [{ role: 'user', content: 'Target: mail:old', questionAnswer }] });
+        expect(mock.doStreamCalls).toHaveLength(2);
+      } else await turn({});
+      return JSON.stringify(mock.doStreamCalls);
+    }
+
+    it.each([
+      ['a message', false],
+      ['the answer to a question card', true],
+    ])('%s names nobody while names are not told', async (_what, answersCard) => {
+      const whole = await sent({ caller }, answersCard);
+      expect(whole).toContain('an admin of the organization');
+      expect(whole).not.toMatch(/Grace|Hopper|Night Shift|Acme Industries/);
+      const [local = ''] = OWNER.userEmail.split('@');
+      expect(whole).not.toContain(OWNER.userEmail);
+      expect(whole).not.toContain(`"${local}"`);
+      expect(whole).not.toContain(OWNER.createdByUserId);
+    });
+
+    it('control: the answer to a card names who gave it where names are told', async () => {
+      const whole = await sent({ caller: { ...caller, names } }, true);
+      expect(whole).toContain('"answeredBy":"Grace Hopper"');
+    });
+
+    it('control: names what is told, and the language of the portal', async () => {
+      const whole = await sent({ caller: { ...caller, names }, language: 'de' });
+      expect(whole).toMatch(/Grace Hopper, is an admin of the organization \(Acme Industries\)/);
+      expect(whole).toContain('Night Shift');
+      expect(whole).toContain('in German, the language of the portal');
+    });
+
+    it('refuses the facts from anybody but the account server', async () => {
+      const response = await chat(app(withAi('m')), { ...CHAT, caller });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ code: 'AI_FIELD_NOT_ATTESTED' });
+    });
+  });
+
   it('ends a turn that makes one identical call again and again with words', async () => {
     const mock: MockLanguageModelV4 = new MockLanguageModelV4({
       doStream: (options) =>
@@ -3136,6 +3206,7 @@ describe('fields only the account server sets (worklist #0b56e178)', () => {
   };
   /** One sample per field the screen refuses, as console-ai.ts adds it. */
   const REFUSED: Record<string, unknown> = {
+    caller: { role: 'owner', leadsTeam: false, rediaccAi: true },
     allowances: [
       {
         id: 'al-1',

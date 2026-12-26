@@ -8,6 +8,13 @@ export {
   validateBaseUrl,
 } from './base-url.js';
 export {
+  type AiCaller,
+  AiCallerSchema,
+  CALLER_NAME_MAX,
+  CALLER_TEAMS_MAX,
+  plainName,
+} from './caller-facts.js';
+export {
   CLAUDE_MODELS,
   DEFAULT_CLAUDE_MODEL,
   fallbackModels,

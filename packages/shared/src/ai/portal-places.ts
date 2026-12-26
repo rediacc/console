@@ -98,6 +98,11 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
     'AI providers',
     'own AI provider key, model, Anthropic, OpenAI, DeepSeek, endpoint'
   ),
+  settings(
+    'ai-providers#ai-names',
+    'AI providers > Tell the AI names',
+    'does the AI know my name, tell the AI our names, what the AI is told about me'
+  ),
   settings('tokens', 'Tokens', 'create an API token, build server, scopes'),
   settings('certificates', 'Certificates', 'delegation certificate, on-premise server'),
   settings('vault', 'Vault', 'config storage, unlock key, recovery kit, erase an old value, lock'),

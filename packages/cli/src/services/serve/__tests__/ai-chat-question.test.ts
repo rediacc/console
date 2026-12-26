@@ -194,14 +194,17 @@ describe('the answer that resumes the model', () => {
     expect(parsed.success).toBe(true);
   });
 
-  it('reads as the ask_user call and one result holding every answer, with who answered', () => {
-    const messages = messagesOf(
-      {
-        messages: history,
-        author: { userId: 'u-2', name: 'Ayse' },
-      },
-      createRedactor()
+  it('says who answered only where the organization lets names be told', () => {
+    // The author is what this service stores with the message; the model is told of nobody by it.
+    const stored = { messages: history, author: { userId: 'u-2', name: 'Ayse' } };
+    expect(JSON.stringify(messagesOf(stored, createRedactor()))).not.toMatch(/Ayse|answeredBy/);
+    expect(JSON.stringify(messagesOf(stored, createRedactor(), 'Ayse'))).toContain(
+      '"answeredBy":"Ayse"'
     );
+  });
+
+  it('reads as the ask_user call and one result holding every answer', () => {
+    const messages = messagesOf({ messages: history }, createRedactor());
     expect(messages).toHaveLength(4);
     expect(messages[2]).toEqual({
       role: 'assistant',
@@ -225,7 +228,6 @@ describe('the answer that resumes the model', () => {
             type: 'json',
             value: {
               status: 'answered',
-              answeredBy: 'Ayse',
               answers: [
                 {
                   header: 'Target',

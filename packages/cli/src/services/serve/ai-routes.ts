@@ -95,6 +95,7 @@ import { runAiTurn } from '../ai/loop.js';
 import { localEndpointPolicyOf, promptCacheKeyOf } from '../ai/provider.js';
 import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
+import { callerFor, callerLine } from '../ai/turn-caller.js';
 import { modelLine } from '../ai/turn-model.js';
 import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
@@ -408,7 +409,11 @@ export function registerAiRoutes(
     if (!io.continuation) await record.opening();
     warnUnrecorded(turn, io.emit);
     const reply = replyFold(body.conversationId);
-    const messages = messagesOf(body, session.redactor);
+    const messages = messagesOf(
+      body,
+      session.redactor,
+      callerFor(body.caller, profile)?.names?.person
+    );
     if (io.continuation) messages.push({ role: 'user', content: io.continuation });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
@@ -487,7 +492,9 @@ export function registerAiRoutes(
       messages,
       context: ledgerOf(stored, session.redactor),
       utcOffsetMinutes: body.utcOffsetMinutes,
-      identity: modelLine(profile),
+      identity: [modelLine(profile), callerLine(callerFor(body.caller, profile), body.language)]
+        .filter(Boolean)
+        .join(' '),
       cacheKey: promptCacheKeyOf(body.conversationId),
       deferred: deferredFor(profile),
       contextTokens: windows.of(body.conversationId, profile.contextTokens),

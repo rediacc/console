@@ -89,10 +89,11 @@ export function trimmedHistory(messages: ModelMessage[]): ModelMessage[] {
 export function messagesOf(
   body: {
     messages: readonly ChatRequestMessage[];
-    author?: ChatRequest['author'];
     resume?: ChatRequest['resume'];
   },
-  redactor: FenceRedactor
+  redactor: FenceRedactor,
+  /** The name of the person who writes, where the organization lets the model learn it (turn-caller.ts). */
+  writer?: string
 ): ModelMessage[] {
   const answered = new Set(
     body.messages.flatMap((m) => [
@@ -106,8 +107,8 @@ export function messagesOf(
   return trimmedHistory(
     body.messages.flatMap((m, index): ModelMessage[] => {
       if (m.role === 'user') {
-        // The account names who sent the turn's new message, so the model knows who answered it.
-        return userMessagesOf(m, index === last ? body.author?.name : undefined, forms, redactor);
+        // Who answered a card is told by name only where names may be told; else the model reads the answer alone.
+        return userMessagesOf(m, index === last ? writer : undefined, forms, redactor);
       }
       return replyMessagesOf(m, answered, callsLater[index] ?? new Set(), redactor);
     })

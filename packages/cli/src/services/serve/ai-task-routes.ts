@@ -34,9 +34,9 @@ export const AI_TASK_ROUTES = {
 /** The user message a task resumes with once its held command was approved. */
 export const TASK_RESUME_MESSAGE = 'The command you proposed was approved. Run it now.';
 
-/** The resume message of a task whose question card was answered: who answered, and the answers. */
+/** The resume message of a task whose question card was answered: the answers, and not who gave them. */
 export function answeredMessageFor(answered: AskedCard & TaskAnswer): string {
-  return `${answered.answeredBy} answered the question card:\n${answered.text}\nContinue from these answers.`;
+  return `The question card was answered:\n${answered.text}\nContinue from these answers.`;
 }
 
 /** The resume message of a fix task a team admin's answer released. */

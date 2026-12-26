@@ -3,6 +3,7 @@
 import { fixRunContextSchema } from '@rediacc/shared/advisory';
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
 import { AI_DONT_ASK_HOURS } from '@rediacc/shared/ai/approval-card';
+import { AiCallerSchema } from '@rediacc/shared/ai/caller-facts';
 import {
   AI_CHAT_FORM_FIELDS,
   AI_CHAT_REPLY_ERROR_FIELDS,
@@ -19,6 +20,7 @@ import {
 } from '@rediacc/shared/ai/seal';
 import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
 import { AI_USER_RUNS_MAX, AiUserRunSchema } from '@rediacc/shared/ai/user-run';
+import { SUPPORTED_LANGUAGES } from '@rediacc/shared/i18n/types';
 import { z } from 'zod';
 
 export const IdSchema = z
@@ -223,6 +225,13 @@ export const ChatRequestSchema = z.object({
    * It is the browser's word: a value no clock has is dropped, and the date is then the UTC one.
    */
   utcOffsetMinutes: z.number().int().min(-840).max(840).optional().catch(undefined),
+  /** The language of the portal, for an answer to words that tell none; an unknown one is dropped. */
+  language: z.enum(SUPPORTED_LANGUAGES).optional().catch(undefined),
+  /**
+   * Who writes, as the account knows it (shared ai/caller-facts.ts; the page's own request schema refuses the field). The
+   * model is told it with this one message; nothing is stored or permitted by it.
+   */
+  caller: AiCallerSchema.optional(),
   /** The two bug-report offer switches (D5 of agent/plans/PLAN-console-ai-feedback.md); absent means on. */
   feedbackOffers: z
     .object({ offerBugReports: z.boolean().optional(), offersOff: z.boolean().optional() })
@@ -263,6 +272,7 @@ export const AI_FIELD_NOT_ATTESTED = 'AI_FIELD_NOT_ATTESTED';
  *   - `conversationOwner` refuse: it picks whose user id the turn is sealed under, another member's
  *     conversation included.
  *   - `author` refuse: the user id and display name the recorder keeps on the new message.
+ *   - `caller` refuse: who writes is told to the model as a fact.
  *   - `taskId` ignore: the run id of a task's plan-4 run; dropped, the executor mints its own, so a
  *     direct start still runs and cannot name a run the account recorded.
  */
@@ -272,6 +282,7 @@ export const ACCOUNT_ATTESTED_FIELDS = {
   answerer: 'refuse',
   conversationOwner: 'refuse',
   author: 'refuse',
+  caller: 'refuse',
   taskId: 'ignore',
 } as const satisfies Record<string, 'refuse' | 'ignore'>;
 
