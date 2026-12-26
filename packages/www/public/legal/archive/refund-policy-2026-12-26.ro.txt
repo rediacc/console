@@ -1,0 +1,75 @@
+Politica de rambursare
+Data intrării în vigoare: 28 ianuarie 2027
+
+1. Prezentare generală
+
+Această Politică de rambursare stabilește termenii și condițiile de rambursare pentru abonamentele la platforma Rediacc și pentru serviciile profesionale. Vrem să fiți mulțumit de serviciile noastre și tratăm cererile de rambursare corect și transparent. Această politică nu limitează niciun drept pe care vi-l dă legea.
+
+Dacă ați cumpărat printr-un revânzător, vă rugăm să cereți revânzătorului rambursarea prețului, pentru că lui l-ați plătit. Drepturile pe care le aveți față de noi potrivit legii rămân valabile.
+
+2. Abonamente la platformă
+
+Rediacc oferă mai multe niveluri de abonament pentru platforma sa de automatizare a infrastructurii. Următorii termeni se aplică abonamentelor plătite:
+
+2.1 Nivelul Free
+
+Planul Free nu costă nimic și nu cere date de plată, așa că nu se aplică nicio rambursare. Este planul la care contul dumneavoastră revine după încheierea unui abonament plătit.
+
+2.2 Niveluri plătite
+
+Abonamentele plătite (Professional și Business) se facturează în avans, lunar sau anual. Prețurile sunt afișate pe pagina de prețuri <https://www.rediacc.com/ro/pricing>. Planurile Enterprise se stabilesc separat, printr-un partener autorizat sau direct cu Rediacc. Deoarece aceste servicii sunt furnizate digital, iar resursele sunt alocate la începutul unui abonament plătit, abonamentele sunt în general nerambursabile. Aceasta nu limitează o rambursare pe care vi-o dă legea din țara dumneavoastră, de exemplu din cauza unui defect.
+
+Se aplică totuși următoarele reguli:
+
+- Facturare în avans: Professional și Business se facturează în avans, lunar sau anual. Planul Free nu necesită plată, așa că o echipă poate încerca produsul înainte de a cumpăra.
+- Întrerupere a serviciului: Dacă platforma are o indisponibilitate prelungită (mai mult de 48 de ore consecutive) care nu este cauzată de lucrări de întreținere programate, puteți cere un credit pentru zilele de întrerupere. La fel ca un Credit pentru Servicii, el reduce următoarele dumneavoastră facturi și nu se plătește în bani. Dacă abonamentul se încheie înainte ca acest credit să fie consumat, prelungim abonamentul cu zilele pe care le acoperă restul. Dacă aceeași întrerupere vă dă dreptul și la un Credit pentru Servicii în baza Acordului privind nivelul serviciilor <https://www.rediacc.com/ro/service-level-agreement>, primiți valoarea mai mare dintre cele două, nu pe amândouă.
+- Erori de facturare: Dacă vi s-a perceput o sumă greșită (de exemplu, percepere dublă sau nivel greșit), rambursăm integral suma percepută din eroare.
+- Retragerea unui consumator: Dacă sunteți consumator și vă retrageți din comandă în termen de paisprezece (14) zile, rambursăm așa cum prevede informarea privind retragerea din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>.
+- Credite pentru Rediacc AI: De regulă, nu rambursăm creditele nefolosite. Rambursăm creditele pe care le-ați plătit și nu le-ați folosit numai dacă (a) oprim Rediacc AI, (b) reziliem Abonamentul dumneavoastră Enterprise, iar dumneavoastră nu sunteți în culpă, (c) îl reziliați dintr-un motiv grav provocat de noi, (d) el încetează pentru că nu sunteți de acord cu o modificare din partea noastră pentru care Termenii și condițiile sau Acordul de prelucrare a datelor vă permit să îl reziliați (o mutare a contractului la altă societate, un nou Subcontractant de Prelucrare sau Termeni noi) sau (e) legea o cere. În aceste cazuri le rambursăm fără a fi nevoie de o cerere. Nu rambursăm niciodată creditele pe care vi le-am dat fără plată. Secțiunea 7.1 din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service> conține detaliile.
+
+2.3 Abonamente anuale
+
+Abonamentele anuale pot fi reziliate oricând. După reziliere, păstrați accesul până la sfârșitul perioadei de facturare curente, apoi contul revine la planul Free. Nu se fac rambursări parțiale pentru lunile rămase dintr-un abonament anual, cu excepția cazului în care Termenii și condițiile sau legea vă dau dreptul la o rambursare. Abonamentul anual al unei firme se reînnoiește după un an, cu excepția cazului în care este reziliat înainte sau Secțiunea 7.3 din Termeni și condiții prevede că încetează. Cel al unui consumator se încheie după un an și nu se reînnoiește de la sine.
+
+3. Servicii profesionale
+
+Serviciile profesionale sunt oferite numai firmelor. Rediacc oferă servicii profesionale, inclusiv analize de arhitectură, asistență la migrare, dezvoltare de integrări personalizate și asistență dedicată, facturate la tariful orar indicat în oferta de preț sau în formularul de comandă. Se aplică următorii termeni de rambursare:
+
+- Înainte de începerea lucrărilor: Rambursare integrală dacă reziliați înainte să se fi executat vreo lucrare
+- În timpul colaborării: Vi se facturează numai orele lucrate. Orele plătite în avans și nefolosite vor fi rambursate
+- Dispute privind calitatea: Vă rugăm să ne spuneți curând dacă nu sunteți mulțumit, ca să putem îndrepta lucrurile. Drepturile pe care le aveți potrivit legii rămân valabile.
+- Angajament minim: Unele pachete de servicii au un angajament minim. Rezilierea înainte de sfârșitul perioadei minime poate atrage un tarif de reziliere, așa cum este prevăzut în contractul dumneavoastră de servicii
+
+4. Cum cereți o rambursare
+
+Pentru a cere o rambursare, trimiteți un e-mail la contact@rediacc.com <mailto:contact@rediacc.com> cu următoarele informații:
+
+- Adresa de e-mail a contului dumneavoastră
+- Abonamentul sau serviciul pentru care cereți rambursarea
+- Motivul cererii de rambursare
+- Orice numere de comandă sau de factură relevante
+
+Ne propunem să răspundem la toate cererile de rambursare în termen de 5 zile lucrătoare.
+
+5. Procesarea rambursărilor
+
+Luăm o decizie asupra unei cereri de rambursare fără întârzieri nejustificate. Plătim o rambursare aprobată în termen de paisprezece (14) zile după ce o confirmăm. O rambursare pe care legea o dă unui consumator după o retragere, o reducere a prețului sau încetarea contractului se plătește în termen de paisprezece (14) zile după ce declarația ajunge la noi. Plătim rambursarea prin transfer bancar în contul din care a venit plata, în moneda facturii. Suportăm costurile propriei noastre bănci. O rambursare pe care legea o dă unui consumator nu îl costă nimic pe consumator. Primiți o factură de stornare. Sunteți de acord că această plată stinge obligația de rambursare, chiar dacă altcineva a plătit pentru dumneavoastră. Dacă acel cont nu mai există, plătim în alt cont pe numele dumneavoastră, după ce ne-ați dovedit că vă aparține. Nu plătim rambursări altor persoane, cu excepția cazului în care legea o cere.
+
+Cât de repede apare apoi suma în extrasul dumneavoastră depinde de banca sau de furnizorul dumneavoastră de plăți.
+
+6. Ce nu se rambursează
+
+Cu excepția cazului în care legea sau Termenii și condițiile vă dau dreptul la o rambursare, nu se rambursează:
+
+- Perioadele de facturare deja facturate care au început, cu excepția cazurilor din Secțiunea 2.2
+- Orele de servicii profesionale deja prestate și acceptate
+- Sumele rezultate din încălcarea de către dumneavoastră a documentului Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>
+- Creditele nefolosite pentru Rediacc AI, cu excepția cazurilor din Secțiunea 2.2
+
+7. Modificări ale acestei politici
+
+Putem actualiza din când în când această Politică de rambursare. Modificările vor fi publicate pe această pagină, cu o dată de intrare în vigoare actualizată. Politica în vigoare la momentul achiziției se aplică tranzacției respective.
+
+Aveți întrebări?
+
+Dacă aveți întrebări despre rambursări sau aveți nevoie de ajutor, contactați-ne la contact@rediacc.com <mailto:contact@rediacc.com>.

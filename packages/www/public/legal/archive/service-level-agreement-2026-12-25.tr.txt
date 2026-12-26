@@ -1,0 +1,59 @@
+Hizmet Seviyesi Sözleşmesi
+Yürürlük Tarihi: 28 Ocak 2027
+
+1. Kapsam
+
+Bu Hizmet Seviyesi Sözleşmesi ("SLA"), Rediacc OÜ ("Rediacc") ile ücretli Aboneliği olan Müşteriler (Sipariş Formu başka koşullar belirlemedikçe Professional, Business veya Enterprise) arasındaki Hizmet Koşullarının <https://www.rediacc.com/tr/terms-of-service> parçasıdır. Ücretsiz Lisans, Ücretsiz plan, Enterprise test lisansı veya deneysel özellikler için geçerli değildir. Bu SLA İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.
+
+SLA, Müşterinin bölgesindeki hesap portalının ve hesap API'sinin erişilebilirliğini ("Kapsanan Hizmet") kapsar. Müşterinin Makinelerini, Depolarını, ağlarını veya bunlarda çalışan Şirket İçi Yazılımı asla kapsamaz; bunlar Kapsanan Hizmetten bağımsız çalışır: Kapsanan Hizmet kullanılamazken çalışan Depolar çalışmaya devam eder. Barındırılan Hizmetler ticari açıdan makul çaba gösterilerek sunulur ancak Kapsanan Hizmetin parçası değildir. Kendinizin barındırdığı bir hesap sunucusu Kapsanan Hizmetin parçası değildir. Yalnızca böyle bir sunucu kullanıyorsanız Hizmet Kredisi yoktur. Yapay Zekâ Asistanı, Rediacc AI ve yapay zekâ modellerinin sağlayıcıları Kapsanan Hizmetin parçası değildir. Bu SLA, bir yapay zekânın yanıt verip vermeyeceği, ne kadar hızlı veya ne kadar doğru yanıt vereceği konusunda hiçbir söz vermez. Hesap portalının kendisi kullanılamıyorsa bu, Bölüm 2'de tanımlandığı şekliyle Kesintidir.
+
+2. Tanımlar
+
+- "İş saatleri" ve "iş günleri", Hizmet Koşulları Bölüm 1'deki anlamı taşır.
+- "Kesinti", Kapsanan Hizmetin, Rediacc'ın izlemesiyle ölçüldüğü üzere geçerli isteklerin en az yüzde beşine sunucu hatası döndürdüğü veya yanıt vermediği, en az beş (5) ardışık dakikalık bir dönem anlamına gelir.
+- "Barındırılan Hizmetler", Şirket İçi Yazılım ve Müşterinin Makinelerinde çalışan her şey hariç olmak üzere, Rediacc'ın kendi altyapısında işlettiği konsol ve yedekleme depolaması anlamına gelir.
+- "Aylık Çalışma Süresi Yüzdesi", bir takvim ayındaki toplam dakikadan Kesinti dakikalarının çıkarılması ve sonucun o aydaki toplam dakikaya bölünmesi anlamına gelir; Bölüm 5'teki olayların dakikaları hariçtir.
+- "Aylık Ücret", etkilenen ay için Abonelik adına ödenen ücret anlamına gelir (yıllık faturalandırmada yıllık ücretin on ikide biri).
+- "Hizmet Kredisi", Aylık Ücretin yüzdesi olarak hesaplanan ve gelecekteki ücretlere mahsup edilen kredi anlamına gelir.
+
+3. Erişilebilirlik Taahhüdü
+
+Rediacc, Kapsanan Hizmetin en az %99,5 Aylık Çalışma Süresi Yüzdesiyle erişilebilir olması için ticari olarak makul çabayı gösterir.
+
+4. Hizmet Kredileri
+
+Aylık Çalışma Süresi Yüzdesi taahhüdün altına düşerse Müşteri aşağıdaki Hizmet Kredisini almaya hak kazanır:
+
+- %99,5'in altında ancak en az %99,0: Aylık Ücretin %10'u
+- %99,0'ın altında: Aylık Ücretin %25'i
+
+Bir ay için toplam Hizmet Kredileri Aylık Ücretin %25'ini aşmaz. Hizmet Kredileri gelecekteki faturalara mahsup edilir. Birlikte bir faturayı en fazla yarısı kadar azaltırlar; kalanı sonraki faturalara geçer. Gelecekteki ücretlerden yapılan bir indirimdir, nakit değeri yoktur, para olarak ödenmez ve devredilemez. Abonelik, açık bir Hizmet Kredisi varken sona ererse Aboneliği, kredinin son fiyatınız üzerinden karşıladığı gün sayısı kadar ücretsiz uzatırız. Bunu reddedebilirsiniz. Bu süre, ödediğiniz hizmetin bir parçasıdır.
+
+5. İstisnalar
+
+Kesinti, şunlardan kaynaklanan erişilemezliği içermez:
+
+- en az kırk sekiz (48) saat önceden duyurulan, ayda dört (4) saate kadar planlı bakım
+- bir güvenlik açığını veya aktif bir saldırıyı gidermek için gereken acil bakım
+- internetin veya üçüncü taraf ağların arızaları ile Kapsanan Hizmetin üzerinde çalıştığı altyapı, ağ ve bulut sağlayıcılarındaki geniş çaplı kesintiler dahil Rediacc'ın makul kontrolü dışındaki olaylar
+- Müşterinin Makineleri, ağları, yazılımı, yapılandırması veya kimlik bilgileri ya da Müşterinin veya Yetkili Kullanıcılarının herhangi bir eylemi veya ihmali
+- Hizmet Koşulları uyarınca askıya alma veya fesih ya da Kabul Edilebilir Kullanım Politikasını ihlal eden kullanım
+- deneysel özellikler veya Müşterinin Şirket İçi Yazılımın desteklenmeyen bir sürümünü kullanması
+
+Bu istisnalar yalnızca Aylık Çalışma Süresi Yüzdesinin ve Hizmet Kredilerinin hesaplanmasına uygulanır. Hizmet Koşulları Bölüm 18 ve 19 kapsamındaki haklarınızı sınırlamazlar. Bir istisnanın geçerli olduğunu bizim kanıtlamamız gerekir.
+
+6. Hizmet Kredisi Talep Etme
+
+Hizmet Kredisi almak için Müşteri, etkilenen ayın bitiminden sonraki altmış (60) gün içinde, Kesintinin tarih ve saatlerini ve etkilenen istekleri belirterek "SLA credit" konusuyla contact@rediacc.com <mailto:contact@rediacc.com> adresine bir talep göndermelidir. Rediacc, izlemesine dayanarak talebi otuz (30) gün içinde onaylar veya reddeder. Hizmet Kredilerini gecikmiş ücretlerle takas edebiliriz. Bölüm 7'deki haklar bu talebe bağlı değildir.
+
+7. Diğer haklar
+
+Hizmet Kredisi, sağlanamayan erişilebilirlik için ücretten yapılan sabit bir indirimdir. Aynı olay nedeniyle yapılacak her ek indirimden ve tazminattan mahsup edilir. Yasadan ve Hizmet Koşulları Bölüm 18, 19 ve 21'den doğan diğer haklarınız saklıdır. Aylık Çalışma Süresi Yüzdesi art arda üç (3) ay %99,0'ın altına düşerse Aboneliği metin biçiminde feshedebilirsiniz; sona ermeden sonraki süre için ödenen ücretleri iade ederiz. Bu, İade Politikası <https://www.rediacc.com/tr/refund-policy> Bölüm 2.2 uyarınca kesintisiz 48 saatten uzun süren bir kesinti için verilen krediyi etkilemez: Aynı kesinti için Müşteri ikisini birden değil, iki krediden yüksek olanı alır.
+
+8. Bu SLA'nın Kaynağı
+
+Bu SLA'nın bazı bölümleri, Common Paper, Inc. tarafından Creative Commons Attribution 4.0 International lisansı (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>) altında yayımlanan Common Paper Service Level Agreement Standard Terms Version 2.0'dan (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>) uyarlanmıştır. Metin değiştirilmiştir: yeniden yapılandırılmış, kısaltılmış ve Hizmetlere uyarlanmıştır. Common Paper, Inc. bu SLA'yı onaylamaz.
+
+Sorularınız mı var?
+
+Bu Hizmet Seviyesi Sözleşmesi hakkındaki sorularınız veya Hizmet Kredisi talep etmek için bize contact@rediacc.com <mailto:contact@rediacc.com> adresinden ulaşın.

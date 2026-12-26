@@ -1,0 +1,59 @@
+Umowa o poziomie usług
+Data wejścia w życie: 28 stycznia 2027
+
+1. Zakres
+
+Niniejsza Umowa o poziomie usług („SLA”) stanowi część Regulaminu <https://www.rediacc.com/pl/terms-of-service> obowiązującego między spółką Rediacc OÜ („Rediacc”) a Klientami z płatną Subskrypcją (Professional, Business lub Enterprise, chyba że Formularz Zamówienia określa inne warunki). Nie ma zastosowania do licencji Free, planu Free, licencji testowej Enterprise ani do funkcji eksperymentalnych. Niniejszą SLA sporządzono w języku angielskim. Tłumaczenia służą wyłącznie wygodzie. Jeżeli tłumaczenie różni się od wersji angielskiej, rozstrzyga wersja angielska.
+
+SLA obejmuje dostępność portalu konta i API konta w regionie Klienta („Usługa Objęta SLA”). Nigdy nie obejmuje Maszyn Klienta, Repozytoriów, sieci ani działającego na nich Oprogramowania On-Premise, które działają niezależnie od Usługi Objętej SLA: uruchomione Repozytoria działają dalej, gdy Usługa Objęta SLA jest niedostępna. Usługi Hostowane są świadczone z dołożeniem gospodarczo uzasadnionych starań, ale nie są częścią Usługi Objętej SLA. Serwer kont, który hostują Państwo sami, nie jest częścią Usługi Objętej SLA. Jeżeli korzystają Państwo wyłącznie z takiego serwera, Rekompensaty w Usługach nie przysługują. Asystent AI, Rediacc AI i dostawcy modeli AI nie są częścią Usługi Objętej SLA. Niniejsza SLA niczego nie obiecuje co do tego, czy, jak szybko i jak poprawnie AI odpowiada. Jeżeli sam portal konta jest niedostępny, stanowi to Przestój w rozumieniu punktu 2.
+
+2. Definicje
+
+- „Godziny pracy” i „dni robocze” mają znaczenie nadane im w punkcie 1 Regulaminu.
+- „Przestój” oznacza okres co najmniej pięciu (5) kolejnych minut, w którym Usługa Objęta SLA zwraca błędy serwera na co najmniej pięć procent prawidłowych żądań lub na nie nie odpowiada, według pomiarów monitoringu Rediacc.
+- „Usługi Hostowane” oznaczają konsolę i magazyn kopii, które Rediacc obsługuje we własnej infrastrukturze, z wyłączeniem Oprogramowania On-Premise i wszystkiego, co działa na Maszynach Klienta.
+- „Miesięczny Procent Dostępności” oznacza łączną liczbę minut w miesiącu kalendarzowym pomniejszoną o minuty Przestoju i podzieloną przez łączną liczbę minut w tym miesiącu, z wyłączeniem minut przypadających na zdarzenia z punktu 5.
+- „Opłata Miesięczna” oznacza opłatę zapłaconą za Subskrypcję za miesiąc, którego sprawa dotyczy (przy rozliczeniu rocznym jedną dwunastą opłaty rocznej).
+- „Rekompensata w Usługach” oznacza uznanie obliczone jako procent Opłaty Miesięcznej, zaliczane na poczet przyszłych opłat.
+
+3. Zobowiązanie do dostępności
+
+Rediacc dołoży gospodarczo uzasadnionych starań, aby Usługa Objęta SLA była dostępna z Miesięcznym Procentem Dostępności wynoszącym co najmniej 99,5%.
+
+4. Rekompensaty w Usługach
+
+Jeżeli Miesięczny Procent Dostępności spadnie poniżej zobowiązania, Klient jest uprawniony do następującej Rekompensaty w Usługach:
+
+- poniżej 99,5%, ale co najmniej 99,0%: 10% Opłaty Miesięcznej
+- poniżej 99,0%: 25% Opłaty Miesięcznej
+
+Łączne Rekompensaty w Usługach za dany miesiąc nie przekroczą 25% Opłaty Miesięcznej. Rekompensaty w Usługach są zaliczane na poczet przyszłych faktur. Łącznie obniżają jedną fakturę najwyżej o połowę; reszta przechodzi na kolejne faktury. Stanowią obniżenie przyszłych opłat, nie mają wartości pieniężnej, nie są wypłacane w pieniądzach i nie można ich przenieść. Jeżeli Subskrypcja kończy się, gdy Rekompensata w Usługach nie została jeszcze wykorzystana, przedłużamy Subskrypcję bezpłatnie o liczbę dni, którą ta rekompensata pokrywa według ostatniej ceny dla Państwa. Mogą Państwo z tego zrezygnować. Ten czas jest częścią usługi, za którą Państwo zapłacili.
+
+5. Wyłączenia
+
+Przestój nie obejmuje niedostępności spowodowanej przez:
+
+- planowaną konserwację zapowiedzianą z co najmniej czterdziestoośmiogodzinnym (48 godzin) wyprzedzeniem, do czterech (4) godzin miesięcznie
+- konserwację awaryjną potrzebną do usunięcia luki w zabezpieczeniach lub reakcji na trwający atak
+- zdarzenia pozostające poza rozsądną kontrolą Rediacc, w tym awarie internetu lub sieci osób trzecich oraz rozległe awarie u dostawców infrastruktury, sieci i chmury, z których korzysta Usługa Objęta SLA
+- Maszyny, sieci, oprogramowanie, konfigurację lub dane uwierzytelniające Klienta albo jakiekolwiek działanie lub zaniechanie Klienta lub jego Uprawnionych Użytkowników
+- zawieszenie lub wypowiedzenie na podstawie Regulaminu albo korzystanie z naruszeniem Zasad dopuszczalnego użytkowania
+- funkcje eksperymentalne albo korzystanie przez Klienta z nieobsługiwanej wersji Oprogramowania On-Premise
+
+Niniejsze wyłączenia mają zastosowanie tylko do obliczania Miesięcznego Procentu Dostępności i Rekompensat w Usługach. Nie ograniczają Państwa praw wynikających z punktów 18 i 19 Regulaminu. To my musimy wykazać, że dane wyłączenie ma zastosowanie.
+
+6. Składanie wniosku o przyznanie Rekompensaty w Usługach
+
+Aby otrzymać Rekompensatę w Usługach, Klient musi wysłać wniosek na adres contact@rediacc.com <mailto:contact@rediacc.com> z tematem „SLA credit” w terminie sześćdziesięciu (60) dni od końca miesiąca, którego sprawa dotyczy, podając daty i godziny Przestoju oraz żądania, których dotyczył. Rediacc potwierdza lub odrzuca wniosek na podstawie swojego monitoringu w terminie trzydziestu (30) dni. Możemy potrącać Rekompensaty w Usługach z przeterminowanymi opłatami. Prawa z punktu 7 nie zależą od tego wniosku.
+
+7. Inne prawa
+
+Rekompensata w Usługach to stała obniżka opłaty z powodu niedotrzymanej dostępności. Odlicza się ją od każdej dalszej obniżki oraz od odszkodowania za to samo zdarzenie. Pozostałe prawa przysługujące Państwu na mocy przepisów prawa oraz punktów 18, 19 i 21 Regulaminu pozostają w mocy. Jeżeli Miesięczny Procent Dostępności spadnie poniżej 99,0% w trzech (3) kolejnych miesiącach, mogą Państwo wypowiedzieć Subskrypcję w formie dokumentowej, a my zwrócimy opłaty zapłacone za czas po jej zakończeniu. Nie wpływa to na uznanie za awarię trwającą dłużej niż 48 kolejnych godzin na podstawie punktu 2.2 Zasad zwrotu płatności <https://www.rediacc.com/pl/refund-policy>: za tę samą awarię Klient otrzymuje wyższe z tych dwóch uznań, a nie oba.
+
+8. Źródło niniejszej SLA
+
+Części niniejszej SLA zaadaptowano z dokumentu Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), opublikowanego przez Common Paper, Inc. na licencji Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Tekst został zmieniony: nadano mu nową strukturę, skrócono go i dostosowano do Usług. Common Paper, Inc. nie popiera niniejszej SLA.
+
+Pytania?
+
+W razie pytań dotyczących niniejszej Umowy o poziomie usług lub w celu złożenia wniosku o przyznanie Rekompensaty w Usługach prosimy o kontakt pod adresem contact@rediacc.com <mailto:contact@rediacc.com>.

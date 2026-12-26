@@ -31,6 +31,8 @@ This Order Form is entered into under, and incorporates by reference, the follow
 | Acceptable Use Policy | https://www.rediacc.com/en/acceptable-use-policy | |
 | Refund Policy | https://www.rediacc.com/en/refund-policy | |
 
+The documents in this list are attached to this Order Form, each in the version recorded above.
+
 Order of precedence: this Order Form, then the Enterprise Software License, then the Terms of Service. The English version of every document governs.
 
 ## 3. Subscription

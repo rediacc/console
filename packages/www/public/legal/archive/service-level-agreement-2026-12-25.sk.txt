@@ -1,0 +1,59 @@
+Dohoda o úrovni služieb
+Dátum účinnosti: 28. januára 2027
+
+1. Rozsah pôsobnosti
+
+Táto Dohoda o úrovni služieb („SLA“) je súčasťou Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service> medzi spoločnosťou Rediacc OÜ („Rediacc“) a Zákazníkmi s plateným Predplatným (Professional, Business alebo Enterprise, ak Objednávkový formulár neurčuje iné podmienky). Nevzťahuje sa na licenciu Free, balík Free, skúšobnú licenciu Enterprise ani na experimentálne funkcie. Táto SLA je napísaná v angličtine. Preklady slúžia len na uľahčenie. Ak sa preklad líši od anglického znenia, rozhoduje anglické znenie.
+
+SLA sa vzťahuje na dostupnosť portálu účtu a API účtu v regióne Zákazníka („Pokrytá služba“). Nikdy sa nevzťahuje na Stroje, Repozitáre ani siete Zákazníka, ani na Softvér on-premise, ktorý na nich beží. Tie fungujú nezávisle od Pokrytej služby: bežiace Repozitáre fungujú ďalej, aj keď je Pokrytá služba nedostupná. Hosťované služby poskytujeme s vynaložením obchodne primeraného úsilia, ale nie sú súčasťou Pokrytej služby. Server účtov, ktorý prevádzkujete sami, nie je súčasťou Pokrytej služby. Ak používate len takýto server, nevznikajú žiadne Kredity za služby. AI asistent, Rediacc AI a poskytovatelia modelov AI nie sú súčasťou Pokrytej služby. Táto SLA nesľubuje nič o tom, či, ako rýchlo a ako správne AI odpovie. Ak je nedostupný samotný portál účtu, ide o Výpadok, ako je vymedzený v bode 2.
+
+2. Vymedzenie pojmov
+
+- „Pracovné hodiny“ a „pracovné dni“ majú význam uvedený v bode 1 Obchodných podmienok.
+- „Výpadok“ je obdobie najmenej piatich (5) po sebe idúcich minút, počas ktorých Pokrytá služba vracia chyby servera na najmenej päť percent platných požiadaviek alebo na ne neodpovedá, podľa merania monitorovacieho systému spoločnosti Rediacc.
+- „Hosťované služby“ sú konzola a úložisko záloh, ktoré Rediacc prevádzkuje na vlastnej infraštruktúre, s výnimkou Softvéru on-premise a všetkého, čo beží na Strojoch Zákazníka.
+- „Mesačná dostupnosť v percentách“ je celkový počet minút v kalendárnom mesiaci mínus minúty Výpadku, vydelený celkovým počtom minút v tomto mesiaci, pričom sa nezapočítavajú minúty udalostí uvedených v bode 5.
+- „Mesačný poplatok“ je poplatok zaplatený za Predplatné za dotknutý mesiac (pri ročnej fakturácii jedna dvanástina ročného poplatku).
+- „Kredit za služby“ je kredit vypočítaný ako percento z Mesačného poplatku, ktorý sa započítava voči budúcim poplatkom.
+
+3. Záväzok dostupnosti
+
+Rediacc vynaloží obchodne primerané úsilie, aby bola Pokrytá služba dostupná s Mesačnou dostupnosťou v percentách najmenej 99,5 %.
+
+4. Kredity za služby
+
+Ak Mesačná dostupnosť v percentách klesne pod záväzok, Zákazník má nárok na tento Kredit za služby:
+
+- menej ako 99,5 %, ale najmenej 99,0 %: 10 % z Mesačného poplatku
+- menej ako 99,0 %: 25 % z Mesačného poplatku
+
+Kredity za služby za jeden mesiac spolu nepresiahnu 25 % z Mesačného poplatku. Kredity za služby sa uplatnia na budúce faktúry. Spolu znížia jednu faktúru najviac o polovicu. Zvyšok sa presunie na nasledujúce faktúry. Sú znížením budúcich poplatkov, nemajú peňažnú hodnotu, nevyplácajú sa v peniazoch a nedajú sa previesť. Ak sa Predplatné skončí a Kredit za služby ešte nie je využitý, predĺžime Predplatné bezplatne o dni, ktoré tento kredit pokryje pri vašej poslednej cene. Môžete to odmietnuť. Tento čas je súčasťou služby, ktorú ste si zaplatili.
+
+5. Výnimky
+
+Do Výpadku sa nezapočítava nedostupnosť spôsobená:
+
+- plánovanou údržbou oznámenou aspoň štyridsaťosem (48) hodín vopred, najviac štyri (4) hodiny mesačne
+- mimoriadnou údržbou potrebnou na riešenie bezpečnostnej zraniteľnosti alebo prebiehajúceho útoku
+- udalosťami mimo primeranej kontroly spoločnosti Rediacc vrátane zlyhaní internetu alebo sietí tretích strán a rozsiahlych výpadkov poskytovateľov infraštruktúry, siete a cloudu, na ktorých Pokrytá služba beží
+- Strojmi, sieťami, softvérom, konfiguráciou alebo prihlasovacími údajmi Zákazníka, alebo akýmkoľvek konaním či opomenutím Zákazníka alebo jeho Oprávnených používateľov
+- pozastavením alebo ukončením podľa Obchodných podmienok, alebo používaním v rozpore so Zásadami prijateľného používania
+- experimentálnymi funkciami alebo tým, že Zákazník používa nepodporovanú verziu Softvéru on-premise
+
+Tieto výnimky platia len pre výpočet Mesačnej dostupnosti v percentách a Kreditov za služby. Neobmedzujú vaše práva podľa bodov 18 a 19 Obchodných podmienok. To, že sa výnimka uplatňuje, musíme preukázať my.
+
+6. Uplatnenie Kreditu za služby
+
+Ak chce Zákazník dostať Kredit za služby, musí do šesťdesiatich (60) dní po skončení dotknutého mesiaca poslať žiadosť na contact@rediacc.com <mailto:contact@rediacc.com> s predmetom „SLA credit“, v ktorej uvedie dátumy a časy Výpadku a dotknuté požiadavky. Rediacc žiadosť na základe svojho monitorovania do tridsiatich (30) dní potvrdí alebo zamietne. Kredity za služby môžeme započítať voči poplatkom po splatnosti. Práva uvedené v bode 7 od tejto žiadosti nezávisia.
+
+7. Ďalšie práva
+
+Kredit za služby je pevné zníženie poplatku za nedodržanú dostupnosť. Odpočítava sa od každého ďalšieho zníženia a od náhrady škody za tú istú udalosť. Vaše ostatné práva podľa zákona a podľa bodov 18, 19 a 21 Obchodných podmienok zostávajú zachované. Ak Mesačná dostupnosť v percentách klesne pod 99,0 % v troch (3) po sebe idúcich mesiacoch, môžete Predplatné ukončiť v textovej podobe a my vrátime poplatky zaplatené za čas po skončení. Nedotýka sa to kreditu za výpadok dlhší ako 48 po sebe idúcich hodín podľa bodu 2.2 Zásad vrátenia platieb <https://www.rediacc.com/sk/refund-policy>: za ten istý výpadok dostane Zákazník vyšší z týchto dvoch kreditov, nie oba.
+
+8. Zdroj tejto SLA
+
+Časti tejto SLA sú upravené z dokumentu Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), ktorý spoločnosť Common Paper, Inc. zverejnila pod licenciou Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Text bol zmenený: má inú štruktúru, je skrátený a prispôsobený Službám. Spoločnosť Common Paper, Inc. túto SLA neschvaľuje.
+
+Máte otázky?
+
+S otázkami k tejto Dohode o úrovni služieb alebo na uplatnenie Kreditu za služby nás kontaktujte na contact@rediacc.com <mailto:contact@rediacc.com>.

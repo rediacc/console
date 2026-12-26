@@ -1,0 +1,67 @@
+Priimtino naudojimo politika
+Įsigaliojimo data: 2027 m. sausio 28 d.
+
+1. Taikymo sritis
+
+Ši Priimtino naudojimo politika („Politika“) taikoma visiems, kurie naudojasi Rediacc OÜ („Rediacc“) Paslaugomis, įskaitant CLI, Renet Agent, paskyros portalą, API, debesijoje veikiančią atsarginių kopijų duomenų saugyklą ir Nemokamą licenciją. Ji yra Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> dalis, ir ten apibrėžtos sąvokos čia turi tą pačią reikšmę. Ši Politika parašyta anglų kalba. Vertimai pateikiami tik patogumui. Jei vertimas skiriasi nuo versijos anglų kalba, pirmenybė teikiama versijai anglų kalba.
+
+Saugyklos veikia Įrenginiuose, kurių Rediacc nevaldo. Ši Politika vis tiek taikoma tam, kas įdiegiama naudojant Paslaugas, o Klientas atsako už kiekvieną Įgaliotąjį naudotoją ir kiekvieną savo automatizavimo priemonę, veikiančius pagal jo Paskyrą ar jo Įrenginiuose. DI asistentui taikomas Paslaugų teikimo sąlygų 12 skyrius.
+
+2. Draudžiamas turinys
+
+Paslaugomis draudžiama saugoti, laikyti, platinti ar tvarkyti:
+
+- seksualinės prievartos prieš vaikus medžiagą arba turinį, kuriuo nepilnamečiai seksualiai išnaudojami ar jiems keliamas pavojus
+- turinį, kuriuo pažeidžiamos ar neteisėtai pasisavinamos kitų asmenų intelektinės nuosavybės, privatumo ar kitos teisės
+- kenkimo programas, išpirkos programas, šnipinėjimo programas, botnetų valdiklius ar kitą kodą, skirtą kenkti sistemoms ar duomenims
+- turinį, kuris neteisėtas ten, kur jis laikomas ar pasiekiamas, įskaitant teroristinį turinį ir neteisėtą neapykantą kurstančią kalbą
+- be teisėto pagrindo tvarkomus asmens duomenis
+
+3. Draudžiama veikla
+
+Paslaugomis draudžiama naudotis, kad:
+
+- būtų gauta ar mėginama gauti neteisėtą prieigą prie bet kokios sistemos, tinklo, paskyros ar duomenų, įskaitant priklausančius Rediacc
+- būtų skenuojama, zonduojama, atliekami įsilaužimo ar apkrovos testai su Rediacc infrastruktūra be išankstinio rašytinio Rediacc leidimo
+- būtų vykdomos ar palengvinamos paslaugos trikdymo atakos arba piktnaudžiavimui eksploatuojami atviri tarpiniai serveriai, atviros pašto perdavimo stotys ar anonimizavimo paslaugos
+- būtų siunčiami neprašyti masiniai pranešimai (brukalas), vykdomos duomenų viliojimo atakos ar sukčiaujama
+- Platformoje ar debesijoje veikiančioje atsarginių kopijų duomenų saugykloje būtų kasama kriptovaliuta
+- būtų apsimetama bet kuriuo asmeniu ar subjektu arba klaidingai nurodomas ryšys su kuo nors
+- būtų pažeidžiami eksporto kontrolės ar sankcijų teisės aktai
+- būtų pažeidžiami bet kokie taikytini įstatymai ar kiti teisės aktai
+- DI asistentas būtų paverstas didelės rizikos DI sistema, kaip ji suprantama ES Dirbtinio intelekto akte (Reglamente (ES) 2024/1689), arba naudojamas tokiam tikslui, pavyzdžiui, kaip ypatingos svarbos infrastruktūros saugos komponentas arba medicinos priemonei ar sistemai, nuo kurios tiesiogiai priklauso žmogaus gyvybė, valdyti. Įprastas serverių administravimas leidžiamas, taip pat ligoninei ar tokios infrastruktūros operatoriui
+- DI asistentas spręstų dėl asmens darbo, kredito, mokslo, draudimo ar viešosios išmokos. Įprastas serverių ir naudotojų paskyrų administravimas leidžiamas
+- būtų apeinami DI asistento klausimai, ribos ar politikos arba jis būtų priverstas pats atsakyti į savo prašymus patvirtinti
+- Rediacc AI būtų naudojamas pažeidžiant modelį teikiančios įmonės naudojimo taisykles. Tekste, kurį priimate prieš pirmą kartą naudodamiesi Rediacc AI, yra nuoroda į šias taisykles
+- DI asistentas būtų naudojamas su saugyklomis, kurių žurnaluose ar failuose yra specialių kategorijų asmens duomenų (pavyzdžiui, sveikatos duomenų) arba profesine paslaptimi saugomos informacijos, nebent dėl to sutikome raštu. Rediacc AI atveju išimčių nėra
+
+4. Piktnaudžiavimas Platforma ir nemokamais planais
+
+Draudžiama:
+
+- apeiti ar mėginti apeiti licencijų tikrinimą, Įrenginių ribas, užklausų dažnio ribas, dydžio ribas ar kitas technines ribas
+- gauti daug Nemokamų licencijų ar Paskyrų keičiant tinklo adresus ar Įrenginių identifikatorius arba kitais būdais, skirtais išvengti Nemokamos licencijos ribų
+- trikdyti Platformą ar nepagrįstai ją apkrauti arba naudotis ja taip, kad kitiems pablogėtų paslauga
+- be išankstinio rašytinio Rediacc sutikimo perparduoti, platinti toliau ar siūlyti Paslaugas trečiosioms šalims kaip valdomą paslaugą
+- dalytis Paskyros prisijungimo duomenimis ar API žetonais su asmenimis, kurie nėra Paskyros Įgaliotieji naudotojai
+- grasinti mūsų darbuotojams smurtu ar kita didele žala arba po įspėjimo vėl prie jų priekabiauti ar juos šiurkščiai įžeidinėti. Po įžeidimo Rediacc pirmiausia tik apriboja bendravimo būdą, pavyzdžiui, iki el. pašto, ir dėl to nesustabdo mokamos paslaugos. Skundas, kritika, blogas atsiliepimas ar teisinis reikalavimas nėra nė vienas iš šių dalykų
+
+5. Saugumo tyrimai
+
+Sąžiningi saugumo tyrimai yra laukiami, kai apie juos pranešama adresu contact@rediacc.com <mailto:contact@rediacc.com> su tema „Security“, kai jais nepažeidžiamas privatumas, nesunaikinami duomenys ir nepablogėja paslauga, ir kai jie apsiriboja tyrėjui priklausančiomis Paskyromis ir Įrenginiais. Rediacc nesiima veiksmų dėl tyrimų, kuriais laikomasi šių sąlygų.
+
+6. Pranešimas apie pažeidimus
+
+Apie įtariamus šios Politikos pažeidimus galima pranešti adresu contact@rediacc.com <mailto:contact@rediacc.com> su tema „Abuse“. Skundams dėl autorių teisių taikoma tvarka, nustatyta Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> skyriuje apie skundus dėl autorių teisių. Pranešimai apie neteisėtą turinį nagrinėjami pagal ES Skaitmeninių paslaugų aktą, kai jis taikomas.
+
+7. Vykdymo užtikrinimas
+
+Rediacc gali tirti įtariamus pažeidimus. Priemonės yra įspėjimas, turinio pašalinimas iš Platformos, sustabdymas arba sutarties nutraukimas ir pranešimas kompetentingoms institucijoms apie neteisėtą veiklą. Pranešimas, sąlygos, kas veikia toliau ir kaip galite prieštarauti, nustatyta tik Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> 21 skyriuje. Jei Rediacc imasi veiksmų dėl jūsų turinio, ji nurodo, kam priemonė taikoma ir kiek laiko, faktus, ar priimant sprendimą dalyvavo programa, taisyklę ar įstatymą ir kaip galite prieštarauti. Tai gaunate vėliausiai tada, kai priemonė pradedama taikyti, nebent įstatymas tai draudžia.
+
+8. Šios politikos pakeitimai
+
+Rediacc gali atnaujinti šią Politiką pagal keitimo procedūrą, nustatytą Paslaugų teikimo sąlygose <https://www.rediacc.com/lt/terms-of-service>.
+
+Turite klausimų?
+
+Jei turite klausimų apie šią Priimtino naudojimo politiką arba norite pranešti apie piktnaudžiavimą, rašykite mums adresu contact@rediacc.com <mailto:contact@rediacc.com>.

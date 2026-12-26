@@ -6,6 +6,7 @@
     "`releaseDay` is the day of the release that publishes the version. rediacc_ci.release.legal_dates writes it, never the author of a text. A material version without it is a draft: no server mails it, and rediacc_ci.release.legal_notice refuses to publish it. The versions of 2026-11-11 were public before the field existed and carry their own day.",
     "The first version of `refund-policy` is the text the website showed since release v1.2.7 (2026-07-21) under the date February 1, 2025. It was rendered afterwards from the tag v4.0.1. It is not material, because its archive changed nothing for anybody.",
     "Declare a version without `sha256`: `npx tsx scripts/gen/gen-legal.ts --write` archives its canonical text under packages/www/public/legal/archive/ and fills the hash. An archive is immutable, and check:ci-terms-version holds the text, this file, the archives and the generated modules in step.",
+    "`translations` holds the hashes of the archived translations of a version. The parts of the Terms (section 2) have the languages of the Terms, because the confirmation of an order carries them together, in the language that the law of the customer asks for.",
     "`consent.usOptOut` (agent/plans/PLAN-terms-region-notice.md Design 1) switches the opt-out sentence of the US web notice: false renders {{OPT_OUT_SENTENCE}} empty, true renders a sentence break plus legal.consent.usOptOutSentence, which every locale must then carry. It is read at build time, so the stored notice and its sha256 always match a generated text."
   ],
   "consent": {
@@ -220,7 +221,23 @@
           "version": "2026-12-25",
           "effective": "2027-01-28",
           "material": true,
-          "sha256": "b4fea6bfd0c7191ccca2931358d6f50a9d57c44142cdd1c34101a4178701e0d3"
+          "sha256": "b4fea6bfd0c7191ccca2931358d6f50a9d57c44142cdd1c34101a4178701e0d3",
+          "translations": {
+            "ar": "f11242dedb456a05b77399a3097271eb0113a9867b4e13001d4662733a3192c4",
+            "bg": "934f789745e130936459d9cc12b5124113bc52281f22144ee87e91b272b0fee2",
+            "el": "9dae24869bf89fa30cb4d7a4f8102966eb2e5e9b9095fee9745095e75bac1283",
+            "es": "e4bab95bd4459b9b680cf58f95984514404d42eeefdcdbe93b997a1060317158",
+            "fr": "cd4ee8fb73306f1bcf5c2a8cc747456e024dce01b425c8527fe4027bb4a89362",
+            "id": "9f4fdaa959a55172d462ce49810d0a4717142c6dd63f9770ea23d4d62abd9cd4",
+            "lt": "1952103cd75fd819a6c8aa89571a9e8ab4fe163224a1ffac55ccbd88754b6e2e",
+            "lv": "1e4fe302cd3af85f430bd1f5d4de110be23bef2203360e5e6ddc9d08dc48c076",
+            "pl": "73c201756b1d12fe0f1e0b3dd98e921866e3e95338208168535e346897ce3f83",
+            "pt": "6f59918215f825f82506c90684b9d39b0fb7eee17aa48a8959e5ef0edb7f2b59",
+            "ro": "b34ce5cfafe25fc70d4801206fc0f1d6a8f3be55b4aa96e76f3b2ee4ee3cdef5",
+            "sk": "d1a8bfe8e965c833d15bf0a6526e9a23899b7cdcbeb4bb91f9941c24ec7fcc80",
+            "sl": "174c36c80ee50630e7a3c647da407399ccb01fab003e96cd95cf672567eb8c15",
+            "tr": "d0044bf47a4e200def571f1fb82cc015e94d87f8d02e5ba0819b5f77044a9eea"
+          }
         }
       ]
     },
@@ -269,7 +286,23 @@
           "version": "2026-12-25",
           "effective": "2027-01-28",
           "material": true,
-          "sha256": "deb96c7a79a50936c74e795a6f28f6f60e75a2e17c0cb5ab78f538935b4c3a8b"
+          "sha256": "deb96c7a79a50936c74e795a6f28f6f60e75a2e17c0cb5ab78f538935b4c3a8b",
+          "translations": {
+            "ar": "cc59c10edf21989e1fd030773f298e7327674ff831bb59212e0f3326dda12c66",
+            "bg": "e3af5a2e970766e3dd5ddd51322247606783479b99b1b51ad5808c06f198cecd",
+            "el": "9fb929a5b2d4d8cd8f38c90ca896cadca3b746885e83a6e423358ae6d1a957ad",
+            "es": "0ba5e2c30f32eadb6ff3d7794e89f488c16012caf8899d76b1dad8fc6fe6b3ea",
+            "fr": "71abbd94d23b9faae1e03fbd83a6a471cec8b2c1194e4bc59ecb7ce9741af22c",
+            "id": "89d6fd187cfd638e42709945d0248f7699bc8843ec3db146f0c24a24ba6fe1a8",
+            "lt": "b50a172db995c1bb6444a14661bbd9757e059d62e4800c1cfd5e32c5def32c48",
+            "lv": "83fd2db5f399762eb187e2fef82ce0180b89455607fd80823286a20aa33f05d8",
+            "pl": "6f435a4fd65d502fd205c39e48436ae8a3ab1fd231e7484651b5c402e5c41101",
+            "pt": "f6ce3fcbcaf18c9612155988a1c574c38c890159bfc0f35848f939b252aea12a",
+            "ro": "8bbebef5ba1537d377c3e1e37ccdea5bb31b392fd6f9adf7ce0047c3246e3934",
+            "sk": "d9663d083df9b647845fe400c01d642c9afdcad006d5ad21ed8f48b90c0df29d",
+            "sl": "3e26f7b087ec9de71a6d4b5cc36c2440ca2ce945f26c383743e3edc35f623c9e",
+            "tr": "0de38c4e38e963a14b4c034d9ab7cb7120f83d8603f0c1f292436f32c1653791"
+          }
         }
       ]
     },
@@ -300,7 +333,23 @@
           "version": "2026-12-25",
           "effective": "2027-01-28",
           "material": true,
-          "sha256": "ca40680e166c51ae7a2200de81b0fb23c9a37dd70451ea6dee45e097b49068ed"
+          "sha256": "ca40680e166c51ae7a2200de81b0fb23c9a37dd70451ea6dee45e097b49068ed",
+          "translations": {
+            "ar": "dccb2b96446a4f6ca594c0a37e57275ef87098d2b2e6f574642dce333a8d6b68",
+            "bg": "4ce4f3a940b6df43fc3fa18ab0894f7a9e9635243f6006b34187d07dfcdebc16",
+            "el": "002ebc43d81962fc2119d999b81eb6033796fc1061edef92c2da0eaac7ea1857",
+            "es": "90537a636fa9b000f61012c4da57c40a9c99bf7c4c613deda6d5384ea4780932",
+            "fr": "768f481f59675f092ebcf6682419b2346cf6a51585ad90a3e5ab55edcd45b231",
+            "id": "e319500b1dbcace1c65c8b27aad672ebca2969eeb2143a0cc3fc356077d86706",
+            "lt": "6509759451edbfdff63d652e73dac03dcc4ad5634b7b255794f5789f8477e34c",
+            "lv": "b543242136439798bb45e7805f848f22f8beb8a5e964fc8929554779758675b0",
+            "pl": "b09ec11d52ab8cb68c31a7102cd337f8c1bb3c082bc4d7173c75a4f5c53cb40c",
+            "pt": "b8045c5b7ef0da40ba10df248ced5dda451e14fb0dd0d8696f7665c86b19b7f9",
+            "ro": "3b20f6cd66b847f04cbe5fab323aaf3bbf7213472f52c288579939dd2b4a7878",
+            "sk": "4804746b64f48fa10b084e3faffc4c1266d04298eb61e686e5a27cbedba4446f",
+            "sl": "601bb63b67f892eda4c87ce7d2d699fea037c3be05ee78abeb888970e4a4305a",
+            "tr": "89e36f2352d4a49d764fc215b1c5fbcd5891d2e4b5a3d5662bd5d7dba499cc47"
+          }
         }
       ]
     },
@@ -337,7 +386,23 @@
           "version": "2026-12-25",
           "effective": "2027-01-28",
           "material": true,
-          "sha256": "d4ff0883c68d0940fb18128e9e5d19a99490c811c987420ad429191da80f4595"
+          "sha256": "d4ff0883c68d0940fb18128e9e5d19a99490c811c987420ad429191da80f4595",
+          "translations": {
+            "ar": "3bd5eb8898c6a3dcea3262e4d7efb6ea77bcc128d7a03ffc2f1dc4a96c904302",
+            "bg": "fb98db25bf1e20b7ed9030ea4c4be4f9cea2a46c08a91668e382a76c8169061d",
+            "el": "9d59e3d71c6a3139451436cff22c90497477c379266a6d7b8bb3cb72c172c101",
+            "es": "f0f099880c880b9ff863433ab9858b4637c613700405f83f7c2a9cbfcb3f07a6",
+            "fr": "867bcfbe53658c5318fc315639131ab316079ce6fb95e1ba6cc7dacba0ac0b22",
+            "id": "9621e04ea27dd85c3689824fe026d291c8dc5a003ddc743f5fad1225d867665d",
+            "lt": "27b89ed61106b625d8091b7ba7b902fc8d4b6642e7868238359905363b1db09d",
+            "lv": "741a66204ea26a09f38c1c956279645c2dd0890c376c9acc597661cb32ba5257",
+            "pl": "7717f476b8ff055b63c565191cd13dcf5255f7d3a4a43104fc76864b8eeb640e",
+            "pt": "b3171afa810f72d25b21a71ae95f36bc4b78b85bd9e4ea50a5397dd8d610cff1",
+            "ro": "5c7eb28f016642ba9768dcb21ba6ac6605135958afd3b4f3ab05f0a40b4f3649",
+            "sk": "fb0b03d59e684b0abbb511e55070fb2081c4a9a05aca5fe6f8000ff69b5532f3",
+            "sl": "4a7c15a9aa295e2004b454ee1fc65d7d29ecdc7c281d4a5607987d5ced65e4f4",
+            "tr": "ad62604b5b77efd2dcc87ae3e432e0dc7ecfe4879e4a10dd8a53d8cd2068396b"
+          }
         }
       ]
     },
@@ -356,7 +421,23 @@
           "version": "2026-12-26",
           "effective": "2027-01-28",
           "material": true,
-          "sha256": "27646f3100116b0dd3680a18c080c0625ab30aa5c5fdcad2699090cbdc0afd0f"
+          "sha256": "27646f3100116b0dd3680a18c080c0625ab30aa5c5fdcad2699090cbdc0afd0f",
+          "translations": {
+            "ar": "f5b43762420c4de78f253e83d91a66531ac22ec4bf198ffd58122d84ba4b9955",
+            "bg": "ed99c2f7c40c01fb611c6305800ec020602ef66a03b305aa71b39404cba9ab0c",
+            "el": "530b1b70ec2982fbfa8e44c416a124fd399095deccf55b4f340f628599dbb1e9",
+            "es": "99519b472e06622900082740921fbe4f28eedb104b67be372f749be7cfc93681",
+            "fr": "f3f3919860c297251dbfb08f03da8bc593f24fae9714f399e208c9a000ec3275",
+            "id": "4d96a626ada143d1a7162803ce1b5e277f2eb08aa1541e0dbcd85b005e6ea315",
+            "lt": "dc04c5d9fc9c88b7faae4b6885069b854b8addff7f382d87e305c40cabb58ecc",
+            "lv": "3d25f31d7aa42c0c5a5c1c08e6c6cbf17a65c1f660be90ed7f8b8901fa110174",
+            "pl": "213ac9214444a1d2c857932b20a772419e2c18a994791b0366c0ca6e2f65fbb0",
+            "pt": "8d67eee476f06343a27d5fa50681079ec9916a042c46e4440bfa3c211386d787",
+            "ro": "3ddc872336f03cfd7eeb559a42fb10b51e0aae51f7b47f0b81bf28faea64f72e",
+            "sk": "90f6185a5c80aae1f5394c77472748639e8181b3aaabc6d79acc3c0450384ed8",
+            "sl": "c3330449e134c67e6948e9513ae7d46deb6453986f23b3f3e26554ee9d2de293",
+            "tr": "744a94c9917059de78218d9e9f1e0974cb419ea5924e140a01f0fdbbb70050a0"
+          }
         }
       ]
     }

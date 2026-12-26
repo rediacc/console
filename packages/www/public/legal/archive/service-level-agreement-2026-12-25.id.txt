@@ -1,0 +1,59 @@
+Perjanjian Tingkat Layanan
+Tanggal berlaku: 28 Januari 2027
+
+1. Ruang Lingkup
+
+Perjanjian Tingkat Layanan ini (“SLA”) merupakan bagian dari Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service> antara Rediacc OÜ (“Rediacc”) dan Pelanggan dengan Langganan berbayar (Professional, Business, atau Enterprise, kecuali Formulir Pesanan menetapkan ketentuan lain). SLA ini tidak berlaku untuk lisensi gratis, paket Free, lisensi uji coba Enterprise, atau fitur eksperimental. SLA ini ditulis dalam bahasa Inggris. Terjemahan disediakan hanya untuk kemudahan. Jika suatu terjemahan berbeda dari versi bahasa Inggris, versi bahasa Inggris yang berlaku.
+
+SLA ini mencakup ketersediaan portal akun dan API akun di wilayah Pelanggan (“Layanan yang Dicakup”). SLA ini tidak pernah mencakup Mesin, Repositori, atau jaringan milik Pelanggan maupun Perangkat Lunak On-Premise yang berjalan di atasnya, yang beroperasi terlepas dari Layanan yang Dicakup: Repositori yang sedang berjalan tetap bekerja saat Layanan yang Dicakup tidak tersedia. Layanan yang Di-hosting disediakan dengan upaya yang wajar secara komersial, tetapi bukan bagian dari Layanan yang Dicakup. Server akun yang Anda hosting sendiri bukan bagian dari Layanan yang Dicakup. Jika Anda hanya memakai server seperti itu, tidak ada Kredit Layanan. Asisten AI, Rediacc AI, dan penyedia model AI bukan bagian dari Layanan yang Dicakup. SLA ini tidak menjanjikan apa pun tentang apakah, seberapa cepat, atau seberapa benar suatu AI menjawab. Jika portal akun itu sendiri tidak tersedia, itu adalah Waktu Henti sebagaimana didefinisikan dalam Bagian 2.
+
+2. Definisi
+
+- “Jam kerja” dan “hari kerja” memiliki arti yang diberikan dalam Bagian 1 Ketentuan Layanan.
+- “Waktu Henti” berarti periode paling sedikit lima (5) menit berturut-turut ketika Layanan yang Dicakup mengembalikan kesalahan server pada, atau tidak menjawab, paling sedikit lima persen permintaan yang valid, sebagaimana diukur oleh pemantauan Rediacc.
+- “Layanan yang Di-hosting” berarti konsol dan penyimpanan cadangan yang dioperasikan Rediacc di infrastrukturnya sendiri, tidak termasuk Perangkat Lunak On-Premise dan apa pun yang berjalan di Mesin Pelanggan.
+- “Persentase Uptime Bulanan” berarti jumlah menit dalam satu bulan kalender dikurangi menit Waktu Henti, dibagi dengan jumlah menit dalam bulan tersebut, tidak termasuk menit peristiwa dalam Bagian 5.
+- “Biaya Bulanan” berarti biaya yang dibayar untuk Langganan bagi bulan yang terdampak (untuk penagihan tahunan, seperdua belas dari biaya tahunan).
+- “Kredit Layanan” berarti kredit, yang dihitung sebagai persentase dari Biaya Bulanan dan diperhitungkan dengan biaya di masa mendatang.
+
+3. Komitmen Ketersediaan
+
+Rediacc akan melakukan upaya yang wajar secara komersial agar Layanan yang Dicakup tersedia dengan Persentase Uptime Bulanan paling sedikit 99,5%.
+
+4. Kredit Layanan
+
+Jika Persentase Uptime Bulanan turun di bawah komitmen, Pelanggan memenuhi syarat untuk Kredit Layanan berikut:
+
+- di bawah 99,5% tetapi paling sedikit 99,0%: 10% dari Biaya Bulanan
+- di bawah 99,0%: 25% dari Biaya Bulanan
+
+Jumlah Kredit Layanan untuk satu bulan tidak akan melebihi 25% dari Biaya Bulanan. Kredit Layanan diperhitungkan pada faktur berikutnya. Secara bersama-sama, kredit itu mengurangi satu faktur paling banyak setengahnya; sisanya dipindahkan ke faktur-faktur berikutnya. Kredit Layanan adalah pengurangan biaya di masa mendatang, tidak memiliki nilai tunai, tidak dibayarkan dalam bentuk uang, dan tidak dapat dialihkan. Jika Langganan berakhir saat masih ada Kredit Layanan yang terbuka, kami memperpanjang Langganan tanpa biaya selama jumlah hari yang dapat dibayar oleh kredit itu dengan harga terakhir Anda. Anda boleh menolaknya. Masa ini merupakan bagian dari layanan yang sudah Anda bayar.
+
+5. Pengecualian
+
+Waktu Henti tidak mencakup ketidaktersediaan yang disebabkan oleh:
+
+- pemeliharaan terjadwal yang diumumkan paling lambat empat puluh delapan (48) jam sebelumnya, paling lama empat (4) jam dalam sebulan
+- pemeliharaan darurat yang diperlukan untuk menangani kerentanan keamanan atau serangan yang sedang berlangsung
+- peristiwa di luar kendali wajar Rediacc, termasuk kegagalan internet atau jaringan pihak ketiga, serta gangguan luas pada penyedia infrastruktur, jaringan, dan cloud tempat Layanan yang Dicakup berjalan
+- Mesin, jaringan, perangkat lunak, konfigurasi, atau kredensial Pelanggan, atau tindakan maupun kelalaian apa pun dari Pelanggan atau Pengguna Berwenangnya
+- penangguhan atau pengakhiran menurut Ketentuan Layanan, atau penggunaan yang melanggar Kebijakan Penggunaan yang Dapat Diterima
+- fitur eksperimental, atau penggunaan oleh Pelanggan atas versi Perangkat Lunak On-Premise yang tidak didukung
+
+Pengecualian ini hanya berlaku untuk penghitungan Persentase Uptime Bulanan dan Kredit Layanan. Pengecualian ini tidak membatasi hak Anda menurut Bagian 18 dan 19 Ketentuan Layanan. Kami harus menunjukkan bahwa suatu pengecualian berlaku.
+
+6. Mengajukan Kredit Layanan
+
+Untuk menerima Kredit Layanan, Pelanggan harus mengirim permintaan ke contact@rediacc.com <mailto:contact@rediacc.com> dengan subjek “SLA credit” dalam enam puluh (60) hari setelah akhir bulan yang terdampak, dengan menyebutkan tanggal dan waktu Waktu Henti serta permintaan yang terdampak. Rediacc mengonfirmasi atau menolak permintaan tersebut berdasarkan pemantauannya dalam tiga puluh (30) hari. Kami dapat memperjumpakan Kredit Layanan dengan biaya yang lewat jatuh tempo. Hak-hak dalam Bagian 7 tidak bergantung pada permintaan ini.
+
+7. Hak lain
+
+Kredit Layanan adalah pengurangan biaya yang besarnya tetap atas ketersediaan yang tidak terpenuhi. Kredit ini dikurangkan dari setiap pengurangan lebih lanjut dan dari ganti rugi untuk peristiwa yang sama. Hak Anda yang lain menurut hukum dan menurut Bagian 18, 19, dan 21 Ketentuan Layanan tetap berlaku. Jika Persentase Uptime Bulanan turun di bawah 99,0% dalam tiga (3) bulan berturut-turut, Anda dapat mengakhiri Langganan dalam bentuk teks, dan kami mengembalikan biaya yang dibayar untuk masa setelah berakhirnya. Hal ini tidak memengaruhi kredit untuk gangguan yang lebih dari 48 jam berturut-turut menurut Bagian 2.2 Kebijakan Pengembalian Dana <https://www.rediacc.com/id/refund-policy>: untuk gangguan yang sama, Pelanggan menerima kredit yang lebih besar di antara keduanya, bukan kedua-duanya.
+
+8. Sumber SLA Ini
+
+Sebagian SLA ini diadaptasi dari Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), yang diterbitkan oleh Common Paper, Inc. di bawah lisensi Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Teksnya telah diubah: disusun ulang, dipersingkat, dan disesuaikan dengan Layanan. Common Paper, Inc. tidak mendukung atau mengesahkan SLA ini.
+
+Ada pertanyaan?
+
+Untuk pertanyaan tentang Perjanjian Tingkat Layanan ini, atau untuk mengajukan Kredit Layanan, hubungi kami di contact@rediacc.com <mailto:contact@rediacc.com>.

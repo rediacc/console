@@ -1,0 +1,59 @@
+Dogovor o ravni storitev
+Začetek veljavnosti: 28. januar 2027
+
+1. Področje uporabe
+
+Ta Dogovor o ravni storitev (»SLA«) je del Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service> med družbo Rediacc OÜ (»Rediacc«) in Naročniki s plačljivo Naročnino (Professional, Business ali Enterprise, razen če Naročilni obrazec določa druge pogoje). Ne velja za Brezplačno licenco, paket Free, preizkusno licenco Enterprise ali eksperimentalne funkcije. Ta SLA je napisan v angleščini. Prevodi so na voljo le zaradi lažje uporabe. Če se prevod razlikuje od angleške različice, velja angleška različica.
+
+SLA zajema razpoložljivost portala uporabniškega računa in API uporabniškega računa v regiji Naročnika (»Zajeta storitev«). Nikoli ne zajema Naročnikovih Strojev, Repozitorijev, omrežij ali Programske opreme na lastni infrastrukturi, ki teče na njih. Vse to deluje neodvisno od Zajete storitve: delujoči Repozitoriji delujejo naprej, tudi ko Zajeta storitev ni na voljo. Gostovane storitve se zagotavljajo s poslovno razumnimi prizadevanji, vendar niso del Zajete storitve. Strežnik uporabniških računov, ki ga gostite sami, ni del Zajete storitve. Če uporabljate le tak strežnik, vam Dobroimetje za storitve ne pripada. Pomočnik UI, Rediacc AI in ponudniki modelov UI niso del Zajete storitve. Ta SLA ne obljublja ničesar o tem, ali, kako hitro ali kako pravilno UI odgovori. Če sam portal uporabniškega računa ni na voljo, je to Nedelovanje, kot je opredeljeno v razdelku 2.
+
+2. Opredelitev pojmov
+
+- »Poslovne ure« in »delovni dnevi« imajo pomen iz razdelka 1 Pogojev uporabe.
+- »Nedelovanje« pomeni obdobje vsaj petih (5) zaporednih minut, v katerem Zajeta storitev na vsaj pet odstotkov veljavnih zahtev vrne strežniško napako ali nanje ne odgovori, kot izmeri spremljanje družbe Rediacc.
+- »Gostovane storitve« pomeni konzolo in shrambo varnostnih kopij, ki ju Rediacc upravlja na lastni infrastrukturi, razen Programske opreme na lastni infrastrukturi in vsega, kar teče na Naročnikovih Strojih.
+- »Mesečni odstotek razpoložljivosti« pomeni skupno število minut v koledarskem mesecu, zmanjšano za minute Nedelovanja, deljeno s skupnim številom minut v tem mesecu, pri čemer se minute dogodkov iz razdelka 5 ne upoštevajo.
+- »Mesečna pristojbina« pomeni pristojbino, plačano za Naročnino za prizadeti mesec (pri letnem obračunu eno dvanajstino letne pristojbine).
+- »Dobroimetje za storitve« pomeni dobroimetje, izračunano kot odstotek Mesečne pristojbine, ki se odšteje od prihodnjih pristojbin.
+
+3. Zaveza o razpoložljivosti
+
+Rediacc bo vložil poslovno razumna prizadevanja, da bo Zajeta storitev na voljo z Mesečnim odstotkom razpoložljivosti vsaj 99,5 %.
+
+4. Dobroimetje za storitve
+
+Če Mesečni odstotek razpoložljivosti pade pod zavezo, je Naročnik upravičen do tega Dobroimetja za storitve:
+
+- pod 99,5 %, vendar vsaj 99,0 %: 10 % Mesečne pristojbine
+- pod 99,0 %: 25 % Mesečne pristojbine
+
+Skupni znesek Dobroimetij za storitve za en mesec ne preseže 25 % Mesečne pristojbine. Dobroimetja za storitve se upoštevajo pri prihodnjih računih. Vsa skupaj znižajo posamezen račun največ za polovico; preostanek se prenese na naslednje račune. Pomenijo znižanje prihodnjih pristojbin, nimajo denarne vrednosti, se ne izplačajo v denarju in jih ni mogoče prenesti. Če se Naročnina konča, medtem ko je kakšno Dobroimetje za storitve še odprto, vam Naročnino brezplačno podaljšamo za toliko dni, kolikor jih to dobroimetje pokrije po vaši zadnji ceni. To lahko zavrnete. Ta čas je del storitve, ki ste jo plačali.
+
+5. Izključitve
+
+Nedelovanje ne vključuje nerazpoložljivosti, če je vzrok zanjo:
+
+- načrtovano vzdrževanje, napovedano vsaj oseminštirideset (48) ur vnaprej, do štiri (4) ure na mesec
+- nujno vzdrževanje, potrebno za odpravo varnostne ranljivosti ali aktivnega napada
+- dogodki zunaj razumnega nadzora družbe Rediacc, vključno z odpovedmi interneta ali omrežij tretjih oseb ter obsežnimi izpadi pri ponudnikih infrastrukture, omrežja in oblaka, na katerih teče Zajeta storitev
+- Naročnikovi Stroji, omrežja, programska oprema, konfiguracija ali poverilnice ali katero koli dejanje ali opustitev Naročnika ali njegovih Pooblaščenih uporabnikov
+- začasna ustavitev ali prenehanje po Pogojih uporabe ali uporaba v nasprotju s Politiko sprejemljive uporabe
+- eksperimentalne funkcije ali Naročnikova uporaba nepodprte različice Programske opreme na lastni infrastrukturi
+
+Te izključitve veljajo le za izračun Mesečnega odstotka razpoložljivosti in Dobroimetja za storitve. Ne omejujejo vaših pravic iz razdelkov 18 in 19 Pogojev uporabe. Da izključitev velja, moramo dokazati mi.
+
+6. Uveljavljanje Dobroimetja za storitve
+
+Za pridobitev Dobroimetja za storitve mora Naročnik v šestdesetih (60) dneh po koncu prizadetega meseca poslati zahtevek na contact@rediacc.com <mailto:contact@rediacc.com> z zadevo »SLA credit« in v njem navesti datume in ure Nedelovanja ter prizadete zahteve. Rediacc v tridesetih (30) dneh na podlagi svojega spremljanja zahtevek potrdi ali zavrne. Dobroimetje za storitve lahko pobotamo z zapadlimi neplačanimi pristojbinami. Pravice iz razdelka 7 niso odvisne od tega zahtevka.
+
+7. Druge pravice
+
+Dobroimetje za storitve je vnaprej določeno znižanje pristojbine za nezagotovljeno razpoložljivost. Odšteje se od vsakega nadaljnjega znižanja in od odškodnine za isti dogodek. Vaše druge pravice po zakonu ter po razdelkih 18, 19 in 21 Pogojev uporabe ostanejo. Če Mesečni odstotek razpoložljivosti pade pod 99,0 % v treh (3) zaporednih mesecih, lahko Naročnino odpoveste v besedilni obliki, mi pa vam vrnemo pristojbine, plačane za čas po prenehanju. To ne vpliva na dobroimetje za izpad, daljši od 48 zaporednih ur, po razdelku 2.2 Politike vračil plačil <https://www.rediacc.com/sl/refund-policy>: za isti izpad Naročnik prejme višje od obeh dobroimetij, ne pa obeh.
+
+8. Vir tega SLA
+
+Deli tega SLA so prirejeni po dokumentu Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), ki ga je objavila družba Common Paper, Inc. pod licenco Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Besedilo je bilo spremenjeno: preurejeno, skrajšano in prilagojeno Storitvam. Družba Common Paper, Inc. tega SLA ne podpira in ne priporoča.
+
+Imate vprašanja?
+
+Če imate vprašanja o tem Dogovoru o ravni storitev ali želite uveljavljati Dobroimetje za storitve, nam pišite na contact@rediacc.com <mailto:contact@rediacc.com>.

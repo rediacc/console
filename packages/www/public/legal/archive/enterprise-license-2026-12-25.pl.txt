@@ -1,0 +1,73 @@
+Licencja na oprogramowanie Enterprise
+Data wejścia w życie: 28 stycznia 2027
+
+1. Zakres i Formularz Zamówienia
+
+Niniejsza Licencja na oprogramowanie Enterprise („Licencja”) ma zastosowanie do Subskrypcji Enterprise zakupionych od spółki Rediacc OÜ („Rediacc”) lub za pośrednictwem autoryzowanego partnera Rediacc na podstawie Formularza Zamówienia. Licencja, Formularz Zamówienia i Regulamin <https://www.rediacc.com/pl/terms-of-service> tworzą łącznie umowę dotyczącą tej Subskrypcji. W razie sprzeczności pierwszeństwo ma Formularz Zamówienia, następnie niniejsza Licencja, a następnie Regulamin. Niniejszą Licencję sporządzono w języku angielskim. Tłumaczenia służą wyłącznie wygodzie. Jeżeli tłumaczenie różni się od wersji angielskiej, rozstrzyga wersja angielska.
+
+Jeżeli Subskrypcja Enterprise jest kupowana za pośrednictwem partnera, opłaty i warunki płatności są uzgadniane między Klientem a partnerem, a prawa licencyjne i ograniczenia przyznaje Rediacc na podstawie niniejszej Licencji.
+
+2. Definicje
+
+- „Licencjonowane Oprogramowanie” oznacza Oprogramowanie On-Premise, w tym oprogramowanie samodzielnie hostowanego serwera kont do uruchamiania funkcji Platformy we własnej infrastrukturze Klienta, w postaci kodu wynikowego, wraz z aktualizacjami dostarczanymi przez Rediacc.
+- „Limit Maszyn” oznacza liczbę Maszyn, którą Subskrypcja obejmuje na podstawie punktu 6.5 Regulaminu, określoną w Formularzu Zamówienia, albo dwieście (200), gdy nie określono żadnej.
+- „Okres Subskrypcji” oznacza okres określony w Formularzu Zamówienia, wraz z odnowieniami.
+- „Partner” oznacza resellera lub usługodawcę autoryzowanego przez Rediacc do sprzedaży Subskrypcji Enterprise.
+
+3. Udzielenie licencji
+
+Na warunkach niniejszej Licencji i pod warunkiem uiszczania opłat Rediacc udziela Klientowi na Okres Subskrypcji niewyłącznej i niezbywalnej licencji bez prawa udzielania sublicencji na instalowanie i używanie Licencjonowanego Oprogramowania w infrastrukturze, której Klient jest właścicielem lub którą kontroluje, w granicach Limitu Maszyn, wyłącznie do wewnętrznych celów gospodarczych Klienta i jego podmiotów powiązanych. Wykonawcy mogą korzystać z Licencjonowanego Oprogramowania w imieniu Klienta, a Klient za nich odpowiada.
+
+4. Ograniczenia
+
+Obowiązują ograniczenia określone w Regulaminie. Ponadto Klient nie będzie przekraczać Limitu Maszyn, chyba że pozwala na to punkt 12, nie będzie prowadzić samodzielnie hostowanego serwera kont dla nikogo poza Klientem i jego podmiotami powiązanymi ani udostępniać Licencjonowanego Oprogramowania osobom trzecim jako usługi hostowanej lub zarządzanej, chyba że Formularz Zamówienia wyraźnie na to pozwala.
+
+5. Dostarczenie, pliki licencji i weryfikacja ich ważności
+
+Rediacc dostarcza Licencjonowane Oprogramowanie elektronicznie. Licencje to podpisane pliki, których ważność Licencjonowane Oprogramowanie sprawdza, także w trybie offline. Samodzielnie hostowany serwer kont działa na podstawie własnej licencji i rejestruje akceptację umowy przez Klienta na podstawie Formularza Zamówienia, a nie w ramach internetowego procesu akceptacji Platformy.
+
+6. Pomoc techniczna i aktualizacje
+
+Rediacc lub Partner zapewnia pomoc techniczną i aktualizacje na poziomie określonym w Formularzu Zamówienia. Jeżeli nie określono żadnego poziomu, pomoc techniczna jest świadczona e-mailem w dni robocze (punkt 1 Regulaminu), a aktualizacje Licencjonowanego Oprogramowania są udostępniane w Okresie Subskrypcji.
+
+7. Opłaty i płatności
+
+Opłaty, zasady fakturowania i warunki płatności są określone w Formularzu Zamówienia. O ile Formularz Zamówienia nie stanowi inaczej, faktury są płatne w terminie trzydziestu (30) dni, opłaty nie zawierają podatków, a opłat za Okres Subskrypcji nie można anulować i nie podlegają one zwrotowi, z wyjątkiem przypadków przewidzianych w niniejszej Licencji lub w Regulaminie.
+
+8. Prawa własności
+
+Rediacc i jego licencjodawcy są właścicielami Licencjonowanego Oprogramowania i wszystkich praw własności intelektualnej do niego lub mają prawo udzielać na nie licencji. Licencjonowane Oprogramowanie jest udostępniane na licencji, a nie sprzedawane, i nie przyznaje się żadnego prawa poza wyraźnie określonymi w niniejszej Licencji.
+
+9. Ograniczona gwarancja
+
+Rediacc gwarantuje, że przez dziewięćdziesiąt (90) dni od dostarczenia Licencjonowane Oprogramowanie będzie w istotnych aspektach zgodne ze swoją Dokumentacją. Wyłącznym środkiem przysługującym Klientowi z tytułu naruszenia tej gwarancji jest usunięcie niezgodności przez Rediacc, a jeżeli Rediacc nie może tego zrobić w rozsądnym terminie, prawo każdej ze stron do wypowiedzenia Subskrypcji, której to dotyczy, oraz zwrot przez Rediacc opłat zapłaconych z góry za pozostały Okres Subskrypcji.
+
+Z WYJĄTKIEM NINIEJSZEJ OGRANICZONEJ GWARANCJI LICENCJONOWANE OPROGRAMOWANIE JEST UDOSTĘPNIANE „TAKIE, JAKIE JEST”, I MA ZASTOSOWANIE WYŁĄCZENIE GWARANCJI ZAWARTE W REGULAMINIE. Akapit „Co pozostaje po stronie Rediacc” w punkcie 12 Regulaminu, dotyczący Asystenta AI, ma zastosowanie również tutaj, także po upływie 90 dni, w granicach limitu z punktu 10 niniejszej Licencji.
+
+10. Ograniczenie odpowiedzialności
+
+Całkowita odpowiedzialność każdej ze stron wynikająca z niniejszej Licencji lub z nią związana jest ograniczona do opłat zapłaconych lub należnych za Subskrypcję na podstawie Formularza Zamówienia w okresie dwunastu (12) miesięcy przed zdarzeniem, które dało podstawę do roszczenia, chyba że Formularz Zamówienia określa inną kwotę. Do tej kwoty stosuje się punkt 19.4 Regulaminu, jak stanowi punkt 19.6 Regulaminu. Limit ten nie ma zastosowania do odpowiedzialności wymienionej w punkcie 19.5 Regulaminu. Nie ogranicza on również obowiązku Klienta do zapłaty opłat oraz ceny za korzystanie bez wymaganej licencji na podstawie punktu 8.5 Regulaminu.
+
+11. Obrona przed roszczeniami o naruszenie praw
+
+Określony w Regulaminie obowiązek Rediacc do obrony przed roszczeniami o naruszenie praw ma zastosowanie do Licencjonowanego Oprogramowania.
+
+12. Weryfikacja
+
+Serwer kont hostowany przez Rediacc liczy Maszyny. Samodzielnie hostowany serwer kont, z połączeniem z Rediacc lub bez niego, sam przechowuje te liczby i nie przekazuje ich Rediacc. Na uzasadnioną prośbę, nie częściej niż raz w roku, Klient potwierdzi na piśmie liczbę swoich Maszyn. Jeżeli liczonych jest więcej Maszyn, niż obejmuje Limit Maszyn, ma zastosowanie punkt 6.5 Regulaminu. Nie jest to naruszenie i samo w sobie nie powoduje powstania żadnej opłaty. Jeżeli Klient potrzebuje wyższego Limitu Maszyn, strony uzgadniają zmieniony Formularz Zamówienia. Jeżeli Klient nie odpowie po dwóch przypomnieniach, wysłanych w odstępie co najmniej trzydziestu (30) dni, przy czym drugie także do wskazanej w Formularzu Zamówienia osoby kontaktowej w sprawach umów, Rediacc może odmawiać dodatkowych licencji, zmian Formularza Zamówienia i nowego Okresu Subskrypcji do czasu otrzymania odpowiedzi. Do tego czasu Rediacc może także wydawać certyfikat serwera kont Klienta na krótszy czas, ale każdorazowo na co najmniej trzydzieści (30) dni. Uruchomione Repozytoria, odnowienia licencji i kopie zapasowe działają dalej. Samo milczenie nie jest naruszeniem, a poprawiona odpowiedź nie pociąga za sobą żadnych konsekwencji. Celowo fałszywa odpowiedź stanowi istotne naruszenie. Ma również zastosowanie punkt 21 ust. 4 Regulaminu.
+
+13. Okres obowiązywania i wypowiedzenie
+
+Niniejsza Licencja obowiązuje przez Okres Subskrypcji. Każda ze stron może ją wypowiedzieć z powodu istotnego naruszenia, którego nie usunięto w terminie trzydziestu (30) dni od zawiadomienia w formie dokumentowej. Po jej wygaśnięciu lub zakończeniu w wyniku wypowiedzenia Klient korzysta z Licencjonowanego Oprogramowania tylko w takim zakresie, w jakim nadal pozwala na to plan Free lub punkt 21 Regulaminu, a na żądanie usuwa pliki licencji, których nie potrzebuje w tym celu. Klient może nadal utrzymywać działanie samodzielnie hostowanego serwera kont, aby odczytywać i eksportować swoje dane. Punkt 21 Regulaminu ma tu zastosowanie również do zawieszenia, do sprzeciwu i do zakończenia z ważnego powodu. Nieopłacona faktura Rediacc wystawiona Klientowi nie kończy Subskrypcji po siedmiu (7) dniach z punktu 7.5 Regulaminu; zamiast tego stosuje się punkt 21 Regulaminu.
+
+14. Eksport, prawo właściwe i postanowienia ogólne
+
+Do niniejszej Licencji mają zastosowanie postanowienia Regulaminu dotyczące kontroli eksportu, prawa właściwego, rozstrzygania sporów i postanowienia ogólne, chyba że Formularz Zamówienia stanowi inaczej. Punkt Regulaminu dotyczący arbitrażu ma zastosowanie tylko do Klientów, których główne miejsce prowadzenia działalności znajduje się w Stanach Zjednoczonych.
+
+15. Źródło niniejszej Licencji
+
+Części niniejszej Licencji zaadaptowano z dokumentu Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), opublikowanego przez Common Paper, Inc. na licencji Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Tekst został zmieniony: nadano mu nową strukturę, skrócono go i dostosowano do Usług. Common Paper, Inc. nie popiera niniejszej Licencji.
+
+Pytania?
+
+W razie pytań dotyczących licencji Enterprise lub w celu uzyskania Formularza Zamówienia prosimy o kontakt pod adresem contact@rediacc.com <mailto:contact@rediacc.com>.

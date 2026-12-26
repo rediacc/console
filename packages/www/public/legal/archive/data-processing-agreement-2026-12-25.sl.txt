@@ -1,0 +1,118 @@
+Pogodba o obdelavi podatkov
+Začetek veljavnosti: 28. januar 2027
+
+1. Področje uporabe in vloge
+
+Ta Pogodba o obdelavi podatkov (»DPA«) je del Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service> med družbo Rediacc OÜ (»Rediacc«, »Obdelovalec«) in Naročnikom, kadar Naročnik uporablja Storitve kot podjetje in Rediacc obdeluje Osebne podatke naročnika v imenu Naročnika. Izrazi, opredeljeni v Pogojih uporabe, imajo tukaj enak pomen. Ta DPA je napisana v angleščini. Prevodi so na voljo le zaradi lažje uporabe. Če se prevod razlikuje od angleške različice, velja angleška različica.
+
+Za Osebne podatke naročnika je Naročnik upravljavec (ali obdelovalec, ki deluje za svojega upravljavca), Rediacc pa obdelovalec (ali podobdelovalec). Za Uporabniški račun samega Naročnika, zapise o obračunavanju, sprejemu in varnosti ter za telemetrijo, v katere pošiljanje z naprave ali strežnika je privolila oseba ali lastnik organizacije, je Rediacc samostojni upravljavec, kot je opisano v Politiki zasebnosti <https://www.rediacc.com/sl/privacy-policy>, in ta DPA za to obdelavo ne velja. Ukazi, argumenti, imena strojev in repozitorijev, sporočila o napakah in izpis, ki jih obdeluje gostovana ukazna storitev, so Osebni podatki naročnika, kadar vsebujejo osebne podatke. Rediacc jih obdeluje samo v imenu Naročnika.
+
+Poleg podpore in storitev, ki jih Naročnik naroči, Rediacc obdeluje Podatke naročnika z Naročnikovih Strojev v berljivi obliki v teh primerih, ki jih opisuje razdelek 4: omrežni forenzični dokazi, kadar Naročnik za repozitorij vklopi forenziko; gostovana ukazna storitev, to je storitev, ki stoji za spletno konzolo, načrtovanimi zagoni in oddaljenim MCP; in Pomočnik UI. Šifrirana shramba konfiguracij in varnostne kopije, ki jih gosti Rediacc, so šifrirane s ključi, ki jih Rediacc ne hrani v berljivi obliki. Ko gostovana ukazna storitev izvaja ukaz, v delovnem pomnilniku odpre dele konfiguracije in jih zavrže, ko se ukaz konča. To so stroji in repozitoriji, s katerimi ukaz dela, ter vedno ključ SSH in splošne nastavitve konfiguracije. Ukaz, ki zajame vse stroje, odpre vse stroje in repozitorije ter žetone ponudnikov oblaka, ukaz na sami konfiguraciji pa lahko odpre celotno konfiguracijo. Za oddaljeni MCP in načrtovane zagone storitev odpre stroje in repozitorije, ki jih je Naročnik zanje odobril, s ključem SSH in splošnimi nastavitvami, in jih lahko zadrži v delovnem pomnilniku, dokler se ta odobritev ne konča, pri oddaljenem MCP tudi med klici. Načrtovani zagon, ki se je začel, se lahko nadaljuje po svojem časovnem oknu, če se tako odloči oseba, ki je okno odprla, vendar ne potem, ko je odobritev potekla. Pri Pomočniku UI je drugače: medtem ko dela na odgovoru, gostovana ukazna storitev v delovnem pomnilniku odpre celotno konfiguracijo, s katero dela klepet, vključno s podatki za dostop. Eden od razlogov je, da lahko pred pošiljanjem besedila modelu zakrije samo skrivnosti, ki jih pozna. Od ključev ponudnikov modelov odpre samo tistega, ki ga uporablja klepet, če sploh katerega. Nekateri ukazi med povezovanjem zapišejo en ključ SSH v začasno datoteko in jo nato izbrišejo.
+
+Ta DPA ne zajema strežnika uporabniških računov, ki ga Naročnik poganja na lastni infrastrukturi. Za podatke na njem odgovarja samo Naročnik, Rediacc pa ni ne upravljavec ne obdelovalec. Razdelek 2.5 Politike zasebnosti <https://www.rediacc.com/sl/privacy-policy> navaja, kaj tak strežnik pošilja družbi Rediacc. Če Rediacc med podporo vidi Osebne podatke naročnika na tem strežniku, za to podporo velja ta DPA.
+
+2. Opredelitev pojmov
+
+- »Predpisi o varstvu podatkov« pomeni Splošno uredbo EU o varstvu podatkov (Uredba (EU) 2016/679, »GDPR«), GDPR Združenega kraljestva in vse druge predpise o varstvu podatkov, ki veljajo za obdelavo po tej DPA.
+- »Osebni podatki naročnika« pomeni osebne podatke, ki jih Rediacc obdeluje v imenu Naročnika pri zagotavljanju Platforme, na primer imena in e-poštne naslove Pooblaščenih uporabnikov in članov ekipe, ki jih povabi Naročnik, šifrirane podatke, ki jih Naročnik shrani na Platformi, ter osebne podatke v klepetih, ukazih in rezultatih gostovane ukazne storitve in Pomočnika UI.
+- »Kršitev varstva osebnih podatkov«, »obdelava«, »upravljavec«, »obdelovalec« in »posameznik, na katerega se nanašajo osebni podatki« imajo pomen iz GDPR.
+- »SCC« pomeni standardna pogodbena določila, odobrena z Izvedbenim sklepom Komisije (EU) 2021/914.
+- »Podobdelovalec« pomeni tretjo osebo, ki jo Rediacc angažira za obdelavo Osebnih podatkov naročnika.
+
+3. Obdelava po navodilih
+
+Rediacc obdeluje Osebne podatke naročnika samo po dokumentiranih navodilih Naročnika, ki so Pogoji uporabe, ta DPA ter Naročnikova uporaba in konfiguracija Storitev, razen če zakon zahteva drugače; v tem primeru Rediacc o tem obvesti Naročnika pred obdelavo, razen če zakon to prepoveduje. Rediacc obvesti Naročnika, če meni, da navodilo krši Predpise o varstvu podatkov.
+
+Naročnik daje družbi Rediacc navodilo, naj ob delovanju gostovane ukazne storitve beleži ime ukaza, imena možnosti, trajanje, rezultat, očiščena sporočila o napakah in ID organizacije, da to storitev poganja in varuje ter v njej odkriva in odpravlja napake. Rediacc te zapise izbriše najpozneje po 40 dneh. To ne zajema poročil o dejavnosti. Naročnik daje družbi Rediacc tudi navodilo, naj hrani poročilo o vsakem ukazu, ki ga rdc ali gostovana ukazna storitev izvede za Naročnika: ID-je osebe, organizacije in žetona API, ukaz, imeni stroja in repozitorija, rezultat, trajanje, različico in očiščeno sporočilo o napaki. Naročnik ta poročila vidi v svojem dnevniku dejavnosti. Izbrišejo se po treh mesecih.
+
+Naročnik dovoljuje družbi Rediacc, da iz zgoraj navedenih zapisov izpelje seštevke, in sicer število, trajanje in delež napak vsakega ukaza po različicah izdelka, ter jih uporabi za izboljšanje gostovane ukazne storitve in Rediacc CLI. Seštevki ne vsebujejo imen, identifikatorjev, argumentov, sporočil o napakah ali izpisa, Rediacc pa jih ne poskuša povezati z osebo ali stranko. Za ta korak je upravljavec Rediacc. Naročnik lahko to dovoljenje kadar koli prekliče v nastavitvah organizacije, za naprej. Storitve brez tega dovoljenja delujejo enako.
+
+Naročnik daje družbi Rediacc navodila z uporabo Pomočnika UI: z zahtevami, odobritvami in pravilnikom, ki ga nastavi, vključno s koraki, ki tečejo brez vprašanja. Če lastnik ali skrbnik Naročnika poveže ponudnika modela, je to navodilo, naj se klepet in rezultati ukazov pošiljajo temu ponudniku. Zapis o odobritvi vsebuje osebo in ime ukaza. Nadaljnje podrobnosti se hranijo samo 30 dni, navedenih v razdelku 4.
+
+4. Podrobnosti obdelave
+
+- Predmet in namen: zagotavljanje Platforme, vključno z upravljanjem Uporabniških računov in ekip, izdajanjem licenc, šifrirano shrambo konfiguracij, shrambo varnostnih kopij, ki jo gosti Rediacc, in podporo; v plačljivih paketih, kadar Naročnik to vklopi za repozitorij, tudi zagotavljanje omrežnih forenzičnih dokazov, ki služijo varnosti tega repozitorija in preiskovanju incidentov
+- Trajanje: čas veljavnosti Pogojev uporabe in nato obdobje izbrisa iz razdelka 11
+- Narava obdelave: zbiranje, shranjevanje, prenos, priklic in izbris
+- Kategorije posameznikov, na katere se nanašajo osebni podatki: Naročnikovi Pooblaščeni uporabniki, povabljeni člani ekipe in kontaktne osebe partnerjev ter ljudje, katerih omrežni naslovi so v zapisih omrežnih tokov repozitorija, na primer odjemalci, ki se povezujejo s storitvijo, ki jo poganja Naročnik
+- Kategorije osebnih podatkov: imena, e-poštni naslovi, organizacija in vloga, podatki za preverjanje pristnosti (zgoščene vrednosti gesel, javni ključi ključev za dostop), omrežni naslovi in uporabniški agenti sej ter vsi osebni podatki v šifriranih podatkih, ki jih Naročnik shrani na Platformi; pri forenzičnih dokazih metapodatki o omrežnih tokovih (naslovi, vrata, število bajtov in paketov, časi), imena DNS in odgovori, imena procesov in identifikatorji procesov ter poti občutljivih datotek, ki jih je proces odprl
+- Posebne vrste podatkov: niso predvidene; Naročnik ne sme na Platformi nešifrirano shranjevati posebnih vrst podatkov. Naročnik Pomočnika UI ne uporablja na repozitoriju, katerega dnevniki ali datoteke vsebujejo posebne vrste osebnih podatkov (na primer zdravstvene podatke) ali informacije, ki so poklicna skrivnost, razen če je bilo to pisno dogovorjeno. Za Rediacc AI ni izjeme
+- Forenzični dokazi, naslovi: ciljni naslovi odhodnih tokov se hranijo v celoti, ker so dokaz. Naslov odjemalca pri dohodnem toku se v zapis vpiše skrajšan na omrežni del (/24 za IPv4, /48 za IPv6), celotni naslov pa potuje v ločenem delu istega paketa
+- Forenzični dokazi, hramba: dokazi se hranijo do kvote shrambe po Naročnikovem paketu, in ko je kvota polna, se najprej odstranijo najstarejše dnevne datoteke. Paket je 7 dni zaklenjen pred odstranitvijo, dokazi o incidentu, ki ga razglasi Naročnik, pa se zadržijo do 30 dni po zaključku incidenta
+- Forenzični dokazi, podlaga: Rediacc jih obdeluje samo po dokumentiranem navodilu Naročnika, ki ga Naročnik da z vklopom forenzike za repozitorij
+- Pomočnik UI in gostovana ukazna storitev: da odgovori na Naročnikove zahteve in izvede njegove ukaze, Rediacc obdeluje klepet, ukaze, podatke za dostop, ki jih opisuje razdelek 1, rezultate ukazov ter imena strojev in repozitorijev, z vsemi osebnimi podatki v njih. Zadevne osebe so Naročnikovi uporabniki in vsi, katerih podatki so v dnevnikih, datotekah ali podatkovnih zbirkah, ki se berejo. Pri Pomočniku UI gredo klepet, ukazi in njihovi rezultati k modelu, ki je v uporabi. Podatki za dostop se zavržejo, ko se ukaz konča, pri oddaljenem MCP in načrtovanih zagonih najpozneje, ko se konča odobritev, pri Pomočniku UI pa, ko se končajo odgovor ter vsa opravila in naloge v ozadju, ki jih je sprožil. Pogovori se hranijo šifrirani in se izbrišejo 30 dni po zadnji spremembi. Rezultati se hranijo šifrirani 30 dni. Podrobnosti o vsakem zagonu, kot so oseba, ukaz, stroj, repozitorij in stanje rezultata, se 30 dni hranijo v obliki, ki jo Rediacc lahko bere. Poročila o dejavnosti iz razdelka 3 se hranijo tri mesece. Zadnjih 200 ukazov uporabnika spletne konzole, pri čemer so vrednosti v poljih za skrivnosti zakrite, se hrani, dokler uporabnik ne zapusti organizacije ali dokler se ta ne izbriše
+
+5. Zaupnost
+
+Rediacc zagotovi, da vsako osebo, pooblaščeno za obdelavo Osebnih podatkov naročnika, zavezuje obveznost zaupnosti.
+
+6. Varnost
+
+Rediacc izvaja ustrezne tehnične in organizacijske ukrepe po členu 32 GDPR, vključno z:
+
+- šifriranjem med prenosom (TLS 1.2 ali novejši) in med mirovanjem ter šifriranjem na strani odjemalca za shrambo konfiguracij in varnostne kopije, ki jih gosti Rediacc, s ključi, ki jih Rediacc ne hrani v berljivi obliki
+- dostopom do produkcijskih sistemov, omejenim na pooblaščeno osebje, z večfaktorskim preverjanjem pristnosti
+- logično ločitvijo podatkov strank in shranjevanjem po regijah; za zbirko podatkov o uporabniških računih je regija prednostna lokacija in ne zagotovilo
+- beleženjem in spremljanjem produkcijskih sistemov ter rednim preizkušanjem varnostnih ukrepov
+- zakrivanjem skrivnosti, ki so Storitvam znane, preden se besedilo pošlje modelu UI; neznane skrivnosti in osebni podatki se ne zakrijejo, skrivnosti z manj kot šestimi znaki pa niso vedno zakrite
+
+7. Podobdelovalci
+
+Naročnik pooblašča družbo Rediacc za angažiranje Podobdelovalcev. Rediacc vsakega Podobdelovalca s pogodbo zaveže k obveznostim varstva podatkov, ki jih zahteva člen 28(4) GDPR, in ostane odgovoren za to, kako njegovi Podobdelovalci izpolnjujejo obveznosti. Trenutni Podobdelovalci so:
+
+- Cloudflare, Inc. (Združene države Amerike; svetovno omrežje): gostovanje portala uporabniškega računa in API (Workers), zbirka podatkov o uporabniških računih (D1), shramba varnostnih kopij, ki jo gosti Rediacc, in objektna shramba (R2), dostava vsebin in DNS, zaščita obrazcev pred boti (Turnstile), vsebniki, v katerih tečeta gostovana ukazna storitev in Pomočnik UI, ter shranjevanje poročil o dejavnosti (Analytics Engine). Samo če je Naročnik sprejel besedilo o Rediacc AI: posredovanje klepeta družbi Anthropic (AI Gateway) in dnevnik teh zahtev, brez vprašanj in odgovorov
+- Amazon Web Services, Inc. (Amazon Simple Email Service, v regiji AWS, ki streže regiji Naročnikovega Uporabniškega računa): dostava transakcijske e-pošte, kot so povezave za prijavo, obvestila in računi
+- Hostinger (virtualni strežniki v Evropski uniji): gostovanje končne točke za telemetrijo in opazljivost (otlp.rediacc.io), ki prejema Telemetrične podatke in dnevnike storitev
+- Anthropic Ireland, Limited (Irska; obdelava v Združenih državah Amerike, Evropi, Aziji in Avstraliji, hramba v Združenih državah Amerike; za varnostna preverjanja, podporo in varnostne incidente tudi v drugih državah, kjer delujejo Anthropic ali njegova skupina), samo če je Naročnik sprejel besedilo o Rediacc AI: odgovarjanje na klepet z modelom UI. Prejme klepet, rezultate ukazov ter imena strojev in repozitorijev po prikrivanju, ki ga opisuje razdelek 6
+
+Rediacc vsaj trideset (30) dni pred dodajanjem ali zamenjavo Podobdelovalca to sporoči s posodobitvijo te strani in obvestilom na e-poštni naslov Uporabniškega računa. Naročnik lahko v tem roku ugovarja iz razumnih razlogov, povezanih z varstvom podatkov. Če stranki ugovora ne moreta rešiti, lahko Naročnik odpove prizadete Storitve in prejme vračilo vnaprej plačanih pristojbin za obdobje po prenehanju.
+
+Analitika spletnega mesta (Plausible) ne obdeluje Osebnih podatkov naročnika in jo zajema Politika zasebnosti.
+
+Ponudnik modela, ki ga Naročnik poveže s Pomočnikom UI s svojim ključem ali ga poveže s svojim agentom UI, ni Podobdelovalec, ker ga Naročnik izbere, ima z njim sklenjeno pogodbo in daje družbi Rediacc navodilo, naj besedilo pošlje tja. Za klepet in izpis orodij, poslana temu ponudniku, velja Naročnikov lastni dogovor z njim. Rediacc ostane odgovoren za svojo obdelavo, preden se besedilo pošlje in ko pride odgovor nazaj. Pri ponudnikih Rediacc AI je drugače: izbere jih Rediacc in ima z njimi pogodbo. So Podobdelovalci in so navedeni na zgornjem seznamu, tudi če ima Naročnik z istim podjetjem svojo pogodbo. Imenuje jih besedilo o Rediacc AI, ki ga sprejme Naročnik. Pogodba družbe Rediacc z družbo Anthropic ne dovoljuje, da bi Anthropic z besedilom Rediacc AI učil svoje modele. Pri modelu na Naročnikovem lastnem strežniku ni ponudnika modela.
+
+Če je lastnik ali skrbnik Naročnika sprejel besedilo o Rediacc AI v portalu uporabniškega računa ali na Naročilnem obrazcu, so v njem navedena podjetja od tega trenutka pooblaščena za Rediacc AI. Zgoraj navedeni rok za obvestilo zanje pri tej funkciji ne velja. Velja za vsako drugo podjetje, ki ga Rediacc doda pozneje. Brez tega sprejetja Rediacc AI za Naročnika ne deluje in Rediacc družbi Anthropic za Rediacc AI ne pošlje nobenega besedila.
+
+8. Mednarodni prenosi
+
+Kadar se Osebni podatki naročnika prenesejo v državo zunaj Evropskega gospodarskega prostora, za katero ni sklepa o ustreznosti, so SCC s sklicevanjem vključena v to DPA: modul dva (prenos od upravljavca obdelovalcu), kadar je Naročnik upravljavec, in modul tri (prenos od obdelovalca obdelovalcu), kadar je Naročnik obdelovalec. Za SCC velja: uporablja se neobvezno določilo o pridružitvah (določilo 7); uporablja se možnost 2 iz določila 9(a) (splošno dovoljenje) z rokom za obvestilo iz razdelka 7; neobvezno besedilo v določilu 11 se ne uporablja; po določilih 17 in 18 se izberejo pravo in sodišča države Estonija; prilogi I in II sta izpolnjeni z razdelki 1, 4 in 6, priloga III pa z razdelkom 7 te DPA.
+
+Za prenose, za katere velja GDPR Združenega kraljestva, se skupaj s SCC uporablja dodatek o mednarodnem prenosu podatkov (International Data Transfer Addendum), ki ga je izdal informacijski pooblaščenec Združenega kraljestva. Rediacc se pri Podobdelovalcih, certificiranih po okviru za varstvo zasebnosti podatkov med EU in ZDA, opira na ta okvir.
+
+Če Naročnik poveže svojega ponudnika modela v državi zunaj Evropskega gospodarskega prostora, Naročnik da navodilo za ta prenos in s svojim ponudnikom uredi pravno podlago. Rediacc obdrži svoje dolžnosti po poglavju V GDPR.
+
+Za Rediacc AI je Podobdelovalec, ki odgovarja, Anthropic Ireland, Limited, podjetje v Evropski uniji. Anthropic lahko besedilo obdeluje v Združenih državah Amerike, Evropi, Aziji in Avstraliji, podatke pa hrani v Združenih državah Amerike. Za varnostna preverjanja, podporo in varnostne incidente lahko besedilo obdeluje tudi v drugih državah, kjer delujejo Anthropic ali njegova skupina. Po njegovi pogodbi z družbo Rediacc vsako podjetje, ki ga uporablja, zavezujejo obveznosti varstva podatkov, ki so po vsebini enake njegovim. Cloudflare posreduje klepet v svetovnem omrežju. Pogodba družbe Rediacc s Cloudflare vsebuje SCC.
+
+9. Zahteve posameznikov in pomoč
+
+Rediacc Naročniku brez odlašanja posreduje vsako zahtevo posameznika, na katerega se nanašajo osebni podatki, v zvezi z Osebnimi podatki naročnika in nanjo sam ne odgovori, razen po navodilih Naročnika. Ob upoštevanju narave obdelave Rediacc pomaga Naročniku pri odgovarjanju na take zahteve in pri izpolnjevanju njegovih obveznosti iz členov 32 do 36 GDPR, vključno z ocenami učinka v zvezi z varstvom podatkov in predhodnimi posvetovanji.
+
+10. Kršitev varstva osebnih podatkov
+
+Rediacc uradno obvesti Naročnika brez nepotrebnega odlašanja, v vsakem primeru pa v dvainsedemdesetih (72) urah po tem, ko se seznani s Kršitvijo varstva osebnih podatkov, ki zadeva Osebne podatke naročnika. Obvestilo opiše, kolikor je znano, naravo kršitve, kategorije in približno število zadevnih posameznikov, na katere se nanašajo osebni podatki, in zadevnih zapisov, verjetne posledice ter sprejete ali predlagane ukrepe. Rediacc sprejme razumne ukrepe za zajezitev in odpravo kršitve.
+
+11. Izbris ali vrnitev
+
+Ob koncu Storitev lahko Naročnik v tridesetih (30) dneh izvozi Osebne podatke naročnika. Rediacc nato izbriše Osebne podatke naročnika iz aktivnih sistemov, iz varnostnih kopij pa v devetdesetih (90) dneh po tem, razen če zakon od družbe Rediacc zahteva, da jih hrani, ali razdelek 21 Pogojev uporabe ta rok podaljša.
+
+Poročila o dejavnosti iz razdelka 3 se samodejno izbrišejo, najpozneje tri mesece po ukazu, ki ga opisujejo.
+
+Če Naročnik izbriše varnostno kopijo, ki jo gosti Rediacc, jo Rediacc začne odstranjevati po čakalni dobi sedmih (7) dni, razen če je Naročnik nastavil drugo. Odstranitev je praviloma končana v nadaljnjih sedmih (7) dneh. Če Naročnik izbriše repozitorij, ne pa tudi njegovih varnostnih kopij, ki jih gosti Rediacc, in programska oprema to sporoči družbi Rediacc, Rediacc najnovejše od teh varnostnih kopij hrani devetdeset (90) dni in jih nato začne brisati. Teh devetdeset (90) dni začne teči po isti čakalni dobi, ali pozneje, če programska oprema izbrisani repozitorij najprej nekaj časa hrani na Naročnikovem Stroju ali ga še poskuša varnostno kopirati. Naročnik lahko te varnostne kopije izbriše prej; takrat veljata prva dva stavka tega odstavka. Če takega sporočila ni, najnovejše varnostne kopije repozitorija ostanejo, dokler jih Naročnik ne izbriše ali dokler se Storitve ne končajo. Najnovejše varnostne kopije izbrisane kopije (forka) repozitorija ostanejo, dokler Naročnik skupaj ne izbriše varnostnih kopij izvirnika in njegovih kopij ali dokler se Storitve ne končajo. Rediacc v šifrirani obliki hrani prejšnje različice konfiguracije, shranjene pri njem. Ko se konfiguracija znova shrani, Rediacc odstrani različice, starejše od devetih (9) mesecev, razen najnovejših sto (100). Prejšnja različica lahko vsebuje ime in ključ repozitorija, ki ga je Naročnik izbrisal.
+
+Če je Naročnik uporabljal Rediacc AI, Anthropic besedilo praviloma izbriše v tridesetih (30) dneh. Če njegovo varnostno preverjanje besedilo označi kot kršitev njegovih pravil, lahko to besedilo hrani do dve (2) leti, rezultat preverjanja pa do sedem (7) let, in dlje, kadar to zahteva zakon. V dnevniku zahtev pri Cloudflare ni vprašanj in odgovorov; izbriše se po največ tridesetih (30) dneh.
+
+12. Revizije
+
+Rediacc da Naročniku na voljo informacije, potrebne za dokazovanje skladnosti s členom 28 GDPR, predvsem s pisnimi odgovori na razumne varnostne vprašalnike ter z razpoložljivimi revizijskimi poročili in certifikati družbe Rediacc in njenih Podobdelovalcev. Kadar te informacije ne zadostujejo ali to zahteva nadzorni organ, lahko Naročnik opravi revizijo na lastne stroške, z napovedjo trideset (30) dni vnaprej, v poslovnih urah, največ enkrat na leto, ob obveznostih zaupnosti in tako, da ne moti Storitev ali drugih strank.
+
+13. Odgovornost in vrstni red prednosti
+
+Za odgovornost vsake pogodbene stranke po tej DPA veljajo omejitve iz Pogojev uporabe, razen kjer Predpisi o varstvu podatkov tega ne dovoljujejo. Če je ta DPA v nasprotju s Pogoji uporabe, za obdelavo Osebnih podatkov naročnika velja ta DPA; če so SCC v nasprotju s to DPA, veljajo SCC.
+
+14. Vir te DPA
+
+Deli te DPA so prirejeni po dokumentu Common Paper Data Processing Agreement Standard Terms Version 1.1 (commonpaper.com/standards/data-processing-agreement/1.1 <https://commonpaper.com/standards/data-processing-agreement/1.1>), ki ga je objavila družba Common Paper, Inc. pod licenco Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Besedilo je bilo spremenjeno: preurejeno, skrajšano in prilagojeno Storitvam. Družba Common Paper, Inc. te DPA ne podpira in ne priporoča.
+
+Imate vprašanja?
+
+Če imate vprašanja o tej Pogodbi o obdelavi podatkov ali želite ugovarjati Podobdelovalcu, nam pišite na contact@rediacc.com <mailto:contact@rediacc.com>.

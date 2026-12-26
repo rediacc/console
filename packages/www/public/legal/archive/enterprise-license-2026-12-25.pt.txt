@@ -1,0 +1,73 @@
+Licença de Software Enterprise
+Data de entrada em vigor: 28 de janeiro de 2027
+
+1. Âmbito e Formulário de Encomenda
+
+Esta Licença de Software Enterprise («Licença») aplica-se às Subscrições Enterprise adquiridas a Rediacc OÜ («Rediacc») ou através de um parceiro autorizado da Rediacc mediante um Formulário de Encomenda. A Licença, o Formulário de Encomenda e os Termos de Serviço <https://www.rediacc.com/pt/terms-of-service> formam, em conjunto, o acordo dessa Subscrição. Em caso de conflito, prevalece o Formulário de Encomenda, depois esta Licença e, por fim, os Termos de Serviço. Esta Licença está redigida em inglês. As traduções são fornecidas apenas para conveniência; se uma tradução diferir da versão inglesa, prevalece a versão inglesa.
+
+Quando uma Subscrição Enterprise é adquirida através de um parceiro, os preços e as condições de pagamento são acordados entre o Cliente e o parceiro, e os direitos e as restrições da licença são concedidos pela Rediacc ao abrigo desta Licença.
+
+2. Definições
+
+- "Software Licenciado" designa o Software Local, incluindo o software do servidor de conta self-hosted para executar funções da Plataforma na própria infraestrutura do Cliente, em código objeto, juntamente com as atualizações fornecidas pela Rediacc.
+- "Limite de Máquinas" designa o número de Máquinas que a Subscrição cobre ao abrigo da Secção 6.5 dos Termos de Serviço, conforme indicado no Formulário de Encomenda, ou duzentas (200) quando nenhum seja indicado.
+- "Período da Subscrição" designa o período indicado no Formulário de Encomenda, incluindo renovações.
+- "Parceiro" designa um revendedor ou prestador de serviços autorizado pela Rediacc a vender Subscrições Enterprise.
+
+3. Concessão da Licença
+
+Sujeita a esta Licença e ao pagamento dos preços, a Rediacc concede ao Cliente, durante o Período da Subscrição, uma licença não exclusiva, intransmissível e não sublicenciável para instalar e utilizar o Software Licenciado em infraestrutura que o Cliente possua ou controle, até ao Limite de Máquinas, exclusivamente para os fins empresariais internos do Cliente e das suas afiliadas. Os prestadores de serviços podem utilizar o Software Licenciado em nome do Cliente, e o Cliente é responsável por eles.
+
+4. Restrições
+
+Aplicam-se as restrições dos Termos de Serviço. Além disso, o Cliente não excederá o Limite de Máquinas, salvo nos termos permitidos pela Secção 12, não executará o servidor de conta self-hosted para ninguém que não seja o Cliente e as suas afiliadas, nem fornecerá o Software Licenciado a terceiros como serviço alojado ou gerido, salvo se o Formulário de Encomenda o permitir expressamente.
+
+5. Entrega, Ficheiros de Licença e Validação
+
+A Rediacc entrega o Software Licenciado por via eletrónica. As licenças são ficheiros assinados que o Software Licenciado valida, incluindo offline. Um servidor de conta self-hosted funciona ao abrigo da sua própria licença e regista a aceitação do acordo do Cliente através do Formulário de Encomenda, e não através do processo de aceitação em linha da Plataforma.
+
+6. Apoio e Atualizações
+
+A Rediacc ou o Parceiro presta apoio e atualizações ao nível indicado no Formulário de Encomenda. Quando nenhum seja indicado, o apoio é prestado por correio eletrónico em dias úteis (Secção 1 dos Termos de Serviço) e as atualizações do Software Licenciado são disponibilizadas durante o Período da Subscrição.
+
+7. Preços e Pagamento
+
+Os preços, a faturação e as condições de pagamento constam do Formulário de Encomenda. Salvo indicação em contrário no Formulário de Encomenda, as faturas são pagáveis em trinta (30) dias, os preços excluem impostos e os preços do Período da Subscrição não são canceláveis nem reembolsáveis, exceto nos termos desta Licença ou dos Termos de Serviço.
+
+8. Titularidade
+
+A Rediacc e os seus licenciantes são titulares do Software Licenciado e de todos os direitos de propriedade intelectual sobre ele, ou têm o direito de o licenciar. O Software Licenciado é licenciado, não vendido, e não é concedido qualquer direito além dos expressamente indicados nesta Licença.
+
+9. Garantia Limitada
+
+A Rediacc garante que, durante noventa (90) dias após a entrega, o Software Licenciado estará substancialmente em conformidade com a sua Documentação. A via exclusiva de reparação do Cliente por violação desta garantia é a Rediacc corrigir a desconformidade ou, se a Rediacc não o conseguir fazer num prazo razoável, qualquer das partes pôr termo à Subscrição afetada e a Rediacc reembolsar os preços pré-pagos relativos ao Período da Subscrição restante.
+
+COM EXCEÇÃO DESTA GARANTIA LIMITADA, O SOFTWARE LICENCIADO É FORNECIDO «TAL COMO ESTÁ», E APLICA-SE A EXCLUSÃO DE GARANTIAS DOS TERMOS DE SERVIÇO. O parágrafo «O que continua a cargo da Rediacc» da Secção 12 dos Termos de Serviço, sobre o Assistente de IA, aplica-se também aqui, mesmo depois dos 90 dias, dentro do limite da Secção 10 desta Licença.
+
+10. Limitação de Responsabilidade
+
+A responsabilidade total de cada parte decorrente desta Licença ou com ela relacionada fica limitada aos preços pagos ou a pagar pela Subscrição ao abrigo do Formulário de Encomenda nos doze (12) meses anteriores ao facto que originou a pretensão, salvo se o Formulário de Encomenda fixar um montante diferente. A Secção 19.4 dos Termos de Serviço aplica-se a este montante, como indica a Secção 19.6 dos Termos de Serviço. Este limite não se aplica à responsabilidade indicada na Secção 19.5 dos Termos de Serviço. Também não limita o dever do Cliente de pagar os preços, bem como o preço pela utilização sem a licença necessária, nos termos da Secção 8.5 dos Termos de Serviço.
+
+11. Defesa por Violação de Direitos
+
+A obrigação de defesa da Rediacc por violação de direitos prevista nos Termos de Serviço aplica-se ao Software Licenciado.
+
+12. Verificação
+
+O servidor de conta alojado pela Rediacc conta as Máquinas. Um servidor de conta self-hosted, com ou sem ligação à Rediacc, mantém ele próprio estas contagens e não as comunica à Rediacc. Mediante pedido razoável, no máximo uma vez por ano, o Cliente confirmará por escrito o número das suas Máquinas. Se contarem mais Máquinas do que o Limite de Máquinas cobre, aplica-se a Secção 6.5 dos Termos de Serviço. Isto não constitui uma violação nem obriga, por si só, a pagar qualquer preço. Se o Cliente precisar de um Limite de Máquinas superior, as partes acordam um Formulário de Encomenda alterado. Se o Cliente não responder após dois lembretes, enviados com um intervalo de pelo menos trinta (30) dias e o segundo também para o contacto para contratos indicado no Formulário de Encomenda, a Rediacc pode recusar licenças adicionais, alterações do Formulário de Encomenda e um novo Período da Subscrição até que o Cliente responda. Até lá, a Rediacc pode também emitir o certificado do servidor de conta do Cliente por um período mais curto, mas sempre de pelo menos trinta (30) dias de cada vez. Os Repositórios em execução, as renovações de licenças e as cópias de segurança continuam. O silêncio, por si só, não constitui uma violação, e uma resposta corrigida não tem qualquer consequência. Uma resposta intencionalmente falsa é um incumprimento substancial. Aplica-se também a Secção 21(4) dos Termos de Serviço.
+
+13. Duração e Cessação
+
+Esta Licença aplica-se durante o Período da Subscrição. Qualquer das partes pode pôr-lhe termo por um incumprimento substancial não sanado no prazo de trinta (30) dias após um aviso em forma de texto. No termo ou na cessação, o Cliente utiliza o Software Licenciado apenas na medida em que o plano Gratuito ou a Secção 21 dos Termos de Serviço ainda o permitam e, a pedido, elimina os ficheiros de licença de que não precise para esse efeito. O Cliente pode manter o servidor de conta self-hosted em funcionamento para ler e exportar os seus dados. A Secção 21 dos Termos de Serviço aplica-se também aqui a uma suspensão, a uma oposição e a uma cessação por um motivo grave. Uma fatura da Rediacc ao Cliente que esteja por pagar não põe fim à Subscrição após os sete (7) dias previstos na Secção 7.5 dos Termos de Serviço; aplica-se, em vez disso, a Secção 21 dos Termos de Serviço.
+
+14. Exportação, Lei Aplicável e Disposições Gerais
+
+Aplicam-se a esta Licença as disposições dos Termos de Serviço sobre controlo de exportações, lei aplicável, resolução de litígios e disposições gerais, salvo se o Formulário de Encomenda fixar outras condições. A secção de arbitragem dos Termos de Serviço aplica-se apenas aos Clientes cuja sede principal de atividade se situe nos Estados Unidos.
+
+15. Origem Desta Licença
+
+Partes desta Licença são adaptadas dos Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), publicados pela Common Paper, Inc. ao abrigo da licença Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). O texto foi modificado: foi reestruturado, abreviado e adaptado aos Serviços. A Common Paper, Inc. não subscreve esta Licença.
+
+Dúvidas?
+
+Para dúvidas sobre o licenciamento Enterprise, ou para pedir um Formulário de Encomenda, contacte-nos através de contact@rediacc.com <mailto:contact@rediacc.com>.

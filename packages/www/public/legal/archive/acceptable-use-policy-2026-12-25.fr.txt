@@ -1,0 +1,67 @@
+Politique d'utilisation acceptable
+Date d'entrée en vigueur : 28 janvier 2027
+
+1. Champ d'application
+
+La présente Politique d'utilisation acceptable (la « Politique ») s'applique à toute personne qui utilise les Services de Rediacc OÜ (« Rediacc »), y compris la CLI, le Renet Agent, le portail de compte, l'API, le stockage hébergé de sauvegardes et la Licence gratuite. Elle fait partie des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>, et les termes qui y sont définis ont la même signification ici. La présente Politique est rédigée en anglais ; les traductions sont fournies à titre indicatif uniquement et, en cas de divergence, la version anglaise prévaut.
+
+Les Dépôts fonctionnent sur des Machines que Rediacc ne contrôle pas. La présente Politique s'applique néanmoins à ce qui est déployé avec les Services, et le Client est responsable de chaque Utilisateur autorisé et de chacune de ses propres automatisations agissant sous son Compte ou sur ses Machines. Pour l'Assistant IA, la Section 12 des Conditions d'utilisation s'applique.
+
+2. Contenus interdits
+
+Les Services ne doivent pas être utilisés pour stocker, héberger, distribuer ou traiter :
+
+- des contenus pédopornographiques, ou des contenus qui exploitent sexuellement des mineurs ou les mettent en danger
+- des contenus qui portent atteinte aux droits de propriété intellectuelle, au respect de la vie privée ou à d'autres droits de tiers, ou qui se les approprient indûment
+- des logiciels malveillants, rançongiciels, logiciels espions, contrôleurs de botnet ou tout autre code conçu pour nuire aux systèmes ou aux données
+- des contenus illicites là où ils sont hébergés ou consultés, y compris les contenus terroristes et les discours de haine illégaux
+- des données personnelles traitées sans base juridique
+
+3. Activités interdites
+
+Les Services ne doivent pas être utilisés pour :
+
+- obtenir ou tenter d'obtenir un accès non autorisé à un système, un réseau, un compte ou des données, y compris ceux de Rediacc
+- scanner, sonder ou soumettre à des tests d'intrusion ou de charge l'infrastructure de Rediacc sans l'autorisation écrite préalable de Rediacc
+- lancer ou faciliter des attaques par déni de service, ou exploiter des proxys ouverts, des relais ouverts ou des services d'anonymisation à des fins d'abus
+- envoyer des communications de masse non sollicitées (spam), ou se livrer à de l'hameçonnage ou à la fraude
+- miner de la cryptomonnaie sur la Plateforme ou sur le stockage hébergé de sauvegardes
+- usurper l'identité d'une personne ou d'une entité, ou présenter de façon trompeuse une affiliation
+- violer les lois relatives au contrôle des exportations ou aux sanctions
+- violer toute loi ou réglementation applicable
+- transformer l'Assistant IA en système d'IA à haut risque au sens du règlement de l'UE sur l'intelligence artificielle (règlement (UE) 2024/1689), ou l'utiliser à une telle fin, par exemple comme composant de sécurité d'une infrastructure critique, ou pour commander un dispositif médical ou un système dont dépend directement la vie d'une personne. L'administration normale de serveurs est autorisée, y compris pour un hôpital ou un exploitant d'une telle infrastructure
+- laisser l'Assistant IA décider d'un emploi, d'un crédit, d'une scolarité, d'une assurance ou d'une prestation publique concernant une personne. L'administration normale de serveurs et de comptes d'utilisateurs est autorisée
+- contourner les questions, les limites ou les politiques de l'Assistant IA, ou le faire répondre à ses propres demandes d'approbation
+- utiliser Rediacc AI en violation des règles d'utilisation de la société qui fournit le modèle. Le texte que vous acceptez avant la première utilisation de Rediacc AI renvoie à ces règles
+- utiliser l'Assistant IA sur des dépôts dont les journaux ou les fichiers contiennent des catégories particulières de données personnelles (par exemple des données de santé) ou des informations couvertes par le secret professionnel, sauf si nous l'avons accepté par écrit. Pour Rediacc AI, il n'y a aucune exception
+
+4. Abus de la Plateforme et des forfaits gratuits
+
+Les agissements suivants sont interdits :
+
+- contourner ou tenter de contourner la validation des licences, les limites de Machines, les limitations de débit, les limites de taille ou d'autres limites techniques
+- obtenir des Licences gratuites ou des Comptes en nombre, au moyen d'adresses réseau ou d'identifiants de Machine tournants, ou par d'autres moyens conçus pour échapper aux limites de la Licence gratuite
+- perturber la Plateforme ou lui imposer une charge excessive, ou l'utiliser d'une manière qui dégrade le service pour les autres
+- revendre, redistribuer ou proposer les Services à des tiers en tant que service géré sans l'accord écrit préalable de Rediacc
+- partager les identifiants du Compte ou les jetons d'API en dehors des Utilisateurs autorisés du Compte
+- menacer notre personnel de violences ou d'un autre préjudice grave, ou le harceler ou l'insulter gravement de nouveau après un avertissement. Après une insulte, Rediacc se borne dans un premier temps à limiter le contact, par exemple à l'e-mail, et n'arrête pas un service payant pour cette raison. Une réclamation, une critique, un avis négatif ou une prétention juridique n'en font pas partie
+
+5. Recherche en sécurité
+
+La recherche en sécurité menée de bonne foi est la bienvenue lorsqu'elle est signalée à contact@rediacc.com <mailto:contact@rediacc.com> avec l'objet « Security », qu'elle évite les atteintes à la vie privée, la destruction de données et la dégradation du service, et qu'elle se limite aux Comptes et Machines appartenant au chercheur. Rediacc n'engage aucune action contre les recherches qui respectent ces conditions.
+
+6. Signalement des violations
+
+Les violations présumées de la présente Politique peuvent être signalées à contact@rediacc.com <mailto:contact@rediacc.com> avec l'objet « Abuse ». Les réclamations relatives au droit d'auteur suivent la procédure décrite dans la section sur les réclamations relatives au droit d'auteur des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>. Les signalements de contenus illicites sont traités conformément au règlement européen sur les services numériques lorsqu'il s'applique.
+
+7. Application
+
+Rediacc peut enquêter sur les violations présumées. Les mesures sont un avertissement, le retrait de contenus sur la Plateforme, une suspension ou la fin du contrat, et le signalement d'une activité illicite aux autorités compétentes. La notification, les conditions, ce qui continue de fonctionner et la manière dont vous pouvez vous opposer découlent uniquement de la Section 21 des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>. Si Rediacc agit en raison de vos contenus, elle vous indique ce qui est concerné et pour combien de temps, les faits, si un programme a pris part à la décision, la règle ou la loi, et comment vous pouvez vous opposer. Vous recevez ces informations au plus tard au début de la mesure, sauf si la loi l'interdit.
+
+8. Modification de la présente Politique
+
+Rediacc peut mettre à jour la présente Politique selon la procédure de modification prévue dans les Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>.
+
+Des questions ?
+
+Si vous avez des questions sur la présente Politique d'utilisation acceptable, ou si vous devez signaler un abus, contactez-nous à contact@rediacc.com <mailto:contact@rediacc.com>.

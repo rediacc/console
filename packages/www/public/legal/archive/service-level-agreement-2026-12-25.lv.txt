@@ -1,0 +1,59 @@
+Pakalpojuma līmeņa līgums
+Spēkā stāšanās datums: 2027. gada 28. janvāris
+
+1. Darbības joma
+
+Šis Pakalpojuma līmeņa līgums („SLA”) ir daļa no Pakalpojumu sniegšanas noteikumiem <https://www.rediacc.com/lv/terms-of-service> starp Rediacc OÜ („Rediacc”) un Klientiem ar maksas Abonementu (Professional, Business vai Enterprise, ja vien Pasūtījuma veidlapa neparedz citus noteikumus). To nepiemēro Free licencei, plānam Free, Enterprise testa licencei un eksperimentālām funkcijām. Šis SLA ir sagatavots angļu valodā. Tulkojumi ir paredzēti tikai ērtībai. Ja tulkojums atšķiras no versijas angļu valodā, noteicošā ir versija angļu valodā.
+
+SLA aptver konta portāla un konta API pieejamību Klienta reģionā („Aptvertais pakalpojums”). Tas nekad neaptver Klienta Ierīces, Repozitorijus, tīklus vai tajos darbināto Lokālo programmatūru, kas darbojas neatkarīgi no Aptvertā pakalpojuma: palaistie Repozitoriji turpina darboties, kamēr Aptvertais pakalpojums nav pieejams. Mitinātos pakalpojumus sniedz, pieliekot komerciāli saprātīgas pūles, bet tie nav daļa no Aptvertā pakalpojuma. Kontu serveris, ko mitināt jūs, nav daļa no Aptvertā pakalpojuma. Ja izmantojat tikai šādu serveri, Pakalpojuma kredītu nav. MI asistents, Rediacc AI un MI modeļu pakalpojumu sniedzēji nav daļa no Aptvertā pakalpojuma. Šis SLA neko nesola par to, vai, cik ātri vai cik pareizi MI atbild. Ja nav pieejams pats konta portāls, tā ir Dīkstāve 2. sadaļas izpratnē.
+
+2. Definīcijas
+
+- „Darba laikam” un „darba dienām” ir nozīme, kas noteikta Pakalpojumu sniegšanas noteikumu 1. sadaļā.
+- „Dīkstāve” ir vismaz piecas (5) minūtes pēc kārtas ilgs laikposms, kurā Aptvertais pakalpojums uz vismaz pieciem procentiem derīgu pieprasījumu atbild ar servera kļūdu vai neatbild, kā to izmērījusi Rediacc uzraudzības sistēma.
+- „Mitinātie pakalpojumi” ir konsole un rezerves kopiju krātuve, ko Rediacc darbina savā infrastruktūrā, neietverot Lokālo programmatūru un visu, kas darbojas Klienta Ierīcēs.
+- „Ikmēneša pieejamības procents” ir kalendārā mēneša kopējais minūšu skaits, no kura atņemtas Dīkstāves minūtes, dalīts ar šā mēneša kopējo minūšu skaitu, neskaitot 5. sadaļā minēto notikumu minūtes.
+- „Mēneša maksa” ir maksa, kas samaksāta par Abonementu par attiecīgo mēnesi (ja rēķinu izraksta par gadu, viena divpadsmitā daļa no gada maksas).
+- „Pakalpojuma kredīts” ir kredīts, ko aprēķina procentos no Mēneša maksas un ieskaita turpmākajās maksās.
+
+3. Pieejamības saistības
+
+Rediacc pieliks komerciāli saprātīgas pūles, lai Aptvertais pakalpojums būtu pieejams ar Ikmēneša pieejamības procentu vismaz 99,5 %.
+
+4. Pakalpojuma kredīti
+
+Ja Ikmēneša pieejamības procents ir zemāks par saistībās noteikto, Klientam ir tiesības uz šādu Pakalpojuma kredītu:
+
+- zem 99,5 %, bet vismaz 99,0 %: 10 % no Mēneša maksas
+- zem 99,0 %: 25 % no Mēneša maksas
+
+Pakalpojuma kredītu kopsumma par mēnesi nepārsniedz 25 % no Mēneša maksas. Pakalpojuma kredītus ieskaita turpmākajos rēķinos. Kopā tie samazina vienu rēķinu ne vairāk kā uz pusi; atlikumu pārnes uz nākamajiem rēķiniem. Tie ir turpmāko maksu samazinājums, tiem nav naudas vērtības, tos neizmaksā naudā un tos nevar nodot citam. Ja Abonements beidzas, kamēr Pakalpojuma kredīts vēl nav izmantots, mēs bez maksas pagarinām Abonementu par tik dienām, cik kredīts sedz pēc jūsu pēdējās cenas. Jūs drīkstat no tā atteikties. Šis laiks ir daļa no pakalpojuma, par kuru samaksājāt.
+
+5. Izņēmumi
+
+Dīkstāve neietver nepieejamību, ko izraisījis kāds no šiem iemesliem:
+
+- plānoti apkopes darbi, par kuriem paziņots vismaz četrdesmit astoņas (48) stundas iepriekš, līdz četrām (4) stundām mēnesī
+- ārkārtas apkope, kas vajadzīga, lai novērstu drošības ievainojamību vai notiekošu uzbrukumu
+- notikumi, ko Rediacc nevar saprātīgi kontrolēt, tostarp interneta vai trešo personu tīklu traucējumi un plaši darbības pārtraukumi pie infrastruktūras, tīkla un mākoņa pakalpojumu sniedzējiem, kuru vidē darbojas Aptvertais pakalpojums
+- Klienta Ierīces, tīkli, programmatūra, konfigurācija vai piekļuves dati vai jebkāda Klienta vai tā Pilnvaroto lietotāju darbība vai bezdarbība
+- darbības apturēšana vai izbeigšana saskaņā ar Pakalpojumu sniegšanas noteikumiem vai lietošana, kas pārkāpj Pieļaujamās lietošanas politiku
+- eksperimentālas funkcijas vai tas, ka Klients lieto neatbalstītu Lokālās programmatūras versiju
+
+Šos izņēmumus piemēro tikai Ikmēneša pieejamības procenta un Pakalpojuma kredītu aprēķinam. Tie neierobežo jūsu tiesības saskaņā ar Pakalpojumu sniegšanas noteikumu 18. un 19. sadaļu. Mums ir jāpierāda, ka izņēmums ir piemērojams.
+
+6. Pakalpojuma kredīta pieprasīšana
+
+Lai saņemtu Pakalpojuma kredītu, Klientam sešdesmit (60) dienu laikā pēc attiecīgā mēneša beigām jānosūta pieprasījums uz contact@rediacc.com <mailto:contact@rediacc.com> ar tematu „SLA credit”, norādot Dīkstāves datumus un laikus un skartos pieprasījumus. Rediacc trīsdesmit (30) dienu laikā apstiprina vai noraida pieprasījumu, pamatojoties uz savas uzraudzības datiem. Mēs drīkstam veikt Pakalpojuma kredītu ieskaitu pret kavētajām maksām. 7. sadaļā minētās tiesības nav atkarīgas no šā pieprasījuma.
+
+7. Citas tiesības
+
+Pakalpojuma kredīts ir noteikts maksas samazinājums par nenodrošināto pieejamību. To atskaita no jebkāda cita maksas samazinājuma un no zaudējumu atlīdzības par to pašu notikumu. Jūsu pārējās tiesības saskaņā ar tiesību aktiem un Pakalpojumu sniegšanas noteikumu 18., 19. un 21. sadaļu saglabājas. Ja Ikmēneša pieejamības procents ir zemāks par 99,0 % trīs (3) mēnešus pēc kārtas, jūs drīkstat izbeigt Abonementu teksta formā, un mēs atmaksājam maksas, kas samaksātas par laiku pēc izbeigšanas. Tas neskar kredītu par pārtraukumu, kas ilgāks par 48 stundām pēc kārtas, saskaņā ar Naudas atmaksas politikas <https://www.rediacc.com/lv/refund-policy> 2.2. sadaļu: par to pašu pārtraukumu Klients saņem lielāko no abiem kredītiem, nevis abus.
+
+8. Šī SLA avots
+
+Šī SLA daļas ir pārņemtas no dokumenta Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), ko publicējis Common Paper, Inc. saskaņā ar licenci Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Teksts ir mainīts: tā uzbūve ir pārveidota, tas ir saīsināts un pielāgots Pakalpojumiem. Common Paper, Inc. neapstiprina un neatbalsta šo SLA.
+
+Jautājumi?
+
+Ja jums ir jautājumi par šo Pakalpojuma līmeņa līgumu vai vēlaties pieprasīt Pakalpojuma kredītu, rakstiet mums uz contact@rediacc.com <mailto:contact@rediacc.com>.

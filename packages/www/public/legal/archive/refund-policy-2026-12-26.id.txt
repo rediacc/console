@@ -1,0 +1,75 @@
+Kebijakan Pengembalian Dana
+Tanggal berlaku: 28 Januari 2027
+
+1. Ikhtisar
+
+Kebijakan Pengembalian Dana ini menguraikan syarat dan ketentuan pengembalian dana yang terkait dengan langganan platform Rediacc dan jasa profesional. Kami ingin Anda puas dengan layanan kami, dan kami menangani permintaan pengembalian dana secara adil dan transparan. Kebijakan ini tidak membatasi hak apa pun yang diberikan hukum kepada Anda.
+
+Jika Anda membeli melalui reseller, silakan minta pengembalian dana atas harga tersebut kepada reseller, karena Anda membayarnya di sana. Hak Anda terhadap kami berdasarkan hukum tetap berlaku.
+
+2. Langganan Platform
+
+Rediacc menawarkan beberapa tingkat Langganan untuk platform otomatisasi infrastruktur kami. Ketentuan berikut berlaku untuk Langganan berbayar:
+
+2.1 Tingkat Free
+
+Paket Free tidak dikenai biaya dan tidak memerlukan informasi pembayaran, sehingga tidak ada pengembalian dana. Akun Anda kembali ke paket ini setelah Langganan berbayar berakhir.
+
+2.2 Tingkat Berbayar
+
+Langganan berbayar (Professional dan Business) ditagih di muka secara bulanan atau tahunan. Halaman harga <https://www.rediacc.com/id/pricing> kami menampilkan harganya. Paket Enterprise diatur secara terpisah, melalui mitra resmi atau langsung dengan Rediacc. Karena layanan ini diberikan secara digital dan sumber daya disediakan saat Langganan berbayar dimulai, pembayaran Langganan pada umumnya tidak dikembalikan. Hal ini tidak membatasi pengembalian dana yang diberikan oleh hukum negara Anda kepada Anda, misalnya karena adanya cacat.
+
+Namun, aturan berikut berlaku:
+
+- Ditagih di muka: Professional dan Business ditagih di muka secara bulanan atau tahunan. Paket Free tidak memerlukan pembayaran, sehingga tim dapat mencoba produk sebelum membeli.
+- Gangguan layanan: Jika platform mengalami waktu henti yang berkepanjangan (lebih dari 48 jam berturut-turut) yang tidak disebabkan oleh pemeliharaan terjadwal, Anda boleh meminta kredit untuk hari-hari gangguan tersebut. Seperti Kredit Layanan, kredit ini mengurangi faktur Anda berikutnya dan tidak dibayarkan dalam bentuk uang. Jika langganan berakhir sebelum kredit itu habis dipakai, kami memperpanjang langganan sebanyak hari yang dapat dibayar dengan sisanya. Jika gangguan yang sama juga memberi Anda Kredit Layanan berdasarkan Perjanjian Tingkat Layanan <https://www.rediacc.com/id/service-level-agreement>, Anda menerima yang lebih tinggi di antara keduanya, bukan keduanya.
+- Kesalahan penagihan: Jika Anda ditagih secara keliru (misalnya tagihan ganda, tingkat yang salah), kami akan mengembalikan dana secara penuh atas tagihan yang keliru tersebut.
+- Pembatalan oleh Konsumen: Jika Anda adalah Konsumen dan membatalkan pesanan Anda dalam waktu empat belas (14) hari, kami mengembalikan dana sebagaimana disebutkan dalam pemberitahuan pembatalan di Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>.
+- Kredit untuk Rediacc AI: Pada umumnya, kami tidak mengembalikan dana untuk kredit yang tidak terpakai. Kami mengembalikan dana untuk kredit yang sudah Anda bayar dan belum Anda gunakan hanya jika (a) kami menghentikan Rediacc AI, (b) kami mengakhiri Langganan Enterprise Anda dan Anda tidak bersalah, (c) Anda mengakhirinya karena alasan serius yang kami sebabkan, (d) Langganan berakhir karena Anda tidak menyetujui perubahan oleh kami yang, menurut Ketentuan Layanan atau Perjanjian Pemrosesan Data, memberi Anda hak untuk mengakhiri Langganan (pengalihan perjanjian ke perusahaan lain, Subprosesor baru, atau Ketentuan baru), atau (e) hukum mewajibkannya. Dalam kasus-kasus ini kami mengembalikan dananya tanpa diminta. Kami tidak pernah mengembalikan dana untuk kredit yang kami berikan kepada Anda tanpa pembayaran. Rinciannya ada di Bagian 7.1 Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>.
+
+2.3 Langganan Tahunan
+
+Langganan tahunan dapat diakhiri kapan saja. Setelah diakhiri, Anda tetap memiliki akses hingga akhir periode penagihan berjalan, kemudian akun Anda kembali ke paket Free. Tidak ada pengembalian dana sebagian untuk bulan-bulan yang tersisa dari langganan tahunan, kecuali Ketentuan Layanan atau hukum memberi Anda pengembalian dana. Langganan tahunan milik bisnis diperpanjang setelah satu tahunnya kecuali diakhiri sebelumnya atau Bagian 7.3 Ketentuan Layanan menyatakan bahwa langganan itu berakhir. Langganan tahunan milik Konsumen berakhir setelah satu tahunnya dan tidak diperpanjang dengan sendirinya.
+
+3. Jasa Profesional
+
+Jasa profesional hanya ditawarkan kepada bisnis. Rediacc menawarkan jasa profesional yang mencakup tinjauan arsitektur, bantuan migrasi, pengembangan integrasi khusus, dan dukungan khusus, yang ditagih dengan tarif per jam yang dinyatakan dalam penawaran harga atau formulir pesanan. Ketentuan pengembalian dana berikut berlaku:
+
+- Sebelum pekerjaan dimulai: Pengembalian dana penuh jika Anda mengakhiri pesanan sebelum pekerjaan apa pun dilakukan
+- Selama penugasan: Anda hanya akan ditagih untuk jam yang dikerjakan. Jam prabayar yang tidak terpakai akan dikembalikan dananya
+- Sengketa mutu: Silakan segera beri tahu kami jika Anda tidak puas, agar kami dapat memperbaikinya. Hak Anda berdasarkan hukum tetap berlaku.
+- Penugasan minimum: Sebagian paket jasa memiliki komitmen minimum. Pengakhiran sebelum periode minimum berakhir dapat dikenai biaya pengakhiran sebagaimana ditentukan dalam perjanjian jasa Anda
+
+4. Cara Meminta Pengembalian Dana
+
+Untuk meminta pengembalian dana, kirim email ke contact@rediacc.com <mailto:contact@rediacc.com> dengan informasi berikut:
+
+- Alamat email akun Anda
+- Langganan atau layanan yang Anda mintakan pengembalian dananya
+- Alasan permintaan pengembalian dana Anda
+- Nomor pesanan atau nomor faktur yang relevan
+
+Kami berupaya menanggapi semua permintaan pengembalian dana dalam 5 hari kerja.
+
+5. Pemrosesan Pengembalian Dana
+
+Kami memutuskan permintaan pengembalian dana tanpa penundaan yang tidak semestinya. Kami membayar pengembalian dana yang disetujui dalam waktu empat belas (14) hari setelah kami mengonfirmasi pengembalian dana tersebut. Pengembalian dana yang diberikan hukum kepada Konsumen setelah pembatalan, pengurangan harga, atau berakhirnya perjanjian dibayar dalam waktu empat belas (14) hari setelah pernyataan Konsumen sampai kepada kami. Kami membayar pengembalian dana melalui transfer bank ke rekening asal pembayaran, dalam mata uang faktur. Kami menanggung biaya bank kami sendiri. Pengembalian dana yang diberikan hukum kepada Konsumen tidak membebankan biaya apa pun kepada Konsumen. Anda menerima nota kredit. Anda setuju bahwa pembayaran ini menyelesaikan pengembalian dana, juga jika orang lain yang telah membayar untuk Anda. Jika rekening tersebut sudah tidak ada, kami membayar ke rekening lain atas nama Anda sendiri setelah Anda menunjukkan kepada kami bahwa rekening itu milik Anda. Kami tidak membayar pengembalian dana kepada orang lain, kecuali hukum mewajibkannya.
+
+Seberapa cepat jumlah tersebut muncul di laporan rekening Anda setelah itu bergantung pada bank atau penyedia pembayaran Anda.
+
+6. Hal yang Tidak Dapat Dikembalikan Dananya
+
+Kecuali jika hukum atau Ketentuan Layanan memberi Anda pengembalian dana, hal berikut tidak dikembalikan dananya:
+
+- Periode penagihan yang sudah ditagih dan sudah dimulai, kecuali dalam kasus pada Bagian 2.2
+- Jam jasa profesional yang sudah diberikan dan diterima
+- Biaya yang timbul akibat pelanggaran Anda terhadap Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>
+- Kredit Rediacc AI yang tidak terpakai, kecuali dalam kasus-kasus pada Bagian 2.2
+
+7. Perubahan atas Kebijakan Ini
+
+Kami dapat memperbarui Kebijakan Pengembalian Dana ini dari waktu ke waktu. Perubahan akan ditayangkan di halaman ini dengan tanggal berlaku yang diperbarui. Untuk setiap transaksi, yang berlaku adalah kebijakan pada saat pembelian Anda.
+
+Ada pertanyaan?
+
+Jika Anda memiliki pertanyaan tentang pengembalian dana atau memerlukan bantuan, hubungi kami di contact@rediacc.com <mailto:contact@rediacc.com>.

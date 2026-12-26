@@ -1,0 +1,75 @@
+İade Politikası
+Yürürlük Tarihi: 28 Ocak 2027
+
+1. Genel Bakış
+
+Bu İade Politikası, Rediacc platformu abonelikleri ve profesyonel hizmetler için iade koşullarını açıklar. Hizmetlerimizden memnun kalmanızı istiyoruz ve iade taleplerini adil ve şeffaf biçimde ele alıyoruz. Bu politika, yasanın size verdiği hiçbir hakkı sınırlamaz.
+
+Bir bayi aracılığıyla satın aldıysanız, bedeli orada ödediğiniz için lütfen bedelin iadesini bayiden isteyin. Yasadan doğan bize karşı haklarınız saklı kalır.
+
+2. Platform Abonelikleri
+
+Rediacc, altyapı otomasyon platformu için birden fazla abonelik seviyesi sunar. Ücretli abonelikler için aşağıdaki koşullar geçerlidir:
+
+2.1 Ücretsiz Seviye
+
+Ücretsiz plan ücret içermez ve ödeme bilgisi gerektirmez; bu nedenle iade söz konusu değildir. Ücretli abonelik sona erdiğinde hesabınızın döndüğü yedek plandır.
+
+2.2 Ücretli Seviyeler
+
+Ücretli abonelikler (Professional ve Business) aylık ya da yıllık olarak peşin faturalandırılır. Fiyatlar fiyatlandırma sayfamızda <https://www.rediacc.com/tr/pricing> gösterilir. Enterprise planları, yetkili bir iş ortağı aracılığıyla veya doğrudan Rediacc ile ayrıca düzenlenir. Bu hizmetler dijital olarak sunulduğundan ve kaynaklar ücretli abonelik başladığında tahsis edildiğinden, abonelikler genel olarak iade edilemez. Bu, ülkenizin yasasının size örneğin bir ayıp nedeniyle tanıdığı bir iadeyi sınırlamaz.
+
+Ancak aşağıdaki kurallar geçerlidir:
+
+- Peşin faturalanır: Professional ve Business aylık ya da yıllık olarak peşin faturalanır. Ücretsiz plan ödeme gerektirmez; böylece ekip satın almadan önce ürünü deneyebilir.
+- Hizmet kesintisi: Platform, planlı bakımdan kaynaklanmayan bir nedenle kesintisiz 48 saatten uzun süre hizmet dışı kalırsa, kesinti günleri için bir kredi talep edebilirsiniz. Bu kredi, bir Hizmet Kredisi gibi sonraki faturalarınızı düşürür ve para olarak ödenmez. Kredi tükenmeden abonelik sona ererse, aboneliği kalan tutarın karşıladığı gün sayısı kadar uzatırız. Aynı kesinti size Hizmet Seviyesi Sözleşmesi <https://www.rediacc.com/tr/service-level-agreement> uyarınca bir Hizmet Kredisi hakkı da veriyorsa, ikisini birden değil, yüksek olanı alırsınız.
+- Fatura hataları: Sizden yanlış tutar tahsil edildiyse (örneğin mükerrer tahsilat, yanlış seviye), hatalı tahsilatın tamamını iade ederiz.
+- Tüketicinin cayması: Tüketiciyseniz ve siparişinizden on dört (14) gün içinde cayarsanız, Hizmet Koşulları <https://www.rediacc.com/tr/terms-of-service>'ndaki cayma bilgilendirmesine göre iade yaparız.
+- Rediacc AI kredileri: Kural olarak kullanılmayan kredilerin bedelini iade etmeyiz. Ödediğiniz ve kullanmadığınız kredilerin bedelini yalnızca (a) Rediacc AI hizmetini durdurursak, (b) Enterprise Aboneliğinizi biz sona erdirirsek ve sizin kusurunuz yoksa, (c) Aboneliği bizim yol açtığımız haklı bir nedenle siz sona erdirirseniz, (d) Hizmet Koşullarının veya Veri İşleme Sözleşmesinin size Aboneliği sona erdirme hakkı verdiği bir değişikliğimizi (sözleşmenin başka bir şirkete devri, yeni bir Alt İşleyen veya yeni Koşullar) kabul etmediğiniz için Abonelik sona ererse ya da (e) yasa gerektirirse iade ederiz. Bu hallerde iadeyi talep olmadan yaparız. Size ödeme almadan verdiğimiz kredilerin bedelini asla iade etmeyiz. Ayrıntılar Hizmet Koşulları <https://www.rediacc.com/tr/terms-of-service> Bölüm 7.1'dedir.
+
+2.3 Yıllık Abonelikler
+
+Yıllık abonelikler herhangi bir zamanda iptal edilebilir. İptal halinde mevcut faturalandırma döneminizin sonuna kadar erişiminiz devam eder, ardından hesabınız Ücretsiz plana döner. Hizmet Koşulları veya yasa size iade hakkı vermedikçe yıllık aboneliğin kalan ayları için kısmi iade yapılmaz. Bir işletmenin yıllık aboneliği, daha önce iptal edilmedikçe veya Hizmet Koşulları Bölüm 7.3 sona ereceğini belirtmedikçe kendi yılının sonunda yenilenir. Bir tüketicininki kendi yılının sonunda biter ve kendiliğinden yenilenmez.
+
+3. Profesyonel Hizmetler
+
+Profesyonel hizmetler yalnızca işletmelere sunulur. Rediacc; mimari incelemeleri, geçiş desteği, özel entegrasyon geliştirme ve özel destek gibi profesyonel hizmetler sunar ve bunları teklifte veya sipariş formunda belirtilen saatlik ücret üzerinden faturalandırır. Aşağıdaki iade koşulları geçerlidir:
+
+- Çalışma başlamadan önce: Herhangi bir çalışma yapılmadan önce iptal ederseniz tam iade yapılır
+- Çalışma süresince: Yalnızca çalışılan saatler faturalandırılır. Peşin ödenmiş ve kullanılmamış saatlerin ücreti iade edilir
+- Kalite anlaşmazlıkları: Memnun kalmazsanız düzeltebilmemiz için lütfen bize kısa sürede bildirin. Yasadan doğan haklarınız saklıdır.
+- Minimum taahhüt: Bazı hizmet paketlerinin minimum taahhüt süresi vardır. Minimum süre sona ermeden iptal ederseniz hizmet sözleşmenizde belirtilen bir iptal ücreti uygulanabilir
+
+4. İade Nasıl Talep Edilir
+
+İade talep etmek için contact@rediacc.com <mailto:contact@rediacc.com> adresine şu bilgileri içeren bir e-posta gönderin:
+
+- Hesap e-posta adresiniz
+- İade talep ettiğiniz abonelik veya hizmet
+- İade talebinizin nedeni
+- İlgili sipariş veya fatura numaraları
+
+Tüm iade taleplerine 5 iş günü içinde yanıt vermeyi hedefliyoruz.
+
+5. İade İşleme
+
+Bir iade talebine gereksiz gecikme olmaksızın karar veririz. Onaylanan iadeyi, iadeyi teyit ettikten sonraki on dört (14) gün içinde öderiz. Yasanın cayma, fiyat indirimi veya sözleşmenin sona ermesinden sonra tüketiciye tanıdığı iade, beyanın bize ulaşmasından sonraki on dört (14) gün içinde ödenir. İadeyi banka havalesiyle, ödemenin geldiği hesaba, faturanın para biriminde yaparız. Kendi bankamızın masraflarını biz öderiz. Yasanın tüketiciye tanıdığı bir iade tüketiciye hiçbir maliyet getirmez. Size bir alacak dekontu verilir. Sizin yerinize başkası ödemiş olsa bile, bu ödemenin iadeyi karşıladığını kabul edersiniz. Bu hesap artık yoksa, sizin olduğunu bize göstermenizden sonra kendi adınıza olan başka bir hesaba öderiz. Yasa gerektirmedikçe başka kişilere iade yapmayız.
+
+Tutarın bundan sonra ekstrenizde ne kadar sürede görüneceği bankanıza veya ödeme sağlayıcınıza bağlıdır.
+
+6. İade Edilemez Kalemler
+
+Yasa veya Hizmet Koşulları size bir iade hakkı vermedikçe aşağıdakiler iade edilmez:
+
+- Bölüm 2.2'deki haller dışında, faturalandırılmış ve başlamış fatura dönemleri
+- Zaten sunulmuş ve kabul edilmiş profesyonel hizmet saatleri
+- Hizmet Koşulları <https://www.rediacc.com/tr/terms-of-service>'nı ihlal etmenizden kaynaklanan ücretler
+- Rediacc AI için kullanılmayan krediler, Bölüm 2.2'deki haller dışında
+
+7. Bu Politikadaki Değişiklikler
+
+Bu İade Politikasını zaman zaman güncelleyebiliriz. Değişiklikler, güncellenmiş yürürlük tarihiyle bu sayfada yayımlanır. Satın alma sırasında yürürlükte olan politika o işlem için geçerlidir.
+
+Sorularınız mı var?
+
+İadeler hakkında sorularınız varsa, contact@rediacc.com <mailto:contact@rediacc.com> adresinden bize ulaşın.

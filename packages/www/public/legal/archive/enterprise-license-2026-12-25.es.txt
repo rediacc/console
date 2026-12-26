@@ -1,0 +1,73 @@
+Licencia de Software Enterprise
+Fecha de entrada en vigor: 28 de enero de 2027
+
+1. Ámbito y Formulario de Pedido
+
+Esta Licencia de Software Enterprise ("Licencia") se aplica a las Suscripciones Enterprise adquiridas a Rediacc OÜ ("Rediacc") o a través de un socio autorizado de Rediacc mediante un Formulario de Pedido. La Licencia, el Formulario de Pedido y las Condiciones del servicio <https://www.rediacc.com/es/terms-of-service> forman conjuntamente el contrato de esa Suscripción. En caso de conflicto, prevalece el Formulario de Pedido, después esta Licencia y por último las Condiciones del servicio. Esta Licencia está redactada en inglés; las traducciones se ofrecen únicamente a título informativo y, en caso de discrepancia, prevalece la versión en inglés.
+
+Cuando una Suscripción Enterprise se adquiere a través de un socio, las tarifas y las condiciones de pago se acuerdan entre el Cliente y el socio, y los derechos y las restricciones de la licencia los concede Rediacc conforme a esta Licencia.
+
+2. Definiciones
+
+- "Software Licenciado" es el Software On-Premise, incluido el software del servidor de cuentas autoalojado para ejecutar funciones de la Plataforma en la propia infraestructura del Cliente, en forma de código objeto, junto con las actualizaciones que proporcione Rediacc.
+- "Límite de Máquinas" es el número de Máquinas que cubre la Suscripción conforme a la Sección 6.5 de las Condiciones del servicio, según se indique en el Formulario de Pedido, o doscientas (200) si no se indica ninguno.
+- "Plazo de la Suscripción" es el período indicado en el Formulario de Pedido, incluidas las renovaciones.
+- "Socio" es un revendedor o proveedor de servicios autorizado por Rediacc para vender Suscripciones Enterprise.
+
+3. Concesión de la licencia
+
+Con sujeción a esta Licencia y al pago de las tarifas, Rediacc concede al Cliente, durante el Plazo de la Suscripción, una licencia no exclusiva, intransferible y no sublicenciable para instalar y utilizar el Software Licenciado en la infraestructura que el Cliente posea o controle, hasta el Límite de Máquinas, exclusivamente para los fines empresariales internos del Cliente y de sus filiales. Los contratistas pueden utilizar el Software Licenciado en nombre del Cliente, y el Cliente es responsable de ellos.
+
+4. Restricciones
+
+Se aplican las restricciones de las Condiciones del servicio. Además, el Cliente no superará el Límite de Máquinas, salvo en lo que permite la Sección 12, no ejecutará el servidor de cuentas autoalojado para nadie que no sea el Cliente y sus filiales, ni proporcionará el Software Licenciado a terceros como servicio alojado o gestionado, salvo que el Formulario de Pedido lo permita expresamente.
+
+5. Entrega, archivos de licencia y validación
+
+Rediacc entrega el Software Licenciado por vía electrónica. Las licencias son archivos firmados que el Software Licenciado valida, también sin conexión. Un servidor de cuentas autoalojado funciona con su propia licencia y registra la aceptación del contrato del Cliente mediante el Formulario de Pedido, no mediante el flujo de aceptación en línea de la Plataforma.
+
+6. Soporte y actualizaciones
+
+Rediacc o el Socio presta soporte y actualizaciones en el nivel indicado en el Formulario de Pedido. Cuando no se indique ninguno, el soporte se presta por correo electrónico en días hábiles (Sección 1 de las Condiciones del servicio) y las actualizaciones del Software Licenciado se ponen a disposición durante el Plazo de la Suscripción.
+
+7. Tarifas y pago
+
+Las tarifas, la facturación y las condiciones de pago se indican en el Formulario de Pedido. Salvo que el Formulario de Pedido disponga otra cosa, las facturas son pagaderas en treinta (30) días, las tarifas se entienden sin impuestos y las tarifas del Plazo de la Suscripción no son cancelables ni reembolsables, salvo lo que disponga esta Licencia o las Condiciones del servicio.
+
+8. Titularidad
+
+Rediacc y sus licenciantes son titulares del Software Licenciado y de todos los derechos de propiedad intelectual sobre él, o tienen derecho a licenciarlos. El Software Licenciado se licencia, no se vende, y no se concede ningún derecho salvo lo expresamente indicado en esta Licencia.
+
+9. Garantía limitada
+
+Rediacc garantiza que, durante noventa (90) días desde la entrega, el Software Licenciado se ajustará sustancialmente a su Documentación. El único recurso del Cliente por incumplimiento de esta garantía es que Rediacc corrija la disconformidad o, si Rediacc no puede hacerlo en un plazo razonable, que cualquiera de las partes pueda resolver la Suscripción afectada y que Rediacc reembolse las tarifas prepagadas del Plazo de la Suscripción restante.
+
+SALVO POR ESTA GARANTÍA LIMITADA, EL SOFTWARE LICENCIADO SE OFRECE "TAL CUAL" ("AS IS"), Y SE APLICA LA EXENCIÓN DE GARANTÍAS DE LAS CONDICIONES DEL SERVICIO. El párrafo "Lo que sigue siendo responsabilidad de Rediacc" de la Sección 12 de las Condiciones del servicio, sobre el Asistente de IA, se aplica también aquí, también después de los 90 días, dentro del límite de la Sección 10 de esta Licencia.
+
+10. Limitación de responsabilidad
+
+La responsabilidad total de cada parte derivada de esta Licencia o relacionada con ella se limita a las tarifas pagadas o pagaderas por la Suscripción conforme al Formulario de Pedido en los doce (12) meses anteriores al hecho que origine la reclamación, salvo que el Formulario de Pedido fije un importe distinto. La Sección 19.4 de las Condiciones del servicio se aplica a este importe, como indica la Sección 19.6 de las Condiciones del servicio. Este límite no se aplica a la responsabilidad indicada en la Sección 19.5 de las Condiciones del servicio. Tampoco limita la obligación del Cliente de pagar las tarifas y el precio por el uso sin la licencia necesaria conforme a la Sección 8.5 de las Condiciones del servicio.
+
+11. Defensa frente a infracciones
+
+La obligación de defensa frente a infracciones que asume Rediacc en las Condiciones del servicio se aplica al Software Licenciado.
+
+12. Verificación
+
+El servidor de cuentas que Rediacc aloja cuenta las Máquinas. Un servidor de cuentas autoalojado, con o sin conexión con Rediacc, lleva él mismo este recuento y no lo comunica a Rediacc. Previa solicitud razonable, como máximo una vez al año, el Cliente confirmará por escrito el número de sus Máquinas. Si cuentan más Máquinas de las que cubre el Límite de Máquinas, se aplica la Sección 6.5 de las Condiciones del servicio. Esto no es un incumplimiento ni genera por sí solo ninguna tarifa. Si el Cliente necesita un Límite de Máquinas mayor, las partes acuerdan un Formulario de Pedido modificado. Si el Cliente no responde tras dos recordatorios, enviados con al menos treinta (30) días de diferencia y el segundo también al contacto para asuntos contractuales indicado en el Formulario de Pedido, Rediacc puede denegar licencias adicionales, cambios del Formulario de Pedido y un nuevo Plazo de la Suscripción hasta que responda. Hasta entonces, Rediacc también puede emitir el certificado del servidor de cuentas del Cliente por un plazo más corto, pero de al menos treinta (30) días cada vez. Los Repositorios en ejecución, las renovaciones de licencias y las copias de seguridad continúan. El silencio por sí solo no es un incumplimiento, y una respuesta corregida no tiene ninguna consecuencia. Una respuesta falsa dada a propósito es un incumplimiento grave. La Sección 21(4) de las Condiciones del servicio también se aplica.
+
+13. Duración y finalización
+
+Esta Licencia se aplica durante el Plazo de la Suscripción. Cualquiera de las partes puede resolverla por un incumplimiento grave no subsanado en los treinta (30) días siguientes a un aviso en forma de texto. Cuando la Licencia vence o se resuelve, el Cliente utiliza el Software Licenciado solo en la medida en que todavía lo permitan el plan Gratis o la Sección 21 de las Condiciones del servicio, y, cuando se le solicite, elimina los archivos de licencia que no necesite para ello. El Cliente puede mantener en marcha el servidor de cuentas autoalojado para leer y exportar sus datos. La Sección 21 de las Condiciones del servicio se aplica aquí también a una suspensión, a una objeción y a una finalización por motivo grave. Una factura impagada de Rediacc al Cliente no pone fin a la Suscripción después de los siete (7) días de la Sección 7.5 de las Condiciones del servicio; en su lugar se aplica la Sección 21 de las Condiciones del servicio.
+
+14. Exportación, ley aplicable y disposiciones generales
+
+Las disposiciones de las Condiciones del servicio sobre control de exportaciones, ley aplicable, resolución de conflictos y condiciones generales se aplican a esta Licencia, salvo que el Formulario de Pedido establezca otras condiciones. La sección de arbitraje de las Condiciones del servicio se aplica únicamente a los Clientes cuya sede principal esté en Estados Unidos.
+
+15. Origen de esta Licencia
+
+Partes de esta Licencia se han adaptado de los Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), publicados por Common Paper, Inc. bajo la licencia Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). El texto ha sido modificado: se ha reestructurado, abreviado y adaptado a los Servicios. Common Paper, Inc. no respalda esta Licencia.
+
+¿Tiene preguntas?
+
+Si tiene preguntas sobre las licencias Enterprise, o desea solicitar un Formulario de Pedido, escríbanos a contact@rediacc.com <mailto:contact@rediacc.com>.

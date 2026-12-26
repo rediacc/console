@@ -1,0 +1,59 @@
+Acuerdo de nivel de servicio
+Fecha de entrada en vigor: 28 de enero de 2027
+
+1. Ámbito
+
+Este Acuerdo de nivel de servicio ("SLA") forma parte de las Condiciones del servicio <https://www.rediacc.com/es/terms-of-service> entre Rediacc OÜ ("Rediacc") y los Clientes con una Suscripción de pago (Professional, Business o Enterprise, salvo que el Formulario de Pedido establezca otras condiciones). No se aplica a la Licencia gratuita, al plan Gratis, a la licencia de pruebas de Enterprise ni a las funcionalidades experimentales. Este SLA está redactado en inglés; las traducciones se ofrecen únicamente a título informativo y, en caso de discrepancia, prevalece la versión en inglés.
+
+El SLA cubre la disponibilidad del portal de cuentas y de la API de cuentas en la región del Cliente (el "Servicio Cubierto"). Nunca cubre las Máquinas, los Repositorios ni las redes del Cliente, ni el Software On-Premise que se ejecuta en ellos, que funcionan con independencia del Servicio Cubierto: los Repositorios en ejecución siguen funcionando mientras el Servicio Cubierto no está disponible. Los Servicios Alojados se prestan con esfuerzos comercialmente razonables, pero no forman parte del Servicio Cubierto. Un servidor de cuentas que usted aloje por su cuenta no forma parte del Servicio Cubierto. Si solo utiliza un servidor así, no hay Créditos de Servicio. El Asistente de IA, Rediacc AI y los proveedores de modelos de IA no forman parte del Servicio Cubierto. Este SLA no promete nada sobre si una IA responde, ni con qué rapidez o corrección lo hace. Si el propio portal de cuentas no está disponible, eso es Tiempo de Inactividad según se define en la Sección 2.
+
+2. Definiciones
+
+- "Horario hábil" y "días hábiles" tienen el significado indicado en la Sección 1 de las Condiciones del servicio.
+- "Tiempo de Inactividad" es un período de al menos cinco (5) minutos consecutivos durante el cual el Servicio Cubierto devuelve errores del servidor, o no responde, al menos al cinco por ciento de las solicitudes válidas, según lo medido por la monitorización de Rediacc.
+- "Servicios Alojados" son la consola y el almacenamiento de copias de seguridad que Rediacc opera en su propia infraestructura, excluidos el Software On-Premise y todo lo que se ejecute en las Máquinas del Cliente.
+- "Porcentaje de Disponibilidad Mensual" es el total de minutos de un mes natural menos los minutos de Tiempo de Inactividad, dividido por el total de minutos de ese mes, excluidos los minutos de los hechos de la Sección 5.
+- "Tarifa Mensual" es la tarifa pagada por la Suscripción correspondiente al mes afectado (en la facturación anual, una doceava parte de la tarifa anual).
+- "Crédito de Servicio" es un crédito, calculado como porcentaje de la Tarifa Mensual, que se aplica a tarifas futuras.
+
+3. Compromiso de disponibilidad
+
+Rediacc hará esfuerzos comercialmente razonables para que el Servicio Cubierto esté disponible con un Porcentaje de Disponibilidad Mensual de al menos el 99,5 %.
+
+4. Créditos de servicio
+
+Si el Porcentaje de Disponibilidad Mensual es inferior al compromiso, el Cliente tiene derecho al siguiente Crédito de Servicio:
+
+- inferior al 99,5 % pero igual o superior al 99,0 %: el 10 % de la Tarifa Mensual
+- inferior al 99,0 %: el 25 % de la Tarifa Mensual
+
+El total de Créditos de Servicio de un mes no superará el 25 % de la Tarifa Mensual. Los Créditos de Servicio se aplican a facturas futuras. En conjunto reducen una factura como máximo en la mitad; el resto pasa a las facturas siguientes. Son una reducción de tarifas futuras, no tienen valor en efectivo, no se pagan en dinero y no pueden transferirse. Si la Suscripción finaliza mientras queda un Crédito de Servicio abierto, prorrogamos la Suscripción gratuitamente por los días que el crédito cubre a su último precio. Usted puede rechazarlo. Este tiempo forma parte del servicio que usted pagó.
+
+5. Exclusiones
+
+El Tiempo de Inactividad no incluye la indisponibilidad causada por:
+
+- el mantenimiento programado anunciado con al menos cuarenta y ocho (48) horas de antelación, hasta cuatro (4) horas al mes
+- el mantenimiento de emergencia necesario para corregir una vulnerabilidad de seguridad o un ataque en curso
+- hechos fuera del control razonable de Rediacc, incluidos los fallos de internet o de redes de terceros y las caídas generalizadas de los proveedores de infraestructura, red y nube sobre los que funciona el Servicio Cubierto
+- las Máquinas, redes, software, configuración o credenciales del Cliente, o cualquier acción u omisión del Cliente o de sus Usuarios Autorizados
+- la suspensión o finalización conforme a las Condiciones del servicio, o un uso que incumpla la Política de uso aceptable
+- las funcionalidades experimentales, o el uso por parte del Cliente de una versión no compatible del Software On-Premise
+
+Estas exclusiones se aplican solo al cálculo del Porcentaje de Disponibilidad Mensual y de los Créditos de Servicio. No limitan sus derechos conforme a las Secciones 18 y 19 de las Condiciones del servicio. Nos corresponde demostrar que se aplica una exclusión.
+
+6. Solicitud de un Crédito de Servicio
+
+Para recibir un Crédito de Servicio, el Cliente debe enviar una solicitud a contact@rediacc.com <mailto:contact@rediacc.com> con el asunto "SLA credit" dentro de los sesenta (60) días siguientes al final del mes afectado, indicando las fechas y horas del Tiempo de Inactividad y las solicitudes afectadas. Rediacc confirma o rechaza la solicitud, con base en su monitorización, en un plazo de treinta (30) días. Podemos compensar los Créditos de Servicio con tarifas vencidas. Los derechos de la Sección 7 no dependen de esta solicitud.
+
+7. Otros derechos
+
+Un Crédito de Servicio es una reducción a tanto alzado de la tarifa por la disponibilidad no alcanzada. Se descuenta de cualquier reducción adicional y de la indemnización por daños por el mismo hecho. Se mantienen sus demás derechos conforme a la ley y a las Secciones 18, 19 y 21 de las Condiciones del servicio. Si el Porcentaje de Disponibilidad Mensual es inferior al 99,0 % en tres (3) meses consecutivos, usted puede resolver la Suscripción en forma de texto, y reembolsamos las tarifas pagadas por el tiempo posterior a la finalización. Esto no afecta al crédito por una interrupción de más de 48 horas consecutivas previsto en la Sección 2.2 de la Política de reembolso <https://www.rediacc.com/es/refund-policy>: por la misma interrupción, el Cliente recibe el mayor de los dos créditos, no ambos.
+
+8. Origen de este SLA
+
+Partes de este SLA se han adaptado de los Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), publicados por Common Paper, Inc. bajo la licencia Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). El texto ha sido modificado: se ha reestructurado, abreviado y adaptado a los Servicios. Common Paper, Inc. no respalda este SLA.
+
+¿Tiene preguntas?
+
+Si tiene preguntas sobre este Acuerdo de nivel de servicio, o desea solicitar un Crédito de Servicio, escríbanos a contact@rediacc.com <mailto:contact@rediacc.com>.

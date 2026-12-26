@@ -1,0 +1,73 @@
+Licenčná zmluva na softvér Enterprise
+Dátum účinnosti: 28. januára 2027
+
+1. Rozsah pôsobnosti a Objednávkový formulár
+
+Táto Licenčná zmluva na softvér Enterprise („Licencia“) sa vzťahuje na Predplatné Enterprise kúpené od spoločnosti Rediacc OÜ („Rediacc“) alebo prostredníctvom autorizovaného partnera spoločnosti Rediacc na základe Objednávkového formulára. Licencia, Objednávkový formulár a Obchodné podmienky <https://www.rediacc.com/sk/terms-of-service> spolu tvoria zmluvu o tomto Predplatnom. Ak si odporujú, rozhoduje Objednávkový formulár, potom táto Licencia a potom Obchodné podmienky. Táto Licencia je napísaná v angličtine. Preklady slúžia len na uľahčenie. Ak sa preklad líši od anglického znenia, rozhoduje anglické znenie.
+
+Ak sa Predplatné Enterprise kupuje prostredníctvom partnera, poplatky a platobné podmienky si dohodnú Zákazník a partner a licenčné práva a obmedzenia udeľuje Rediacc podľa tejto Licencie.
+
+2. Vymedzenie pojmov
+
+- „Licencovaný softvér“ je Softvér on-premise vrátane softvéru servera účtov vo vlastnom hostingu, ktorý umožňuje prevádzkovať funkcie Platformy na vlastnej infraštruktúre Zákazníka, vo forme objektového kódu, spolu s aktualizáciami, ktoré Rediacc poskytuje.
+- „Limit Strojov“ je počet Strojov, na ktoré sa vzťahuje Predplatné podľa bodu 6.5 Obchodných podmienok, uvedený v Objednávkovom formulári, alebo dvesto (200), ak tam žiadny počet nie je uvedený.
+- „Doba Predplatného“ je obdobie uvedené v Objednávkovom formulári vrátane predĺžení.
+- „Partner“ je reseller alebo poskytovateľ služieb, ktorého Rediacc autorizoval na predaj Predplatného Enterprise.
+
+3. Udelenie licencie
+
+Za podmienok tejto Licencie a za predpokladu zaplatenia poplatkov udeľuje Rediacc Zákazníkovi na Dobu Predplatného nevýhradnú a neprevoditeľnú licenciu bez práva udeľovať sublicencie, ktorá ho oprávňuje inštalovať a používať Licencovaný softvér na infraštruktúre vo vlastníctve alebo pod kontrolou Zákazníka, najviac do Limitu Strojov, výlučne na interné obchodné účely Zákazníka a jeho prepojených osôb. Dodávatelia môžu používať Licencovaný softvér v mene Zákazníka a Zákazník za nich zodpovedá.
+
+4. Obmedzenia
+
+Platia obmedzenia uvedené v Obchodných podmienkach. Zákazník navyše nebude prekračovať Limit Strojov, okrem prípadov, ktoré dovoľuje bod 12, nebude prevádzkovať server účtov vo vlastnom hostingu pre nikoho iného ako pre Zákazníka a jeho prepojené osoby a nebude poskytovať Licencovaný softvér tretím stranám ako hosťovanú alebo spravovanú službu, ibaže to Objednávkový formulár výslovne dovoľuje.
+
+5. Dodanie, licenčné súbory a overovanie
+
+Rediacc dodáva Licencovaný softvér elektronicky. Licencie sú podpísané súbory, ktoré Licencovaný softvér overuje, aj bez pripojenia. Server účtov vo vlastnom hostingu funguje na základe vlastnej licencie a prijatie zmluvy Zákazníkom zaznamenáva prostredníctvom Objednávkového formulára, a nie prostredníctvom online prijatia na Platforme.
+
+6. Podpora a aktualizácie
+
+Rediacc alebo Partner poskytuje podporu a aktualizácie na úrovni uvedenej v Objednávkovom formulári. Ak tam žiadna úroveň nie je uvedená, podpora sa poskytuje e-mailom v pracovných dňoch (bod 1 Obchodných podmienok) a aktualizácie Licencovaného softvéru sa sprístupňujú počas Doby Predplatného.
+
+7. Poplatky a platby
+
+Poplatky, fakturácia a platobné podmienky sú uvedené v Objednávkovom formulári. Ak Objednávkový formulár neurčuje inak, faktúry sú splatné do tridsiatich (30) dní, poplatky sú uvedené bez daní a poplatky za Dobu Predplatného nemožno zrušiť ani sa nevracajú, okrem prípadov, ktoré upravuje táto Licencia alebo Obchodné podmienky.
+
+8. Vlastníctvo
+
+Rediacc a jeho poskytovatelia licencií vlastnia Licencovaný softvér a všetky práva duševného vlastníctva k nemu, alebo majú právo udeľovať naň licencie. Licencovaný softvér sa licencuje, nepredáva sa, a neudeľuje sa žiadne právo okrem tých, ktoré sú výslovne uvedené v tejto Licencii.
+
+9. Obmedzená záruka
+
+Rediacc zaručuje, že počas deväťdesiatich (90) dní od dodania bude Licencovaný softvér v podstatných ohľadoch zodpovedať svojej Dokumentácii. Jediným nárokom Zákazníka pri porušení tejto záruky je, že Rediacc nesúlad odstráni, alebo, ak to Rediacc nedokáže v primeranom čase, že ktorákoľvek zmluvná strana môže ukončiť dotknuté Predplatné a Rediacc vráti vopred zaplatené poplatky za zvyšok Doby Predplatného.
+
+OKREM TEJTO OBMEDZENEJ ZÁRUKY SA LICENCOVANÝ SOFTVÉR POSKYTUJE „TAK, AKO JE“, A PLATÍ VYLÚČENIE ZÁRUK UVEDENÉ V OBCHODNÝCH PODMIENKACH. Odsek „Čo zostáva na spoločnosti Rediacc“ v bode 12 Obchodných podmienok o AI asistentovi platí aj tu, aj po uplynutí 90 dní, v rámci limitu uvedeného v bode 10 tejto Licencie.
+
+10. Obmedzenie zodpovednosti
+
+Celková zodpovednosť každej zmluvnej strany, ktorá vyplýva z tejto Licencie alebo s ňou súvisí, je obmedzená na poplatky zaplatené alebo splatné za Predplatné podľa Objednávkového formulára za dvanásť (12) mesiacov pred udalosťou, z ktorej nárok vznikol, ibaže Objednávkový formulár určuje inú sumu. Na túto sumu sa vzťahuje bod 19.4 Obchodných podmienok, ako uvádza bod 19.6 Obchodných podmienok. Toto obmedzenie sa nevzťahuje na zodpovednosť uvedenú v bode 19.5 Obchodných podmienok. Neobmedzuje ani povinnosť Zákazníka zaplatiť poplatky a cenu za používanie bez potrebnej licencie podľa bodu 8.5 Obchodných podmienok.
+
+11. Obrana pri porušení práv
+
+Povinnosť spoločnosti Rediacc brániť pri nárokoch z porušenia práv, uvedená v Obchodných podmienkach, sa vzťahuje aj na Licencovaný softvér.
+
+12. Overovanie
+
+Server účtov, ktorý hosťuje Rediacc, počíta Stroje. Server účtov vo vlastnom hostingu, s pripojením k spoločnosti Rediacc alebo bez neho, si tieto počty vedie sám a neoznamuje ich spoločnosti Rediacc. Na primeranú žiadosť, najviac raz ročne, Zákazník písomne potvrdí počet svojich Strojov. Ak sa počíta viac Strojov, než pokrýva Limit Strojov, uplatní sa bod 6.5 Obchodných podmienok. To nie je porušenie zmluvy a samo osebe to nezakladá žiadny poplatok. Ak Zákazník potrebuje vyšší Limit Strojov, zmluvné strany sa dohodnú na upravenom Objednávkovom formulári. Ak Zákazník neodpovie ani po dvoch pripomienkach, zaslaných s odstupom aspoň tridsiatich (30) dní, pričom druhá sa posiela aj kontaktnej osobe pre zmluvy uvedenej v Objednávkovom formulári, Rediacc môže odmietnuť ďalšie licencie, zmeny Objednávkového formulára a novú Dobu Predplatného, kým Zákazník neodpovie. Dovtedy môže Rediacc tiež vydávať certifikát servera účtov Zákazníka na kratší čas, vždy však aspoň na tridsať (30) dní. Bežiace Repozitáre, predlžovanie licencií a zálohy pokračujú. Samotné mlčanie nie je porušením zmluvy a opravená odpoveď nemá žiadne následky. Úmyselne nepravdivá odpoveď je podstatným porušením zmluvy. Platí aj bod 21 ods. 4 Obchodných podmienok.
+
+13. Doba trvania a ukončenie
+
+Táto Licencia platí počas Doby Predplatného. Ktorákoľvek zmluvná strana ju môže ukončiť pre podstatné porušenie zmluvy, ktoré nebolo napravené do tridsiatich (30) dní od oznámenia v textovej podobe. Po uplynutí jej platnosti alebo po jej ukončení Zákazník používa Licencovaný softvér už len v rozsahu, v akom to ešte dovoľuje balík Free alebo bod 21 Obchodných podmienok, a na požiadanie odstráni licenčné súbory, ktoré na to nepotrebuje. Zákazník môže nechať server účtov vo vlastnom hostingu bežať, aby si mohol prečítať a exportovať svoje údaje. Bod 21 Obchodných podmienok tu platí aj pre pozastavenie, pre námietku a pre ukončenie zo závažného dôvodu. Neuhradená faktúra, ktorú Rediacc vystavil Zákazníkovi, neukončuje Predplatné po siedmich (7) dňoch podľa bodu 7.5 Obchodných podmienok; namiesto toho platí bod 21 Obchodných podmienok.
+
+14. Vývoz, rozhodné právo a všeobecné ustanovenia
+
+Na túto Licenciu sa vzťahujú ustanovenia Obchodných podmienok o kontrole vývozu, rozhodnom práve, riešení sporov a všeobecné ustanovenia, ibaže Objednávkový formulár určuje iné podmienky. Ustanovenie Obchodných podmienok o rozhodcovskom konaní sa vzťahuje len na Zákazníkov, ktorých hlavné miesto podnikania je v Spojených štátoch.
+
+15. Zdroj tejto Licencie
+
+Časti tejto Licencie sú prevzaté a upravené z dokumentu Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), ktorý spoločnosť Common Paper, Inc. zverejnila pod licenciou Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Text bol zmenený: má inú štruktúru, je skrátený a prispôsobený Službám. Spoločnosť Common Paper, Inc. túto Licenciu neschvaľuje.
+
+Máte otázky?
+
+S otázkami k licencovaniu Enterprise alebo na vyžiadanie Objednávkového formulára nás kontaktujte na contact@rediacc.com <mailto:contact@rediacc.com>.

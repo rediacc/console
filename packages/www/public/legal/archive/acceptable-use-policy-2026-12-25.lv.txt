@@ -1,0 +1,67 @@
+Pieļaujamās lietošanas politika
+Spēkā stāšanās datums: 2027. gada 28. janvāris
+
+1. Darbības joma
+
+Šī Pieļaujamās lietošanas politika („Politika”) attiecas uz ikvienu, kurš izmanto uzņēmuma Rediacc OÜ („Rediacc”) Pakalpojumus, tostarp CLI, Renet Agent, konta portālu, API, mitināto rezerves kopiju krātuvi un Free licenci. Tā ir daļa no Pakalpojumu sniegšanas noteikumiem <https://www.rediacc.com/lv/terms-of-service>, un tajos definētajiem terminiem šeit ir tāda pati nozīme. Šī Politika ir sagatavota angļu valodā. Tulkojumi ir paredzēti tikai ērtībai. Ja tulkojums atšķiras no versijas angļu valodā, noteicošā ir versija angļu valodā.
+
+Repozitoriji darbojas Ierīcēs, kuras Rediacc nekontrolē. Šī Politika tik un tā attiecas uz to, kas izvietots ar Pakalpojumiem, un Klients atbild par katru Pilnvaroto lietotāju un par katru savu automatizāciju, kas darbojas tā Kontā vai tā Ierīcēs. Uz MI asistentu attiecas Pakalpojumu sniegšanas noteikumu 12. sadaļa.
+
+2. Aizliegts saturs
+
+Pakalpojumus nedrīkst izmantot, lai glabātu, mitinātu, izplatītu vai apstrādātu:
+
+- bērnu seksuālas izmantošanas materiālus vai saturu, kas seksuāli izmanto vai apdraud nepilngadīgos
+- saturu, kas pārkāpj vai nelikumīgi piesavinās citu personu intelektuālo īpašumu, tiesības uz privātumu vai citas tiesības
+- ļaunprogrammatūru, izspiedējprogrammatūru, spiegprogrammatūru, robottīklu vadības rīkus vai citu kodu, kas paredzēts, lai kaitētu sistēmām vai datiem
+- saturu, kas ir nelikumīgs vietā, kur to mitina vai kur tam piekļūst, tostarp teroristisku saturu un nelikumīgu naida runu
+- personas datus, kas tiek apstrādāti bez likumīga pamata
+
+3. Aizliegtas darbības
+
+Pakalpojumus nedrīkst izmantot, lai:
+
+- iegūtu vai mēģinātu iegūt neatļautu piekļuvi jebkurai sistēmai, tīklam, kontam vai datiem, tostarp Rediacc
+- skenētu, zondētu, veiktu ielaušanās vai slodzes testus Rediacc infrastruktūrā bez iepriekšējas Rediacc rakstiskas atļaujas
+- veiktu vai veicinātu pakalpojumatteices uzbrukumus vai uzturētu atvērtus starpniekserverus, atvērtas pasta pārsūtīšanas vai anonimizācijas pakalpojumus ļaunprātīgai izmantošanai
+- sūtītu nepieprasītus masveida ziņojumus (surogātpastu) vai nodarbotos ar pikšķerēšanu vai krāpšanu
+- iegūtu kriptovalūtu Platformā vai mitinātajā rezerves kopiju krātuvē
+- uzdotos par jebkuru personu vai vienību vai maldinātu par saistību ar to
+- pārkāptu eksporta kontroles vai sankciju tiesību aktus
+- pārkāptu jebkurus piemērojamos tiesību aktus vai noteikumus
+- pārveidotu MI asistentu par augsta riska MI sistēmu ES Mākslīgā intelekta akta (Regula (ES) 2024/1689) izpratnē vai izmantotu to šādam nolūkam, piemēram, kā kritiskās infrastruktūras drošības sastāvdaļu vai lai vadītu medicīnisku ierīci vai sistēmu, no kuras tieši atkarīga cilvēka dzīvība. Parasta serveru administrēšana ir atļauta, arī slimnīcai vai šādas infrastruktūras operatoram
+- ļautu MI asistentam lemt par kādas personas darbu, kredītu, izglītību, apdrošināšanu vai publisku pabalstu. Parasta serveru un lietotāju kontu administrēšana ir atļauta
+- apietu MI asistenta jautājumus, ierobežojumus vai politikas vai liktu tam pašam atbildēt uz saviem apstiprinājuma pieprasījumiem
+- izmantotu Rediacc AI pretēji modeli nodrošinošā uzņēmuma lietošanas noteikumiem. Tekstā, ko pieņemat pirms Rediacc AI pirmās lietošanas, ir saite uz šiem noteikumiem
+- izmantotu MI asistentu repozitorijos, kuru žurnālos vai failos ir īpašu kategoriju personas dati (piemēram, veselības dati) vai informācija, uz kuru attiecas profesionālais noslēpums, ja vien par to neesam rakstiski vienojušies. Rediacc AI gadījumā izņēmuma nav
+
+4. Platformas un bezmaksas plānu ļaunprātīga izmantošana
+
+Ir aizliegts:
+
+- apiet vai mēģināt apiet licences validāciju, Ierīču skaita ierobežojumus, pieprasījumu biežuma ierobežojumus, izmēra ierobežojumus vai citus tehniskos ierobežojumus
+- iegūt Free licences vai Kontus lielā apjomā, mainot tīkla adreses vai Ierīču identifikatorus vai ar citiem līdzekļiem, kas paredzēti Free licences ierobežojumu apiešanai
+- traucēt Platformas darbību vai radīt tai nesamērīgu slodzi, vai izmantot to veidā, kas pasliktina pakalpojumu citiem
+- tālākpārdot, tālākizplatīt vai piedāvāt Pakalpojumus trešajām personām kā pārvaldītu pakalpojumu bez iepriekšējas Rediacc rakstiskas piekrišanas
+- nodot Konta piekļuves datus vai API pilnvaras personām, kas nav Konta Pilnvarotie lietotāji
+- draudēt mūsu darbiniekiem ar vardarbību vai citu nopietnu kaitējumu vai pēc brīdinājuma atkārtoti viņus aizskart vai rupji apvainot. Pēc apvainojuma Rediacc kā pirmo soli tikai ierobežo saziņu, piemēram, līdz e-pastam, un tā dēļ neaptur maksas pakalpojumu. Sūdzība, kritika, slikta atsauksme vai juridiska prasība nav nekas no minētā
+
+5. Drošības pētījumi
+
+Labticīgi drošības pētījumi ir apsveicami, ja par tiem paziņo uz contact@rediacc.com <mailto:contact@rediacc.com> ar tematu "Security", tie nepārkāpj privātumu, neiznīcina datus un nepasliktina pakalpojumu un aprobežojas ar pētniekam piederošiem Kontiem un Ierīcēm. Rediacc nevēršas pret pētījumiem, kas atbilst šiem nosacījumiem.
+
+6. Ziņošana par pārkāpumiem
+
+Par iespējamiem šīs Politikas pārkāpumiem var ziņot uz contact@rediacc.com <mailto:contact@rediacc.com> ar tematu "Abuse". Autortiesību sūdzībām piemēro kārtību, kas noteikta Pakalpojumu sniegšanas noteikumu <https://www.rediacc.com/lv/terms-of-service> sadaļā par autortiesību sūdzībām. Ziņojumus par nelikumīgu saturu izskata saskaņā ar ES Digitālo pakalpojumu aktu, ja tas ir piemērojams.
+
+7. Izpildes nodrošināšana
+
+Rediacc drīkst izmeklēt iespējamus pārkāpumus. Pasākumi ir brīdinājums, satura noņemšana Platformā, darbības apturēšana vai līguma izbeigšana un ziņošana kompetentajām iestādēm par nelikumīgu darbību. Paziņošana, nosacījumi, kas turpina darboties un kā jūs varat iebilst, izriet tikai no Pakalpojumu sniegšanas noteikumu <https://www.rediacc.com/lv/terms-of-service> 21. sadaļas. Ja Rediacc rīkojas jūsu satura dēļ, tas jums pasaka, uz ko tas attiecas un cik ilgi, kādi ir fakti, vai lēmumā bija iesaistīta programma, kāds ir noteikums vai tiesību akts un kā jūs varat iebilst. To jūs saņemat vēlākais tad, kad sākas pasākums, ja vien tiesību akti to neaizliedz.
+
+8. Šīs Politikas izmaiņas
+
+Rediacc drīkst atjaunināt šo Politiku saskaņā ar Pakalpojumu sniegšanas noteikumos <https://www.rediacc.com/lv/terms-of-service> noteikto grozījumu kārtību.
+
+Jautājumi?
+
+Ja jums ir jautājumi par šo Pieļaujamās lietošanas politiku vai jāziņo par ļaunprātīgu izmantošanu, sazinieties ar mums: contact@rediacc.com <mailto:contact@rediacc.com>.

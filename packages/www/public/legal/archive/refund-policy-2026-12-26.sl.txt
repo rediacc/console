@@ -1,0 +1,75 @@
+Politika vračil plačil
+Začetek veljavnosti: 28. januar 2027
+
+1. Pregled
+
+Ta Politika vračil plačil določa pogoje za vračila plačil, povezana z naročninami na platformo Rediacc in strokovnimi storitvami. Želimo, da ste z našimi storitvami zadovoljni, zahtevke za vračilo plačila pa obravnavamo pošteno in pregledno. Ta politika ne omejuje nobene pravice, ki vam jo daje zakon.
+
+Če ste kupili prek preprodajalca, za vračilo kupnine prosite preprodajalca, ker ste jo plačali njemu. Vaše zakonske pravice proti nam ostanejo.
+
+2. Naročnine na platformo
+
+Rediacc ponuja več ravni naročnine za našo platformo za avtomatizacijo infrastrukture. Za plačljive naročnine veljajo ti pogoji:
+
+2.1 Brezplačna raven
+
+Paket Free je brezplačen in ne zahteva podatkov za plačilo, zato vračilo plačila ne pride v poštev. To je nadomestni paket, na katerega se vaš uporabniški račun vrne po koncu plačljive naročnine.
+
+2.2 Plačljive ravni
+
+Plačljive naročnine (Professional in Business) se zaračunavajo vnaprej, mesečno ali letno. Cene so prikazane na naši strani s cenami <https://www.rediacc.com/sl/pricing>. Paketi Enterprise se dogovorijo posebej, prek pooblaščenega partnerja ali neposredno z družbo Rediacc. Ker se te storitve dobavljajo digitalno in se viri zagotovijo ob začetku plačljive naročnine, se plačila za naročnine praviloma ne vračajo. To ne omejuje vračila plačila, ki vam ga daje zakon vaše države, na primer zaradi napake.
+
+Vendar veljajo ta pravila:
+
+- Zaračunano vnaprej: paketa Professional in Business se zaračunata mesečno ali letno vnaprej. Paket Free ne zahteva plačila, zato lahko ekipa izdelek preizkusi pred nakupom.
+- Izpad storitve: če pride na platformi do daljšega nedelovanja (več kot 48 zaporednih ur), ki ga ni povzročilo načrtovano vzdrževanje, lahko zahtevate dobroimetje za dneve izpada. Tako kot Dobroimetje za storitve zniža vaše naslednje račune in se ne izplača v denarju. Če se naročnina konča, preden je porabljeno, naročnino podaljšamo za toliko dni, kolikor jih pokrije preostanek. Če vam isti izpad daje tudi Dobroimetje za storitve po Dogovoru o ravni storitev <https://www.rediacc.com/sl/service-level-agreement>, prejmete višje od obeh, ne pa obeh.
+- Napake pri zaračunavanju: če smo vam kaj zaračunali napačno (npr. dvakrat ali za napačno raven), napačno zaračunani znesek v celoti vrnemo.
+- Odstop potrošnika od pogodbe: če ste potrošnik in v štirinajstih (14) dneh odstopite od svojega naročila, vam plačilo vrnemo, kot določajo navodila za odstop od pogodbe v Pogojih uporabe <https://www.rediacc.com/sl/terms-of-service>.
+- Krediti za Rediacc AI: plačil za neporabljene kredite praviloma ne vračamo. Plačilo za kredite, ki ste jih plačali in jih niste porabili, vrnemo samo, če (a) ukinemo Rediacc AI, (b) mi odpovemo vašo Naročnino Enterprise in za to niste krivi, (c) jo odpoveste vi iz resnega razloga, ki smo ga povzročili mi, (d) preneha, ker se ne strinjate z našo spremembo, zaradi katere jo po Pogojih uporabe ali Pogodbi o obdelavi podatkov lahko odpoveste (prenos pogodbe na drugo družbo, nov Podobdelovalec ali novi Pogoji), ali (e) to zahteva zakon. V teh primerih plačilo zanje vrnemo brez zahtevka. Za kredite, ki smo vam jih dali brez plačila, nikoli ne vrnemo denarja. Podrobnosti so v razdelku 7.1 Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>.
+
+2.3 Letne naročnine
+
+Letne naročnine lahko odpoveste kadar koli. Po odpovedi obdržite dostop do konca tekočega obračunskega obdobja, nato se vaš uporabniški račun vrne na paket Free. Za preostale mesece letne naročnine ne vračamo sorazmernega dela plačila, razen če vam vračilo dajejo Pogoji uporabe ali zakon. Letna naročnina podjetja se po enem letu podaljša, razen če je prej odpovedana ali razdelek 7.3 Pogojev uporabe določa, da preneha. Letna naročnina potrošnika se po enem letu konča in se ne podaljša sama.
+
+3. Strokovne storitve
+
+Strokovne storitve ponujamo samo podjetjem. Rediacc ponuja strokovne storitve, med njimi preglede arhitekture, pomoč pri selitvi, razvoj integracij po meri in namensko podporo, ki se zaračunavajo po urni postavki, navedeni v ponudbi ali naročilnem obrazcu. Za vračila plačil veljajo ti pogoji:
+
+- Pred začetkom dela: vračilo celotnega plačila, če storitev odpoveste, preden je bilo opravljeno kakršno koli delo
+- Med izvajanjem: zaračunamo vam samo opravljene ure. Neporabljene predplačane ure vrnemo
+- Spori glede kakovosti: če niste zadovoljni, nam to sporočite kmalu, da lahko stvar popravimo. Vaše zakonske pravice ostanejo.
+- Najmanjši obseg sodelovanja: nekateri paketi storitev imajo najmanjšo obveznost. Pri odpovedi pred iztekom najkrajšega obdobja se lahko zaračuna pristojbina za odpoved, kot je določena v vaši pogodbi o storitvah
+
+4. Kako zahtevati vračilo plačila
+
+Če želite zahtevati vračilo plačila, pošljite e-pošto na contact@rediacc.com <mailto:contact@rediacc.com> s temi podatki:
+
+- e-poštni naslov vašega uporabniškega računa
+- naročnina ali storitev, za katero zahtevate vračilo plačila
+- razlog za zahtevek za vračilo plačila
+- ustrezne številke naročil ali računov
+
+Prizadevamo si, da na vse zahtevke za vračilo plačila odgovorimo v 5 delovnih dneh.
+
+5. Obdelava vračil plačil
+
+O zahtevku za vračilo plačila odločimo brez nepotrebnega odlašanja. Odobreno vračilo izplačamo v štirinajstih (14) dneh po tem, ko vračilo potrdimo. Vračilo, ki ga zakon daje potrošniku po odstopu od pogodbe, znižanju kupnine ali prenehanju pogodbe, se izplača v štirinajstih (14) dneh po tem, ko prejmemo izjavo. Vračilo izplačamo z bančnim nakazilom na bančni račun, s katerega je prišlo plačilo, v valuti računa. Stroške svoje banke plačamo sami. Vračilo, ki ga zakon daje potrošniku, potrošnika nič ne stane. Prejmete dobropis. Strinjate se, da je s tem izplačilom vračilo poravnano, tudi če je za vas plačal kdo drug. Če tega bančnega računa ni več, izplačamo na drug bančni račun na vaše ime, potem ko nam dokažete, da je vaš. Drugim osebam vračil ne izplačujemo, razen če to zahteva zakon.
+
+Kako hitro se znesek nato pojavi na vašem izpisku, je odvisno od vaše banke ali ponudnika plačilnih storitev.
+
+6. Postavke, za katere plačila ne vračamo
+
+Če vam zakon ali Pogoji uporabe ne dajejo vračila plačila, ne vračamo plačil za:
+
+- že zaračunana obračunska obdobja, ki so se začela, razen v primerih iz razdelka 2.2
+- ure strokovnih storitev, ki so bile že opravljene in sprejete
+- zaračunane zneske, ki so posledica vaše kršitve Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>
+- neporabljene kredite za Rediacc AI, razen v primerih iz razdelka 2.2
+
+7. Spremembe te politike
+
+To Politiko vračil plačil lahko občasno posodobimo. Spremembe objavimo na tej strani s posodobljenim datumom začetka veljavnosti. Za transakcijo velja politika, ki je veljala ob vašem nakupu.
+
+Imate vprašanja?
+
+Če imate vprašanja o vračilih plačil ali potrebujete pomoč, nam pišite na contact@rediacc.com <mailto:contact@rediacc.com>.

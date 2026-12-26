@@ -1,0 +1,67 @@
+Kebijakan Penggunaan yang Dapat Diterima
+Tanggal berlaku: 28 Januari 2027
+
+1. Ruang Lingkup
+
+Kebijakan Penggunaan yang Dapat Diterima ini (“Kebijakan”) berlaku bagi setiap orang yang menggunakan Layanan Rediacc OÜ (“Rediacc”), termasuk CLI, Renet Agent, portal akun, API, penyimpanan cadangan yang di-hosting, dan lisensi gratis. Kebijakan ini merupakan bagian dari Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>, dan istilah yang didefinisikan di sana memiliki arti yang sama di sini. Kebijakan ini ditulis dalam bahasa Inggris. Terjemahan disediakan hanya untuk kemudahan. Jika suatu terjemahan berbeda dari versi bahasa Inggris, versi bahasa Inggris yang berlaku.
+
+Repositori berjalan di Mesin yang tidak dikendalikan Rediacc. Kebijakan ini tetap berlaku terhadap apa yang di-deploy dengan Layanan, dan Pelanggan bertanggung jawab atas setiap Pengguna Berwenang dan setiap otomatisasi miliknya sendiri di bawah Akunnya atau di Mesinnya. Untuk Asisten AI, berlaku Bagian 12 Ketentuan Layanan.
+
+2. Konten Terlarang
+
+Layanan tidak boleh digunakan untuk menyimpan, meng-hosting, mendistribusikan, atau memproses:
+
+- materi pelecehan seksual anak, atau konten yang mengeksploitasi secara seksual atau membahayakan anak di bawah umur
+- konten yang melanggar atau menyalahgunakan kekayaan intelektual, privasi, atau hak lain milik orang lain
+- malware, ransomware, spyware, pengendali botnet, atau kode lain yang dirancang untuk merusak sistem atau data
+- konten yang melanggar hukum di tempat konten tersebut di-hosting atau diakses, termasuk konten terorisme dan ujaran kebencian yang ilegal
+- data pribadi yang diproses tanpa dasar yang sah
+
+3. Aktivitas Terlarang
+
+Layanan tidak boleh digunakan untuk:
+
+- memperoleh atau mencoba memperoleh akses tanpa izin ke sistem, jaringan, akun, atau data apa pun, termasuk milik Rediacc
+- memindai, menyelidiki, melakukan uji penetrasi, atau uji beban terhadap infrastruktur Rediacc tanpa izin tertulis sebelumnya dari Rediacc
+- melancarkan atau memfasilitasi serangan denial-of-service, atau mengoperasikan proxy terbuka, relay terbuka, atau layanan anonimisasi untuk penyalahgunaan
+- mengirim komunikasi massal yang tidak diminta (spam), atau melakukan phishing atau penipuan
+- menambang mata uang kripto di Platform atau di penyimpanan cadangan yang di-hosting
+- menyamar sebagai orang atau badan mana pun, atau menyatakan afiliasi secara tidak benar
+- melanggar undang-undang pengendalian ekspor atau sanksi
+- melanggar hukum atau peraturan apa pun yang berlaku
+- mengubah Asisten AI menjadi sistem AI berisiko tinggi dalam pengertian Undang-Undang AI Uni Eropa (EU AI Act, Peraturan (EU) 2024/1689), atau menggunakannya untuk tujuan demikian, misalnya sebagai komponen keselamatan infrastruktur kritis, atau untuk mengendalikan perangkat medis atau sistem yang secara langsung menentukan keselamatan jiwa seseorang. Administrasi server yang normal diperbolehkan, juga untuk rumah sakit atau operator infrastruktur semacam itu
+- membiarkan Asisten AI memutuskan tentang pekerjaan, kredit, pendidikan, asuransi, atau tunjangan publik seseorang. Administrasi server dan akun pengguna yang normal diperbolehkan
+- mengakali pertanyaan, batas, atau kebijakan Asisten AI, atau membuatnya menjawab permintaan persetujuannya sendiri
+- menggunakan Rediacc AI dengan melanggar aturan penggunaan perusahaan yang menyediakan model. Teks yang Anda setujui sebelum penggunaan pertama Rediacc AI memuat tautan ke aturan tersebut
+- menggunakan Asisten AI pada repositori yang log atau filenya memuat kategori khusus data pribadi (misalnya data kesehatan) atau informasi yang tunduk pada rahasia profesi, kecuali kami menyetujuinya secara tertulis. Untuk Rediacc AI tidak ada pengecualian
+
+4. Penyalahgunaan Platform dan Paket Free
+
+Hal berikut dilarang:
+
+- mengakali atau mencoba mengakali validasi lisensi, batas Mesin, batas laju, batas ukuran, atau batas teknis lainnya
+- memperoleh lisensi gratis atau Akun dalam jumlah banyak, melalui alamat jaringan atau pengenal Mesin yang berganti-ganti, atau dengan cara lain yang dirancang untuk menghindari batas lisensi gratis
+- mengganggu Platform atau membebaninya secara tidak wajar, atau menggunakannya dengan cara yang menurunkan layanan bagi orang lain
+- menjual kembali, mendistribusikan ulang, atau menawarkan Layanan kepada pihak ketiga sebagai layanan terkelola tanpa persetujuan tertulis sebelumnya dari Rediacc
+- membagikan kredensial Akun atau token API di luar Pengguna Berwenang Akun tersebut
+- mengancam staf kami dengan kekerasan atau bahaya serius lainnya, atau kembali melecehkan atau menghina mereka secara berat setelah diperingatkan. Setelah suatu penghinaan, sebagai langkah pertama Rediacc hanya membatasi kontak, misalnya ke email, dan tidak menghentikan layanan berbayar karenanya. Keluhan, kritik, ulasan buruk, atau tuntutan hukum tidak termasuk hal-hal ini
+
+5. Riset Keamanan
+
+Riset keamanan dengan iktikad baik disambut apabila dilaporkan ke contact@rediacc.com <mailto:contact@rediacc.com> dengan subjek “Security”, menghindari pelanggaran privasi, perusakan data, dan penurunan layanan, serta terbatas pada Akun dan Mesin milik peneliti itu sendiri. Rediacc tidak mengambil tindakan terhadap riset yang mengikuti syarat ini.
+
+6. Melaporkan Pelanggaran
+
+Dugaan pelanggaran terhadap Kebijakan ini dapat dilaporkan ke contact@rediacc.com <mailto:contact@rediacc.com> dengan subjek “Abuse”. Pengaduan hak cipta mengikuti prosedur pada bagian Pengaduan Hak Cipta dalam Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>. Laporan konten ilegal ditangani berdasarkan Digital Services Act Uni Eropa jika undang-undang itu berlaku.
+
+7. Penegakan
+
+Rediacc dapat menyelidiki dugaan pelanggaran. Tindakannya adalah peringatan, penghapusan konten di Platform, penangguhan atau pengakhiran perjanjian, dan pelaporan aktivitas yang melanggar hukum kepada otoritas yang berwenang. Pemberitahuan, syarat, apa yang tetap berjalan, dan cara Anda mengajukan keberatan hanya diatur oleh Bagian 21 Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>. Jika Rediacc bertindak karena konten Anda, Rediacc memberi tahu Anda apa yang terdampak dan untuk berapa lama, faktanya, apakah suatu program ikut serta dalam keputusan itu, aturan atau hukumnya, dan cara Anda mengajukan keberatan. Anda menerimanya paling lambat saat tindakan dimulai, kecuali hukum melarangnya.
+
+8. Perubahan atas Kebijakan Ini
+
+Rediacc dapat memperbarui Kebijakan ini berdasarkan prosedur perubahan dalam Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>.
+
+Ada pertanyaan?
+
+Jika Anda memiliki pertanyaan tentang Kebijakan Penggunaan yang Dapat Diterima ini, atau perlu melaporkan penyalahgunaan, hubungi kami di contact@rediacc.com <mailto:contact@rediacc.com>.

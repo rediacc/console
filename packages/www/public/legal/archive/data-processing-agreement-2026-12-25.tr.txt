@@ -1,0 +1,118 @@
+Veri İşleme Sözleşmesi
+Yürürlük Tarihi: 28 Ocak 2027
+
+1. Kapsam ve Roller
+
+Bu Veri İşleme Sözleşmesi ("DPA"), Müşterinin Hizmetleri bir işletme olarak kullandığı ve Rediacc'ın Müşteri Kişisel Verilerini Müşteri adına işlediği durumlarda, Rediacc OÜ ("Rediacc", "Veri İşleyen") ile Müşteri arasındaki Hizmet Koşullarının <https://www.rediacc.com/tr/terms-of-service> parçasıdır. Hizmet Koşullarında tanımlanan terimler burada da aynı anlama gelir. Bu DPA İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.
+
+Müşteri Kişisel Verileri bakımından Müşteri veri sorumlusudur (veya kendi veri sorumlusu adına hareket eden bir veri işleyendir), Rediacc ise veri işleyendir (veya alt işleyendir). Müşterinin kendi Hesabı, faturalandırma, kabul ve güvenlik kayıtları ile bir kişinin veya kuruluş sahibinin bir cihazdan veya sunucudan gönderilmesini kabul ettiği telemetri bakımından Rediacc, Gizlilik Politikasında <https://www.rediacc.com/tr/privacy-policy> açıklandığı şekilde bağımsız bir veri sorumlusudur ve bu DPA söz konusu işlemeye uygulanmaz. Barındırılan komut hizmetinin işlediği komutlar, argümanlar, makine ve depo adları, hata iletileri ve çıktılar, kişisel veri içerdikleri ölçüde Müşteri Kişisel Verileridir. Rediacc bunları yalnızca Müşteri adına işler.
+
+Müşterinin sipariş ettiği destek ve hizmetler dışında, Rediacc Müşterinin Makinelerindeki Müşteri Verilerini okunabilir biçimde Bölüm 4'te açıklanan şu hallerde işler: Müşterinin bir depo için adli bilişimi etkinleştirdiği durumda ağ adli bilişim kanıtları; web konsolunun, zamanlanmış çalıştırmaların ve uzak MCP'nin arkasındaki hizmet olan barındırılan komut hizmeti; ve Yapay Zekâ Asistanı. Şifreli yapılandırma depolama ve Rediacc tarafından barındırılan yedekler, Rediacc'ın okunabilir biçimde saklamadığı anahtarlarla şifrelenir. Barındırılan komut hizmeti bir komut çalıştırdığında, yapılandırmanın kısımlarını çalışma belleğinde açar ve komut sona erdiğinde onları artık tutmaz. Bunlar, komutun birlikte çalıştığı makineler ve depolar ile her zaman yapılandırmanın SSH anahtarı ve genel ayarlarıdır. Tüm makineler üzerinde çalışan bir komut, tüm makineleri ve depoları ve bulut sağlayıcıların token'larını açar; yapılandırmanın kendisi üzerinde çalışan bir komut ise yapılandırmanın tamamını açabilir. Uzak MCP ve zamanlanmış çalıştırmalar için hizmet, Müşterinin bunlar için onayladığı makineleri ve depoları, SSH anahtarı ve genel ayarlarla birlikte açar ve bunları bu onay sona erene kadar, uzak MCP için çağrılar arasında da, çalışma belleğinde tutabilir. Başlamış olan zamanlanmış bir çalıştırma, pencereyi açan kişi bunu seçerse zaman penceresinden sonra devam edebilir, ancak onayın süresi dolduktan sonra devam edemez. Yapay Zekâ Asistanı farklıdır: bir yanıt üzerinde çalışırken barındırılan komut hizmeti, erişim verileri dahil, sohbetin birlikte çalıştığı yapılandırmanın tamamını çalışma belleğinde açar. Nedenlerden biri, metin bir modele gitmeden önce yalnızca bildiği sırları maskeleyebilmesidir. Model sağlayıcılarının anahtarlarından, varsa, yalnızca sohbetin kullandığını açar. Bazı komutlar bağlanırken bir SSH anahtarını geçici bir dosyaya yazar ve ardından onu siler.
+
+Bu DPA, Müşterinin kendi altyapısında çalıştırdığı bir hesap sunucusunu kapsamaz. Üzerindeki verilerden yalnızca Müşteri sorumludur; Rediacc bu veriler için ne veri sorumlusu ne de veri işleyendir. Böyle bir sunucunun Rediacc'a ne gönderdiği Gizlilik Politikası <https://www.rediacc.com/tr/privacy-policy> bölüm 2.5'te listelenir. Rediacc destek sırasında bu sunucuda Müşteri Kişisel Verilerini görürse bu DPA o desteğe uygulanır.
+
+2. Tanımlar
+
+- "Veri Koruma Yasaları", AB Genel Veri Koruma Tüzüğünü (Tüzük (AB) 2016/679, "GDPR"), Birleşik Krallık GDPR'sini ve bu DPA kapsamındaki işlemeye uygulanan diğer tüm veri koruma yasalarını ifade eder.
+- "Müşteri Kişisel Verileri", Rediacc'ın Platformu sunarken Müşteri adına işlediği kişisel veriler anlamına gelir; örneğin Müşterinin davet ettiği Yetkili Kullanıcıların ve ekip üyelerinin adları ile e-posta adresleri, Müşterinin Platformda sakladığı şifreli veriler ve barındırılan komut hizmetinin ve Yapay Zekâ Asistanının sohbetlerindeki, komutlarındaki ve sonuçlarındaki kişisel veriler.
+- "Kişisel Veri İhlali", "işleme", "veri sorumlusu", "veri işleyen" ve "veri sahibi", GDPR'da verilen anlamlara sahiptir.
+- "SCC", Avrupa Komisyonunun (AB) 2021/914 sayılı Uygulama Kararıyla onaylanan Standart Sözleşme Maddeleri anlamına gelir.
+- "Alt İşleyen", Rediacc tarafından Müşteri Kişisel Verilerini işlemek üzere görevlendirilen üçüncü taraf anlamına gelir.
+
+3. Talimatlar Doğrultusunda İşleme
+
+Rediacc, hukukun aksini gerektirdiği haller dışında, Müşteri Kişisel Verilerini yalnızca Müşterinin belgelenmiş talimatları doğrultusunda işler; bu talimatlar Hizmet Koşulları, bu DPA ve Müşterinin Hizmetleri kullanımı ve yapılandırmasıdır. Hukukun aksini gerektirdiği hallerde, hukuk yasaklamıyorsa Rediacc işlemeden önce Müşteriyi bilgilendirir. Rediacc, bir talimatın Veri Koruma Yasalarını ihlal ettiği kanaatindeyse Müşteriyi bilgilendirir.
+
+Müşteri, barındırılan komut hizmeti çalışırken bu hizmeti çalıştırmak ve korumak ile hizmetteki hataları bulup düzeltmek amacıyla komutun adını, seçenek adlarını, süreyi, sonucu, temizlenmiş hata mesajlarını ve kuruluşun kimliğini kaydetmesi için Rediacc'a talimat verir. Rediacc bu kayıtları en geç 40 gün sonra siler. Bu, etkinlik raporlarını kapsamaz. Müşteri ayrıca rdc'nin veya barındırılan komut hizmetinin Müşteri için çalıştırdığı her komutun bir raporunu tutması için Rediacc'a talimat verir: kişinin, kuruluşun ve API belirtecinin kimlikleri, komut, makinenin ve deponun adları, sonuç, süre, sürüm ve temizlenmiş bir hata mesajı. Müşteri bu raporları etkinlik günlüğünde görür. Raporlar üç ay sonra silinir.
+
+Müşteri, Rediacc'ın yukarıda belirtilen kayıtlardan toplamlar, yani ürün sürümü başına her komutun sayısını, süresini ve hata oranını çıkarmasına ve bunları barındırılan komut hizmetini ve Rediacc CLI'yı geliştirmek için kullanmasına izin verir. Toplamlar ad, tanımlayıcı, argüman, hata iletisi veya çıktı içermez ve Rediacc bunları bir kişiyle veya müşteriyle ilişkilendirmeye çalışmaz. Bu adım bakımından veri sorumlusu Rediacc'tır. Müşteri bu izni, ileriye dönük olarak, istediği zaman kuruluş ayarlarından geri çekebilir. Hizmetler bu izin olmadan da aynı şekilde çalışır.
+
+Müşteri, Yapay Zekâ Asistanını kullanmasıyla Rediacc'a talimat verir: istekler, onaylar ve belirlediği politika, sorusuz çalışan adımlar dahil. Müşterinin bir sahibi veya yöneticisi bir model sağlayıcısı bağlarsa bu, sohbeti ve komut sonuçlarını o sağlayıcıya gönderme talimatıdır. Bir onay kaydı kişiyi ve komutun adını içerir. Diğer ayrıntılar yalnızca Bölüm 4'te belirtilen 30 gün boyunca saklanır.
+
+4. İşlemenin Ayrıntıları
+
+- Konu ve amaç: Hesap ve ekip yönetimi, lisans verme, şifreli yapılandırma depolama, Rediacc tarafından barındırılan yedek depolama ve destek dahil Platformun sunulması ve Müşterinin bir depo için etkinleştirdiği ücretli planlarda, o deponun güvenliğine ve olayların soruşturulmasına hizmet eden ağ adli bilişim kanıtları
+- Süre: Hizmet Koşullarının süresi ve Bölüm 11'deki silme süresi
+- İşlemenin niteliği: toplama, saklama, iletme, erişme ve silme
+- Veri sahibi kategorileri: Müşterinin Yetkili Kullanıcıları, davet edilen ekip üyeleri ve iş ortağı iletişim kişileri ve ağ adresleri bir deponun ağ akışı kayıtlarında görünen kişiler (örneğin Müşterinin çalıştırdığı bir hizmete bağlanan istemciler)
+- Kişisel veri kategorileri: adlar, e-posta adresleri, kuruluş ve rol, kimlik doğrulama verileri (parola karmaları, geçiş anahtarı (passkey) açık anahtarları), oturumların ağ adresleri ve user agent bilgileri ile Müşterinin Platformda sakladığı şifreli verilerin içindeki her türlü kişisel veri; adli bilişim kanıtları için ağ akışı üst verileri (adresler, bağlantı noktaları, bayt ve paket sayıları, zamanlar), DNS adları ve yanıtları, işlem adları ve işlem kimlikleri ile bir işlemin açtığı hassas dosyaların yolları
+- Özel kategoriler: öngörülmemektedir; Müşteri, özel kategorilerdeki verileri Platformda şifrelemeden saklayamaz. Müşteri, günlüklerinde veya dosyalarında özel kategorilerdeki kişisel veriler (örneğin sağlık verileri) ya da meslek sırrı kapsamındaki bilgiler bulunan bir depoda, yazılı olarak kararlaştırılmadıkça Yapay Zekâ Asistanını kullanmaz. Rediacc AI için istisna yoktur
+- Adli bilişim kanıtları, adresler: giden akışların hedef adresleri, kanıtın kendisi oldukları için tam olarak saklanır. Gelen bir akışın istemci adresi kayda ağ bölümüne kısaltılarak yazılır (IPv4 için /24, IPv6 için /48) ve adresin tamamı aynı toplu işin ayrı bir bölümünde iletilir
+- Adli bilişim kanıtları, saklama: kanıtlar Müşterinin planının depolama kotasına kadar saklanır ve kota dolduğunda önce en eski günlük dosyalar silinir. Bir toplu iş 7 gün boyunca silinmeye karşı kilitlenir; Müşterinin ilan ettiği bir olayın kanıtları olayın kapatılmasından 30 gün sonrasına kadar tutulur
+- Adli bilişim kanıtları, dayanak: Rediacc bunları yalnızca Müşterinin belgelenmiş talimatı üzerine, Müşteri bir depo için adli bilişimi etkinleştirdiğinde işler
+- Yapay Zekâ Asistanı ve barındırılan komut hizmeti: Rediacc, Müşterinin isteklerini yanıtlamak ve komutlarını çalıştırmak için sohbeti, komutları, Bölüm 1'de açıklanan erişim verilerini, sonuçlarını ve makine ile depo adlarını, içlerindeki her türlü kişisel veriyle birlikte işler. İlgili kişiler, Müşterinin kullanıcıları ile verileri okunan günlüklerde, dosyalarda veya veritabanlarında bulunan herkestir. Yapay Zekâ Asistanında sohbet, komutlar ve sonuçları kullanılan modele gider. Erişim verileri komut sona erdiğinde; uzak MCP ve zamanlanmış çalıştırmalarda en geç onay sona erdiğinde; Yapay Zekâ Asistanında ise yanıt ve yanıtın başlattığı her iş veya arka plan görevi sona erdiğinde silinir. Konuşmalar şifreli saklanır ve son değişikliklerinden 30 gün sonra silinir. Sonuçlar 30 gün boyunca şifreli saklanır. Her çalıştırmanın kişi, komut, makine, depo ve sonuç durumu gibi ayrıntıları, Rediacc'ın okuyabileceği bir biçimde 30 gün saklanır. Bölüm 3'teki etkinlik raporları üç ay saklanır. Bir web konsolu kullanıcısının son 200 komutu, sırlar için ayrılmış alanlardaki değerler maskelenmiş olarak, kullanıcı kuruluştan ayrılana veya kuruluş silinene kadar saklanır
+
+5. Gizlilik
+
+Rediacc, Müşteri Kişisel Verilerini işlemeye yetkili her kişinin bir gizlilik yükümlülüğü ile bağlı olmasını sağlar.
+
+6. Güvenlik
+
+Rediacc, GDPR madde 32 uyarınca uygun teknik ve organizasyonel önlemleri uygular; bunlar arasında şunlar bulunur:
+
+- aktarım sırasında (TLS 1.2 veya üzeri) ve beklemede şifreleme ile yapılandırma depolama ve Rediacc tarafından barındırılan yedeklerin Rediacc'ın okunabilir biçimde saklamadığı anahtarlarla istemci tarafında şifrelenmesi
+- üretim sistemlerine erişimin çok faktörlü kimlik doğrulamayla yetkili personelle sınırlandırılması
+- müşteri verilerinin mantıksal olarak ayrılması ve bölgeye göre depolama; hesap veritabanı için bölge bir konum tercihidir, garanti değildir
+- üretim sistemlerinin günlüğe alınması ve izlenmesi ile güvenlik önlemlerinin düzenli testi
+- metin bir yapay zekâ modeline gönderilmeden önce Hizmetlerin bildiği sırların maskelenmesi; bilinmeyen sırlar ve kişisel veriler maskelenmez, altı karakterden kısa sırlar ise her zaman maskelenmeyebilir
+
+7. Alt İşleyenler
+
+Müşteri, Rediacc'ın Alt İşleyen görevlendirmesine izin verir. Rediacc, her Alt İşleyeni GDPR Madde 28(4)'ün gerektirdiği veri koruma yükümlülükleriyle sözleşme yoluyla bağlar ve Alt İşleyenlerinin yükümlülüklerini yerine getirmesinden sorumlu kalır. Mevcut Alt İşleyenler şunlardır:
+
+- Cloudflare, Inc. (Amerika Birleşik Devletleri; küresel ağ): hesap portalı ve API'nin barındırılması (Workers), hesap veritabanı (D1), Rediacc tarafından barındırılan yedek depolama ve nesne depolama (R2), içerik dağıtımı ve DNS, formlarda bot koruması (Turnstile), barındırılan komut hizmetinin ve Yapay Zekâ Asistanının çalıştığı konteynerler ve etkinlik raporlarının depolanması (Analytics Engine). Yalnızca Müşteri Rediacc AI hakkındaki metni kabul ettiyse: sohbetin Anthropic'e iletilmesi (AI Gateway) ve bu çağrıların soru ve yanıtlar olmadan tutulan günlüğü
+- Amazon Web Services, Inc. (Müşterinin hesap bölgesine hizmet veren AWS bölgesindeki Amazon Simple Email Service): oturum açma bağlantıları, bildirimler ve faturalar gibi işlemsel e-postaların teslimi
+- Hostinger (Avrupa Birliği'ndeki sanal sunucular): Telemetri Verilerini ve hizmet günlüklerini alan telemetri ve gözlemlenebilirlik uç noktasının (otlp.rediacc.io) barındırılması
+- Anthropic Ireland, Limited (İrlanda; işleme Amerika Birleşik Devletleri, Avrupa, Asya ve Avustralya'da, saklama Amerika Birleşik Devletleri'nde; güvenlik kontrolleri, destek ve güvenlik olayları için Anthropic'in veya grubunun faaliyet gösterdiği diğer ülkelerde de), yalnızca Müşteri Rediacc AI hakkındaki metni kabul ettiyse: sohbetin bir yapay zekâ modeliyle yanıtlanması. Sohbeti, komut sonuçlarını ve makine ile depo adlarını, Bölüm 6'da açıklanan maskelemeden sonra alır
+
+Rediacc, bir Alt İşleyen eklemeden veya değiştirmeden en az otuz (30) gün önce bu sayfayı güncelleyerek ve Hesap e-postasını bilgilendirerek bildirimde bulunur. Müşteri bu süre içinde makul veri koruma gerekçeleriyle itiraz edebilir. Taraflar itirazı çözemezse Müşteri etkilenen Hizmetleri sonlandırabilir ve fesihten sonraki döneme ait ödenmiş ücretlerin iadesini alabilir.
+
+Web sitesi analitiği (Plausible) Müşteri Kişisel Verilerini işlemez ve Gizlilik Politikası kapsamındadır.
+
+Müşterinin kendi anahtarıyla Yapay Zekâ Asistanına veya kendi yapay zekâ ajanına bağladığı bir model sağlayıcısı Alt İşleyen değildir; çünkü onu Müşteri seçer, sözleşmeyi onunla Müşteri yapar ve metni oraya göndermesi için Rediacc'a Müşteri talimat verir. Bu sağlayıcıya gönderilen sohbet ve araç çıktısı, Müşterinin onunla yaptığı kendi sözleşmesine tabidir. Rediacc, metin gönderilmeden önceki ve yanıt geri geldikten sonraki kendi işlemesinden sorumlu kalır. Rediacc AI sağlayıcıları ise farklıdır: onları Rediacc seçer ve onlarla sözleşmeyi Rediacc yapar. Onlar Alt İşleyendir ve Müşterinin aynı şirketle kendi sözleşmesi olsa bile yukarıdaki listede yer alır. Müşterinin kabul ettiği Rediacc AI hakkındaki metin onların adlarını belirtir. Rediacc'ın Anthropic ile sözleşmesi, Anthropic'in modellerini Rediacc AI metniyle eğitmesine izin vermez. Müşterinin kendi sunucusundaki bir modelde model sağlayıcısı yoktur.
+
+Müşterinin bir sahibi veya yöneticisi Rediacc AI hakkındaki metni hesap portalında veya bir Sipariş Formunda kabul ettiyse, metinde adı geçen şirketler o andan itibaren Rediacc AI için yetkilendirilmiş olur. Yukarıdaki bildirim süresi, bu işlev bakımından onlara uygulanmaz. Bu süre, Rediacc'ın sonradan eklediği diğer her şirkete uygulanır. Bu kabul olmadan Rediacc AI Müşteri için çalışmaz ve Rediacc, Rediacc AI için Anthropic'e hiçbir metin göndermez.
+
+8. Uluslararası Aktarımlar
+
+Müşteri Kişisel Verileri, Avrupa Ekonomik Alanı dışındaki ve yeterlilik kararı bulunmayan bir ülkeye aktarıldığında SCC, atıf yoluyla bu DPA'ya dahil edilir: Müşteri veri sorumlusuysa İkinci Modül (veri sorumlusundan veri işleyene), Müşteri veri işleyense Üçüncü Modül (veri işleyenden veri işleyene). SCC bakımından: isteğe bağlı katılım maddesi (Madde 7) uygulanır; Madde 9(a) Seçenek 2 (genel yetkilendirme), Bölüm 7'deki bildirim süresiyle uygulanır; Madde 11'deki isteğe bağlı ifade uygulanmaz; Madde 17 ve 18'de seçilen hukuk ve mahkemeler şunlardır: Estonya; Ek I ve II, bu DPA'nın Bölüm 1, 4 ve 6'sı ile, Ek III ise Bölüm 7'si ile tamamlanır.
+
+GDPR'ın Birleşik Krallık versiyonuna tabi aktarımlar için SCC ile birlikte Birleşik Krallık Bilgi Komiseri tarafından yayımlanan Uluslararası Veri Aktarımı Eki (International Data Transfer Addendum) uygulanır. Rediacc, bu çerçeveye göre sertifikalı Alt İşleyenler bakımından AB-ABD Veri Gizliliği Çerçevesine (EU-US Data Privacy Framework) dayanır.
+
+Müşteri, Avrupa Ekonomik Alanı dışındaki bir ülkede bulunan kendi model sağlayıcısını bağlarsa bu aktarımın talimatını Müşteri verir ve hukuki dayanağını sağlayıcısıyla Müşteri düzenler. Rediacc, GDPR Bölüm V kapsamındaki kendi yükümlülüklerini korur.
+
+Rediacc AI için yanıt veren Alt İşleyen, Avrupa Birliği'nde bulunan bir şirket olan Anthropic Ireland, Limited'dir. Anthropic metni Amerika Birleşik Devletleri, Avrupa, Asya ve Avustralya'da işleyebilir ve verileri Amerika Birleşik Devletleri'nde saklar. Güvenlik kontrolleri, destek ve güvenlik olayları için metni Anthropic'in veya grubunun faaliyet gösterdiği diğer ülkelerde de işleyebilir. Rediacc ile yaptığı sözleşme, kullandığı her şirketi özünde kendi yükümlülükleriyle aynı olan veri koruma yükümlülükleriyle bağlar. Cloudflare sohbeti dünya çapında bir ağda iletir. Rediacc'ın Cloudflare ile sözleşmesi SCC'yi içerir.
+
+9. Veri Sahibi Talepleri ve Yardım
+
+Rediacc, bir veri sahibinden gelen Müşteri Kişisel Verilerine ilişkin her talebi derhal Müşteriye iletir ve Müşterinin talimatları dışında kendisi yanıt vermez. İşlemenin niteliğini dikkate alarak Rediacc, Müşteriye bu tür taleplere yanıt vermede ve veri koruma etki değerlendirmeleri ile ön istişareler dahil GDPR madde 32 ila 36 kapsamındaki yükümlülüklerini yerine getirmede yardımcı olur.
+
+10. Kişisel Veri İhlali
+
+Rediacc, Müşteri Kişisel Verilerini etkileyen bir Kişisel Veri İhlalinden haberdar olduktan sonra gereksiz gecikme olmaksızın ve her halükârda yetmiş iki (72) saat içinde Müşteriyi bilgilendirir. Bildirim, bilinen ölçüde ihlalin niteliğini, ilgili veri sahiplerinin ve kayıtların kategorilerini ve yaklaşık sayısını, olası sonuçları ve alınan veya önerilen önlemleri açıklar. Rediacc ihlali kontrol altına almak ve gidermek için makul adımlar atar.
+
+11. Silme veya İade
+
+Hizmetler sona erdiğinde Müşteri, Müşteri Kişisel Verilerini otuz (30) gün içinde dışa aktarabilir. Hukuk Rediacc'ın verileri saklamasını gerektirmedikçe veya Hizmet Koşulları Bölüm 21 bu süreyi uzatmadıkça Rediacc daha sonra Müşteri Kişisel Verilerini aktif sistemlerden, bunun ardından doksan (90) gün içinde de yedeklerden siler.
+
+Bölüm 3'teki etkinlik raporları, otomatik olarak, en geç açıkladıkları komuttan üç ay sonra silinir.
+
+Müşteri, Rediacc'ın barındırdığı bir yedeği silerse Rediacc, Müşteri başka bir bekleme süresi belirlemedikçe, yedi (7) günlük bir bekleme süresinden sonra yedeği kaldırmaya başlar. Kural olarak kaldırma işlemi bunu izleyen yedi (7) gün içinde tamamlanır. Müşteri bir depoyu siler ancak deponun Rediacc'ın barındırdığı yedeklerini silmezse ve yazılım bunu Rediacc'a bildirirse, Rediacc bu yedeklerin en yenilerini doksan (90) gün saklar ve ardından silmeye başlar. Bu doksan (90) günlük süre aynı bekleme süresinden sonra başlar; yazılım silinen depoyu önce bir süre Müşterinin Makinesinde tutarsa veya hâlâ yedeklemeye çalışırsa daha geç başlar. Müşteri bu yedekleri daha önce silebilir; bu durumda bu paragrafın ilk iki cümlesi uygulanır. Böyle bir bildirim yoksa deponun en yeni yedekleri, Müşteri onları silene veya Hizmetler sona erene kadar kalır. Bir deponun silinmiş bir kopyasının (fork) en yeni yedekleri, Müşteri özgün deponun ve kopyalarının yedeklerini birlikte silene veya Hizmetler sona erene kadar kalır. Rediacc, nezdinde depolanan bir yapılandırmanın önceki sürümlerini şifreli biçimde saklar. Yapılandırma yeniden kaydedildiğinde Rediacc, en yeni yüz (100) sürüm dışında, dokuz (9) aydan eski sürümleri kaldırır. Önceki bir sürüm, Müşterinin sildiği bir deponun adını ve anahtarını içerebilir.
+
+Müşteri Rediacc AI kullandıysa Anthropic metni kural olarak otuz (30) gün içinde siler. Güvenlik kontrolü bir metni Anthropic'in kurallarının ihlali olarak işaretlerse Anthropic bu metni iki (2) yıla kadar, kontrolün sonucunu ise yedi (7) yıla kadar, yasanın gerektirdiği hallerde daha uzun süre saklayabilir. Cloudflare'deki çağrı günlüğü soru ve yanıt içermez ve en geç otuz (30) gün sonra silinir.
+
+12. Denetimler
+
+Rediacc, GDPR madde 28'e uyumu göstermek için gerekli bilgileri, başlıca makul güvenlik anketlerine yazılı yanıtlar ile Rediacc'ın ve Alt İşleyenlerinin mevcut denetim raporları ve sertifikaları aracılığıyla Müşteriye sunar. Bu bilgiler yetersizse veya bir denetim otoritesi gerektiriyorsa Müşteri, masrafı kendisine ait olmak üzere, otuz (30) gün önceden bildirimle, mesai saatleri içinde, yılda en fazla bir kez, gizlilik yükümlülükleri altında ve Hizmetleri veya diğer müşterileri aksatmayacak şekilde denetim yapabilir.
+
+13. Sorumluluk ve Öncelik
+
+Veri Koruma Yasalarının izin vermediği haller dışında, her tarafın bu DPA kapsamındaki sorumluluğu Hizmet Koşullarındaki sınırlamalara tabidir. Bu DPA ile Hizmet Koşulları çelişirse, Müşteri Kişisel Verilerinin işlenmesinde bu DPA geçerlidir; SCC ile bu DPA çelişirse SCC geçerlidir.
+
+14. Bu DPA'nın Kaynağı
+
+Bu DPA'nın bazı bölümleri, Common Paper, Inc. tarafından Creative Commons Attribution 4.0 International lisansı (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>) altında yayımlanan Common Paper Data Processing Agreement Standard Terms Version 1.1'den (commonpaper.com/standards/data-processing-agreement/1.1 <https://commonpaper.com/standards/data-processing-agreement/1.1>) uyarlanmıştır. Metin değiştirilmiştir: yeniden yapılandırılmış, kısaltılmış ve Hizmetlere uyarlanmıştır. Common Paper, Inc. bu DPA'yı onaylamaz.
+
+Sorularınız mı var?
+
+Bu Veri İşleme Sözleşmesi hakkındaki sorularınız veya bir Alt İşleyene itiraz etmek için bize contact@rediacc.com <mailto:contact@rediacc.com> adresinden ulaşın.

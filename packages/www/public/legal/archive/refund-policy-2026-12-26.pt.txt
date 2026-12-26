@@ -1,0 +1,75 @@
+Política de Reembolso
+Data de entrada em vigor: 28 de janeiro de 2027
+
+1. Visão Geral
+
+Esta Política de Reembolso descreve os termos e condições aplicáveis a reembolsos relativos a subscrições da plataforma Rediacc e serviços profissionais. Queremos que fique satisfeito com os nossos serviços e tratamos os pedidos de reembolso de forma justa e transparente. Esta política não limita qualquer direito que a lei lhe confira.
+
+Se comprou através de um revendedor, peça ao revendedor o reembolso do preço, porque foi a ele que o pagou. Os seus direitos perante nós ao abrigo da lei mantêm-se.
+
+2. Subscrições da Plataforma
+
+A Rediacc oferece vários níveis de subscrição para a nossa plataforma de automatização de infraestrutura. Os seguintes termos aplicam-se às subscrições pagas:
+
+2.1 Nível Gratuito
+
+O plano Gratuito não tem qualquer custo e não requer informações de pagamento, pelo que não há lugar a reembolso. É o plano para o qual a sua conta regressa quando termina uma subscrição paga.
+
+2.2 Níveis Pagos
+
+As subscrições pagas (Professional e Business) são faturadas antecipadamente, com periodicidade mensal ou anual. A nossa página de preços <https://www.rediacc.com/pt/pricing> indica os preços. Os planos Enterprise são acordados separadamente, através de um parceiro autorizado ou diretamente com a Rediacc. Como estes serviços são prestados em formato digital e os recursos são disponibilizados quando uma subscrição paga começa, as subscrições não são, em geral, reembolsáveis. Isto não limita um reembolso que a lei do seu país lhe dê, por exemplo devido a um defeito.
+
+No entanto, aplicam-se as seguintes regras:
+
+- Faturado antecipadamente: o Professional e o Business são faturados mensal ou anualmente, de forma antecipada. O plano Gratuito não exige pagamento, por isso uma equipa pode experimentar o produto antes de comprar.
+- Interrupção do serviço: Se a plataforma sofrer uma interrupção prolongada (mais de 48 horas consecutivas) não causada por manutenção programada, pode solicitar um crédito pelos dias da interrupção. Tal como um Crédito de Serviço, reduz as suas próximas faturas e não é pago em dinheiro. Se a subscrição terminar antes de o crédito ser gasto, prolongamos a subscrição pelos dias que o restante paga. Se a mesma interrupção também lhe der direito a um Crédito de Serviço ao abrigo do Acordo de Nível de Serviço <https://www.rediacc.com/pt/service-level-agreement>, recebe o mais elevado dos dois, não ambos.
+- Erros de faturação: Se foi cobrado incorretamente (por exemplo, cobranças duplicadas ou nível errado), emitiremos um reembolso total pelo valor cobrado incorretamente.
+- Retratação de um consumidor: Se for consumidor e se retratar da sua encomenda no prazo de catorze (14) dias, reembolsamos conforme as instruções de retratação dos Termos de Serviço <https://www.rediacc.com/pt/terms-of-service>.
+- Créditos para a Rediacc AI: em regra, não reembolsamos créditos não utilizados. Reembolsamos os créditos que pagou e não utilizou apenas se (a) deixarmos de fornecer a Rediacc AI, (b) pusermos termo à sua Subscrição Enterprise sem culpa sua, (c) for o Cliente a pôr-lhe termo por um motivo grave que nós causámos, (d) ela terminar porque o Cliente não concorda com uma alteração da nossa parte pela qual os Termos de Serviço ou o Acordo de Tratamento de Dados lhe permitem pôr-lhe termo (uma transferência do contrato para outra empresa, um novo Subcontratante Ulterior ou novos Termos), ou (e) a lei o exigir. Nestes casos, reembolsamo-los sem ser preciso pedido. Nunca reembolsamos créditos que lhe demos sem pagamento. A Secção 7.1 dos Termos de Serviço <https://www.rediacc.com/pt/terms-of-service> contém os pormenores.
+
+2.3 Subscrições Anuais
+
+As subscrições anuais podem ser canceladas em qualquer momento. Após o cancelamento, manterá o acesso até ao fim do período de faturação em curso e, depois, a sua conta regressa ao plano Gratuito. Não são emitidos reembolsos parciais pelos meses restantes de uma subscrição anual, salvo se os Termos de Serviço ou a lei lhe conferirem um reembolso. A subscrição anual de uma empresa renova-se ao fim do seu ano, salvo se for cancelada antes ou se a Secção 7.3 dos Termos de Serviço disser que termina. A de um consumidor termina ao fim do seu ano e não se renova por si só.
+
+3. Serviços Profissionais
+
+Os serviços profissionais são oferecidos apenas a empresas. A Rediacc oferece serviços profissionais, incluindo revisões de arquitetura, assistência à migração, desenvolvimento de integrações personalizadas e suporte dedicado, faturados à taxa horária indicada na proposta ou na nota de encomenda. Aplicam-se os seguintes termos de reembolso:
+
+- Antes do início do trabalho: Reembolso total se cancelar antes de qualquer trabalho ter sido realizado
+- Durante o envolvimento: Será faturado apenas pelas horas trabalhadas. Quaisquer horas pré-pagas não utilizadas serão reembolsadas
+- Litígios sobre a qualidade: Se não estiver satisfeito, informe-nos em breve, para que possamos corrigir a situação. Mantêm-se os seus direitos legais.
+- Compromisso mínimo: Alguns pacotes de serviços têm um compromisso mínimo. O cancelamento antes do fim do período mínimo pode implicar um encargo de cancelamento conforme especificado no seu acordo de serviço
+
+4. Como Solicitar um Reembolso
+
+Para solicitar um reembolso, envie um e-mail para contact@rediacc.com <mailto:contact@rediacc.com> com as seguintes informações:
+
+- O endereço de e-mail da sua conta
+- A subscrição ou serviço para o qual solicita o reembolso
+- O motivo do pedido de reembolso
+- Quaisquer números de encomenda ou fatura relevantes
+
+Procuramos responder a todos os pedidos de reembolso no prazo de 5 dias úteis.
+
+5. Processamento de Reembolsos
+
+Decidimos sobre um pedido de reembolso sem demora injustificada. Pagamos um reembolso aprovado no prazo de catorze (14) dias após confirmarmos o reembolso. Um reembolso que a lei concede a um consumidor após uma retratação, uma redução do preço ou a cessação do contrato é pago no prazo de catorze (14) dias após recebermos a declaração. Pagamos um reembolso por transferência bancária para a conta de onde veio o pagamento, na moeda da fatura. Suportamos os custos do nosso próprio banco. Um reembolso que a lei concede a um consumidor não tem qualquer custo para o consumidor. Recebe uma nota de crédito. Concorda que este pagamento liquida o reembolso, mesmo que outra pessoa tenha pago por si. Se essa conta já não existir, pagamos para outra conta em seu próprio nome, depois de nos mostrar que é sua. Não pagamos reembolsos a outras pessoas, salvo se a lei o exigir.
+
+O tempo que o valor demora depois a aparecer no seu extrato depende do seu banco ou prestador de serviços de pagamento.
+
+6. Itens Não Reembolsáveis
+
+Salvo se a lei ou os Termos de Serviço lhe derem um reembolso, não é reembolsado o seguinte:
+
+- Períodos de faturação já faturados e iniciados, exceto nos casos da Secção 2.2
+- Horas de serviços profissionais já prestadas e aceites
+- Encargos resultantes da sua violação dos Termos de Serviço <https://www.rediacc.com/pt/terms-of-service>
+- Créditos não utilizados para a Rediacc AI, exceto nos casos da Secção 2.2
+
+7. Alterações a Esta Política
+
+Podemos atualizar esta Política de Reembolso periodicamente. As alterações serão publicadas nesta página com uma data de entrada em vigor atualizada. A política em vigor no momento da sua compra aplica-se a essa transação.
+
+Dúvidas?
+
+Se tiver dúvidas sobre reembolsos ou precisar de assistência, contacte-nos em contact@rediacc.com <mailto:contact@rediacc.com>.

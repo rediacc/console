@@ -1,0 +1,73 @@
+Lisensi Perangkat Lunak Enterprise
+Tanggal berlaku: 28 Januari 2027
+
+1. Ruang Lingkup dan Formulir Pesanan
+
+Lisensi Perangkat Lunak Enterprise ini (“Lisensi”) berlaku untuk Langganan Enterprise yang dibeli dari Rediacc OÜ (“Rediacc”) atau melalui mitra resmi Rediacc dengan Formulir Pesanan. Lisensi, Formulir Pesanan, dan Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service> bersama-sama membentuk perjanjian untuk Langganan tersebut. Jika saling bertentangan, yang berlaku lebih dahulu adalah Formulir Pesanan, lalu Lisensi ini, lalu Ketentuan Layanan. Lisensi ini ditulis dalam bahasa Inggris. Terjemahan disediakan hanya untuk kemudahan. Jika suatu terjemahan berbeda dari versi bahasa Inggris, versi bahasa Inggris yang berlaku.
+
+Jika Langganan Enterprise dibeli melalui mitra, biaya dan ketentuan pembayaran disepakati antara Pelanggan dan mitra, sedangkan hak lisensi dan pembatasannya diberikan oleh Rediacc menurut Lisensi ini.
+
+2. Definisi
+
+- “Perangkat Lunak Berlisensi” berarti Perangkat Lunak On-Premise, termasuk perangkat lunak server akun yang di-hosting sendiri untuk menjalankan fungsi Platform di infrastruktur milik Pelanggan, dalam bentuk kode objek, beserta pembaruan yang disediakan Rediacc.
+- “Batas Mesin” berarti jumlah Mesin yang dicakup Langganan menurut Bagian 6.5 Ketentuan Layanan, sebagaimana disebutkan dalam Formulir Pesanan, atau dua ratus (200) jika tidak disebutkan.
+- “Masa Langganan” berarti periode yang disebutkan dalam Formulir Pesanan, termasuk perpanjangannya.
+- “Mitra” berarti reseller atau penyedia layanan yang diberi wewenang oleh Rediacc untuk menjual Langganan Enterprise.
+
+3. Pemberian Lisensi
+
+Dengan tunduk pada Lisensi ini dan pembayaran biaya, Rediacc memberikan kepada Pelanggan, untuk Masa Langganan, lisensi yang tidak eksklusif, tidak dapat dialihkan, dan tidak dapat disublisensikan untuk menginstal dan menggunakan Perangkat Lunak Berlisensi di infrastruktur yang dimiliki atau dikendalikan Pelanggan, hingga Batas Mesin, semata-mata untuk keperluan bisnis internal Pelanggan dan afiliasinya. Kontraktor boleh menggunakan Perangkat Lunak Berlisensi atas nama Pelanggan, dan Pelanggan bertanggung jawab atas mereka.
+
+4. Pembatasan
+
+Pembatasan dalam Ketentuan Layanan berlaku. Selain itu, Pelanggan tidak akan melampaui Batas Mesin kecuali sebagaimana diizinkan Bagian 12, tidak akan menjalankan server akun yang di-hosting sendiri untuk siapa pun selain Pelanggan dan afiliasinya, dan tidak akan menyediakan Perangkat Lunak Berlisensi kepada pihak ketiga sebagai layanan yang di-hosting atau layanan terkelola, kecuali Formulir Pesanan secara tegas mengizinkannya.
+
+5. Penyerahan, File Lisensi, dan Validasi
+
+Rediacc menyerahkan Perangkat Lunak Berlisensi secara elektronik. Lisensi berupa file bertanda tangan yang divalidasi oleh Perangkat Lunak Berlisensi, termasuk secara offline. Server akun yang di-hosting sendiri beroperasi dengan lisensinya sendiri dan mencatat penerimaan perjanjian oleh Pelanggan melalui Formulir Pesanan, bukan melalui alur penerimaan online di Platform.
+
+6. Dukungan dan Pembaruan
+
+Rediacc atau Mitra menyediakan dukungan dan pembaruan pada tingkat yang disebutkan dalam Formulir Pesanan. Jika tidak disebutkan, dukungan diberikan melalui email pada hari kerja (Bagian 1 Ketentuan Layanan), dan pembaruan untuk Perangkat Lunak Berlisensi disediakan selama Masa Langganan.
+
+7. Biaya dan Pembayaran
+
+Biaya, penagihan, dan ketentuan pembayaran disebutkan dalam Formulir Pesanan. Kecuali Formulir Pesanan menyatakan lain, faktur harus dibayar dalam tiga puluh (30) hari, biaya belum termasuk pajak, dan biaya untuk Masa Langganan tidak dapat dibatalkan dan tidak dapat dikembalikan, kecuali sebagaimana diatur Lisensi ini atau Ketentuan Layanan.
+
+8. Kepemilikan
+
+Rediacc dan para pemberi lisensinya memiliki, atau berhak melisensikan, Perangkat Lunak Berlisensi beserta semua hak kekayaan intelektual di dalamnya. Perangkat Lunak Berlisensi dilisensikan, bukan dijual, dan tidak ada hak yang diberikan selain yang secara tegas disebutkan dalam Lisensi ini.
+
+9. Garansi Terbatas
+
+Rediacc menjamin bahwa, selama sembilan puluh (90) hari setelah penyerahan, Perangkat Lunak Berlisensi akan sesuai secara material dengan Dokumentasinya. Satu-satunya upaya pemulihan bagi Pelanggan atas pelanggaran garansi ini adalah perbaikan ketidaksesuaian tersebut oleh Rediacc atau, jika Rediacc tidak dapat melakukannya dalam waktu yang wajar, pengakhiran Langganan yang terdampak oleh pihak mana pun dan pengembalian oleh Rediacc atas biaya yang dibayar di muka untuk sisa Masa Langganan.
+
+KECUALI UNTUK GARANSI TERBATAS INI, PERANGKAT LUNAK BERLISENSI DISEDIAKAN “SEBAGAIMANA ADANYA”, DAN PENAFIAN GARANSI DALAM KETENTUAN LAYANAN BERLAKU. Paragraf “Apa yang tetap menjadi tanggung jawab Rediacc” dalam Bagian 12 Ketentuan Layanan, tentang Asisten AI, juga berlaku di sini, juga setelah 90 hari tersebut, dalam batas Bagian 10 Lisensi ini.
+
+10. Pembatasan Tanggung Jawab
+
+Total tanggung jawab setiap pihak yang timbul dari atau berkaitan dengan Lisensi ini dibatasi pada biaya yang dibayar atau harus dibayar untuk Langganan menurut Formulir Pesanan dalam dua belas (12) bulan sebelum peristiwa yang menimbulkan klaim, kecuali Formulir Pesanan menetapkan jumlah lain. Bagian 19.4 Ketentuan Layanan berlaku atas jumlah ini, sebagaimana dinyatakan dalam Bagian 19.6 Ketentuan Layanan. Batas ini tidak berlaku untuk tanggung jawab yang disebutkan dalam Bagian 19.5 Ketentuan Layanan. Batas ini juga tidak membatasi kewajiban Pelanggan untuk membayar biaya serta harga atas penggunaan tanpa lisensi yang diperlukan menurut Bagian 8.5 Ketentuan Layanan.
+
+11. Pembelaan atas Pelanggaran Hak
+
+Kewajiban Rediacc dalam Ketentuan Layanan untuk melakukan pembelaan atas pelanggaran hak berlaku untuk Perangkat Lunak Berlisensi.
+
+12. Verifikasi
+
+Server akun yang di-hosting Rediacc menghitung Mesin. Server akun yang di-hosting sendiri, dengan atau tanpa koneksi ke Rediacc, menyimpan sendiri hitungan ini dan tidak melaporkannya kepada Rediacc. Atas permintaan yang wajar, tidak lebih dari sekali setahun, Pelanggan akan mengonfirmasi secara tertulis jumlah Mesinnya. Jika Mesin yang terhitung lebih banyak daripada yang dicakup Batas Mesin, Bagian 6.5 Ketentuan Layanan berlaku. Hal ini bukan pelanggaran dan dengan sendirinya tidak menimbulkan biaya. Jika Pelanggan memerlukan Batas Mesin yang lebih tinggi, para pihak menyepakati perubahan Formulir Pesanan. Jika Pelanggan tidak menjawab setelah dua pengingat, yang dikirim dengan selang paling sedikit tiga puluh (30) hari dan yang kedua juga dikirim ke kontak untuk urusan perjanjian dalam Formulir Pesanan, Rediacc dapat menolak lisensi tambahan, perubahan Formulir Pesanan, dan Masa Langganan baru sampai Pelanggan menjawab. Sampai saat itu Rediacc juga dapat menerbitkan sertifikat server akun Pelanggan untuk masa yang lebih pendek, tetapi masing-masing paling sedikit tiga puluh (30) hari. Repositori yang sedang berjalan, perpanjangan lisensi, dan pencadangan tetap berjalan. Diam saja bukan pelanggaran, dan jawaban yang dikoreksi tidak menimbulkan akibat apa pun. Jawaban yang sengaja dibuat tidak benar merupakan pelanggaran material. Bagian 21(4) Ketentuan Layanan juga berlaku.
+
+13. Jangka Waktu dan Pengakhiran
+
+Lisensi ini berlaku selama Masa Langganan. Masing-masing pihak dapat mengakhirinya karena pelanggaran material yang tidak diperbaiki dalam tiga puluh (30) hari setelah pemberitahuan dalam bentuk teks. Saat masanya habis atau saat diakhiri, Pelanggan menggunakan Perangkat Lunak Berlisensi hanya sebagaimana masih diizinkan oleh paket Free atau Bagian 21 Ketentuan Layanan, dan atas permintaan menghapus file lisensi yang tidak diperlukannya untuk itu. Pelanggan boleh tetap menjalankan server akun yang di-hosting sendiri untuk membaca dan mengekspor datanya. Bagian 21 Ketentuan Layanan juga berlaku di sini untuk penangguhan, untuk keberatan, dan untuk pengakhiran karena alasan serius. Faktur dari Rediacc kepada Pelanggan yang belum dibayar tidak mengakhiri Langganan setelah tujuh (7) hari yang disebut dalam Bagian 7.5 Ketentuan Layanan; sebagai gantinya, Bagian 21 Ketentuan Layanan berlaku.
+
+14. Ekspor, Hukum yang Berlaku, dan Ketentuan Umum
+
+Ketentuan tentang pengendalian ekspor, hukum yang berlaku, penyelesaian sengketa, dan ketentuan umum dalam Ketentuan Layanan berlaku untuk Lisensi ini, kecuali Formulir Pesanan menetapkan ketentuan lain. Bagian arbitrase dalam Ketentuan Layanan hanya berlaku bagi Pelanggan yang tempat usaha utamanya berada di Amerika Serikat.
+
+15. Sumber Lisensi Ini
+
+Sebagian Lisensi ini diadaptasi dari Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), yang diterbitkan oleh Common Paper, Inc. di bawah lisensi Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Teksnya telah diubah: disusun ulang, dipersingkat, dan disesuaikan dengan Layanan. Common Paper, Inc. tidak mendukung atau mengesahkan Lisensi ini.
+
+Ada pertanyaan?
+
+Untuk pertanyaan tentang lisensi Enterprise, atau untuk meminta Formulir Pesanan, hubungi kami di contact@rediacc.com <mailto:contact@rediacc.com>.

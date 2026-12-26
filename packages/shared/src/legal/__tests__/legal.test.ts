@@ -28,6 +28,7 @@ import {
   consentNoticeFor,
   documentVersions,
   isPublished,
+  LEGAL_DOCUMENT_IDS,
   LEGAL_DOCUMENTS,
   LEGAL_ENTITY,
   LEGAL_URLS,
@@ -444,6 +445,35 @@ describe('the text of each part of the Terms that applied at a time', () => {
     const binding = [...contract.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(binding).not.toContain('telemetry-policy');
     expect(binding.filter((page) => !(page in LEGAL_DOCUMENTS))).toEqual([]);
+  });
+
+  it('the newest version of each part is archived in the languages of the newest Terms', () => {
+    const newest = (id: LegalDocumentId) => {
+      const version = documentVersions(id).at(-1);
+      if (!version) throw new Error(`${id} has no version`);
+      return version;
+    };
+    const languages = languagesOfVersion(newest('terms-of-service'));
+    expect(languages.length).toBeGreaterThan(1);
+    for (const id of LEGAL_DOCUMENT_IDS) {
+      if (id === 'terms-of-service' || id === 'privacy-policy') continue;
+      const version = newest(id);
+      expect([id, languagesOfVersion(version)]).toEqual([id, languages]);
+      const texts = languages.map((l) =>
+        fs.readFileSync(
+          path.join(
+            root,
+            'packages/www/public/legal/archive',
+            path.basename(textOfVersion(version, l)?.archiveUrl ?? '')
+          )
+        )
+      );
+      expect(texts.map((text) => createHash('sha256').update(text).digest('hex'))).toEqual(
+        languages.map((l) => textOfVersion(version, l)?.sha256)
+      );
+      // Each language has words of its own.
+      expect(new Set(texts.map(String)).size).toBe(languages.length);
+    }
   });
 
   it('the Refund Policy of an acceptance or an order is found by its time, and its archive holds the text', () => {
