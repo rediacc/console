@@ -20,7 +20,7 @@ C23: the command line starts as a plain text box with suggestions in a list belo
 4. `buildCliCommand` (private/account/web/src/lib/contract-form.ts:335) and `formValuesFromExec` (:409) already convert form values to a line and back; CommandForm holds values in react-hook-form (private/account/web/src/components/console/CommandForm.tsx:97, :105) and renders the read-only line at :217.
 5. The palette ranks commands on path and description (private/account/web/src/components/console/CommandPalette.tsx:242-245).
 6. The Combobox input sets `role="combobox"`, `aria-expanded` and `aria-controls` but no `aria-activedescendant` (private/account/web/src/components/console/Combobox.tsx:175-177).
-7. Arabic flips the document to RTL (private/account/web/src/i18n/language.ts:71).
+7. Arabic flips the document to RTL (private/account/web/src/i18n/language.ts:62).
 8. The Config file editor pushes a new config version through the shared session (private/account/web/src/pages/console/ConfigEditor.tsx:188-208); `RdcConfigSchema` is the config root (packages/shared/src/config-schema/schemas.ts:566) and `/policy` is one committed identifier leaf (packages/shared/src/config-schema/sensitivity.ts:91).
 9. CLI cold start is 0.43 to 0.49 s for `rdc --version` and compiling the 22 MB bundle alone takes 0.22 to 0.25 s (packages/cli/dist/cli-bundle.cjs, measured on this host 2026-11-23); the SEA config disables the code cache (packages/cli/sea-config.json:6). Hidden commands such as `executor-daemon` (packages/cli/src/commands/executor-daemon.ts:30) stay out of the contract.
 10. The CLI reference page is generated per locale into packages/www/src/content/docs/<lang>/cli-application.md (packages/www/scripts/generate-cli-docs.js:34).

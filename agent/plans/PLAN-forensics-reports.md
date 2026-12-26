@@ -15,7 +15,7 @@ F22: a customer repo incident gets a staged report for the customer to file: 24 
 ## Context
 
 1. The certificate PDF is pure pdf-lib with a QR code and Worker-compatible (private/account/src/services/pdf/certificate-pdf.ts:1-8, :55); QR geometry comes from `qrMatrix` (private/account/src/services/pdf/qr.ts:19); pdf-lib and qrcode are already dependencies (private/account/package.json:51-52).
-2. Standard fonts cover Latin-1 only: the invoice labels fall back to English for Chinese and Arabic, and the Russian labels are English text (private/account/src/services/pdf/invoice-pdf-i18n.ts:183-188).
+2. Standard fonts cover Latin-1 only. When this plan was written, invoices in Chinese, Arabic and Russian therefore had English labels. Since 2026-12-26 invoices exist in all 31 languages, with fonts of their own.
 3. The certificate verify route is public, rate-limited, format-filtered and answers a uniform 404 (private/account/src/routes/certificate-verify.ts:15, :23-37), mounted at `/partner` (private/account/src/routes/index.ts:84), with a web page at `/account/verify/:certificateNumber?` (private/account/web/src/router.tsx:351). It verifies by database lookup, not by signature (private/account/src/routes/certificate-verify.ts:35).
 4. The account Ed25519 key is the licence key: `LicenseSigning` signs only repo licences, subscription blobs and delegation certificates (private/account/src/services/signer-client.ts:25-29), and on Cloudflare the private key lives in the separate signer Worker (private/account/src/services/signer-client.ts:230). `CryptoService.sign` is the raw Ed25519 primitive (private/account/src/services/crypto.service.ts:60).
 5. Server-side strings load one `emails` namespace across 13 locales (private/account/src/i18n/index.ts:2-31).
