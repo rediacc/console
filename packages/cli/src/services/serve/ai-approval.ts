@@ -3,13 +3,7 @@
  */
 
 import { isTypedName } from '@rediacc/shared/ai/approval-card';
-import {
-  approvalOf,
-  isPreviewRun,
-  isStepUpMethod,
-  logsInWithPassword,
-  type NamedRepo,
-} from '@rediacc/shared/auth';
+import { approvalOf, isPreviewRun, isStepUpMethod, logsInWithPassword } from '@rediacc/shared/auth';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import {
@@ -24,6 +18,7 @@ import { callTargetRef } from '../ai/tools.js';
 import { effectivePolicyOf } from '../config/policy-record.js';
 import { toolRequestId } from './ai-chat-tools.js';
 import type { ApprovalRequest } from './ai-routes.js';
+import { repoOfTarget } from './approval-watch.js';
 import { prepareCommand } from './command-dispatch.js';
 import type { ExecutorAuditEvent } from './deps.js';
 import { resolveExecutorTarget } from './policy.js';
@@ -112,18 +107,12 @@ export async function judgeApproval(
     dontAskFor: card.dontAskFor,
   };
   if (body.decision !== 'approve') return judged;
-  const { tier } = approvalOf(entry, { params, repo: repoOf(target) });
+  const { tier } = approvalOf(entry, { params, repo: repoOfTarget(target) });
   const firstLogin = logsInWithPassword(pathKey, params);
   const refusal =
     stepUpRefusal(body, { ...judged, firstLogin, passkey: tier === 'tap' }) ??
     nameRefusal(body, card.typedName);
   return refusal ? { refusal } : judged;
-}
-
-/** The repository a run acts on, as its config tells: what is not known to be a copy counts as an original. */
-function repoOf({ repo }: DecisionTarget): NamedRepo {
-  if (!repo) return 'none';
-  return repo.state === 'fork' ? 'fork' : 'grand';
 }
 
 /** What the executor found out about a command that an approval has to live up to. */

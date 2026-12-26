@@ -50,6 +50,7 @@ import {
   verifySealedApproval,
 } from '@rediacc/shared/config-crypto';
 import type { Context, MiddlewareHandler } from 'hono';
+import type { RequestProof } from '../core/request-context.js';
 import { bearerOf } from './auth.js';
 import { statusFor } from './error-status.js';
 import type { SessionPrincipal, SessionStore } from './sessions.js';
@@ -78,6 +79,12 @@ const sealedRequests = new WeakMap<Request, SealedRequestContext>();
 /** The sealed context of the request a route is serving, or undefined for a clear request. */
 export function sealedContextOf(request: Request): SealedRequestContext | undefined {
   return sealedRequests.get(request);
+}
+
+/** What the route proved about a request: that it came sealed, and that a person approved exactly this run with a passkey. */
+export function proofOf(raw: Request): RequestProof {
+  const sealed = sealedContextOf(raw);
+  return { sealed: sealed !== undefined, approved: sealed?.approved === true };
 }
 
 /** Record the sealed context of a request opened in process (the middleware's own step; a test's seam). */

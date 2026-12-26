@@ -50,6 +50,7 @@ import { traceProxyRequest } from '../executor/proxy-trace.js';
 import { actsOnAccount } from '../policy/account-effect.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
+import { watchApproval } from './approval-watch.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer } from './auth.js';
 import { createBusyCounter, registerBusyRoute } from './busy.js';
@@ -71,11 +72,7 @@ import { openingSteps, requestTimingOf } from './request-timing.js';
 import { telemetryOrgOf } from './route-span.js';
 import { runConfig } from './run-config.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
-import {
-  refuseUnboundSealedRun,
-  sealedChannelMiddleware,
-  sealedContextOf,
-} from './sealed-channel.js';
+import { proofOf, refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
 import { auditOutcome, checkAuditCapability } from './server-audit.js';
 import { registerSessionRoutes } from './session-routes.js';
 import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
@@ -254,6 +251,11 @@ export function createServeApp(deps: ServeDeps): Hono {
       );
       // The principal's team slug, resolved by the account server, picks the team tier of the policy.
       deps.authorize({ principal, commandPath: request.pathKey, config, machineName, target });
+      const { params, positionals } = request;
+      watchApproval(
+        { entry, params, positionals, target, proof: proofOf(c.req.raw) },
+        { org: telemetryOrgOf(principal), agent: request.agent === true }
+      );
     } catch (error) {
       const { status, message, code } = statusFor(error);
       return c.json({ error: message, ...(code ? { code } : {}) }, status);
@@ -355,10 +357,8 @@ export function createServeApp(deps: ServeDeps): Hono {
       // Only the dispatch sits in the try: the success audit and the result write come after it, so a throw while writing the result (a closed stream) can never reach the failure audit and ship a second event for the same command.
       let dispatched: Awaited<ReturnType<typeof dispatchCommand>>;
       try {
-        const sealed = sealedContextOf(c.req.raw);
-        const proof = { sealed: sealed !== undefined, approved: sealed?.approved === true };
         dispatched = await dispatchCommand({
-          prepared: { ...prepared, proof },
+          prepared: { ...prepared, proof: proofOf(c.req.raw) },
           executor: deps.executor,
           ...(requestConfig ? { config: requestConfig } : {}),
           ...callerOf(deps.mode, principal),
