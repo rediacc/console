@@ -22,6 +22,7 @@ describe('scripted AI provider', () => {
       'place',
       'safer',
       'change',
+      'tighten',
     ]);
   });
 

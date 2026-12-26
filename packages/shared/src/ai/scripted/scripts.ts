@@ -62,6 +62,7 @@ export const SCRIPT_IDS = [
   'place',
   'safer',
   'change',
+  'tighten',
 ] as const;
 
 export type ScriptId = (typeof SCRIPT_IDS)[number];
@@ -279,6 +280,23 @@ const SCRIPTS: Record<ScriptId, AiScript> = {
         ],
         finish: 'stop',
         usage: { inputTokens: 120, outputTokens: 24 },
+      },
+    ],
+    smoke: PASS,
+  },
+  tighten: {
+    id: 'tighten',
+    summary: 'an answer that proposes a stricter rule for the whole organization',
+    steps: [
+      {
+        parts: [
+          {
+            type: 'text',
+            text: 'I can propose that: [Sign everybody out when idle](/account/change/idle-limit/240).',
+          },
+        ],
+        finish: 'stop',
+        usage: { inputTokens: 120, outputTokens: 18 },
       },
     ],
     smoke: PASS,
