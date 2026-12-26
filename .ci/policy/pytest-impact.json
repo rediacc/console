@@ -8962,7 +8962,13 @@
       ".ci/config/well-known.env",
       ".ci/config/well-known.generated.sh",
       ".ci/rediacc_ci/tests/goldens/twins/build.build-cli-executables.jsonl",
-      ".ci/rediacc_ci/well_known.py"
+      ".ci/rediacc_ci/well_known.py",
+      ".ci/scripts/build/sea-inject/cli.mjs",
+      ".ci/scripts/build/sea-inject/common.mjs",
+      ".ci/scripts/build/sea-inject/elf.mjs",
+      ".ci/scripts/build/sea-inject/index.mjs",
+      ".ci/scripts/build/sea-inject/macho.mjs",
+      ".ci/scripts/build/sea-inject/pe.mjs"
     ],
     ".ci/rediacc_ci/tests/test_build_cli_musl.py": [
       ".ci/config/well-known.env",

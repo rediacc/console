@@ -28,6 +28,7 @@ import os
 import re
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import typing
@@ -1222,3 +1223,167 @@ def test_the_module_reads_env_at_the_call_site() -> None:
     assert 'os.environ.get("CLI_VERSION", "")' in source
     assert "dict(os.environ)" not in source
     assert "environ.copy()" not in source
+
+
+# ---------------------------------------------------------------------------
+# The Mach-O injector on a header with little room. The real `node` runs the real `sea-inject/cli.mjs` over a synthetic binary whose load commands have the kinds and sizes of the official Node 24.24.0 darwin-x64 build, which leaves 128 bytes once its signature is removed.
+# ---------------------------------------------------------------------------
+INJECTOR = ROOT / ".ci" / "scripts" / "build" / "sea-inject" / "cli.mjs"
+FUSE = "NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2"
+PAGE = 0x1000
+MACHO_BLOB = b"synthetic sea blob " * 300
+LC_SEGMENT_64 = 0x19
+LC_UUID = 0x1B
+LC_FUNCTION_STARTS = 0x26
+LC_DATA_IN_CODE = 0x29
+LC_SOURCE_VERSION = 0x2A
+LC_BUILD_VERSION = 0x32
+LC_MAIN = 0x80000028
+# sizeof(linkedit_data_command): the LC_CODE_SIGNATURE that codesign adds when it signs the result.
+SIGNATURE_COMMAND = 16
+
+
+def _segment(
+    name: str, vmaddr: int, vmsize: int, fileoff: int, filesize: int, *sections: tuple[str, int]
+) -> bytes:
+    head = struct.pack(
+        "<II16sQQQQiiII",
+        LC_SEGMENT_64,
+        72 + 80 * len(sections),
+        name.encode(),
+        *(vmaddr, vmsize, fileoff, filesize),
+        *(5, 5, len(sections), 0),
+    )
+    return head + b"".join(
+        struct.pack(
+            "<16s16sQQ8I", section.encode(), name.encode(), vmaddr + off, 64, off, *([0] * 7)
+        )
+        for section, off in sections
+    )
+
+
+def _macho(first_section: int, *, data_in_code: int = 0) -> bytes:
+    """An unsigned x64 Mach-O: header, 2400 bytes of commands (they end at 2432), `__text` at `first_section`, one `__DATA` page and a `__LINKEDIT` page."""
+    base = 0x100000000
+    commands = [
+        _segment("__PAGEZERO", 0, base, 0, 0),
+        _segment("__TEXT", base, 2 * PAGE, 0, 2 * PAGE, ("__text", first_section)),
+        _segment("__DATA", base + 2 * PAGE, PAGE, 2 * PAGE, PAGE, ("__data", 2 * PAGE)),
+        _segment("__LINKEDIT", base + 3 * PAGE, PAGE, 3 * PAGE, 512),
+        struct.pack("<II16s", LC_UUID, 24, b"0123456789abcdef"),
+        struct.pack("<8I", LC_BUILD_VERSION, 32, 1, 0xD0500, 0xF0000, 1, 3, 0x45B0703),
+        struct.pack("<IIQ", LC_SOURCE_VERSION, 16, 0),
+        struct.pack("<IIQQ", LC_MAIN, 24, first_section, 0),
+        struct.pack("<4I", LC_FUNCTION_STARTS, 16, 3 * PAGE + 64, 32),
+        struct.pack("<4I", LC_DATA_IN_CODE, 16, 3 * PAGE + 96, data_in_code),
+    ]
+    # One LC_LOAD_DYLIB stands for the commands that are not under test and fills up to the real size.
+    filler = 2400 - sum(map(len, commands))
+    commands.append(struct.pack("<6I", 0xC, filler, 24, 0, 0, 0).ljust(filler, b"\0"))
+    body = b"".join(commands)
+    image = struct.pack("<IiiIIIII", 0xFEEDFACF, 0x01000007, 3, 2, len(commands), len(body), 0, 0)
+    image = (image + body).ljust(first_section, b"\0")
+    assert len(image) == first_section, "the commands must not reach the first section"
+    image = (image + f"{FUSE}:0".encode()).ljust(3 * PAGE, b"\xcc")
+    return image + bytes(range(256)) * 2
+
+
+def _commands(image: bytes) -> tuple[list[tuple[int, bytes]], int]:
+    """Every load command as (id, bytes), and the offset where they end."""
+    count, size = struct.unpack_from("<II", image, 16)
+    found, off = [], 32
+    for _ in range(count):
+        cmd, cmdsize = struct.unpack_from("<II", image, off)
+        found.append((cmd, image[off : off + cmdsize]))
+        off += cmdsize
+    assert off == 32 + size, "sizeofcmds disagrees with the commands"
+    return found, off
+
+
+def _inject(tmp_path: pathlib.Path, image: bytes) -> tuple[subprocess.CompletedProcess[str], bytes]:
+    binary = tmp_path / "rdc-mac-x64"
+    blob = tmp_path / "sea-prep.blob"
+    binary.write_bytes(image)
+    blob.write_bytes(MACHO_BLOB)
+    node = shutil.which("node")
+    assert node, "the injector needs node"
+    run = subprocess.run(
+        [node, str(INJECTOR), str(binary), "NODE_SEA_BLOB", str(blob), "--sentinel-fuse", FUSE],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    return run, binary.read_bytes()
+
+
+def _assert_injected(before: bytes, after: bytes, first_section: int) -> dict[int, bytes]:
+    """The result has room for its signature, moved no code, and carries the blob and the whole `__LINKEDIT`. Returns the commands by id, segments left out."""
+    commands, end = _commands(after)
+    assert end + SIGNATURE_COMMAND <= first_section, "codesign has no room for its command"
+    assert not any(after[end:first_section])
+    fused = before[first_section : 3 * PAGE].replace(f"{FUSE}:0".encode(), f"{FUSE}:1".encode())
+    assert after[first_section : 3 * PAGE] == fused, "file data moved or changed"
+    segments = {
+        body[8:24].rstrip(b"\0").decode(): struct.unpack_from("<QQQQ", body, 24)
+        for cmd, body in commands
+        if cmd == LC_SEGMENT_64
+    }
+    assert list(segments) == ["__PAGEZERO", "__TEXT", "__DATA", "NODE_SEA", "__LINKEDIT"]
+    vmaddr, vmsize, fileoff, filesize = segments["NODE_SEA"]
+    assert after[fileoff : fileoff + filesize] == MACHO_BLOB
+    linkedit = segments["__LINKEDIT"]
+    assert vmaddr + vmsize <= linkedit[0]
+    assert linkedit[2] % PAGE == 0
+    assert after[linkedit[2] :] == before[3 * PAGE :], "__LINKEDIT must stay last and whole"
+    rest = {cmd: body for cmd, body in commands if cmd != LC_SEGMENT_64}
+    kept = dict(_commands(before)[0])
+    assert rest[LC_UUID] == kept[LC_UUID], "dyld refuses a binary without its LC_UUID"
+    assert rest[LC_MAIN] == kept[LC_MAIN]
+    assert struct.unpack_from("<I", rest[LC_FUNCTION_STARTS], 8)[0] == linkedit[2] + 64
+    return rest
+
+
+def test_a_macho_with_the_header_room_of_node_24_24_0_x64_is_injected(tmp_path) -> None:
+    """The first section is at 2560, the commands with the new segment end at 2584: room comes from commands that only inform."""
+    image = _macho(2560)
+    assert _commands(image)[1] == 2432
+    run, after = _inject(tmp_path, image)
+    assert run.returncode == 0, run.stderr
+    rest = _assert_injected(image, after, 2560)
+    assert LC_DATA_IN_CODE not in rest
+    assert LC_SOURCE_VERSION not in rest
+    # Platform, minos and sdk stay, cmdsize agrees with zero tool entries (dyld checks that).
+    assert struct.unpack("<6I", rest[LC_BUILD_VERSION]) == (0x32, 24, 1, 0xD0500, 0xF0000, 0)
+    assert "dropped for header room: empty LC_DATA_IN_CODE, LC_SOURCE_VERSION" in run.stdout
+
+
+def test_a_macho_keeps_every_command_when_the_header_has_room(tmp_path) -> None:
+    image = _macho(2600)
+    run, after = _inject(tmp_path, image)
+    assert run.returncode == 0, run.stderr
+    rest = _assert_injected(image, after, 2600)
+    before = dict(_commands(image)[0])
+    assert rest[LC_SOURCE_VERSION] == before[LC_SOURCE_VERSION]
+    assert rest[LC_BUILD_VERSION] == before[LC_BUILD_VERSION]
+    assert LC_DATA_IN_CODE in rest
+    assert "header room" not in run.stdout
+
+
+def test_a_macho_that_fits_only_without_its_signature_still_leaves_room_for_it(tmp_path) -> None:
+    """At 2584 the new segment fits exactly and codesign would then refuse the binary, so one command goes and no more than one."""
+    image = _macho(2584)
+    run, after = _inject(tmp_path, image)
+    assert run.returncode == 0, run.stderr
+    rest = _assert_injected(image, after, 2584)
+    assert LC_DATA_IN_CODE not in rest
+    assert LC_SOURCE_VERSION in rest
+
+
+def test_a_macho_without_enough_room_is_refused_and_left_untouched(tmp_path) -> None:
+    """Eight bytes too few, or a data-in-code table that has entries and therefore stays."""
+    for image in (_macho(2552), _macho(2560, data_in_code=8)):
+        run, after = _inject(tmp_path, image)
+        assert run.returncode != 0
+        assert "no header slack" in run.stderr
+        assert after == image, "a refused binary must stay byte-identical"
