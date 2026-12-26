@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-26T07:57:47.891Z",
+  "generatedAt": "2026-12-26T13:14:35.843Z",
   "legs": [
     {
       "index": 1,
@@ -1435,6 +1435,7 @@
         "pytest:.ci/rediacc_ci/tests/test_release_preview.py",
         "pytest:.ci/rediacc_ci/tests/test_release_resolve_backfill_commit.py",
         "pytest:.ci/rediacc_ci/tests/test_release_validate_stage_artifacts.py",
+        "pytest:.ci/rediacc_ci/tests/test_renet_shell_tests.py",
         "pytest:.ci/rediacc_ci/tests/test_shape_probe_agreement.py",
         "pytest:.ci/rediacc_ci/tests/test_signal_create_complete.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_e2e.py",
