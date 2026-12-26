@@ -4,7 +4,7 @@
  * shows up here by name, so nobody loosens a command by accident.
  */
 
-import { gateReasons } from '@rediacc/shared/approval';
+import { gateReasons, grantMayAsk } from '@rediacc/shared/approval';
 import {
   approvalOf,
   isDeleteCommand,
@@ -155,5 +155,61 @@ describe('the operator said', () => {
   it('every command has a row, so none falls back to the passkey unseen', () => {
     expect(commands.filter(({ reversibility }) => !reversibility)).toEqual([]);
     expect(Object.keys(COMMAND_REVERSIBILITY).length).toBeGreaterThanOrEqual(commands.length);
+  });
+
+  /** Every way to run a command that its option levels tell apart, on a grand repository and on a copy. */
+  const runsOf = (command: (typeof commands)[number]) => {
+    const options = (command.reversibility?.optionLevels ?? []).flatMap((level) => level.options);
+    const refs = command.positionals.filter(({ kind }) => kind === 'repo-ref');
+    const named = { grand: 'shop', fork: 'shop:test', none: undefined };
+    const repos = refs.length > 0 ? (['grand', 'fork'] as const) : (['none'] as const);
+    return repos.flatMap((repo) =>
+      [{}, ...options.map((option) => ({ [option]: 'given' }))].map((extra) => ({
+        repo,
+        params: { ...acting(command), ...extra },
+        positionals: Object.fromEntries(refs.map(({ name }) => [name, named[repo]])),
+        title: `${label(command, repo)} ${Object.keys(extra).join()}`.trim(),
+      }))
+    );
+  };
+
+  it('a terminal asks for the passkey wherever the rule does, options included', () => {
+    const quiet = commands.flatMap((command) =>
+      runsOf(command)
+        .filter((run) => approvalOf(command, run).tier === 'tap')
+        .filter((run) => gateReasons(command, run).length === 0)
+        .map(({ title }) => title)
+    );
+    expect(quiet).toEqual([]);
+  });
+
+  it('a connected AI cannot ask for a run that an option makes irreversible', () => {
+    const levelled = commands.filter(({ reversibility }) => reversibility?.optionLevels);
+    const asked = levelled.flatMap((command) =>
+      (command.reversibility?.optionLevels ?? []).flatMap((level) =>
+        level.class === 'X'
+          ? level.options.filter(
+              (option) => grantMayAsk(command, { params: { [option]: true }, positionals: {} }).ok
+            )
+          : []
+      )
+    );
+    expect(levelled.length).toBeGreaterThan(5);
+    expect(asked).toEqual([]);
+  });
+
+  it('a preview opens no irreversible command to a connected AI', () => {
+    const previews = commands.filter(
+      ({ preview, reversibility }) => preview && reversibility?.class === 'X'
+    );
+    const asked = previews.filter(
+      (command) =>
+        grantMayAsk(command, {
+          params: command.preview?.polarity === 'opt-in' ? { [command.preview.flag]: true } : {},
+          positionals: {},
+        }).ok
+    );
+    expect(previews.length).toBeGreaterThan(0);
+    expect(asked).toEqual([]);
   });
 });

@@ -23,7 +23,12 @@ import {
   type StepKey,
 } from '../advisory/step-digest.js';
 import { contractSlotReadable } from '../advisory/step-display.js';
-import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
+import {
+  approvalTierOf,
+  type GrandEntry,
+  isDeleteCommand,
+  targetsGrand,
+} from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import { getCommand } from '../cli-contract/index.js';
 import { isSensitiveParam, MASKED, maskParams } from '../cli-contract/mask.js';
@@ -591,7 +596,8 @@ export type GateReason =
 export type PerCommandReason = 'delete' | 'grand' | 'ai-proposed' | 'key-change' | 'mcp-grant';
 
 /** The slice of a contract entry the gate reads. */
-export type GatedEntry = GrandEntry & Pick<ContractCommand, 'pathKey' | 'severity' | 'preview'>;
+export type GatedEntry = GrandEntry &
+  Pick<ContractCommand, 'pathKey' | 'severity' | 'preview' | 'reversibility'>;
 
 /** The run the gate decides on. */
 export interface GatedRun {
@@ -610,7 +616,11 @@ function given(value: unknown): boolean {
 export function gateReasons(entry: GatedEntry, run: GatedRun): GateReason[] {
   if (isPreviewRun(entry, run.params)) return [];
   const reasons: GateReason[] = [];
-  if (entry.severity === 'destructive') reasons.push('destructive');
+  // The one rule sees the options too: a push that buys a machine is no plain push (auth/approval-tier.ts).
+  const byRule = entry.reversibility !== undefined && approvalTierOf(entry, run) === 'tap';
+  if (entry.severity === 'destructive' || byRule) {
+    reasons.push('destructive');
+  }
   if (isDeleteCommand(entry.pathKey)) reasons.push('delete');
   if (entry.severity !== 'none' && targetsGrand(entry, run)) reasons.push('grand');
   if (SECRET_REVEAL_PARAMS.some((p) => given(run.params[p]))) reasons.push('secret-reveal');
