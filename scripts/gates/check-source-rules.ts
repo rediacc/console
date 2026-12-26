@@ -85,8 +85,6 @@ export function corpus(): string[] {
       const posix = rel.split(path.sep).join('/');
       if (!LINTABLE.has(path.extname(posix))) continue;
       if (isGloballyIgnored(posix)) continue;
-      // Deleted in the working tree and not committed yet: there is no code left to lint.
-      if (!fs.existsSync(path.join(REPO_ROOT, posix))) continue;
       seen.add(posix);
     }
   }
@@ -133,6 +131,8 @@ export async function lintFile(posixPath: string): Promise<TaggedFinding[]> {
   const instances = matchingInstances(posixPath);
   if (instances.length === 0) return [];
   const abs = path.join(REPO_ROOT, posixPath);
+  // Deleted in the working tree and not committed yet: there is no code left to lint. Asked here, where the file is read, so the gate looks at no file outside its declared paths.
+  if (!fs.existsSync(abs)) return [];
   const code = fs.readFileSync(abs, 'utf8');
   const out: TaggedFinding[] = [];
   // One parse per file for every source instance in scope (rule-host.ts prepareSource): parsing per instance was most of this gate's wall.
@@ -162,7 +162,8 @@ const DISABLE_TOKEN = /\/[/*]\s*eslint-(disable|enable)/;
 function findStaleDirectives(paths: string[]): string[] {
   return paths.filter((rel) => {
     if (!/\.(ts|tsx|js|jsx)$/.test(rel)) return false;
-    return DISABLE_TOKEN.test(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
+    const abs = path.join(REPO_ROOT, rel);
+    return fs.existsSync(abs) && DISABLE_TOKEN.test(fs.readFileSync(abs, 'utf8'));
   });
 }
 

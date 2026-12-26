@@ -312,6 +312,16 @@
       "id": "check:ci-i18n-english-only",
       "reason": "Compares every translated text with the merge base of origin/main and HEAD, and the texts of private/account with the commit that this merge base records for it (cat-file, ls-tree, show), so its verdict moves with origin/main and with which commits the clone of the submodule holds, not with tracked file content alone.",
       "kind": "history"
+    },
+    {
+      "id": "check:ci-legal-translations",
+      "reason": "Compares each legal text with the commits its translations name and with the merge base of origin/main and HEAD, in the console and in private/account (merge-base, show; more than 300 history reads that no named ref pins under trace-honest 2026-12-26), so its verdict moves with origin/main and with the commits a clone holds, not with tracked file content alone.",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-account-server",
+      "reason": "Holds tests/integration/route-latency-budget.test.ts, which measures how long every GET route takes against a budget, so the verdict of the suite moves with the load of the machine and not with tracked file content alone. A trace of its 18,236 tests takes longer than the 1,800 s one trace may take (exit 124 twice on 2026-12-26), so no judge could vouch for its declared inputs either.",
+      "kind": "clock"
     }
   ]
 }
