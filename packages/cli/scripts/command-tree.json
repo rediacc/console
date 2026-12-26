@@ -8021,7 +8021,7 @@
             },
             {
               "flags": "--old-machine-is-gone",
-              "descriptionKey": null,
+              "descriptionKey": "commands.datastore.attach.oldMachineIsGoneOption",
               "mandatory": false,
               "defaultValue": null
             },

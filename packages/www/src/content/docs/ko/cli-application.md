@@ -7,7 +7,7 @@ order: 2
 language: ko
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "6861c4a70ed0192b"
+sourceHash: "62c4eec3a70e3dce"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -818,7 +818,7 @@ rdc datastore attach <datastore> [options]
 | `--cow-size <size>` | {{t:cli.commands.datastore.fork.cowSizeOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--no-auto` | {{t:cli.commands.datastore.attach.noAutoOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.datastore.attach.forceOption}} | {{t:cliReference.optionLabels.no}} | - |
-| `--old-machine-is-gone` | — | {{t:cliReference.optionLabels.no}} | - |
+| `--old-machine-is-gone` | {{t:cli.commands.datastore.attach.oldMachineIsGoneOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-datastore-attach-card"></a>

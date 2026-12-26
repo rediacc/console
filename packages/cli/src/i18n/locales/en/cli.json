@@ -1167,6 +1167,7 @@
         "cowSizeOption": "Space reserved for temporary writes with --writes local",
         "noAutoOption": "Do not re-attach this datastore automatically on boot",
         "forceOption": "Take the datastore over from a machine that did not give it up",
+        "oldMachineIsGoneOption": "With --force when no machine is written down as the owner. It confirms that the machine that had the datastore stays off or never starts its old renet again",
         "attached": "Datastore \"{{ref}}\" is attached to {{machine}}.",
         "csiWorkerPending": "Datastore \"{{ref}}\" is still attaching to {{machine}}, so CSI was not enabled on it. rdc job wait settles the attach; dynamic PVCs on {{machine}} stay Pending until CSI is enabled.",
         "csiWorkerEnabled": "CSI is enabled for \"{{ref}}\" on {{machine}}.",

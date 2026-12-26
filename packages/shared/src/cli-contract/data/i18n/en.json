@@ -977,6 +977,7 @@
   "commands.datastore.attach.forceOption": "Take the datastore over from a machine that did not give it up",
   "commands.datastore.attach.noAutoOption": "Do not re-attach this datastore automatically on boot",
   "commands.datastore.attach.noop": "Datastore \"{{ref}}\" is already attached to {{machine}} the same way. Nothing to do.",
+  "commands.datastore.attach.oldMachineIsGoneOption": "With --force when no machine is written down as the owner. It confirms that the machine that had the datastore stays off or never starts its old renet again",
   "commands.datastore.attach.relocating": "Moving \"{{ref}}\" from {{from}} to {{to}} (it detaches from {{from}} first)...",
   "commands.datastore.attach.toOption": "Machine to attach the datastore to",
   "commands.datastore.attach.writesOption": "Where a fork's writes go: local (instant, ephemeral, lost on detach) or ceph (durable clone in the pool). Required for a fork.",

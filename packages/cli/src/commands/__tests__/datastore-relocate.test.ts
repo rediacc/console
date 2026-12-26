@@ -215,7 +215,7 @@ describe('datastore attach — cross-machine relocation', () => {
   });
 });
 
-describe('datastore attach --force — the machine that had the datastore is gone', () => {
+describe('datastore attach --force, when the machine that had the datastore is gone', () => {
   const RBD = {
     backend: { kind: 'rbd', pool: 'rediacc_rbd_pool', image: 'ds-tier1' },
     cluster: 'c1',
@@ -399,7 +399,9 @@ describe('datastore attach --force — the machine that had the datastore is gon
     down();
     const writes = 'parent' in record ? ['--writes', 'ceph'] : [];
     await expect(runAttach('tier1', 'machine-b', ['--force', ...writes])).rejects.toThrow(
-      /cannot be taken over without it/
+      'parent' in record
+        ? /is a fork.*rdc datastore fork tier0 --tag/
+        : /cannot be taken over without it/
     );
     expect(steps()).toEqual(['datastore_list@machine-a']);
   });

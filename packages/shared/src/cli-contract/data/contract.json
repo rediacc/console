@@ -1,5 +1,5 @@
 {
-  "version": "df852c89a286e06d",
+  "version": "fdd01c3d77c89e17",
   "languages": [
     "en"
   ],
@@ -7228,8 +7228,8 @@
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": null,
-          "label": "With --force when no machine is written down as the owner. You confirm that the machine that had the datastore stays off or never starts its old renet again"
+          "descriptionKey": "commands.datastore.attach.oldMachineIsGoneOption",
+          "label": "With --force when no machine is written down as the owner. It confirms that the machine that had the datastore stays off or never starts its old renet again"
         },
         {
           "flags": "--debug",

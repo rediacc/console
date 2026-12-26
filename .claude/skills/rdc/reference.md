@@ -1093,7 +1093,7 @@ Attach a datastore to a machine. Exactly one machine holds a datastore at a time
 - `--cow-size <size>`: Space reserved for temporary writes with --writes local
 - `--no-auto`: Do not re-attach this datastore automatically on boot
 - `--force`: Take the datastore over from a machine that did not give it up
-- `--old-machine-is-gone`: With --force when no machine is written down as the owner. You confirm that the machine that had the datastore stays off or never starts its old renet again
+- `--old-machine-is-gone`: With --force when no machine is written down as the owner. It confirms that the machine that had the datastore stays off or never starts its old renet again
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Moves every repository in the pool; operator unlock only.

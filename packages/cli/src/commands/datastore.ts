@@ -246,10 +246,19 @@ async function adoptFromConfig(
   debug?: boolean
 ): Promise<void> {
   const { backend } = record;
-  if (backend?.kind !== 'rbd' || record.parent || parseDatastoreRef(ref).tag !== undefined) {
+  const { name: parent, tag } = parseDatastoreRef(ref);
+  if (record.parent || tag !== undefined) {
+    // Only that machine knew the image of the fork: the config has the parent's.
+    throw new ValidationError(
+      `Machine "${holder}" ${why}, and datastore "${ref}" is a fork: only that machine knows which image it is, so it ` +
+        `cannot be taken over without it. Make a new fork of its parent: rdc datastore fork ${record.parent?.datastore ?? parent} --tag <tag>. ` +
+        'Nothing has been changed.'
+    );
+  }
+  if (backend?.kind !== 'rbd') {
     throw new ValidationError(
       `Machine "${holder}" ${why}, and datastore "${ref}" cannot be taken over without it: only a datastore ` +
-        'on Ceph that is not a fork can. Nothing has been changed.'
+        'on Ceph can. Nothing has been changed.'
     );
   }
   outputService.warn(`Machine "${holder}" ${why}. Taking datastore "${ref}" over from it.`);
@@ -670,10 +679,7 @@ function registerAttach(datastore: Command): void {
     .option('--cow-size <size>', t('commands.datastore.attach.cowSizeOption'))
     .option('--no-auto', t('commands.datastore.attach.noAutoOption'))
     .option('--force', t('commands.datastore.attach.forceOption'))
-    .option(
-      '--old-machine-is-gone',
-      'With --force when no machine is written down as the owner. You confirm that the machine that had the datastore stays off or never starts its old renet again'
-    )
+    .option('--old-machine-is-gone', t('commands.datastore.attach.oldMachineIsGoneOption'))
     .option('--debug', t('options.debug'))
     .action(
       async (

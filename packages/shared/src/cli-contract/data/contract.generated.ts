@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'df852c89a286e06d';
+export const CLI_CONTRACT_VERSION = 'fdd01c3d77c89e17';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "df852c89a286e06d",
+  "version": "fdd01c3d77c89e17",
   "languages": [
     "en"
   ],
@@ -7236,8 +7236,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": null,
-          "label": "With --force when no machine is written down as the owner. You confirm that the machine that had the datastore stays off or never starts its old renet again"
+          "descriptionKey": "commands.datastore.attach.oldMachineIsGoneOption",
+          "label": "With --force when no machine is written down as the owner. It confirms that the machine that had the datastore stays off or never starts its old renet again"
         },
         {
           "flags": "--debug",
