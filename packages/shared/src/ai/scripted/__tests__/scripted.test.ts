@@ -19,6 +19,7 @@ describe('scripted AI provider', () => {
       'refusal',
       'feedback-offer',
       'provider-error',
+      'place',
     ]);
   });
 

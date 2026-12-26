@@ -59,6 +59,7 @@ export const SCRIPT_IDS = [
   'refusal',
   'feedback-offer',
   'provider-error',
+  'place',
 ] as const;
 
 export type ScriptId = (typeof SCRIPT_IDS)[number];
@@ -223,6 +224,24 @@ const SCRIPTS: Record<ScriptId, AiScript> = {
         ],
         finish: 'stop',
         usage: { inputTokens: 240, outputTokens: 24 },
+      },
+    ],
+    smoke: PASS,
+  },
+  place: {
+    id: 'place',
+    summary:
+      'an answer that points at a page of the portal, and at an address that is none of its places',
+    steps: [
+      {
+        parts: [
+          {
+            type: 'text',
+            text: 'You do that in [Settings > Language](/account/settings/language), not on /account/admin/invoices.',
+          },
+        ],
+        finish: 'stop',
+        usage: { inputTokens: 120, outputTokens: 20 },
       },
     ],
     smoke: PASS,
