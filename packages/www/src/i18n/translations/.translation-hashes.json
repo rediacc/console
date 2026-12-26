@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 7073,
-    "sourceCommit": "6e641c8e4a76527c2a7daf9c9f0e436bf5c1ad73"
+    "sourceCommit": "8ded37a8f18948359d0a7a290f6dc350e794fa9c"
   },
   "hashes": {
     "aiPage.cta.description": "8853beac",
@@ -2738,7 +2738,7 @@
     "pages.privacyPolicy.sections.childrenPrivacy.content.0": "f81b9f86",
     "pages.privacyPolicy.sections.childrenPrivacy.id": "d5a9703e",
     "pages.privacyPolicy.sections.childrenPrivacy.title": "d589da3d",
-    "pages.privacyPolicy.sections.dataRetention.content.0": "1ed6a825",
+    "pages.privacyPolicy.sections.dataRetention.content.0": "1c49f9b4",
     "pages.privacyPolicy.sections.dataRetention.content.1": "ee2f0285",
     "pages.privacyPolicy.sections.dataRetention.content.2": "98ac0dba",
     "pages.privacyPolicy.sections.dataRetention.content.3": "27bd1d97",
@@ -2757,7 +2757,7 @@
     "pages.privacyPolicy.sections.dataRetention.content.16": "bbb02d81",
     "pages.privacyPolicy.sections.dataRetention.content.17": "d3386c75",
     "pages.privacyPolicy.sections.dataRetention.content.18": "7f9efae8",
-    "pages.privacyPolicy.sections.dataRetention.content.19": "5005b4d5",
+    "pages.privacyPolicy.sections.dataRetention.content.19": "3dfcebdb",
     "pages.privacyPolicy.sections.dataRetention.id": "506c1b1f",
     "pages.privacyPolicy.sections.dataRetention.title": "807716ed",
     "pages.privacyPolicy.sections.dataSecurity.content.0": "2e26d2ce",

@@ -248,7 +248,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         version: '2026-12-25',
         effective: '2027-01-28',
         material: true,
-        sha256: '9c7044039373f04fcae4576954e1c2672e77516bb3855cd865b93443c6063194',
+        sha256: 'ef60ef1280f9030595e3079a12aa79c83a21baf6402d47801e9d0fecadc2cec5',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/privacy-policy-2026-12-25.txt`,
       },
     ],
