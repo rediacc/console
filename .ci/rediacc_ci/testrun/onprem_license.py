@@ -5,6 +5,7 @@
   - The request is `POST /account/api/v1/delegation/issue` with a token that holds `delegation:issue` for ONE dedicated test subscription and nothing else. The token and the subscription id are the store entries `ONPREM_DELEGATION_TOKEN` and `ONPREM_DELEGATION_SUBSCRIPTION_ID`, read in process through `core.bws_env`: they are on no command line, in no file and in no child's environment. `onprem_license_account provision` makes the subscription and both entries.
   - The answer is judged before the stack uses it (`check`), by the rules renet judges it by: signed by the production key, for this subscription and this key, inside its window, and no longer than the one day asked for.
   - The answer's `autoRenewToken` is dropped unread: a stack lives for less than its certificate.
+  - `up --certificate throwaway` asks nobody: `issue_throwaway` signs the certificate with a root pair made for that one stack, and the account server is told to trust its public half. The certificate takes the same way as the bench's (the same `check`, the same inbox, the same adoption), and it needs no store entry and no network. No release renet accepts a licence under it, so it is for a stack that runs no renet: the container machine of the CI lane.
   - A subscription holds one active certificate, an expired one included, so the certificate of the last `up` has to be revoked before the next one: `onprem_license_account revoke`. The bench admits ten certificates per subscription and day.
 
 Every failure is a `LicenceError` that names its cause. There is no fallback, because a stack whose licences renet refuses looks like a broken product.
@@ -15,10 +16,12 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
+import hashlib
 import http.client
 import json
 import os
 import subprocess
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 from urllib.parse import urlsplit
@@ -53,6 +56,27 @@ const pub = crypto.createPublicKey({ key: Buffer.from(key, "base64"), format: "d
 const good = crypto.verify(null, Buffer.from(payload), pub, Buffer.from(signature, "base64"));
 process.exitCode = good ? 0 : 1;
 """
+SIGN_PROGRAM = """
+const crypto = require("crypto");
+const { key, payload } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const half = crypto.createPrivateKey({ key: Buffer.from(key, "base64"), format: "der", type: "pkcs8" });
+process.stdout.write(crypto.sign(null, Buffer.from(payload), half).toString("base64"));
+"""
+# What a throwaway certificate allows (packages/shared/src/subscription/types.ts DelegationCert). The two machine numbers are no plan's own, so the `machines` suite sees whether the server took them from the certificate.
+THROWAWAY_TERMS = {
+    "version": 1,
+    "planCode": "PROFESSIONAL",
+    "maxMachines": 7,
+    "maxNewMachines": 4,
+    "licenses": 2,
+    "maxRepositorySizeGb": 100,
+    "maxRepoLicenseIssuancesPerMonth": 1000,
+    "maxTotalIssuances": 1000,
+    "genesisHash": "genesis",
+    "genesisSequence": 0,
+}
+# packages/shared/src/subscription/delegation-cert-id.ts DELEGATION_CERT_ID_LENGTH
+CERT_ID_LENGTH = 16
 
 
 class LicenceError(Exception):
@@ -171,6 +195,56 @@ def request(
     if not isinstance(signed, dict) or not isinstance(cert_id, str):
         raise LicenceError("the bench answered HTTP %d with no certificate" % answer.status)
     return cert_id, signed
+
+
+def sign(private_key: str, payload: str) -> str:
+    """The Ed25519 signature of the payload string, made by node. The private half travels on stdin, never on argv or in a file."""
+    try:
+        done = subprocess.run(
+            ["node", "-e", SIGN_PROGRAM],
+            input=json.dumps({"key": private_key, "payload": payload}),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=VERIFY_TIMEOUT_S,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise LicenceError(
+            "the throwaway certificate could not be signed: %s" % type(exc).__name__
+        ) from None
+    if done.returncode != 0 or not done.stdout:
+        # node's own text stays out: it can quote the input it could not read.
+        raise LicenceError(
+            "the throwaway certificate could not be signed: node exited %d" % done.returncode
+        )
+    return done.stdout
+
+
+def issue_throwaway(
+    root_private: str, root_public: str, subscription_id: str, delegated_key: str, now: datetime
+) -> tuple[str, dict[str, str]]:
+    """The id and the signed certificate of a root pair made for one stack, in the shape `request` answers."""
+    start = now.isoformat()
+    fields = {
+        **THROWAWAY_TERMS,
+        "subscriptionId": subscription_id,
+        "delegatedPublicKey": delegated_key,
+        "validFrom": start,
+        "validUntil": (now + timedelta(days=VALID_DAYS)).isoformat(),
+        "issuedAt": start,
+    }
+    payload = base64.b64encode(json.dumps(fields).encode()).decode()
+    signed = {
+        "payload": payload,
+        "signature": sign(root_private, payload),
+        "publicKeyId": renet_key_gate.key_fingerprint(root_public),
+    }
+    return hashlib.sha256(payload.encode()).hexdigest()[:CERT_ID_LENGTH], signed
+
+
+def throwaway_subscription() -> str:
+    """The id of a subscription no other server knows; the stack's own org is moved to it."""
+    return str(uuid.uuid4())
 
 
 def signature_holds(public_key: str, payload: str, signature: str) -> bool:

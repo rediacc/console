@@ -21,7 +21,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.core import ops_fleet, resource_lock
 from rediacc_ci.release import renet_key_gate
-from rediacc_ci.testrun import onprem_license
+from rediacc_ci.testrun import onprem_license, start_account
 from rediacc_ci.testrun import onprem_stack as mod
 
 TOKEN_VALUE = "rdc_secret_token_value"
@@ -504,6 +504,9 @@ def test_status_without_a_stack_is_nonzero(layout: mod.Layout) -> None:
         [],
         ["bogus"],
         ["up", "--machines", "metal"],
+        ["up", "--certificate", "none"],
+        ["up", "--certificate", "throwaway", "--machines", "vm"],
+        ["up", "--certificate", "throwaway", "--entry", "node", "--from-source"],
         ["up", "--entry", "x"],
         ["up", "--account-port", "0"],
         ["up", "--ssh-port"],
@@ -1151,12 +1154,67 @@ def test_the_stack_signs_with_its_own_key_under_a_certificate_of_the_bench(
     env = _env_of(layout)
     assert env["ONPREM_LICENCE_SUBSCRIPTION_ID"] == SUBSCRIPTION
     assert env["ONPREM_LICENCE_CERT_ID"] == "cert-1"
+    assert env["ONPREM_LICENCE_ROOT"] == "production"
     # The private half and both bearers are in no file, and the bench's bearer is in no child's environment or argv.
     for secret in (SIGNING_HALF, DELEGATION_BEARER, "a-renew-bearer"):
         assert _files_holding(layout, secret) == []
     for argv, child in [*rt.runs, *rt.groups]:
         assert DELEGATION_BEARER not in " ".join(argv)
         assert DELEGATION_BEARER not in (child or {}).values()
+
+
+class _RealCrypto(FakeRuntime):
+    """A host without the secret store and without the bench, whose keys and signatures are real."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.credentials_error = "the store cannot be read here"
+        self.made: list[dict[str, str]] = []
+
+    def keys(self) -> dict[str, str]:
+        self.made.append(start_account.generate_keys())
+        return self.made[-1]
+
+    def production_key(self, _root: pathlib.Path) -> str:
+        raise AssertionError("the production key has no part in a throwaway chain")
+
+    def signature_holds(self, public_key: str, payload: str, signature: str) -> bool:
+        return onprem_license.signature_holds(public_key, payload, signature)
+
+    def spawn_group(self, argv, env, *rest) -> int:
+        if "tsx" in argv:
+            self.inbox_dir = pathlib.Path(env["DELEGATION_CERT_PATH"]).parent / "cert-inbox"
+        return super().spawn_group(argv, env, *rest)
+
+
+def test_a_throwaway_chain_needs_neither_the_store_nor_the_bench(
+    layout: mod.Layout, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rt = _RealCrypto()
+    assert _up(layout, rt, "--certificate", "throwaway") == 0
+    assert rt.asked == []
+    root, own = rt.made
+    server = next(e for a, e in rt.groups if "tsx" in a)
+    assert server["UPSTREAM_PUBLIC_KEY"] == root["edPub"]
+    assert server["ACCOUNT_ED25519_PUBLIC_KEY"] == own["edPub"]
+    env = _env_of(layout)
+    assert env["ONPREM_LICENCE_ROOT"] == "throwaway"
+    assert env["ONPREM_LICENCE_MACHINES"] == "7"
+    assert env["ONPREM_LICENCE_NEW_MACHINES"] == "4"
+    # The root's private half is in no file, on no command line and in no child's environment.
+    assert _files_holding(layout, root["edPriv"]) == []
+    for argv, child in [*rt.runs, *rt.groups]:
+        assert root["edPriv"] not in " ".join(argv)
+        assert root["edPriv"] not in (child or {}).values()
+    out = capsys.readouterr()
+    assert "no release renet accepts" in out.out + out.err
+
+
+def test_control_the_bench_stays_the_default(layout: mod.Layout) -> None:
+    """Without the option an unreadable store still refuses the stack: no silent change to a chain renet refuses."""
+    rt = _RealCrypto()
+    assert _up(layout, rt) == 1
+    assert rt.groups == []
 
 
 def test_the_certificate_is_applied_after_the_seeding_and_before_the_daemon(

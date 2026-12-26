@@ -34,7 +34,7 @@ def test_up_with_a_container_machine_runs_every_suite_then_down() -> None:
     rec = Recorder()
     assert run(rec, []) == 0
     assert rec.calls == [
-        ("stack", ["up", "--machines", "container"]),
+        ("stack", ["up", "--machines", "container", "--certificate", "throwaway"]),
         ("scenarios", ["--all"]),
         ("stack", ["down"]),
     ]

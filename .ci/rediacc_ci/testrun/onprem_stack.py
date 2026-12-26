@@ -1,6 +1,6 @@
 """The on-premise stack: RustFS, an account server, a seeded config store, `rdc serve --mode daemon` enrolled against it, and the machines (PLAN-rmcp-executor-hardening.md, Design 15, box EHOP1).
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up   [--machines container|vm] [--from-source] [--entry on-premise|node] [--vm N] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N]
+    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up   [--machines container|vm] [--from-source] [--entry on-premise|node] [--certificate bench|throwaway] [--vm N] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N]
     PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack down
     PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack status
 
@@ -9,7 +9,7 @@
   1. RustFS, the config blob store, in its own container (`rediacc-onprem-rustfs`) on host port 9100 when free, else a free port (`--rustfs-port N` fixes it, and a busy fixed port is refused naming its holder; `ONPREM_RUSTFS_PORT` carries the choice). A RustFS that already answers on the chosen port is refused: `down` stops what `up` started, and a store this run did not start is not its to stop.
   2. The account server on the ON-PREMISE entry, as the `rediacc-server-onprem:dev` image (default; `rediacc_ci.ops.build_server onprem` builds it) or from source with `--from-source` (`tsx src/entry/on-premise.ts`, for fast iteration), with `TEST_MODE` on. The on-premise route factory mounts the `/test/*` seams under TEST_MODE (`private/account/src/routes/test-mount.ts`), so step 3 seeds the on-premise entry itself; `--entry node --from-source` runs the full-route entry (`src/entry/node.ts`) instead, for comparing the two. Seeding against a server that 404s a seam (an image built before the seams were mounted) is refused naming the seam.
   3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store`, which makes a store with one org-level config (an agent grant is cut with the policy key of the org-level config, so a store without one refuses every grant) and returns the machine secret that enrolls a headless host (D46). Four tokens come out: the daemon's own, with the scopes the hosted issuer mints (`EXECUTOR_TOKEN_SCOPES`, read from the account server's source); the CALLER's, which stands for a person and carries the login base scopes, so it can ask for a licence, plus `proxy:exec` to speak to the daemon; an enrolment token; and the caller's token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
-     The licence chain comes next (`testrun/onprem_license.py`). The stack signs with an Ed25519 pair it made at step 2, asks the bench for a one-day delegation certificate for it, judges the answer by renet's rules, and drops it into the running server's inbox. It waits until here because applying it moves the first org's subscription to the certificate's id, which another seeding would undo. An unmodified release renet then accepts the licences of the stack's own org and refuses those of the second one. The private half exists in the environment of the account server only, never in a file. A bench that does not answer or refuses fails the run by name. `--entry node` has no certificate loader, so that stack says it signs no licence renet accepts and names `ONPREM_LICENCE_CERT_ID=none`.
+     The licence chain comes next (`testrun/onprem_license.py`). The stack signs with an Ed25519 pair it made at step 2, asks the bench for a one-day delegation certificate for it, judges the answer by renet's rules, and drops it into the running server's inbox. It waits until here because applying it moves the first org's subscription to the certificate's id, which another seeding would undo. An unmodified release renet then accepts the licences of the stack's own org and refuses those of the second one. The private half exists in the environment of the account server only, never in a file. A bench that does not answer or refuses fails the run by name. `--certificate throwaway` signs the certificate with a root pair made for this stack instead and asks nobody, which is what the CI lane does: the bench binds its token to one address, admits only known addresses and holds one active certificate per subscription, so a hosted runner cannot ask it. No renet accepts a licence of such a stack, so it is refused with `--machines vm`, and `ONPREM_LICENCE_ROOT` in the env file says which of the two signed. `--entry node` has no certificate loader, so that stack says it signs no licence renet accepts and names `ONPREM_LICENCE_CERT_ID=none`.
   4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` uses the bridge and the first worker of the ops fleet, reached with the fleet's own login and staging key. A fleet that already runs is used as it is; only when one of the two is absent does `./rdc.sh --config dev ops up --basic` (`rediacc_ci.core.ops_fleet`) start it, and only the VMs that were absent are recorded.
   5. The daemon's config: a named local config enrolled with `rdc vault enable --machine-secret <id>` (the secret travels in `REDIACC_MACHINE_SECRET`, never argv), then the stack's machine and its SSH key added to it. The key travels into the store, so that call names `--allow-stored-key`: without it the CLI refuses the push with exit 2.
   6. `rdc serve --mode daemon` on 127.0.0.1 (Design 9) with the executor token, answering `/v1/server-info` as `daemon`.
@@ -89,12 +89,13 @@ CONTAINER_LICENCE_DIR = "/data/" + LICENCE_DIR
 INBOX_TRIES = 30
 ENTRIES = ("on-premise", "node")
 MACHINE_KINDS = ("container", "vm")
+CERTIFICATES = ("bench", "throwaway")
 HEALTH_TRIES = 60
 HEALTH_INTERVAL = 2.0
 TERM_WAIT_S = 10.0
 USAGE = (
     "usage: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up [--machines container|vm] [--from-source] "
-    "[--entry on-premise|node] [--vm N] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N] | down | status"
+    "[--entry on-premise|node] [--certificate bench|throwaway] [--vm N] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N] | down | status"
 )
 
 
@@ -110,10 +111,16 @@ class TokenScopes:
 
 @dataclasses.dataclass(frozen=True)
 class Chain:
-    """What the licence chain needs before anything starts: the bench credentials and the production public key."""
+    """What the licence chain needs before anything starts: the subscription the certificate names, the public key it is signed under, and who signs it. Exactly one of `bearer` (the bench's token) and `root_private` (the private half of a throwaway root) is set."""
 
-    credentials: onprem_license.Credentials
-    production_key: str
+    subscription_id: str
+    root_key: str
+    bearer: str = dataclasses.field(default="", repr=False)
+    root_private: str = dataclasses.field(default="", repr=False)
+
+    @property
+    def root(self) -> str:
+        return "throwaway" if self.root_private else "production"
 
 
 def scopes_of(root: pathlib.Path, source: str, name: str) -> list[str]:
@@ -134,6 +141,7 @@ class Options:
     machines: str = "container"
     from_source: bool = False
     entry: str = "on-premise"
+    certificate: str = "bench"
     account_port: int = DEFAULT_ACCOUNT_PORT
     daemon_port: int = DEFAULT_DAEMON_PORT
     ssh_port: int = DEFAULT_SSH_PORT
@@ -737,9 +745,7 @@ class Stack:
         if opts.entry == "on-premise":
             # Read before anything starts: a stack that cannot have a licence chain is refused at once.
             try:
-                self.chain = Chain(
-                    self.rt.licence_credentials(), self.rt.production_key(self.layout.root)
-                )
+                self.chain = self.licence_chain(opts)
             except onprem_license.LicenceError as exc:
                 raise StackError(str(exc)) from None
         self.layout.dir.mkdir(parents=True, exist_ok=True)
@@ -754,6 +760,39 @@ class Stack:
         self.write_env(env)
         log.info("stack up; env file %s" % self.layout.env_file)
         return 0
+
+    def licence_chain(self, opts: Options) -> Chain:
+        if opts.certificate == "throwaway":
+            pair = self.rt.keys()
+            return Chain(
+                onprem_license.throwaway_subscription(),
+                pair["edPub"],
+                root_private=pair["edPriv"],
+            )
+        credentials = self.rt.licence_credentials()
+        return Chain(
+            credentials.subscription_id,
+            self.rt.production_key(self.layout.root),
+            bearer=credentials.bearer,
+        )
+
+    def issue_certificate(self, chain: Chain) -> tuple[str, dict[str, str]]:
+        """The id and the signed certificate for the key this stack signs with, from the chain's own signer."""
+        if chain.root_private:
+            log.step("Signing a one-day delegation certificate with a root key of this stack...")
+            return onprem_license.issue_throwaway(
+                chain.root_private,
+                chain.root_key,
+                chain.subscription_id,
+                self.signing_key,
+                datetime.now(UTC),
+            )
+        log.step("Asking the bench for a one-day delegation certificate...")
+        return onprem_license.request(
+            self.rt.bench_post,
+            onprem_license.Credentials(chain.bearer, chain.subscription_id),
+            self.signing_key,
+        )
 
     def start_all(self, opts: Options) -> dict[str, str]:
         self.start_rustfs(opts)
@@ -836,7 +875,7 @@ class Stack:
             env["ON_PREMISE_MODE"] = "true"
         if self.chain is not None:
             # The key the server checks a certificate against, and where it keeps the one in force; its inbox is the folder beside that file.
-            env["UPSTREAM_PUBLIC_KEY"] = self.chain.production_key
+            env["UPSTREAM_PUBLIC_KEY"] = self.chain.root_key
             env["DELEGATION_CERT_PATH"] = str(self.layout.licence_dir / onprem_license.CERT_NAME)
             # A folder an earlier run left would answer for this one: its `applied.json` reads as this certificate's.
             with contextlib.suppress(FileNotFoundError):
@@ -969,17 +1008,14 @@ class Stack:
                 % opts.entry
             )
             return {"ONPREM_LICENCE_CERT_ID": "none"}
-        log.step("Asking the bench for a one-day delegation certificate...")
-        credentials, root = self.chain.credentials, self.chain.production_key
+        chain = self.chain
         cert_id = ""
         try:
-            cert_id, signed = onprem_license.request(
-                self.rt.bench_post, credentials, self.signing_key
-            )
+            cert_id, signed = self.issue_certificate(chain)
             until = onprem_license.check(
                 signed,
-                root,
-                credentials.subscription_id,
+                chain.root_key,
+                chain.subscription_id,
                 self.signing_key,
                 datetime.now(UTC),
                 self.rt.signature_holds,
@@ -988,16 +1024,23 @@ class Stack:
             raise StackError(
                 "certificate %s: %s" % (cert_id, exc) if cert_id else str(exc)
             ) from None
-        log.info(
-            "certificate %s runs until %s; `%s revoke` frees the test subscription for the next `up`"
-            % (cert_id, until, onprem_license.ACCOUNT_TOOL)
-        )
+        if chain.root_private:
+            log.info(
+                "certificate %s runs until %s under a root key of this stack: no release renet accepts a licence it signs"
+                % (cert_id, until)
+            )
+        else:
+            log.info(
+                "certificate %s runs until %s; `%s revoke` frees the test subscription for the next `up`"
+                % (cert_id, until, onprem_license.ACCOUNT_TOOL)
+            )
         onprem_license.drop(self.layout.licence_dir, signed)
         self.wait_applied(opts, cert_id)
         machines, new = onprem_license.machine_numbers(signed)
         return {
             "ONPREM_LICENCE_CERT_ID": cert_id,
-            "ONPREM_LICENCE_SUBSCRIPTION_ID": credentials.subscription_id,
+            "ONPREM_LICENCE_ROOT": chain.root,
+            "ONPREM_LICENCE_SUBSCRIPTION_ID": chain.subscription_id,
             "ONPREM_LICENCE_MACHINES": str(machines or ""),
             "ONPREM_LICENCE_NEW_MACHINES": str(new or ""),
             "ONPREM_LICENCE_VALID_UNTIL": until,
@@ -1269,6 +1312,7 @@ def parse(argv: list[str]) -> tuple[str, Options]:
     values = {
         "--machines": "machines",
         "--entry": "entry",
+        "--certificate": "certificate",
         "--account-port": "account_port",
         "--daemon-port": "daemon_port",
         "--ssh-port": "ssh_port",
@@ -1301,6 +1345,12 @@ def parse(argv: list[str]) -> tuple[str, Options]:
         raise ValueError("--machines is one of %s" % ", ".join(MACHINE_KINDS))
     if opts.entry not in ENTRIES:
         raise ValueError("--entry is one of %s" % ", ".join(ENTRIES))
+    if opts.certificate not in CERTIFICATES:
+        raise ValueError("--certificate is one of %s" % ", ".join(CERTIFICATES))
+    if opts.certificate == "throwaway" and (opts.machines == "vm" or opts.entry == "node"):
+        raise ValueError(
+            "--certificate throwaway is for the on-premise entry with a container machine: the renet of a VM accepts no licence under it, and the node entry loads no certificate"
+        )
     return action, opts
 
 
