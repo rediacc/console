@@ -55,7 +55,6 @@ CODE = (
     "agent/ledgers/ci-reds.jsonl",
 )
 RECORDS = (
-    ".ci/config/resprofile-baseline.json",
     ".ci/config/tree-shape-baseline.json",
     "private/concierge",
 )

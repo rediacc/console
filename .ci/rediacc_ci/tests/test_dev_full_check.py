@@ -107,7 +107,7 @@ def test_only_a_run_that_reached_its_end_can_pass():
 
 
 def test_records_do_not_count_as_uncommitted_code():
-    status = "?? .ci/config/resprofile-baseline.json\n?? private/concierge/\n M scripts/dev/x.py\nR  docs/a.md -> docs/b.md\n"
+    status = "?? .ci/config/tree-shape-baseline.json\n?? private/concierge/\n M scripts/dev/x.py\nR  docs/a.md -> docs/b.md\n"
     assert full_check.dirty(status) == ["scripts/dev/x.py", "docs/b.md"]
 
 

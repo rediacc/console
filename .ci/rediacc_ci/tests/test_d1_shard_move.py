@@ -270,6 +270,28 @@ def test_ai_tables_move_with_the_org(table: str, template: pathlib.Path) -> None
     assert mod.scope_where(table, columns, mod.Scope([S1], [])) is None
 
 
+def test_the_parts_of_a_key_change_move_with_their_store(
+    template: pathlib.Path, tmp_path: pathlib.Path
+) -> None:
+    """A part names its key change alone. The clause runs over real rows: it finds the part of the moved store and leaves the other one's."""
+    path = tmp_path / "parts.db"
+    shutil.copy(template, path)
+    db = mod.SqliteExecutor(path)
+    db.query("PRAGMA foreign_keys = OFF")
+    row = Row(db)
+    for store in ("store-1", "store-2"):
+        row("config_cek_rotations", id="change-" + store, config_store_id=store)
+        row("config_key_change_parts", rotation_id="change-" + store, version_id="v-" + store)
+    columns = mod.read_schema(db).columns["config_key_change_parts"]
+    where = mod.scope_where(
+        "config_key_change_parts", columns, mod.Scope([S1], [O1], stores={"store-1"})
+    )
+    got = mod.fetch(db, "config_key_change_parts", columns, where)
+    assert [r["version_id"] for r in got] == ["v-store-1"]
+    assert mod.scope_where("config_key_change_parts", columns, mod.Scope([S1], [O1])) is None
+    db.close()
+
+
 # --- the move ---------------------------------------------------------------------------------------
 
 

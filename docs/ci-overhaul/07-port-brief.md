@@ -93,7 +93,7 @@ Scans: every tracked `test-*` / `test_*` file under the roots named by `.ci/scri
 
 | Root or file | Declared by | Test files | Registry | pytest |
 |---|---|---|---|---|
-| `.ci/rediacc_ci/tests` | pytest testpaths | 887 | 64 | 823 |
+| `.ci/rediacc_ci/tests` | pytest testpaths | 888 | 64 | 824 |
 | `.ci/rediacc_ci/tests/gates` | pytest testpaths | 212 | 60 | 152 |
 | `.claude/rediacc_hooks/tests` | pytest testpaths | 336 | 25 | 311 |
 
