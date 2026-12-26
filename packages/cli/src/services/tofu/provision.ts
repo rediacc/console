@@ -365,6 +365,8 @@ async function assertDestroysOwnMachine(
     {
       unnamed: (count, images) =>
         t('commands.machine.deprovision.unnamedImages', { name, count, images }),
+      putAside: (count, copies, command) =>
+        t('commands.machine.deprovision.putAside', { name, count, copies, command }),
       unlisted,
     },
     { debug }

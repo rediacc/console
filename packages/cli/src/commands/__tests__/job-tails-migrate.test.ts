@@ -165,6 +165,7 @@ describe('repo migrate (the compound class: one repository_migrate job and a pla
     expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
       'migratePlacement-guarded',
       'reportMigrateResult',
+      'reportTransfer',
       'migrateComplete-guarded',
     ]);
     expect(plainCalls()).toEqual([]);
@@ -190,6 +191,7 @@ describe('repo migrate (the compound class: one repository_migrate job and a pla
     expect(store.tickets()[0].stepsDone).toEqual([
       'migratePlacement-guarded',
       'reportMigrateResult',
+      'reportTransfer',
       'migrateComplete-guarded',
     ]);
   });

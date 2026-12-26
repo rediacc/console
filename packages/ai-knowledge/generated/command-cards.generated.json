@@ -1306,7 +1306,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "a5c67f85b5b6a307c483adc7eeae93645a0f42db716d9852b5254c991a35c761"
+      "sourcesHash": "e6c9c0e1498f504f63d89842ee4b036770add7144d61be8a1e8794705f6088f8"
     },
     "datastore create": {
       "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
@@ -1333,7 +1333,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "4c274d0331e790a32b1c082962ad8aa138fe6795e8645186f034040f0cc27369"
+      "sourcesHash": "c5d5bbf7704f5719474016142704732ecebaafe2867ad96cb6e8cb8f86875b8e"
     },
     "datastore delete": {
       "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
@@ -1360,7 +1360,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "6b742cbb619b98762b92595a0bbc676dc3ae824ac7881d9a815a95783298d470"
+      "sourcesHash": "2b70a6aa3ec918052ea43c5f3ffed4ad1d23b9b8eac9631a00ce34cb02bb00f1"
     },
     "datastore detach": {
       "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
@@ -1387,7 +1387,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "28be3a6b2263efb2d770a09dec6ca7f140232d74863cf8dab8066edbfd16b282"
+      "sourcesHash": "3810e8a9dbfafd9c47255b477af59a2047fb44454895c5341fc52796a1165da6"
     },
     "datastore fork": {
       "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
@@ -1414,7 +1414,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "7e045d6964cc94fb0421f168e222ba160a91dd53ed41d9f6503c6b93ddae4ab0"
+      "sourcesHash": "eb9872527bacc0082309fb7cc1afe3ea66a91c11dbf813ecfab4c0f97a86b3db"
     },
     "datastore list": {
       "purpose": "Lists the named datastores.",
@@ -1441,7 +1441,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "2d91085258c9004ed9098fbfe1c35e0e25f3b013e4a5aade3880ca1d81c4b057"
+      "sourcesHash": "f34cb7d31f20866d85f13c0ec74afb5cc2e087ace6790e8ef73a93651d39de8a"
     },
     "datastore resize": {
       "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
@@ -1468,7 +1468,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "a5a25ba235739dfa4d1d6873e77728ac037b2fa8d279fa4213263cdb2d7233ca"
+      "sourcesHash": "c0713057e611f590f0430d360addf7640ee49aaf9d632c406f68159c5a77efa9"
     },
     "datastore snapshot create": {
       "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
@@ -1495,7 +1495,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "bad37c03a2482f9dbb5fd2a3975992d3bebcbf2f50bd7f7a097cbd1dec535544"
+      "sourcesHash": "602df9caa843c6964e8e9633e0ecc1bb02c9e7ce1b2b68e14469f7a012dd7c97"
     },
     "datastore snapshot list": {
       "purpose": "Lists the snapshots of an attached datastore.",
@@ -1522,7 +1522,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "c541b297de09238f62c736a7fe7fdc378d2fa75ac2f8e3daad1399ffc46be831"
+      "sourcesHash": "2be43a606c049c19016e04da870ab167b1c80dd17b78c92aeb4d64be69246ece"
     },
     "datastore status": {
       "purpose": "Shows the state of one datastore.",
@@ -1549,7 +1549,7 @@
         "at": "2026-12-26",
         "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
       },
-      "sourcesHash": "8b11fdc70059346cb6ec0892ff6f8b0eb1dbf703e9a129d4bf8b196c5463f14c"
+      "sourcesHash": "09a2ab06a28b1f285e46b0b333d9d17c5be3dbe35fde16cccc71cc02c7e9fff0"
     },
     "feedback list": {
       "purpose": "Lists feedback reports and their status.",
@@ -2173,7 +2173,7 @@
         "at": "2026-12-25",
         "sourceHash": "1158001774d0d8e39c0758843ed9cf72c78b9615fd1839547745fa1381e98e4f"
       },
-      "sourcesHash": "fcefee8fa13ef662f2ec9bcc35c99dc37607bf0737361f5b89979154847fbbe4"
+      "sourcesHash": "1235d16b21041dc093da9030f473c6a1653ba048e733a55e13528601e01b4c01"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
@@ -3674,7 +3674,7 @@
         "at": "2026-12-26",
         "sourceHash": "7245dfbd050e8d4271ceb5800bdb377c2946f02264c21043fffb1b9bd893a13f"
       },
-      "sourcesHash": "2aeeee0d4563f1c360dad5d6aa68a1209387d831798418defc8796c671230ff1"
+      "sourcesHash": "07300ae6597325cae1edd1867d88a88e83d956381a5f3024de9ed591b2b45530"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",
@@ -3922,7 +3922,7 @@
         "at": "2026-12-26",
         "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
       },
-      "sourcesHash": "3979d2de135d0726355b0baac49921089eb7ff1bd1de5425532f062e038c82b9"
+      "sourcesHash": "8fb4df1c93677795144003673d266530e91c9bce502f0cfb0180aee01cdf524b"
     },
     "repo push": {
       "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
@@ -3958,7 +3958,7 @@
         "at": "2026-12-26",
         "sourceHash": "e08d09d68dbe6d7c77f662920aa167b44281eaca82ba37141925bc1674279097"
       },
-      "sourcesHash": "b4f8f8ee4d3f2f0268bce5bdefb02b4898c9f7a56b4f089a88a9c57565039ba2"
+      "sourcesHash": "ab4027a734653d9397aceca2729a90055ffa48fd4b5e77528243daed8e649bec"
     },
     "repo repair": {
       "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",

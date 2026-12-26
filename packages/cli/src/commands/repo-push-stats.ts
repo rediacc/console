@@ -12,6 +12,7 @@ import { outputService } from '../services/core/output.js';
 import type { ExecuteResult } from '../services/executor/local-executor.js';
 import type { OutputFormat } from '../types/index.js';
 import { formatBytes, formatDuration } from '../utils/format.js';
+import { reportPutAside } from './repo-put-aside.js';
 
 /** Stats emitted by `renet backup push` as the `push_result` stdout line. */
 export interface PushResultStats {
@@ -31,6 +32,8 @@ export interface PushResultStats {
   deltaBase?: string;
   /** Duration of the transfer phase in milliseconds. */
   transferMs: number;
+  /** The copy at the destination that was put aside, because nothing proved it older (services/repo/put-aside.ts). */
+  putAside?: unknown;
 }
 
 /**
@@ -118,4 +121,5 @@ export function reportPushStats(
   } else if (resolvedType === 'machine') {
     renderPushStats(repo, targetName, stats);
   }
+  reportPutAside(repo, targetName, stats);
 }

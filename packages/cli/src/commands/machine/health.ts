@@ -31,12 +31,14 @@ import type { RepoHealthLevel } from '../repo-health.js';
 import {
   applyCertificates,
   applyRepoHealth,
+  applyTransfers,
   certificatesOf,
   foldRepoHealthResult,
   nameRepoGuids,
   type RepoHealthFold,
   repoLabel,
   repoNamerOf,
+  transfersOf,
 } from './health-folds.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
 
@@ -360,7 +362,9 @@ export async function composeMachineHealth(name: string, listing: unknown) {
     ),
     certificatesOf(listResult)
   );
-  const health = nameRepoGuids(verdict, repoNamerOf(guidMap, listedRepositories(listResult)));
+  // Without a listing the verdict says so already.
+  const judged = listResult ? applyTransfers(verdict, transfersOf(listResult), name) : verdict;
+  const health = nameRepoGuids(judged, repoNamerOf(guidMap, listedRepositories(listResult)));
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }
 

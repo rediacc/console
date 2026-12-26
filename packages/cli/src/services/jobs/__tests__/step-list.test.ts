@@ -59,6 +59,7 @@ const HARMLESS: Record<string, string> = {
         'reportRestoreDamage',
         'reportVerifyVerdict',
         'reportMigrateResult',
+        'reportTransfer',
       ],
       ...[
         'reportRestorePath',

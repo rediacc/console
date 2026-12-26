@@ -15,7 +15,6 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
-import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { enableCsiOnWorker, resolveWorkerCsi } from '../services/cluster/csi-worker-enable.js';
 import {
   assertCreatableName,
@@ -47,7 +46,7 @@ import {
   planStep,
   type StepHandler,
 } from '../services/jobs/steps.js';
-import { assertImagesNamed } from '../services/repo/orphan-repos.js';
+import { assertDatastoreDeletable } from '../services/repo/datastore-delete-guard.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { EXIT_CODES } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
@@ -954,17 +953,7 @@ function registerMutators(datastore: Command): void {
             return;
           }
         }
-        // Before the detach, since a detached datastore cannot be listed. --force does not cover it: renet's own delete checks the attach state and the loop holders, never the repositories inside.
-        await assertImagesNamed(
-          host,
-          {
-            unnamed: (count, images) =>
-              t('errors.datastore.deleteUnnamedImages', { ref, count, images, machine: host }),
-            unlisted: (error) =>
-              t('errors.datastore.deleteImagesUnlisted', { ref, error, machine: host }),
-          },
-          { mount: namedDatastoreMount(ref), debug: options.debug }
-        );
+        await assertDatastoreDeletable(ref, host, options.debug);
         // A failed detach fails the delete: never unlink a record whose pool is still mounted somewhere (03 rule 1).
         // The detach is the ticket's job; clearing the routing hint and the unlink (`datastore_delete` on the same host, then the record) are the steps after it, so a ticket handed back early never unlinks a pool whose detach has not happened.
         const outcome = await dispatchAsJob(

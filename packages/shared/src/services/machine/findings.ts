@@ -31,7 +31,8 @@ export type FixAction =
   | 'bind-backup-strategy'
   | 'license-refresh'
   | 'machine-setup'
-  | 'redeploy-ops-health';
+  | 'redeploy-ops-health'
+  | 'decide-put-aside';
 
 export interface FindingFix {
   action: FixAction;
@@ -45,6 +46,8 @@ export interface FindingTarget {
   networkId?: number;
   container?: string;
   unit?: string;
+  /** The mount of the datastore the finding is about, where a machine has several. */
+  datastore?: string;
 }
 
 /** One coded finding. `fix` comes from the table (withFix); `target` names what the fix acts on. */
@@ -129,6 +132,23 @@ export const FINDING_TABLE = {
     description: 'repositories whose latest backup run missed its target',
   },
   'backup.verify.failed': { description: 'repositories whose last backup verify failed' },
+  'transfer.copy.put-aside': {
+    description:
+      'a transfer replaced a copy of a repository that nothing proved older, and put it aside until a person decides',
+    fix: fix('decide-put-aside', 'operator-only'),
+  },
+  'transfer.refused': {
+    description:
+      'transfers of a repository to this machine are refused, because its copy here was used, so the copy is not refreshed',
+    fix: fix('decide-put-aside', 'operator-only'),
+  },
+  'transfer.unreadable': {
+    description: 'the copies put aside and the refused transfers could not be listed',
+  },
+  'transfer.unsupported': {
+    description: 'the machine’s renet cannot say whether a transfer put a copy aside',
+    fix: fix('machine-setup', 'operator-only'),
+  },
   'backup.coverage.absent': {
     description: 'no backup coverage is recorded for an autostart repository',
     fix: fix('bind-backup-strategy', 'operator-only'),
@@ -283,6 +303,10 @@ const OPERATOR_COMMANDS: Readonly<
   'bind-backup-strategy': (_f, m) => `rdc backup strategy bind <strategy> -m ${m}`,
   'license-refresh': (_f, m) => `rdc plan refresh -m ${m}`,
   'machine-setup': (_f, m) => `rdc machine setup ${m}`,
+  'decide-put-aside': (f, m) => {
+    const where = f.target?.datastore ? ` --datastore ${f.target.datastore}` : '';
+    return `rdc term connect ${m} -c 'sudo renet repository put-aside --list${where}'`;
+  },
   'redeploy-ops-health': () => 'PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_ops_health',
 };
 

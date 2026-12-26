@@ -449,15 +449,18 @@ async function pullRepo(ref: string, options: Record<string, unknown>): Promise<
   const datastore = execOptions.datastore as string | undefined;
   await executeFunction('backup_pull', params, execOptions, {
     verb: 'repo pull',
-    steps: execOptions.up
-      ? [
-          planStep('pullDeploy', {
-            repo: repoKey,
-            ...(datastore === undefined ? {} : { datastore }),
-            debug: execOptions.debug === true,
-          }),
-        ]
-      : [],
+    steps: [
+      planStep('reportTransfer', { repo: ref, format: getOutputFormat() }),
+      ...(execOptions.up
+        ? [
+            planStep('pullDeploy', {
+              repo: repoKey,
+              ...(datastore === undefined ? {} : { datastore }),
+              debug: execOptions.debug === true,
+            }),
+          ]
+        : []),
+    ],
   });
 }
 

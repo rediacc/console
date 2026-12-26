@@ -18,6 +18,13 @@ import {
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
+import {
+  describeCopy,
+  putAsideCommand,
+  readTransferState,
+  type TransferState,
+} from '../../services/repo/put-aside.js';
+import { utcTime } from '../../utils/utc-time.js';
 import type { RepoHealthFile, RepoHealthLevel } from '../repo-health.js';
 
 /** One repository's report in renet's `repository health --all --strict` answer. */
@@ -200,6 +207,90 @@ export function certificatesOf(listResult: unknown): CertificatesListing | undef
   if (!listResult || typeof listResult !== 'object') return undefined;
   const section = (listResult as { certificates?: unknown }).certificates;
   return section && typeof section === 'object' ? (section as CertificatesListing) : undefined;
+}
+
+/** What the listing says about copies put aside and refused transfers; undefined from a renet that does not know them. */
+export function transfersOf(listResult: unknown): TransferState | undefined {
+  if (!listResult || typeof listResult !== 'object' || !('transfers' in listResult)) {
+    return undefined;
+  }
+  return readTransferState(listResult.transfers);
+}
+
+/** A finding that a person decides on the machine, with the command that shows it: nothing is found without its datastore. */
+function toDecide(
+  code: string,
+  item: { name: string; datastore?: string },
+  text: string
+): HealthFinding {
+  const { name, datastore } = item;
+  const list = putAsideCommand(datastore ? `--list --datastore ${datastore}` : '--list');
+  return withFix({
+    code,
+    severity: 'warning',
+    subject: name,
+    detail: `Repository ${name}: ${text}. A person decides. On the machine: ${list}`,
+    target: { repository: name, datastore },
+  });
+}
+
+/** One line for each copy aside and each refused transfer; the names are GUIDs until `nameRepoGuids`. */
+function transferFindings(state: TransferState | undefined, machineName: string): HealthFinding[] {
+  if (state === undefined) {
+    return [
+      withFix({
+        code: 'transfer.unsupported',
+        severity: 'info',
+        subject: machineName,
+        detail: `renet on ${machineName} is too old to say whether a transfer put a copy aside; update it with rdc machine setup ${machineName}`,
+      }),
+    ];
+  }
+  const aside = state.put_aside.map((copy) => {
+    const when = copy.at ? `, put aside ${utcTime(copy.at)}` : '';
+    const sender = copy.from ? ` when ${copy.from} sent another one` : '';
+    // Not "an older copy": that nobody could say so is why it is there.
+    const text = `a copy is put aside (${describeCopy(copy)}${when}${sender}), and it may be the newer one`;
+    return toDecide('transfer.copy.put-aside', copy, text);
+  });
+  const refused = state.push_refused.map((r) => {
+    const why =
+      r.why === 'slot'
+        ? 'nothing proves that its copy here is older, and one copy is put aside already'
+        : 'its copy here was used';
+    const sender = r.from ? ` from ${r.from}` : '';
+    const text = `transfers${sender} to this machine are refused since ${utcTime(r.since)}, the last one ${utcTime(r.last)}, because ${why}. The copy here is not refreshed until then`;
+    return toDecide('transfer.refused', r, text);
+  });
+  if (state.error === undefined) return [...aside, ...refused];
+  const unread = withFix({
+    code: 'transfer.unreadable',
+    severity: 'warning',
+    subject: machineName,
+    detail: `not all copies put aside and refused transfers could be listed: ${state.error}`,
+  });
+  return [...aside, ...refused, unread];
+}
+
+/**
+ * Fold the copies put aside and the refused transfers into the verdict: a warning each, exit code at least 1, until a
+ * person has decided. A renet that does not know them is said without raising the code.
+ */
+export function applyTransfers(
+  health: MachineHealthResult,
+  state: TransferState | undefined,
+  machineName: string
+): MachineHealthResult {
+  const added = transferFindings(state, machineName);
+  const exitCode = Math.max(health.exitCode, ...added.map((f) => severityExitCode(f.severity)));
+  return {
+    ...health,
+    issues: [...health.issues, ...added.map((f) => f.detail)],
+    findings: [...health.findings, ...added],
+    exitCode,
+    healthy: exitCode === 0 && health.healthy,
+    message: exitCode === health.exitCode ? health.message : 'System has warnings',
+  };
 }
 
 /** A repository GUID anywhere in a finding or issue text. */

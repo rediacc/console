@@ -23,7 +23,21 @@ const m = vi.hoisted(() => ({
   answer: false,
   asked: [] as string[],
   said: [] as string[],
+  aside: [] as unknown[],
+  /** The mounts that were asked for copies put aside. */
+  lookedAside: [] as unknown[],
 }));
+
+/** A renet function that is no listing of images. */
+const called = vi.hoisted(() => (name: string, mount: string | undefined) => {
+  if (name !== 'repository_put_aside_list') {
+    m.direct.push(name);
+    return Promise.resolve({ success: true, stdout: '' });
+  }
+  m.lookedAside.push(mount);
+  const answer = { put_aside: m.aside, push_refused: [] };
+  return Promise.resolve({ success: true, stdout: JSON.stringify(answer) });
+});
 
 vi.mock('../../services/config/config-datastores.js', () => ({
   at: (state: Record<string, unknown>, ref: string) => state[ref],
@@ -54,15 +68,16 @@ function registryRow() {
 
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
-    execute: (call: { functionName: string; commandKind?: { args: { datastore: string } } }) => {
+    execute: (call: {
+      functionName: string;
+      datastore?: string;
+      commandKind?: { args: { datastore: string } };
+    }) => {
       if (call.functionName === 'datastore_list') {
         return Promise.resolve({ success: true, stdout: JSON.stringify([registryRow()]) });
       }
-      if (call.functionName !== 'list-all') {
-        m.direct.push(call.functionName);
-        return Promise.resolve({ success: true, stdout: '' });
-      }
-      m.mounts.push(call.commandKind?.args.datastore ?? '');
+      if (!call.commandKind) return called(call.functionName, call.datastore);
+      m.mounts.push(call.commandKind.args.datastore);
       return Promise.resolve(
         m.listing === undefined
           ? { success: false, exitCode: 255, error: 'ssh: no route to host' }
@@ -116,6 +131,8 @@ beforeEach(() => {
   m.answer = false;
   m.asked = [];
   m.said = [];
+  m.aside = [];
+  m.lookedAside = [];
   restore = installJobDeps((options) => {
     jobs.push(options.functionName);
     return Promise.resolve({
@@ -151,6 +168,14 @@ describe('datastore delete is refused', () => {
     m.listing = listing([OWN, FOREIGN]);
     await refused(new RegExp(`m1 holds 1 repository image.*${FOREIGN}.*nothing was deleted`));
     expect(new Set(m.mounts)).toEqual(new Set(['/mnt/rediacc-ds/pg-t1']));
+  });
+
+  it('for a copy that a transfer put aside in it', async () => {
+    m.aside = [
+      { name: OWN, path: 'x', written: '2026-12-24T22:10:00.123Z', allocated: 41 * 1024 ** 3 },
+    ];
+    await refused(/pg:t1" on m1 holds 1 copy.*app:latest.*Nothing was deleted.*pg-t1'/);
+    expect(new Set(m.lookedAside)).toEqual(new Set(['/mnt/rediacc-ds/pg-t1']));
   });
 
   it('when the listing fails, or read a path nothing is mounted on', async () => {

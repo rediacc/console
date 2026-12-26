@@ -164,10 +164,13 @@ describe('repo pull --up (a successor step: pullDeploy)', () => {
     await runPull(['--up']);
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
-    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['pullDeploy-guarded']);
+    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
+      'reportTransfer',
+      'pullDeploy-guarded',
+    ]);
     expect(upCalls).toEqual([]);
     const [ticket] = store.tickets();
-    expect(ticket.steps.map((s) => s.name)).toEqual(['pullDeploy-guarded']);
+    expect(ticket.steps.map((s) => s.name)).toEqual(['reportTransfer', 'pullDeploy-guarded']);
     expect(ticket.stepsDone).toEqual([]);
   });
 
@@ -177,7 +180,7 @@ describe('repo pull --up (a successor step: pullDeploy)', () => {
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
     expect(upCalls.map((o) => o.functionName)).toEqual(['repository_up']);
     expect(upCalls[0].params).toMatchObject({ repository: 'app', mount: true });
-    expect(store.tickets()[0].stepsDone).toEqual(['pullDeploy-guarded']);
+    expect(store.tickets()[0].stepsDone).toEqual(['reportTransfer', 'pullDeploy-guarded']);
   });
 
   it('a failed pull starts no deploy', async () => {
@@ -186,14 +189,17 @@ describe('repo pull --up (a successor step: pullDeploy)', () => {
 
     // The pull was dispatched with the deploy planned, so the empty upCalls is the failure's doing and not an early exit.
     expect(jobCalls.map((o) => o.functionName)).toEqual(['backup_pull']);
-    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['pullDeploy-guarded']);
+    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
+      'reportTransfer',
+      'pullDeploy-guarded',
+    ]);
     expect(upCalls).toEqual([]);
   });
 
-  it('control: without --up the pull plans no step', async () => {
+  it('control: without --up the pull plans no deploy', async () => {
     await runPull([]);
 
-    expect(jobCalls[0].jobSteps ?? []).toEqual([]);
+    expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual(['reportTransfer']);
     expect(upCalls).toEqual([]);
   });
 });

@@ -199,13 +199,21 @@ describe('migrateJobSteps plan (review bde64817.1)', () => {
 
   it('plans the placement step for a non-final family member, carrying finalMember false', async () => {
     const steps = await plan({ finalMember: false });
-    expect(steps.map((s) => s.name)).toEqual(['migratePlacement', 'reportMigrateResult']);
+    expect(steps.map((s) => s.name)).toEqual([
+      'migratePlacement',
+      'reportMigrateResult',
+      'reportTransfer',
+    ]);
     expect(steps[0]?.params).toMatchObject({ repo: 'web', machine: 'm2', finalMember: false });
   });
 
   it('plans the placement step for the final member, carrying finalMember true', async () => {
     const steps = await plan({ finalMember: true });
-    expect(steps.map((s) => s.name)).toEqual(['migratePlacement', 'reportMigrateResult']);
+    expect(steps.map((s) => s.name)).toEqual([
+      'migratePlacement',
+      'reportMigrateResult',
+      'reportTransfer',
+    ]);
     expect(steps[0]?.params).toMatchObject({ finalMember: true });
   });
 
@@ -214,6 +222,7 @@ describe('migrateJobSteps plan (review bde64817.1)', () => {
     expect(steps.map((s) => s.name)).toEqual([
       'migratePlacement',
       'reportMigrateResult',
+      'reportTransfer',
       'migrateComplete',
     ]);
     expect(steps[0]?.params).not.toHaveProperty('finalMember');

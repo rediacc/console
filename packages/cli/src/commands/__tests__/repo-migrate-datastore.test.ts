@@ -279,6 +279,24 @@ describe('repo migrate: a family with forks (PLAN-family-loop-migrate F2)', () =
     }
   });
 
+  it('says it when a copy on the target was put aside for a member', async () => {
+    const { outputService } = await import('../../services/core/output.js');
+    const before = mockExecute.getMockImplementation();
+    mockExecute.mockImplementation(async (call: { functionName: string }) => {
+      const result = (await before?.(call)) ?? { success: true, exitCode: 0, durationMs: 1 };
+      const line = JSON.stringify({ push_result: { putAside: { name: 'x' } } });
+      return call.functionName === 'backup_push' ? { ...result, stdout: line } : result;
+    });
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+    if (before) mockExecute.mockImplementation(before);
+    const said = vi.mocked(outputService.warn).mock.calls.map(([line]) => line);
+    for (const member of ['app', 'app:qa', 'app:dev']) {
+      expect(said).toContainEqual(
+        expect.stringMatching(new RegExp(`putAside.*"repo":"${member}","machine":"dst-machine"`))
+      );
+    }
+  });
+
   it('starts every member on the target before deleting any source image', async () => {
     await migrateRepo('app', { to: 'dst-machine', skipDns: true });
 

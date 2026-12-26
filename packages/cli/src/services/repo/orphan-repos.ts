@@ -31,6 +31,7 @@ import {
   parseMachineStatus,
 } from '../machine/machine-status.js';
 import { type AnalyzeOptions, analyzePrune, machineClock } from './prune.js';
+import { type AsideCopy, describeCopy, putAsideCommand, readTransferState } from './put-aside.js';
 
 /** One image on the machine, judged against every readable config. */
 export interface MachineRepoVerdict {
@@ -239,11 +240,13 @@ interface DatastoreRecord {
 async function readJson<T>(
   functionName: string,
   machineName: string,
-  debug: boolean | undefined
+  debug: boolean | undefined,
+  datastore?: string
 ): Promise<T> {
   const result = await getExecutor().execute({
     functionName,
     machineName,
+    ...(datastore !== undefined && { datastore }),
     params: {},
     debug,
     captureOutput: true,
@@ -295,11 +298,18 @@ async function machineMounts(
   };
 }
 
+/** The images of a machine, and the datastores they were read from. */
+interface MachineImages {
+  images: RepositoryInfo[];
+  mounts: string[];
+  ceph: CephDatastores;
+}
+
 /** Every image in the datastore at `mount`, or in all of the machine without it. Throws unless renet vouches for each listing. */
 async function readImages(
   machineName: string,
   { mount, debug }: { mount?: string; debug?: boolean }
-): Promise<{ images: RepositoryInfo[]; ceph: CephDatastores }> {
+): Promise<MachineImages> {
   const records = await readJson<DatastoreRecord[]>('datastore_list', machineName, debug);
   if (records.some((r) => typeof r.mounted !== 'boolean')) {
     throw new Error(t('services.destroyGuard.renetTooOld', { machine: machineName }));
@@ -314,20 +324,49 @@ async function readImages(
     if (record || path === mount) assertReadable(path, record);
     images.push(...(await listImages(machineName, path, debug)));
   }
-  return { images, ceph };
+  return { images, mounts, ceph };
+}
+
+/**
+ * The copies a transfer put aside in the datastore at `mount`. No image listing has them. An older renet cannot say, and
+ * the machine can hold one all the same, since the sending side puts it there: so this call brings the current renet.
+ */
+async function listAside(
+  machineName: string,
+  mount: string,
+  debug: boolean | undefined
+): Promise<AsideCopy[]> {
+  let error: string | undefined;
+  try {
+    const state = readTransferState(
+      await readJson('repository_put_aside_list', machineName, debug, mount)
+    );
+    if (state.error === undefined) {
+      return state.put_aside.map((copy) => ({ ...copy, datastore: mount }));
+    }
+    error = state.error;
+  } catch (failure) {
+    error = failure instanceof Error ? failure.message : String(failure);
+  }
+  throw new Error(
+    t('services.destroyGuard.asideUnlisted', { path: mount, error, machine: machineName })
+  );
 }
 
 /** What a command that destroys images says when it refuses. */
 export interface DestroyRefusal {
   /** Images the current config does not name. */
   unnamed: (count: number, images: string) => string;
-  /** The images could not be listed. */
+  /** Copies that a transfer put aside, and the command that shows them. */
+  putAside: (count: number, copies: string, command: string) => string;
+  /** The images, or the copies aside, could not be listed. */
   unlisted: (error: string) => string;
 }
 
 /**
  * Refuse the destruction of a machine, or of the datastore at `mount`, unless every repository image in it was listed
- * and the current config names each one. No flag overrides it: an image of another config or team would be lost.
+ * and the current config names each one, and no copy is put aside there. No flag overrides it: an image of another
+ * config or team would be lost, or the only copy of what was written on a machine before a transfer replaced it.
  *
  * @returns the Ceph datastores of the machine; the images of a detached one were not listed.
  */
@@ -336,21 +375,42 @@ export async function assertImagesNamed(
   refusal: DestroyRefusal,
   options: { mount?: string; debug?: boolean } = {}
 ): Promise<CephDatastores> {
-  let found: { images: RepositoryInfo[]; ceph: CephDatastores };
-  try {
-    found = await readImages(machineName, options);
-  } catch (error) {
-    throw stateMismatch(refusal.unlisted(error instanceof Error ? error.message : String(error)));
+  const listed = async <T>(read: Promise<T>): Promise<T> => {
+    try {
+      return await read;
+    } catch (error) {
+      throw stateMismatch(refusal.unlisted(error instanceof Error ? error.message : String(error)));
+    }
+  };
+  const found = await listed(readImages(machineName, options));
+  const names = new Map(
+    (await configService.listRepositories()).map((r) => [
+      r.config.repositoryGuid.toLowerCase(),
+      r.name,
+    ])
+  );
+  const unnamed = found.images.filter((image) => !names.has(image.name.toLowerCase()));
+  if (unnamed.length > 0) {
+    const lines = unnamed.map((image) =>
+      image.repo_name ? `${image.name} (${image.repo_name})` : image.name
+    );
+    throw stateMismatch(refusal.unnamed(unnamed.length, lines.join(', ')), { details: lines });
   }
-  const named = new Set(
-    (await configService.listRepositories()).map((r) => r.config.repositoryGuid.toLowerCase())
-  );
-  const unnamed = found.images.filter((image) => !named.has(image.name.toLowerCase()));
-  if (unnamed.length === 0) return found.ceph;
-  const lines = unnamed.map((image) =>
-    image.repo_name ? `${image.name} (${image.repo_name})` : image.name
-  );
-  throw stateMismatch(refusal.unnamed(unnamed.length, lines.join(', ')), { details: lines });
+  // Last, so that a machine which is refused anyway keeps the renet it has.
+  const aside: AsideCopy[] = [];
+  for (const mount of found.mounts) {
+    aside.push(...(await listed(listAside(machineName, mount, options.debug))));
+  }
+  if (aside.length === 0) return found.ceph;
+  const lines = aside.map((copy) => {
+    const name = names.get(copy.name.toLowerCase());
+    const label = name === undefined ? copy.name : `${name} (${copy.name})`;
+    return `${label}: ${describeCopy(copy)}, ${copy.datastore}`;
+  });
+  const command = putAsideCommand(`--list --datastore ${aside[0].datastore}`);
+  throw stateMismatch(refusal.putAside(aside.length, lines.join('; '), command), {
+    details: lines,
+  });
 }
 
 /** One line of `executor_orphans list --json` (.ci/rediacc_ci/ops/executor_orphans.py): an executor-created repo, fork or machine. */

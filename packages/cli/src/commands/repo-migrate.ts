@@ -22,6 +22,7 @@ import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor, isBackgroundRequested } from '../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
+import { planStep } from '../services/jobs/steps.js';
 import { planFamilyMigration } from '../services/repo/repo-family-migrate.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import {
@@ -523,7 +524,7 @@ async function preseedMember(
       params,
       ...(options.debug === undefined ? {} : { debug: options.debug }),
     },
-    []
+    [planStep('reportTransfer', { repo: member.repoKey, target: to })]
   );
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);

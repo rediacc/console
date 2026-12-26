@@ -40,7 +40,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-shared',
     timeout: '24h',
     box: 'J4',
-    steps: ['reportPushStats', 'recordPushBase', 'syncCommitMeta'],
+    steps: ['reportPushStats', 'reportTransfer', 'recordPushBase', 'syncCommitMeta'],
     note: 'repository_commit_meta on the target after an immutable push is the syncCommitMeta successor step (J0 Surprise 7)',
   },
   'repo pull': {
@@ -49,7 +49,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '24h',
     box: 'J4',
-    steps: ['pullDeploy'],
+    steps: ['reportTransfer', 'pullDeploy'],
     note: '--up runs repository_up {mount:true} as the pullDeploy successor step',
   },
   'repo migrate': {
@@ -58,7 +58,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '24h',
     box: 'J4',
-    steps: ['migratePlacement', 'reportMigrateResult', 'migrateComplete'],
+    steps: ['migratePlacement', 'reportMigrateResult', 'reportTransfer', 'migrateComplete'],
     note: 'the source job, then the migrateComplete step runs repository_up on the target and repository_delete on the source (J0b finding 1)',
   },
   'backup snapshot': {

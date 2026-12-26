@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   /** Machine -> the images on it; a missing machine does not answer. */
   images: {} as Record<string, string[]>,
   datastores: {} as Record<string, unknown[]>,
+  /** Machine -> the copies put aside there. */
+  aside: {} as Record<string, unknown[]>,
   outputs: () => Promise.resolve({} as Record<string, { value: unknown }>),
   /** The resources of the OpenTofu state, or undefined without one. */
   state: [] as string[] | undefined,
@@ -32,6 +34,11 @@ const h = vi.hoisted(() => ({
   touched: [] as string[],
   warn: [] as string[],
 }));
+
+const asideOn = vi.hoisted(() => (machine: string) => {
+  const answer = { put_aside: h.aside[machine] ?? [], push_refused: [] };
+  return Promise.resolve({ success: true, stdout: JSON.stringify(answer) });
+});
 
 const touch = vi.hoisted(() => (what: string) => (name?: unknown): Promise<void> => {
   h.touched.push(typeof name === 'string' ? `${what} ${name}` : what);
@@ -128,6 +135,9 @@ vi.mock('../../executor/executor-factory.js', () => ({
           ]),
         });
       }
+      if (functionName === 'repository_put_aside_list') {
+        return asideOn(machineName);
+      }
       h.listed.push(machineName);
       if (!(machineName in h.images)) {
         return Promise.resolve({ success: false, exitCode: 255, error: 'no route to host' });
@@ -166,6 +176,7 @@ beforeEach(() => {
     ids: { w: [11, 12] },
     images: { 'prod-w-1': [OWN], 'prod-w-2': [], joined: [] },
     datastores: {},
+    aside: {},
     outputs: () =>
       Promise.resolve({
         ipv4_w_1: { value: '10.0.0.11' },
@@ -212,6 +223,12 @@ describe.each(['kvm', 'cloud'])('cluster destroy on %s is refused', (provider) =
     await refused(new RegExp(FOREIGN));
     delete h.images.joined;
     await refused(/no route to host.*rdc cluster evict joined --force/);
+  });
+
+  it('for a copy that a transfer put aside on one of its machines', async () => {
+    const copy = { name: OWN, written: '2026-12-24T22:10:00Z', allocated: 2048 };
+    h.aside['prod-w-2'] = [copy];
+    await refused(/"prod-w-2".*1 copy\/copies.*app:latest.*2\.0 KB.*Nothing was destroyed/);
   });
 
   it('when a machine cannot be listed', async () => {

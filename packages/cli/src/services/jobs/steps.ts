@@ -359,6 +359,16 @@ const DEFINITIONS: StepDefinition[] = [
   ),
   boundStep(
     {
+      // `repo pull`, `repo migrate` and a family's first copies: a copy that was put aside at the destination.
+      name: 'reportTransfer',
+      on: 'success',
+      needsOutput: true,
+      params: ['repo', 'target', 'format'],
+    },
+    () => import('../../commands/repo-put-aside.js')
+  ),
+  boundStep(
+    {
       // `repo migrate`: the target up, DNS, the source delete and both unit re-renders, in order, once the source job succeeded.
       name: 'migrateComplete',
       on: 'success',

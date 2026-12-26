@@ -96,11 +96,14 @@ export function migrateJobSteps(
     machine: to,
     ...(member ? { finalMember: member.finalMember } : {}),
   });
-  const report = planStep('reportMigrateResult');
-  if (member) return [placement, report];
+  const reports = [
+    planStep('reportMigrateResult'),
+    planStep('reportTransfer', { repo: name, target: to }),
+  ];
+  if (member) return [placement, ...reports];
   return [
     placement,
-    report,
+    ...reports,
     planStep('migrateComplete', {
       repo: name,
       ref: repoKey,

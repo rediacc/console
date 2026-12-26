@@ -82,8 +82,9 @@
         "confirm": "Destroy cluster \"{{name}}\" and all its members?",
         "aborted": "Aborted.",
         "unnamedImages": "Refused: machine \"{{machine}}\" of cluster \"{{cluster}}\" holds {{count}} repository image(s) this config does not name: {{images}}. They may belong to another config or team. Nothing was destroyed; --force does not cover this. Look at them with 'rdc repo admin orphan list {{machine}}', have their owner move or delete them, then run the command again. An image this config archived in the last days can go with 'rdc machine prune {{machine}} --orphaned-repos --force'; it deletes every image there that no config on this computer names, so look at the list with --dry-run first.",
+        "putAside": "Refused: machine \"{{machine}}\" of cluster \"{{cluster}}\" holds {{count}} copy/copies that a transfer put aside, and they may exist nowhere else: {{copies}}. Nothing was destroyed; --force does not cover this. A person decides about each one on the machine: '{{command}}' shows them with the commands that bring one back or delete it. Then run the command again.",
         "imagesUnlisted": "Refused: the repository images on machine \"{{machine}}\" of cluster \"{{cluster}}\" could not be listed: {{error}}. Nothing was destroyed; --force does not cover this. Make the machine reachable and run the command again. A machine that joined by hand and is gone leaves the cluster with 'rdc cluster evict {{machine}} --force'.",
-        "serversGone": "If the servers are gone for good, delete what is left of them at the provider, move the folder {{folder}} away, take each machine of the cluster out of the config with 'rdc machine remove <machine>', and run 'rdc cluster destroy {{cluster}}': it then only removes the records.",
+        "serversGone": "If the servers are gone for good, a person can delete what is left of them at the provider; nobody can look then for a copy that a transfer put aside there, and it is lost with them. After that, move the folder {{folder}} away, take each machine of the cluster out of the config with 'rdc machine remove <machine>', and run 'rdc cluster destroy {{cluster}}': it then only removes the records.",
         "memberNotInConfig": "Refused: the server {{found}} (\"{{machine}}\") of cluster \"{{cluster}}\" is not in this config, so its repository images cannot be listed. It may belong to another config with a cluster of that name. Nothing was destroyed. Run the command with the config that has it (--config <name>), or, if its creation stopped halfway, finish it with 'rdc cluster create' first. If a scale-down took the server out of the config, add it again with 'rdc machine add {{machine}} --ip {{found}} --user <user>' and run the command again: the server is then checked and deleted with the cluster.",
         "otherServer": "Refused: this config has machine \"{{machine}}\" at {{ip}}, but cluster \"{{cluster}}\" would delete the server at {{found}}, possibly that of another config with a cluster of that name. Nothing was destroyed. If both are the same server, correct the address in the config and run the command again.",
         "stateUnreadable": "Refused: the OpenTofu state of cluster \"{{cluster}}\" in {{folder}} could not be read, so its servers are unknown: {{error}}. Nothing was destroyed.",
@@ -731,7 +732,8 @@
         "reposLeft": "{{count}} repository entry/entries still name {{machine}}, which is no longer in this config: {{repos}}",
         "reposLeftHint": "Archive them with 'rdc config prune --gone-machine-repos', or one at a time with 'rdc repo delete <name> -y'.",
         "unnamedImages": "Refused: machine \"{{name}}\" holds {{count}} repository image(s) this config does not name: {{images}}. They may belong to another config or team, and nothing was destroyed. Look at them with 'rdc repo admin orphan list {{name}}'. Delete each one nobody needs with 'rdc repo admin orphan delete <guid>@{{name}}', or have its owner move it to another machine, then run the command again. An image this config archived in the last days can go with 'rdc machine prune {{name}} --orphaned-repos --force'; it deletes every image there that no config on this computer names, so look at the list with --dry-run first.",
-        "imagesUnlisted": "Refused: the repository images on machine \"{{name}}\" could not be listed, so nothing was destroyed: {{error}}. Make the machine reachable and run the command again. If the server is gone or no longer answers, delete it at the provider if it still exists there, then run 'rdc machine remove {{name}}', which only takes it out of the config.",
+        "putAside": "Refused: machine \"{{name}}\" holds {{count}} copy/copies that a transfer put aside, and they may exist nowhere else: {{copies}}. Nothing was destroyed; --force does not cover this. A person decides about each one on the machine: '{{command}}' shows them with the commands that bring one back or delete it. Then run the command again.",
+        "imagesUnlisted": "Refused: the repository images on machine \"{{name}}\" could not be listed, so nothing was destroyed: {{error}}. Make the machine reachable and run the command again. If the server is gone, no longer answers or takes no current renet, a person can delete it at the provider if it still exists there, then run 'rdc machine remove {{name}}', which only takes it out of the config. Nobody can look then for a copy that a transfer put aside there; it is lost with the server.",
         "notInConfig": "Refused: machine \"{{name}}\" is not in this config, so its repository images cannot be listed. Nothing was destroyed. Run the command with the config that has it (--config <name>). If its provisioning stopped halfway, run 'rdc machine provision {{name}}' again or delete the server at the provider.",
         "otherServer": "Refused: this config has machine \"{{name}}\" at {{ip}}, but the OpenTofu state under that name belongs to {{found}}, possibly the machine of another config. Nothing was destroyed. If both are the same server, correct the address in the config and run the command again. Otherwise delete the server at the provider, then run 'rdc machine remove {{name}}', which only takes it out of the config."
       },
@@ -4589,6 +4591,7 @@
       "deleteDetached": "Attach it with 'rdc datastore attach {{ref}} --to {{machine}}', then delete it again. To take only its record out of this config, use 'rdc datastore delete {{ref}} --forget-record'; the data on {{place}} stays then.",
       "forgetAttached": "Refused: datastore \"{{ref}}\" is attached to {{machine}}, so its record is still needed. Nothing was changed. Delete it without --forget-record, which looks into it first, or detach it.",
       "forgetByAgent": "Refused: whether the data of datastore \"{{ref}}\" may be left behind without a record is for a person to decide, not for an AI agent. Nothing was changed.",
+      "deletePutAside": "Refused: datastore \"{{ref}}\" on {{machine}} holds {{count}} copy/copies that a transfer put aside, and they may exist nowhere else: {{copies}}. Nothing was deleted; --force does not cover this. A person decides about each one on the machine: '{{command}}' shows them with the commands that bring one back or delete it. Then run the command again.",
       "deleteImagesUnlisted": "Refused: the repository images in datastore \"{{ref}}\" on {{machine}} could not be listed, so nothing was deleted; --force does not cover this: {{error}}. Make the machine reachable and the datastore attached, then run the command again."
     },
     "editor": {
@@ -5175,11 +5178,24 @@
       "declined": "Nothing was changed. Repeat the command with the settings the servers have to go on without a change."
     },
     "destroyGuard": {
+      "asideUnlisted": "whether a transfer put a copy aside in the datastore at {{path}} cannot be said: {{error}}. If renet there is older than this rdc, update it with 'rdc machine setup {{machine}}'",
       "notMounted": "the datastore at {{path}} is not mounted or cannot be read",
       "detached": "detached datastore(s) {{names}} cannot be read; attach or delete them first",
       "renetTooOld": "renet on {{machine}} is too old to say whether its datastores are mounted; update it with 'rdc machine setup {{machine}}'",
       "nobodyLooked": "Refused: nobody could look into {{what}}, so nobody knows whose data it holds. Nothing was deleted.",
       "unreadable": "the repositories in the datastore at {{path}} cannot be read: {{error}}"
+    },
+    "putAside": {
+      "badAnswer": "renet gave no list of the copies put aside",
+      "copy": "{{size}}, last written {{written}}",
+      "said": "A copy of \"{{repo}}\" on {{machine}} was put aside and not deleted: {{why}}. Put aside: {{copy}}. In its place now: {{now}}. It stays until a person deletes it. To go back to it, run on {{machine}}: {{command}}",
+      "saidWithoutDetails": "A copy of \"{{repo}}\" on {{machine}} was put aside and not deleted, because nothing proves that it is older than what was sent. It stays until a person deletes it. To see it, run on {{machine}}: {{command}}",
+      "why": {
+        "noRecord": "no earlier transfer has left a record of it, so nothing proves that it is older than what was sent. The first transfer after an update of rdc can meet this once",
+        "otherSender": "it was not sent from here, or this side was put back to an earlier state since, so it may be the newer one",
+        "otherImage": "it was sent from another image than the one here today, for example before a restore, so it may be the newer one",
+        "unknown": "nothing proves that it is older than what was sent"
+      }
     }
   },
   "stack": {

@@ -19,10 +19,47 @@ const h = vi.hoisted(() => ({
   /** What renet says about the default datastore, and about the one at a path of its own. */
   standard: {} as Record<string, unknown>,
   status: undefined as unknown,
+  /** Mount -> what renet says is aside there; or how the question fails. */
+  aside: {} as Record<string, unknown> | string | Error,
+  asked: [] as string[],
   destroyed: 0,
   removed: [] as string[],
   cleaned: 0,
 }));
+
+/** What `datastore_list` answers: the default datastore, and the named ones. */
+const listed = () => {
+  const standard = {
+    name: 'default',
+    implicit: true,
+    state: 'detached',
+    mountPath: WK_DATASTORE_PATH,
+    ...h.standard,
+  };
+  const stdout = `[datastore_list] ${JSON.stringify([standard, ...h.datastores])}`;
+  return Promise.resolve({ success: true, stdout });
+};
+
+/** The images in the datastore at `mount`, or a machine that does not answer. */
+const imagesAt = (mount: string) =>
+  Promise.resolve(
+    h.listings[mount] === undefined
+      ? { success: false, exitCode: 255, error: 'ssh: no route to host' }
+      : { success: true, exitCode: 0, stdout: JSON.stringify(h.listings[mount]) }
+  );
+
+const askedAside = vi.hoisted(() => (mount: string) => {
+  h.asked.push(mount);
+  if (h.aside instanceof Error) return Promise.reject(h.aside);
+  if (typeof h.aside === 'string') {
+    return Promise.resolve({ success: false, exitCode: 1, error: h.aside });
+  }
+  const answer = h.aside[mount] ?? { put_aside: [], push_refused: [] };
+  return Promise.resolve({
+    success: true,
+    stdout: `[repository_put_aside_list] ${JSON.stringify(answer)}`,
+  });
+});
 
 vi.mock('node:fs', () => ({ existsSync: () => true }));
 vi.mock('../../account/licensed-machines.js', () => ({
@@ -47,21 +84,12 @@ vi.mock('../../core/output.js', () => ({
 }));
 vi.mock('../../executor/executor-factory.js', () => ({
   getExecutor: () => ({
-    execute: (call: { functionName: string; commandKind?: { args: { datastore: string } } }) => {
-      if (call.functionName === 'datastore_list') {
-        const standard = {
-          name: 'default',
-          implicit: true,
-          state: 'detached',
-          mountPath: WK_DATASTORE_PATH,
-          ...h.standard,
-        };
-        const all = [standard, ...h.datastores];
-        return Promise.resolve({
-          success: true,
-          stdout: `[datastore_list] ${JSON.stringify(all)}`,
-        });
-      }
+    execute: (call: {
+      functionName: string;
+      datastore?: string;
+      commandKind?: { args: { datastore: string } };
+    }) => {
+      if (call.functionName === 'datastore_list') return listed();
       if (call.functionName === 'datastore_status') {
         return Promise.resolve({
           success: h.status !== undefined,
@@ -69,12 +97,9 @@ vi.mock('../../executor/executor-factory.js', () => ({
           stdout: `[datastore_status] ${JSON.stringify(h.status)}`,
         });
       }
-      const listing = h.listings[call.commandKind?.args.datastore ?? ''];
-      return Promise.resolve(
-        listing === undefined
-          ? { success: false, exitCode: 255, error: 'ssh: no route to host' }
-          : { success: true, exitCode: 0, stdout: JSON.stringify(listing) }
-      );
+      return call.commandKind
+        ? imagesAt(call.commandKind.args.datastore)
+        : askedAside(call.datastore ?? '');
     },
   }),
 }));
@@ -111,6 +136,8 @@ beforeEach(() => {
   h.datastores = [];
   h.standard = { mounted: true };
   h.status = undefined;
+  h.aside = {};
+  h.asked = [];
   h.destroyed = 0;
   h.removed = [];
   h.cleaned = 0;
@@ -197,6 +224,66 @@ describe('machine deprovision is refused', () => {
       h.listings = { '/data': listing([OWN]) };
       await destroyCloudMachine('box');
       expect(h.destroyed).toBe(2);
+    });
+  });
+
+  describe('for a copy that a transfer put aside, which no listing of images has', () => {
+    const copy = {
+      name: OWN,
+      path: 'x',
+      written: '2026-12-24T22:10:00.123Z',
+      allocated: 41 * 1024 ** 3,
+    };
+
+    it('with its name, size and last write, and what a person can do', async () => {
+      h.aside = { [WK_DATASTORE_PATH]: { put_aside: [copy], push_refused: [] } };
+      await refused(
+        new RegExp(
+          `1 copy/copies.*app:latest \\(${OWN}\\): 41\\.0 GB, last written 2026-12-24T22:10:00Z, ${WK_DATASTORE_PATH}.*sudo renet repository put-aside --list --datastore ${WK_DATASTORE_PATH}'`
+        )
+      );
+    });
+
+    it('in any datastore of the machine', async () => {
+      h.datastores = [pool('attached')];
+      h.listings['/mnt/rediacc-ds/pg'] = listing([OWN]);
+      h.aside = {
+        ['/mnt/rediacc-ds/pg']: { put_aside: [{ ...copy, name: FOREIGN }], push_refused: [] },
+      };
+      await refused(new RegExp(`${FOREIGN}: 41.*--datastore /mnt/rediacc-ds/pg'`));
+      expect(new Set(h.asked)).toEqual(new Set([WK_DATASTORE_PATH, '/mnt/rediacc-ds/pg']));
+    });
+
+    it.each([
+      [
+        'the renet there does not know the question',
+        () => (h.aside = 'unknown function'),
+        /unknown function/,
+      ],
+      ['no renet can be put there', () => (h.aside = new Error('upload failed')), /upload failed/],
+      [
+        'they cannot be read',
+        () => (h.aside = { [WK_DATASTORE_PATH]: { error: 'EACCES' } }),
+        /EACCES/,
+      ],
+      [
+        'the answer has no list',
+        () => (h.aside = { [WK_DATASTORE_PATH]: { put_aside: null } }),
+        /no list/,
+      ],
+    ])('or when %s, with the way for a machine that is gone', async (_what, prepare, why) => {
+      prepare();
+      await refused(why);
+      await refused(/rdc machine setup box/);
+      await refused(
+        /a person can delete it at the provider.*rdc machine remove box.*Nobody can look/
+      );
+    });
+
+    it('is asked last, since the question brings the current renet to the machine', async () => {
+      h.listings = { [WK_DATASTORE_PATH]: listing([FOREIGN]) };
+      await refused(new RegExp(FOREIGN));
+      expect(h.asked).toEqual([]);
     });
   });
 

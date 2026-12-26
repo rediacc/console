@@ -60,6 +60,23 @@ const issuesOf = async (guid: string, record: object) => {
   return health.issues.filter((issue) => /back(ed )?up/.test(issue));
 };
 
+it('the verdict of a machine has the copies put aside, by the name of their repository', async () => {
+  const copy = { name: MAIL, written: '2026-12-24T22:10:00Z', allocated: 1024 };
+  const listing = {
+    ...{ network: {}, services: [], containers: { containers: [] }, system_containers: [] },
+    ...{
+      block_devices: [],
+      repositories: [{ name: MAIL, repo_name: 'mail' }],
+      license_statuses: [],
+    },
+    transfers: { put_aside: [copy], push_refused: [] },
+  };
+  const { health } = await composeMachineHealth('m1', listing);
+  expect(health.findings).toContainEqual(
+    expect.objectContaining({ code: 'transfer.copy.put-aside', subject: 'mail' })
+  );
+});
+
 describe('a repository with an old, skipped or failed backup', () => {
   beforeEach(() => {
     strategy.more = {};

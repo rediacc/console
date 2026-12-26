@@ -12,8 +12,18 @@ const h = vi.hoisted(() => ({
   removed: [] as string[],
   info: [] as string[],
   warn: [] as string[],
+  called: [] as string[],
 }));
 
+// A machine that is gone, or takes no renet: whatever is asked of it fails.
+vi.mock('../../../services/executor/executor-factory.js', () => ({
+  getExecutor: () => ({
+    execute: (call: { functionName: string }) => {
+      h.called.push(call.functionName);
+      return Promise.reject(new Error('no route to host'));
+    },
+  }),
+}));
 vi.mock('../../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,
@@ -109,6 +119,12 @@ describe('machine remove: the machine repos', () => {
     expect(h.archived).toEqual([]);
     expect(h.warn.join('\n')).toContain('obsram');
     expect(h.info.join('\n')).toContain('reposLeftHint');
+  });
+
+  it('takes out a machine that does not answer, and asks it nothing', async () => {
+    h.called = [];
+    await run('--force');
+    expect([h.removed, h.called]).toEqual([['obs-lab'], []]);
   });
 
   it('is unchanged for a machine without repos', async () => {
