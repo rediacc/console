@@ -1340,8 +1340,14 @@ export async function runCli(
   let w: World | null = null;
   try {
     w = makeWorld(env);
-    const f = parseFlags(argv.slice(1));
     const verb = argv[0];
+    if (verb === '--help' || verb === '-h' || verb === 'help')
+      return {
+        rc: 0,
+        out: 'usage: npm run pins -- <verb> [args]; verbs: status, when, plan, bump, apply-soaked, hold, unhold, remove, lockfiles, verify, sync-templates\n',
+        err: '',
+      };
+    const f = parseFlags(argv.slice(1));
     if (f.inflight.length > 0 && !(verb === 'verify' && f.restore))
       throw new Usage('--inflight only goes with `verify --restore <stamp>`');
     if (f.write && verb !== 'sync-templates')
@@ -3982,6 +3988,7 @@ const CASES: Record<string, Case> = {
     const live = await runCli(['status'], { PINS_MUTANT: 'no-restore' });
     const major = await runCli(['bump', 'embed:tool', '--major'], withMutant(fx, m));
     const verb = await runCli(['frobnicate'], withMutant(fx, m));
+    const help = await runCli(['--help'], withMutant(fx, m));
     const emptyTo = await runCli(['bump', 'embed:tool', '--to', ''], withMutant(fx, m));
     const commaTo = await runCli(['bump', 'embed:tool', '--to', ','], withMutant(fx, m));
     const strayVerify = await runCli(['verify', '--inflight', 'credits.json'], withMutant(fx, m));
@@ -3997,6 +4004,11 @@ const CASES: Record<string, Case> = {
       },
       { name: '--major without --reason is refused', ok: major.rc === 2, detail: major.err },
       { name: 'an unknown verb is a usage error', ok: verb.rc === 2, detail: verb.err },
+      {
+        name: '--help prints the verbs and exits 0',
+        ok: help.rc === 0 && help.out.includes('verbs: status') && help.err === '',
+        detail: `${help.rc} ${help.out} ${help.err}`,
+      },
       {
         name: 'an empty --to ("" or ",") is a usage error, not a plain bump, and nothing is written',
         ok:
