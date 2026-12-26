@@ -6,7 +6,7 @@
 // Machine status types from 'renet list all --json'
 // ============================================
 
-export const LIST_TYPES_VERSION = 'v4.0.1-431-ga4d3f541';
+export const LIST_TYPES_VERSION = 'v4.0.1-592-gc8e151cc';
 
 /** Storage/memory capacity information */
 export interface DiskInfo {
@@ -134,8 +134,12 @@ export interface RepositoryInfo {
   autostart: boolean;
   container_count: number;
   containers_running: boolean;
+  created_at?: string;
   disk_space?: DiskInfo;
   docker_running: boolean;
+  egress?: string;
+  egress_added?: Record<string, EgressAdded>;
+  egress_default?: boolean;
   external_volume_names: string[];
   external_volumes: number;
   grand_guid?: string;
@@ -144,20 +148,29 @@ export interface RepositoryInfo {
   image_path: string;
   internal_volumes: number;
   is_fork?: boolean;
+  last_start?: string;
+  lineage?: string;
+  lineage_by?: string;
+  lineage_said?: RepositorySaid;
   modified: number;
   modified_human: string;
   mount_path: string;
   mounted: boolean;
   name: string;
   network_id?: number;
+  parked?: boolean;
+  record_error?: string;
   repo_name?: string;
   resources?: RepositoryResources;
   service_count: number;
   size: number;
   size_human: string;
+  start_error?: string;
+  start_failures?: number;
   systemd_installed: boolean;
   total_volumes: number;
   volume_status: string;
+  workers?: RepositoryWorkers;
 }
 
 /** Marker written when licensing refuses a repo's backup */
@@ -372,11 +385,13 @@ export interface StaleProcess {
 
 /** Complete machine status from 'renet list all --json' */
 export interface ListResult {
+  all_repositories?: AllRepositoriesSection;
   backup_coverage?: BackupCoverage;
   block_devices: BlockDevice[];
   certificates?: CertificatesSection;
   containers?: ContainersResult;
   health_drift?: HealthDriftSummary;
+  interrupted?: InterruptedRepository[];
   jobs: JobInfo[];
   license_statuses?: LicenseStatusEntry[];
   network?: NetworkInfo;
@@ -386,10 +401,30 @@ export interface ListResult {
   storage_health?: StorageHealthResult;
   system?: SystemInfo;
   system_containers?: ContainersResult;
+  transfers?: TransfersSection;
+}
+
+/** AllRepositoriesSection (referenced type) */
+export interface AllRepositoriesSection {
+  error?: string;
+  repositories: LyingRepository[];
+}
+
+/** AsideCopy (referenced type) */
+export interface AsideCopy {
+  allocated: number;
+  at?: string;
+  datastore: string;
+  directory?: boolean;
+  from?: string;
+  name: string;
+  path: string;
+  written: string;
 }
 
 /** BackupCoverage (referenced type) */
 export interface BackupCoverage {
+  last_run?: BackupstateRun;
   repos: BackupRepoStatus[];
   updated_at?: string;
 }
@@ -401,6 +436,7 @@ export interface BackupRepoStatus {
   guid: string;
   hook_failures?: number;
   last_capture_at?: string;
+  last_skip_kind?: string;
   last_skip_reason?: string;
   last_skipped_at?: string;
   last_success_at?: string;
@@ -410,6 +446,13 @@ export interface BackupRepoStatus {
   target_met?: boolean;
   target_seconds?: number;
   ticks_missed?: number;
+}
+
+/** BackupstateRun (referenced type) */
+export interface BackupstateRun {
+  at: string;
+  missed?: Record<string, string>;
+  result: string;
 }
 
 /** CertificateInfo (referenced type) */
@@ -435,6 +478,44 @@ export interface ChallengeInfo {
   unknown?: boolean;
 }
 
+/** EgressAdded (referenced type) */
+export interface EgressAdded {
+  as?: string;
+  at?: string;
+  by?: string;
+  through?: string;
+}
+
+/** InterruptedRepository (referenced type) */
+export interface InterruptedRepository {
+  backups_skipped?: string[];
+  command?: string;
+  guid: string;
+  operation: string;
+  path: string;
+  repo_name?: string;
+  since?: string;
+  text: string;
+}
+
+/** LyingRepository (referenced type) */
+export interface LyingRepository {
+  cluster?: string;
+  guid: string;
+  kubernetes: boolean;
+  repo_name?: string;
+}
+
+/** RefusedTransfer (referenced type) */
+export interface RefusedTransfer {
+  datastore: string;
+  from?: string;
+  last: string;
+  name: string;
+  since: string;
+  why: string;
+}
+
 /** RepositoryResources (referenced type) */
 export interface RepositoryResources {
   cpu_max: string;
@@ -450,11 +531,34 @@ export interface RepositoryResources {
   ram_used: number;
 }
 
+/** RepositorySaid (referenced type) */
+export interface RepositorySaid {
+  as?: string;
+  at: string;
+  through?: string;
+}
+
+/** RepositoryWorkers (referenced type) */
+export interface RepositoryWorkers {
+  as?: string;
+  at: string;
+  by?: string;
+  run: boolean;
+  through?: string;
+}
+
 /** StaleProcessesSection (referenced type) */
 export interface StaleProcessesSection {
   error?: string;
   processes: StaleProcess[];
   status: string;
+}
+
+/** TransfersSection (referenced type) */
+export interface TransfersSection {
+  error?: string;
+  push_refused: RefusedTransfer[];
+  put_aside: AsideCopy[];
 }
 
 // ============================================

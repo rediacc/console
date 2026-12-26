@@ -103,6 +103,8 @@ export const RENET_FUNCTION_ACCESS: Record<RenetFunctionName, RenetAccess> = {
   repository_limits_set: 'provision',
   repository_limits_show: 'read-only',
   repository_health: 'read-only',
+  // It asks before a machine or a datastore is destroyed: a renet from before the function would leave it unanswered.
+  repository_put_aside_list: 'provision',
   repository_repair: 'provision',
   repository_info: 'read-only',
   repository_list: 'read-only',

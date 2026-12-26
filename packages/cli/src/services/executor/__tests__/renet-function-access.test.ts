@@ -63,6 +63,10 @@ describe('RENET_FUNCTION_ACCESS', () => {
     expect(RENET_FUNCTION_ACCESS.repository_exec).toBe('provision');
   });
 
+  it('brings the current renet to a machine that is asked for copies put aside', () => {
+    expect(renetAccessFor('repository_put_aside_list')).toBe('provision');
+  });
+
   it('maps a name outside the contract to read-only', () => {
     expect(renetAccessFor('nope')).toBe('read-only');
     expect(renetAccessFor(undefined)).toBe('read-only');

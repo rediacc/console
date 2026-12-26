@@ -162,6 +162,8 @@ export interface BackupRestoreParams {
   allowUnopenable?: boolean;
   /** Continue past a chunk the store lost or holds wrong: its cells stay holes, reported by byte range, with status restored-damaged. Only for a target with no image */
   salvage?: boolean;
+  /** The client knows that this is a fork: its mailers, schedules and workers are held back from its first start on */
+  fork?: boolean;
   /** Refuse unless the repository licence names this account-server origin (scheme://host[:port]). Empty = no check */
   expectAccountServer?: string;
   /** Backup store id the session is for (a registered store such as eu-west). Empty or home = the home store */
@@ -914,6 +916,10 @@ export interface RepositoryMergeParams {
 
 /** Mount a repository */
 export interface RepositoryMountParams {
+  /** Lineage: another repository's GUID for a fork of it, the own GUID for an original */
+  grand?: string;
+  /** Who states the lineage: proven (the client made the fork) or person */
+  lineageBy?: string;
   /** Restore from checkpoint */
   checkpoint?: boolean;
 }
@@ -979,6 +985,18 @@ export interface RepositoryPolicySetParams {
   egress?: string;
   /** Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork's name */
   egressShells?: string;
+  /** Whether the mailers, schedules and workers of a fork run: held (default) or run, which needs by=person; needs the fork's name */
+  workers?: string;
+  /** Who orders it: person, for somebody at a terminal */
+  by?: string;
+  /** The client it comes through, as it is written down */
+  through?: string;
+  /** The settings of a fork as repository_policy_get gives them under allowed on the machine it was migrated from; the narrower of the two counts, and nothing changes while the fork is in use */
+  allowed?: string;
+  /** Lineage: another repository's GUID for a fork of it, the own GUID for an original; nothing is started */
+  grand?: string;
+  /** Who states the lineage: proven (the client made the fork) or person */
+  lineageBy?: string;
 }
 
 /** Promote a fork over its grand repo (swap their data) */
@@ -987,6 +1005,10 @@ export interface RepositoryPromoteParams {
   parent: string;
   /** Fork repository GUID */
   fork: string;
+  /** What the client calls this one promote. The same call with the same name is a repeat, and is answered without another swap */
+  operation?: string;
+  /** later: the client calls again with now once it has the answer and has saved its config; now: that call, which changes nothing else. Both need operation */
+  confirm?: string;
 }
 
 /** Remove orphaned datastore resources (empty mounts, stale locks) */
@@ -994,6 +1016,9 @@ export interface RepositoryPruneParams {
   /** Preview only, no changes */
   dryRun?: boolean;
 }
+
+/** List the copies that transfers have put aside in the datastore, and the transfers it refuses (JSON) */
+export interface RepositoryPutAsideListParams {}
 
 /** Run the repository's Rediaccfile repair() functions that their declared class allows (JSON RepairReport) */
 export interface RepositoryRepairParams {
@@ -1058,10 +1083,14 @@ export interface RepositoryUnmountParams {
 export interface RepositoryUpParams {
   /** Startup options */
   option?: string;
-  /** Grand repository GUID */
+  /** Lineage: another repository's GUID for a fork of it, the own GUID for an original */
   grand?: string;
+  /** Who states the lineage: proven (the client made the fork) or person */
+  lineageBy?: string;
   /** Request dedicated TLS cert */
   tls?: boolean;
+  /** GUID of the old copy that runs in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so */
+  takeNetworkBack?: string;
   /** Declared runtime (kube|docker) */
   runtime?: string;
 }
@@ -1215,6 +1244,7 @@ export const RENET_FUNCTIONS = [
   'repository_policy_set',
   'repository_promote',
   'repository_prune',
+  'repository_put_aside_list',
   'repository_repair',
   'repository_resize',
   'repository_route_reset',
@@ -1232,7 +1262,7 @@ export const RENET_FUNCTIONS = [
   'setup',
 ] as const;
 
-export const RENET_FUNCTIONS_VERSION = 'dev';
+export const RENET_FUNCTIONS_VERSION = 'v4.0.1-592-gc8e151cc';
 
 export type RenetFunctionName = (typeof RENET_FUNCTIONS)[number];
 
@@ -1326,6 +1356,7 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'datastore_fork',
   'datastore_list',
   'datastore_resize',
+  'datastore_resize_named',
   'datastore_snapshot_create',
   'datastore_snapshot_delete',
   'datastore_snapshot_list',
@@ -1427,6 +1458,7 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_policy_set',
   'repository_promote',
   'repository_prune',
+  'repository_put_aside_list',
   'repository_repair',
   'repository_resize',
   'repository_route_reset',
@@ -1547,6 +1579,7 @@ export type FunctionParamsMap = {
   repository_policy_set: RepositoryPolicySetParams;
   repository_promote: RepositoryPromoteParams;
   repository_prune: RepositoryPruneParams;
+  repository_put_aside_list: RepositoryPutAsideListParams;
   repository_repair: RepositoryRepairParams;
   repository_resize: RepositoryResizeParams;
   repository_route_reset: RepositoryRouteResetParams;
@@ -1864,6 +1897,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   },
   'repository_prune': {
     requirements: { machine: true },
+  },
+  'repository_put_aside_list': {
+    requirements: { machine: true, team: true },
   },
   'repository_repair': {
     requirements: { machine: true, team: true, repository: true },
@@ -2369,6 +2405,11 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         type: 'bool',
         default: 'false',
         help: 'Continue past a chunk the store lost or holds wrong: its cells stay holes, reported by byte range, with status restored-damaged. Only for a target with no image',
+      },
+      fork: {
+        type: 'bool',
+        default: 'false',
+        help: 'The client knows that this is a fork: its mailers, schedules and workers are held back from its first start on',
       },
       expectAccountServer: {
         type: 'string',
@@ -4092,6 +4133,15 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
     showInMenu: false,
     requirements: { machine: true, team: true, repository: true },
     params: {
+      grand: {
+        type: 'string',
+        help: 'Lineage: another repository\'s GUID for a fork of it, the own GUID for an original',
+      },
+      lineageBy: {
+        type: 'string',
+        help: 'Who states the lineage: proven (the client made the fork) or person',
+        options: ['proven', 'person'],
+      },
       checkpoint: {
         type: 'bool',
         help: 'Restore from checkpoint',
@@ -4231,6 +4281,33 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         help: 'Whether the fork\'s egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork\'s name',
         options: ['bound', 'exempt'],
       },
+      workers: {
+        type: 'string',
+        help: 'Whether the mailers, schedules and workers of a fork run: held (default) or run, which needs by=person; needs the fork\'s name',
+        options: ['run', 'held'],
+      },
+      by: {
+        type: 'string',
+        help: 'Who orders it: person, for somebody at a terminal',
+        options: ['person'],
+      },
+      through: {
+        type: 'string',
+        help: 'The client it comes through, as it is written down',
+      },
+      allowed: {
+        type: 'string',
+        help: 'The settings of a fork as repository_policy_get gives them under allowed on the machine it was migrated from; the narrower of the two counts, and nothing changes while the fork is in use',
+      },
+      grand: {
+        type: 'string',
+        help: 'Lineage: another repository\'s GUID for a fork of it, the own GUID for an original; nothing is started',
+      },
+      lineageBy: {
+        type: 'string',
+        help: 'Who states the lineage: proven (the client made the fork) or person',
+        options: ['proven', 'person'],
+      },
     },
   },
   'repository_promote': {
@@ -4249,6 +4326,15 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         required: true,
         help: 'Fork repository GUID',
       },
+      operation: {
+        type: 'string',
+        help: 'What the client calls this one promote. The same call with the same name is a repeat, and is answered without another swap',
+      },
+      confirm: {
+        type: 'string',
+        help: 'later: the client calls again with now once it has the answer and has saved its config; now: that call, which changes nothing else. Both need operation',
+        options: ['later', 'now'],
+      },
     },
   },
   'repository_prune': {
@@ -4262,6 +4348,14 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         help: 'Preview only, no changes',
         options: ['true', 'false'],
       },
+    },
+  },
+  'repository_put_aside_list': {
+    name: 'repository_put_aside_list',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true },
+    params: {
     },
   },
   'repository_repair': {
@@ -4418,11 +4512,20 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
       grand: {
         type: 'string',
-        help: 'Grand repository GUID',
+        help: 'Lineage: another repository\'s GUID for a fork of it, the own GUID for an original',
+      },
+      lineageBy: {
+        type: 'string',
+        help: 'Who states the lineage: proven (the client made the fork) or person',
+        options: ['proven', 'person'],
       },
       tls: {
         type: 'bool',
         help: 'Request dedicated TLS cert',
+      },
+      takeNetworkBack: {
+        type: 'string',
+        help: 'GUID of the old copy that runs in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so',
       },
       runtime: {
         type: 'string',
@@ -4678,6 +4781,7 @@ export const queueFunctions: QueueFunctionsType = {
   repository_policy_set: (params) => ({ functionName: 'repository_policy_set', params }),
   repository_promote: (params) => ({ functionName: 'repository_promote', params }),
   repository_prune: (params) => ({ functionName: 'repository_prune', params }),
+  repository_put_aside_list: (params) => ({ functionName: 'repository_put_aside_list', params }),
   repository_repair: (params) => ({ functionName: 'repository_repair', params }),
   repository_resize: (params) => ({ functionName: 'repository_resize', params }),
   repository_route_reset: (params) => ({ functionName: 'repository_route_reset', params }),

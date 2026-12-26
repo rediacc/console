@@ -102,3 +102,9 @@ repository_exact_browse_disable
 repository_exact_browse_disable_all
 repository_exact_browse_enable
 repository_exact_browse_status
+
+# BLOCKER: datastore_resize_named is the resize under a name that an older renet does not have (private/renet/pkg/functions/commands/datastore.go), and `rdc datastore resize` calls only this one (packages/cli/src/commands/datastore.ts). It runs the same `renet datastore resize` as datastore_resize, which packages/e2e-tests/tests/03-datastore-lifecycle.test.ts drives on the default datastore. Covering it is the same case there under this name. Remove this when that case is there.
+datastore_resize_named
+
+# BLOCKER: repository_put_aside_list lists the copies that a push, a pull or a migrate has put aside on a machine (private/renet/cmd/renet/repository_put_aside.go), and rdc asks for it before it deletes a datastore or gives a machine up (packages/cli/src/services/repo/put-aside.ts). No live suite makes a transfer that puts a copy aside, so an answer there would always be empty and prove nothing. Covering it is a case in packages/e2e-tests/tests/25-backup-chunk-store.test.ts or beside the push suite: push over a copy that has changed on the target, then expect the copy in the list. Remove this when that case is there.
+repository_put_aside_list

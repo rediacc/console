@@ -126,6 +126,7 @@ export const BackupRestoreParamsSchema = z.object({
   noSeed: z.boolean().default(false).optional().describe('Fetch every chunk from the store instead of reusing local anchors or images'),
   allowUnopenable: z.boolean().default(false).optional().describe('Place the image even though the repository passphrase did not open it: a snapshot taken before a passphrase change opens only with the old one'),
   salvage: z.boolean().default(false).optional().describe('Continue past a chunk the store lost or holds wrong: its cells stay holes, reported by byte range, with status restored-damaged. Only for a target with no image'),
+  fork: z.boolean().default(false).optional().describe('The client knows that this is a fork: its mailers, schedules and workers are held back from its first start on'),
   expectAccountServer: z.string().optional().describe('Refuse unless the repository licence names this account-server origin (scheme://host[:port]). Empty = no check'),
   store: z.string().optional().describe('Backup store id the session is for (a registered store such as eu-west). Empty or home = the home store'),
 });
@@ -665,6 +666,8 @@ export const RepositoryMergeParamsSchema = z.object({
 
 /** Mount a repository */
 export const RepositoryMountParamsSchema = z.object({
+  grand: z.string().optional().describe('Lineage: another repository\'s GUID for a fork of it, the own GUID for an original'),
+  lineageBy: z.string().optional().describe('Who states the lineage: proven (the client made the fork) or person'),
   checkpoint: z.boolean().optional().describe('Restore from checkpoint'),
 });
 
@@ -709,18 +712,29 @@ export const RepositoryPolicySetParamsSchema = z.object({
   trimInterval: z.string().optional().describe('Minimum hours between automatic trims'),
   egress: z.string().optional().describe('Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name'),
   egressShells: z.string().optional().describe('Whether the fork\'s egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork\'s name'),
+  workers: z.string().optional().describe('Whether the mailers, schedules and workers of a fork run: held (default) or run, which needs by=person; needs the fork\'s name'),
+  by: z.string().optional().describe('Who orders it: person, for somebody at a terminal'),
+  through: z.string().optional().describe('The client it comes through, as it is written down'),
+  allowed: z.string().optional().describe('The settings of a fork as repository_policy_get gives them under allowed on the machine it was migrated from; the narrower of the two counts, and nothing changes while the fork is in use'),
+  grand: z.string().optional().describe('Lineage: another repository\'s GUID for a fork of it, the own GUID for an original; nothing is started'),
+  lineageBy: z.string().optional().describe('Who states the lineage: proven (the client made the fork) or person'),
 });
 
 /** Promote a fork over its grand repo (swap their data) */
 export const RepositoryPromoteParamsSchema = z.object({
   parent: z.string().min(1).describe('Grand repository GUID'),
   fork: z.string().min(1).describe('Fork repository GUID'),
+  operation: z.string().optional().describe('What the client calls this one promote. The same call with the same name is a repeat, and is answered without another swap'),
+  confirm: z.string().optional().describe('later: the client calls again with now once it has the answer and has saved its config; now: that call, which changes nothing else. Both need operation'),
 });
 
 /** Remove orphaned datastore resources (empty mounts, stale locks) */
 export const RepositoryPruneParamsSchema = z.object({
   dryRun: z.boolean().optional().describe('Preview only, no changes'),
 });
+
+/** List the copies that transfers have put aside in the datastore, and the transfers it refuses (JSON) */
+export const RepositoryPutAsideListParamsSchema = z.object({});
 
 /** Run the repository's Rediaccfile repair() functions that their declared class allows (JSON RepairReport) */
 export const RepositoryRepairParamsSchema = z.object({
@@ -771,8 +785,10 @@ export const RepositoryUnmountParamsSchema = z.object({
 /** Start repository services */
 export const RepositoryUpParamsSchema = z.object({
   option: z.string().optional().describe('Startup options'),
-  grand: z.string().optional().describe('Grand repository GUID'),
+  grand: z.string().optional().describe('Lineage: another repository\'s GUID for a fork of it, the own GUID for an original'),
+  lineageBy: z.string().optional().describe('Who states the lineage: proven (the client made the fork) or person'),
   tls: z.boolean().optional().describe('Request dedicated TLS cert'),
+  takeNetworkBack: z.string().optional().describe('GUID of the old copy that runs in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so'),
   runtime: z.string().optional().describe('Declared runtime (kube|docker)'),
 });
 
@@ -935,6 +951,7 @@ export const FUNCTION_SCHEMAS = {
   repository_policy_set: RepositoryPolicySetParamsSchema,
   repository_promote: RepositoryPromoteParamsSchema,
   repository_prune: RepositoryPruneParamsSchema,
+  repository_put_aside_list: RepositoryPutAsideListParamsSchema,
   repository_repair: RepositoryRepairParamsSchema,
   repository_resize: RepositoryResizeParamsSchema,
   repository_route_reset: RepositoryRouteResetParamsSchema,
