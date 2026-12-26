@@ -22,7 +22,7 @@ it('masks a known value for the hold, and hands the grant the command as it was 
     return Promise.resolve(null);
   });
   const gate = maskedGate({ takeGrant, hold } as unknown as AiToolGate, [SECRET]);
-  await gate.hold({ command } as GuardCall);
+  await gate.hold({ command } as unknown as GuardCall);
   expect(JSON.stringify(seen)).not.toContain(SECRET);
   expect(JSON.stringify(seen)).toContain('mysql -p__redacted__ -e');
   gate.takeGrant(command);
@@ -37,7 +37,7 @@ it.each(['fixHold', 'unasked'] as const)(
     const hold = () => Promise.resolve(null);
     const inner = { takeGrant, hold, [name]: seen } as unknown as AiToolGate;
     const gate = maskedGate(inner, [SECRET]);
-    await gate[name]?.({ command } as GuardCall);
+    await gate[name]?.({ command } as unknown as GuardCall);
     expect(seen).toHaveBeenCalledTimes(1);
     const shown = JSON.stringify(seen.mock.calls[0]?.[0]);
     expect(shown).not.toContain(SECRET);

@@ -1195,10 +1195,11 @@
         "failed": "Up-all operation failed"
       },
       "down": {
-        "description": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
+        "description": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted for now. Use --all --machine <m> to stop every repository on a machine.",
         "descriptionShort": "Stop repository Docker containers",
         "unmountOption": "Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume",
-        "checkpointOption": "Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up')",
+        "checkpointOption": "Not accepted for now: the app starts from its disk again",
+        "checkpointRefused": "repo down does not take --checkpoint for now, and nothing was stopped. Without it the app stops, and the next repo up starts it from its disk.",
         "starting": "Stopping services for \"{{repository}}\" on \"{{machine}}\"...",
         "completed": "Services stopped",
         "failed": "Service stop failed",

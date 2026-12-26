@@ -292,6 +292,10 @@ export function registerRepoCommands(program: Command): void {
         }
       ) => {
         try {
+          // Before a machine is asked: the app would lose what it writes after its memory was saved.
+          if (options.checkpoint) {
+            throw new ValidationError(t('commands.repo.down.checkpointRefused'));
+          }
           if (ref) {
             if (options.all || options.machine) {
               throw new ValidationError(t('commands.repo.batchRefConflict', { verb: 'down' }));
@@ -300,7 +304,6 @@ export function registerRepoCommands(program: Command): void {
 
             const params: Record<string, unknown> = {};
             if (options.unmount) params.unmount = true;
-            if (options.checkpoint) params.checkpoint = true;
 
             if (options.dryRun) {
               const repo = await configService.getRepository(repoKey);

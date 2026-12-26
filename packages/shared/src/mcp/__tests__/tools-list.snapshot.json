@@ -2313,10 +2313,6 @@
           "type": "boolean",
           "description": "Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume"
         },
-        "checkpoint": {
-          "type": "boolean",
-          "description": "Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up')"
-        },
         "background": {
           "description": "Return the job id at once",
           "type": "boolean"
@@ -2422,10 +2418,6 @@
         "tag": {
           "type": "string",
           "description": "Tag for the fork (creates name:tag)"
-        },
-        "checkpoint": {
-          "type": "boolean",
-          "description": "Create CRIU checkpoint on source before forking (capture process memory state). The memory image is put back on the fork only when nothing has run on its disk since"
         },
         "immutable": {
           "type": "boolean",
@@ -2687,10 +2679,6 @@
           "type": "string",
           "description": "Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited"
         },
-        "checkpoint": {
-          "type": "boolean",
-          "description": "Not accepted for now: the app starts fresh from its disk on the target"
-        },
         "delta_base": {
           "type": "string",
           "description": "Immutable base GUID for the cutover delta (advanced; defaults to the Phase-1 base)"
@@ -2838,10 +2826,6 @@
         "provision": {
           "type": "string",
           "description": "Auto-provision target machine via cloud provider if it doesn't exist"
-        },
-        "checkpoint": {
-          "type": "boolean",
-          "description": "Create CRIU checkpoint before the copy (captures process memory state). The memory image is put back only when nothing has run on the disk since"
         },
         "force": {
           "type": "boolean",

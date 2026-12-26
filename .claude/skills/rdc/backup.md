@@ -80,11 +80,11 @@ rdc repo push <parent>:<tag> --to <target>
 rdc backup restore <parent>:<tag>@<target> --as <parent> -m <target> --up
 ```
 
-### Save/restore cycle (stop and resume later)
+### Stop and start again
 
 ```bash
-rdc repo down <repo> --checkpoint    # Saves process state, then stops
-rdc repo up <repo>                   # Auto-detects checkpoint, resumes
+rdc repo down <repo>    # Stops; --checkpoint is not accepted for now
+rdc repo up <repo>      # Starts from the disk
 ```
 
 ### CRIU troubleshooting

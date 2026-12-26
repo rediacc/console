@@ -1220,12 +1220,12 @@ Deploy or update a repository (mount, then run the Rediaccfile's up). The machin
 
 ### rdc repo down [ref]
 
-Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.
+Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted for now. Use --all --machine <m> to stop every repository on a machine.
 
 **Options:**
 
 - `--unmount`: Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume
-- `--checkpoint`: Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up')
+- `--checkpoint`: Not accepted for now: the app starts from its disk again
 - `--all`: Stop every repository whose home is --machine (batch form)
 - `-m, --machine <name>`: With --all: the machine whose repositories to run the batch against
 - `--parallel`: Start repositories concurrently

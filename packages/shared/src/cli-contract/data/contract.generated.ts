@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '5c717303b27037ea';
+export const CLI_CONTRACT_VERSION = '72cc67d7e09f5b93';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "5c717303b27037ea",
+  "version": "72cc67d7e09f5b93",
   "languages": [
     "en"
   ],
@@ -15683,7 +15683,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.down.description",
-      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
+      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted for now. Use --all --machine <m> to stop every repository on a machine.",
       "summaryKey": "commands.repo.down.descriptionShort",
       "summary": "Stop repository Docker containers",
       "severity": "destructive",
@@ -15712,7 +15712,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.down.checkpointOption",
-          "label": "Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up')"
+          "label": "Not accepted for now: the app starts from its disk again"
         },
         {
           "flags": "--all",

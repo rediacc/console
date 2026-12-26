@@ -136,11 +136,11 @@ rdc repo fork <repo> --tag <tag> --checkpoint
 rdc repo up <repo>:<tag>
 ```
 
-## Quick-start: Save/restore (stop and resume later)
+## Quick-start: Stop and start again
 
 ```bash
-rdc repo down <repo> --checkpoint    # Saves state, stops
-rdc repo up <repo>                   # Auto-restores
+rdc repo down <repo>    # Stops; --checkpoint is not accepted for now
+rdc repo up <repo>      # Starts from the disk
 ```
 
 Requires `rediacc.checkpoint=true` label on containers to checkpoint. See [backup.md](backup.md) for full CRIU details, label setup, and troubleshooting.

@@ -3169,7 +3169,7 @@
         "at": "2026-12-22",
         "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "9cf2daf6e116295ee60cafe3749acd058fec376ed86df414d9dfba6379d938de"
+      "sourcesHash": "cd93624768a80e57b49670de5e56877e9880efcb3cce1900de85d258a597a79d"
     },
     "repo exec": {
       "purpose": "Runs a command inside a container of a repository.",
@@ -3439,7 +3439,7 @@
         "at": "2026-12-22",
         "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "cfb95f1f587f3ad1a74f4eeae6457d530de26d105e66097b2eeaa6fa2bf82727"
+      "sourcesHash": "89cf884328731f88b1a6fec060eb1dfafc5d774023b9eeb03f028ec6d850f939"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -4087,7 +4087,7 @@
         "at": "2026-12-22",
         "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "a9875cbc632f9e4195efcd9d28021547c61b07d7c7b3649c70c7f358da41d579"
+      "sourcesHash": "12c13ef046d83fa3b60a1b21fdc2ea5fa9511be191ef84cd4acb4068a8507e3a"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4168,7 +4168,7 @@
         "at": "2026-12-22",
         "sourceHash": "9724097e19e8effe83884d072080ef9e1fafce2e524503942b376edee2dc34f8"
       },
-      "sourcesHash": "86c70da98fa7a26d1643747bf5f82634978aef70f7110bb0da917d9fb8d2afd4"
+      "sourcesHash": "04e9a3e71751067cbc384efe996a86c111c41724b582f4517eb3e9f12f08fe61"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",
