@@ -68,7 +68,7 @@ export async function postSetupMachineTasks(name: string, debug?: boolean): Prom
     const postSetupMachine = postSetupConfig.machines[name];
     if (postSetupMachine?.infra?.baseDomain) {
       outputService.info(t('commands.machine.provision.configuringInfra', { name }));
-      await pushInfraConfig(name, { debug });
+      await pushInfraConfig(name, { debug, onRefusal: 'warn' });
     }
   } catch {
     // push-infra failure is non-fatal during setup

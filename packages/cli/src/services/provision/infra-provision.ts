@@ -7,9 +7,13 @@
  * Also ensures Cloudflare DNS records for the machine subdomain.
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { t } from '../../i18n/index.js';
 import { parentRepoName } from '../../remote/repository/index.js';
-import type { InfraConfig } from '../../types/index.js';
+import { ERROR_CODES } from '../../types/errors.js';
+import { EXIT_CODES, type InfraConfig, type MachineConfig } from '../../types/index.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
+import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
 import { machineNotFoundError } from '../config/machine-lookup.js';
 import { outputService } from '../core/output.js';
@@ -18,10 +22,24 @@ import { pendingExitCode, runCommandJob } from '../jobs/command-job.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { readSSHKey } from '../renet/renet-execution.js';
-import { CloudflareDnsClient, type DnsAction } from './cloudflare-dns.js';
+import { CloudflareDnsClient, CloudflareRefusedError, type DnsAction } from './cloudflare-dns.js';
 
 interface PushInfraOptions {
   debug?: boolean;
+  /**
+   * What a refusal of Cloudflare means. `stop` (the default): the push does not begin with a token Cloudflare refuses,
+   * and a refused record ends it with an exit code. `warn`: the push is a part of setting a machine or a cluster up,
+   * which must not stay half done for a DNS answer, so it is said and the work goes on. A machine that has a token already
+   * keeps it: then the push is left out.
+   */
+  onRefusal?: 'stop' | 'warn';
+}
+
+/** The push that runs right now, told by its last step what Cloudflare refused. */
+const currentPush = new AsyncLocalStorage<{ refused?: string }>();
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
 
 /**
@@ -135,7 +153,9 @@ async function ensureMachineDnsRecords(
       logDnsAction(action, type, name, content);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = messageOf(error);
+    const push = currentPush.getStore();
+    if (push && error instanceof CloudflareRefusedError) push.refused = message;
     outputService.warn(t('commands.config.infra.push.dnsError', { message }));
   }
 }
@@ -169,7 +189,7 @@ export async function ensureRepoDnsRecords(
       logDnsAction(action6, 'AAAA', wildcardName, infra.publicIPv6);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = messageOf(error);
     outputService.warn(t('commands.config.infra.push.dnsError', { message }));
   }
 }
@@ -213,16 +233,39 @@ export async function ensureClusterDnsRecords(
       logDnsAction(action, type, name, content);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = messageOf(error);
     outputService.warn(t('commands.config.infra.push.dnsError', { message }));
   }
+}
+
+/**
+ * Delete every record under `suffix`. One that fails is named and the others are still deleted; the count is of the
+ * records that are gone. A search that fails is thrown: nobody knows then what is left.
+ */
+async function deleteRecordsUnder(
+  client: CloudflareDnsClient,
+  zoneId: string,
+  suffix: string
+): Promise<number> {
+  let deleted = 0;
+  for (const { id, type, name } of await client.searchRecordsBySuffix(zoneId, suffix)) {
+    try {
+      await client.deleteRecord(zoneId, id);
+      deleted += 1;
+      outputService.info(t('commands.machine.deprovision.dnsDeleted', { type, name }));
+    } catch (error) {
+      const message = messageOf(error);
+      outputService.warn(t('commands.machine.deprovision.dnsNotDeleted', { type, name, message }));
+    }
+  }
+  return deleted;
 }
 
 /**
  * Remove all Cloudflare DNS records for a machine subdomain.
  * Deletes: {machineName}.{baseDomain}, *.{machineName}.{baseDomain},
  * and any repo-level wildcards (*.{repo}.{machineName}.{baseDomain}).
- * Returns the number of records deleted.
+ * Returns the number of records that are gone.
  */
 export async function removeMachineDnsRecords(
   machineName: string,
@@ -236,15 +279,7 @@ export async function removeMachineDnsRecords(
   const zoneId = await resolveZoneId(client, infra.baseDomain, config.cfDnsZoneId);
   const suffix = `${machineName}.${infra.baseDomain}`;
 
-  const records = await client.searchRecordsBySuffix(zoneId, suffix);
-  for (const record of records) {
-    await client.deleteRecord(zoneId, record.id);
-    outputService.info(
-      t('commands.machine.deprovision.dnsDeleted', { type: record.type, name: record.name })
-    );
-  }
-
-  return records.length;
+  return deleteRecordsUnder(client, zoneId, suffix);
 }
 
 /**
@@ -252,7 +287,7 @@ export async function removeMachineDnsRecords(
  * Deletes {clusterName}.{machineName}.{baseDomain},
  * *.{clusterName}.{machineName}.{baseDomain}, and any namespace/fork wildcards
  * under it (suffix match). Additive analog of removeMachineDnsRecords; called on
- * cluster destroy. Returns the number of records deleted.
+ * cluster destroy. Returns the number of records that are gone.
  */
 export async function removeClusterDnsRecords(
   machineName: string,
@@ -267,15 +302,7 @@ export async function removeClusterDnsRecords(
   const zoneId = await resolveZoneId(client, infra.baseDomain, config.cfDnsZoneId);
   const suffix = `${clusterName}.${machineName}.${infra.baseDomain}`;
 
-  const records = await client.searchRecordsBySuffix(zoneId, suffix);
-  for (const record of records) {
-    await client.deleteRecord(zoneId, record.id);
-    outputService.info(
-      t('commands.machine.deprovision.dnsDeleted', { type: record.type, name: record.name })
-    );
-  }
-
-  return records.length;
+  return deleteRecordsUnder(client, zoneId, suffix);
 }
 
 /**
@@ -316,24 +343,118 @@ bindStepHandler('ensureMachineDns', ({ machine }) => ensureMachineDns(machine));
  * the step, as the inline call aborted the command: the step is reported and stays pending for the next observer.
  */
 bindStepHandler('pushProvisionedInfra', async ({ machine, params }) => {
-  await pushInfraConfig(machine, { debug: params.debug === true });
+  await pushInfraConfig(machine, { debug: params.debug === true, onRefusal: 'warn' });
 });
+
+/** What `renet proxy configure` writes the Cloudflare token to, and the line that holds one. */
+const ROUTER_SETTINGS = '/opt/rediacc/proxy/config.env';
+const TOKEN_LINE = '^CF_DNS_API_TOKEN="[^"]';
+
+/** Whether the machine's router holds a Cloudflare token. grep answers by its exit code alone, so no value leaves the machine. */
+async function routerHasToken(machine: MachineConfig, sshPrivateKey: string): Promise<boolean> {
+  try {
+    const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
+    try {
+      const look = `sudo -n grep -qs ${shellQuote(TOKEN_LINE)} ${shellQuote(ROUTER_SETTINGS)}`;
+      return (await lease.sftp.execStreaming(look, {})) === 0;
+    } finally {
+      lease.release();
+    }
+  } catch {
+    // Nobody knows, so the machine is set up like a new one.
+    return false;
+  }
+}
+
+/**
+ * Ask Cloudflare about the token before the machine gets it, since the push replaces a token that may work. A cached zone
+ * id proves nothing about today's token, so it does not answer the question. The answer covers reading only: whether the
+ * token may also edit records shows when they are written, after the push.
+ *
+ * Without an answer (no internet here) the push goes on. Returns what a refusal under `warn` says.
+ */
+async function askAboutToken(
+  machineName: string,
+  infra: InfraConfig,
+  token: string | undefined,
+  onRefusal: 'stop' | 'warn'
+): Promise<string | undefined> {
+  const domain = infra.baseDomain;
+  if (!token || !domain || domain.endsWith('.local')) return;
+
+  let refusal: string;
+  try {
+    if (await new CloudflareDnsClient(token).mayReadZoneOf(domain)) return;
+    refusal = t('commands.config.infra.push.dnsNoZone', { domain });
+  } catch (error) {
+    if (!(error instanceof CloudflareRefusedError)) {
+      outputService.warn(
+        t('commands.config.infra.push.dnsNotAsked', { message: messageOf(error) })
+      );
+      return;
+    }
+    refusal = error.message;
+  }
+  if (onRefusal === 'warn') return refusal;
+  throw new CliExitError(
+    ERROR_CODES.INFRA_FAILED,
+    t('commands.config.infra.push.tokenRefused', { refusal, name: machineName })
+  );
+}
+
+/** The `infra-push` job and its DNS step. False when the job was handed back still running. */
+async function runPushJob(
+  machineName: string,
+  payload: string,
+  debug: boolean | undefined,
+  onRefusal: 'stop' | 'warn'
+): Promise<boolean> {
+  const push: { refused?: string } = {};
+  const outcome = await currentPush.run(push, () =>
+    runCommandJob(
+      'machine infra push',
+      {
+        functionName: 'infra-push',
+        machineName,
+        params: {},
+        commandKind: { name: 'infra-push', payload },
+        debug,
+      },
+      [planStep('ensureMachineDns', { machine: machineName })]
+    )
+  );
+  if (outcome.kind === 'pending') {
+    const code = pendingExitCode(outcome);
+    if (code !== undefined) setExitCode(code);
+    return false;
+  }
+  if (!outcome.result.success) {
+    throw new Error(
+      outcome.result.error ?? `infra push exited with code ${outcome.result.exitCode}`
+    );
+  }
+  if (push.refused && onRefusal === 'stop') {
+    outputService.fail(EXIT_CODES.INFRA_FAILED, push.refused);
+  }
+  return true;
+}
 
 /**
  * Push infrastructure configuration to a remote machine.
  *
  * Flow:
  * 1. Load machine config + SSH keys from context
- * 2. Build infra JSON (snake_case keys for Go)
- * 3. Upload the cached acme.json over SSH (before the job)
- * 4. One `infra-push` job: `renet proxy configure` with the JSON as its payload, then `renet proxy install`
- * 5. Step on success: ensure Cloudflare DNS records for the machine subdomain
+ * 2. Ask Cloudflare whether it takes the token (askAboutToken); a refusal ends the push before the machine is touched. In a setup it only leaves the push out when the machine has a token already
+ * 3. Build infra JSON (snake_case keys for Go)
+ * 4. Upload the cached acme.json over SSH (before the job)
+ * 5. One `infra-push` job: `renet proxy configure` with the JSON as its payload, then `renet proxy install`
+ * 6. Step on success: ensure Cloudflare DNS records for the machine subdomain. A refused record is a warning with an exit code
  *
- * Resolves true when the job finished here, false when it was handed back still running (its step runs when `rdc job wait` or the finished notice sees it finish).
+ * Resolves true when the job finished here or was left out, false when it was handed back still running (its step runs when `rdc job wait` or the finished notice sees it finish).
  */
 export async function pushInfraConfig(
   machineName: string,
-  options: PushInfraOptions = {}
+  { debug, onRefusal = 'stop' }: PushInfraOptions = {}
 ): Promise<boolean> {
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
@@ -347,8 +468,21 @@ export async function pushInfraConfig(
     );
   }
 
+  const token = localConfig.cfDnsApiToken;
+  const refusal = await askAboutToken(machineName, machine.infra, token, onRefusal);
+
   const sshPrivateKey =
     localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
+
+  if (refusal !== undefined) {
+    if (await routerHasToken(machine, sshPrivateKey)) {
+      outputService.warn(
+        t('commands.config.infra.push.tokenRefusedKept', { refusal, name: machineName })
+      );
+      return true;
+    }
+    outputService.warn(t('commands.config.infra.push.tokenRefusedWarning', { refusal }));
+  }
 
   const team = (await configService.applyDefaults({})).team ?? '';
   const infraJSON = buildInfraPayload(machineName, machine.infra, {
@@ -358,29 +492,8 @@ export async function pushInfraConfig(
   });
 
   if (machine.infra.baseDomain) {
-    await uploadCachedCerts(machine, sshPrivateKey, machine.infra.baseDomain, options.debug);
+    await uploadCachedCerts(machine, sshPrivateKey, machine.infra.baseDomain, debug);
   }
 
-  const outcome = await runCommandJob(
-    'machine infra push',
-    {
-      functionName: 'infra-push',
-      machineName,
-      params: {},
-      commandKind: { name: 'infra-push', payload: infraJSON },
-      debug: options.debug,
-    },
-    [planStep('ensureMachineDns', { machine: machineName })]
-  );
-  if (outcome.kind === 'pending') {
-    const code = pendingExitCode(outcome);
-    if (code !== undefined) setExitCode(code);
-    return false;
-  }
-  if (!outcome.result.success) {
-    throw new Error(
-      outcome.result.error ?? `infra push exited with code ${outcome.result.exitCode}`
-    );
-  }
-  return true;
+  return runPushJob(machineName, infraJSON, debug, onRefusal);
 }

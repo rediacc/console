@@ -296,8 +296,10 @@ async function cleanupMachineResources(
         outputService.info(t('commands.machine.deprovision.dnsCleanedUp', { count: deleted }));
       }
     }
-  } catch {
-    // DNS cleanup is best-effort
+  } catch (error) {
+    // Best-effort, and said: the records may still be there.
+    const message = error instanceof Error ? error.message : String(error);
+    outputService.warn(t('commands.machine.deprovision.dnsCleanupFailed', { message }));
   }
 
   try {

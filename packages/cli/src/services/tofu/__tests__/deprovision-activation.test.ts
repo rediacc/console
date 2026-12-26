@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   fetch: vi.fn(),
   warn: vi.fn(),
   destroy: vi.fn(),
+  removeDns: vi.fn(() => Promise.resolve(0)),
   removeMachine: vi.fn(),
   order: [] as string[],
   known: {} as { machineCode?: string; earlierCodes?: string[] },
@@ -24,7 +25,9 @@ vi.mock('../../config/config-resources.js', () => ({
     getLocalConfig: async () => ({
       sshPrivateKey: 'key',
       ssh: {},
-      machines: { box: { ip: '1.2.3.4', user: 'u', port: 22 } },
+      machines: {
+        box: { ip: '1.2.3.4', user: 'u', port: 22, infra: { baseDomain: 'example.com' } },
+      },
     }),
     removeMachine: h.removeMachine,
     getCurrent: async () => ({ state: { machines: { box: h.known } } }),
@@ -40,7 +43,7 @@ vi.mock('../../machine/machine-connection.js', () => ({
 }));
 vi.mock('../../provision/infra-provision.js', () => ({
   pushInfraConfig: vi.fn(),
-  removeMachineDnsRecords: vi.fn(async () => 0),
+  removeMachineDnsRecords: h.removeDns,
 }));
 // The guard on foreign images has its own test (deprovision-images.test.ts); here every machine passes it.
 vi.mock('../../repo/orphan-repos.js', () => ({ assertImagesNamed: () => Promise.resolve() }));
@@ -89,6 +92,15 @@ describe('destroyCloudMachine frees the place in the plan', () => {
       body: {},
     });
     expect(h.warn).not.toHaveBeenCalled();
+  });
+
+  it('says that the DNS records may still be there when their removal was refused', async () => {
+    h.removeDns.mockRejectedValueOnce(new Error('Cloudflare refused the search'));
+    await destroyCloudMachine('box');
+    expect(h.warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/may still exist: Cloudflare refused the search/)
+    );
+    expect(h.removeMachine).toHaveBeenCalledExactlyOnceWith('box');
   });
 
   it('treats a 404 not-activated as done', async () => {

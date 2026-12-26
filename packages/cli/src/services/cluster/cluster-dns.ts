@@ -1,5 +1,6 @@
 /** The public DNS records of a cluster: published from its control node at creation, removed at teardown. */
 
+import { t } from '../../i18n/index.js';
 import type { ClusterConfig } from '../../types/index.js';
 import { resolveControlNode } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
@@ -45,7 +46,7 @@ export async function configureControlNodeDns(
       return;
     }
     await configService.setMachineInfra(controlNode, { baseDomain, publicIPv4: machine.ip });
-    await pushInfraConfig(controlNode, { debug: options.debug });
+    await pushInfraConfig(controlNode, { debug: options.debug, onRefusal: 'warn' });
     const local = await configService.getLocalConfig();
     const updated = await configService.getLocalMachine(controlNode);
     await ensureClusterDnsRecords(controlNode, clusterName, updated.infra ?? { baseDomain }, {
@@ -76,7 +77,9 @@ export async function removeControlNodeDns(
       cfDnsApiToken: local.cfDnsApiToken,
       cfDnsZoneId: local.cfDnsZoneId,
     });
-  } catch {
-    // DNS cleanup is best-effort.
+  } catch (error) {
+    // Best-effort, and said: the records may still be there.
+    const message = error instanceof Error ? error.message : String(error);
+    outputService.warn(t('commands.machine.deprovision.dnsCleanupFailed', { message }));
   }
 }
