@@ -788,8 +788,7 @@
       "cta": {
         "heading": "Prata med vårt team",
         "description": "Boka ett samtal och berätta vad du behöver. Vi skickar en anpassad offert inom två arbetsdagar. Har du en snävare tidsplan, säg det under samtalet så svarar vi rakt om vi hinner.",
-        "button": "Boka rådgivning",
-        "subtext": "De flesta rådgivningar genomförs inom 48 timmar"
+        "button": "Boka rådgivning"
       }
     },
     "pricing": {
@@ -3376,7 +3375,7 @@
         "heading": "Byggt för varje skede",
         "copy": "Börja med den nivå som passar i dag. De flesta team stannar där längre än de tror. Gå upp en nivå först när en långsam återställning faktiskt skulle kosta verksamheten något. Samma produkt hela vägen. Kör du Kubernetes? Hela kluster flyttas mellan maskiner på samma Ceph-lagring, med en kort uppmätt omkoppling.",
         "distribution": [
-          "Från Återställningsbedömning till Återställningsprogram: säkerhetskopiorna lagras på en andra plats. Ögonblicksbilder kan tas så ofta som var 5:e minut, om varje körning hinner bli klar i tid. Vi mäter detta med dina appar först. Vid ett fel kan ändringarna sedan den senaste ögonblicksbilden gå förlorade. Återställningsmål: 4 timmar från att du ringer. En särskild supportkontakt ingår.",
+          "Från Återställningsbedömning till Återställningsprogram: säkerhetskopiorna lagras på en andra plats. Ögonblicksbilder kan tas så ofta som var 5:e minut, om varje körning hinner bli klar i tid. Vi mäter detta med dina appar först. Vid ett fel kan ändringarna sedan den senaste ögonblicksbilden gå förlorade. Återställningsmål: 4 timmar kontorstid från att du ringer, eller 4 timmar, dag som natt, med support dygnet runt. Det sker efter bästa förmåga och är ingen garanti. En särskild supportkontakt ingår.",
           "Från Återställningsprogram till Återställningsavtal: återställningstiden avtalas med dig. Återställningen sker i en helt separat miljö som systemen i drift inte kommer åt, och praktisk hjälp finns när den behövs som mest."
         ]
       },
@@ -3398,7 +3397,7 @@
           },
           {
             "question": "Hur snabbt kan jag återhämta mig efter en katastrof?",
-            "answer": "Återställningstiden beror på uppdraget och på hur mycket data som ska tillbaka. Återställningsbedömning återställer till en ögonblicksbild från de senaste 24 timmarna. Återställningsprogram har ett återställningsmål på 4 timmar från att du ringer. För ett Återställningsavtal avtalas tiden med dig."
+            "answer": "Återställningstiden beror på uppdraget och på hur mycket data som ska tillbaka. Återställningsbedömning återställer till en ögonblicksbild från de senaste 24 timmarna. Återställningsprogram har ett återställningsmål på 4 timmar kontorstid från att du ringer, eller 4 timmar, dag som natt, med support dygnet runt. Det sker efter bästa förmåga och är ingen garanti. För ett Återställningsavtal avtalas tiden med dig."
           },
           {
             "question": "Testas och verifieras mina säkerhetskopior verkligen?",
@@ -3463,7 +3462,7 @@
           },
           "program": {
             "rpo": "Ändringar sedan den senaste ögonblicksbilden, så ofta som var 5:e minut om varje körning hinner bli klar i tid",
-            "rto": "Mål: 4 timmar från att du ringer",
+            "rto": "Mål: 4 timmar kontorstid från att du ringer, eller 4 timmar, dag som natt, med support dygnet runt",
             "auditLogs": "90 dagar, eller två år med en betald plan"
           },
           "retainer": {

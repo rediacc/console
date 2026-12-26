@@ -965,7 +965,7 @@
             "question": "O que está incluído no suporte?"
           },
           {
-            "answer": "Varia conforme o plano e a quantidade de dados a repor. Avaliação: um snapshot das últimas 24 horas. Programa: o objetivo são 4 horas a partir da sua chamada. Contrato: o tempo é acordado consigo.",
+            "answer": "Varia conforme o plano e a quantidade de dados a repor. Avaliação: um snapshot das últimas 24 horas. Programa: o objetivo são 4 horas úteis a partir da sua chamada, ou 4 horas de dia e de noite com apoio 24/7. É prestado com o melhor esforço possível, não é uma garantia. Contrato: o tempo é acordado consigo.",
             "question": "Com que rapidez recupero de um desastre?"
           },
           {
@@ -1014,7 +1014,7 @@
       "strategy": {
         "copy": "Comece com o plano que lhe serve hoje. A maioria das equipas fica nele mais tempo do que espera. Suba de plano apenas quando uma recuperação lenta tiver mesmo um custo para o negócio. Sempre o mesmo produto. Usa Kubernetes? Clusters inteiros mudam de máquina no mesmo armazenamento Ceph, com uma transição curta e medida.",
         "distribution": [
-          "Avaliação até Programa: backups num segundo local. Os snapshots podem ser feitos até a cada 5 minutos, se cada execução terminar a tempo. Primeiro medimos isso com as suas aplicações. Uma falha pode perder as alterações desde o último snapshot. Objetivo de recuperação: 4 horas a partir da sua chamada. Suporte dedicado incluído.",
+          "Avaliação até Programa: backups num segundo local. Os snapshots podem ser feitos até a cada 5 minutos, se cada execução terminar a tempo. Primeiro medimos isso com as suas aplicações. Uma falha pode perder as alterações desde o último snapshot. Objetivo de recuperação: 4 horas úteis a partir da sua chamada, ou 4 horas de dia e de noite com apoio 24/7. É prestado com o melhor esforço possível, não é uma garantia. Suporte dedicado incluído.",
           "Programa até Contrato: o tempo de recuperação é acordado consigo. Recuperação em ambiente totalmente isolado dos seus sistemas de produção. Suporte direto quando mais importa."
         ],
         "heading": "Para Cada Fase"
@@ -1046,7 +1046,7 @@
           "program": {
             "auditLogs": "90 dias, ou dois anos com um plano pago",
             "rpo": "Alterações desde o último snapshot, até a cada 5 minutos se cada execução terminar a tempo",
-            "rto": "Objetivo: 4 horas a partir da sua chamada"
+            "rto": "Objetivo: 4 horas úteis a partir da sua chamada, ou 4 horas de dia e de noite com apoio 24/7"
           },
           "retainer": {
             "auditLogs": "90 dias, ou dois anos com um plano pago",
@@ -3792,8 +3792,7 @@
       "cta": {
         "button": "Agendar Consulta",
         "description": "Agende uma chamada para discutir o que precisa. Enviaremos um orçamento personalizado em dois dias úteis. Se o seu prazo for mais apertado, diga na chamada e diremos se conseguimos cumprir.",
-        "heading": "Converse com a Nossa Equipa",
-        "subtext": "A maioria das consultas é concluída em 48 horas"
+        "heading": "Converse com a Nossa Equipa"
       },
       "hero": {
         "badge": "Disponível em todos os planos de subscrição",

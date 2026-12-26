@@ -788,8 +788,7 @@
       "cta": {
         "heading": "Razgovarajte s našim timom",
         "description": "Rezervirajte razgovor o tome što vam treba. Ponudu po mjeri poslat ćemo u roku od dva radna dana. Ako vam je rok kraći, recite to na razgovoru i otvoreno ćemo vam reći možemo li ga ispuniti.",
-        "button": "Zakažite konzultacije",
-        "subtext": "Većina konzultacija obavi se u roku od 48 sati"
+        "button": "Zakažite konzultacije"
       }
     },
     "pricing": {
@@ -3376,7 +3375,7 @@
         "heading": "Napravljeno za svaku fazu",
         "copy": "Počnite s razinom koja vam danas odgovara. Većina timova na njoj ostane dulje nego što očekuje. Prijeđite na višu tek kad bi spor oporavak tvrtku stvarno nešto koštao. Proizvod je cijelo vrijeme isti. Koristite Kubernetes? Cijeli se klasteri sele između strojeva na istoj Ceph pohrani, uz kratak, izmjeren prekid pri prebacivanju.",
         "distribution": [
-          "S paketa Recovery Assessment na Recovery Program: sigurnosne kopije čuvaju se na drugoj lokaciji. Snimke stanja mogu se izrađivati čak svakih 5 minuta, ako svako izvođenje završi na vrijeme. To prvo izmjerimo s vašim aplikacijama. Pri kvaru se mogu izgubiti promjene od zadnje snimke. Ciljano vrijeme oporavka: 4 sata od vašeg poziva. Uključena je namjenska kontakt osoba za podršku.",
+          "S paketa Recovery Assessment na Recovery Program: sigurnosne kopije čuvaju se na drugoj lokaciji. Snimke stanja mogu se izrađivati čak svakih 5 minuta, ako svako izvođenje završi na vrijeme. To prvo izmjerimo s vašim aplikacijama. Pri kvaru se mogu izgubiti promjene od zadnje snimke. Ciljano vrijeme oporavka: 4 radna sata od vašeg poziva ili 4 sata danju i noću uz podršku 24/7. To je najbolji mogući trud, a ne jamstvo. Uključena je namjenska kontakt osoba za podršku.",
           "S paketa Recovery Program na Recovery Retainer: vrijeme oporavka dogovara se s vama. Oporavak se odvija u potpuno odvojenom okruženju koje produkcijski sustavi ne mogu dotaknuti, a neposredna pomoć tu je kad je najvažnije."
         ]
       },
@@ -3398,7 +3397,7 @@
           },
           {
             "question": "Koliko se brzo mogu oporaviti od katastrofe?",
-            "answer": "Vrijeme oporavka ovisi o vrsti angažmana i o tome koliko se podataka mora obnoviti. Recovery Assessment obnavlja iz snimke stanja nastale u posljednja 24 sata. Recovery Program ima ciljano vrijeme oporavka od 4 sata od vašeg poziva. Za Recovery Retainer vrijeme se dogovara s vama."
+            "answer": "Vrijeme oporavka ovisi o vrsti angažmana i o tome koliko se podataka mora obnoviti. Recovery Assessment obnavlja iz snimke stanja nastale u posljednja 24 sata. Recovery Program ima ciljano vrijeme oporavka od 4 radna sata od vašeg poziva ili 4 sata danju i noću uz podršku 24/7. To je najbolji mogući trud, a ne jamstvo. Za Recovery Retainer vrijeme se dogovara s vama."
           },
           {
             "question": "Jesu li moje sigurnosne kopije doista testirane i provjerene?",
@@ -3463,7 +3462,7 @@
           },
           "program": {
             "rpo": "Promjene od zadnje snimke stanja, čak svakih 5 minuta, ako svako izvođenje završi na vrijeme",
-            "rto": "Cilj: 4 sata od vašeg poziva",
+            "rto": "Cilj: 4 radna sata od vašeg poziva ili 4 sata danju i noću uz podršku 24/7",
             "auditLogs": "90 dana ili dvije godine uz plaćeni paket"
           },
           "retainer": {

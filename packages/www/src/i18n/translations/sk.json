@@ -791,8 +791,7 @@
       "cta": {
         "heading": "Porozprávajte sa s naším tímom",
         "description": "Dohodnite si hovor a preberte, čo potrebujete. Cenovú ponuku na mieru pošleme do dvoch pracovných dní. Ak máte termín ešte kratší, povedzte to pri hovore a my vám otvorene povieme, či ho stihneme.",
-        "button": "Dohodnúť konzultáciu",
-        "subtext": "Väčšina konzultácií sa uskutoční do 48 hodín"
+        "button": "Dohodnúť konzultáciu"
       }
     },
     "pricing": {
@@ -3379,7 +3378,7 @@
         "heading": "Stavané pre každú fázu",
         "copy": "Začnite s úrovňou, ktorá vám vyhovuje dnes. Väčšina tímov na nej zostane dlhšie, než čaká. Vyššie prejdite, až keď by pomalá obnova firmu naozaj niečo stála. Po celý čas ide o ten istý produkt. Prevádzkujete Kubernetes? Celé klastre sa presúvajú medzi strojmi na tom istom úložisku Ceph, s krátkym nameraným prepnutím.",
         "distribution": [
-          "Z Posúdenia obnovy na Program obnovy: Zálohy sa ukladajú na druhom mieste. Snímky sa môžu vytvárať až každých 5 minút, ak sa každý beh skončí včas. Najprv to odmeriame s vašimi aplikáciami. Pri havárii sa môžu stratiť zmeny od poslednej snímky. Cieľ obnovy: 4 hodiny od vášho zavolania. Súčasťou je vyhradený kontakt podpory.",
+          "Z Posúdenia obnovy na Program obnovy: Zálohy sa ukladajú na druhom mieste. Snímky sa môžu vytvárať až každých 5 minút, ak sa každý beh skončí včas. Najprv to odmeriame s vašimi aplikáciami. Pri havárii sa môžu stratiť zmeny od poslednej snímky. Cieľ obnovy: 4 pracovné hodiny od vášho zavolania alebo 4 hodiny vo dne aj v noci s podporou 24/7. Ide o maximálnu snahu, nie o záruku. Súčasťou je vyhradený kontakt podpory.",
           "Z Programu obnovy na Paušál obnovy: Čas obnovy sa dohodne s vami. Obnova prebieha v úplne oddelenom prostredí, na ktoré ostré systémy nedosiahnu, a praktická pomoc je k dispozícii, keď je najdôležitejšia."
         ]
       },
@@ -3401,7 +3400,7 @@
           },
           {
             "question": "Ako rýchlo sa dokážem obnoviť po havárii?",
-            "answer": "Čas obnovy závisí od rozsahu spolupráce a od toho, koľko údajov treba vrátiť. Posúdenie obnovy obnovuje do stavu snímky z posledných 24 hodín. Program obnovy má cieľ obnovy 4 hodiny od vášho zavolania. Pri Paušále obnovy sa čas dohodne s vami."
+            "answer": "Čas obnovy závisí od rozsahu spolupráce a od toho, koľko údajov treba vrátiť. Posúdenie obnovy obnovuje do stavu snímky z posledných 24 hodín. Program obnovy má cieľ obnovy 4 pracovné hodiny od vášho zavolania alebo 4 hodiny vo dne aj v noci s podporou 24/7. Ide o maximálnu snahu, nie o záruku. Pri Paušále obnovy sa čas dohodne s vami."
           },
           {
             "question": "Sú moje zálohy naozaj testované a overené?",
@@ -3466,7 +3465,7 @@
           },
           "program": {
             "rpo": "Zmeny od poslednej snímky, až každých 5 minút, ak sa každý beh skončí včas",
-            "rto": "Cieľ: 4 hodiny od vášho zavolania",
+            "rto": "Cieľ: 4 pracovné hodiny od vášho zavolania alebo 4 hodiny vo dne aj v noci s podporou 24/7",
             "auditLogs": "90 dní alebo dva roky pri platenom balíku"
           },
           "retainer": {

@@ -788,8 +788,7 @@
       "cta": {
         "heading": "Talk to Our Team",
         "description": "Book a call to talk through what you need. We'll send a custom quote within two business days. If your timeline is tighter than that, say so on the call and we'll tell you straight whether we can hit it.",
-        "button": "Schedule Consultation",
-        "subtext": "Most consultations completed within 48 hours"
+        "button": "Schedule Consultation"
       }
     },
     "pricing": {
@@ -3374,7 +3373,7 @@
         "heading": "Built for every stage",
         "copy": "Start with the tier that fits today. Most teams stay there longer than they expect. Move up only when slow recovery would actually cost the business something. Same product throughout. Run Kubernetes? Whole clusters move between machines on the same Ceph storage, with a short measured cutover.",
         "distribution": [
-          "Recovery Assessment to Recovery Program: Backups are stored in a second location. Snapshots can run as often as every 5 minutes, if each run ends in time. We measure this with your apps first. A failure can lose the changes since the last snapshot. Recovery target: 4 hours from your call. A dedicated support contact is included.",
+          "Recovery Assessment to Recovery Program: Backups are stored in a second location. Snapshots can run as often as every 5 minutes, if each run ends in time. We measure this with your apps first. A failure can lose the changes since the last snapshot. Recovery target: 4 business hours from your call, or 4 hours day and night with 24/7 support. This is best effort, not a guarantee. A dedicated support contact is included.",
           "Recovery Program to Recovery Retainer: The recovery time is agreed with you. Recovery happens in a completely separate environment live systems cannot touch, and hands-on support is there when it matters most."
         ]
       },
@@ -3396,7 +3395,7 @@
           },
           {
             "question": "How fast can I recover from a disaster?",
-            "answer": "Recovery time depends on the engagement and on how much data has to come back. Recovery Assessment restores to a snapshot from the last 24 hours. Recovery Program has a recovery target of 4 hours from your call. For a Recovery Retainer, the time is agreed with you."
+            "answer": "Recovery time depends on the engagement and on how much data has to come back. Recovery Assessment restores to a snapshot from the last 24 hours. Recovery Program has a recovery target of 4 business hours from your call, or 4 hours day and night with 24/7 support. This is best effort, not a guarantee. For a Recovery Retainer, the time is agreed with you."
           },
           {
             "question": "Are my backups actually tested and verified?",
@@ -3461,7 +3460,7 @@
           },
           "program": {
             "rpo": "Changes since the last snapshot, as often as every 5 minutes if each run ends in time",
-            "rto": "Target: 4 hours from your call",
+            "rto": "Target: 4 business hours from your call, or 4 hours day and night with 24/7 support",
             "auditLogs": "90 days, or two years with a paid plan"
           },
           "retainer": {

@@ -241,12 +241,6 @@
   margin-bottom: var(--space-4);
 }
 
-.cta-subtext {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-
 /* Benefit Statistics */
 .benefit-stat {
   font-size: var(--font-size-base);

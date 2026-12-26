@@ -791,8 +791,7 @@
       "cta": {
         "heading": "Porozmawiaj z naszym zespołem",
         "description": "Umów rozmowę, żeby omówić swoje potrzeby. Indywidualną wycenę wyślemy w ciągu dwóch dni roboczych. Jeśli masz mniej czasu, powiedz o tym w rozmowie, a od razu powiemy, czy zdążymy.",
-        "button": "Umów konsultację",
-        "subtext": "Większość konsultacji odbywa się w ciągu 48 godzin"
+        "button": "Umów konsultację"
       }
     },
     "pricing": {
@@ -3381,7 +3380,7 @@
         "heading": "Na każdy etap",
         "copy": "Zacznij od poziomu, który pasuje dziś. Większość zespołów zostaje na nim dłużej, niż się spodziewa. Przejdź wyżej dopiero wtedy, gdy wolne odtwarzanie naprawdę kosztowałoby firmę. Przez cały czas ten sam produkt. Używasz platformy Kubernetes? Całe klastry przenoszą się między maszynami na tej samej pamięci Ceph, z krótkim, zmierzonym przełączeniem.",
         "distribution": [
-          "Od Recovery Assessment do Recovery Program: kopie są przechowywane w drugiej lokalizacji. Migawki mogą powstawać nawet co 5 minut, jeśli każdy przebieg kończy się na czas. Najpierw mierzymy to z twoimi aplikacjami. Awaria może oznaczać utratę zmian od ostatniej migawki. Docelowy czas odtworzenia: 4 godziny od twojego telefonu. W cenie dedykowana osoba do kontaktu w sprawach pomocy.",
+          "Od Recovery Assessment do Recovery Program: kopie są przechowywane w drugiej lokalizacji. Migawki mogą powstawać nawet co 5 minut, jeśli każdy przebieg kończy się na czas. Najpierw mierzymy to z twoimi aplikacjami. Awaria może oznaczać utratę zmian od ostatniej migawki. Docelowy czas odtworzenia: 4 godziny robocze od twojego telefonu lub 4 godziny w dzień i w nocy z pomocą 24/7. To działanie typu best effort, a nie gwarancja. W cenie dedykowana osoba do kontaktu w sprawach pomocy.",
           "Od Recovery Program do Recovery Retainer: czas odtworzenia jest z tobą uzgadniany. Odtwarzanie odbywa się w całkowicie oddzielnym środowisku, do którego działające systemy nie mają dostępu, a bezpośrednia pomoc jest wtedy, gdy liczy się najbardziej."
         ]
       },
@@ -3403,7 +3402,7 @@
           },
           {
             "question": "Jak szybko mogę odtworzyć systemy po awarii?",
-            "answer": "Czas odtworzenia zależy od rodzaju współpracy i od ilości danych, które trzeba odzyskać. Recovery Assessment przywraca do migawki z ostatnich 24 godzin. Recovery Program ma docelowy czas odtworzenia 4 godziny od twojego telefonu. W przypadku Recovery Retainer czas jest z tobą uzgadniany."
+            "answer": "Czas odtworzenia zależy od rodzaju współpracy i od ilości danych, które trzeba odzyskać. Recovery Assessment przywraca do migawki z ostatnich 24 godzin. Recovery Program ma docelowy czas odtworzenia 4 godziny robocze od twojego telefonu lub 4 godziny w dzień i w nocy z pomocą 24/7. To działanie typu best effort, a nie gwarancja. W przypadku Recovery Retainer czas jest z tobą uzgadniany."
           },
           {
             "question": "Czy moje kopie są naprawdę testowane i weryfikowane?",
@@ -3468,7 +3467,7 @@
           },
           "program": {
             "rpo": "Zmiany od ostatniej migawki, wykonywanej nawet co 5 minut, jeśli każdy przebieg kończy się na czas",
-            "rto": "Cel: 4 godziny od twojego telefonu",
+            "rto": "Cel: 4 godziny robocze od twojego telefonu lub 4 godziny w dzień i w nocy z pomocą 24/7",
             "auditLogs": "90 dni, a w planie płatnym dwa lata"
           },
           "retainer": {

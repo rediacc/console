@@ -791,8 +791,7 @@
       "cta": {
         "heading": "Runājiet ar mūsu komandu",
         "description": "Piesakiet sarunu, lai pārrunātu, kas jums vajadzīgs. Individuālu cenu piedāvājumu nosūtīsim divu darba dienu laikā. Ja jūsu termiņš ir īsāks, pasakiet to sarunā, un mēs atklāti atbildēsim, vai varam to izpildīt.",
-        "button": "Pieteikt konsultāciju",
-        "subtext": "Vairums konsultāciju ir pabeigtas 48 stundu laikā"
+        "button": "Pieteikt konsultāciju"
       }
     },
     "pricing": {
@@ -3379,7 +3378,7 @@
         "heading": "Radīts katram izaugsmes posmam",
         "copy": "Sāciet ar līmeni, kas der šodien. Vairums komandu tajā paliek ilgāk, nekā gaida. Pārejiet augstāk tikai tad, kad lēna atkopšana uzņēmumam patiešām kaut ko izmaksātu. Visu laiku tas pats produkts. Izmantojat Kubernetes? Veseli klasteri pārceļas starp ierīcēm tajā pašā Ceph krātuvē ar īsu, izmērītu pārslēgšanos.",
         "distribution": [
-          "No Recovery Assessment uz Recovery Program: rezerves kopijas glabā otrā vietā. Momentuzņēmumus var veidot pat ik pēc 5 minūtēm, ja katra palaišana beidzas laikā. Vispirms to izmērām ar jūsu lietotnēm. Atteices gadījumā var zust izmaiņas kopš pēdējā momentuzņēmuma. Atkopšanas mērķis: 4 stundas no jūsu zvana. Iekļauta jums norīkota atbalsta kontaktpersona.",
+          "No Recovery Assessment uz Recovery Program: rezerves kopijas glabā otrā vietā. Momentuzņēmumus var veidot pat ik pēc 5 minūtēm, ja katra palaišana beidzas laikā. Vispirms to izmērām ar jūsu lietotnēm. Atteices gadījumā var zust izmaiņas kopš pēdējā momentuzņēmuma. Atkopšanas mērķis: 4 darba stundas no jūsu zvana vai 4 stundas dienā un naktī ar 24/7 atbalstu. Mēs darām, cik labi iespējams, taču tā nav garantija. Iekļauta jums norīkota atbalsta kontaktpersona.",
           "No Recovery Program uz Recovery Retainer: par atkopšanas laiku vienojas ar jums. Atkopšana notiek pilnīgi atsevišķā vidē, kurai strādājošās sistēmas nevar piekļūt, un praktiska palīdzība ir pieejama tad, kad tā ir vissvarīgākā."
         ]
       },
@@ -3401,7 +3400,7 @@
           },
           {
             "question": "Cik ātri var atkopties pēc avārijas?",
-            "answer": "Atkopšanas laiks ir atkarīgs no sadarbības veida un no tā, cik daudz datu jāatgūst. Recovery Assessment atjauno līdz momentuzņēmumam no pēdējām 24 stundām. Recovery Program atkopšanas mērķis ir 4 stundas no jūsu zvana. Recovery Retainer gadījumā par laiku vienojas ar jums."
+            "answer": "Atkopšanas laiks ir atkarīgs no sadarbības veida un no tā, cik daudz datu jāatgūst. Recovery Assessment atjauno līdz momentuzņēmumam no pēdējām 24 stundām. Recovery Program atkopšanas mērķis ir 4 darba stundas no jūsu zvana vai 4 stundas dienā un naktī ar 24/7 atbalstu. Mēs darām, cik labi iespējams, taču tā nav garantija. Recovery Retainer gadījumā par laiku vienojas ar jums."
           },
           {
             "question": "Vai manas rezerves kopijas tiešām tiek testētas un pārbaudītas?",
@@ -3466,7 +3465,7 @@
           },
           "program": {
             "rpo": "Izmaiņas kopš pēdējā momentuzņēmuma, pat ik pēc 5 minūtēm, ja katra palaišana beidzas laikā",
-            "rto": "Mērķis: 4 stundas no jūsu zvana",
+            "rto": "Mērķis: 4 darba stundas no jūsu zvana vai 4 stundas dienā un naktī ar 24/7 atbalstu",
             "auditLogs": "90 dienas vai divi gadi maksas plānā"
           },
           "retainer": {

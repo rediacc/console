@@ -788,8 +788,7 @@
       "cta": {
         "heading": "Tal med vores team",
         "description": "Book et opkald for at gennemgå dit behov. Vi sender et skræddersyet tilbud inden for to arbejdsdage. Har du en strammere tidsplan, så sig det under opkaldet, og vi siger ærligt, om vi kan nå det.",
-        "button": "Book en konsultation",
-        "subtext": "De fleste konsultationer gennemføres inden for 48 timer"
+        "button": "Book en konsultation"
       }
     },
     "pricing": {
@@ -3376,7 +3375,7 @@
         "heading": "Bygget til alle faser",
         "copy": "Start med det niveau, der passer i dag. De fleste teams bliver der længere, end de regner med. Opgrader først, når langsom gendannelse faktisk ville koste virksomheden noget. Samme produkt hele vejen. Kører du Kubernetes? Hele klynger flyttes mellem maskiner på samme Ceph-lager, med en kort, målt omskiftning.",
         "distribution": [
-          "Fra Recovery Assessment til Recovery Program: Sikkerhedskopier gemmes på en ekstra placering. Snapshots kan køre så ofte som hvert 5. minut, hvis hver kørsel bliver færdig til tiden. Vi måler det med dine apps først. Ved et nedbrud kan ændringerne siden det seneste snapshot gå tabt. Gendannelsesmål: 4 timer fra dit opkald. En fast supportkontakt er inkluderet.",
+          "Fra Recovery Assessment til Recovery Program: Sikkerhedskopier gemmes på en ekstra placering. Snapshots kan køre så ofte som hvert 5. minut, hvis hver kørsel bliver færdig til tiden. Vi måler det med dine apps først. Ved et nedbrud kan ændringerne siden det seneste snapshot gå tabt. Gendannelsesmål: 4 timer i kontortiden fra dit opkald, eller 4 timer dag og nat med support 24/7. Det er efter bedste evne, ikke en garanti. En fast supportkontakt er inkluderet.",
           "Fra Recovery Program til Recovery Retainer: Gendannelsestiden aftales med dig. Gendannelsen sker i et helt adskilt miljø, som systemer i drift ikke kan røre, og der er praktisk hjælp, når det betyder mest."
         ]
       },
@@ -3398,7 +3397,7 @@
           },
           {
             "question": "Hvor hurtigt kan jeg komme i gang igen efter en katastrofe?",
-            "answer": "Gendannelsestiden afhænger af aftalen og af, hvor meget data der skal tilbage. Recovery Assessment gendanner til et snapshot fra de seneste 24 timer. Recovery Program har et gendannelsesmål på 4 timer fra dit opkald. For en Recovery Retainer aftales tiden med dig."
+            "answer": "Gendannelsestiden afhænger af aftalen og af, hvor meget data der skal tilbage. Recovery Assessment gendanner til et snapshot fra de seneste 24 timer. Recovery Program har et gendannelsesmål på 4 timer i kontortiden fra dit opkald, eller 4 timer dag og nat med support 24/7. Det er efter bedste evne, ikke en garanti. For en Recovery Retainer aftales tiden med dig."
           },
           {
             "question": "Bliver mine sikkerhedskopier faktisk testet og verificeret?",
@@ -3463,7 +3462,7 @@
           },
           "program": {
             "rpo": "Ændringer siden det seneste snapshot, så ofte som hvert 5. minut, hvis hver kørsel bliver færdig til tiden",
-            "rto": "Mål: 4 timer fra dit opkald",
+            "rto": "Mål: 4 timer i kontortiden fra dit opkald, eller 4 timer dag og nat med support 24/7",
             "auditLogs": "90 dage, eller to år med en betalt plan"
           },
           "retainer": {

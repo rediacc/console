@@ -965,7 +965,7 @@
             "question": "Mis on toe hulka kaasatud?"
           },
           {
-            "answer": "Taastamiseks kuluv aeg sõltub sinu paketist ja andmete hulgast. Taasteanalüüs taastab viimase 24 tunni hetktõmmise. Taasteprogrammi siht on 4 tundi sinu kõnest. Taastelepingu puhul lepime aja sinuga kokku.",
+            "answer": "Taastamiseks kuluv aeg sõltub sinu paketist ja andmete hulgast. Taasteanalüüs taastab viimase 24 tunni hetktõmmise. Taasteprogrammi siht on 4 tööaja tundi sinu kõnest või 24/7 toega 4 tundi nii päeval kui ka öösel. See on parim võimalik pingutus, mitte garantii. Taastelepingu puhul lepime aja sinuga kokku.",
             "question": "Kui kiiresti saan katastroofist taastuda?"
           },
           {
@@ -1014,7 +1014,7 @@
       "strategy": {
         "copy": "Alusta tasemest, mis sulle täna sobib. Enamik meeskondi jääb sinna kauemaks, kui arvab. Liigu kõrgemale alles siis, kui aeglane taastamine läheks ettevõttele päriselt midagi maksma. Toode on kõigil tasemetel sama. Kasutad Kubernetesi? Terved klastrid liiguvad masinate vahel samal Ceph-salvestusel, lühikese mõõdetud ümberlülitusega.",
         "distribution": [
-          "Taasteanalüüsist taasteprogrammi: varukoopiaid peetakse teises asukohas. Hetktõmmiseid saab teha kuni iga 5 minuti järel, kui iga käivitus jõuab õigeks ajaks lõpule. Mõõdame seda kõigepealt sinu rakendustega. Rikke korral võivad kaduda muudatused pärast viimast hetktõmmist. Taastamise siht: 4 tundi sinu kõnest. Kaasas on kindel tugikontakt.",
+          "Taasteanalüüsist taasteprogrammi: varukoopiaid peetakse teises asukohas. Hetktõmmiseid saab teha kuni iga 5 minuti järel, kui iga käivitus jõuab õigeks ajaks lõpule. Mõõdame seda kõigepealt sinu rakendustega. Rikke korral võivad kaduda muudatused pärast viimast hetktõmmist. Taastamise siht: 4 tööaja tundi sinu kõnest või 24/7 toega 4 tundi nii päeval kui ka öösel. See on parim võimalik pingutus, mitte garantii. Kaasas on kindel tugikontakt.",
           "Taasteprogrammist taastelepingusse: taastamise aja lepime sinuga kokku. Taastamine käib täiesti eraldi keskkonnas, millele su süsteemid ligi ei pääse, ja tugimeeskond on käepärast siis, kui sul seda kõige rohkem vaja on."
         ],
         "heading": "Ehitatud igale etapile"
@@ -1046,7 +1046,7 @@
           "program": {
             "auditLogs": "90 päeva, tasulise paketiga kaks aastat",
             "rpo": "Muudatused pärast viimast hetktõmmist, kuni iga 5 minuti järel, kui iga käivitus jõuab õigeks ajaks lõpule",
-            "rto": "Siht: 4 tundi sinu kõnest"
+            "rto": "Siht: 4 tööaja tundi sinu kõnest või 24/7 toega 4 tundi nii päeval kui ka öösel"
           },
           "retainer": {
             "auditLogs": "90 päeva, tasulise paketiga kaks aastat",
@@ -3786,8 +3786,7 @@
       "cta": {
         "button": "Planeeri konsultatsioon",
         "description": "Broneeri kõne ja räägi oma vajadustest. Saadame kohandatud hinnapakkumise kahe tööpäevaga. Kui sa kiirustled, ütle seda kõnel ja ütleme sulle ausalt, kas me seda jõuame teha.",
-        "heading": "Rääkige meie meeskonnaga",
-        "subtext": "Konsultatsioonid tavaliselt 48 tunni jooksul"
+        "heading": "Rääkige meie meeskonnaga"
       },
       "hero": {
         "badge": "Saadaval kõigile tellimuspaketitele",

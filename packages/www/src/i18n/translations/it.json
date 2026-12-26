@@ -986,7 +986,7 @@
             "question": "Che supporto ricevo?"
           },
           {
-            "answer": "Il tempo di ripristino dipende dal tuo piano e da quanti dati devono tornare. Con la Valutazione torni a uno snapshot delle ultime 24 ore. Con il Programma l'obiettivo è 4 ore dalla tua chiamata. Con il Contratto il tempo si concorda con te.",
+            "answer": "Il tempo di ripristino dipende dal tuo piano e da quanti dati devono tornare. Con la Valutazione torni a uno snapshot delle ultime 24 ore. Con il Programma l'obiettivo è 4 ore lavorative dalla tua chiamata, oppure 4 ore di giorno e di notte con l'assistenza 24/7. Lo facciamo al meglio delle possibilità, non è una garanzia. Con il Contratto il tempo si concorda con te.",
             "question": "Quanto tempo ci vuole per il ripristino?"
           },
           {
@@ -1035,7 +1035,7 @@
       "strategy": {
         "copy": "Inizia dal livello adatto a oggi. La maggior parte dei team ci resta più a lungo del previsto. Passa a un livello superiore solo quando un ripristino lento costerebbe davvero qualcosa all'azienda. Sempre lo stesso prodotto. Usi Kubernetes? Interi cluster si spostano tra macchine sullo stesso storage Ceph, con un cutover breve e misurato.",
         "distribution": [
-          "Da Valutazione di Ripristino a Programma di Ripristino: i backup si conservano in una seconda sede. Gli snapshot si possono fare fino a ogni 5 minuti, se ogni esecuzione finisce in tempo. Prima lo misuriamo con le tue app. Un guasto può far perdere le modifiche successive all'ultimo snapshot. Obiettivo di ripristino: 4 ore dalla tua chiamata. Supporto dedicato incluso.",
+          "Da Valutazione di Ripristino a Programma di Ripristino: i backup si conservano in una seconda sede. Gli snapshot si possono fare fino a ogni 5 minuti, se ogni esecuzione finisce in tempo. Prima lo misuriamo con le tue app. Un guasto può far perdere le modifiche successive all'ultimo snapshot. Obiettivo di ripristino: 4 ore lavorative dalla tua chiamata, oppure 4 ore di giorno e di notte con l'assistenza 24/7. Lo facciamo al meglio delle possibilità, non è una garanzia. Supporto dedicato incluso.",
           "Da Programma di Ripristino a Contratto di Ripristino: il tempo di ripristino si concorda con te. Il ripristino avviene in un ambiente separato che i tuoi sistemi non possono toccare, con supporto diretto quando conta davvero."
         ],
         "heading": "Progettato per ogni fase"
@@ -1067,7 +1067,7 @@
           "program": {
             "auditLogs": "90 giorni, o due anni con un piano a pagamento",
             "rpo": "Modifiche dall'ultimo snapshot, fino a ogni 5 minuti se ogni esecuzione finisce in tempo",
-            "rto": "Obiettivo: 4 ore dalla tua chiamata"
+            "rto": "Obiettivo: 4 ore lavorative dalla tua chiamata, oppure 4 ore di giorno e di notte con l'assistenza 24/7"
           },
           "retainer": {
             "auditLogs": "90 giorni, o due anni con un piano a pagamento",
@@ -3811,8 +3811,7 @@
       "cta": {
         "button": "Prenota una consulenza",
         "description": "Prenota una call per discutere cosa ti serve. Entro due giorni lavorativi, un preventivo personalizzato. Se i tempi sono stretti, dimmelo sulla call: ti dirò subito se riusciamo a rispettare i tuoi tempi.",
-        "heading": "Parla con il nostro team",
-        "subtext": "La maggior parte completate entro 48 ore"
+        "heading": "Parla con il nostro team"
       },
       "hero": {
         "badge": "Per tutti i piani di abbonamento",

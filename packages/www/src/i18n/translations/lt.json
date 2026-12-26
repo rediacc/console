@@ -791,8 +791,7 @@
       "cta": {
         "heading": "Pasikalbėkite su mūsų komanda",
         "description": "Užsirezervuokite pokalbį ir aptarkite, ko jums reikia. Individualų komercinį pasiūlymą atsiųsime per dvi darbo dienas. Jei terminai spaudžia labiau, pasakykite per pokalbį ir atvirai atsakysime, ar spėsime.",
-        "button": "Rezervuoti konsultaciją",
-        "subtext": "Dauguma konsultacijų įvyksta per 48 valandas"
+        "button": "Rezervuoti konsultaciją"
       }
     },
     "pricing": {
@@ -3377,7 +3376,7 @@
         "heading": "Sukurta kiekvienam etapui",
         "copy": "Pradėkite nuo šiandien tinkančio lygio. Dauguma komandų jame lieka ilgiau, nei tikisi. Aukštyn kilkite tik tada, kai lėtas atkūrimas verslui tikrai kažką kainuotų. Produktas visur tas pats. Naudojate Kubernetes? Ištisi klasteriai perkeliami tarp įrenginių toje pačioje Ceph duomenų saugykloje, su trumpu išmatuotu perjungimu.",
         "distribution": [
-          "Nuo atkūrimo įvertinimo prie atkūrimo programos: atsarginės kopijos saugomos antroje vietoje. Momentinės kopijos gali būti daromos net kas 5 minutes, jei kiekvienas vykdymas spėja baigtis laiku. Pirmiausia tai išmatuojame su jūsų programomis. Per gedimą galima prarasti pakeitimus nuo paskutinės kopijos. Atkūrimo tikslas: 4 valandos nuo jūsų skambučio. Įtrauktas paskirtas pagalbos kontaktas.",
+          "Nuo atkūrimo įvertinimo prie atkūrimo programos: atsarginės kopijos saugomos antroje vietoje. Momentinės kopijos gali būti daromos net kas 5 minutes, jei kiekvienas vykdymas spėja baigtis laiku. Pirmiausia tai išmatuojame su jūsų programomis. Per gedimą galima prarasti pakeitimus nuo paskutinės kopijos. Atkūrimo tikslas: 4 darbo valandos nuo jūsų skambučio arba 4 valandos dieną ir naktį su pagalba 24/7. Dedame visas pastangas, bet tai nėra garantija. Įtrauktas paskirtas pagalbos kontaktas.",
           "Nuo atkūrimo programos prie parengties sutarties: atkūrimo laikas suderinamas su jumis. Atkuriama visiškai atskiroje aplinkoje, kurios veikiančios sistemos negali paliesti, o kai svarbiausia, padedame tiesiogiai."
         ]
       },
@@ -3399,7 +3398,7 @@
           },
           {
             "question": "Kaip greitai galiu atsikurti po avarijos?",
-            "answer": "Atkūrimo laikas priklauso nuo paslaugos ir nuo to, kiek duomenų reikia sugrąžinti. Su atkūrimo įvertinimu atkuriama iš paskutinių 24 valandų momentinės kopijos. Atkūrimo programos tikslas yra 4 valandos nuo jūsų skambučio. Su atkūrimo parengties sutartimi laikas suderinamas su jumis."
+            "answer": "Atkūrimo laikas priklauso nuo paslaugos ir nuo to, kiek duomenų reikia sugrąžinti. Su atkūrimo įvertinimu atkuriama iš paskutinių 24 valandų momentinės kopijos. Atkūrimo programos tikslas yra 4 darbo valandos nuo jūsų skambučio arba 4 valandos dieną ir naktį su pagalba 24/7. Dedame visas pastangas, bet tai nėra garantija. Su atkūrimo parengties sutartimi laikas suderinamas su jumis."
           },
           {
             "question": "Ar mano atsarginės kopijos iš tiesų testuojamos ir tikrinamos?",
@@ -3464,7 +3463,7 @@
           },
           "program": {
             "rpo": "Pakeitimai nuo paskutinės momentinės kopijos, daromos net kas 5 minutes, jei kiekvienas vykdymas spėja baigtis laiku",
-            "rto": "Tikslas: 4 valandos nuo jūsų skambučio",
+            "rto": "Tikslas: 4 darbo valandos nuo jūsų skambučio arba 4 valandos dieną ir naktį su pagalba 24/7",
             "auditLogs": "90 dienų arba dveji metai su mokamu planu"
           },
           "retainer": {

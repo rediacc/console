@@ -791,8 +791,7 @@
       "cta": {
         "heading": "Bicara dengan Tim Kami",
         "description": "Jadwalkan panggilan untuk membahas kebutuhan Anda. Kami akan mengirim penawaran harga khusus dalam dua hari kerja. Jika tenggat Anda lebih ketat dari itu, sampaikan saat panggilan dan kami akan terus terang apakah kami dapat memenuhinya.",
-        "button": "Jadwalkan Konsultasi",
-        "subtext": "Sebagian besar konsultasi selesai dalam 48 jam"
+        "button": "Jadwalkan Konsultasi"
       }
     },
     "pricing": {
@@ -3379,7 +3378,7 @@
         "heading": "Dibuat untuk setiap tahap",
         "copy": "Mulailah dengan tingkat yang pas untuk saat ini. Kebanyakan tim bertahan di sana lebih lama dari perkiraan mereka. Naik tingkat hanya ketika pemulihan yang lambat benar-benar akan merugikan bisnis. Produknya tetap sama. Menjalankan Kubernetes? Seluruh klaster berpindah antarmesin pada penyimpanan Ceph yang sama, dengan peralihan singkat yang terukur.",
         "distribution": [
-          "Dari Recovery Assessment ke Recovery Program: cadangan disimpan di lokasi kedua. Snapshot dapat berjalan sesering setiap 5 menit, jika setiap proses selesai tepat waktu. Kami mengukurnya dulu dengan aplikasi Anda. Kegagalan dapat menghilangkan perubahan sejak snapshot terakhir. Target pemulihan: 4 jam sejak panggilan Anda. Termasuk kontak dukungan khusus.",
+          "Dari Recovery Assessment ke Recovery Program: cadangan disimpan di lokasi kedua. Snapshot dapat berjalan sesering setiap 5 menit, jika setiap proses selesai tepat waktu. Kami mengukurnya dulu dengan aplikasi Anda. Kegagalan dapat menghilangkan perubahan sejak snapshot terakhir. Target pemulihan: 4 jam kerja sejak panggilan Anda, atau 4 jam siang dan malam dengan dukungan 24/7. Ini adalah upaya terbaik (best effort), bukan jaminan. Termasuk kontak dukungan khusus.",
           "Dari Recovery Program ke Recovery Retainer: waktu pemulihan disepakati bersama Anda. Pemulihan dilakukan di lingkungan yang sepenuhnya terpisah dan tidak dapat disentuh sistem aktif, dan dukungan langsung tersedia saat paling dibutuhkan."
         ]
       },
@@ -3401,7 +3400,7 @@
           },
           {
             "question": "Seberapa cepat saya dapat pulih dari bencana?",
-            "answer": "Waktu pemulihan bergantung pada jenis kerja sama dan seberapa banyak data yang harus dikembalikan. Recovery Assessment memulihkan ke snapshot dari 24 jam terakhir. Recovery Program memiliki target pemulihan 4 jam sejak panggilan Anda. Untuk Recovery Retainer, waktunya disepakati bersama Anda."
+            "answer": "Waktu pemulihan bergantung pada jenis kerja sama dan seberapa banyak data yang harus dikembalikan. Recovery Assessment memulihkan ke snapshot dari 24 jam terakhir. Recovery Program memiliki target pemulihan 4 jam kerja sejak panggilan Anda, atau 4 jam siang dan malam dengan dukungan 24/7. Ini adalah upaya terbaik (best effort), bukan jaminan. Untuk Recovery Retainer, waktunya disepakati bersama Anda."
           },
           {
             "question": "Apakah cadangan saya benar-benar diuji dan diverifikasi?",
@@ -3466,7 +3465,7 @@
           },
           "program": {
             "rpo": "Perubahan sejak snapshot terakhir, sesering setiap 5 menit jika setiap proses selesai tepat waktu",
-            "rto": "Target: 4 jam sejak panggilan Anda",
+            "rto": "Target: 4 jam kerja sejak panggilan Anda, atau 4 jam siang dan malam dengan dukungan 24/7",
             "auditLogs": "90 hari, atau dua tahun dengan paket berbayar"
           },
           "retainer": {

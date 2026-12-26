@@ -791,8 +791,7 @@
       "cta": {
         "heading": "Discutați cu echipa noastră",
         "description": "Programați un apel ca să discutăm despre ce aveți nevoie. Trimitem o ofertă de preț personalizată în cel mult două zile lucrătoare. Dacă termenul dumneavoastră este mai strâns, spuneți-ne la apel și vă spunem direct dacă îl putem respecta.",
-        "button": "Programați o consultație",
-        "subtext": "Majoritatea consultațiilor se încheie în cel mult 48 de ore"
+        "button": "Programați o consultație"
       }
     },
     "pricing": {
@@ -3381,7 +3380,7 @@
         "heading": "Creat pentru fiecare etapă",
         "copy": "Începeți cu nivelul potrivit astăzi. Majoritatea echipelor rămân la el mai mult decât se așteaptă. Treceți mai sus doar când o recuperare lentă ar costa într-adevăr ceva afacerea. Același produs de la început la sfârșit. Rulați Kubernetes? Clustere întregi se mută între sisteme pe același spațiu de stocare Ceph, cu o comutare scurtă, măsurată.",
         "distribution": [
-          "De la Recovery Assessment la Recovery Program: backupurile se stochează într-o a doua locație. Instantaneele pot rula chiar și la fiecare 5 minute, dacă fiecare rulare se termină la timp. Măsurăm mai întâi acest lucru cu aplicațiile dumneavoastră. La o defecțiune se pot pierde modificările de după ultimul instantaneu. Ținta de recuperare: 4 ore de la apelul dumneavoastră. Este inclus un contact dedicat de asistență.",
+          "De la Recovery Assessment la Recovery Program: backupurile se stochează într-o a doua locație. Instantaneele pot rula chiar și la fiecare 5 minute, dacă fiecare rulare se termină la timp. Măsurăm mai întâi acest lucru cu aplicațiile dumneavoastră. La o defecțiune se pot pierde modificările de după ultimul instantaneu. Ținta de recuperare: 4 ore din programul de lucru de la apelul dumneavoastră sau 4 ore zi și noapte cu asistență 24/7. Este pe baza celor mai bune eforturi, nu o garanție. Este inclus un contact dedicat de asistență.",
           "De la Recovery Program la Recovery Retainer: timpul de recuperare se convine cu dumneavoastră. Recuperarea are loc într-un mediu complet separat, la care sistemele live nu au acces, iar asistența directă este acolo când contează cel mai mult."
         ]
       },
@@ -3403,7 +3402,7 @@
           },
           {
             "question": "Cât de repede pot recupera după un dezastru?",
-            "answer": "Timpul de recuperare depinde de colaborare și de cantitatea de date care trebuie adusă înapoi. Recovery Assessment restaurează la un instantaneu din ultimele 24 de ore. Recovery Program are o țintă de recuperare de 4 ore de la apelul dumneavoastră. Pentru Recovery Retainer, timpul se convine cu dumneavoastră."
+            "answer": "Timpul de recuperare depinde de colaborare și de cantitatea de date care trebuie adusă înapoi. Recovery Assessment restaurează la un instantaneu din ultimele 24 de ore. Recovery Program are o țintă de recuperare de 4 ore din programul de lucru de la apelul dumneavoastră sau 4 ore zi și noapte cu asistență 24/7. Este pe baza celor mai bune eforturi, nu o garanție. Pentru Recovery Retainer, timpul se convine cu dumneavoastră."
           },
           {
             "question": "Backupurile mele sunt cu adevărat testate și verificate?",
@@ -3468,7 +3467,7 @@
           },
           "program": {
             "rpo": "Modificările de după ultimul instantaneu, făcut chiar și la fiecare 5 minute dacă fiecare rulare se termină la timp",
-            "rto": "Țintă: 4 ore de la apelul dumneavoastră",
+            "rto": "Țintă: 4 ore din programul de lucru de la apelul dumneavoastră sau 4 ore zi și noapte cu asistență 24/7",
             "auditLogs": "90 de zile sau doi ani cu un plan plătit"
           },
           "retainer": {

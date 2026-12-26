@@ -788,8 +788,7 @@
       "cta": {
         "heading": "Pogovorite se z našo ekipo",
         "description": "Rezervirajte klic in se pogovorimo, kaj potrebujete. Ponudbo po meri pošljemo v dveh delovnih dneh. Če je vaš rok krajši, to povejte med klicem in odkrito vam povemo, ali ga lahko ujamemo.",
-        "button": "Naroči posvet",
-        "subtext": "Večina posvetov je opravljena v 48 urah"
+        "button": "Naroči posvet"
       }
     },
     "pricing": {
@@ -3376,7 +3375,7 @@
         "heading": "Narejeno za vsako stopnjo",
         "copy": "Začnite z ravnjo, ki ustreza današnjim potrebam. Večina ekip na njej ostane dlje, kot pričakuje. Višje preidite šele, ko bi počasna obnovitev podjetje res kaj stala. Izdelek je ves čas isti. Uporabljate Kubernetes? Cele gruče se selijo med stroji na isti shrambi Ceph, s kratkim izmerjenim preklopom.",
         "distribution": [
-          "Od Recovery Assessment do Recovery Program: varnostne kopije so shranjene na drugi lokaciji. Posnetki stanja lahko nastajajo najpogosteje vsakih 5 minut, če se vsak zagon konča pravočasno. To najprej izmerimo z vašimi aplikacijami. Ob izpadu se lahko izgubijo spremembe od zadnjega posnetka. Ciljni čas obnovitve: 4 ure od vašega klica. Vključen je namenski kontakt za podporo.",
+          "Od Recovery Assessment do Recovery Program: varnostne kopije so shranjene na drugi lokaciji. Posnetki stanja lahko nastajajo najpogosteje vsakih 5 minut, če se vsak zagon konča pravočasno. To najprej izmerimo z vašimi aplikacijami. Ob izpadu se lahko izgubijo spremembe od zadnjega posnetka. Ciljni čas obnovitve: 4 poslovne ure od vašega klica ali 4 ure podnevi in ponoči s podporo 24/7. Za to si prizadevamo po najboljših močeh, to ni jamstvo. Vključen je namenski kontakt za podporo.",
           "Od Recovery Program do Recovery Retainer: čas obnovitve se dogovori z vami. Obnovitev poteka v povsem ločenem okolju, do katerega delujoči sistemi ne morejo, praktična podpora pa je na voljo, ko je najbolj pomembna."
         ]
       },
@@ -3398,7 +3397,7 @@
           },
           {
             "question": "Kako hitro lahko obnovim sisteme po katastrofi?",
-            "answer": "Čas obnovitve je odvisen od vrste sodelovanja in od tega, koliko podatkov je treba vrniti. Recovery Assessment obnovi stanje iz posnetka zadnjih 24 ur. Recovery Program ima ciljni čas obnovitve 4 ure od vašega klica. Pri Recovery Retainer se čas dogovori z vami."
+            "answer": "Čas obnovitve je odvisen od vrste sodelovanja in od tega, koliko podatkov je treba vrniti. Recovery Assessment obnovi stanje iz posnetka zadnjih 24 ur. Recovery Program ima ciljni čas obnovitve 4 poslovne ure od vašega klica ali 4 ure podnevi in ponoči s podporo 24/7. Za to si prizadevamo po najboljših močeh, to ni jamstvo. Pri Recovery Retainer se čas dogovori z vami."
           },
           {
             "question": "Ali so moje varnostne kopije res preizkušene in preverjene?",
@@ -3463,7 +3462,7 @@
           },
           "program": {
             "rpo": "Spremembe od zadnjega posnetka stanja; posnetki najpogosteje vsakih 5 minut, če se vsak zagon konča pravočasno",
-            "rto": "Cilj: 4 ure od vašega klica",
+            "rto": "Cilj: 4 poslovne ure od vašega klica ali 4 ure podnevi in ponoči s podporo 24/7",
             "auditLogs": "90 dni ali dve leti s plačljivim paketom"
           },
           "retainer": {

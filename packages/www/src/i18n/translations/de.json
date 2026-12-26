@@ -986,7 +986,7 @@
             "question": "Was ist im Support enthalten?"
           },
           {
-            "answer": "Je nach Tarif und Datenmenge. Recovery-Analyse stellt einen Snapshot der letzten 24 Stunden wieder her. Recovery-Programm: Ziel sind 4 Stunden ab Ihrem Anruf. Beim Recovery-Retainer vereinbaren wir die Zeit mit Ihnen.",
+            "answer": "Je nach Tarif und Datenmenge. Recovery-Analyse stellt einen Snapshot der letzten 24 Stunden wieder her. Recovery-Programm: Ziel sind 4 Stunden innerhalb der Geschäftszeiten ab Ihrem Anruf, oder 4 Stunden bei Tag und Nacht mit Support 24/7. Das geschieht nach bestem Bemühen und ist keine Garantie. Beim Recovery-Retainer vereinbaren wir die Zeit mit Ihnen.",
             "question": "Wie schnell kann ich mich von einer Katastrophe erholen?"
           },
           {
@@ -1035,7 +1035,7 @@
       "strategy": {
         "copy": "Beginnen Sie mit der Stufe, die heute passt. Die meisten Teams bleiben dort länger als erwartet. Wechseln Sie erst nach oben, wenn langsame Wiederherstellung das Unternehmen wirklich etwas kosten würde. Durchgehend dasselbe Produkt. Sie nutzen Kubernetes? Ganze Cluster wechseln zwischen Maschinen im selben Ceph-Speicher, mit kurzer, gemessener Umschaltung.",
         "distribution": [
-          "Recovery-Analyse bis Recovery-Programm: Backups am zweiten Standort. Snapshots sind bis zu alle 5 Minuten möglich, wenn jeder Lauf rechtzeitig endet. Wir messen das zuerst mit Ihren Apps. Bei einem Ausfall können die Änderungen seit dem letzten Snapshot verloren gehen. Wiederherstellungsziel: 4 Stunden ab Ihrem Anruf. Support-Kontakt dabei.",
+          "Recovery-Analyse bis Recovery-Programm: Backups am zweiten Standort. Snapshots sind bis zu alle 5 Minuten möglich, wenn jeder Lauf rechtzeitig endet. Wir messen das zuerst mit Ihren Apps. Bei einem Ausfall können die Änderungen seit dem letzten Snapshot verloren gehen. Wiederherstellungsziel: 4 Stunden innerhalb der Geschäftszeiten ab Ihrem Anruf, oder 4 Stunden bei Tag und Nacht mit Support 24/7. Das geschieht nach bestem Bemühen und ist keine Garantie. Support-Kontakt dabei.",
           "Recovery-Programm bis Recovery-Retainer: Die Wiederherstellungszeit vereinbaren wir mit Ihnen. Recovery in isolierter Umgebung, Live-Systeme unberührt. Support, wenn's zählt."
         ],
         "heading": "Für jede Betriebsphase"
@@ -1067,7 +1067,7 @@
           "program": {
             "auditLogs": "90 Tage, mit kostenpflichtigem Tarif zwei Jahre",
             "rpo": "Änderungen seit dem letzten Snapshot, bis zu alle 5 Minuten, wenn jeder Lauf rechtzeitig endet",
-            "rto": "Ziel: 4 Stunden ab Ihrem Anruf"
+            "rto": "Ziel: 4 Stunden innerhalb der Geschäftszeiten ab Ihrem Anruf, oder 4 Stunden bei Tag und Nacht mit Support 24/7"
           },
           "retainer": {
             "auditLogs": "90 Tage, mit kostenpflichtigem Tarif zwei Jahre",
@@ -3811,8 +3811,7 @@
       "cta": {
         "button": "Jetzt Termin buchen",
         "description": "Vereinbaren Sie einen Termin. Ihr maßgeschneidertes Preisangebot erhalten Sie innerhalb von zwei Arbeitstagen. Falls es schneller gehen muss – sagen Sie Bescheid, wir sagen Ihnen ehrlich, ob wir das schaffen.",
-        "heading": "Sprechen Sie mit unserem Team",
-        "subtext": "Beratungstermine meist innerhalb von 48 Stunden"
+        "heading": "Sprechen Sie mit unserem Team"
       },
       "hero": {
         "badge": "Für alle Abonnementstufen verfügbar",

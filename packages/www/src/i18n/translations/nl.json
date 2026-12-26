@@ -788,8 +788,7 @@
       "cta": {
         "heading": "Praat met ons team",
         "description": "Plan een gesprek om te bespreken wat u nodig heeft. We sturen binnen twee werkdagen een offerte op maat. Heeft u minder tijd, zeg het dan tijdens het gesprek; dan zeggen we u eerlijk of we het halen.",
-        "button": "Adviesgesprek plannen",
-        "subtext": "De meeste adviesgesprekken zijn binnen 48 uur afgerond"
+        "button": "Adviesgesprek plannen"
       }
     },
     "pricing": {
@@ -3378,7 +3377,7 @@
         "heading": "Gemaakt voor elke fase",
         "copy": "Begin met het niveau dat nu past. De meeste teams blijven daar langer dan ze verwachten. Kies pas een hoger niveau wanneer traag herstel het bedrijf echt iets zou kosten. Het blijft hetzelfde product. Draait u Kubernetes? Hele clusters verhuizen tussen machines op dezelfde Ceph-opslag, met een korte, gemeten omschakeling.",
         "distribution": [
-          "Van Recovery Assessment naar Recovery Program: back-ups worden op een tweede locatie bewaard. Snapshots kunnen elke 5 minuten lopen, als elke run op tijd klaar is. Dat meten we eerst met uw apps. Bij een storing kunnen de wijzigingen sinds de laatste snapshot verloren gaan. Hersteldoel: 4 uur vanaf uw telefoontje. Een vaste contactpersoon voor ondersteuning is inbegrepen.",
+          "Van Recovery Assessment naar Recovery Program: back-ups worden op een tweede locatie bewaard. Snapshots kunnen elke 5 minuten lopen, als elke run op tijd klaar is. Dat meten we eerst met uw apps. Bij een storing kunnen de wijzigingen sinds de laatste snapshot verloren gaan. Hersteldoel: 4 kantooruren vanaf uw telefoontje, of 4 uur, dag en nacht, met 24/7-ondersteuning. Dit is op basis van best effort, geen garantie. Een vaste contactpersoon voor ondersteuning is inbegrepen.",
           "Van Recovery Program naar Recovery Retainer: de hersteltijd wordt met u afgesproken. Het herstel gebeurt in een volledig gescheiden omgeving waar live systemen niet bij kunnen, en er is directe hulp wanneer die het hardst nodig is."
         ]
       },
@@ -3400,7 +3399,7 @@
           },
           {
             "question": "Hoe snel kan ik herstellen na een ramp?",
-            "answer": "De hersteltijd hangt af van de dienstverlening en van de hoeveelheid gegevens die terug moet komen. Recovery Assessment herstelt naar een snapshot van de afgelopen 24 uur. Recovery Program heeft een hersteldoel van 4 uur vanaf uw telefoontje. Bij een Recovery Retainer wordt de tijd met u afgesproken."
+            "answer": "De hersteltijd hangt af van de dienstverlening en van de hoeveelheid gegevens die terug moet komen. Recovery Assessment herstelt naar een snapshot van de afgelopen 24 uur. Recovery Program heeft een hersteldoel van 4 kantooruren vanaf uw telefoontje, of 4 uur, dag en nacht, met 24/7-ondersteuning. Dit is op basis van best effort, geen garantie. Bij een Recovery Retainer wordt de tijd met u afgesproken."
           },
           {
             "question": "Worden mijn back-ups echt getest en geverifieerd?",
@@ -3465,7 +3464,7 @@
           },
           "program": {
             "rpo": "Wijzigingen sinds de laatste snapshot, mogelijk elke 5 minuten als elke run op tijd klaar is",
-            "rto": "Doel: 4 uur vanaf uw telefoontje",
+            "rto": "Doel: 4 kantooruren vanaf uw telefoontje, of 4 uur, dag en nacht, met 24/7-ondersteuning",
             "auditLogs": "90 dagen, of twee jaar bij een betaald abonnement"
           },
           "retainer": {

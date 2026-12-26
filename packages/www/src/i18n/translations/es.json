@@ -986,7 +986,7 @@
             "question": "¿Qué incluye el soporte?"
           },
           {
-            "answer": "Depende de tu plan y de cuántos datos haya que recuperar. Evaluación: vuelves a una instantánea de las últimas 24 horas. Programa: el objetivo son 4 horas desde tu llamada. Contrato: acordamos el tiempo contigo.",
+            "answer": "Depende de tu plan y de cuántos datos haya que recuperar. Evaluación: vuelves a una instantánea de las últimas 24 horas. Programa: el objetivo son 4 horas hábiles desde tu llamada, o 4 horas de día y de noche con soporte 24/7. Es con el máximo esfuerzo, sin garantía. Contrato: acordamos el tiempo contigo.",
             "question": "¿Qué tan rápido puedo recuperarme de un desastre?"
           },
           {
@@ -1035,7 +1035,7 @@
       "strategy": {
         "copy": "Empieza por el nivel que te encaje hoy. La mayoría de equipos se queda en él más tiempo del que piensa. Sube solo cuando una recuperación lenta le cueste algo de verdad al negocio. Mismo producto en todo. ¿Usas Kubernetes? Clústeres enteros se mueven entre máquinas del mismo almacenamiento Ceph, con un cambio breve y medido.",
         "distribution": [
-          "De Evaluación a Programa: copias en otra ubicación. Las instantáneas pueden hacerse hasta cada 5 minutos, si cada ejecución termina a tiempo. Primero lo medimos con tus apps. Un fallo puede perder los cambios desde la última instantánea. Objetivo de recuperación: 4 horas desde tu llamada. Soporte dedicado incluido.",
+          "De Evaluación a Programa: copias en otra ubicación. Las instantáneas pueden hacerse hasta cada 5 minutos, si cada ejecución termina a tiempo. Primero lo medimos con tus apps. Un fallo puede perder los cambios desde la última instantánea. Objetivo de recuperación: 4 horas hábiles desde tu llamada, o 4 horas de día y de noche con soporte 24/7. Es con el máximo esfuerzo, sin garantía. Soporte dedicado incluido.",
           "De Programa a Contrato: acordamos contigo el tiempo de recuperación. La recuperación ocurre en un entorno aparte, donde tu producción no llega. Soporte directo cuando más importa."
         ],
         "heading": "Diseñado para cada etapa"
@@ -1067,7 +1067,7 @@
           "program": {
             "auditLogs": "90 días, o dos años con un plan de pago",
             "rpo": "Cambios desde la última instantánea, hasta cada 5 minutos si cada ejecución termina a tiempo",
-            "rto": "Objetivo: 4 horas desde tu llamada"
+            "rto": "Objetivo: 4 horas hábiles desde tu llamada, o 4 horas de día y de noche con soporte 24/7"
           },
           "retainer": {
             "auditLogs": "90 días, o dos años con un plan de pago",
@@ -3807,8 +3807,7 @@
       "cta": {
         "button": "Agendar consulta",
         "description": "Agenda una llamada para hablar de qué necesitas. Te enviamos una cotización personalizada en dos días hábiles. Si tu plazo es más ajustado, cuéntanoslo en la llamada y te diremos sin rodeos si podemos cumplirlo.",
-        "heading": "Habla con nuestro equipo",
-        "subtext": "Respuesta en 48 horas para la mayoría"
+        "heading": "Habla con nuestro equipo"
       },
       "hero": {
         "badge": "Disponible en todos los planes",

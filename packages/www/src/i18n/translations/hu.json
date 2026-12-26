@@ -791,8 +791,7 @@
       "cta": {
         "heading": "Beszéljen csapatunkkal",
         "description": "Foglaljon időpontot, hogy átbeszéljük, mire van szüksége. Két munkanapon belül egyedi árajánlatot küldünk. Ha ennél szorosabb a határidő, jelezze a beszélgetésen, és őszintén megmondjuk, tudjuk-e tartani.",
-        "button": "Konzultáció egyeztetése",
-        "subtext": "A legtöbb konzultáció 48 órán belül lezajlik"
+        "button": "Konzultáció egyeztetése"
       }
     },
     "pricing": {
@@ -3381,7 +3380,7 @@
         "heading": "Minden szakaszhoz",
         "copy": "Kezdje azzal a szinttel, amely ma megfelel. A legtöbb csapat tovább marad ott, mint gondolná. Csak akkor váltson magasabbra, ha a lassú helyreállítás ténylegesen pénzbe kerülne a vállalkozásnak. Végig ugyanaz a termék. Kubernetes környezetet futtat? Teljes fürtök költöztethetők gépek között ugyanazon a Ceph tárhelyen, rövid, mért átállással.",
         "distribution": [
-          "A Helyreállítási felmérésről a Helyreállítási programra váltva: a mentések egy második helyen tárolódnak. Pillanatképek akár 5 percenként készülhetnek, ha minden futás időben befejeződik. Ezt először az Ön alkalmazásaival mérjük meg. Hiba esetén az utolsó pillanatkép óta történt változások elveszhetnek. Helyreállítási cél: a hívásától számított 4 óra. Kijelölt támogatási kapcsolattartó is jár hozzá.",
+          "A Helyreállítási felmérésről a Helyreállítási programra váltva: a mentések egy második helyen tárolódnak. Pillanatképek akár 5 percenként készülhetnek, ha minden futás időben befejeződik. Ezt először az Ön alkalmazásaival mérjük meg. Hiba esetén az utolsó pillanatkép óta történt változások elveszhetnek. Helyreállítási cél: a hívásától számított 4 munkaóra, illetve 24/7 támogatással éjjel-nappal 4 óra. Erre a lehető legjobb tudásunk szerint törekszünk, de nem garancia. Kijelölt támogatási kapcsolattartó is jár hozzá.",
           "A Helyreállítási programról a Helyreállítási készenlétre váltva: a helyreállítási időt Önnel egyeztetjük. A helyreállítás teljesen elkülönített környezetben történik, amelyhez az éles rendszerek nem férnek hozzá, és közvetlen, gyakorlati segítséget kap, amikor a legfontosabb."
         ]
       },
@@ -3403,7 +3402,7 @@
           },
           {
             "question": "Milyen gyorsan állhatok helyre egy katasztrófa után?",
-            "answer": "A helyreállítás ideje a megbízástól és a visszahozandó adatmennyiségtől függ. A Helyreállítási felmérés az elmúlt 24 órából származó pillanatképre állít vissza. A Helyreállítási program helyreállítási célja a hívásától számított 4 óra. Helyreállítási készenlét esetén az időt Önnel egyeztetjük."
+            "answer": "A helyreállítás ideje a megbízástól és a visszahozandó adatmennyiségtől függ. A Helyreállítási felmérés az elmúlt 24 órából származó pillanatképre állít vissza. A Helyreállítási program helyreállítási célja a hívásától számított 4 munkaóra, illetve 24/7 támogatással éjjel-nappal 4 óra. Erre a lehető legjobb tudásunk szerint törekszünk, de nem garancia. Helyreállítási készenlét esetén az időt Önnel egyeztetjük."
           },
           {
             "question": "Valóban tesztelik és ellenőrzik a mentéseimet?",
@@ -3468,7 +3467,7 @@
           },
           "program": {
             "rpo": "Az utolsó pillanatkép óta történt változások, akár 5 perces gyakorisággal, ha minden futás időben befejeződik",
-            "rto": "Cél: a hívásától számított 4 óra",
+            "rto": "Cél: a hívásától számított 4 munkaóra, illetve 24/7 támogatással éjjel-nappal 4 óra",
             "auditLogs": "90 nap, fizetős csomaggal két év"
           },
           "retainer": {

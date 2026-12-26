@@ -965,7 +965,7 @@
             "question": "Desteğe neler dahildir?"
           },
           {
-            "answer": "Kurtarma süresi seçtiğiniz plana ve geri gelecek veri miktarına bağlı. Değerlendirme, son 24 saatteki bir anlık görüntüye dönüş sağlar. Programın hedefi aramanızdan itibaren 4 saattir. Retainer'da süre sizinle birlikte belirlenir.",
+            "answer": "Kurtarma süresi seçtiğiniz plana ve geri gelecek veri miktarına bağlı. Değerlendirme, son 24 saatteki bir anlık görüntüye dönüş sağlar. Programın hedefi aramanızdan itibaren 4 iş saati veya 7/24 destekle gece gündüz 4 saattir. Bu en iyi çaba esasıyla yapılır, garanti değildir. Retainer'da süre sizinle birlikte belirlenir.",
             "question": "Bir felaketten ne kadar hızlı kurtulabilirim?"
           },
           {
@@ -1014,7 +1014,7 @@
       "strategy": {
         "copy": "Bugün size uyan kademeyle başlayın. Çoğu ekip o kademede tahmin ettiğinden daha uzun kalır. Bir üst kademeye ancak yavaş kurtarmanın işletmeye gerçekten bir maliyeti olacaksa geçin. Baştan sona aynı ürün. Kubernetes mi çalıştırıyorsunuz? Bütün cluster'lar, aynı Ceph depolaması üzerindeki makineler arasında kısa ve ölçülmüş bir geçiş süresiyle taşınır.",
         "distribution": [
-          "Değerlendirmeden Programa: Yedekler ikinci bir konumda tutulur. Her çalıştırma zamanında biterse anlık görüntüler en sık 5 dakikada bir alınabilir. Bunu önce uygulamalarınızla ölçeriz. Bir arızada son anlık görüntüden sonraki değişiklikler kaybolabilir. Kurtarma hedefi: aramanızdan itibaren 4 saat. Özel bir destek iletişim görevlisi dahil.",
+          "Değerlendirmeden Programa: Yedekler ikinci bir konumda tutulur. Her çalıştırma zamanında biterse anlık görüntüler en sık 5 dakikada bir alınabilir. Bunu önce uygulamalarınızla ölçeriz. Bir arızada son anlık görüntüden sonraki değişiklikler kaybolabilir. Kurtarma hedefi: aramanızdan itibaren 4 iş saati veya 7/24 destekle gece gündüz 4 saat. Bu en iyi çaba esasıyla yapılır, garanti değildir. Özel bir destek iletişim görevlisi dahil.",
           "Programdan Retainer'a: Kurtarma süresi sizinle birlikte belirlenir. Kurtarma, canlı sistemlerinizin dokunamayacağı tamamen izole bir ortamda yapılır; en kritik anlarda birebir destek yanınızda."
         ],
         "heading": "Her Aşama İçin Tasarlandı"
@@ -1046,7 +1046,7 @@
           "program": {
             "auditLogs": "90 gün, ücretli planda ise iki yıl",
             "rpo": "Son anlık görüntüden sonraki değişiklikler, her çalıştırma zamanında biterse en sık 5 dakikada bir",
-            "rto": "Hedef: aramanızdan itibaren 4 saat"
+            "rto": "Hedef: aramanızdan itibaren 4 iş saati veya 7/24 destekle gece gündüz 4 saat"
           },
           "retainer": {
             "auditLogs": "90 gün, ücretli planda ise iki yıl",
@@ -3786,8 +3786,7 @@
       "cta": {
         "button": "Danışmanlık Planla",
         "description": "Bir danışma ayırlayın ve ihtiyaçlarınızı anlatın. Özel bir teklif göndereceğiz – iki iş günü içinde. Zamanınız daha sıkıysa çağrıda söyleyin, yetiştirip yetiştiremeyeceğimizi açıkça söyleriz.",
-        "heading": "Takımımızla Konuşun",
-        "subtext": "Çoğu danışmanlık 48 saat içinde tamamlanır"
+        "heading": "Takımımızla Konuşun"
       },
       "hero": {
         "badge": "Tüm abonelik katmanları için kullanılabilir",

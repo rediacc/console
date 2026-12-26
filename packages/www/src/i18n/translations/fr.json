@@ -986,7 +986,7 @@
             "question": "Qu'y a-t-il dans l'assistance ?"
           },
           {
-            "answer": "Ça dépend du plan et du volume de données à restaurer. L'Évaluation vous ramène à un instantané des dernières 24 heures. Le Programme vise 4 heures à compter de votre appel. Pour le Contrat, le délai est convenu avec vous.",
+            "answer": "Ça dépend du plan et du volume de données à restaurer. L'Évaluation vous ramène à un instantané des dernières 24 heures. Le Programme vise 4 heures ouvrées à compter de votre appel, ou 4 heures de jour comme de nuit avec l'assistance 24/7. Nous faisons de notre mieux, ce n'est pas une garantie. Pour le Contrat, le délai est convenu avec vous.",
             "question": "Quelle est la vitesse de reprise après sinistre ?"
           },
           {
@@ -1035,7 +1035,7 @@
       "strategy": {
         "copy": "Commencez par le niveau qui vous convient aujourd'hui. La plupart des équipes y restent plus longtemps qu'elles ne le prévoient. Montez d'un niveau seulement quand une reprise lente coûterait vraiment quelque chose à l'entreprise. Le même produit partout. Vous utilisez Kubernetes ? Des clusters entiers se déplacent entre machines sur le même stockage Ceph, avec une courte bascule mesurée.",
         "distribution": [
-          "De l'Évaluation au Programme : sauvegardes sur un site secondaire. Les instantanés peuvent être pris jusqu'à toutes les 5 minutes, si chaque exécution se termine à temps. Nous le mesurons d'abord avec vos applications. Une panne peut faire perdre les modifications depuis le dernier instantané. Objectif de reprise : 4 heures à compter de votre appel. Support dédié inclus.",
+          "De l'Évaluation au Programme : sauvegardes sur un site secondaire. Les instantanés peuvent être pris jusqu'à toutes les 5 minutes, si chaque exécution se termine à temps. Nous le mesurons d'abord avec vos applications. Une panne peut faire perdre les modifications depuis le dernier instantané. Objectif de reprise : 4 heures ouvrées à compter de votre appel, ou 4 heures de jour comme de nuit avec l'assistance 24/7. Nous faisons de notre mieux, ce n'est pas une garantie. Support dédié inclus.",
           "Du Programme au Contrat : le délai de reprise est convenu avec vous. La récupération se fait dans un environnement entièrement isolé, inaccessible à votre production. Support humain quand ça compte."
         ],
         "heading": "Pensé pour chaque étape"
@@ -1067,7 +1067,7 @@
           "program": {
             "auditLogs": "90 jours, ou deux ans avec un forfait payant",
             "rpo": "Modifications depuis le dernier instantané, jusqu'à toutes les 5 minutes si chaque exécution se termine à temps",
-            "rto": "Objectif : 4 heures à compter de votre appel"
+            "rto": "Objectif : 4 heures ouvrées à compter de votre appel, ou 4 heures de jour comme de nuit avec l'assistance 24/7"
           },
           "retainer": {
             "auditLogs": "90 jours, ou deux ans avec un forfait payant",
@@ -3807,8 +3807,7 @@
       "cta": {
         "button": "Planifier une consultation",
         "description": "Planifiez un appel pour parler de vos besoins. Nous vous enverrons un devis personnalisé sous deux jours ouvrables. Si votre délai est plus court, dites-le : nous vous dirons franchement si c'est faisable.",
-        "heading": "Discutons de Votre Infrastructure",
-        "subtext": "La plupart des consultations se font en moins de 48 heures"
+        "heading": "Discutons de Votre Infrastructure"
       },
       "hero": {
         "badge": "Disponible sur tous les forfaits",
