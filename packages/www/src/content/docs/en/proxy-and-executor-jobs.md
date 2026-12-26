@@ -36,7 +36,7 @@ rdc job cancel <job-id>
 rdc job gc -m <machine>
 ```
 
-`job wait` exits with the job's exit code. Ctrl-C during a follow detaches without cancelling.
+`job wait` exits with the job's exit code. When the job succeeded but a follow-up step failed or is still pending, it exits with 1. Ctrl-C during a follow detaches without cancelling.
 
 ## Follow-up steps
 
@@ -46,6 +46,7 @@ Work that follows a job, such as recording a result in the config or printing a 
 - A job that finishes inside the attach window completes its steps even if the client disconnected.
 - Steps run only for the config that started the job. Any other config shows `N steps pending for config <name>`.
 - The next command's notice runs pending steps for up to 20 seconds, in interactive text runs only. Under `-o json`, `-q` or MCP it runs nothing and prints `steps pending: rdc job wait <id>` on stderr.
+- A step that runs after its command has ended does nothing when what it was meant for has changed since. Before it deletes something for good, it asks a person at a terminal; when no person can answer, it does not delete it and names the command to run.
 - While steps wait, the service keeps running, but DNS names, certificate sync, the URL listing after `repo up`, backup schedules of a fork, migration or restore, and the base record for the next push are delayed. `rdc job list` shows `steps pending`.
 
 ## Overlapping jobs
