@@ -23,9 +23,17 @@ function onlyFields(value: unknown, silent: readonly string[]): boolean {
 }
 
 /** What a `message_start` says of the message besides its content (https://platform.claude.com/docs/en/api/messages, read 2026-12-25). */
-const MESSAGE_FIELDS = ['id', 'type', 'role', 'model', 'usage', 'container', 'diagnostics'];
+const MESSAGE_FIELDS = [
+  'id',
+  'type',
+  'role',
+  'model',
+  'usage',
+  'container',
+  'diagnostics',
+] as const;
 /** What a `message_delta` says of the end. */
-const END_FIELDS = ['stop_reason', 'stop_sequence', 'stop_details', 'container'];
+const END_FIELDS = ['stop_reason', 'stop_sequence', 'stop_details', 'container'] as const;
 
 /** The Messages events that can be empty, each with its own look; no `content_block_delta` is among them. */
 const EMPTY_EVENTS: Readonly<Record<string, (event: Record<string, unknown>) => boolean>> = {
@@ -55,7 +63,7 @@ const CHUNK_FIELDS = [
   'system_fingerprint',
   'service_tier',
   'error',
-];
+] as const;
 
 /** Whether a chat chunk holds only its frame: an error, a usage, or choices that name a role and a reason to end. */
 function emptyChunk(chunk: Record<string, unknown>): boolean {

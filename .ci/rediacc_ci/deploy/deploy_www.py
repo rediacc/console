@@ -200,6 +200,9 @@ ALLOWED_EMAIL_DOMAINS = \""""
 ENVIRONMENT = "preview"
 # Rediacc AI is off on a preview, as on production (.ci/config/rediacc-ai.json).
 REDIACC_AI = "off"
+# How far the nightly cost check trusts the gateway's log for a call that was stopped. `floor` never lowers a booking, and a
+# refund cannot be taken back; it is also what the Worker does without a valid word, but then it logs an error each time.
+AI_STOPPED_CALLS = "floor"
 # Keys the production configs carry, present here so a preview boots on the same variable shape
 # (check:ci-config-parity, PLAN-account-api-health B2). Empty values read as unset by the env
 # schema: a preview has no forensics bucket, no ops-health ingest and no per-region store, and a

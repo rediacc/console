@@ -172,6 +172,7 @@
         "block_second_branch": 204,
         "block_second_open_pr": 541,
         "block_self_matching_pgrep": 266,
+        "block_session_kill": 242,
         "block_settled_questions": 572,
         "block_shape_lessons": 91,
         "block_short_wake_timeout": 240,

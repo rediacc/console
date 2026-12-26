@@ -19,7 +19,7 @@ function getEnvChangedFiles() {
     .filter(Boolean);
 }
 
-/** The names of all files of a large branch are longer than the 1 MiB that execSync takes by default. */
+/** Node stops at 1 MiB by default. A branch with a longer file list then failed here, and `detectChangedFiles` fell back to the last commit alone and passed. */
 const MAX_OUTPUT_BYTES = 256 * 1024 * 1024;
 
 function git(args, cwd) {
@@ -28,8 +28,6 @@ function git(args, cwd) {
     encoding: 'utf-8',
     maxBuffer: MAX_OUTPUT_BYTES,
     stdio: ['ignore', 'pipe', 'ignore'],
-    // Node stops at 1 MiB by default. A branch with a longer file list then failed here, and `detectChangedFiles` fell back to the last commit alone and passed.
-    maxBuffer: 256 * 1024 * 1024,
   })
     .split(/\r?\n/)
     .map((x) => x.trim())
@@ -173,6 +171,7 @@ export function getFileAtCommit(repoRoot, commit, filePath) {
       return execSync(`git show ${commit}:${filePath}`, {
         cwd: repoRoot,
         encoding: 'utf-8',
+        maxBuffer: MAX_OUTPUT_BYTES,
         stdio: ['ignore', 'pipe', 'ignore'],
       });
     } catch {

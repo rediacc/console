@@ -1210,6 +1210,7 @@
       "WK_PUBLIC_DATA_ORIGIN",
       "WK_RELEASES_BUCKET",
       "WK_RELEASES_ORIGIN",
+      "WK_RELEASE_MANIFEST_CONTEXT",
       "WK_RENET_REPO",
       "WK_RUNTIME_DIR",
       "WK_SANDBOX_ORIGIN",
@@ -1361,6 +1362,7 @@
     "harness": [
       "ACCOUNT_API_PORT",
       "ACCOUNT_DEV_ORIGIN",
+      "ADD_TEST_PW",
       "AGENT_BROWSER_SESSION",
       "ARTIFACTS_DIR",
       "ASTRO_PORT",

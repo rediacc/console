@@ -235,6 +235,226 @@
       "sha": "fa712da169f550878f8f56ae35b84d0c27f62f6a",
       "epic": "a43284ad",
       "reason": "the pin bump of OpenTofu 1.13.12 was committed by the bump tool without --task, so it carries no PR-TASK trailer; it is part of the branch's package updates, attributed to that work's epic, history is never rewritten"
+    },
+    {
+      "sha": "3f9669e0db9620ec0bf7f75522541dc504af33b1",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "6e641c8e4a76527c2a7daf9c9f0e436bf5c1ad73",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "30e80f77d58b253f60b5edf2d50e7100acf68021",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "42fd93c031b693112874456b9cc1c8578baabba6",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "54b43d1c6d3fb4ef26b8bd853588539d104abc99",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "2144b690842eff7abae8290607476a4fc2751957",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "3dbc04b0212d14ffb59b0917139731973f60e9cc",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "efb3cce5c368df8435cbfdcaf2f86caacaafb73b",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "b40e7ff61dea26d8936e11bd5e27e63301e9a308",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "2c4d82ba8474c57b8b4d562c0440b2a9a682fc01",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "7894b8b1ce1d8c0491c815a002e171e5a1eb6852",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "5403d630b597f0f7158e1b42babe466eedb0fff5",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "93f14a5de84a0e080f7a5311672379f4a00243fd",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "5589408730791f1a06acdb61bb1ebc5c629cdc97",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "e253ccb5a7a44ceeb849ca231ad7c4e1f8c85cb6",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "5f248ee402488a124c96cb1bd98a089cc86251c5",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "2990d1b6454f8c3b74f86ec2fe0071796970caea",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "666fa68144306747e0dd60b465991117f6978a3b",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "8ded37a8f18948359d0a7a290f6dc350e794fa9c",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "cad6827bc2bc97818df1f2f8b3e689cc85139079",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "0d6b0d0784fdce664ed34bb153a3feb7b49e4bc3",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "4413d21a015a6beca183e1c073eda3b61cf3825c",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "f52fc91c3bd0b2c32cec0e73c29ed58f5a25dbb5",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "83816565901bd79ec3afa6ca8d88339e733b4e1f",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "495aa256ca11607c0959a901db45b9bc2500ec0b",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "36fca9534166d935ba36c71e2a734993be06b978",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "6267e89e4ce3ac836334f8fdae285d45ccc2677d",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "358ebab7f542d08db1edecad1259e68903fe0582",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "264bbbfe3199685c0c409cf3c1e16436e0e89fec",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "b62b82cef1c624bfc0c63c13e5ffea2eeef0bc95",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "9e8638899d17cbb48c50df6c5ad0113bdbd08f60",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "36ab41437c2a14ab9e5c7928872b9ffdcf2dc8b2",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "d24291690d57d137beb6eac8b4cdff7eda39e34d",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "d09f2b4ab22e840a95d60d9404a8f7926c2b175c",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "668cd396278e2d572986e9f2a040421a3ba9ae9a",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "1f984d63532a7d316b09e5b736fa57bbc01f2104",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "46326f9250f4794f5313a4e038a047a035574ef1",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "7c126dbc8c5502ddfdefef028239d68d4cdbb6ed",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "ab638bd85b045afbd08beafd8e8d3887ea1146cf",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "59b3e5e41b0120f1c95e8dd93dcdf13f682ec5a4",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "4290f0e2e24d997056b9f91d2da431ec85d8b7c2",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "d21832a0747e2d44058532f3988c9dfd20e08486",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "3cf0978a369d22ef65d62c6212c0a4083c04d516",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
+    },
+    {
+      "sha": "d218ab1061858e0728695a933c6358955ce16972",
+      "epic": "a43284ad",
+      "reason": "it carries `Plan-Box: none -- side session partners` and no PR-TASK trailer; the side session's other commits on this branch name this epic, so it is attributed to the same one, history is never rewritten"
     }
   ]
 }

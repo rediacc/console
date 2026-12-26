@@ -19,7 +19,7 @@ behind `REDIACC_ALLOW_CLUSTER_OPS`; hidden `run` unchanged, absolutely agent-blo
 
 ## 1. The tree — AS BUILT (shape verified against the live CLI, 2026-07-13; counts re-pinned by plane-coverage.test.ts)
 
-This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **265 contract commands** (135 machine-plane, 64 config-plane, 66 other; the counts `plane-coverage.test.ts` pins): every runnable command, the leaves plus the parents that also run on their own. The tree below lists the 262 leaves `check-design-tree.ts` counts in `command-tree.json`, so the two parents that also run (`repo replicate` and `backup retention`) add no rows of their own. `run` is hidden and held out of the contract.
+This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **273 contract commands** (139 machine-plane, 64 config-plane, 70 other; the counts `plane-coverage.test.ts` pins): every runnable command, the leaves plus the parents that also run on their own. The tree below lists the 271 leaves `check-design-tree.ts` counts in `command-tree.json`, so the two parents that also run (`repo replicate` and `backup retention`) add no rows of their own. `run` is hidden and held out of the contract.
 
 ```
 rdc config:     init list show current delete set clear recover prune edit reconcile import-machine
@@ -27,7 +27,7 @@ rdc config:     init list show current delete set clear recover prune edit recon
                 field {get set unset rotate list}    audit {log tail verify}
                 ssh {set show remove}
                 master-password {set change remove}    seal {status on off}
-rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services enrol
+rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services enrol fingerprint
                 provision deprovision
                 access {set remove show push}
                 gpu {list}
@@ -40,9 +40,10 @@ rdc repo:       create up down status list delete fork push pull migrate promote
                 commit branch checkout log merge gc
                 resize expand trim policy {set get}
                 admin {validate fsck ownership autostart {enable disable list}
-                       template {list apply}  archive {list restore purge}  orphan {list delete}}
+                       template {list apply}  archive {list restore purge}  orphan {list delete adopt}}
                 canary {create status weight remove}
                 gpu {grant revoke}
+                exact-browse {enable disable status}
                 privilege {grant revoke show}
                 freeze thaw    route {switch reset}
 rdc cluster:    create scale join evict destroy status kubeconfig snapshot {create list}
@@ -70,7 +71,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Fifty-seven differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Sixty differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
@@ -131,6 +132,9 @@ Fifty-seven differences. The first thirteen are deliberate and each is traceable
 | no `advisory` or `stack` noun | `advisory {list show check import}` + `stack propose` | The curated-advisory program: `advisory` lists, shows and imports the signed feed (every entry verified under the signing keys shipped with the CLI) and `check` runs an advisory's probe spec over a repository's running containers. `stack propose` reads a repository's containers and proposes the stack labels the evidence supports, calling no model and storing nothing. |
 | `repo` with no `import-check` | `repo import-check` | PLAN-comparison-import CM4: looks at an existing machine, source tree or this computer without changing it, says which applications can move into a repository, and prints the changes and commands in order. It lives under `repo` because that is where the result lands; `config import-machine` copies config records and is a different job. |
 | `plan` with no `machines` | `plan machines {list remove undo extra}` | PLAN-license-machines LM6: a license covers up to 5 machines at the same time, so the plan needs a view of them. `list` shows which machines are new, covered, over the plan or removed; `remove` frees a machine's place at once while what runs on it keeps running; `undo` takes a removal back for a short time; `extra` chooses which machine counts as the extra one while more run than the plan covers. |
+| `machine` with no `fingerprint` | `machine fingerprint --ip <address> [--port <port>]` | Shows the SSH host key fingerprints of a server before it is added, for a person to compare with the ones the provider shows. It logs in nowhere, changes nothing and needs no entry in the config, so it is other-plane, and an AI cannot run it. |
+| `repo` with no `exact-browse` | `repo exact-browse {enable disable status}` | PLAN-backup-toc-exact-opt-in X2: the file list of a backup is exact only while a second copy of the repository's encryption key stays in the machine's kernel memory, so it is off by default and a choice per repository. `enable` shows what that means and asks, `disable` turns it off and removes the key at once (for every repository of a machine with `-m` and no repository), and `status` shows the setting, the key and where the next file list will come from. |
+| `repo admin orphan {list delete}` | `repo admin orphan {list delete adopt}` | `adopt <guid>@<machine> --key-of <repository>` makes a config entry for a disk that no config names any more, with the disk key of another repository, for an app that lost its entry while a fork still has the same key. Only a person at a terminal can run it, and it leaves the machine as it is. |
 | no `telemetry` noun | `telemetry {on off status}` | Usage data leaves a device only after a yes, so the answer needs a command that gives it, takes it back and shows it. |
 
 Four families were built by operator commits AFTER this tree was drawn. They exist in the live CLI today, so P4 recontracts them; it does not invent them. **All four were ruled on 2026-07-13** (spec/03 §9) and are folded into the §1 tree above:

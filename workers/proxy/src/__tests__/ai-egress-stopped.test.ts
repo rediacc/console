@@ -72,7 +72,7 @@ async function stopped(events: object[], maxTokens = 4_096) {
   });
   const response = await run.egress.fetch(messages({ stream: true }));
   const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-  for (const _event of events) await reader.read();
+  for (let left = events.length; left > 0; left -= 1) await reader.read();
   await reader.cancel();
   await run.settle();
   // The provider's stream is cut with it, and the call is settled once.

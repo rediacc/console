@@ -52,6 +52,9 @@ function operatorFilesIn(code: string): string[] {
   );
 }
 
+/** The least of each kind of code that a scan must see: one file under pages/admin, and one that a customer or a partner may read. */
+const MIN_FILES_OF_EACH_KIND = 1;
+
 /** Pages of customers and partners that take a text from a file of the operator, which some languages leave to English. */
 export function operatorTextsElsewhere(root: string): string[] {
   const dir = path.join(root, PORTAL);
@@ -59,13 +62,18 @@ export function operatorTextsElsewhere(root: string): string[] {
     .readdirSync(dir, { recursive: true, encoding: 'utf-8' })
     .map((file) => file.split(path.sep).join('/'))
     .filter((file) => /\.tsx?$/.test(file) && !/(^|\/)__tests__\/|\.test\./.test(file));
-  if (!code.some((file) => file.startsWith('pages/admin/')))
+  const operatorPages = code.filter((file) => file.startsWith('pages/admin/'));
+  if (operatorPages.length < MIN_FILES_OF_EACH_KIND)
     throw new Error(
-      `no page of the operator under ${PORTAL}/pages/admin: the check would see nothing`
+      `VACUOUS: no page of the operator under ${PORTAL}/pages/admin: the check would see nothing`
+    );
+  const others = code.filter((file) => !isOperatorCode(file));
+  if (others.length < MIN_FILES_OF_EACH_KIND)
+    throw new Error(
+      `VACUOUS: no code of a customer or a partner under ${PORTAL}: the check would see nothing`
     );
   const read = (file: string) => operatorFilesIn(fs.readFileSync(path.join(dir, file), 'utf-8'));
-  const found = code
-    .filter((file) => !isOperatorCode(file))
+  const found = others
     .sort()
     .flatMap((file) =>
       read(file).map(

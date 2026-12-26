@@ -83,6 +83,9 @@ const TEMPLATE_FILES = [
   'org-admin-role.ts',
   // Added 2026-12-22: the mails of the partner program, their texts in the catalogs.
   'partner-program.ts',
+  // Added 2026-12-26: the daily digest of an identity provider's changes, and the words of the alert for an urgent advisory that waits.
+  'scim-digest.ts',
+  'advisory-watch.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
@@ -191,6 +194,8 @@ const TEMPLATE_DIR_NON_TEMPLATES = new Set([
   'pay-page.ts',
   // The line that says who gave us the data of a customer of a reseller, a block that its first mails use.
   'data-source.ts',
+  // The sentence that names the attached contract documents, a block that other templates use; it renders no mail of its own.
+  'attached.ts',
 ]);
 
 /**
@@ -209,8 +214,14 @@ const TEMPLATE_DIR_NON_TEMPLATES = new Set([
  * Remove this entry the moment the template takes a locale.
  *
  * `admin-alert.ts` is English-only for good: its readers are the team's alerts list and the sales address, never a customer, and its text is the free text of the alert itself, which no locale file could hold.
+ *
+ * BLOCKER: `advisory-watch.ts` is English-only for the same reason: it writes the subject and body of one system alert to the team's alerts list, which `admin-alert.ts` draws, and no customer reads it.
  */
-const NOT_YET_LOCALIZED = new Set(['delegation-cert-renewal-alert.ts', 'admin-alert.ts']);
+const NOT_YET_LOCALIZED = new Set([
+  'delegation-cert-renewal-alert.ts',
+  'admin-alert.ts',
+  'advisory-watch.ts',
+]);
 
 /**
  * THE LIST ABOVE MUST COVER THE DIRECTORY, and until 2026-09-07 nothing said so.

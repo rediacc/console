@@ -100,7 +100,7 @@ ALLOWED: dict[str, Allowed] = {
         " local VS Code; the contract marks all four proxyCapable false, so none runs in a dispatch",
     ),
     "templates/embedded.generated.ts": Allowed(
-        4,
+        1,
         "BLOCKER: the matches are inside generated template text (a Node server shipped to"
         " machines by scripts/embed-templates.ts), not CLI code that writes anything",
     ),
