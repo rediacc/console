@@ -73,6 +73,12 @@ describe('clockLine', () => {
 describe('modelLine', () => {
   const own = (model: string) => modelLine({ model, baseURL: 'https://api.example.com/v1' });
 
+  it('is to be said only to somebody who asks for it, and without a tool', () => {
+    // Told only the name, the model introduced itself in answers to other questions.
+    expect(own('claude-sonnet-5-6')).toMatch(/Say so only when asked who you are or which model/);
+    expect(own('claude-sonnet-5-6')).toMatch(/call no tool for it\.$/);
+  });
+
   it('names the model as the page does, and whose key it runs on', () => {
     expect(own('claude-sonnet-5-6')).toContain(
       'the model Claude Sonnet 5.6, with the organization'

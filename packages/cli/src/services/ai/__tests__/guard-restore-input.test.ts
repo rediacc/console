@@ -97,6 +97,24 @@ it('says to ask on a card when the live repository may be what the user wants re
   expect(stop('shop@m1', { at: ID, as: 'copy' })?.reason ?? '').not.toContain('ask_user');
 });
 
+describe('which backup a restore takes', () => {
+  it.each(['2026-12-05T00:00:00Z', '2026-12-05', 'yesterday'])(
+    'is named by its id and not by the time %s, which would pick an earlier one in silence',
+    (at) => {
+      const answer = stop('shop@m1', { at, machine: 'm1', as: 'copy' });
+      expect(answer?.code).toBe('RESTORE_INPUT');
+      expect(answer?.reason).toMatch(/snapshot id from backup_manifests, never a time/);
+      expect(answer?.reason).toMatch(/say so first when that day has none/);
+      expect(answer?.reason).not.toContain(at);
+    }
+  );
+
+  it('control: the newest one, without `at`, and one by its id pass', () => {
+    expect(stop('nextcloud@m1', { machine: 'm1', as: 'copy' })).toBeNull();
+    expect(stop('nextcloud@m1', { at: ID, machine: 'm1', as: 'copy' })).toBeNull();
+  });
+});
+
 describe('a restore that can run', () => {
   it('passes, a restore of files beside the live repo included', () => {
     expect(stop('nextcloud@m1', { at: ID, machine: 'm1', as: 'copy' })).toBeNull();

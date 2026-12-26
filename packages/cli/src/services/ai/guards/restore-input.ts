@@ -27,6 +27,9 @@ const ASK_TO_REPLACE =
 /** A snapshot id as `backup manifests` prints it. */
 const SNAPSHOT_ID = /\d{8}T\d{6}Z-[0-9a-f]{16}/;
 
+/** A whole snapshot id and nothing else. */
+const ONLY_ID = new RegExp(`^${SNAPSHOT_ID.source}$`);
+
 /** The options of a whole restore, which the command refuses beside `path` (backup-restore-path.ts). */
 const WHOLE_ONLY = ['as', 'up', 'health-window', 'health-timeout', 'datastore'] as const;
 
@@ -104,6 +107,15 @@ function correctSource(
   if (snapshot) {
     why.push('a snapshot id goes in `at`, not in `artifact-ref`');
     input.at = text(input.at) ?? snapshot;
+  }
+  // A time takes the newest snapshot at or before it: "yesterday 00:00" brought back the day before yesterday, and the
+  // chat called it yesterday's. An id says which one it is, on the card as well.
+  const at = text(input.at);
+  if (at !== undefined && !ONLY_ID.test(at)) {
+    why.push(
+      '`at` takes the snapshot id from backup_manifests, never a time, which picks the newest one before it; read the list, take the one of the day that was asked for, and say so first when that day has none'
+    );
+    input.at = '<snapshot id>';
   }
   if (!placeGiven) why.push('`artifact-ref` names where the backup is from, as repo@machine');
   if (why.length > 0) input['artifact-ref'] = `${name}@${place}`;

@@ -51,7 +51,7 @@ describe('the rules for a question', () => {
     expect(HANDOFF_RULE).toMatch(/leave the rest as <placeholders>/);
     expect(HANDOFF_RULE).toMatch(/never ask for a password, key or token/);
     // Asked to keep a recovery code, a model answered "I have noted" it and wrote it out again.
-    expect(HANDOFF_RULE).toMatch(/or keep or repeat one the user wrote \(it needs replacing\)/);
+    expect(HANDOFF_RULE).toMatch(/One the user wrote needs replacing: never repeat or keep it\./);
   });
 
   it('names a ledger handle only where the stored-results ledger lists one', () => {
