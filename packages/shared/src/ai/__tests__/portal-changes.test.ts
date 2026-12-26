@@ -30,13 +30,16 @@ describe('portalChangeOf', () => {
       : []
   );
 
-  it.each(tightening)('$id/$value is stricter than what every organization may have', (change) => {
-    const setting = getSecuritySetting(change.setting);
-    if (!setting?.levels) throw new Error(`${change.setting} has no levels`);
-    const asked = change.value === 'on' ? true : Number(change.value);
-    expect(asked).not.toEqual(setting.levels.standard);
-    expect(stricterOrEqual(setting.direction, asked, setting.levels.standard)).toBe(true);
-  });
+  it.each(tightening)(
+    '$id/$value is stricter than the standard level; what an organization has already is judged by the server',
+    (change) => {
+      const setting = getSecuritySetting(change.setting);
+      if (!setting?.levels) throw new Error(`${change.setting} has no levels`);
+      const asked = change.value === 'on' ? true : Number(change.value);
+      expect(asked).not.toEqual(setting.levels.standard);
+      expect(stricterOrEqual(setting.direction, asked, setting.levels.standard)).toBe(true);
+    }
+  );
 
   it("the person's own settings touch neither safety nor money nor people", () => {
     const own = PORTAL_CHANGES.filter((change) => !('tightens' in change));
