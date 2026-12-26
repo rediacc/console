@@ -101,7 +101,7 @@ Downloads of the software are refused in Russia, Belarus and North Korea with HT
 
 **Do not use `block`**, the plain rule of Cloudflare that answers with its own 403 page. Nothing tells that 403 from another one, so `rdc` and the install scripts could only say that the download failed, and the person would never learn that the law closes the country. `apply_cf_waf_rules` refuses the value, and a test keeps the file at `redirect`.
 
-The rate limit for free licenses in the same file uses the one rate rule of a free zone: 20 requests in 10 seconds, blocked for 10 seconds. Its full numbers (10 minutes, 1 hour) need a Business plan; Pro counts for 1 minute at most. The counter in the database is the real bound on every plan.
+The rate limit for free licenses in the same file uses the one rate rule of a free zone: 5 requests in 10 seconds, blocked for 10 seconds. Its full numbers (10 minutes, 1 hour) need a Business plan; Pro counts for 1 minute at most. The counter in the database is the real bound on every plan.
 
 To switch it on or to change it:
 

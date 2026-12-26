@@ -3,8 +3,13 @@
  * deferred, where the cache marker sits, and that a reference stands alone in its result, once, in the same place on
  * every later step. The provider refuses text beside a reference and counts each reference anew.
  */
+
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { buildRediaccProfile, type Profile } from '@rediacc/shared/ai';
+import {
+  WK_ANTHROPIC_API_BASE,
+  WK_OPENAI_API_BASE,
+} from '@rediacc/shared/config/well-known.generated';
 import { ESSENTIAL_TOOLS } from '@rediacc/shared/mcp/essentials';
 import { jsonSchema, type ModelMessage, tool } from 'ai';
 import { describe, expect, it } from 'vitest';
@@ -135,11 +140,7 @@ describe('deferred tools', () => {
 
   it.each([
     ['Rediacc AI', buildRediaccProfile('premium'), true],
-    [
-      'Anthropic itself',
-      { format: 'anthropic-messages', baseURL: 'https://api.anthropic.com/v1' },
-      true,
-    ],
+    ['Anthropic itself', { format: 'anthropic-messages', baseURL: WK_ANTHROPIC_API_BASE }, true],
     [
       'another service that speaks the same',
       { format: 'anthropic-messages', baseURL: 'https://api.example.com/anthropic' },
@@ -150,7 +151,7 @@ describe('deferred tools', () => {
       { format: 'anthropic-messages', baseURL: 'https://api.anthropic.com.example.com/v1' },
       false,
     ],
-    ['an OpenAI model', { format: 'openai-chat', baseURL: 'https://api.openai.com/v1' }, false],
+    ['an OpenAI model', { format: 'openai-chat', baseURL: WK_OPENAI_API_BASE }, false],
   ])('%s: takes them %#', (_name, profile, takes) => {
     expect(takesDeferredTools(profile as Profile)).toBe(takes);
     expect(deferredFor(profile as Profile)).toBeUndefined();
