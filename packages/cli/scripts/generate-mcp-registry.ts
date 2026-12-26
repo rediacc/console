@@ -50,6 +50,18 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
+/** The nearest `node_modules/.bin/<name>` at or above the tree root; a lease tree resolves its binaries from the main checkout above it. */
+function nearestBin(name: string): string {
+  let dir = path.resolve(cliRoot, '../..');
+  for (;;) {
+    const candidate = path.join(dir, 'node_modules', '.bin', name);
+    if (fs.existsSync(candidate)) return candidate;
+    const parent = path.dirname(dir);
+    if (parent === dir) throw new Error(`no node_modules/.bin/${name} at or above ${cliRoot}`);
+    dir = parent;
+  }
+}
+
 if (process.argv.includes('--check')) {
   const committed = fs.existsSync(target) ? fs.readFileSync(target, 'utf-8') : null;
   if (committed === null || !isRegistryCurrent(committed, registry)) {
@@ -61,8 +73,7 @@ if (process.argv.includes('--check')) {
   process.stdout.write(`${shown} is current\n`);
 } else {
   // The format runs on stdin before anything is written, so a failing formatter leaves the committed file untouched; writing first left an unformatted registry on disk that `--check` then called current.
-  const biome =
-    process.env.REDIACC_BIOME_BIN ?? path.resolve(cliRoot, '../../node_modules/.bin/biome');
+  const biome = process.env.REDIACC_BIOME_BIN ?? nearestBin('biome');
   const formatted = spawnSync(biome, ['format', `--stdin-file-path=${target}`], {
     encoding: 'utf-8',
     input: serializeMcpRegistry(registry),

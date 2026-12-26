@@ -14,9 +14,10 @@ import { SUMMARY_MAX_LENGTH } from '@rediacc/shared/cli-contract/validation';
 import { isMcpLayerErrorCode } from '@rediacc/shared/mcp/errors';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { listErrorCodeOrigins } from '../types/error-origins.js';
+import { nodeBin } from './node-bin.js';
 
 const CLI_ROOT = path.resolve(import.meta.dirname, '..', '..');
-const TSX = path.resolve(CLI_ROOT, '..', '..', 'node_modules', '.bin', 'tsx');
+const TSX = nodeBin('tsx');
 const SCRIPT = path.join(CLI_ROOT, 'scripts', 'generate-cli-contract.ts');
 
 interface Contract {

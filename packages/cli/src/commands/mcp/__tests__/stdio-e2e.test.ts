@@ -20,6 +20,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { nodeBin } from '../../../__tests__/node-bin.js';
 import en from '../../../i18n/locales/en/cli.json' with { type: 'json' };
 import { buildAllTools } from '../tools.js';
 
@@ -64,7 +65,7 @@ function byCodeUnits(a: string, b: string): number {
 
 /** The listing as biome formats a JSON file of the snapshot's name, so the committed snapshot passes its check. */
 function biomeJson(value: unknown): string {
-  const biome = path.resolve(CLI_ROOT, '..', '..', 'node_modules', '.bin', 'biome');
+  const biome = nodeBin('biome');
   const formatted = spawnSync(biome, ['format', `--stdin-file-path=${SNAPSHOT}`], {
     input: `${JSON.stringify(value, null, 2)}\n`,
     encoding: 'utf-8',

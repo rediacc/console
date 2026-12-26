@@ -6,11 +6,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { nodeBin } from './node-bin.js';
 
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const target = path.resolve(cliRoot, '../shared/src/mcp/tools.generated.json');
 const script = path.join(cliRoot, 'scripts/generate-mcp-registry.ts');
-const tsx = path.resolve(cliRoot, '../../node_modules/.bin/tsx');
+const tsx = nodeBin('tsx');
 
 function run(biome?: string, out?: string) {
   return spawnSync(tsx, [script], {

@@ -16,6 +16,7 @@ import { foldReplyStep } from '@rediacc/shared/ai/seal';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { describe, expect, it, vi } from 'vitest';
+import { nearestNodeModules, nodeBin } from '../../../__tests__/node-bin.js';
 import { createRedactor } from '../../redact/redactor.js';
 import { messagesOf, replyFold } from '../../serve/ai-chat-history.js';
 import { createSessionRedactor } from '../../serve/ai-redactor.js';
@@ -28,7 +29,6 @@ import { fenceUntrusted, UNTRUSTED_OUTPUT_LIMIT_BYTES } from '../untrusted.js';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const CLI_ROOT = resolve(HERE, '../../../..');
-const REPO_ROOT = resolve(CLI_ROOT, '../..');
 
 const SECRET = 'qW7rT2yU9iO4pA6sD1fG3hJ8kL5zX';
 const LATE = 'late-slice-Vb8Nm3Qw6Er1Ty4U';
@@ -294,7 +294,7 @@ describe('the fence by type', () => {
           declaration: false,
           declarationMap: false,
           rootDir: '/',
-          typeRoots: [join(REPO_ROOT, 'node_modules/@types')],
+          typeRoots: [nearestNodeModules('@types')],
           types: ['node'],
         },
         files: [
@@ -308,11 +308,9 @@ describe('the fence by type', () => {
         references: [],
       })
     );
-    const tsc = spawnSync(
-      join(REPO_ROOT, 'node_modules/.bin/tsc'),
-      ['--noEmit', '-p', join(dir, 'tsconfig.json')],
-      { encoding: 'utf8' }
-    );
+    const tsc = spawnSync(nodeBin('tsc'), ['--noEmit', '-p', join(dir, 'tsconfig.json')], {
+      encoding: 'utf8',
+    });
     const out = `${tsc.stdout}${tsc.stderr}`;
     expect(tsc.status, out).not.toBe(0);
     const errors = out.split('\n').filter((line) => line.includes('error TS'));

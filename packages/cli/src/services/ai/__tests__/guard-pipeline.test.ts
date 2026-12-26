@@ -20,6 +20,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nearestNodeModules, nodeBin } from '../../../__tests__/node-bin.js';
 import { createRedactor } from '../../redact/redactor.js';
 import { chatGateOf } from '../../serve/ai-chat-tools.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
@@ -45,7 +46,6 @@ import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const CLI_ROOT = resolve(HERE, '../../../..');
-const REPO_ROOT = resolve(CLI_ROOT, '../..');
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -156,7 +156,7 @@ describe('the gate is required by type', () => {
           declarationMap: false,
           // The fixture copies live in a temporary directory; noEmit, so rootDir only bounds reach.
           rootDir: '/',
-          typeRoots: [join(REPO_ROOT, 'node_modules/@types')],
+          typeRoots: [nearestNodeModules('@types')],
           types: ['node'],
         },
         // The CLI's ambient declarations, which its own include reaches through src/types.
@@ -171,11 +171,9 @@ describe('the gate is required by type', () => {
         references: [],
       })
     );
-    const tsc = spawnSync(
-      join(REPO_ROOT, 'node_modules/.bin/tsc'),
-      ['--noEmit', '-p', join(dir, 'tsconfig.json')],
-      { encoding: 'utf8' }
-    );
+    const tsc = spawnSync(nodeBin('tsc'), ['--noEmit', '-p', join(dir, 'tsconfig.json')], {
+      encoding: 'utf8',
+    });
     const out = `${tsc.stdout}${tsc.stderr}`;
     expect(tsc.status, out).not.toBe(0);
     const errors = out.split('\n').filter((line) => line.includes('error TS'));
