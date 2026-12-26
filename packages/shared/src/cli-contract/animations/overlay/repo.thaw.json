@@ -87,8 +87,8 @@
       "packages/cli/src/services/executor/local-executor.ts:409",
       "packages/cli/src/services/executor/command-kind-session.ts:60",
       "packages/cli/src/services/jobs/step-timing.ts:44",
-      "private/renet/pkg/repository/freeze.go:325",
-      "private/renet/cmd/renet/repository_freeze.go:221",
+      "private/renet/pkg/repository/freeze.go:395",
+      "private/renet/cmd/renet/repository_freeze.go:240",
       "packages/cli/src/commands/repo-freeze.ts:113"
     ]
   }

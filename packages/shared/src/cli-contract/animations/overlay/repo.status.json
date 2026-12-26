@@ -67,7 +67,7 @@
       "packages/cli/src/commands/repo.ts:368",
       "packages/cli/src/commands/repo.ts:381",
       "packages/cli/src/commands/repo.ts:390",
-      "private/renet/pkg/functions/commands/repository.go:1114"
+      "private/renet/pkg/functions/commands/repository.go:1135"
     ]
   }
 }

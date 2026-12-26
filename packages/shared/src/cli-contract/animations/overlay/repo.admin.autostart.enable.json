@@ -58,7 +58,7 @@
   "backendGaps": [
     "renet emits no step_start/step_done for this verb (private/renet/cmd/renet), so the machine leg has only the executor renet_run timing and no real step keys",
     "the credential store and the systemd unit install are one renet call with no step between them",
-    "a failed systemd unit install is only a warning (private/renet/cmd/renet/repository_autostart.go:542), so the run succeeds with the unit missing",
+    "a failed systemd unit install is only a warning (private/renet/cmd/renet/repository_autostart.go:577), so the run succeeds with the unit missing",
     "no error_code on a failed step, so the failure frame cannot name a cause",
     "without a ref the verb runs repository_autostart_enable_all, which carries no per-repo events"
   ],
@@ -66,8 +66,8 @@
     "files": [
       "packages/cli/src/commands/repo-extended.ts:252",
       "packages/cli/src/commands/repo-extended.ts:269",
-      "private/renet/cmd/renet/repository_autostart.go:477",
-      "private/renet/cmd/renet/repository_autostart.go:541",
+      "private/renet/cmd/renet/repository_autostart.go:506",
+      "private/renet/cmd/renet/repository_autostart.go:576",
       "packages/cli/src/services/executor/local-executor.ts:352",
       "packages/cli/src/services/executor/local-executor.ts:478",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",

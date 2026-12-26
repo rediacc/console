@@ -74,7 +74,7 @@
     }
   },
   "backendGaps": [
-    "backup_snapshot streams no step events: its StepTimer is the silent one (private/renet/cmd/renet/backup_snapshot_cold.go:259), and the cold phases cold_down, cold_sync, cold_verify, cold_stage and cold_up travel only inside the final record as `coldSteps` (backup_snapshot.go:100), which the executor does not fold into step events (it folds a top-level `steps` array only, pkg/functions/executor_local.go:830).",
+    "backup_snapshot streams no step events: its StepTimer is the silent one (private/renet/cmd/renet/backup_snapshot_cold.go:271), and the cold phases cold_down, cold_sync, cold_verify, cold_stage and cold_up travel only inside the final record as `coldSteps` (backup_snapshot.go:100), which the executor does not fold into step events (it folds a top-level `steps` array only, pkg/functions/executor_local.go:830).",
     "no step for the inventory pass, hashing, chunk upload or commit, and no step_progress: bytes uploaded, chunks present and chunks missing exist only in the final record, so the upload step draws indeterminate.",
     "the record is read only because captureOutput is set (backup-storage-snapshot.ts:237); a live view needs a run_data event for snapshotId and bytesUploaded.",
     "no left_behind event: a failed or cancelled run leaves a staged copy (`<guid>.new` anchor) that only a later run or repo delete clears.",
@@ -94,7 +94,7 @@
       "packages/cli/src/services/jobs/step-timing.ts:33",
       "packages/cli/src/commands/backup-storage-snapshot.ts:239",
       "packages/cli/src/services/jobs/plans-repo.ts:64",
-      "private/renet/cmd/renet/backup_snapshot_cold.go:259",
+      "private/renet/cmd/renet/backup_snapshot_cold.go:271",
       "private/renet/cmd/renet/backup_snapshot.go:100"
     ]
   }

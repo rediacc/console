@@ -130,7 +130,7 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/local-executor-provision.ts:98",
       "packages/cli/src/services/jobs/run-job.ts:204",
-      "private/renet/cmd/renet/setup_command.go:273"
+      "private/renet/cmd/renet/setup_command.go:274"
     ]
   }
 }

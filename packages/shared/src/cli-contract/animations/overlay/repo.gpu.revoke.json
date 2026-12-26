@@ -56,7 +56,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "renet runs `daemon grant --revoke-device --show` with no step events (private/renet/pkg/functions/commands/repository.go:1627), so the revoke step has no real key",
+    "renet runs `daemon grant --revoke-device --show` with no step events (private/renet/pkg/functions/commands/repository.go:1664), so the revoke step has no real key",
     "running containers keep the device until the gate applies the change on the next request; no event says when",
     "the CLI mirrors the grant list into its config as a job step, so a detached job mirrors only when someone attaches"
   ],
@@ -65,7 +65,7 @@
       "packages/cli/src/commands/repo-gpu.ts:50",
       "packages/cli/src/commands/repo-gpu.ts:60",
       "packages/cli/src/commands/repo-gpu.ts:78",
-      "private/renet/pkg/functions/commands/repository.go:1629",
+      "private/renet/pkg/functions/commands/repository.go:1666",
       "packages/cli/src/services/executor/local-executor.ts:352",
       "packages/cli/src/services/executor/local-executor.ts:478",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",

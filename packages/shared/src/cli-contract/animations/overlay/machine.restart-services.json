@@ -93,9 +93,9 @@
       "packages/cli/src/services/executor/command-kind-session.ts:88",
       "packages/cli/src/services/executor/command-kind-session.ts:60",
       "packages/cli/src/services/jobs/step-timing.ts:44",
-      "private/renet/cmd/renet/daemons_upgrade.go:61",
-      "private/renet/cmd/renet/daemons_upgrade.go:193",
-      "private/renet/cmd/renet/daemons_upgrade.go:567",
+      "private/renet/cmd/renet/daemons_upgrade.go:64",
+      "private/renet/cmd/renet/daemons_upgrade.go:237",
+      "private/renet/cmd/renet/daemons_upgrade.go:672",
       "packages/cli/src/commands/machine/restart-services.ts:206"
     ]
   }

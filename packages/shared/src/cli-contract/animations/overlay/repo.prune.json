@@ -93,10 +93,10 @@
       "packages/cli/src/commands/repo-prune.ts:165",
       "packages/cli/src/commands/repo-prune.ts:219",
       "packages/cli/src/commands/repo-prune.ts:233",
-      "private/renet/pkg/functions/commands/repository.go:1766",
-      "private/renet/cmd/renet/repository_docker_prune.go:351",
-      "private/renet/cmd/renet/repository_docker_prune.go:401",
-      "private/renet/cmd/renet/repository_docker_prune.go:495"
+      "private/renet/pkg/functions/commands/repository.go:1812",
+      "private/renet/cmd/renet/repository_docker_prune.go:357",
+      "private/renet/cmd/renet/repository_docker_prune.go:407",
+      "private/renet/cmd/renet/repository_docker_prune.go:515"
     ]
   }
 }

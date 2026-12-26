@@ -93,20 +93,20 @@
     }
   },
   "backendGaps": [
-    "renet repository merge has no StepTimer at all (private/renet/cmd/renet/repository_merge.go:87-192): the lifecycle gate, the out-of-place build (reflink cp or assembleThreeWayMerge) and the atomic swap emit no step_start/step_done, so quiesce, build and swap map to no emitter and the timeline is indeterminate; each needs a timer.Start/Done (suggested keys merge_quiesce, merge_build, merge_swap)",
+    "renet repository merge has no StepTimer at all (private/renet/cmd/renet/repository_merge.go:78-192): the lifecycle gate, the out-of-place build (reflink cp or assembleThreeWayMerge) and the atomic swap emit no step_start/step_done, so quiesce, build and swap map to no emitter and the timeline is indeterminate; each needs a timer.Start/Done (suggested keys merge_quiesce, merge_build, merge_swap)",
     "MergeResult (method fast-forward or three-way, target, source) is printed by renet under -o json but the CLI discards it (repo-branching.ts handleMerge prints only commands.repo.merge.completed), so method is not an output field of the served run; the per-file conflict list (conflicts from assembleThreeWayMerge) is only logged as a warning, never emitted as run_data",
     "a --force merge into a running target quiesces it (SafeShutdown in ensureTargetQuiesced) with no event, so the animation cannot show that the live target was stopped",
-    "failure leaves no marker for the animation: a failed build removes mergeTmp and swapMergeResult uses a merge marker file (repository_merge.go:195) that a backend left-behind check would have to read",
+    "failure leaves no marker for the animation: a failed build removes mergeTmp and swapMergeResult uses a merge marker file (repository_merge.go:171) that a backend left-behind check would have to read",
     "the CLI steps (machine connect legs, advanceHeadCommit ticket step) are recorded after the fact, never streamed",
     "no run_planned, run_cancellable or left_behind emitters; cancel is the job model's cancel.requested marker (private/renet/pkg/jobs/jobs.go:348)"
   ],
   "source": {
     "files": [
-      "private/renet/cmd/renet/repository_merge.go:127",
-      "private/renet/cmd/renet/repository_merge.go:143",
-      "private/renet/cmd/renet/repository_merge.go:163",
-      "private/renet/cmd/renet/repository_merge.go:194",
-      "private/renet/cmd/renet/repository_merge.go:181",
+      "private/renet/cmd/renet/repository_merge.go:118",
+      "private/renet/cmd/renet/repository_merge.go:147",
+      "private/renet/cmd/renet/repository_merge.go:200",
+      "private/renet/cmd/renet/repository_merge.go:171",
+      "private/renet/cmd/renet/repository_merge.go:213",
       "packages/cli/src/commands/repo-branching.ts:311",
       "packages/cli/src/commands/repo-branching.ts:328",
       "packages/cli/src/services/jobs/steps-conversions-repo.ts:20",

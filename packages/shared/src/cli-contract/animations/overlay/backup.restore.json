@@ -111,8 +111,8 @@
     "two renet routes with different events: the pull route (no --at) runs backup_pull, which streams preseed, transfer, verify and finalize; the chunk route (--at) runs backup_restore, which has no StepTimer and streams nothing, so seed, verify and place exist only for the pull route and the chunk route draws one fetch step from renet_run. The `license` leg appears for the chunk route only (isRestoreLicenseFunction).",
     "the --path route (restorePathRoute, backup.ts:327) runs backup_restore_path and is not covered by this overlay.",
     "no step_progress: transfer and the chunk fetch report no bytes, so fetched versus reused is known only from the final record (backup-restore-chunk.ts:345).",
-    "the --up deploy step runs repository_up inside a step claim (backup-restore-chunk.ts:477); only the step_claim leg is confirmed to reach the stream, so luks_mount, docker_daemon and compose_up (workflows.go:79,175; up_down_workflows.go:245) are not claimed and the deploy step has no emitter.",
-    "no left_behind event: a failed pull removes its staged image on an integrity failure (backup_pull.go:624) but returns without removing it on the other verify errors (backup_pull.go:632), and a failed chunk restore keeps a staged copy; the registration itself is unwound by rollbackRestoreRegistration.",
+    "the --up deploy step runs repository_up inside a step claim (backup-restore-chunk.ts:477); only the step_claim leg is confirmed to reach the stream, so luks_mount, docker_daemon and compose_up (workflows.go:89,175; up_down_workflows.go:235) are not claimed and the deploy step has no emitter.",
+    "no left_behind event: a failed pull removes its staged image on an integrity failure (backup_pull.go:691) but returns without removing it on the other verify errors (backup_pull.go:699), and a failed chunk restore keeps a staged copy; the registration itself is unwound by rollbackRestoreRegistration.",
     "the failure and cancel frames need error_code (the unopenable-passphrase refusal, exit 16 quota, lost chunks) from the step_done detail."
   ],
   "source": {
@@ -128,10 +128,10 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:100",
       "packages/cli/src/services/executor/command-kind-session.ts:46",
       "packages/cli/src/services/jobs/step-timing.ts:33",
-      "private/renet/cmd/renet/backup_pull.go:281",
-      "private/renet/cmd/renet/backup_pull.go:300",
-      "private/renet/cmd/renet/backup_pull.go:312",
-      "private/renet/cmd/renet/backup_pull.go:343",
+      "private/renet/cmd/renet/backup_pull.go:287",
+      "private/renet/cmd/renet/backup_pull.go:306",
+      "private/renet/cmd/renet/backup_pull.go:320",
+      "private/renet/cmd/renet/backup_pull.go:350",
       "packages/cli/src/commands/backup-restore-chunk.ts:469",
       "packages/cli/src/services/jobs/plans-repo.ts:72"
     ]

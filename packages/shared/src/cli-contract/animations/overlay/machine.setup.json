@@ -82,7 +82,7 @@
     }
   },
   "backendGaps": [
-    "renet setup reports its phases as `[setup] <phase> start|running|end` marker lines (essentials, docker-repo, docker-install, kernel-modules, gpu, gpu-cdi, criu, total), not as step_start or step_done; the install step has no step events and no byte or item progress (private/renet/cmd/renet/setup_phase.go:187, setup_command.go:271).",
+    "renet setup reports its phases as `[setup] <phase> start|running|end` marker lines (essentials, docker-repo, docker-install, kernel-modules, gpu, gpu-cdi, criu, total), not as step_start or step_done; the install step has no step events and no byte or item progress (private/renet/cmd/renet/setup_phase.go:187, setup_command.go:272).",
     "The three tail steps postSetupMachineTasks, convergeAfterSetup and settleSetupFailed run in the CLI after the job; the stream shows only a step_claim leg, not an event named after each step (packages/cli/src/services/jobs/run-job.ts:204).",
     "settleSetupFailed is the failure tail (router refresh, then the exit code); it has no step in the animation because it is not part of the success path, but it runs on the failed end state.",
     "The renet binary upload (acquireRemoteRenet) runs before the job and only appears as the renet_provision CLI step; the job-backed cancel path exists once run_cancellable is emitted at onJobStarted."
@@ -101,8 +101,8 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/jobs/run-job.ts:204",
-      "private/renet/cmd/renet/setup_command.go:273",
-      "private/renet/cmd/renet/setup_command.go:317",
+      "private/renet/cmd/renet/setup_command.go:274",
+      "private/renet/cmd/renet/setup_command.go:318",
       "private/renet/cmd/renet/setup_phase.go:191"
     ]
   }

@@ -60,16 +60,16 @@
     "cancelled": null
   },
   "backendGaps": [
-    "read-only command: renet prints one JSON payload and no step events (private/renet/cmd/renet/repository_autostart.go:903), so the read step has no real key and the only emitted key is the CLI render step",
-    "renet marks every listed credential enabled: true (private/renet/cmd/renet/repository_autostart.go:930), so a disabled row never appears and the enabled column carries no information",
+    "read-only command: renet prints one JSON payload and no step events (private/renet/cmd/renet/repository_autostart.go:945), so the read step has no real key and the only emitted key is the CLI render step",
+    "renet marks every listed credential enabled: true (private/renet/cmd/renet/repository_autostart.go:996), so a disabled row never appears and the enabled column carries no information",
     "no error_code on a failed step, so the failure frame cannot name a cause"
   ],
   "source": {
     "files": [
       "packages/cli/src/commands/repo-autostart-list.ts:36",
       "packages/cli/src/commands/repo-autostart-list.ts:55",
-      "private/renet/cmd/renet/repository_autostart.go:903",
-      "private/renet/cmd/renet/repository_autostart.go:930",
+      "private/renet/cmd/renet/repository_autostart.go:945",
+      "private/renet/cmd/renet/repository_autostart.go:996",
       "packages/cli/src/services/executor/local-executor.ts:352",
       "packages/cli/src/services/executor/local-executor.ts:478",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
