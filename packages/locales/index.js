@@ -20,7 +20,7 @@
  */
 
 /**
- * The OPEN site locales. A hidden language is not in here, so no page, menu or check sees it.
+ * The OPEN site locales. A hidden language is not in here, so no page or menu shows it and no check of texts reads it.
  *
  * ORDER: this is the ordering 15 of the 16 declarations it replaces already used, kept
  * deliberately rather than sorted. Nothing found so far depends on the order, but "found
@@ -63,7 +63,7 @@ export const SITE_LOCALES = [
   'th',
 ];
 
-/** Every language of the list, hidden ones included. For checks and for reading a tag, never for a visitor. */
+/** Every language of the list, hidden ones included. For the checks of the list and for reading a tag, never for a visitor. */
 export const KNOWN_LOCALES = [
   'en',
   'de',

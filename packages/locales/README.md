@@ -6,9 +6,9 @@ The one declaration of the site's locale set.
 
 `site-locales.json` holds one entry for each language: its code, its own name, the flag, the tags and a `stage`.
 
-- `hidden`: planned. No page, address, menu, sitemap, mail or check sees it.
+- `hidden`: planned. No page, address, menu, sitemap or mail shows it, and the checks of texts leave it out until it opens. Only `KNOWN_LOCALES` names it: for the checks of the list itself, and for reading a tag.
 - `open`: website, portal, orders, mails and legal pages speak it.
-- `englishForNow` names the surfaces (`search`, `docs`, `cli` for the command reference, `agent`) that answer in English until their texts follow. It may already stand on a hidden entry.
+- `englishForNow` names the surfaces (`search`, `docs`, `blog`, `media`, `cli` for the command reference, `agent`, `operator`) that answer in English until their texts follow. It may already stand on a hidden entry.
 
 To open a language, set its `stage` to `open` and run `npx tsx scripts/gen/gen-locale-list.ts`. It writes the literals and static imports that follow from the list. `npm run check:ci-locale-sources` is red while one of them is stale or a text of an open language is missing.
 

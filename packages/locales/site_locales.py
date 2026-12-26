@@ -186,10 +186,19 @@ def _selftest() -> int:
 
     hidden = [c for c in KNOWN_LOCALES if c not in SITE_LOCALES]
     chk("a hidden language is no site locale", not any(is_site_locale(c) for c in hidden))
-    chk(
-        "a hidden language is hidden everywhere",
-        all(locale_stage(c, "site") == "hidden" for c in hidden),
-    )
+    # The list may have no hidden language, so one is planted, with a surface that stays English once it opens.
+    surfaces = {"site", *(s for e in _ENTRIES.values() for s in e.get("englishForNow", ()))}
+    _ENTRIES["qq"] = {"code": "qq", "stage": "hidden", "englishForNow": sorted(surfaces - {"site"})}
+    try:
+        shown = [
+            (c, s) for c in [*hidden, "qq"] for s in surfaces if locale_stage(c, s) != "hidden"
+        ]
+        _ENTRIES["qq"]["stage"] = "open"
+        opened = {locale_stage("qq", s) for s in surfaces}
+    finally:
+        del _ENTRIES["qq"]
+    chk("a hidden language is hidden on every surface", len(surfaces) > 1 and not shown)
+    chk("the same entry opened is not (control)", opened == {"open", "english-for-now"})
     chk(
         "an open language is open on the site",
         all(locale_stage(c, "site") == "open" for c in SITE_LOCALES),

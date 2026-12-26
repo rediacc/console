@@ -78,7 +78,7 @@ export declare const KNOWN_LOCALES: readonly [
   'th',
 ];
 
-/** The languages of the command reference on the website; a new language joins once its page exists. */
+/** The languages of the command reference on the website: the open ones without `cli` in `englishForNow`. */
 export declare const CLI_LOCALES: readonly [
   'en',
   'de',
