@@ -125,7 +125,7 @@ export const chromeFaults = (css: string): string[] => {
   }
   if (!/\.tvp-toolbar-overlay \.language-menu\s*\{[^}]*max-height/.test(css))
     out.push(
-      'the 13-locale menu is uncapped inside the frame, which clips its tail with no scrollbar'
+      'the long locale menu is uncapped inside the frame, which clips its tail with no scrollbar'
     );
   return out;
 };
@@ -404,7 +404,7 @@ const selftest = (
     ).length > 0
   );
   check(
-    'uncapping the 13-locale overlay menu is caught',
+    'uncapping the long locale overlay menu is caught',
     chromeFaults(
       css.replace(/(\.tvp-toolbar-overlay \.language-menu\s*\{)[^}]*max-height[^;]*;/, '$1')
     ).length > 0

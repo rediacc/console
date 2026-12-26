@@ -524,7 +524,7 @@ const ACCOUNT_WEB_I18N: RuleInstance[] = [
     ignores: [
       'private/account/web/src/**/__tests__/**',
       'private/account/web/src/components/ui/**',
-      // BLOCKER: the UI crawler's planted-defect pages are test fixtures, rendered only when import.meta.env.DEV (router.tsx) and absent from every production bundle; their strings are what e2e/tests/30-crawl/30-00-controls.test.ts asserts on, not product copy, so a translation key per fixture string would put test data into thirteen locales.
+      // BLOCKER: the UI crawler's planted-defect pages are test fixtures, rendered only when import.meta.env.DEV (router.tsx) and absent from every production bundle; their strings are what e2e/tests/30-crawl/30-00-controls.test.ts asserts on, not product copy, so a translation key per fixture string would put test data into every locale.
       'private/account/web/src/pages/__crawl-controls/**',
     ],
   },

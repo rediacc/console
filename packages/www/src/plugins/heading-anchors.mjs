@@ -4,7 +4,7 @@
  * Every heading id in docs and blog derives from the ENGLISH source document,
  * positionally: the Nth heading of `ar/foo.md` gets the id of the Nth heading of
  * `en/foo.md`. Translated headings keep translated TEXT, but the URL fragment is
- * identical in all 13 locales (the docs.claude.com model), so a shared link
+ * identical in all locales (the docs.claude.com model), so a shared link
  * survives a language switch and a translation can never move a fragment.
  *
  * This module is the single source for those ids. It is consumed by:

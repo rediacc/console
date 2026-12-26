@@ -45,7 +45,7 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // THE SEAM, driven by distControls() below: SOLUTION_VIDEOS_DIST points the scan at a scratch
 // dist so a planted reference never touches the real build output.
 const DIST = process.env.SOLUTION_VIDEOS_DIST ?? path.join(ROOT, 'packages/www/dist');
-// VACUITY FLOOR: every one of the 13 locales builds at least its own home page.
+// VACUITY FLOOR: every locale builds at least its own home page.
 const MIN_PAGES = 13;
 const LOCAL_PATH = '/assets/videos/solutions/';
 const CDN_KEY = 'videos/solutions/';

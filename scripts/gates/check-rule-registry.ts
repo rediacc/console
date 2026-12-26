@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * check-rule-registry: every licensing and pricing rule the website, the Terms, the Enterprise Software License and
- * the docs state carries the one value of packages/shared/src/subscription/rule-registry.ts, in all 13 languages. rdc is
+ * the docs state carries the one value of packages/shared/src/subscription/rule-registry.ts, in every language. rdc is
  * English only, so its statements are held to the value in English.
  *
  * The registry names each rule's value (imported from constants.ts, or from license-rule-values.ts for the values
@@ -798,7 +798,7 @@ function checkLedgers(src: Sources, reg: Registry): Findings {
   const out: Findings = [];
   const wwwNow = flattenAndHash(src.catalogs.en);
   const fix = (surface: string) =>
-    `retranslate the 12 locales, then npx tsx scripts/gen/generate-translation-hashes.ts --surface ${surface}`;
+    `retranslate the other locales, then npx tsx scripts/gen/generate-translation-hashes.ts --surface ${surface}`;
   const seen = new Set<string>();
   for (const rule of reg.rules) {
     for (const st of catalogStatements(rule)) {

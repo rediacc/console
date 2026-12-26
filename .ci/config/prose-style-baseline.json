@@ -15,7 +15,7 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2054,
+ "count": 2053,
  "files": 563,
  "by_rule": {
   "R1": 917,
@@ -23,7 +23,7 @@
   "R18": 1,
   "R19": 21,
   "R2": 627,
-  "R7": 392
+  "R7": 391
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -4666,8 +4666,7 @@
   },
   "scripts/gates/check-i18n-cross-locale.ts": {
    "R7": [
-    "1a919fb72acb4ac9",
-    "d47e4010c9ee78cd"
+    "1a919fb72acb4ac9"
    ]
   },
   "scripts/gates/check-jq-boolean-default.ts": {

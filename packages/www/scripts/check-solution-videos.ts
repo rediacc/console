@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * Hard-fail gate: every solution page must have its localized videos published
- * for the 10 languages Qwen3-TTS can voice. For each (slug, lang) it asserts
+ * for every language of `media` in packages/locales. For each (slug, lang) it asserts
  * the three files the runtime player loads are present in the R2 media
  * manifest, `src/data/video-manifest.json`:
  *
  *   mp4, vertical, poster
  *   (bucket keys: videos/solutions/<lang>/<slug>[.vertical|.poster.jpg])
  *
- * ALL 13 locales now have their own solution videos. ar/et/tr used to fall back to the
+ * EVERY language of `media` in packages/locales now has its own solution videos. ar/et/tr used to fall back to the
  * English video because Qwen3-TTS could not voice them; VoxCPM2 narrates every locale
  * natively and all three are published, so none is exempt here any more.
  *
@@ -63,9 +63,8 @@ function loadManifest(): SparseVideoManifest {
  *  - An **orphaned slug** the manifest carries but no page renders. Not fatal, but it is
  *    paid-for R2 storage nobody serves.
  */
-// `declaredLangs` is injectable ONLY so the self-test can exercise the readyToFlip branch:
-// it cannot fire in production while VIDEO_LANGS === SITE_LOCALES, and an untestable branch
-// is one that silently rots until the day a 14th locale needs it.
+// `declaredLangs` is injectable ONLY so the self-test can exercise the readyToFlip branch: it fires in production only
+// between the publishing of a language's videos and the change of its `media` entry in packages/locales.
 /** Sort `[key, value]` entry pairs by key, ascending, by code unit. */
 const byKeyAsc = <T>([a]: [string, T], [b]: [string, T]): number => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -272,9 +271,8 @@ function main(): number {
 }
 
 /**
- * `--selftest` exercises reverseFindings, including the readyToFlip branch that CANNOT fire
- * in production while VIDEO_LANGS === SITE_LOCALES. Without this the branch would sit
- * unexercised until a 14th locale needed it, which is when a latent bug in it would surface.
+ * `--selftest` exercises reverseFindings, including the readyToFlip branch, which fires in production only while the
+ * videos of a language are published and packages/locales still names it English for `media`.
  * Four of the seven cases are controls that must NOT report.
  */
 function selftest(): number {

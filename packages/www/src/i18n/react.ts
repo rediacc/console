@@ -67,7 +67,7 @@ const catalogs = createCatalogStore({
  * language switch is a full navigation (no page renders `<ClientRouter />`, see
  * BaseLayout), so the next page evaluates this again for its own locale.
  *
- * The server holds every slice, because one build renders all thirteen locales, and checks
+ * The server holds every slice, because one build renders all locales, and checks
  * the set against `@rediacc/locales` so a missing or extra slice still fails the build.
  */
 if (typeof window === 'undefined') {

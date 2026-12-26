@@ -12,7 +12,7 @@
  *
  * WHAT IS DEAD TODAY: 300 English leaves across 110 branches, including the whole of
  * `pages.pricing.plans.*.features` and 55 `ui.*` leaves under pricing and disaster
- * recovery. Each dead leaf is also carried in twelve other catalogs, translated at cost,
+ * recovery. Each dead leaf is also carried in every other catalog, translated at cost,
  * re-naturalized whenever English changes, and shipped in the 6.7 MB client bundle. One of
  * them reads "Includes $9,999 setup credit", which is the kind of string that is only
  * harmless while it stays unreachable.
@@ -43,7 +43,7 @@
  * one of the 21 solution pages. Any whole SECTION could be deleted from the template and
  * this gate would still report its keys reachable, which is exactly what happened: the
  * social-proof section stopped rendering (rediacc/console#519) and 184 leaves went on being
- * translated into thirteen catalogs with nothing able to say so.
+ * translated into every catalog with nothing able to say so.
  *
  * So a `to()` result BOUND TO A VARIABLE is narrowed to the properties actually read off
  * that variable: `content.hero` and `content.problem` yield `<ns>.hero` and `<ns>.problem`,
@@ -805,7 +805,7 @@ function main(): void {
     }
   );
   console.error(
-    `\nEach of these is also carried in twelve other catalogs, translated, re-naturalized on\n` +
+    `\nEach of these is also carried in every other catalog, translated, re-naturalized on\n` +
       `every English change, and shipped to every visitor. Delete the branch from all 13\n` +
       `catalogs, or wire it up. Do NOT add it to ${BASELINE}.\n` +
       `Full list: npx tsx scripts/gates/check-dead-translation-keys.ts --list\n` +

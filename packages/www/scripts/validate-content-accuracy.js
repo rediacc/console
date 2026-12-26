@@ -622,7 +622,7 @@ Rules (--strict only — otherwise warnings):
 
     validateClaims(content, file, errors);
 
-    // English prose is the source of truth; the 12 locales follow it in the translation wave.
+    // English prose is the source of truth; the other locales follow it in the translation wave.
     if (strict && lang === 'en') proseFindings.push(...findJsonProseIssues(content, file));
   }
 

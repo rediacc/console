@@ -253,7 +253,7 @@ for (const entry of toc as TocEntry[]) {
                   anywhere in the codebase, so a reader who arrived from search or from a
                   link never saw the picture drawn for the page they were on. Resolved by
                   filename convention from the URL slug, which IS the base slug in every
-                  locale (see [slug].astro's getStaticPaths), so all 13 locales share one
+                  locale (see [slug].astro's getStaticPaths), so all locales share one
                   file and none of them needs a lookup table.
 
                   alt="" because the picture restates the title and the category the page
@@ -880,7 +880,7 @@ for (const entry of toc as TocEntry[]) {
           lbtn.className = 'line-copy';
           // The name when there is one, the position when there is not. Both
           // reuse the existing label rather than adding a translation key, so
-          // this needs no locale delta across the 13 languages.
+          // this needs no locale delta across the languages.
           var label = copyLabel + ' (' + (unit.name || ((idx + 1) + '/' + units.length)) + ')';
           lbtn.setAttribute('aria-label', label);
           lbtn.title = label;

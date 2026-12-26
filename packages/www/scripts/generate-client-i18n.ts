@@ -5,7 +5,7 @@
  *
  * WHY THIS EXISTS
  *
- * `src/i18n/utils.ts` statically imports all thirteen locale catalogs (9.28 MB on disk).
+ * `src/i18n/utils.ts` statically imports the catalogs of all languages (many megabytes on disk).
  * Until 2026-08 `src/i18n/react.ts` reached that module, so `useTranslation` in eighteen
  * hydrated islands dragged every catalog into the shared React vendor chunk that BaseLayout
  * loads on every route: 6,708,716 bytes of one asset, 89.5% of the homepage's shipped

@@ -6,7 +6,7 @@ import type { InterpolationParams, Language, PathValue, Translations } from './t
  * This module deliberately imports NO locale JSON. Two callers need the same lookup over
  * two different catalog sets:
  *
- *   utils.ts  the full thirteen catalogs (9.28 MB on disk), for the 55 `.astro` consumers
+ *   utils.ts  the full catalogs of all languages (many megabytes on disk), for the 55 `.astro` consumers
  *             and every other server-side caller.
  *   react.ts  the generated client slices in `src/i18n/client/` (about 224 KB for all
  *             thirteen), for the eighteen hydrated React islands.
@@ -123,7 +123,7 @@ function missHandler(lang: Language, strict: boolean): MissHandler {
   return strict
     ? (message) => {
         throw new Error(
-          `[i18n] ${message} (lang '${lang}'). Add it to en.json and the 12 locales.`
+          `[i18n] ${message} (lang '${lang}'). Add it to en.json and every other language.`
         );
       }
     : (message) => console.warn(message);

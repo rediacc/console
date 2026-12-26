@@ -22,11 +22,11 @@
  *
  * WHAT THIS GATE UNIQUELY OWNS:
  *   1. absolute validity of every landing rdc command against the live command tree;
- *   2. cross-locale parity of those commands across all 13 catalogs;
+ *   2. cross-locale parity of those commands across all catalogs;
  *   3. the capability map, the channel for a deliberately-simulated command.
  *
  * (2) alone is not enough and must never be mistaken for coverage: command names are
- * never translated, so a dead flag sits identically in all 13 catalogs in perfect
+ * never translated, so a dead flag sits identically in all catalogs in perfect
  * parity. Only (1) can see that.
  *
  * NOT EVERY LANDING COMMAND IS COVERED ELSEWHERE, which is the reason this gate has to
@@ -61,7 +61,7 @@ const MAP_STATUSES = new Set(['supported', 'partial', 'unsupported']);
 
 /**
  * BLOCKER: three landing CTA commands do not run against the current CLI, and fixing
- * them means editing `bottomCta.command` in all 13 naturalized locale catalogs, which
+ * them means editing `bottomCta.command` in all naturalized locale catalogs, which
  * is not this gate's change to make. They are FROZEN here, with evidence, so the gate
  * can be switched on today instead of staying vacuous until someone has time.
  *

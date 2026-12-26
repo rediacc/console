@@ -150,10 +150,10 @@ interface Sources {
 
 type Findings = string[];
 
-/** Anti-vacuity floor: 13 catalogs ship (en plus 12), so a directory read that finds fewer lost its corpus. */
+/** Anti-vacuity floor: the first 13 languages have a catalog each and later ones only add to it, so a directory read that finds fewer lost its corpus. */
 const MIN_CATALOGS = 13;
 
-/** Anti-vacuity floor: 12 locales carry both pages. */
+/** Anti-vacuity floor: the first 12 translated locales carry both pages. */
 const MIN_LOCALE_DOCS = 24;
 
 function loadSources(): Sources {

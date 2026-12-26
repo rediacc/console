@@ -12,7 +12,7 @@ import { WK_RELEASES_ORIGIN } from '@rediacc/shared/config/well-known.generated'
  *
  * Unlike the CLI release fetch, a missing checksum does not fail the build: before the first
  * mobile publish nothing is on R2, and the page then says "not published yet" beside each
- * build instead of a hash. The fetch is memoised, so the 13 locale pages share 3 requests.
+ * build instead of a hash. The fetch is memoised, so the pages of all locales share 3 requests.
  */
 export const MOBILE_BUILDS_BASE = `${WK_RELEASES_ORIGIN}/mobile/edge`;
 

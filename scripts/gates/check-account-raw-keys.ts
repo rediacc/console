@@ -792,7 +792,7 @@ async function main(): Promise<void> {
       limit: 60,
       remedy: [
         `\n${shape}`,
-        'A config key that resolves nowhere renders as the raw key. Add it to locales/en/<ns>.json and the 12 other locales (naturalized, docs/i18n/CONVENTIONS.md), or correct the literal. Do not add it to the allowlist.',
+        'A config key that resolves nowhere renders as the raw key. Add it to locales/en/<ns>.json and the other locales (naturalized, docs/i18n/CONVENTIONS.md), or correct the literal. Do not add it to the allowlist.',
       ],
     });
   }

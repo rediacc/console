@@ -467,7 +467,7 @@ async function main(): Promise<void> {
       limit: 60,
       remedy: [
         `\n${coverage}`,
-        'A t() key: add it to the English namespace file and the 12 locales. A ui() key: add it to catalog.uiText (src/pricing/catalog.default.ts), or to en/offerUi.json and the 12 locales. Or fix the call.',
+        'A t() key: add it to the English namespace file and the other locales. A ui() key: add it to catalog.uiText (src/pricing/catalog.default.ts), or to en/offerUi.json and the other locales. Or fix the call.',
       ],
     });
   }

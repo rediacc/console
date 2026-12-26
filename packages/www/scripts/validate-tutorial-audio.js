@@ -48,7 +48,7 @@ const ROOT = path.resolve(__dirname, '..');
 const TRANSCRIPT_DIR = path.join(ROOT, 'src', 'data', 'tutorial-transcripts');
 const TIMELINE_DIR = path.join(ROOT, 'src', 'data', 'tutorial-timeline');
 const AUDIO_DIR = path.join(ROOT, 'public', 'assets', 'tutorials', 'audio');
-// All 13 site locales. This gate runs in CI *after* `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --audio-only` (ci-quality.yml), so it validates PUBLISHED audio — which is why it stayed at ten while ar/et/tr were narrated locally but unpublished. All three are published now, so the list is the full set, sourced from packages/locales rather than hand-maintained. `--lang <code>` still validates any
+// Every language with narrated videos, not all of the site. This gate runs in CI *after* `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --audio-only` (ci-quality.yml), so it validates PUBLISHED audio — which is why it stayed at ten while ar/et/tr were narrated locally but unpublished. All three are published now, so the list is the full set, sourced from packages/locales rather than hand-maintained. `--lang <code>` still validates any
 // single locale on demand.
 const AUDIO_LANGUAGES = localesOn('media');
 

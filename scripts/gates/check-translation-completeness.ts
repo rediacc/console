@@ -198,7 +198,7 @@ const ALLOWED_IDENTICAL = new Set([
   'Status',
   // Console table column headers (columnLabel_*) kept as loanwords/cognates by several locales for the same reasons documented alongside the mirror
   // entries in eslint.config.js's account-web extraUntranslatedPatterns:
-  // "Commit" has no established local translation in any of the 12 locales (every CLI translation keeps it untranslated); "Backend"/"Provider" are
+  // "Commit" has no established local translation in any of the first 12 locales (every CLI translation keeps it untranslated); "Backend"/"Provider" are
   // loanwords in de/es/fr/it/pt matching packages/cli's own translations;
   // "Repository" is Italian's own established word for the concept (navRepos/reposEmpty in this same console.json use it identically).
   'Commit',

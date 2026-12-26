@@ -12,7 +12,7 @@
  * Two namespaces, two directories.
  *
  * Same two constraints as the solution illustrations, and for the same reasons:
- * TEXTLESS (operator decision L4), so one file serves 13 locales; and INLINED rather
+ * TEXTLESS (operator decision L4), so one file serves every locale; and INLINED rather
  * than referenced by `<img src>`, because they paint from the `--illustration-*` custom
  * properties, which an externally-loaded SVG is a separate document from and can never
  * see. `scripts/gates/check-svg-theme-reach.ts` gates the second one.

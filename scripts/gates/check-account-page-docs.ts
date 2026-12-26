@@ -51,7 +51,7 @@
  * needs: node, submodules
  * lane: quality-account
  * selftest: true
- * why: every portal page must carry a View docs link to a manual page that exists in all 13 languages; the
+ * why: every portal page must carry a View docs link to a manual page that exists in every language; the
  *      operator could not tell what /account/delegation-certs was for (2026-11-30)
  * ---- end gate ----
  */

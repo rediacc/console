@@ -159,7 +159,7 @@ class MissingLocaleDirError extends Error {
  */
 function localeFiles(root: string, layout: 'dir' | 'flat'): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  // Dotfiles are sidecars, never locales: packages/www/src/i18n/translations carries `.translation-hashes.json`, `.naturalized-hashes.json` and a `.lock` beside the 13 catalogs. The exclusion is narrow ON PURPOSE -- a locale code is two letters and can never begin with a dot, so this cannot hide one, while a blanket "ignore what I do not recognise" would defeat the
+  // Dotfiles are sidecars, never locales: packages/www/src/i18n/translations carries `.translation-hashes.json`, `.naturalized-hashes.json` and a `.lock` beside the catalogs. The exclusion is narrow ON PURPOSE -- a locale code starts with two letters and can never begin with a dot, so this cannot hide one, while a blanket "ignore what I do not recognise" would defeat the
   // UnknownLocaleDirError below.
   const isSidecar = (entry: string) => entry.startsWith('.');
   if (layout === 'flat') {

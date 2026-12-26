@@ -36,7 +36,7 @@
  * carries <= 1 word entry has no intra-cue timing (the pre-fix data shape)
  * and fails, in addition to the flat-spread check that applies everywhere.
  *
- * All 13 locales are in scope: ar/et/tr are natively narrated by VoxCPM2 and published.
+ * Every language with narrated videos is in scope (`media` in packages/locales): ar/et/tr are natively narrated by VoxCPM2 and published.
  *
  * ESTONIAN IS A KNOWN, UNFIXABLE CAVEAT. No forced aligner in the stack supports it, so its
  * word timings come from the estimator and ARE flat — measured across the published fleet:
@@ -51,7 +51,7 @@ import type { SparseVideoManifest } from './lib/update-video-manifest.js';
 
 const manifestUrl = new URL('../src/data/video-manifest.json', import.meta.url);
 
-// All 13 site locales, sourced from packages/locales rather than hand-maintained.
+// The languages whose videos are narrated, not all of the site: the others answer with the English video until their narration exists (`media` in packages/locales/site-locales.json).
 //
 // This gate fetches words.json from media.rediacc.com, so it only ever sees PUBLISHED state. That has one sharp consequence: right after a publish it will report failures
 // from the pre-publish copies Cloudflare is still serving. Run

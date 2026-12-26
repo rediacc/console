@@ -1,6 +1,6 @@
 /**
  * The licensing rule registry: every licensing and pricing rule the public surfaces state, its one value, and every
- * place that states it, so check-rule-registry can hold each statement to the value in all 13 languages.
+ * place that states it, so check-rule-registry can hold each statement to the value in every language.
  *
  * A rule's value is imported, never typed: from constants.ts (packages/shared), or from license-rule-values.ts for the
  * values renet and the account server own (generated from their sources and held to them by the gate). A statement

@@ -175,7 +175,7 @@ function main(): number {
     }
     console.error('');
   }
-  // Deliberately no longer suggests tutorials:derive-fallback-timeline. Every one of the 13 locales is now natively narrated by VoxCPM2, so that command has nothing correct to do here: it derives a timeline from ENGLISH audio and strips word timings, and following this hint for ar/et/tr — which it used to name explicitly — would have replaced real native narration with English.
+  // Deliberately no longer suggests tutorials:derive-fallback-timeline. Every language with narrated videos (`media` in packages/locales) is now natively narrated by VoxCPM2, so that command has nothing correct to do here: it derives a timeline from ENGLISH audio and strips word timings, and following this hint for ar/et/tr — which it used to name explicitly — would have replaced real native narration with English.
   // TTS generation is the only right answer.
   console.error(
     `Generate via:  npm run tutorials:tts:generate -- --lang <code>  (every language with a narration of its own)`

@@ -156,7 +156,7 @@ const SPCostCalculator: React.FC<Props> = ({ content, preset, closeLabel, thumb 
             "open the calculator" asks for work before giving anything; this one answers
             the question at the default inputs and offers the sliders to whoever wants to
             disagree. `headerTitle` is reused as the button label because it is already an
-            action phrase in all 13 locales, so this costs no new i18n keys. */}
+            action phrase in every locale, so this costs no new i18n keys. */}
         <button
           type="button"
           className="sp-calc-trigger"

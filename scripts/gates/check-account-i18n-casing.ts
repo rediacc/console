@@ -429,7 +429,7 @@ function main(): void {
     stale: v.stale,
     summary: shape,
     advice:
-      'Sentence case and American spelling (rulings R4 and the 2026-12-06 correction, agent/plans/PLAN-settings-ui-gates.md SU8c). Fix the string, then the 12 other locales (docs/i18n/CONVENTIONS.md). Do not add it to the baseline.',
+      'Sentence case and American spelling (rulings R4 and the 2026-12-06 correction, agent/plans/PLAN-settings-ui-gates.md SU8c). Fix the string, then the other locales (docs/i18n/CONVENTIONS.md). Do not add it to the baseline.',
   });
   console.log(`${GREEN}✓${NC} ${shape}`);
 }

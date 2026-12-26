@@ -70,7 +70,7 @@
 }
 
 /* The hero clips at its bounds (`.sp-hero` is overflow: hidden so its decorative glow
-   cannot cause page overflow), and thirteen locales make an unclamped list taller than
+   cannot cause page overflow), and a menu of so many locales makes an unclamped list taller than
    the hero below the toolbar. Clamp and scroll instead of losing the tail. Higher
    specificity than the base `.language-menu`, whose `overflow: hidden` this overrides. */
 .sp-hero-media .tvp-toolbar .language-menu {
@@ -111,7 +111,7 @@
 
 /* THE POSTER (operator decision 2026-12-23; utils/video-poster.ts): the page's own sentence at the top, the middle
    free for the play control, a strip from the visual kit below. Text and an inline drawing, both painted from tokens,
-   so there is one poster for both themes and all 13 languages and nothing to invert or crop.
+   so there is one poster for both themes and all languages and nothing to invert or crop.
 
    THREE ROWS. The middle one is exactly as tall as the play pill and its margin, and the two around it are equal, so the
    disc at 50% meets neither the headline nor the drawing, whatever the box measures (576 px in a solution hero, 768

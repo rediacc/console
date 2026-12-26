@@ -5,7 +5,7 @@
  * WHY THIS EXISTS. `check:ci-content-quality` (.ci/rediacc_ci/quality/content_quality.py) bans U+2014, and it has
  * banned it for a long time. It scans `packages/www/src/content/{docs,blog}` for `*.md`
  * and `*.mdx` and nothing else (see its CONTENT_DIRS). Every other surface the site
- * renders text from was outside it: the 13 locale catalogs, and every `.astro` and `.tsx`
+ * renders text from was outside it: the locale catalogs, and every `.astro` and `.tsx`
  * component. The measured hole is 2,401 locale values carrying an em dash (ru 374,
  * ar 251, de 243, tr 243, en 84), which is roughly two orders of magnitude more than the
  * markdown gate has ever had to report. A ban that covers the smallest surface and misses
@@ -106,7 +106,7 @@ const TRANSCRIPT_DASH_LOCALES = subset('em-dash-transcripts', [
 ]);
 
 const SURFACES: readonly Surface[] = [
-  // 13 locales today; the floor sits below that so it catches a collapsed glob, not a deliberate locale change. The two `.`-prefixed hash sidecars in this directory are skipped by the walker, which is why the real count is 13 and not the 15 `find` reports.
+  // One catalog for each locale; the floor sits below that so it catches a collapsed glob, not a deliberate locale change. The two `.`-prefixed hash sidecars in this directory are skipped by the walker, which is why `find` reports two files more than there are catalogs.
   { dir: 'packages/www/src/i18n/translations', kind: 'catalog', exts: ['.json'], minFiles: 10 },
   { dir: 'packages/www/src', kind: 'source', exts: ['.astro', '.tsx'], minFiles: 50 },
   // Tutorial narration. This surface was MISSING and it is the one that reaches a user's ears: these strings are spoken by the TTS engine and rendered as VTT captions, so an em dash here is not a style nit, it is something a listener hears as an odd pause. 234 files across 13 locales; the floor sits well below that so it catches a collapsed glob rather than a deliberate locale

@@ -105,7 +105,7 @@ const ICONS: Record<string, string> = {
      There is deliberately no "duration" glyph even though 9 of the 75 are durations.
      Telling `24 days` from `0 US primaries` needs the unit word, and that word is
      localized -- `24 Tage`, `24 gün` -- so any rule that reads it is a rule that works
-     in English and quietly misfiles the other twelve locales. Currency symbols, `%`,
+     in English and quietly misfiles the other locales. Currency symbols, `%`,
      `12x` and `1/3` survive translation; unit nouns do not. */
   'stat-money':
     '<svg viewBox="0 0 24 24"><path d="M4 5.5a8 3 0 1 0 16 0a8 3 0 1 0-16 0z"/><path d="M4 5.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/><path d="M4 11.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>',

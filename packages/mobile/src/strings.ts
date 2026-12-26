@@ -1,6 +1,6 @@
 /**
- * The bundled pages' strings (server picker and offline page) in the site's 13 locales
- * (packages/locales/site-locales.json). Everything after the picker is the server's own portal, translated there.
+ * The bundled pages' strings (server picker and offline page) in every open language of
+ * the site (packages/locales/site-locales.json). Everything after the picker is the server's own portal, translated there.
  * English is the source; the others are naturalized, not word for word (docs/i18n/CONVENTIONS.md). The texts are
  * `locales/<language>.json`.
  */
