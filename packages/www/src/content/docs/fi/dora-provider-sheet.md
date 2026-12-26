@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: fi
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Tällä sivulla luetellaan, mitä [asetuksen (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) soveltamisalaan kuuluva finanssiyhteisö yleensä kopioi tietorekisteriinsä kolmantena osapuolena olevasta TVT-palveluntarjoajasta (täytäntöönpanoasetus (EU) 2024/2956, mallit B_02.02, B_05.01 ja B_05.02). Siinä kerrotaan, mitä Rediacc tarjoaa tällä hetkellä. Palvelun luokittelu, kriittisyyden arviointi ja itse rekisteri jäävät finanssiyhteisön vastuulle. Sääntelyn vastaavuudet löytyvät sivulta [NIS2 ja DORA](/fi/docs/legal-nis2-dora).
@@ -66,7 +66,7 @@ Luettelo vastaa [tietojenkäsittelysopimuksen](/fi/data-processing-agreement) ko
 
 | Alihankkija | Maa | Taso | Tehtävä |
 |---|---|---|---|
-| Cloudflare, Inc. | Yhdysvallat; maailmanlaajuinen verkko | 1 | Tiliportaalin ja API:n ylläpito (Workers), tilitietokanta (D1), Rediaccin ylläpitämä varmuuskopiotila ja objektitallennus (R2), sisällönjakelu, DNS, lomakkeiden bottisuojaus (Turnstile), ylläpidetyn komentopalvelun ja tekoälyavustajan kontit sekä tapahtumaraporttien tallennus (Analytics Engine). Vain jos asiakas on hyväksynyt Rediacc AI:ta koskevan tekstin: keskustelun välittäminen Anthropicille (AI Gateway) sekä näiden pyyntöjen loki ilman kysymyksiä ja vastauksia |
+| Cloudflare, Inc. | Yhdysvallat; maailmanlaajuinen verkko | 1 | Tiliportaalin ja API:n ylläpito (Workers), tilitietokanta (D1), Rediaccin ylläpitämä varmuuskopiotila ja objektitallennus (R2), sisällönjakelu, DNS, lomakkeiden bottisuojaus (Turnstile), ylläpidetyn komentopalvelun ja tekoälyavustajan kontit sekä tapahtumaraporttien tallennus (Analytics Engine). Vain jos asiakas on hyväksynyt Rediacc AI:ta koskevan tekstin: kaiken sen välittäminen Anthropicille, minkä Anthropic saa (AI Gateway) sekä näiden pyyntöjen loki ilman kysymyksiä ja vastauksia |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | AWS-alue, joka palvelee tilin aluetta | 1 | Tapahtumasähköpostien, kuten kirjautumislinkkien, ilmoitusten ja laskujen, toimittaminen |
 | Hostinger | Euroopan unioni (virtuaalipalvelimet) | 1 | Telemetrian ja havainnoitavuuden päätepiste, joka vastaanottaa telemetriatietoja ja palvelulokeja |
 | Anthropic Ireland, Limited | Irlanti; käsittely Yhdysvalloissa, Euroopassa, Aasiassa ja Australiassa, tallennus Yhdysvalloissa; turvallisuustarkistuksia, tukea ja tietoturvapoikkeamia varten myös muissa maissa, joissa Anthropic tai sen konserni toimii | 1 | Vain jos asiakas on hyväksynyt Rediacc AI:ta koskevan tekstin: keskusteluun vastaaminen tekoälymallilla |

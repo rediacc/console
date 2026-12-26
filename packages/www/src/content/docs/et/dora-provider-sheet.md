@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "16845d6be9985188"
-sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
+sourceHash: "46dbdb48d765464a"
+sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
 ---
 
 Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt [NIS2 ja DORA](/et/docs/legal-nis2-dora).
@@ -61,7 +61,7 @@ Loend vastab [andmetöötluslepingu](/et/data-processing-agreement) punktile 7. 
 
 | Alltöövõtja | Riik | Aste | Ülesanne |
 |---|---|---|---|
-| Cloudflare, Inc. | Ameerika Ühendriigid; ülemaailmne võrk | 1 | Kontoportaali ja API majutus (Workers), kontoandmebaas (D1), Rediacci majutatud varukoopiate salvestusruum ja objektisalvestus (R2), sisu edastus, DNS, robotikaitse vormidel (Turnstile), majutatud käsuteenuse ja AI-assistendi konteinerid ning tegevusaruannete salvestamine (Analytics Engine). Ainult siis, kui klient on nõustunud Rediacc AI kohta käiva tekstiga: vestluse edastamine Anthropicule (AI Gateway) ning nende päringute logi ilma küsimuste ja vastusteta |
+| Cloudflare, Inc. | Ameerika Ühendriigid; ülemaailmne võrk | 1 | Kontoportaali ja API majutus (Workers), kontoandmebaas (D1), Rediacci majutatud varukoopiate salvestusruum ja objektisalvestus (R2), sisu edastus, DNS, robotikaitse vormidel (Turnstile), majutatud käsuteenuse ja AI-assistendi konteinerid ning tegevusaruannete salvestamine (Analytics Engine). Ainult siis, kui klient on nõustunud Rediacc AI kohta käiva tekstiga: kõige selle edastamine Anthropicule, mille Anthropic saab (AI Gateway) ning nende päringute logi ilma küsimuste ja vastusteta |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | AWS-i regioon, mis teenindab konto regiooni | 1 | Tehingupõhiste e-kirjade, nagu sisselogimislingid, teated ja arved, saatmine |
 | Hostinger | Euroopa Liit (virtuaalserverid) | 1 | Telemeetria- ja jälgitavuse lõpp-punkt, mis võtab vastu telemeetriaandmeid ja teenuse logisid |
 | Anthropic Ireland, Limited | Iirimaa; töötlemine Ameerika Ühendriikides, Euroopas, Aasias ja Austraalias, säilitamine Ameerika Ühendriikides; turvakontrolliks, kasutajatoe jaoks ja turvaintsidentide korral ka muudes riikides, kus Anthropic või tema kontsern tegutseb | 1 | Ainult siis, kui klient on nõustunud Rediacc AI kohta käiva tekstiga: vestlusele vastamine tehisintellekti mudeli abil |

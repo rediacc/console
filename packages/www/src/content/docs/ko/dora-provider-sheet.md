@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: ko
-sourceHash: "16845d6be9985188"
-sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
+sourceHash: "46dbdb48d765464a"
+sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
 ---
 
 이 시트는 [규정(EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)에 따른 금융 기관이 ICT 제3자 서비스 제공자에 관한 정보 등록부(시행 규정(EU) 2024/2956, 템플릿 B_02.02, B_05.01, B_05.02)에 보통 옮겨 적는 항목을 정리한 것입니다. 현재 Rediacc가 제공하는 내용을 담고 있습니다. 서비스 분류, 중요도 평가, 등록부 자체는 금융 기관의 몫입니다. 규제 매핑은 [NIS2와 DORA](/ko/docs/legal-nis2-dora)를 참고하세요.
@@ -61,7 +61,7 @@ sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 
 | 하위 계약자 | 국가 | 순위 | 기능 |
 |---|---|---|---|
-| Cloudflare, Inc. | 미국, 글로벌 네트워크 | 1 | 계정 포털과 API(Workers), 계정 데이터베이스(D1), Rediacc가 호스팅하는 백업 저장소와 오브젝트 저장소(R2), 콘텐츠 전송, DNS, 폼의 봇 방어(Turnstile), 호스팅 명령 서비스와 AI 어시스턴트의 컨테이너 호스팅 및 활동 보고 저장(Analytics Engine). 고객이 Rediacc AI에 관한 문구에 동의한 경우에만: 채팅을 Anthropic에 전달(AI Gateway), 그리고 질문과 답변을 담지 않는 해당 호출의 로그 |
+| Cloudflare, Inc. | 미국, 글로벌 네트워크 | 1 | 계정 포털과 API(Workers), 계정 데이터베이스(D1), Rediacc가 호스팅하는 백업 저장소와 오브젝트 저장소(R2), 콘텐츠 전송, DNS, 폼의 봇 방어(Turnstile), 호스팅 명령 서비스와 AI 어시스턴트의 컨테이너 호스팅 및 활동 보고 저장(Analytics Engine). 고객이 Rediacc AI에 관한 문구에 동의한 경우에만: Anthropic이 받는 모든 것을 Anthropic에 전달(AI Gateway), 그리고 질문과 답변을 담지 않는 해당 호출의 로그 |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | 계정 리전을 담당하는 AWS 리전 | 1 | 로그인 링크, 알림, 청구서 같은 트랜잭션 이메일 발송 |
 | Hostinger | 유럽 연합(가상 서버) | 1 | 텔레메트리 데이터와 서비스 로그를 받는 텔레메트리 및 관측 엔드포인트 |
 | Anthropic Ireland, Limited | 아일랜드; 미국, 유럽, 아시아 및 호주에서 처리; 미국에 저장; 안전 점검, 지원 및 보안 사고를 위해서는 Anthropic이나 그 그룹이 업무를 하는 다른 국가에서도 처리 | 1 | 고객이 Rediacc AI에 관한 문구에 동의한 경우에만: AI 모델로 채팅에 답변 |

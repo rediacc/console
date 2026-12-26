@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "16845d6be9985188"
-sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
+sourceHash: "46dbdb48d765464a"
+sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
 ---
 
 Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle aktardığı bilgileri listeler (Implementing Regulation (EU) 2024/2956, B_02.02, B_05.01 ve B_05.02 şablonları). Rediacc'ın bugün sunduklarını belirtir. Hizmetin sınıflandırılması, kritiklik değerlendirmesi ve kaydın kendisi finansal kuruluşta kalır. Düzenleme eşlemesi için bkz. [NIS2 ve DORA](/tr/docs/legal-nis2-dora).
@@ -61,7 +61,7 @@ Liste, [Veri İşleme Sözleşmesi](/tr/data-processing-agreement)'nin 7. bölü
 
 | Alt yüklenici | Ülke | Kademe | İşlev |
 |---|---|---|---|
-| Cloudflare, Inc. | Amerika Birleşik Devletleri; küresel ağ | 1 | Hesap portalının ve API'nin barındırılması (Workers), hesap veritabanı (D1), Rediacc'ın barındırdığı yedek depolama ve nesne depolama (R2), içerik dağıtımı, DNS, formlarda bot koruması (Turnstile), barındırılan komut hizmetinin ve Yapay Zekâ Asistanının konteynerleri ve etkinlik raporlarının saklanması (Analytics Engine). Yalnızca müşteri Rediacc AI hakkındaki metni kabul ettiyse: sohbetin Anthropic'e iletilmesi (AI Gateway) ve bu çağrıların soru ve yanıtlar olmadan tutulan günlüğü |
+| Cloudflare, Inc. | Amerika Birleşik Devletleri; küresel ağ | 1 | Hesap portalının ve API'nin barındırılması (Workers), hesap veritabanı (D1), Rediacc'ın barındırdığı yedek depolama ve nesne depolama (R2), içerik dağıtımı, DNS, formlarda bot koruması (Turnstile), barındırılan komut hizmetinin ve Yapay Zekâ Asistanının konteynerleri ve etkinlik raporlarının saklanması (Analytics Engine). Yalnızca müşteri Rediacc AI hakkındaki metni kabul ettiyse: Anthropic'in aldığı her şeyin Anthropic'e iletilmesi (AI Gateway) ve bu çağrıların soru ve yanıtlar olmadan tutulan günlüğü |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Hesap bölgesine hizmet veren AWS bölgesi | 1 | Oturum açma bağlantıları, bildirimler ve faturalar gibi işlem e-postalarının iletimi |
 | Hostinger | Avrupa Birliği (sanal sunucular) | 1 | Telemetri verilerini ve servis günlüklerini alan telemetri ve gözlemlenebilirlik uç noktası |
 | Anthropic Ireland, Limited | İrlanda; işleme Amerika Birleşik Devletleri, Avrupa, Asya ve Avustralya'da, saklama Amerika Birleşik Devletleri'nde; güvenlik kontrolleri, destek ve güvenlik olayları için Anthropic'in veya grubunun faaliyet gösterdiği diğer ülkelerde de | 1 | Yalnızca müşteri Rediacc AI hakkındaki metni kabul ettiyse: sohbetin bir yapay zekâ modeliyle yanıtlanması |

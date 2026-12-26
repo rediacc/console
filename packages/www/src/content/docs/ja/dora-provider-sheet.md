@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: ja
-sourceHash: "16845d6be9985188"
-sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
+sourceHash: "46dbdb48d765464a"
+sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
 ---
 
 このシートは、[規則（EU）2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)の対象となる金融機関が、ICTサードパーティサービスプロバイダーについて情報登録簿（実施規則（EU）2024/2956、テンプレートB_02.02、B_05.01、B_05.02）に通常転記する項目をまとめたものです。記載しているのは、Rediaccが現時点で提供している内容です。サービスの分類、重要度の評価、登録簿そのものは、金融機関側の責任です。規制との対応関係については、[NIS2とDORA](/ja/docs/legal-nis2-dora)をご覧ください。
@@ -61,7 +61,7 @@ sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 
 | 再委託先 | 国 | ランク | 役割 |
 |---|---|---|---|
-| Cloudflare, Inc. | 米国、グローバルネットワーク | 1 | アカウントポータルとAPIのホスティング（Workers）、アカウントデータベース（D1）、Rediaccがホストするバックアップストレージとオブジェクトストレージ（R2）、コンテンツ配信、DNS、フォームのボット対策（Turnstile）、ホスト型コマンドサービスとAIアシスタントのコンテナー、およびアクティビティ報告の保存（Analytics Engine）。お客様がRediacc AIに関する文面に同意した場合に限り：チャットのAnthropicへの中継（AI Gateway）、および質問と回答を含まない、これらの呼び出しのログ |
+| Cloudflare, Inc. | 米国、グローバルネットワーク | 1 | アカウントポータルとAPIのホスティング（Workers）、アカウントデータベース（D1）、Rediaccがホストするバックアップストレージとオブジェクトストレージ（R2）、コンテンツ配信、DNS、フォームのボット対策（Turnstile）、ホスト型コマンドサービスとAIアシスタントのコンテナー、およびアクティビティ報告の保存（Analytics Engine）。お客様がRediacc AIに関する文面に同意した場合に限り：Anthropicが受け取るすべてのもののAnthropicへの中継（AI Gateway）、および質問と回答を含まない、これらの呼び出しのログ |
 | Amazon Web Services, Inc.（Amazon Simple Email Service） | アカウントのリージョンに対応するAWSリージョン | 1 | サインインリンク、通知、請求書などのトランザクションメールの配信 |
 | Hostinger | 欧州連合（仮想サーバー） | 1 | テレメトリデータとサービスログを受け取る、テレメトリとオブザーバビリティのエンドポイント |
 | Anthropic Ireland, Limited | アイルランド。処理は米国、ヨーロッパ、アジア、オーストラリア、保存は米国。安全性の確認、サポート、セキュリティインシデントのためには、Anthropicまたはそのグループが業務を行う他の国でも処理します | 1 | お客様がRediacc AIに関する文面に同意した場合に限り：AIモデルによるチャットへの回答 |

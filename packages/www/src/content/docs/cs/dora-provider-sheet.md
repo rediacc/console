@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: cs
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Tento list uvádí, co finanční subjekt podle [nařízení (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) obvykle přebírá do svého registru informací o poskytovateli služeb IKT z řad třetích stran (prováděcí nařízení (EU) 2024/2956, šablony B_02.02, B_05.01 a B_05.02). Popisuje, co Rediacc poskytuje dnes. Klasifikace služby, posouzení kritičnosti i samotný registr zůstávají na finančním subjektu. Přiřazení k předpisům najdete na stránce [NIS2 a DORA](/cs/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ Seznam odpovídá oddílu 7 [Smlouvy o zpracování osobních údajů](/cs/data-
 
 | Subdodavatel | Země | Úroveň | Funkce |
 |---|---|---|---|
-| Cloudflare, Inc. | Spojené státy; globální síť | 1 | Hosting portálu účtu a API (Workers), databáze účtů (D1), úložiště záloh hostované společností Rediacc a úložiště objektů (R2), doručování obsahu, DNS, ochrana formulářů proti botům (Turnstile), kontejnery hostované příkazové služby a AI asistenta a ukládání zpráv o aktivitě (Analytics Engine). Jen pokud zákazník přijal text o Rediacc AI: předávání chatu společnosti Anthropic (AI Gateway) a protokol těchto požadavků, bez otázek a odpovědí |
+| Cloudflare, Inc. | Spojené státy; globální síť | 1 | Hosting portálu účtu a API (Workers), databáze účtů (D1), úložiště záloh hostované společností Rediacc a úložiště objektů (R2), doručování obsahu, DNS, ochrana formulářů proti botům (Turnstile), kontejnery hostované příkazové služby a AI asistenta a ukládání zpráv o aktivitě (Analytics Engine). Jen pokud zákazník přijal text o Rediacc AI: předávání všeho, co společnost Anthropic dostává, této společnosti (AI Gateway) a protokol těchto požadavků, bez otázek a odpovědí |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Region AWS, který obsluhuje region účtu | 1 | Doručování transakčních e-mailů, například přihlašovacích odkazů, oznámení a faktur |
 | Hostinger | Evropská unie (virtuální servery) | 1 | Koncový bod pro telemetrii a pozorovatelnost, který přijímá telemetrická data a protokoly služeb |
 | Anthropic Ireland, Limited | Irsko; zpracování ve Spojených státech, v Evropě, Asii a Austrálii, ukládání ve Spojených státech; pro bezpečnostní kontroly, podporu a bezpečnostní incidenty také v jiných zemích, kde působí Anthropic nebo jeho skupina | 1 | Jen pokud zákazník přijal text o Rediacc AI: odpovídání na chat pomocí modelu AI |

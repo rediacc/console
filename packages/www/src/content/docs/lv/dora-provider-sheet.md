@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: lv
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Šajā lapā uzskaitīts, ko finanšu vienība, uz kuru attiecas [Regula (ES) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), parasti pārraksta savā informācijas reģistrā par trešo personu, kas sniedz IKT pakalpojumus (Īstenošanas regula (ES) 2024/2956, veidnes B_02.02, B_05.01 un B_05.02). Tajā norādīts, ko Rediacc nodrošina šodien. Pakalpojuma klasificēšana, kritiskuma novērtējums un pats reģistrs paliek finanšu vienības ziņā. Atbilstību normatīvajām prasībām skatiet lapā [NIS2 un DORA](/lv/docs/legal-nis2-dora).
@@ -63,7 +63,7 @@ Saraksts atbilst [Datu apstrādes līguma](/lv/data-processing-agreement) 7. sad
 
 | Apakšuzņēmējs | Valsts | Līmenis | Funkcija |
 |---|---|---|---|
-| Cloudflare, Inc. | Amerikas Savienotās Valstis; globāls tīkls | 1 | Konta portāla un API mitināšana (Workers), konta datubāze (D1), Rediacc mitinātā rezerves kopiju krātuve un objektu krātuve (R2), satura piegāde, DNS, veidlapu aizsardzība pret robotiem (Turnstile), mitinātā komandu pakalpojuma un MI asistenta konteineri un darbību pārskatu glabāšana (Analytics Engine). Tikai ja klients ir pieņēmis tekstu par Rediacc AI: tērzēšanas nodošana uzņēmumam Anthropic (AI Gateway) un šo pieprasījumu žurnāls bez jautājumiem un atbildēm |
+| Cloudflare, Inc. | Amerikas Savienotās Valstis; globāls tīkls | 1 | Konta portāla un API mitināšana (Workers), konta datubāze (D1), Rediacc mitinātā rezerves kopiju krātuve un objektu krātuve (R2), satura piegāde, DNS, veidlapu aizsardzība pret robotiem (Turnstile), mitinātā komandu pakalpojuma un MI asistenta konteineri un darbību pārskatu glabāšana (Analytics Engine). Tikai ja klients ir pieņēmis tekstu par Rediacc AI: visa, ko saņem Anthropic, nodošana uzņēmumam Anthropic (AI Gateway) un šo pieprasījumu žurnāls bez jautājumiem un atbildēm |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | AWS reģions, kas apkalpo konta reģionu | 1 | Transakciju e-pasta piegāde, piemēram, pierakstīšanās saites, paziņojumi un rēķini |
 | Hostinger | Eiropas Savienība (virtuālie serveri) | 1 | Telemetrijas un novērojamības galapunkts, kas saņem telemetrijas datus un pakalpojumu žurnālus |
 | Anthropic Ireland, Limited | Īrija; apstrāde Amerikas Savienotajās Valstīs, Eiropā, Āzijā un Austrālijā, glabāšana Amerikas Savienotajās Valstīs; drošuma pārbaužu, atbalsta un drošības incidentu vajadzībām arī citās valstīs, kur darbojas Anthropic vai tā uzņēmumu grupa | 1 | Tikai ja klients ir pieņēmis tekstu par Rediacc AI: atbildēšana tērzēšanā ar MI modeli |

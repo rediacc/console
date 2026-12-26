@@ -6743,14 +6743,14 @@
       "heading": "Subcontractors",
       "above": "Subcontractors and notice periods",
       "url": "/en/docs/dora-provider-sheet#subcontractors",
-      "text": "| Subcontractor | Country | Rank | Function |\n|---|---|---|---|\n| Cloudflare, Inc. | United States; global network | 1 | Hosting of the account portal and API (Workers), the account database (D1), backup storage hosted by Rediacc and object storage (R2), content delivery, DNS, bot protection on forms (Turnstile), the containers of the hosted command service and the AI Assistant, and the storage of activity reports (Analytics Engine). Only if the customer has accepted the text on Rediacc AI: passing the chat on to Anthropic (AI Gateway), and the log of these calls, without questions and answers |\n| Amazon Web Services, Inc. (Amazon Simple Email Service) | The AWS region that serves the account region | 1 | Delivery of transactional email such as sign-in links, notices and invoices |\n| Hostinger | European Union (virtual servers) | 1 | Telemetry and observability endpoint that receives telemetry data and service logs |\n| Anthropic Ireland, Limited | Ireland; processing in the United States, Europe, Asia and Australia, storage in the United States; for safety checks, support and security incidents also in other countries where Anthropic or its group works | 1 | Only if the customer ha"
+      "text": "| Subcontractor | Country | Rank | Function |\n|---|---|---|---|\n| Cloudflare, Inc. | United States; global network | 1 | Hosting of the account portal and API (Workers), the account database (D1), backup storage hosted by Rediacc and object storage (R2), content delivery, DNS, bot protection on forms (Turnstile), the containers of the hosted command service and the AI Assistant, and the storage of activity reports (Analytics Engine). Only if the customer has accepted the text on Rediacc AI: passing on to Anthropic everything that Anthropic receives (AI Gateway), and the log of these calls, without questions and answers |\n| Amazon Web Services, Inc. (Amazon Simple Email Service) | The AWS region that serves the account region | 1 | Delivery of transactional email such as sign-in links, notices and invoices |\n| Hostinger | European Union (virtual servers) | 1 | Telemetry and observability endpoint that receives telemetry data and service logs |\n| Anthropic Ireland, Limited | Ireland; processing in the United States, Europe, Asia and Australia, storage in the United States; for safety checks, support and security incidents also in other countries where Anthropic or its group works | 1"
     },
     {
       "title": "DORA Provider Information Sheet",
       "heading": "Subcontractors",
       "above": "Subcontractors and notice periods",
       "url": "/en/docs/dora-provider-sheet#subcontractors",
-      "text": "s accepted the text on Rediacc AI: answering the chat with an AI model |"
+      "text": " | Only if the customer has accepted the text on Rediacc AI: answering the chat with an AI model |"
     },
     {
       "title": "DORA Provider Information Sheet",
@@ -7518,7 +7518,7 @@
       "title": "ISO 27001 Compliance",
       "heading": "Organization Security Settings",
       "url": "/en/docs/legal-iso27001#organization-security-settings",
-      "text": "Days` | A.5.18, A.8.5 |\n| Require passkey to unlock | `config.requirePasskey` | A.8.5 |\n| Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |\n| Team isolation | `config.teamIsolation` | A.5.15 |\n| Security contact | `notice.securityContact` | A.5.24 |"
+      "text": "Days` | A.5.18, A.8.5 |\n| Repository takeover by another organization | `repository.takeover` | A.5.15, A.5.18 |\n| Require passkey to unlock | `config.requirePasskey` | A.8.5 |\n| Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |\n| Team isolation | `config.teamIsolation` | A.5.15 |\n| Security contact | `notice.securityContact` | A.5.24 |"
     },
     {
       "title": "ISO 27001 Compliance",
@@ -7670,7 +7670,7 @@
       "title": "SOC 2 Compliance",
       "heading": "Organization Security Settings",
       "url": "/en/docs/legal-soc2#organization-security-settings",
-      "text": "fig.sshPassHorizonDays` | CC6.1, CC6.2 |\n| Require passkey to unlock | `config.requirePasskey` | CC6.1 |\n| Separate approval key | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |\n| Team isolation | `config.teamIsolation` | CC6.1, CC6.3 |\n| Security contact | `notice.securityContact` | CC7.3 |"
+      "text": "fig.sshPassHorizonDays` | CC6.1, CC6.2 |\n| Repository takeover by another organization | `repository.takeover` | CC6.2, CC6.3 |\n| Require passkey to unlock | `config.requirePasskey` | CC6.1 |\n| Separate approval key | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |\n| Team isolation | `config.teamIsolation` | CC6.1, CC6.3 |\n| Security contact | `notice.securityContact` | CC7.3 |"
     },
     {
       "title": "SOC 2 Compliance",
@@ -8344,13 +8344,13 @@
       "title": "Organization Security",
       "heading": "Security levels",
       "url": "/en/docs/organization-security#security-levels",
-      "text": " `config.reinviteAfterKeyChange` | `off` | `off` | `on` |\n| Step-up minimum | `config.stepupMinimum` | `password` | `totp` | `passkey` |\n| AI modes disabled | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |\n| SSH pass horizon (days) | `config.sshPassHorizonDays` | `7` | `3` | `1` |"
+      "text": " `config.reinviteAfterKeyChange` | `off` | `off` | `on` |\n| Step-up minimum | `config.stepupMinimum` | `password` | `totp` | `passkey` |\n| AI modes disabled | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |\n| SSH pass horizon (days) | `config.sshPassHorizonDays` | `7` | `3` | `1` |\n| Repository takeover by another organization | `repository.takeover` | `possession-7d` | `possession-30d` | `approval-only` |"
     },
     {
       "title": "Organization Security",
       "heading": "Security levels",
       "url": "/en/docs/organization-security#security-levels",
-      "text": "The Hardened and Strict levels also make some security mails mandatory. The settings of the config store apply only to an organization that has one. A preset never touches the protections of the checklist, such as the passkey requirement or the security contact."
+      "text": "Repository takeover sets how another paid organization may take over a repository that is bound to this one: with a proof of the repository key and then 7 or 30 days to object, or only with the approval of an owner or support. Taking over with a proof is not available yet, so at every level a transfer needs that approval today.\n\nThe Hardened and Strict levels also make some security mails mandatory. The settings of the config store apply only to an organization that has one. A preset never touches the protections of the checklist, such as the passkey requirement or the security contact."
     },
     {
       "title": "Organization Security",

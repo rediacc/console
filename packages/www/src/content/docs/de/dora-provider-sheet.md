@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: de
-sourceHash: "16845d6be9985188"
-sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
+sourceHash: "46dbdb48d765464a"
+sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
 ---
 
 Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) üblicherweise über einen IKT-Drittdienstleister in sein Informationsregister übernimmt (Durchführungsverordnung (EU) 2024/2956, Vorlagen B_02.02, B_05.01 und B_05.02). Es beschreibt, was Rediacc heute bereitstellt. Die Einstufung des Dienstes, die Kritikalitätsbewertung und das Register selbst liegen beim Finanzunternehmen. Die Zuordnung zu den Vorschriften steht unter [NIS2 und DORA](/de/docs/legal-nis2-dora).
@@ -61,7 +61,7 @@ Die Liste entspricht Abschnitt 7 der [Auftragsverarbeitungsvereinbarung](/de/dat
 
 | Unterauftragnehmer | Land | Rang | Funktion |
 |---|---|---|---|
-| Cloudflare, Inc. | Vereinigte Staaten; globales Netzwerk | 1 | Hosting des Kontoportals und der API (Workers), der Kontodatenbank (D1), des von Rediacc gehosteten Backup-Speichers und des Objektspeichers (R2), Auslieferung von Inhalten, DNS, Bot-Schutz für Formulare (Turnstile), die Container des gehosteten Befehlsdienstes und des KI-Assistenten sowie die Speicherung der Aktivitätsberichte (Analytics Engine). Nur wenn der Kunde den Text zu Rediacc AI angenommen hat: Weitergabe des Chats an Anthropic (AI Gateway) und das Protokoll dieser Aufrufe, ohne Fragen und Antworten |
+| Cloudflare, Inc. | Vereinigte Staaten; globales Netzwerk | 1 | Hosting des Kontoportals und der API (Workers), der Kontodatenbank (D1), des von Rediacc gehosteten Backup-Speichers und des Objektspeichers (R2), Auslieferung von Inhalten, DNS, Bot-Schutz für Formulare (Turnstile), die Container des gehosteten Befehlsdienstes und des KI-Assistenten sowie die Speicherung der Aktivitätsberichte (Analytics Engine). Nur wenn der Kunde den Text zu Rediacc AI angenommen hat: Weitergabe an Anthropic von allem, was Anthropic erhält (AI Gateway) und das Protokoll dieser Aufrufe, ohne Fragen und Antworten |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Die AWS-Region, die die Account-Region bedient | 1 | Versand von Transaktions-E-Mails wie Anmeldelinks, Benachrichtigungen und Rechnungen |
 | Hostinger | Europäische Union (virtuelle Server) | 1 | Telemetrie- und Observability-Endpunkt, der Telemetriedaten und Dienstprotokolle entgegennimmt |
 | Anthropic Ireland, Limited | Irland; Verarbeitung in den Vereinigten Staaten, Europa, Asien und Australien, Speicherung in den Vereinigten Staaten; für Sicherheitsprüfungen, Support und Sicherheitsvorfälle auch in anderen Ländern, in denen Anthropic oder sein Konzern arbeitet | 1 | Nur wenn der Kunde den Text zu Rediacc AI angenommen hat: Beantwortung des Chats mit einem KI-Modell |

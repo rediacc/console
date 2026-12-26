@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: pt
-sourceHash: "16845d6be9985188"
-sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
+sourceHash: "46dbdb48d765464a"
+sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
 ---
 
 Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) costuma copiar para o seu registo de informação sobre um prestador terceiro de serviços de TIC (Regulamento de Execução (UE) 2024/2956, modelos B_02.02, B_05.01 e B_05.02). Descreve o que o Rediacc fornece hoje. A classificação do serviço, a avaliação de criticidade e o próprio registo continuam a cargo da entidade financeira. Para o mapeamento regulamentar, consulte [NIS2 e DORA](/pt/docs/legal-nis2-dora).
@@ -61,7 +61,7 @@ A lista corresponde à secção 7 do [Acordo de Tratamento de Dados](/pt/data-pr
 
 | Subcontratante | País | Nível | Função |
 |---|---|---|---|
-| Cloudflare, Inc. | Estados Unidos; rede global | 1 | Alojamento do portal de conta e da API (Workers), da base de dados de contas (D1), do armazenamento de cópias de segurança alojado pela Rediacc e do armazenamento de objetos (R2), distribuição de conteúdos, DNS, proteção contra bots nos formulários (Turnstile), os contentores do serviço de comandos alojado e do Assistente de IA, e o armazenamento dos relatórios de atividade (Analytics Engine). Apenas se o cliente tiver aceitado o texto sobre a Rediacc AI: transmissão do chat à Anthropic (AI Gateway) e o registo destes pedidos, sem perguntas nem respostas |
+| Cloudflare, Inc. | Estados Unidos; rede global | 1 | Alojamento do portal de conta e da API (Workers), da base de dados de contas (D1), do armazenamento de cópias de segurança alojado pela Rediacc e do armazenamento de objetos (R2), distribuição de conteúdos, DNS, proteção contra bots nos formulários (Turnstile), os contentores do serviço de comandos alojado e do Assistente de IA, e o armazenamento dos relatórios de atividade (Analytics Engine). Apenas se o cliente tiver aceitado o texto sobre a Rediacc AI: transmissão à Anthropic de tudo o que a Anthropic recebe (AI Gateway) e o registo destes pedidos, sem perguntas nem respostas |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | A região AWS que serve a região da conta | 1 | Envio de correio eletrónico transacional, como ligações de início de sessão, avisos e faturas |
 | Hostinger | União Europeia (servidores virtuais) | 1 | Ponto de telemetria e observabilidade que recebe dados de telemetria e registos do serviço |
 | Anthropic Ireland, Limited | Irlanda; tratamento nos Estados Unidos, na Europa, na Ásia e na Austrália, armazenamento nos Estados Unidos; para verificações de segurança, apoio e incidentes de segurança, também noutros países onde a Anthropic ou o seu grupo trabalham | 1 | Apenas se o cliente tiver aceitado o texto sobre a Rediacc AI: resposta ao chat com um modelo de IA |

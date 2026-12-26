@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: lt
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Šiame lape pateikiama tai, ką finansų subjektas pagal [Reglamentą (ES) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) paprastai perkelia į savo informacijos registrą apie trečiąją šalį, IRT paslaugų teikėją (Įgyvendinimo reglamentas (ES) 2024/2956, šablonai B_02.02, B_05.01 ir B_05.02). Jame nurodoma, ką Rediacc teikia šiandien. Paslaugos klasifikavimas, svarbos vertinimas ir pats registras lieka finansų subjekto atsakomybe. Kaip tai susiję su reglamentų reikalavimais, žr. puslapyje [NIS2 ir DORA](/lt/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ Sąrašas atitinka [Duomenų tvarkymo sutarties](/lt/data-processing-agreement) 
 
 | Subrangovas | Šalis | Lygis | Funkcija |
 |---|---|---|---|
-| Cloudflare, Inc. | Jungtinės Amerikos Valstijos; pasaulinis tinklas | 1 | Paskyros portalo ir API priegloba (Workers), paskyrų duomenų bazė (D1), Rediacc debesijos atsarginių kopijų duomenų saugykla ir objektų duomenų saugykla (R2), turinio pristatymas, DNS, formų apsauga nuo robotų (Turnstile), debesijos komandų paslaugos ir DI asistento konteineriai bei veiklos ataskaitų saugojimas (Analytics Engine). Tik jei klientas yra priėmęs tekstą apie Rediacc AI: pokalbio perdavimas Anthropic (AI Gateway) ir šių užklausų žurnalas be klausimų ir atsakymų |
+| Cloudflare, Inc. | Jungtinės Amerikos Valstijos; pasaulinis tinklas | 1 | Paskyros portalo ir API priegloba (Workers), paskyrų duomenų bazė (D1), Rediacc debesijos atsarginių kopijų duomenų saugykla ir objektų duomenų saugykla (R2), turinio pristatymas, DNS, formų apsauga nuo robotų (Turnstile), debesijos komandų paslaugos ir DI asistento konteineriai bei veiklos ataskaitų saugojimas (Analytics Engine). Tik jei klientas yra priėmęs tekstą apie Rediacc AI: visko, ką gauna Anthropic, perdavimas Anthropic (AI Gateway) ir šių užklausų žurnalas be klausimų ir atsakymų |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | AWS regionas, aptarnaujantis paskyros regioną | 1 | Operacinių el. laiškų, pavyzdžiui, prisijungimo nuorodų, pranešimų ir sąskaitų faktūrų, pristatymas |
 | Hostinger | Europos Sąjunga (virtualieji serveriai) | 1 | Telemetrijos ir stebėjimo galinis taškas, priimantis telemetrijos duomenis ir paslaugų žurnalus |
 | Anthropic Ireland, Limited | Airija; tvarkymas Jungtinėse Valstijose, Europoje, Azijoje ir Australijoje, saugojimas Jungtinėse Valstijose; saugos patikrų, pagalbos ir saugumo incidentų tikslais taip pat kitose šalyse, kuriose veikia Anthropic ar jos grupė | 1 | Tik jei klientas yra priėmęs tekstą apie Rediacc AI: atsakymas į pokalbį DI modeliu |

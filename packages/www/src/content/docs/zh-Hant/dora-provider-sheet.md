@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: zh-Hant
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 本表列出適用[歐盟規章 (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 的金融實體，通常會抄錄至其 ICT 第三方服務供應商資訊登錄冊的內容（施行規章 (EU) 2024/2956，範本 B_02.02、B_05.01 與 B_05.02）。內容說明 Rediacc 目前提供的項目。服務分類、關鍵性評估與登錄冊本身仍由金融實體負責。法規對照請參閱 [NIS2 與 DORA](/zh-Hant/docs/legal-nis2-dora)。
@@ -66,7 +66,7 @@ sourceHash: "16845d6be9985188"
 
 | 分包商 | 國家 | 層級 | 功能 |
 |---|---|---|---|
-| Cloudflare, Inc. | 美國；全球網路 | 1 | 代管帳戶入口網站與 API（Workers）、帳戶資料庫（D1）、由 Rediacc 代管的備份儲存空間與物件儲存（R2）、內容傳遞、DNS、表單機器人防護（Turnstile）、代管指令服務與 AI 助理的容器，以及活動報告的儲存（Analytics Engine）。僅在客戶已接受關於 Rediacc AI 的文字時：將聊天內容轉送至 Anthropic（AI Gateway），以及這些呼叫的紀錄（不含問題與回答） |
+| Cloudflare, Inc. | 美國；全球網路 | 1 | 代管帳戶入口網站與 API（Workers）、帳戶資料庫（D1）、由 Rediacc 代管的備份儲存空間與物件儲存（R2）、內容傳遞、DNS、表單機器人防護（Turnstile）、代管指令服務與 AI 助理的容器，以及活動報告的儲存（Analytics Engine）。僅在客戶已接受關於 Rediacc AI 的文字時：將 Anthropic 接收的所有內容轉送至 Anthropic（AI Gateway），以及這些呼叫的紀錄（不含問題與回答） |
 | Amazon Web Services, Inc.（Amazon Simple Email Service） | 服務帳戶區域的 AWS 區域 | 1 | 寄送交易郵件，例如登入連結、通知與發票 |
 | Hostinger | 歐盟（虛擬伺服器） | 1 | 接收遙測資料與服務紀錄的遙測與可觀測性端點 |
 | Anthropic Ireland, Limited | 愛爾蘭；在美國、歐洲、亞洲及澳洲處理，在美國儲存；為安全檢查、支援及資安事件，亦在 Anthropic 或其集團營運的其他國家／地區處理 | 1 | 僅在客戶已接受關於 Rediacc AI 的文字時：以 AI 模型回答對話 |

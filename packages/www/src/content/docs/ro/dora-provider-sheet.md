@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: ro
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Această fișă enumeră ceea ce o entitate financiară, în sensul [Regulamentului (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), copiază de obicei în registrul său de informații despre un furnizor terț de servicii TIC (Regulamentul de punere în aplicare (UE) 2024/2956, modelele B_02.02, B_05.01 și B_05.02). Ea arată ce oferă Rediacc în prezent. Clasificarea serviciului, evaluarea caracterului critic și registrul în sine rămân în sarcina entității financiare. Pentru corespondența cu reglementările, consultați [NIS2 și DORA](/ro/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ Lista corespunde secțiunii 7 din [Acordul de prelucrare a datelor](/ro/data-pro
 
 | Subcontractant | Țară | Rang | Funcție |
 |---|---|---|---|
-| Cloudflare, Inc. | Statele Unite; rețea globală | 1 | Găzduirea portalului contului și a API-ului (Workers), baza de date a conturilor (D1), stocarea de backup găzduită de Rediacc și stocarea de obiecte (R2), livrarea de conținut, DNS, protecția formularelor împotriva boților (Turnstile), containerele serviciului de comenzi găzduit și ale Asistentului AI, precum și stocarea rapoartelor de activitate (Analytics Engine). Numai dacă clientul a acceptat textul privind Rediacc AI: transmiterea chatului către Anthropic (AI Gateway) și jurnalul acestor cereri, fără întrebări și răspunsuri |
+| Cloudflare, Inc. | Statele Unite; rețea globală | 1 | Găzduirea portalului contului și a API-ului (Workers), baza de date a conturilor (D1), stocarea de backup găzduită de Rediacc și stocarea de obiecte (R2), livrarea de conținut, DNS, protecția formularelor împotriva boților (Turnstile), containerele serviciului de comenzi găzduit și ale Asistentului AI, precum și stocarea rapoartelor de activitate (Analytics Engine). Numai dacă clientul a acceptat textul privind Rediacc AI: transmiterea către Anthropic a tot ceea ce primește Anthropic (AI Gateway) și jurnalul acestor cereri, fără întrebări și răspunsuri |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Regiunea AWS care deservește regiunea contului | 1 | Livrarea e-mailurilor tranzacționale, cum ar fi linkurile de conectare, notificările și facturile |
 | Hostinger | Uniunea Europeană (servere virtuale) | 1 | Endpoint pentru telemetrie și observabilitate, care primește date de telemetrie și jurnale de serviciu |
 | Anthropic Ireland, Limited | Irlanda; prelucrare în Statele Unite, Europa, Asia și Australia, stocare în Statele Unite; pentru verificări de siguranță, asistență și incidente de securitate și în alte țări în care își desfășoară activitatea Anthropic sau grupul său | 1 | Numai dacă clientul a acceptat textul privind Rediacc AI: răspunsul în chat cu un model de AI |

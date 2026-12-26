@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: es
-sourceHash: "16845d6be9985188"
-sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
+sourceHash: "46dbdb48d765464a"
+sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
 ---
 
 Esta ficha recoge lo que una entidad financiera sujeta al [Reglamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) suele copiar en su registro de información sobre un proveedor terceros de servicios de TIC (Reglamento de Ejecución (UE) 2024/2956, plantillas B_02.02, B_05.01 y B_05.02). Describe lo que Rediacc ofrece hoy. La clasificación del servicio, la evaluación de su criticidad y el propio registro corresponden a la entidad financiera. Para la correspondencia normativa, consulta [NIS2 y DORA](/es/docs/legal-nis2-dora).
@@ -61,7 +61,7 @@ La lista coincide con la sección 7 del [Acuerdo de tratamiento de datos](/es/da
 
 | Subcontratista | País | Nivel | Función |
 |---|---|---|---|
-| Cloudflare, Inc. | Estados Unidos; red global | 1 | Alojamiento del portal de cuentas y la API (Workers), la base de datos de cuentas (D1), el almacenamiento de copias de seguridad alojado por Rediacc y el almacenamiento de objetos (R2), la entrega de contenido, el DNS, la protección contra bots en los formularios (Turnstile), los contenedores del servicio de comandos alojado y del Asistente de IA, y el almacenamiento de los informes de actividad (Analytics Engine). Solo si el cliente ha aceptado el texto sobre Rediacc AI: la transmisión del chat a Anthropic (AI Gateway), y el registro de estas solicitudes, sin preguntas ni respuestas |
+| Cloudflare, Inc. | Estados Unidos; red global | 1 | Alojamiento del portal de cuentas y la API (Workers), la base de datos de cuentas (D1), el almacenamiento de copias de seguridad alojado por Rediacc y el almacenamiento de objetos (R2), la entrega de contenido, el DNS, la protección contra bots en los formularios (Turnstile), los contenedores del servicio de comandos alojado y del Asistente de IA, y el almacenamiento de los informes de actividad (Analytics Engine). Solo si el cliente ha aceptado el texto sobre Rediacc AI: la transmisión a Anthropic de todo lo que Anthropic recibe (AI Gateway), y el registro de estas solicitudes, sin preguntas ni respuestas |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | La región de AWS que da servicio a la región de la cuenta | 1 | Envío de correo transaccional, como enlaces de inicio de sesión, avisos y facturas |
 | Hostinger | Unión Europea (servidores virtuales) | 1 | Punto de conexión de telemetría y observabilidad que recibe datos de telemetría y registros del servicio |
 | Anthropic Ireland, Limited | Irlanda; tratamiento en Estados Unidos, Europa, Asia y Australia, almacenamiento en Estados Unidos; para controles de seguridad, soporte e incidentes de seguridad también en otros países en los que trabajan Anthropic o su grupo | 1 | Solo si el cliente ha aceptado el texto sobre Rediacc AI: respuesta al chat con un modelo de IA |

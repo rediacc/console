@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: sl
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Ta list navaja, kaj finančni subjekt po [Uredbi (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) običajno prepiše v svoj register informacij o tretjem ponudniku storitev IKT (Izvedbena uredba (EU) 2024/2956, predloge B_02.02, B_05.01 in B_05.02). Navaja, kaj Rediacc zagotavlja danes. Razvrstitev storitve, ocena kritičnosti in sam register ostanejo pri finančnem subjektu. Za regulativno preslikavo glejte [NIS2 in DORA](/sl/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ Seznam se ujema s 7. razdelkom [pogodbe o obdelavi podatkov](/sl/data-processing
 
 | Podizvajalec | Država | Stopnja | Naloga |
 |---|---|---|---|
-| Cloudflare, Inc. | Združene države Amerike; globalno omrežje | 1 | Gostovanje portala uporabniškega računa in API (Workers), podatkovna zbirka uporabniških računov (D1), shramba varnostnih kopij, ki jo gosti Rediacc, in objektna shramba (R2), dostava vsebin, DNS, zaščita obrazcev pred boti (Turnstile), vsebniki gostovane ukazne storitve in Pomočnika UI ter shranjevanje poročil o dejavnosti (Analytics Engine). Samo če je stranka sprejela besedilo o Rediacc AI: posredovanje klepeta družbi Anthropic (AI Gateway) in dnevnik teh zahtev, brez vprašanj in odgovorov |
+| Cloudflare, Inc. | Združene države Amerike; globalno omrežje | 1 | Gostovanje portala uporabniškega računa in API (Workers), podatkovna zbirka uporabniških računov (D1), shramba varnostnih kopij, ki jo gosti Rediacc, in objektna shramba (R2), dostava vsebin, DNS, zaščita obrazcev pred boti (Turnstile), vsebniki gostovane ukazne storitve in Pomočnika UI ter shranjevanje poročil o dejavnosti (Analytics Engine). Samo če je stranka sprejela besedilo o Rediacc AI: posredovanje vsega, kar prejme družba Anthropic, tej družbi (AI Gateway) in dnevnik teh zahtev, brez vprašanj in odgovorov |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Regija AWS, ki streže regiji uporabniškega računa | 1 | Dostava transakcijske e-pošte, kot so povezave za prijavo, obvestila in računi |
 | Hostinger | Evropska unija (virtualni strežniki) | 1 | Končna točka za telemetrijo in opazljivost, ki prejema telemetrične podatke in dnevnike storitev |
 | Anthropic Ireland, Limited | Irska; obdelava v Združenih državah Amerike, Evropi, Aziji in Avstraliji, hramba v Združenih državah Amerike; za varnostna preverjanja, podporo in varnostne incidente tudi v drugih državah, kjer delujejo Anthropic ali njegova skupina | 1 | Samo če je stranka sprejela besedilo o Rediacc AI: odgovarjanje na klepet z modelom UI |

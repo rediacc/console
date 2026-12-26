@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: hr
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Ovaj list navodi što financijski subjekt na koji se primjenjuje [Uredba (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) obično prepisuje u svoj registar informacija o trećoj strani pružatelju IKT usluga (Provedbena uredba (EU) 2024/2956, obrasci B_02.02, B_05.01 i B_05.02). Navodi ono što Rediacc danas pruža. Razvrstavanje usluge, procjena kritičnosti i sam registar ostaju na financijskom subjektu. Za pregled u odnosu na propise pogledajte [NIS2 i DORA](/hr/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ Popis odgovara odjeljku 7 [Ugovora o obradi podataka](/hr/data-processing-agreem
 
 | Podizvođač | Država | Razina | Funkcija |
 |---|---|---|---|
-| Cloudflare, Inc. | Sjedinjene Američke Države; globalna mreža | 1 | Hosting portala korisničkog računa i API-ja (Workers), baze korisničkih računa (D1), pohrane sigurnosnih kopija koju hostira Rediacc i pohrane objekata (R2), isporuka sadržaja, DNS, zaštita obrazaca od botova (Turnstile), spremnici hostirane usluge naredbi i AI asistenta te pohrana izvješća o aktivnosti (Analytics Engine). Samo ako je kupac prihvatio tekst o usluzi Rediacc AI: prosljeđivanje razgovora društvu Anthropic (AI Gateway) i dnevnik tih zahtjeva, bez pitanja i odgovora |
+| Cloudflare, Inc. | Sjedinjene Američke Države; globalna mreža | 1 | Hosting portala korisničkog računa i API-ja (Workers), baze korisničkih računa (D1), pohrane sigurnosnih kopija koju hostira Rediacc i pohrane objekata (R2), isporuka sadržaja, DNS, zaštita obrazaca od botova (Turnstile), spremnici hostirane usluge naredbi i AI asistenta te pohrana izvješća o aktivnosti (Analytics Engine). Samo ako je kupac prihvatio tekst o usluzi Rediacc AI: prosljeđivanje društvu Anthropic svega što Anthropic prima (AI Gateway) i dnevnik tih zahtjeva, bez pitanja i odgovora |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Regija AWS-a koja poslužuje regiju korisničkog računa | 1 | Dostava transakcijske e-pošte, primjerice poveznica za prijavu, obavijesti i računa |
 | Hostinger | Europska unija (virtualni poslužitelji) | 1 | Krajnja točka za telemetriju i praćenje koja prima telemetrijske podatke i dnevnike usluga |
 | Anthropic Ireland, Limited | Irska; obrada u Sjedinjenim Američkim Državama, Europi, Aziji i Australiji, pohrana u Sjedinjenim Američkim Državama; radi sigurnosnih provjera, podrške i sigurnosnih incidenata i u drugim državama u kojima radi Anthropic ili njegova grupa | 1 | Samo ako je kupac prihvatio tekst o usluzi Rediacc AI: odgovaranje u razgovoru pomoću AI modela |

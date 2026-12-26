@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: pl
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Ten arkusz zawiera dane, które podmiot finansowy w rozumieniu [rozporządzenia (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) zwykle przepisuje do swojego rejestru informacji o zewnętrznym dostawcy usług ICT (rozporządzenie wykonawcze (UE) 2024/2956, wzory B_02.02, B_05.01 i B_05.02). Opisuje to, co Rediacc oferuje dzisiaj. Klasyfikacja usługi, ocena krytyczności i sam rejestr pozostają po stronie podmiotu finansowego. Odwzorowanie na przepisy opisuje strona [NIS2 i DORA](/pl/docs/legal-nis2-dora).
@@ -66,7 +66,7 @@ Lista odpowiada sekcji 7 [Umowy powierzenia przetwarzania danych](/pl/data-proce
 
 | Podwykonawca | Kraj | Poziom | Funkcja |
 |---|---|---|---|
-| Cloudflare, Inc. | Stany Zjednoczone; sieć globalna | 1 | Hosting portalu konta i API (Workers), bazy danych kont (D1), magazynu kopii hostowanego przez Rediacc i magazynu obiektów (R2), dostarczanie treści, DNS, ochrona formularzy przed botami (Turnstile), kontenery hostowanej usługi poleceń i Asystenta AI oraz przechowywanie raportów o aktywności (Analytics Engine). Tylko gdy klient zaakceptował tekst dotyczący Rediacc AI: przekazywanie czatu do Anthropic (AI Gateway) oraz dziennik tych wywołań, bez pytań i odpowiedzi |
+| Cloudflare, Inc. | Stany Zjednoczone; sieć globalna | 1 | Hosting portalu konta i API (Workers), bazy danych kont (D1), magazynu kopii hostowanego przez Rediacc i magazynu obiektów (R2), dostarczanie treści, DNS, ochrona formularzy przed botami (Turnstile), kontenery hostowanej usługi poleceń i Asystenta AI oraz przechowywanie raportów o aktywności (Analytics Engine). Tylko gdy klient zaakceptował tekst dotyczący Rediacc AI: przekazywanie do Anthropic wszystkiego, co otrzymuje Anthropic (AI Gateway) oraz dziennik tych wywołań, bez pytań i odpowiedzi |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Region AWS obsługujący region konta | 1 | Dostarczanie e-maili transakcyjnych, takich jak linki do logowania, powiadomienia i faktury |
 | Hostinger | Unia Europejska (serwery wirtualne) | 1 | Punkt końcowy telemetrii i obserwowalności, który odbiera dane telemetryczne i dzienniki usług |
 | Anthropic Ireland, Limited | Irlandia; przetwarzanie w Stanach Zjednoczonych, Europie, Azji i Australii, przechowywanie w Stanach Zjednoczonych; na potrzeby kontroli bezpieczeństwa, pomocy technicznej i incydentów bezpieczeństwa także w innych krajach, w których działa Anthropic lub jego grupa | 1 | Tylko gdy klient zaakceptował tekst dotyczący Rediacc AI: odpowiadanie na czat za pomocą modelu AI |

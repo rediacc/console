@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: id
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Lembar ini memuat hal-hal yang biasanya disalin entitas keuangan berdasarkan [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) ke register informasinya mengenai penyedia layanan TIK pihak ketiga (Implementing Regulation (EU) 2024/2956, templat B_02.02, B_05.01, dan B_05.02). Lembar ini menyatakan apa yang disediakan Rediacc saat ini. Klasifikasi layanan, penilaian tingkat kekritisan, dan register itu sendiri tetap menjadi tanggung jawab entitas keuangan. Untuk pemetaan peraturan, lihat [NIS2 dan DORA](/id/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ Daftar ini sesuai dengan bagian 7 [Perjanjian Pemrosesan Data](/id/data-processi
 
 | Subkontraktor | Negara | Peringkat | Fungsi |
 |---|---|---|---|
-| Cloudflare, Inc. | Amerika Serikat; jaringan global | 1 | Hosting portal akun dan API (Workers), database akun (D1), penyimpanan cadangan yang di-hosting Rediacc dan penyimpanan objek (R2), pengiriman konten, DNS, perlindungan bot pada formulir (Turnstile), kontainer layanan perintah yang di-hosting dan Asisten AI, serta penyimpanan laporan aktivitas (Analytics Engine). Hanya jika pelanggan telah menyetujui teks tentang Rediacc AI: meneruskan obrolan ke Anthropic (AI Gateway), dan log pemanggilan ini, tanpa pertanyaan dan jawaban |
+| Cloudflare, Inc. | Amerika Serikat; jaringan global | 1 | Hosting portal akun dan API (Workers), database akun (D1), penyimpanan cadangan yang di-hosting Rediacc dan penyimpanan objek (R2), pengiriman konten, DNS, perlindungan bot pada formulir (Turnstile), kontainer layanan perintah yang di-hosting dan Asisten AI, serta penyimpanan laporan aktivitas (Analytics Engine). Hanya jika pelanggan telah menyetujui teks tentang Rediacc AI: meneruskan ke Anthropic semua yang diterima Anthropic (AI Gateway), dan log pemanggilan ini, tanpa pertanyaan dan jawaban |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Region AWS yang melayani wilayah akun | 1 | Pengiriman email transaksional seperti tautan masuk, pemberitahuan, dan faktur |
 | Hostinger | Uni Eropa (server virtual) | 1 | Endpoint telemetri dan observabilitas yang menerima data telemetri dan log layanan |
 | Anthropic Ireland, Limited | Irlandia; pemrosesan di Amerika Serikat, Eropa, Asia, dan Australia, penyimpanan di Amerika Serikat; untuk pemeriksaan keselamatan, dukungan, dan insiden keamanan juga di negara lain tempat Anthropic atau grupnya bekerja | 1 | Hanya jika pelanggan telah menyetujui teks tentang Rediacc AI: menjawab obrolan dengan model AI |

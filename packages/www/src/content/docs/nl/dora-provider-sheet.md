@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: nl
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Dit blad bevat wat een financiële entiteit volgens [Verordening (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) doorgaans in haar informatieregister overneemt over een derde aanbieder van ICT-diensten (Uitvoeringsverordening (EU) 2024/2956, sjablonen B_02.02, B_05.01 en B_05.02). Het vermeldt wat Rediacc vandaag levert. De classificatie van de dienst, de beoordeling van de kriticiteit en het register zelf blijven bij de financiële entiteit. Zie voor de koppeling met de regelgeving [NIS2 en DORA](/nl/docs/legal-nis2-dora).
@@ -66,7 +66,7 @@ De lijst komt overeen met sectie 7 van de [Verwerkersovereenkomst](/nl/data-proc
 
 | Onderaannemer | Land | Rang | Functie |
 |---|---|---|---|
-| Cloudflare, Inc. | Verenigde Staten; wereldwijd netwerk | 1 | Hosting van het accountportaal en de API (Workers), de accountdatabase (D1), door Rediacc gehoste back-upopslag en objectopslag (R2), contentlevering, DNS, botbeveiliging op formulieren (Turnstile), de containers van de gehoste opdrachtdienst en de AI-assistent, en de opslag van activiteitenrapporten (Analytics Engine). Alleen als de klant de tekst over Rediacc AI heeft aanvaard: het doorgeven van de chat aan Anthropic (AI Gateway), en het logboek van deze aanroepen, zonder vragen en antwoorden |
+| Cloudflare, Inc. | Verenigde Staten; wereldwijd netwerk | 1 | Hosting van het accountportaal en de API (Workers), de accountdatabase (D1), door Rediacc gehoste back-upopslag en objectopslag (R2), contentlevering, DNS, botbeveiliging op formulieren (Turnstile), de containers van de gehoste opdrachtdienst en de AI-assistent, en de opslag van activiteitenrapporten (Analytics Engine). Alleen als de klant de tekst over Rediacc AI heeft aanvaard: het doorgeven aan Anthropic van alles wat Anthropic ontvangt (AI Gateway), en het logboek van deze aanroepen, zonder vragen en antwoorden |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | De AWS-regio die de accountregio bedient | 1 | Bezorging van transactionele e-mail zoals inloglinks, meldingen en facturen |
 | Hostinger | Europese Unie (virtuele servers) | 1 | Eindpunt voor telemetrie en observability dat telemetriegegevens en servicelogs ontvangt |
 | Anthropic Ireland, Limited | Ierland; verwerking in de Verenigde Staten, Europa, Azië en Australië, opslag in de Verenigde Staten; voor veiligheidscontroles, ondersteuning en beveiligingsincidenten ook in andere landen waar Anthropic of zijn groep werkt | 1 | Alleen als de klant de tekst over Rediacc AI heeft aanvaard: het beantwoorden van de chat met een AI-model |

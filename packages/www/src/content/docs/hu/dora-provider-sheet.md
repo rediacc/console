@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: hu
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Ez az adatlap azt sorolja fel, amit egy [(EU) 2022/2554 rendelet](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) hatálya alá tartozó pénzügyi szervezet egy harmadik fél IKT-szolgáltatóról rendszerint átvesz az információs nyilvántartásába ((EU) 2024/2956 végrehajtási rendelet, B_02.02, B_05.01 és B_05.02 sablon). Azt írja le, amit a Rediacc ma nyújt. A szolgáltatás besorolása, a kritikusság értékelése és maga a nyilvántartás a pénzügyi szervezet feladata. A szabályozási megfeleltetést lásd: [NIS2 és DORA](/hu/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ A lista megegyezik az [Adatfeldolgozási megállapodás](/hu/data-processing-agr
 
 | Alvállalkozó | Ország | Szint | Feladat |
 |---|---|---|---|
-| Cloudflare, Inc. | Egyesült Államok; globális hálózat | 1 | A fiókportál és az API (Workers), a fiókadatbázis (D1), a Rediacc által üzemeltetett mentési tárhely és az objektumtárhely (R2) üzemeltetése, tartalomszolgáltatás, DNS, az űrlapok botvédelme (Turnstile), az üzemeltetett parancsszolgáltatás és az AI-asszisztens konténerei, valamint a tevékenységi jelentések tárolása (Analytics Engine). Csak ha az ügyfél elfogadta a Rediacc AI-ról szóló szöveget: a csevegés továbbítása az Anthropichoz (AI Gateway), valamint e kérések naplója, kérdések és válaszok nélkül |
+| Cloudflare, Inc. | Egyesült Államok; globális hálózat | 1 | A fiókportál és az API (Workers), a fiókadatbázis (D1), a Rediacc által üzemeltetett mentési tárhely és az objektumtárhely (R2) üzemeltetése, tartalomszolgáltatás, DNS, az űrlapok botvédelme (Turnstile), az üzemeltetett parancsszolgáltatás és az AI-asszisztens konténerei, valamint a tevékenységi jelentések tárolása (Analytics Engine). Csak ha az ügyfél elfogadta a Rediacc AI-ról szóló szöveget: mindannak a továbbítása az Anthropichoz, amit az Anthropic megkap (AI Gateway), valamint e kérések naplója, kérdések és válaszok nélkül |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | A fiók régióját kiszolgáló AWS-régió | 1 | Tranzakciós e-mailek kézbesítése, például bejelentkező linkek, értesítések és számlák |
 | Hostinger | Európai Unió (virtuális kiszolgálók) | 1 | Telemetria- és megfigyelhetőségi végpont, amely telemetriaadatokat és szolgáltatásnaplókat fogad |
 | Anthropic Ireland, Limited | Írország; adatkezelés az Egyesült Államokban, Európában, Ázsiában és Ausztráliában, tárolás az Egyesült Államokban; biztonsági vizsgálatokhoz, támogatáshoz és biztonsági incidensek esetén más olyan országokban is, ahol az Anthropic vagy cégcsoportja működik | 1 | Csak ha az ügyfél elfogadta a Rediacc AI-ról szóló szöveget: a csevegés megválaszolása AI-modellel |

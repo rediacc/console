@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: sv
-sourceHash: "16845d6be9985188"
+sourceHash: "46dbdb48d765464a"
 ---
 
 Det här bladet listar det som en finansiell entitet enligt [förordning (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) vanligen för in i sitt informationsregister om en tredjepartsleverantör av IKT-tjänster (genomförandeförordning (EU) 2024/2956, mallarna B_02.02, B_05.01 och B_05.02). Det anger vad Rediacc tillhandahåller i dag. Klassificeringen av tjänsten, bedömningen av hur kritisk den är och själva registret är den finansiella entitetens ansvar. Kopplingen till regelverken finns i [NIS2 och DORA](/sv/docs/legal-nis2-dora).
@@ -60,7 +60,7 @@ Listan stämmer med avsnitt 7 i [personuppgiftsbiträdesavtalet](/sv/data-proces
 
 | Underleverantör | Land | Nivå | Funktion |
 |---|---|---|---|
-| Cloudflare, Inc. | USA; globalt nätverk | 1 | Drift av kontoportalen och API:et (Workers), kontodatabasen (D1), lagring för säkerhetskopior hos Rediacc och objektlagring (R2), innehållsleverans, DNS, botskydd för formulär (Turnstile), containrarna för den hostade kommandotjänsten och AI-assistenten, och lagringen av aktivitetsrapporter (Analytics Engine). Bara om kunden har godkänt texten om Rediacc AI: vidarebefordran av chatten till Anthropic (AI Gateway), och loggen över dessa anrop, utan frågor och svar |
+| Cloudflare, Inc. | USA; globalt nätverk | 1 | Drift av kontoportalen och API:et (Workers), kontodatabasen (D1), lagring för säkerhetskopior hos Rediacc och objektlagring (R2), innehållsleverans, DNS, botskydd för formulär (Turnstile), containrarna för den hostade kommandotjänsten och AI-assistenten, och lagringen av aktivitetsrapporter (Analytics Engine). Bara om kunden har godkänt texten om Rediacc AI: vidarebefordran till Anthropic av allt som Anthropic får (AI Gateway), och loggen över dessa anrop, utan frågor och svar |
 | Amazon Web Services, Inc. (Amazon Simple Email Service) | Den AWS-region som betjänar kontots region | 1 | Leverans av transaktionsmejl som inloggningslänkar, meddelanden och fakturor |
 | Hostinger | Europeiska unionen (virtuella servrar) | 1 | Slutpunkt för telemetri och observerbarhet som tar emot telemetridata och tjänsteloggar |
 | Anthropic Ireland, Limited | Irland; behandling i USA, Europa, Asien och Australien, lagring i USA; för säkerhetskontroller, support och säkerhetsincidenter även i andra länder där Anthropic eller dess koncern har verksamhet | 1 | Bara om kunden har godkänt texten om Rediacc AI: besvarande av chatten med en AI-modell |
